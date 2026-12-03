@@ -227,7 +227,7 @@ class ClipboardSync
             val clip =
                 when {
                     text != null -> ClipData.newPlainText(LABEL, text)
-                    image != null -> imageClip(item.item_id, image) ?: return
+                    image != null -> imageClip(image) ?: return
                     else -> return
                 }
             // Android 13+ hides a sensitive clip in its own copy preview.
@@ -245,10 +245,8 @@ class ClipboardSync
             seen(setAt)
         }
 
-        private suspend fun imageClip(
-            id: String,
-            image: ClipboardImage,
-        ): ClipData? {
+        /** The image as a cache file named here, never from the PC's item id: the PC's text stays out of paths. */
+        private suspend fun imageClip(image: ClipboardImage): ClipData? {
             val extension =
                 when (image.mime_type) {
                     "image/png" -> "png"
@@ -259,7 +257,7 @@ class ClipboardSync
                 withContext(Dispatchers.IO) {
                     val folder = File(context.cacheDir, CLIPBOARD_FOLDER).apply { mkdirs() }
                     folder.listFiles()?.forEach { it.delete() }
-                    File(folder, "${id.take(ID_CHARS)}.$extension").apply { writeBytes(image.data_.toByteArray()) }
+                    File(folder, "${UUID.randomUUID()}.$extension").apply { writeBytes(image.data_.toByteArray()) }
                 }
             val uri = FileProvider.getUriForFile(context, "${context.packageName}$AUTHORITY_SUFFIX", file)
             return ClipData.newUri(context.contentResolver, LABEL, uri)
@@ -323,7 +321,6 @@ class ClipboardSync
             const val NOTIFICATION_ID = 2
             const val NOTIFICATION_TIMEOUT_MS = 120_000L
             const val PREVIEW_CHARS = 80
-            const val ID_CHARS = 8
             const val SENT_IDS = 16
             const val CLIPBOARD_FOLDER = "clipboard"
             const val AUTHORITY_SUFFIX = ".files"
