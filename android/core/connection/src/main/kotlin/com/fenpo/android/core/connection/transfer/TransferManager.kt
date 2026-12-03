@@ -301,6 +301,11 @@ class TransferManager
         private suspend fun receive(offer: TransferOffer) {
             val id = offer.transfer_id
             val files = offer.files
+            if (!sizesAddUp(offer)) {
+                Log.i(TAG, "Declining $id: the file sizes do not add up to the total")
+                messenger.send(Envelope.Body.TransferAccept(TransferAccept(transfer_id = id, accepted = false)))
+                return
+            }
             if (files.isEmpty() || !messenger.wifiOpen || !hasRoomFor(offer.total_bytes)) {
                 Log.i(TAG, "Declining $id: ${if (messenger.wifiOpen) "no room" else "no Wi-Fi"}")
                 messenger.send(Envelope.Body.TransferAccept(TransferAccept(transfer_id = id, accepted = false)))
@@ -468,6 +473,20 @@ class TransferManager
             )
         }
 
+        /**
+         * The room check uses the declared total, so the total must be what the files really add up to;
+         * a count cap stops an offer of thousands of entries. Overflow counts as a mismatch.
+         */
+        private fun sizesAddUp(offer: TransferOffer): Boolean {
+            if (offer.files.size > MAX_FILES) return false
+            var sum = 0L
+            for (file in offer.files) {
+                if (file.size < 0 || file.size > Long.MAX_VALUE - sum) return false
+                sum += file.size
+            }
+            return sum == offer.total_bytes
+        }
+
         private fun hasRoomFor(bytes: Long): Boolean {
             val stat = StatFs(Environment.getExternalStorageDirectory().path)
             return stat.availableBytes - bytes > FREE_SPACE_MARGIN
@@ -531,6 +550,7 @@ class TransferManager
             const val PARTIAL = ".part"
             const val PROGRESS_INTERVAL_MS = 500L
             const val FREE_SPACE_MARGIN = 200L * 1024 * 1024
+            const val MAX_FILES = 500
             val ACCEPT_TIMEOUT = 120.seconds
             val CONFIRM_TIMEOUT = 30.seconds
             val CONNECT_TIMEOUT = 30.seconds
