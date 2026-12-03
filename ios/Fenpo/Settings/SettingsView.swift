@@ -27,10 +27,12 @@ struct SettingsView: View {
     @AppStorage(IncomingPhotos.enabledKey, store: UserDefaults(suiteName: FenpoIdentifiers.appGroup))
     private var savesPhotos = false
 
+    #if DEBUG
     @AppStorage("developer.unlocked")
     private var isDeveloperUnlocked = false
     @State private var isDeveloperPresented = false
     @State private var versionTaps = 0
+    #endif
 
     var body: some View {
         NavigationStack {
@@ -144,6 +146,7 @@ struct SettingsView: View {
                         .padding(.top, 6)
                         .frame(maxWidth: .infinity, alignment: .leading)
 
+                    #if DEBUG
                     if isDeveloperUnlocked {
                         SectionCaption(title: "developer.title")
                         CardRows {
@@ -152,6 +155,7 @@ struct SettingsView: View {
                             }
                         }
                     }
+                    #endif
 
                     versionFooter
                 }
@@ -160,14 +164,16 @@ struct SettingsView: View {
             }
             .fenpoScreenBackground()
             .tabHeader("tab.settings")
+            #if DEBUG
             .navigationDestination(isPresented: $isDeveloperPresented) {
                 DeveloperView()
             }
+            #endif
             .onAppear(perform: openScreenshotScene)
         }
     }
 
-    /// App version; seven taps open the hidden Developer menu.
+    /// App version; in debug builds seven taps open the Developer menu. Release builds have no menu.
     private var versionFooter: some View {
         Text(verbatim: "Fenpo \(LocalDevice.appVersion) (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"))")
             .font(.footnote)
@@ -175,14 +181,18 @@ struct SettingsView: View {
             .frame(maxWidth: .infinity)
             .padding(.top, 28)
             .contentShape(.rect)
-            .onTapGesture {
-                versionTaps += 1
-                if versionTaps >= 7 {
-                    versionTaps = 0
-                    isDeveloperUnlocked = true
-                    isDeveloperPresented = true
-                }
-            }
+            .onTapGesture(perform: revealDeveloperMenu)
+    }
+
+    private func revealDeveloperMenu() {
+        #if DEBUG
+        versionTaps += 1
+        if versionTaps >= 7 {
+            versionTaps = 0
+            isDeveloperUnlocked = true
+            isDeveloperPresented = true
+        }
+        #endif
     }
 
     private func openScreenshotScene() {

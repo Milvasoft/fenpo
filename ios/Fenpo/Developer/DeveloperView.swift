@@ -1,3 +1,4 @@
+#if DEBUG
 import FenpoApple
 import FenpoCore
 import SwiftUI
@@ -150,3 +151,4 @@ struct InfoRow: View {
 #Preview("Dark · English") {
     NavigationStack { DeveloperView() }.preview(.dark, "en")
 }
+#endif

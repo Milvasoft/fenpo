@@ -23,6 +23,8 @@ public enum TestPeripheral {
     /// Name shown in the picker and in the app.
     public static let name = "Fenpo Test"
 
-    /// Fixed BLE channel key shared with the tool.
+    #if DEBUG
+    /// Fixed BLE channel key shared with the tool. Compiled into debug builds only.
     public static let bleChannelKey: [UInt8] = Array("fenpo-test-peripheral-ble-key-01".utf8)
+    #endif
 }

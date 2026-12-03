@@ -596,6 +596,7 @@ public final class FenpoServices {
 
     // MARK: - Device tests (Developer menu)
 
+    #if DEBUG
     /// Pairs with the macOS test peripheral: fixed key, AccessorySetupKit picker, bond, the tool's Hello.
     public func pairWithTestPeripheral() async throws {
         log.info("Test pairing started")
@@ -607,6 +608,7 @@ public final class FenpoServices {
         try await pairing.waitForNotificationSharing()
         log.info("Test pairing finished")
     }
+    #endif
 
     /// Sends a Ping over BLE.
     public func sendPing() throws {
