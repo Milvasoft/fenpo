@@ -35,6 +35,19 @@ public sealed class JsonSettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void PcInputIsOffByDefaultAndSaved()
+    {
+        var path = Path.Combine(_directory, "settings.json");
+        var store = new JsonSettingsStore(path);
+
+        Assert.False(store.Current.PcInputEnabled);
+
+        store.Update(s => s with { PcInputEnabled = true });
+
+        Assert.True(new JsonSettingsStore(path).Current.PcInputEnabled);
+    }
+
+    [Fact]
     public void UnchangedUpdateDoesNotRaise()
     {
         var store = new JsonSettingsStore(Path.Combine(_directory, "settings.json"));

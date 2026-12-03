@@ -167,6 +167,20 @@
                             </StackPanel>
                             <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.MediaControl, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Settings_MediaToggle" />
                         </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE765;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Settings_PcInput" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Uid="Settings_PcInputHint" Style="{StaticResource FenpoCaptionTextStyle}" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.PcInputEnabled, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Settings_PcInputToggle" />
+                        </Grid>
                     </StackPanel>
                 </Border>
             </StackPanel>

@@ -921,6 +921,15 @@
   <data name="Settings_MediaToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Medya kontrolü</value>
   </data>
+  <data name="Settings_PcInput.Text" xml:space="preserve">
+    <value>Telefondan klavye ve fareyi kabul et</value>
+  </data>
+  <data name="Settings_PcInputHint.Text" xml:space="preserve">
+    <value>Telefon bu bilgisayarın imlecini oynatabilir ve yazabilir.</value>
+  </data>
+  <data name="Settings_PcInputToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefondan klavye ve fareyi kabul et</value>
+  </data>
   <data name="Settings_NoDevice" xml:space="preserve">
     <value>Eşleşmiş telefon yok</value>
   </data>

@@ -47,6 +47,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         RingForCalls = current.RingForCalls;
         ShareClipboard = current.ShareClipboard;
         MediaControl = current.MediaControl;
+        PcInputEnabled = current.PcInputEnabled;
         ProximityLock = current.ProximityLock;
         FocusSync = current.FocusSync;
         RestartPending = localization.RestartPending;
@@ -210,6 +211,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     public partial bool MediaControl { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether a paired phone may move the pointer and type on this PC (off by default).
+    /// </summary>
+    [ObservableProperty]
+    public partial bool PcInputEnabled { get; set; }
+
+    /// <summary>
     /// Gets or sets a value indicating whether the PC locks when the phone moves away.
     /// </summary>
     [ObservableProperty]
@@ -238,6 +245,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     partial void OnShareClipboardChanged(bool value) => _settings.Update(s => s with { ShareClipboard = value });
 
     partial void OnMediaControlChanged(bool value) => _settings.Update(s => s with { MediaControl = value });
+
+    partial void OnPcInputEnabledChanged(bool value) => _settings.Update(s => s with { PcInputEnabled = value });
 
     partial void OnProximityLockChanged(bool value) => _settings.Update(s => s with { ProximityLock = value });
 

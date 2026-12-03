@@ -921,6 +921,15 @@
   <data name="Settings_MediaToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Media control</value>
   </data>
+  <data name="Settings_PcInput.Text" xml:space="preserve">
+    <value>Accept keyboard and mouse from the phone</value>
+  </data>
+  <data name="Settings_PcInputHint.Text" xml:space="preserve">
+    <value>The phone can move the pointer and type on this PC.</value>
+  </data>
+  <data name="Settings_PcInputToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Accept keyboard and mouse from the phone</value>
+  </data>
   <data name="Settings_NoDevice" xml:space="preserve">
     <value>No paired phone</value>
   </data>
