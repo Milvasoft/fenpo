@@ -11,6 +11,11 @@
     <string name="share_nothing">There is nothing to send. Share text or a link.</string>
     <string name="share_sending">Sending to your PC</string>
     <string name="share_needs_wifi">Files need Wi‑Fi. Join the same Wi‑Fi as your PC and share again.</string>
+    <string name="share_confirm_send_title">Send this to the PC’s clipboard?</string>
+    <string name="share_confirm_open_title">Open this link on the PC?</string>
+    <string name="share_confirm_send_action">Send</string>
+    <string name="share_confirm_open_action">Open</string>
+    <string name="share_confirm_cancel">Cancel</string>
     <string name="transfers_now">Now</string>
     <string name="transfers_history">Earlier</string>
     <string name="transfers_sending">Sending to the PC</string>
