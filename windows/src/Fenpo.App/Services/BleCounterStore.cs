@@ -16,6 +16,7 @@ public sealed class BleCounterStore(ILogger<BleCounterStore> logger) : IBleCount
 
     private readonly ILogger<BleCounterStore> _logger = logger;
     private readonly string _path = Path.Combine(ApplicationData.Current.LocalFolder.Path, "ble-counters.json");
+    private readonly string _pairedPath = Path.Combine(ApplicationData.Current.LocalFolder.Path, "paired-apps.json");
     private readonly Lock _lock = new();
     private readonly Dictionary<string, ulong> _nextSend = [];
     private Counters? _saved;
@@ -64,7 +65,8 @@ public sealed class BleCounterStore(ILogger<BleCounterStore> logger) : IBleCount
     {
         lock (_lock)
         {
-            var saved = Load();
+            // Called right after a new pairing saved the phone's key, so the file may not exist yet.
+            var saved = Load(allowMissing: true);
             saved.SendReserved.Remove(deviceId);
             saved.Received.Remove(deviceId);
             _nextSend.Remove(deviceId);
@@ -72,16 +74,30 @@ public sealed class BleCounterStore(ILogger<BleCounterStore> logger) : IBleCount
         }
     }
 
-    private Counters Load()
+    private Counters Load(bool allowMissing = false)
     {
         if (_saved is not null)
         {
             return _saved;
         }
 
+        // A missing file is a fresh start only when no phone is paired (or a phone is being paired now). Otherwise the
+        // counters were lost, and starting over would reuse nonces with the keys still in use, so sending stops until
+        // the phone pairs again (FNP-WIN-08).
+        if (!File.Exists(_path))
+        {
+            if (!allowMissing && File.Exists(_pairedPath))
+            {
+                _logger.LogError("BLE counters are missing while phones are paired");
+                throw new InvalidOperationException("BLE counters are missing");
+            }
+
+            return _saved = new Counters();
+        }
+
         try
         {
-            _saved = File.Exists(_path) ? JsonSerializer.Deserialize<Counters>(File.ReadAllText(_path)) : null;
+            _saved = JsonSerializer.Deserialize<Counters>(File.ReadAllText(_path));
         }
         catch (Exception exception) when (exception is IOException or JsonException)
         {
@@ -95,9 +111,13 @@ public sealed class BleCounterStore(ILogger<BleCounterStore> logger) : IBleCount
 
     private void Save(Counters counters)
     {
+        // Written beside the file and moved over it, so a crash leaves either the old or the new counters.
+        var temporary = _path + ".tmp";
+
         try
         {
-            File.WriteAllText(_path, JsonSerializer.Serialize(counters));
+            File.WriteAllText(temporary, JsonSerializer.Serialize(counters));
+            File.Move(temporary, _path, overwrite: true);
         }
         catch (IOException exception)
         {
