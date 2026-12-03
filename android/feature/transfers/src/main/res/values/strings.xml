@@ -16,6 +16,8 @@
     <string name="share_confirm_send_action">Send</string>
     <string name="share_confirm_open_action">Open</string>
     <string name="share_confirm_cancel">Cancel</string>
+    <string name="share_confirm_files_title">Send these files to the PC?</string>
+    <string name="share_file_unnamed">File</string>
     <string name="transfers_now">Now</string>
     <string name="transfers_history">Earlier</string>
     <string name="transfers_sending">Sending to the PC</string>

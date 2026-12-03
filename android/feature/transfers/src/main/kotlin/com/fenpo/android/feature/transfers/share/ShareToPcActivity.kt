@@ -4,6 +4,8 @@ import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.provider.OpenableColumns
+import android.text.format.Formatter
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -32,8 +34,10 @@ import com.fenpo.protocol.v1.ClipboardItem
 import com.fenpo.protocol.v1.Envelope
 import com.fenpo.protocol.v1.OpenUrl
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.util.UUID
 import javax.inject.Inject
@@ -44,9 +48,9 @@ import com.fenpo.android.core.connection.R as ConnectionR
  * activity: "Send to PC" sends shared files, or puts shared text on the PC's clipboard; "Open on
  * PC" opens a shared link in the PC's browser.
  *
- * Only content:// files from other apps are accepted. Text and links are not sent until the user
- * confirms what will go to the PC, because any app can start these targets. Nothing else is shown;
- * the result is a short message and the sheet closes.
+ * Any app can start these targets, so nothing is sent before the user confirms it: the file names
+ * and sizes, or the text or link. Only content:// files from other apps are offered; file:// and
+ * Fenpo's own providers are refused. The result is a short message and the sheet closes.
  */
 @AndroidEntryPoint
 class ShareToPcActivity : ComponentActivity() {
@@ -64,13 +68,24 @@ class ShareToPcActivity : ComponentActivity() {
         val sharedUris = sharedFiles(intent)
         if (!open && sharedUris.isNotEmpty()) {
             val files = sharedUris.filter { isPcShareable(it.scheme, it.authority, packageName) }
+            if (files.isEmpty()) {
+                finishWith(R.string.share_nothing, 0)
+                return
+            }
             lifecycleScope.launch {
-                val message = if (files.isEmpty()) R.string.share_nothing else sendFiles(files)
-                finishWith(message, files.size)
+                val preview = withContext(Dispatchers.IO) { files.joinToString("\n") { describe(it) } }
+                showConfirmation(
+                    titleRes = R.string.share_confirm_files_title,
+                    actionRes = R.string.share_confirm_send_action,
+                    preview = preview,
+                ) {
+                    finishWith(sendFiles(files), files.size)
+                }
             }
             return
         }
 
+        // Text or a link: the user confirms what goes to the PC before anything is sent.
         val text = intent.takeIf { it.action == Intent.ACTION_SEND }?.getStringExtra(Intent.EXTRA_TEXT)
         val target: String? =
             if (open) text?.let(WebLink::firstIn) else text?.takeIf { it.isNotBlank() }
@@ -78,6 +93,22 @@ class ShareToPcActivity : ComponentActivity() {
             finishWith(if (open) R.string.share_no_link else R.string.share_nothing, 0)
             return
         }
+        showConfirmation(
+            titleRes = if (open) R.string.share_confirm_open_title else R.string.share_confirm_send_title,
+            actionRes = if (open) R.string.share_confirm_open_action else R.string.share_confirm_send_action,
+            preview = target.take(PREVIEW_CHARS),
+        ) {
+            finishWith(if (open) openOnPc(target) else sendToPc(target), 0)
+        }
+    }
+
+    /** Shows the confirmation; [onConfirmed] runs once when the user taps the action. */
+    private fun showConfirmation(
+        titleRes: Int,
+        actionRes: Int,
+        preview: String,
+        onConfirmed: suspend () -> Unit,
+    ) {
         setContent {
             val mode by settingsRepository.settings.map { it.themeMode }.collectAsState(ThemeMode.SYSTEM)
             val dark =
@@ -88,34 +119,32 @@ class ShareToPcActivity : ComponentActivity() {
                 }
             FenpoTheme(darkTheme = dark) {
                 ConfirmShareDialog(
-                    open = open,
-                    preview = target.take(PREVIEW_CHARS),
-                    onConfirm = { confirm(open, target) },
+                    titleRes = titleRes,
+                    actionRes = actionRes,
+                    preview = preview,
+                    onConfirm = {
+                        if (!answered) {
+                            answered = true
+                            lifecycleScope.launch { onConfirmed() }
+                        }
+                    },
                     onCancel = ::finish,
                 )
             }
         }
     }
 
-    private fun confirm(
-        open: Boolean,
-        target: String,
-    ) {
-        if (answered) return
-        answered = true
-        lifecycleScope.launch {
-            val message = if (open) openOnPc(target) else sendToPc(target)
-            finishWith(message, 0)
-        }
-    }
-
-    private fun finishWith(
-        message: Int,
-        files: Int,
-    ) {
-        Log.i(TAG, "Share finished ($files file(s)): ${resources.getResourceEntryName(message)}")
-        Toast.makeText(applicationContext, message, Toast.LENGTH_SHORT).show()
-        finish()
+    /** "name · size" for a file the user is asked about; the name and size come from the provider. */
+    private fun describe(uri: Uri): String {
+        val row =
+            runCatching {
+                contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
+                    if (c.moveToFirst()) c.getString(0) to (if (c.isNull(1)) -1L else c.getLong(1)) else null
+                }
+            }.getOrNull()
+        val name = row?.first ?: uri.lastPathSegment ?: getString(R.string.share_file_unnamed)
+        val size = row?.second ?: -1L
+        return if (size >= 0) "$name · ${Formatter.formatFileSize(this, size)}" else name
     }
 
     private suspend fun openOnPc(url: String): Int =
@@ -138,6 +167,15 @@ class ShareToPcActivity : ComponentActivity() {
             SendResult.UNSUPPORTED -> ConnectionR.string.pc_update_needed
             SendResult.NOT_CONNECTED -> ConnectionR.string.pc_not_connected
         }
+
+    private fun finishWith(
+        message: Int,
+        files: Int,
+    ) {
+        Log.i(TAG, "Share finished ($files file(s)): ${resources.getResourceEntryName(message)}")
+        Toast.makeText(applicationContext, message, Toast.LENGTH_SHORT).show()
+        finish()
+    }
 
     private fun sharedFiles(intent: Intent): List<Uri> =
         when (intent.action) {
@@ -189,26 +227,21 @@ class ShareToPcActivity : ComponentActivity() {
     }
 }
 
-/** The confirmation for text or a link: what will be sent and where, with one action to continue. */
+/** The confirmation: what will be sent or opened and where, with one action to continue. */
 @Composable
 private fun ConfirmShareDialog(
-    open: Boolean,
+    titleRes: Int,
+    actionRes: Int,
     preview: String,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onCancel,
-        title = {
-            Text(stringResource(if (open) R.string.share_confirm_open_title else R.string.share_confirm_send_title))
-        },
-        text = {
-            Text(preview, maxLines = 6, overflow = TextOverflow.Ellipsis)
-        },
+        title = { Text(stringResource(titleRes)) },
+        text = { Text(preview, maxLines = 8, overflow = TextOverflow.Ellipsis) },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(stringResource(if (open) R.string.share_confirm_open_action else R.string.share_confirm_send_action))
-            }
+            TextButton(onClick = onConfirm) { Text(stringResource(actionRes)) }
         },
         dismissButton = {
             TextButton(onClick = onCancel) { Text(stringResource(R.string.share_confirm_cancel)) }

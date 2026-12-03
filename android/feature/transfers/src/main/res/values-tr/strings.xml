@@ -16,6 +16,8 @@
     <string name="share_confirm_send_action">Gönder</string>
     <string name="share_confirm_open_action">Aç</string>
     <string name="share_confirm_cancel">İptal</string>
+    <string name="share_confirm_files_title">Bu dosyalar PC’ye gönderilsin mi?</string>
+    <string name="share_file_unnamed">Dosya</string>
     <string name="transfers_now">Şimdi</string>
     <string name="transfers_history">Önceki</string>
     <string name="transfers_sending">PC’ye gidiyor</string>
