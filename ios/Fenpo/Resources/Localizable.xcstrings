@@ -3652,6 +3652,40 @@
         }
       }
     },
+    "openurl.notification.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to open it on iPhone."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açmak için dokun."
+          }
+        }
+      }
+    },
+    "openurl.notification.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC wants to open a link"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarın bir bağlantı açmak istiyor"
+          }
+        }
+      }
+    },
     "screen.notification.body": {
       "extractionState": "manual",
       "localizations": {

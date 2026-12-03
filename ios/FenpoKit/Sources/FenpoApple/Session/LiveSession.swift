@@ -581,8 +581,9 @@ public final class FenpoServices {
     }
 
     /// "Open on iPhone": only possible while Fenpo is in front; iOS does not let a background app open links.
+    /// In front, the link is not opened at once: the user gets a notification and it opens only when tapped.
     private func openFromPC(_ text: String) {
-        guard let url = URL(string: text), let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme) else {
+        guard PCLink.webURL(text) != nil else {
             log.error("Ignored OpenUrl with an unsupported link")
             return
         }
@@ -590,8 +591,14 @@ public final class FenpoServices {
             log.info("OpenUrl arrived in the background; not opened")
             return
         }
-        UIApplication.shared.open(url)
-        log.info("Opened a link from the PC")
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "openurl.notification.title")
+        content.body = String(localized: "openurl.notification.body")
+        content.subtitle = URL(string: text)?.host ?? ""
+        content.interruptionLevel = .active
+        content.userInfo = [PCLink.userInfoKey: text]
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: PCLink.notificationID, content: content, trigger: nil))
+        log.info("Asked before opening a link from the PC")
     }
 
     // MARK: - Device tests (Developer menu)
@@ -663,3 +670,20 @@ public final class FenpoServices {
     }
 }
 #endif
+
+/// A link the PC asked to open. It opens only after the user taps the notification that asks for it.
+public enum PCLink {
+    /// Identifier of the notification that asks; the app delegate opens the link when it is tapped.
+    public static let notificationID = "com.fenpo.openurl"
+
+    /// Key in the notification's user info that holds the link.
+    public static let userInfoKey = "url"
+
+    /// The link in `text` when it is an http or https address; `nil` otherwise.
+    public static func webURL(_ text: String) -> URL? {
+        guard let url = URL(string: text), let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme) else {
+            return nil
+        }
+        return url
+    }
+}

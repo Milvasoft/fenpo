@@ -19,6 +19,17 @@ final class FenpoAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificatio
         [.banner, .list, .sound]
     }
 
+    /// Tapping "Your PC wants to open a link" is the user's yes. Only http and https links open.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        let request = response.notification.request
+        guard request.identifier == PCLink.notificationID,
+              let text = request.content.userInfo[PCLink.userInfoKey] as? String,
+              let url = PCLink.webURL(text) else {
+            return
+        }
+        await MainActor.run { UIApplication.shared.open(url) }
+    }
+
     func applicationWillTerminate(_ application: UIApplication) {
         log.info("Will terminate")
     }
