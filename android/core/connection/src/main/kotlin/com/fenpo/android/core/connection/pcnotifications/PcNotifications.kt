@@ -100,11 +100,23 @@ class PcNotifications
             val file = File(icons, digest(notification.app_id) + ".png")
             val png = notification.app_icon_png
             if (png.size > 0) {
+                val bitmap = decodeIcon(png.toByteArray()) ?: return null
                 icons.mkdirs()
                 runCatching { file.writeBytes(png.toByteArray()) }
-                return BitmapFactory.decodeByteArray(png.toByteArray(), 0, png.size)
+                return bitmap
             }
             return if (file.exists()) BitmapFactory.decodeFile(file.path) else null
+        }
+
+        /**
+         * Decodes an icon only when its declared size is small: a tiny PNG can declare a huge image,
+         * and decoding that would run out of memory. The PC sends 64x64.
+         */
+        private fun decodeIcon(png: ByteArray): Bitmap? {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(png, 0, png.size, bounds)
+            if (bounds.outWidth !in 1..MAX_ICON_PX || bounds.outHeight !in 1..MAX_ICON_PX) return null
+            return BitmapFactory.decodeByteArray(png, 0, png.size)
         }
 
         private fun digest(text: String): String =
@@ -122,6 +134,7 @@ class PcNotifications
             const val CHANNEL_ID = "pc_notifications"
             const val GROUP_PREFIX = "pc:"
             const val ICON_FOLDER = "pc_icons"
+            const val MAX_ICON_PX = 512
             const val DIGEST_BYTES = 12
         }
     }
