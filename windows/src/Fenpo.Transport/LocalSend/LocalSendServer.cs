@@ -1,11 +1,13 @@
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Security;
+using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
+using Fenpo.Core.Transfers;
 using Microsoft.Extensions.Logging;
 
 namespace Fenpo.Transport.LocalSend;
@@ -29,6 +31,8 @@ public sealed class LocalSendServer(ILogger<LocalSendServer> logger) : IAsyncDis
 
     private readonly ILogger<LocalSendServer> _logger = logger;
     private readonly ConcurrentDictionary<string, Session> _sessions = new();
+    private readonly ConcurrentDictionary<IPAddress, DateTimeOffset> _lastAnswer = new();
+    private readonly TimeSpan _answerInterval = TimeSpan.FromSeconds(5);
     private CancellationTokenSource? _running;
     private TcpListener? _listener;
     private UdpClient? _udp;
@@ -164,11 +168,30 @@ public sealed class LocalSendServer(ILogger<LocalSendServer> logger) : IAsyncDis
 
     private async Task AnswerAsync(IPAddress address, LocalSendDevice device)
     {
+        // The announcement is untrusted: its scheme and port must be ordinary, and the sender must be on our own subnet
+        // (the source address of a UDP datagram can be forged inside the LAN, so this only narrows it). Each address
+        // gets at most one answer every few seconds, so one sender cannot drive a stream of requests.
+        if (!string.Equals(device.Protocol, "https", StringComparison.OrdinalIgnoreCase) && !string.Equals(device.Protocol, "http", StringComparison.OrdinalIgnoreCase))
+        {
+            _logger.LogDebug("LocalSend announcement with protocol {Protocol} ignored", device.Protocol);
+            return;
+        }
+
+        if (device.Port is < 1 or > 65535)
+        {
+            return;
+        }
+
+        if (!IsOnLocalSubnet(address) || !TakeAnswerSlot(address))
+        {
+            return;
+        }
+
         try
         {
-            using var handler = new HttpClientHandler { ServerCertificateCustomValidationCallback = (_, _, _, _) => true };
+            using var handler = new HttpClientHandler { ServerCertificateCustomValidationCallback = (_, _, _, _) => true, AllowAutoRedirect = false };
             using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(3) };
-            var url = $"{device.Protocol}://{address}:{device.Port}{_api}register";
+            var url = new UriBuilder(device.Protocol!.ToLowerInvariant(), address.ToString(), device.Port, _api + "register").Uri;
             using var response = await client.PostAsync(url, new StringContent(JsonSerializer.Serialize(_self, LocalSendJson.Options), Encoding.UTF8, "application/json"));
 
             if (response.IsSuccessStatusCode)
@@ -182,6 +205,64 @@ public sealed class LocalSendServer(ILogger<LocalSendServer> logger) : IAsyncDis
         }
 
         await AnnounceAsync(announce: false);
+    }
+
+    private bool TakeAnswerSlot(IPAddress address)
+    {
+        var now = DateTimeOffset.UtcNow;
+
+        if (_lastAnswer.TryGetValue(address, out var last) && now - last < _answerInterval)
+        {
+            return false;
+        }
+
+        _lastAnswer[address] = now;
+
+        // Forget addresses that have been quiet for a while, so the table stays small.
+        foreach (var (key, time) in _lastAnswer)
+        {
+            if (now - time > _answerInterval * 10)
+            {
+                _lastAnswer.TryRemove(key, out _);
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsOnLocalSubnet(IPAddress address)
+    {
+        if (address.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork)
+        {
+            return false;
+        }
+
+        foreach (var adapter in NetworkInterface.GetAllNetworkInterfaces())
+        {
+            if (adapter.OperationalStatus != OperationalStatus.Up)
+            {
+                continue;
+            }
+
+            foreach (var unicast in adapter.GetIPProperties().UnicastAddresses)
+            {
+                if (unicast.Address.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork || unicast.IPv4Mask is null)
+                {
+                    continue;
+                }
+
+                var local = unicast.Address.GetAddressBytes();
+                var mask = unicast.IPv4Mask.GetAddressBytes();
+                var other = address.GetAddressBytes();
+
+                if (Enumerable.Range(0, 4).All(i => (local[i] & mask[i]) == (other[i] & mask[i])))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private async Task AnnounceAsync(bool announce)
@@ -363,10 +444,12 @@ public sealed class LocalSendServer(ILogger<LocalSendServer> logger) : IAsyncDis
         {
             await using (var output = File.Create(partial))
             {
-                await http.CopyBodyAsync(request, output, cancellationToken);
+                // The body may not be longer than the size the sender offered.
+                await http.CopyBodyAsync(request, output, cancellationToken, file.Size);
             }
 
             File.Move(partial, target);
+            MarkOfTheWeb.Apply(target);
         }
         catch
         {

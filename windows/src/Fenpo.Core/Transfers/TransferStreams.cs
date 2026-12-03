@@ -112,6 +112,7 @@ public static class TransferStreams
                     }
 
                     File.Move(partial, path);
+                    MarkOfTheWeb.Apply(path);
                     saved.Add(path);
                 }
                 finally
