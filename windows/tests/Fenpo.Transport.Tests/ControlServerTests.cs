@@ -30,9 +30,13 @@ public sealed class ControlServerTests : IAsyncLifetime
         _pcCertificate = PcCertificate.LoadOrCreate(Path.Combine(_folder, "pc.pfx"), "TEST-PC");
         _server = new ControlServer(_pcCertificate, _tokens, _devices, new NoCounters(), new PcIdentity("pc-1", "TEST-PC", "0.1.0", "Windows test", string.Empty), NullLogger<ControlServer>.Instance);
         _server.UseTransfers(_transfers);
+        _server.PairingApprovalRequested += (_, approval) => approval.Decide(_approve);
         _server.Start(0);
         return ValueTask.CompletedTask;
     }
+
+    // What the PC's user answers when a phone asks to pair.
+    private bool _approve = true;
 
     public async ValueTask DisposeAsync()
     {
@@ -86,6 +90,57 @@ public sealed class ControlServerTests : IAsyncLifetime
             var reused = await RequestAsync(phone, new Envelope { Id = 1, PairingRequest = Request(uri.Token) });
             Assert.False(reused.PairingResult.Accepted);
         }
+    }
+
+    [Fact]
+    public async Task PairingWaitsForTheUsersApproval()
+    {
+        _approve = false;
+        var uri = _server.PairingUri();
+        using var phoneCertificate = PhoneCertificate();
+        await using var phone = await ConnectAsync(phoneCertificate, uri.Fingerprint);
+
+        var result = await RequestAsync(phone, new Envelope { Id = 1, PairingRequest = Request(uri.Token) });
+
+        Assert.False(result.PairingResult.Accepted);
+        Assert.Equal(PairingFailure.RejectedByUser, result.PairingResult.Failure);
+        Assert.Empty(_devices.All);
+    }
+
+    [Fact]
+    public async Task InvalidatedTokenDoesNotPair()
+    {
+        var uri = _server.PairingUri();
+        _tokens.Invalidate();
+        using var phoneCertificate = PhoneCertificate();
+        await using var phone = await ConnectAsync(phoneCertificate, uri.Fingerprint);
+
+        var result = await RequestAsync(phone, new Envelope { Id = 1, PairingRequest = Request(uri.Token) });
+
+        Assert.False(result.PairingResult.Accepted);
+        Assert.Equal(PairingFailure.TokenInvalid, result.PairingResult.Failure);
+    }
+
+    [Fact]
+    public async Task DeviceIdOfAPairedPhoneCannotBeTakenByAnotherCertificate()
+    {
+        var uri = _server.PairingUri();
+        using var paired = PhoneCertificate();
+        await using (var phone = await ConnectAsync(paired, uri.Fingerprint))
+        {
+            Assert.True((await RequestAsync(phone, new Envelope { Id = 1, PairingRequest = Request(uri.Token) })).PairingResult.Accepted);
+        }
+
+        var second = _server.PairingUri();
+        using var other = PhoneCertificate();
+        await using (var phone = await ConnectAsync(other, second.Fingerprint))
+        {
+            var result = await RequestAsync(phone, new Envelope { Id = 1, PairingRequest = Request(second.Token) });
+            Assert.False(result.PairingResult.Accepted);
+        }
+
+        var device = Assert.Single(_devices.All);
+        Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(paired.RawData)), device.CertificateSha256);
     }
 
     [Fact]

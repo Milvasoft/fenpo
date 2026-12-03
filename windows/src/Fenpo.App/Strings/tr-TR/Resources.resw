@@ -366,6 +366,18 @@
   <data name="Forget_Title" xml:space="preserve">
     <value>{0} eşleşmesi kaldırılsın mı?</value>
   </data>
+  <data name="PairApprove_Title" xml:space="preserve">
+    <value>{0} eşleştirilsin mi?</value>
+  </data>
+  <data name="PairApprove_Text" xml:space="preserve">
+    <value>Bu telefon QR kodunu okudu. Yalnızca kendi telefonunuzsa izin verin. Eşleşince bu PC'yi kullanabilir.</value>
+  </data>
+  <data name="PairApprove_Allow" xml:space="preserve">
+    <value>Eşleştir</value>
+  </data>
+  <data name="PairApprove_Deny" xml:space="preserve">
+    <value>Reddet</value>
+  </data>
   <data name="Home_Files.Content" xml:space="preserve">
     <value>Dosyalar</value>
   </data>

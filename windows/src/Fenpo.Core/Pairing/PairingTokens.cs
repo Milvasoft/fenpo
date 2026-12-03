@@ -79,6 +79,19 @@ public sealed class PairingTokens(TimeProvider? time = null)
     }
 
     /// <summary>
+    /// Ends the current token, so it no longer pairs anyone. Called when the pairing screen closes: a QR code that was
+    /// photographed or shared is then useless (FNP-WIN-02).
+    /// </summary>
+    public void Invalidate()
+    {
+        lock (_lock)
+        {
+            _token = [];
+            _expires = default;
+        }
+    }
+
+    /// <summary>
     /// Makes a new token now (for example when the pairing screen opens).
     /// </summary>
     public void Rotate()

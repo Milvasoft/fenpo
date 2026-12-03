@@ -108,6 +108,9 @@ public sealed class PhoneChannel(
         };
         _wifi.MessageReceived += (sender, e) => OnMessage(new ChannelMessage(e.Device, e.Envelope, OverWifi: true, e.Session));
         _wifi.Paired += (sender, e) => OnPaired(e.Device);
+
+        // Only the phone in use may open a camera or screen stream (FNP-WIN-05).
+        _wifi.MediaStreamAllowed = device => Phone?.DeviceId == device.DeviceId;
         _status.ActiveChanged += (sender, kind) => Changed?.Invoke(this, EventArgs.Empty);
         _ble.HelloReceived += (sender, e) => OnHello(e.Device, e.Hello, overWifi: false);
         _ble.SessionClosed += (sender, device) => OnLeft(device, overWifi: false);
@@ -446,6 +449,16 @@ public sealed class PhoneChannel(
 
     private void OnMessage(ChannelMessage message)
     {
+        // Input into the PC and actions on it (keyboard and pointer, clipboard, URLs) come only from the phone in use.
+        // Every paired phone keeps its bond and session, so without this check a phone the user no longer uses could
+        // still drive the PC (FNP-WIN-05).
+        if (message.Envelope.BodyCase is Envelope.BodyOneofCase.PcInput or Envelope.BodyOneofCase.ClipboardRequest or Envelope.BodyOneofCase.Clipboard or Envelope.BodyOneofCase.OpenUrl
+            && Phone?.DeviceId != message.Device.DeviceId)
+        {
+            _logger.LogWarning("{Phone} is not the phone in use: {Kind} ignored", message.Device.Name, message.Envelope.BodyCase);
+            return;
+        }
+
         if (message.Envelope.ReplyTo != 0 && _requests.Keys.FirstOrDefault(r => r.Id == message.Envelope.ReplyTo) is { } request && _requests.TryRemove(request, out var answer))
         {
             answer.TrySetResult(message.Envelope);

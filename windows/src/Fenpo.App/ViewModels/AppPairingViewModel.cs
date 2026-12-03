@@ -47,10 +47,17 @@ public sealed partial class AppPairingViewModel : ObservableObject, IDisposable
         _refresh.Tick += (sender, e) => DrawQr();
         _tokens.Rotated += OnTokenRotated;
         _server.Paired += OnPaired;
+        _server.PairingApprovalRequested += OnApprovalRequested;
         _status.Changed += OnStatusChanged;
         _tokens.Rotate();
         ApplySteps();
     }
+
+    /// <summary>
+    /// Raised when Fenpo wants the user to allow a phone that presented the QR code. The view asks and calls
+    /// <see cref="PairingApproval.Decide"/>.
+    /// </summary>
+    public event EventHandler<PairingApproval>? ApprovalRequested;
 
     /// <summary>
     /// Raised when the screen should close.
@@ -95,7 +102,11 @@ public sealed partial class AppPairingViewModel : ObservableObject, IDisposable
         _refresh.Stop();
         _tokens.Rotated -= OnTokenRotated;
         _server.Paired -= OnPaired;
+        _server.PairingApprovalRequested -= OnApprovalRequested;
         _status.Changed -= OnStatusChanged;
+
+        // The QR code on a closed screen must not pair anyone any more.
+        _tokens.Invalidate();
     }
 
     [RelayCommand]
@@ -105,6 +116,10 @@ public sealed partial class AppPairingViewModel : ObservableObject, IDisposable
     private static async Task OpenBluetoothSettingsAsync() => await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:bluetooth"));
 
     private void OnTokenRotated(object? sender, EventArgs e) => _dispatcher.TryEnqueue(DrawQr);
+
+    // Called on the connection's thread; the view answers on the UI thread. Without an answer the server times out and
+    // refuses the phone.
+    private void OnApprovalRequested(object? sender, PairingApproval approval) => _dispatcher.TryEnqueue(() => ApprovalRequested?.Invoke(this, approval));
 
     private void OnPaired(object? sender, (PairedAppDevice Device, DevicePlatform Platform) paired) => _dispatcher.TryEnqueue(() =>
     {

@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using Fenpo.App.Helpers;
+using Fenpo.Core.Settings;
 using Fenpo.Protocol.V1;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -13,7 +14,7 @@ namespace Fenpo.App.Services;
 /// laser pointer is a dot over the primary screen, and keep-awake holds the screen on until the phone lets go or
 /// leaves.
 /// </summary>
-public sealed partial class PcInputService(PhoneChannel channel, ILogger<PcInputService> logger) : IHostedService
+public sealed partial class PcInputService(PhoneChannel channel, ISettingsStore settings, ILogger<PcInputService> logger) : IHostedService
 {
     private const ushort _shift = 0x10;
     private const ushort _control = 0x11;
@@ -25,6 +26,7 @@ public sealed partial class PcInputService(PhoneChannel channel, ILogger<PcInput
     private const uint _release = 0x80000000;
 
     private readonly PhoneChannel _channel = channel;
+    private readonly ISettingsStore _settings = settings;
     private readonly ILogger<PcInputService> _logger = logger;
     private readonly Lock _lock = new();
     private DispatcherQueue? _dispatcher;
@@ -114,6 +116,12 @@ public sealed partial class PcInputService(PhoneChannel channel, ILogger<PcInput
 
     private void Handle(PcInput input)
     {
+        // Off by default: a phone may only drive the keyboard and mouse once the user allowed it (FNP-WIN-05).
+        if (!_settings.Current.PcInputEnabled)
+        {
+            return;
+        }
+
         // Every input is logged except pointer moves, which are logged at most every few seconds.
         if (input.ActionCase != PcInput.ActionOneofCase.Move)
         {

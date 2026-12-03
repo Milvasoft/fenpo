@@ -153,6 +153,12 @@ public sealed record AppSettings
     public bool LocalSendVisible { get; init; } = true;
 
     /// <summary>
+    /// Gets a value indicating whether a paired phone may move the pointer, press keys and type text on this PC
+    /// (touchpad and keyboard). Off until the user turns it on.
+    /// </summary>
+    public bool PcInputEnabled { get; init; }
+
+    /// <summary>
     /// Gets the TLS port of the Fenpo control server, kept so paired phones find it again; 0 until first start.
     /// </summary>
     public int ControlPort { get; init; }

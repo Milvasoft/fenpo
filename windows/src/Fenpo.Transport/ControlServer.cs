@@ -30,6 +30,10 @@ public sealed class ControlServer(
     ILogger<ControlServer> logger) : IAsyncDisposable
 {
     private static readonly TimeSpan _firstMessageTimeout = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan _handshakeTimeout = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan _approvalTimeout = TimeSpan.FromSeconds(60);
+    private static readonly int _maxConnections = 128;
+    private readonly SemaphoreSlim _connectionSlots = new(_maxConnections, _maxConnections);
     private static readonly string[] _virtualAdapters = ["Hyper-V", "vEthernet", "WSL", "VirtualBox", "VMware", "Virtual Adapter", "Wi-Fi Direct"];
 
     private readonly PcCertificate _certificate = certificate;
@@ -49,6 +53,17 @@ public sealed class ControlServer(
     /// Raised after a phone paired, with the platform it reported.
     /// </summary>
     public event EventHandler<(PairedAppDevice Device, DevicePlatform Platform)>? Paired;
+
+    /// <summary>
+    /// Gets or sets who may open a media stream (camera, screen). Without one, no stream opens.
+    /// </summary>
+    public Func<PairedAppDevice, bool>? MediaStreamAllowed { get; set; }
+
+    /// <summary>
+    /// Raised when a phone presented a valid pairing token. The handler shows the request to the user and answers with
+    /// <see cref="PairingApproval.Decide"/>. Without a handler, or without an answer in time, the phone is not paired.
+    /// </summary>
+    public event EventHandler<PairingApproval>? PairingApprovalRequested;
 
     /// <summary>
     /// Raised when a paired phone's first session opens (true) or its last one closes (false).
@@ -236,6 +251,15 @@ public sealed class ControlServer(
             try
             {
                 var client = await listener.AcceptTcpClientAsync(cancellationToken);
+
+                // Over the limit a new connection is closed at once; the slot comes back when its session ends.
+                if (!_connectionSlots.Wait(0))
+                {
+                    _logger.LogDebug("Control connection refused: {Count} already open", _maxConnections);
+                    client.Dispose();
+                    continue;
+                }
+
                 _ = Task.Run(() => ServeAsync(client, cancellationToken), CancellationToken.None);
             }
             catch (OperationCanceledException)
@@ -257,15 +281,21 @@ public sealed class ControlServer(
 
         try
         {
-            await ssl.AuthenticateAsServerAsync(
-                new SslServerAuthenticationOptions
-                {
-                    ServerCertificate = _certificate.Certificate,
-                    ClientCertificateRequired = true,
-                    EnabledSslProtocols = SslProtocols.Tls13,
-                    CertificateRevocationCheckMode = System.Security.Cryptography.X509Certificates.X509RevocationMode.NoCheck,
-                },
-                cancellationToken);
+            // A connection that does not finish the handshake in time is dropped (FNP-WIN-07).
+            using (var handshake = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
+            {
+                handshake.CancelAfter(_handshakeTimeout);
+
+                await ssl.AuthenticateAsServerAsync(
+                    new SslServerAuthenticationOptions
+                    {
+                        ServerCertificate = _certificate.Certificate,
+                        ClientCertificateRequired = true,
+                        EnabledSslProtocols = SslProtocols.Tls13,
+                        CertificateRevocationCheckMode = System.Security.Cryptography.X509Certificates.X509RevocationMode.NoCheck,
+                    },
+                    handshake.Token);
+            }
 
             // The phone is who its TLS certificate says, never what a message claims (S5).
             var fingerprint = Convert.ToHexStringLower(SHA256.HashData(ssl.RemoteCertificate!.GetRawCertData()));
@@ -314,6 +344,12 @@ public sealed class ControlServer(
                     // A camera or screen stream: its own connection, so video never holds up the control messages.
                     if (_devices.All.FirstOrDefault(d => d.CertificateSha256 == fingerprint) is { } streaming && _mediaStreams is not null)
                     {
+                        if (MediaStreamAllowed?.Invoke(streaming) != true)
+                        {
+                            _logger.LogWarning("Media stream from {Name} refused: not the phone in use", streaming.Name);
+                            return;
+                        }
+
                         await _mediaStreams.HandleAsync(streaming, first.MediaStreamOpen, ssl, cancellationToken);
                     }
 
@@ -370,6 +406,7 @@ public sealed class ControlServer(
 
             await ssl.DisposeAsync();
             client.Dispose();
+            _connectionSlots.Release();
         }
     }
 
@@ -418,6 +455,42 @@ public sealed class ControlServer(
         {
             _logger.LogInformation("Pairing from {Name} refused: token invalid or expired", pairing.DeviceName);
             await EnvelopeFraming.WriteAsync(ssl, new Envelope { Version = 1, Id = 1, ReplyTo = request.Id, PairingResult = new PairingResult { Accepted = false, Failure = PairingFailure.TokenInvalid } }, cancellationToken);
+            return null;
+        }
+
+        // A device id that is already paired with another certificate is not taken over: the id comes from the phone,
+        // so a second phone claiming it would replace the first one's key and certificate (FNP-WIN-02). The user has to
+        // forget the old phone first.
+        if (_devices.All.Any(d => d.DeviceId == pairing.DeviceId && d.CertificateSha256 != fingerprint))
+        {
+            _logger.LogWarning("Pairing from {Name} refused: device id already paired with another certificate", pairing.DeviceName);
+            await EnvelopeFraming.WriteAsync(ssl, new Envelope { Version = 1, Id = 1, ReplyTo = request.Id, PairingResult = new PairingResult { Accepted = false, Failure = PairingFailure.RejectedByUser } }, cancellationToken);
+            return null;
+        }
+
+        // The PC's user allows each new pairing; without someone listening for the request nothing is paired.
+        if (PairingApprovalRequested is null)
+        {
+            await EnvelopeFraming.WriteAsync(ssl, new Envelope { Version = 1, Id = 1, ReplyTo = request.Id, PairingResult = new PairingResult { Accepted = false, Failure = PairingFailure.RejectedByUser } }, cancellationToken);
+            return null;
+        }
+
+        var approval = new PairingApproval(pairing.DeviceName, pairing.Platform);
+        PairingApprovalRequested.Invoke(this, approval);
+        var allowed = false;
+
+        try
+        {
+            allowed = await approval.Decision.WaitAsync(_approvalTimeout, cancellationToken);
+        }
+        catch (TimeoutException)
+        {
+            _logger.LogInformation("Pairing from {Name} not answered in time", pairing.DeviceName);
+        }
+
+        if (!allowed)
+        {
+            await EnvelopeFraming.WriteAsync(ssl, new Envelope { Version = 1, Id = 1, ReplyTo = request.Id, PairingResult = new PairingResult { Accepted = false, Failure = PairingFailure.RejectedByUser } }, cancellationToken);
             return null;
         }
 
