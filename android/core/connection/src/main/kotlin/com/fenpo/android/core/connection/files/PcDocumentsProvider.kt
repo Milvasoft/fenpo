@@ -137,7 +137,10 @@ class PcDocumentsProvider : DocumentsProvider() {
         val access = ParcelFileDescriptor.parseMode(mode)
         if (mode.contains('w')) return openForUpload(path, access)
         val entry = blocking(signal) { folders.entry(path) } ?: throw FileNotFoundException(path)
-        val file = File(File(requireNotNull(context).cacheDir, CACHE_FOLDER), cacheName(entry))
+        val folder = File(requireNotNull(context).cacheDir, CACHE_FOLDER)
+        val file = File(folder, cacheName(entry))
+        // The name is made here, never taken from the PC; this only makes sure it stayed in the folder.
+        if (file.canonicalFile.parentFile != folder.canonicalFile) throw FileNotFoundException(path)
         if (!file.exists()) blocking(signal) { folders.fetch(path, file) }
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
     }
@@ -279,9 +282,12 @@ class PcDocumentsProvider : DocumentsProvider() {
             }
         }
 
-    /** One cached copy per path and version: a file changed on the PC is downloaded again. */
+    /**
+     * One cached copy per path and version: a file changed on the PC is downloaded again. The name is
+     * only a digest, never the PC's file name, so a name like "../x" cannot leave the cache folder.
+     */
     private fun cacheName(entry: FolderEntry): String =
-        digest("${entry.path}|${entry.size}|${entry.modified_at?.toEpochMilli()}") + "-" + entry.name
+        digest("${entry.path}|${entry.size}|${entry.modified_at?.toEpochMilli()}")
 
     /** Runs a request to the PC on this binder thread; the picker's cancel ends it. */
     private fun <T> blocking(
