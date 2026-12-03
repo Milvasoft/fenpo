@@ -101,12 +101,16 @@ public sealed partial class VirtualCameraService(CameraService camera, ISettings
         }
 
         // An installed package lives in WindowsApps, which the elevated command may not read; Fenpo can, so the DLL
-        // goes through Fenpo's temporary folder.
+        // goes through Fenpo's temporary folder. That folder is writable by this user, so the elevated command checks
+        // the copy it registers against the hash of the packaged DLL (FNP-WIN-03): a file swapped in between is never
+        // registered, and once copied to Program Files only administrators can change it.
         var source = Path.Combine(ApplicationData.Current.TemporaryFolder.Path, _dllName);
         File.Copy(PackagedPath, source, overwrite: true);
+        var expectedHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(PackagedPath)));
         var target = Path.Combine(InstallFolder, _dllName);
         var oldCopies = Path.Combine(InstallFolder, "*.old");
-        var data =Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Fenpo", "Camera");
+        var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Fenpo", "Camera");
+        var verify = $"powershell -NoProfile -ExecutionPolicy Bypass -Command \"if ((Get-FileHash -LiteralPath '{target}' -Algorithm SHA256).Hash -ne '{expectedHash}') {{ Remove-Item -LiteralPath '{target}' -Force; exit 1 }}\"";
 
         // Frame Server holds the old DLL while it runs; it starts again when an app opens a camera. Fenpo itself holds
         // it too once the camera was created, and a loaded DLL cannot be overwritten but can be renamed; a renamed copy
@@ -118,10 +122,12 @@ public sealed partial class VirtualCameraService(CameraService camera, ISettings
             $"mkdir \"{InstallFolder}\" 2>nul",
             $"del /f /q \"{oldCopies}\" >nul 2>&1",
             $"if exist \"{target}\" move /y \"{target}\" \"{target}.{Guid.NewGuid():N}.old\" >nul",
-            $"copy /y \"{source}\" \"{target}\" >nul",
+            $"copy /y \"{source}\" \"{target}\" >nul && {verify} && regsvr32 /s \"{target}\"",
+            // The log folder is recreated: a folder or junction that a standard user may have put there is removed first
+            // (rmdir /s does not follow junctions), so Local Service never writes through someone else's link (FNP-WIN-09).
+            $"rmdir /s /q \"{data}\" >nul 2>&1",
             $"mkdir \"{data}\" 2>nul",
-            $"icacls \"{data}\" /grant *S-1-5-19:(OI)(CI)M >nul",
-            $"regsvr32 /s \"{target}\"");
+            $"icacls \"{data}\" /grant *S-1-5-19:(OI)(CI)M >nul");
 
         var approved = await RunElevatedAsync(command);
         File.Delete(source);
