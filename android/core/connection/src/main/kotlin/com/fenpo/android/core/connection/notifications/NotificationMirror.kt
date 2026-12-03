@@ -71,6 +71,7 @@ class NotificationMirror
         private val converter = NotificationConverter(context)
         private val seq = AtomicLong()
         private val sentKeys = ConcurrentHashMap.newKeySet<String>()
+        private val mirroredApps = ConcurrentHashMap.newKeySet<String>()
         private val sendLock = Mutex()
 
         @Volatile private var listener: NotificationListenerService? = null
@@ -118,6 +119,7 @@ class NotificationMirror
                     converter.hasReply(sbn.notification),
                 )
                 if (!appSettings.isEnabled(sbn.packageName)) return@launch
+                mirroredApps += sbn.packageName
                 val notification = converter.convert(sbn, nextSeq(), preExisting = false, update = update)
                 val sent = sendBest(notification)
                 Log.d(
@@ -164,6 +166,7 @@ class NotificationMirror
                 var sent = 0
                 for (sbn in active) {
                     if (!shouldMirror(sbn) || !appSettings.isEnabled(sbn.packageName)) continue
+                    mirroredApps += sbn.packageName
                     val full = converter.convert(sbn, nextSeq(), preExisting = true, update = false)
                     val notification = if (path == LinkPath.WIFI) full else NotificationConverter.fitForBle(full)
                     sendLock.withLock { session.send(Envelope.Body.PhoneNotification(notification)) }
@@ -194,11 +197,24 @@ class NotificationMirror
             return true
         }
 
+        /**
+         * The active notification with [key], only if the PC was sent it and it is still mirrored: the
+         * mirror is on, and the app is not turned off. Anything else is treated as gone, so the PC
+         * cannot act on notifications the phone never showed it.
+         */
+        private fun mirroredNotification(key: String): StatusBarNotification? {
+            if (!enabled || key !in sentKeys) return null
+            return listener
+                ?.activeNotifications
+                ?.firstOrNull { it.key == key }
+                ?.takeIf { shouldMirror(it) && appSettings.isEnabled(it.packageName) }
+        }
+
         private fun dismiss(key: String) {
-            val sbn = listener?.activeNotifications?.firstOrNull { it.key == key }
+            val sbn = mirroredNotification(key)
             Log.i(
                 TAG,
-                "Dismiss from the PC: ${sbn?.packageName ?: "already gone"}${if (sbn?.isClearable == false) ", not clearable" else ""}",
+                "Dismiss from the PC: ${sbn?.packageName ?: "not mirrored or already gone"}${if (sbn?.isClearable == false) ", not clearable" else ""}",
             )
             if (sbn?.isClearable == true) listener?.cancelNotification(key)
         }
@@ -207,12 +223,12 @@ class NotificationMirror
             request: RunNotificationAction,
             envelopeId: Long,
         ) {
-            val sbn = listener?.activeNotifications?.firstOrNull { it.key == request.key }
+            val sbn = mirroredNotification(request.key)
             val action = sbn?.notification?.actions?.getOrNull(request.action_index)
             if (action == null) {
                 Log.i(
                     TAG,
-                    "Action ${request.action_index} from the PC: ${if (sbn == null) "notification gone" else "no such action"}",
+                    "Action ${request.action_index} from the PC: ${if (sbn == null) "not mirrored or gone" else "no such action"}",
                 )
                 messenger.send(
                     Envelope.Body.Error(
@@ -268,6 +284,8 @@ class NotificationMirror
             }
 
         private suspend fun sendIcon(appId: String) {
+            // Only icons of apps whose notifications were mirrored: the PC asks for those.
+            if (appId !in mirroredApps) return
             val png = converter.appIcon(appId) ?: return
             // Too large for Bluetooth: the PC asks again once Wi-Fi is up.
             messenger.send(
