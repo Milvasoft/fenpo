@@ -138,9 +138,16 @@ class ShareToPcActivity : ComponentActivity() {
     private fun describe(uri: Uri): String {
         val row =
             runCatching {
-                contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
-                    if (c.moveToFirst()) c.getString(0) to (if (c.isNull(1)) -1L else c.getLong(1)) else null
-                }
+                contentResolver
+                    .query(
+                        uri,
+                        arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE),
+                        null,
+                        null,
+                        null,
+                    )?.use { c ->
+                        if (c.moveToFirst()) c.getString(0) to (if (c.isNull(1)) -1L else c.getLong(1)) else null
+                    }
             }.getOrNull()
         val name = row?.first ?: uri.lastPathSegment ?: getString(R.string.share_file_unnamed)
         val size = row?.second ?: -1L
