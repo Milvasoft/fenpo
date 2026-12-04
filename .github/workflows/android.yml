@@ -12,12 +12,18 @@ on:
       - "android/**"
       - "protocol/**"
       - ".github/workflows/android.yml"
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Also build an unsigned release bundle (.aab), signed with the upload key afterwards on Buğra's PC"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: android-${{ github.ref }}
+  group: android-${{ github.ref }}-${{ inputs.release && 'release' || 'build' }}
   cancel-in-progress: true
 
 jobs:
@@ -59,3 +65,17 @@ jobs:
         with:
           name: fenpo-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      # Without the upload key's settings app/build.gradle.kts builds the bundle unsigned; the key stays on Buğra's PC,
+      # where the bundle is signed with jarsigner before it goes to Play.
+      - name: Build unsigned release bundle
+        if: github.event_name == 'workflow_dispatch' && inputs.release
+        run: ./gradlew :app:bundleRelease
+
+      - name: Upload release bundle
+        if: github.event_name == 'workflow_dispatch' && inputs.release
+        uses: actions/upload-artifact@v6
+        with:
+          name: fenpo-release-aab-unsigned
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
