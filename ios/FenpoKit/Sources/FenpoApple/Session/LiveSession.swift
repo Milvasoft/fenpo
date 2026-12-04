@@ -669,7 +669,6 @@ public final class FenpoServices {
         public let build: String
     }
 }
-#endif
 
 /// A link the PC asked to open. It opens only after the user taps the notification that asks for it.
 public enum PCLink {
@@ -687,3 +686,4 @@ public enum PCLink {
         return url
     }
 }
+#endif
