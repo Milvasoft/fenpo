@@ -17,6 +17,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.core.content.IntentCompat
@@ -110,7 +111,7 @@ class ShareToPcActivity : ComponentActivity() {
         onConfirmed: suspend () -> Unit,
     ) {
         setContent {
-            val mode by settingsRepository.settings.map { it.themeMode }.collectAsState(ThemeMode.SYSTEM)
+            val mode by remember { settingsRepository.settings.map { it.themeMode } }.collectAsState(ThemeMode.SYSTEM)
             val dark =
                 when (mode) {
                     ThemeMode.LIGHT -> false

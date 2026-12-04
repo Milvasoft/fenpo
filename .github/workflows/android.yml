@@ -18,6 +18,10 @@ on:
         description: "Also build an unsigned release bundle (.aab), signed with the upload key afterwards on Buğra's PC"
         type: boolean
         default: false
+      record_screenshots:
+        description: "Record the reference screenshots again instead of checking them, and upload them (no SDK on Buğra's PC)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -49,7 +53,20 @@ jobs:
 
       # Formatting, lint, unit tests (JVM and Robolectric), screenshot comparison in both themes
       # and both languages, and a debug APK. AGP 9 runs Android unit tests for debug only.
+      - name: Record reference screenshots
+        if: github.event_name == 'workflow_dispatch' && inputs.record_screenshots
+        run: ./gradlew recordRoborazziDebug
+
+      - name: Upload recorded screenshots
+        if: github.event_name == 'workflow_dispatch' && inputs.record_screenshots
+        uses: actions/upload-artifact@v6
+        with:
+          name: roborazzi-recorded
+          path: android/**/src/test/screenshots/*.png
+          if-no-files-found: error
+
       - name: Check and build
+        if: github.event_name != 'workflow_dispatch' || !inputs.record_screenshots
         run: ./gradlew spotlessCheck lintDebug test verifyRoborazziDebug assembleDebug
 
       - name: Upload screenshot diffs
