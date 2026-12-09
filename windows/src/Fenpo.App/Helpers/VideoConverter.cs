@@ -1,9 +1,7 @@
 using System.Runtime.InteropServices;
 using DirectN;
-using DirectN.Extensions.Com;
 using Fenpo.Video;
 using Microsoft.Extensions.Logging;
-using ComObject = DirectN.Extensions.Com.ComObject;
 
 namespace Fenpo.App.Helpers;
 
@@ -12,7 +10,8 @@ namespace Fenpo.App.Helpers;
 /// at the stream's size, so neither the picture nor a pixel of it goes through the processor. It owns the D3D11
 /// device the decoder decodes on and <see cref="Controls.LiveVideoView"/> presents with. On a PC without a graphics
 /// card that decodes video (the basic display driver, a virtual machine) <see cref="TryCreate"/> gives null and the
-/// player converts on the processor.
+/// player converts on the processor. Every object is a raw COM pointer released here: managed wrappers of these
+/// objects were released again by the finalizer, after the device was gone, and took Fenpo down.
 /// </summary>
 public sealed unsafe partial class VideoConverter : IDisposable
 {
@@ -21,34 +20,22 @@ public sealed unsafe partial class VideoConverter : IDisposable
 
     private readonly ILogger _logger;
     private readonly Dictionary<(nint Texture, uint Slice), nint> _inputViews = [];
-    // Wrappers made by ComObject.FromPointer hold their own reference and are left to the garbage collector:
-    // disposing one releases it twice.
-    private readonly ID3D11Device _deviceObject;
-    private readonly ID3D11VideoDevice _video;
-    private readonly ID3D11VideoContext _videoContext;
     private nint _device;
-    private IComObject<ID3D11VideoProcessorEnumerator>? _enumerator;
-    private IComObject<ID3D11VideoProcessor>? _processor;
-    private ID3D11VideoProcessorOutputView? _outputView;
+    private nint _video;
+    private nint _videoContext;
+    private nint _enumerator;
+    private nint _processor;
     private nint _output;
+    private nint _outputView;
     private (int Width, int Height) _input;
     private (uint Width, uint Height) _size;
 
-    private VideoConverter(nint device, ILogger logger)
+    private VideoConverter(nint device, nint video, nint videoContext, ILogger logger)
     {
         _device = device;
+        _video = video;
+        _videoContext = videoContext;
         _logger = logger;
-        _deviceObject = ComObject.FromPointer<ID3D11Device>(device)?.Object ?? throw new InvalidOperationException("ID3D11Device");
-        Check(Marshal.QueryInterface(device, in IidVideoDevice, out var video), "ID3D11VideoDevice");
-        _video = ComObject.FromPointer<ID3D11VideoDevice>(video)?.Object ?? throw new InvalidOperationException("ID3D11VideoDevice");
-        Marshal.Release(video);
-
-        _deviceObject.GetImmediateContext(out var context);
-        using var contextObject = new ComObject<ID3D11DeviceContext>(context);
-        nint videoContext = 0;
-        ComObject.WithComInstance(contextObject, unknown => Check(Marshal.QueryInterface(unknown, in IidVideoContext, out videoContext), "ID3D11VideoContext"));
-        _videoContext = ComObject.FromPointer<ID3D11VideoContext>(videoContext)?.Object ?? throw new InvalidOperationException("ID3D11VideoContext");
-        Marshal.Release(videoContext);
     }
 
     /// <summary>
@@ -77,19 +64,20 @@ public sealed unsafe partial class VideoConverter : IDisposable
             return null;
         }
 
-        Marshal.Release(context);
         H264Decoder.EnableMultithread(device);
+        nint video = 0, videoContext = 0;
 
-        try
+        if (Marshal.QueryInterface(device, in IidVideoDevice, out video) < 0 || Marshal.QueryInterface(context, in IidVideoContext, out videoContext) < 0)
         {
-            return new VideoConverter(device, logger);
-        }
-        catch (Exception exception) when (exception is COMException or InvalidOperationException or InvalidCastException)
-        {
-            logger.LogInformation("The graphics card has no video processor ({Reason}); pictures are converted on the processor", exception.Message);
-            Marshal.Release(device);
+            logger.LogInformation("The graphics card has no video processor; pictures are converted on the processor");
+            Release(ref video);
+            Release(ref context);
+            Release(ref device);
             return null;
         }
+
+        Release(ref context);
+        return new VideoConverter(device, video, videoContext, logger);
     }
 
     /// <summary>
@@ -100,7 +88,7 @@ public sealed unsafe partial class VideoConverter : IDisposable
     /// <param name="height">Output height; the decoder's padding lines below it are left out.</param>
     public void Convert(in Nv12Picture picture, uint width, uint height)
     {
-        if (_processor is null || _input != (picture.Width, picture.Height) || _size != (width, height))
+        if (_processor == 0 || _input != (picture.Width, picture.Height) || _size != (width, height))
         {
             Prepare(picture.Width, picture.Height, width, height);
         }
@@ -111,18 +99,40 @@ public sealed unsafe partial class VideoConverter : IDisposable
             pInputSurface = InputView(picture.Texture, picture.Subresource),
         };
 
-        _videoContext.VideoProcessorBlt(_processor!.Object, _outputView!, 0, 1, [stream]).ThrowOnError();
+        // ID3D11VideoContext::VideoProcessorBlt
+        Check(((delegate* unmanaged[Stdcall]<nint, nint, nint, uint, uint, D3D11_VIDEO_PROCESSOR_STREAM*, int>)Slot(_videoContext, 53))(_videoContext, _processor, _outputView, 0, 1, &stream), "VideoProcessorBlt");
+    }
+
+    /// <summary>
+    /// Drops the views of the decoder's textures; called when the decoder is made again, as its textures change.
+    /// </summary>
+    public void ForgetInputs()
+    {
+        foreach (var view in _inputViews.Values)
+        {
+            Marshal.Release(view);
+        }
+
+        _inputViews.Clear();
     }
 
     /// <inheritdoc/>
     public void Dispose()
     {
         DropProcessor();
+        Release(ref _videoContext);
+        Release(ref _video);
+        Release(ref _device);
+    }
 
-        if (_device != 0)
+    private static nint Slot(nint instance, int slot) => (*(nint**)instance)[slot];
+
+    private static void Release(ref nint pointer)
+    {
+        if (pointer != 0)
         {
-            Marshal.Release(_device);
-            _device = 0;
+            Marshal.Release(pointer);
+            pointer = 0;
         }
     }
 
@@ -151,11 +161,15 @@ public sealed unsafe partial class VideoConverter : IDisposable
             OutputHeight = height,
             Usage = D3D11_VIDEO_USAGE.D3D11_VIDEO_USAGE_OPTIMAL_SPEED,
         };
-        _video.CreateVideoProcessorEnumerator(content, out var enumerator).ThrowOnError();
-        _enumerator = new ComObject<ID3D11VideoProcessorEnumerator>(enumerator);
-        _video.CreateVideoProcessor(enumerator, 0, out var processor).ThrowOnError();
-        _processor = new ComObject<ID3D11VideoProcessor>(processor);
 
+        // ID3D11VideoDevice::CreateVideoProcessorEnumerator, CreateVideoProcessor
+        nint enumerator, processor;
+        Check(((delegate* unmanaged[Stdcall]<nint, D3D11_VIDEO_PROCESSOR_CONTENT_DESC*, nint*, int>)Slot(_video, 10))(_video, &content, &enumerator), "CreateVideoProcessorEnumerator");
+        _enumerator = enumerator;
+        Check(((delegate* unmanaged[Stdcall]<nint, nint, uint, nint*, int>)Slot(_video, 4))(_video, enumerator, 0, &processor), "CreateVideoProcessor");
+        _processor = processor;
+
+        // ID3D11Device::CreateTexture2D: the BGRA target, a render target.
         var texture = new D3D11_TEXTURE2D_DESC
         {
             Width = width,
@@ -168,24 +182,25 @@ public sealed unsafe partial class VideoConverter : IDisposable
             BindFlags = 0x20, // D3D11_BIND_RENDER_TARGET
         };
         nint output;
-        _deviceObject.CreateTexture2D(texture, 0, (nint)(&output)).ThrowOnError();
+        Check(((delegate* unmanaged[Stdcall]<nint, D3D11_TEXTURE2D_DESC*, nint, nint*, int>)Slot(_device, 5))(_device, &texture, 0, &output), "CreateTexture2D");
         _output = output;
 
-        var outputResource = ComObject.FromPointer<ID3D11Resource>(output)?.Object ?? throw new InvalidOperationException("ID3D11Resource");
+        // ID3D11VideoDevice::CreateVideoProcessorOutputView
         var viewDescription = new D3D11_VIDEO_PROCESSOR_OUTPUT_VIEW_DESC { ViewDimension = D3D11_VPOV_DIMENSION.D3D11_VPOV_DIMENSION_TEXTURE2D };
-        nint view;
-        _video.CreateVideoProcessorOutputView(outputResource, enumerator, viewDescription, (nint)(&view)).ThrowOnError();
-        _outputView = ComObject.FromPointer<ID3D11VideoProcessorOutputView>(view)?.Object ?? throw new InvalidOperationException("ID3D11VideoProcessorOutputView");
-        Marshal.Release(view);
+        nint outputView;
+        Check(((delegate* unmanaged[Stdcall]<nint, nint, nint, D3D11_VIDEO_PROCESSOR_OUTPUT_VIEW_DESC*, nint*, int>)Slot(_video, 9))(_video, output, enumerator, &viewDescription, &outputView), "CreateVideoProcessorOutputView");
+        _outputView = outputView;
 
-        var context = _videoContext;
-        context.VideoProcessorSetStreamFrameFormat(processor, 0, D3D11_VIDEO_FRAME_FORMAT.D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE);
-        context.VideoProcessorSetStreamColorSpace(processor, 0, new D3D11_VIDEO_PROCESSOR_COLOR_SPACE { _bitfield = 0b01_0100 }); // BT.709, 16-235
-        context.VideoProcessorSetOutputColorSpace(processor, new D3D11_VIDEO_PROCESSOR_COLOR_SPACE { _bitfield = 0 }); // RGB 0-255
-        context.VideoProcessorSetStreamAutoProcessingMode(processor, 0, false);
-
+        // ID3D11VideoContext: SetStreamFrameFormat, SetStreamColorSpace, SetOutputColorSpace,
+        // SetStreamAutoProcessingMode, SetStreamSourceRect.
+        ((delegate* unmanaged[Stdcall]<nint, nint, uint, D3D11_VIDEO_FRAME_FORMAT, void>)Slot(_videoContext, 27))(_videoContext, processor, 0, D3D11_VIDEO_FRAME_FORMAT.D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE);
+        var streamSpace = new D3D11_VIDEO_PROCESSOR_COLOR_SPACE { _bitfield = 0b01_0100 }; // BT.709, 16-235
+        ((delegate* unmanaged[Stdcall]<nint, nint, uint, D3D11_VIDEO_PROCESSOR_COLOR_SPACE*, void>)Slot(_videoContext, 28))(_videoContext, processor, 0, &streamSpace);
+        var outputSpace = new D3D11_VIDEO_PROCESSOR_COLOR_SPACE { _bitfield = 0 }; // RGB 0-255
+        ((delegate* unmanaged[Stdcall]<nint, nint, D3D11_VIDEO_PROCESSOR_COLOR_SPACE*, void>)Slot(_videoContext, 15))(_videoContext, processor, &outputSpace);
+        ((delegate* unmanaged[Stdcall]<nint, nint, uint, int, void>)Slot(_videoContext, 37))(_videoContext, processor, 0, 0);
         var source = new Rect { Right = Math.Min(inputWidth, (int)width), Bottom = Math.Min(inputHeight, (int)height) };
-        context.VideoProcessorSetStreamSourceRect(processor, 0, true, (nint)(&source));
+        ((delegate* unmanaged[Stdcall]<nint, nint, uint, int, Rect*, void>)Slot(_videoContext, 30))(_videoContext, processor, 0, 1, &source);
 
         _input = (inputWidth, inputHeight);
         _size = (width, height);
@@ -200,36 +215,21 @@ public sealed unsafe partial class VideoConverter : IDisposable
             return view;
         }
 
-        var resource = ComObject.FromPointer<ID3D11Resource>(texture)?.Object ?? throw new InvalidOperationException("ID3D11Resource");
+        // ID3D11VideoDevice::CreateVideoProcessorInputView; the view holds its texture, so the pointer stays a valid key.
         var description = new D3D11_VIDEO_PROCESSOR_INPUT_VIEW_DESC { ViewDimension = D3D11_VPIV_DIMENSION.D3D11_VPIV_DIMENSION_TEXTURE2D };
         description.Anonymous.Texture2D.ArraySlice = slice;
-        _video.CreateVideoProcessorInputView(resource, _enumerator!.Object, description, (nint)(&view)).ThrowOnError();
-
-        // The view holds its texture; the texture's pointer stays a valid key while the view lives.
+        Check(((delegate* unmanaged[Stdcall]<nint, nint, nint, D3D11_VIDEO_PROCESSOR_INPUT_VIEW_DESC*, nint*, int>)Slot(_video, 8))(_video, texture, _enumerator, &description, &view), "CreateVideoProcessorInputView");
         _inputViews[(texture, slice)] = view;
         return view;
     }
 
     private void DropProcessor()
     {
-        foreach (var view in _inputViews.Values)
-        {
-            Marshal.Release(view);
-        }
-
-        _inputViews.Clear();
-        _outputView = null;
-
-        if (_output != 0)
-        {
-            Marshal.Release(_output);
-            _output = 0;
-        }
-
-        _processor?.Dispose();
-        _processor = null;
-        _enumerator?.Dispose();
-        _enumerator = null;
+        ForgetInputs();
+        Release(ref _outputView);
+        Release(ref _output);
+        Release(ref _processor);
+        Release(ref _enumerator);
     }
 
     [LibraryImport("d3d11.dll")]

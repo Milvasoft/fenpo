@@ -207,7 +207,7 @@ public partial class CameraSource :
                     using var handler = new ComObject<IMFMediaTypeHandler>(handlerObject);
                     handler.Object.GetCurrentMediaType(out var typeObject).ThrowOnError();
                     using var type = new ComObject<IMFMediaType>(typeObject);
-                    _stream.Start(type.Object).ThrowOnError();
+                    _stream.Start(type).ThrowOnError();
                 }
                 else if (!selected && running)
                 {

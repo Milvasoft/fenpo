@@ -194,6 +194,7 @@ public sealed class LiveH264Player : IDisposable
         {
             _logger.LogWarning("Decoding the live stream failed, starting again at the next key frame: {Reason}", exception.Message);
             _decoder.Reset();
+            _converter?.ForgetInputs();
             _decoding = false;
             AskForKeyFrame();
         }
