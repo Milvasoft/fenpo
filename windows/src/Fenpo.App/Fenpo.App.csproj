@@ -89,6 +89,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The decoder Fenpo Kamera uses, on the graphics card when there is one. -->
+    <Compile Include="..\Fenpo.VirtualCamera\H264Decoder.cs" Link="Helpers\H264Decoder.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Fenpo.Core\Fenpo.Core.csproj" />
     <ProjectReference Include="..\Fenpo.Bluetooth\Fenpo.Bluetooth.csproj" />
     <ProjectReference Include="..\Fenpo.Transport\Fenpo.Transport.csproj" />

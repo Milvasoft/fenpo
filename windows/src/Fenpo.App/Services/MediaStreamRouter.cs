@@ -70,7 +70,10 @@ public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService 
             while (await EnvelopeFraming.ReadFrameAsync(stream, cancellationToken) is { } frame)
             {
                 var packet = StreamPacket.Parser.ParseFrom(frame);
-                var dropped = packets.Reader.Count > _maxQueued && !packet.KeyFrame && !packet.CodecConfig;
+                // Twice that means nobody plays it (the camera serves only Fenpo Kamera while the Camera page is closed):
+                // key frames go too, so the backlog stays bounded.
+                var queued = packets.Reader.Count;
+                var dropped = queued > _maxQueued && !packet.CodecConfig && (!packet.KeyFrame || queued > _maxQueued * 2);
                 traffic.Add(frame.Length, packets.Reader.Count, dropped);
 
                 // Fenpo Kamera gets every camera frame as it arrives, whatever the preview does.

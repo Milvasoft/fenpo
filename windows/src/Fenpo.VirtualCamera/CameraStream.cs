@@ -1,29 +1,29 @@
 namespace Fenpo.VirtualCamera;
 
 /// <summary>
-/// The virtual camera's video stream: NV12 1920x1080 at 30 fps. Every requested sample gets the newest decoded frame
+/// The virtual camera's video stream: NV12 at 30 fps, 1920x1080 or 1280x720 as the app picks (a smaller picture is
+/// less work for every PC, above all one without a graphics card). Every requested sample gets the newest decoded frame
 /// from the phone (<see cref="PhoneFrames"/>), or a placeholder while the phone sends nothing.
 /// </summary>
 [GeneratedComClass]
 public partial class CameraStream : IMFAttributes, IMFMediaStream2, IMFMediaStream, IMFMediaEventGenerator, IKsControl, IDisposable
 {
-    /// <summary>Frame width.</summary>
-    public const int Width = 1920;
-
-    /// <summary>Frame height.</summary>
-    public const int Height = 1080;
-
     private const uint _allocatorSamples = 10;
+
+    // The sizes offered, the first the default; the phone is asked for the one the app picks.
+    private static readonly (int Width, int Height)[] _sizes = [(1920, 1080), (1280, 720)];
 
     private readonly Lock _lock = new();
     private readonly CameraSource _source;
-    private readonly PhoneFrames _frames = new(Width, Height);
+    private PhoneFrames _frames = new(_sizes[0].Width, _sizes[0].Height);
+    private AllocatorSample.Filler _fill;
+    private (int Width, int Height) _size = _sizes[0];
     private MFAttributes _attributes = new(nameof(CameraStream));
     private ComObject<IMFMediaEventQueue>? _queue;
     private ComObject<IMFStreamDescriptor>? _descriptor;
     private IComObject<IMFVideoSampleAllocatorEx>? _allocator;
+    private nint _rawAllocator;
     private MF_STREAM_STATE _state = MF_STREAM_STATE.MF_STREAM_STATE_STOPPED;
-    private ulong _delivered;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CameraStream"/> class.
@@ -33,6 +33,7 @@ public partial class CameraStream : IMFAttributes, IMFMediaStream2, IMFMediaStre
     public CameraStream(CameraSource source, uint index)
     {
         _source = source;
+        _fill = _frames.Fill;
         _attributes.Set(Constants.MF_DEVICESTREAM_STREAM_CATEGORY, Constants.PINNAME_VIDEO_CAPTURE);
         _attributes.Set(Constants.MF_DEVICESTREAM_STREAM_ID, index);
         _attributes.Set(Constants.MF_DEVICESTREAM_FRAMESERVER_SHARED, 1u);
@@ -41,23 +42,28 @@ public partial class CameraStream : IMFAttributes, IMFMediaStream2, IMFMediaStre
         Functions.MFCreateEventQueue(out var queue).ThrowOnError();
         _queue = new ComObject<IMFMediaEventQueue>(queue);
 
-        Functions.MFCreateMediaType(out var typeObject).ThrowOnError();
-        using var type = new ComObject<IMFMediaType>(typeObject);
-        type.Set(Constants.MF_MT_MAJOR_TYPE, Constants.MFMediaType_Video);
-        type.Set(Constants.MF_MT_SUBTYPE, Constants.MFVideoFormat_NV12);
-        type.SetSize(Constants.MF_MT_FRAME_SIZE, Width, Height);
-        type.Set(Constants.MF_MT_DEFAULT_STRIDE, (uint)Width);
-        type.Set(Constants.MF_MT_INTERLACE_MODE, (uint)MFVideoInterlaceMode.MFVideoInterlace_Progressive);
-        type.Set(Constants.MF_MT_ALL_SAMPLES_INDEPENDENT, 1u);
-        type.SetRatio(Constants.MF_MT_FRAME_RATE, 30, 1);
-        type.Set(Constants.MF_MT_AVG_BITRATE, (uint)(Width * Height * 12 * 30));
-        type.SetRatio(Constants.MF_MT_PIXEL_ASPECT_RATIO, 1, 1);
+        var types = new IMFMediaType[_sizes.Length];
 
-        var types = new[] { type.Object };
-        Functions.MFCreateStreamDescriptor(index, 1, types, out var descriptor).ThrowOnError();
+        for (var typeIndex = 0; typeIndex < _sizes.Length; typeIndex++)
+        {
+            var (width, height) = _sizes[typeIndex];
+            Functions.MFCreateMediaType(out var type).ThrowOnError();
+            type.SetGUID(Constants.MF_MT_MAJOR_TYPE, Constants.MFMediaType_Video).ThrowOnError();
+            type.SetGUID(Constants.MF_MT_SUBTYPE, Constants.MFVideoFormat_NV12).ThrowOnError();
+            type.SetUINT64(Constants.MF_MT_FRAME_SIZE, ((ulong)width << 32) | (uint)height).ThrowOnError();
+            type.SetUINT32(Constants.MF_MT_DEFAULT_STRIDE, (uint)width).ThrowOnError();
+            type.SetUINT32(Constants.MF_MT_INTERLACE_MODE, (uint)MFVideoInterlaceMode.MFVideoInterlace_Progressive).ThrowOnError();
+            type.SetUINT32(Constants.MF_MT_ALL_SAMPLES_INDEPENDENT, 1u).ThrowOnError();
+            type.SetUINT64(Constants.MF_MT_FRAME_RATE, (30ul << 32) | 1).ThrowOnError();
+            type.SetUINT32(Constants.MF_MT_AVG_BITRATE, (uint)(width * height * 12 * 30)).ThrowOnError();
+            type.SetUINT64(Constants.MF_MT_PIXEL_ASPECT_RATIO, (1ul << 32) | 1).ThrowOnError();
+            types[typeIndex] = type;
+        }
+
+        Functions.MFCreateStreamDescriptor(index, (uint)types.Length, types, out var descriptor).ThrowOnError();
         descriptor.GetMediaTypeHandler(out var handlerObject).ThrowOnError();
         using var handler = new ComObject<IMFMediaTypeHandler>(handlerObject);
-        handler.Object.SetCurrentMediaType(type.Object).ThrowOnError();
+        handler.Object.SetCurrentMediaType(types[0]).ThrowOnError();
         _descriptor = new ComObject<IMFStreamDescriptor>(descriptor);
     }
 
@@ -80,6 +86,7 @@ public partial class CameraStream : IMFAttributes, IMFMediaStream2, IMFMediaStre
 
         if (type is not null)
         {
+            UseSize(type);
             allocator.Object.InitializeSampleAllocator(_allocatorSamples, type).ThrowOnError();
         }
 
@@ -116,6 +123,32 @@ public partial class CameraStream : IMFAttributes, IMFMediaStream2, IMFMediaStre
         _queue?.Object.Shutdown();
     }
 
+    // The app picked a size: the frames are made at that size from now on.
+    private void UseSize(IMFMediaType type)
+    {
+        if (!type.GetUINT64(Constants.MF_MT_FRAME_SIZE, out var packed).IsSuccess)
+        {
+            return;
+        }
+
+        var size = ((int)(packed >> 32), (int)(packed & 0xFFFFFFFF));
+
+        lock (_lock)
+        {
+            if (size == _size)
+            {
+                return;
+            }
+
+            _frames.Dispose();
+            _frames = new PhoneFrames(size.Item1, size.Item2);
+            _fill = _frames.Fill;
+            _size = size;
+        }
+
+        ComServer.Log($"The app picked {size.Item1}x{size.Item2}");
+    }
+
     /// <summary>
     /// Takes Frame Server's sample allocator.
     /// </summary>
@@ -129,7 +162,14 @@ public partial class CameraStream : IMFAttributes, IMFMediaStream2, IMFMediaStre
         }
 
         _allocator = ComObject.FromPointer<IMFVideoSampleAllocatorEx>(allocator);
-        return _allocator is null ? Constants.E_NOINTERFACE : Constants.S_OK;
+        var raw = AllocatorSample.Query(allocator);
+
+        if (Interlocked.Exchange(ref _rawAllocator, raw) is var old and not 0)
+        {
+            Marshal.Release(old);
+        }
+
+        return _allocator is null || raw == 0 ? Constants.E_NOINTERFACE : Constants.S_OK;
     }
 
     /// <summary>
@@ -146,34 +186,22 @@ public partial class CameraStream : IMFAttributes, IMFMediaStream2, IMFMediaStre
         {
             lock (_lock)
             {
-                if (_allocator is not { } allocator || _queue is not { } queue)
+                if (_rawAllocator == 0 || _queue is not { } queue)
                 {
                     return Constants.MF_E_SHUTDOWN;
                 }
 
-                allocator.Object.AllocateSample(out var sampleObject).ThrowOnError();
-                using var sample = new ComObject<IMFSample>(sampleObject);
-                sample.Object.SetSampleTime(Functions.MFGetSystemTime()).ThrowOnError();
-                sample.Object.SetSampleDuration(333333).ThrowOnError();
-                sample.Object.GetBufferByIndex(0, out var bufferObject).ThrowOnError();
-                using var buffer = new ComObject<IMFMediaBuffer>(bufferObject);
-                buffer.WithLock((data, length, _) => _frames.Fill(data, (int)length));
-                buffer.Object.SetCurrentLength((uint)(Width * Height * 3 / 2)).ThrowOnError();
+                var sample = AllocatorSample.Make(_rawAllocator, Functions.MFGetSystemTime(), 333333, _size.Width * _size.Height * 3 / 2, token, _fill);
 
-                if (token != 0)
+                try
                 {
-                    sample.Object.SetUnknown(Constants.MFSampleExtension_Token, token).ThrowOnError();
+                    queue.Object.QueueEventParamUnk((uint)MF_EVENT_TYPE.MEMediaSample, Guid.Empty, Constants.S_OK, sample).ThrowOnError();
                 }
-
-                ComObject.WithComInstance(sample, unknown =>
+                finally
                 {
-                    queue.Object.QueueEventParamUnk((uint)MF_EVENT_TYPE.MEMediaSample, Guid.Empty, Constants.S_OK, unknown).ThrowOnError();
-                });
-
-                // Samples go back to the allocator only when their wrappers are collected.
-                if (++_delivered % (_allocatorSamples / 2) == 0)
-                {
-                    GC.Collect();
+                    // The queue holds its own reference; this one goes now, so the sample returns to the allocator as
+                    // soon as the app is done with it.
+                    Marshal.Release(sample);
                 }
 
                 return Constants.S_OK;
@@ -312,6 +340,12 @@ public partial class CameraStream : IMFAttributes, IMFMediaStream2, IMFMediaStre
         Interlocked.Exchange(ref _descriptor, null)?.Dispose();
         Interlocked.Exchange(ref _queue, null)?.Dispose();
         Interlocked.Exchange(ref _allocator, null)?.Dispose();
+
+        if (Interlocked.Exchange(ref _rawAllocator, 0) is var raw and not 0)
+        {
+            Marshal.Release(raw);
+        }
+
         GC.SuppressFinalize(this);
     }
 

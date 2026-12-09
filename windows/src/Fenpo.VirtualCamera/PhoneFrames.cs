@@ -1,32 +1,47 @@
 using Fenpo.Core.Camera;
+using Fenpo.Video;
 
 namespace Fenpo.VirtualCamera;
 
 /// <summary>
 /// The phone's picture for the virtual camera: reads H.264 frames from <see cref="CameraRing"/>, decodes them with
-/// Windows' H.264 decoder to NV12 and keeps the newest frame, scaled to fit by cropping or centring. While the phone
-/// sends nothing it shows a dark placeholder, and Fenpo.exe sees that an app has the camera open (it then starts the
-/// phone's camera).
+/// Windows' H.264 decoder to NV12 (on the graphics card when there is one, <see cref="H264Decoder"/>) and keeps the
+/// newest frame, scaled to fit by cropping or centring. While the phone sends nothing it shows a dark placeholder, and
+/// Fenpo.exe sees that an app has the camera open (it then starts the phone's camera).
 /// </summary>
-public sealed unsafe partial class PhoneFrames(int width, int height) : IDisposable
+public sealed unsafe partial class PhoneFrames : IDisposable
 {
     private static readonly TimeSpan _stale = TimeSpan.FromSeconds(2);
 
-    private readonly int _width = width;
-    private readonly int _height = height;
-    private readonly byte[] _latest = Placeholder(width, height);
+    private readonly int _width;
+    private readonly int _height;
+    private readonly byte[] _latest;
     private readonly byte[] _packet = new byte[CameraRing.MaxFrame];
+    private readonly H264Decoder _decoder;
+    private readonly H264Decoder.PictureHandler _onPicture;
     private nint _mapping;
     private byte* _memory;
     private long _last;
-    private IComObject<IMFTransform>? _decoder;
-    private int _decodedWidth;
-    private int _decodedHeight;
-    private int _decodedStride;
+    private bool _decoding;
     private bool _hasPicture;
 
     /// <summary>
-    /// An app opened the camera: the ring is opened (created the first time) and marked in use.
+    /// Initializes a new instance of the <see cref="PhoneFrames"/> class.
+    /// </summary>
+    /// <param name="width">The camera's width.</param>
+    /// <param name="height">The camera's height.</param>
+    public PhoneFrames(int width, int height)
+    {
+        _width = width;
+        _height = height;
+        _latest = Placeholder(width, height);
+        _decoder = new H264Decoder((uint)width, (uint)height, 0, useGpu: true, ComServer.Log);
+        _onPicture = OnPicture;
+    }
+
+    /// <summary>
+    /// An app opened the camera: the ring is opened (created the first time), marked in use and told the size the app
+    /// picked.
     /// </summary>
     public void Start()
     {
@@ -34,6 +49,7 @@ public sealed unsafe partial class PhoneFrames(int width, int height) : IDisposa
 
         if (_memory != null)
         {
+            CameraRing.SetRequestedSize(_memory, _width, _height);
             CameraRing.SetReader(_memory, active: true);
         }
     }
@@ -48,8 +64,8 @@ public sealed unsafe partial class PhoneFrames(int width, int height) : IDisposa
             CameraRing.SetReader(_memory, active: false);
         }
 
-        _decoder?.Dispose();
-        _decoder = null;
+        _decoder.Reset();
+        _decoding = false;
         _last = 0;
     }
 
@@ -93,6 +109,7 @@ public sealed unsafe partial class PhoneFrames(int width, int height) : IDisposa
     public void Dispose()
     {
         Stop();
+        _decoder.Dispose();
 
         if (_memory != null)
         {
@@ -155,136 +172,51 @@ public sealed unsafe partial class PhoneFrames(int width, int height) : IDisposa
         while (CameraRing.TryRead(_memory, _last, _packet, out var frame))
         {
             // A jump means frames were skipped: the decoder starts again at the key frame.
-            if (frame.Sequence != _last + 1 && _decoder is not null)
+            if (frame.Sequence != _last + 1 && _decoding)
             {
-                _decoder.Object.ProcessMessage(MFT_MESSAGE_TYPE.MFT_MESSAGE_COMMAND_FLUSH, 0);
+                _decoder.Flush();
             }
 
             _last = frame.Sequence;
 
-            if (_decoder is null && !frame.KeyFrame)
+            if (!_decoding && !frame.KeyFrame)
             {
                 continue;
             }
 
             try
             {
-                EnsureDecoder();
-                Feed(frame);
-                Drain();
+                _decoder.Decode(new ReadOnlySpan<byte>(_packet, 0, frame.Length), frame.PtsMicroseconds * 10, _onPicture);
+                _decoding = true;
             }
             catch (Exception exception)
             {
                 ComServer.Log($"Decoding failed: {exception.Message}");
-                _decoder?.Dispose();
-                _decoder = null;
+                _decoder.Reset();
+                _decoding = false;
             }
         }
     }
 
-    private void EnsureDecoder()
+    private void OnPicture(in Nv12Picture picture)
     {
-        if (_decoder is not null)
-        {
-            return;
-        }
-
-        var decoder = ComObject.CoCreate<IMFTransform>(Constants.CLSID_MSH264DecoderMFT) ?? throw new InvalidOperationException("No H.264 decoder");
-
-        if (decoder.Object.GetAttributes(out var attributes).IsSuccess && attributes is not null)
-        {
-            attributes.SetUINT32(Constants.MF_LOW_LATENCY, 1);
-        }
-
-        Functions.MFCreateMediaType(out var inputObject).ThrowOnError();
-        using var input = new ComObject<IMFMediaType>(inputObject);
-        input.Set(Constants.MF_MT_MAJOR_TYPE, Constants.MFMediaType_Video);
-        input.Set(Constants.MF_MT_SUBTYPE, Constants.MFVideoFormat_H264);
-        input.SetSize(Constants.MF_MT_FRAME_SIZE, (uint)_width, (uint)_height);
-        input.SetRatio(Constants.MF_MT_FRAME_RATE, 30, 1);
-        decoder.Object.SetInputType(0, input.Object, 0).ThrowOnError();
-        _decoder = decoder;
-        SetOutputType();
-    }
-
-    // NV12 out; the size comes from the stream (a 1080p stream decodes as 1088 lines with a crop).
-    private void SetOutputType()
-    {
-        for (uint index = 0; _decoder!.Object.GetOutputAvailableType(0, index, out var typeObject).IsSuccess; index++)
-        {
-            using var type = new ComObject<IMFMediaType>(typeObject);
-
-            if (type.Object.GetGUID(Constants.MF_MT_SUBTYPE, out var subtype).IsSuccess && subtype == Constants.MFVideoFormat_NV12)
-            {
-                _decoder.Object.SetOutputType(0, type.Object, 0).ThrowOnError();
-                type.Object.GetUINT64(Constants.MF_MT_FRAME_SIZE, out var size).ThrowOnError();
-                _decodedWidth = (int)(size >> 32);
-                _decodedHeight = (int)(size & 0xFFFFFFFF);
-                _decodedStride = type.Object.GetUINT32(Constants.MF_MT_DEFAULT_STRIDE, out var stride).IsSuccess ? (int)stride : _decodedWidth;
-                return;
-            }
-        }
-
-        throw new InvalidOperationException("The decoder offers no NV12 output");
-    }
-
-    private void Feed(CameraRing.FrameInfo frame)
-    {
-        Functions.MFCreateMemoryBuffer((uint)frame.Length, out var bufferObject).ThrowOnError();
-        using var buffer = new ComObject<IMFMediaBuffer>(bufferObject);
-        buffer.WithLock((data, max, _) => new ReadOnlySpan<byte>(_packet, 0, frame.Length).CopyTo(new Span<byte>((void*)data, frame.Length)));
-        buffer.Object.SetCurrentLength((uint)frame.Length).ThrowOnError();
-        Functions.MFCreateSample(out var sampleObject).ThrowOnError();
-        using var sample = new ComObject<IMFSample>(sampleObject);
-        sample.Object.AddBuffer(buffer.Object).ThrowOnError();
-        sample.Object.SetSampleTime(frame.PtsMicroseconds * 10).ThrowOnError();
-        _decoder!.Object.ProcessInput(0, sample.Object, 0).ThrowOnError();
-    }
-
-    private void Drain()
-    {
-        while (true)
-        {
-            _decoder!.Object.GetOutputStreamInfo(0, out var info).ThrowOnError();
-            Functions.MFCreateMemoryBuffer(Math.Max(info.cbSize, (uint)(_decodedStride * _decodedHeight * 3 / 2)), out var bufferObject).ThrowOnError();
-            using var buffer = new ComObject<IMFMediaBuffer>(bufferObject);
-            Functions.MFCreateSample(out var sampleObject).ThrowOnError();
-            using var sample = new ComObject<IMFSample>(sampleObject);
-            sample.Object.AddBuffer(buffer.Object).ThrowOnError();
-
-            var output = new MFT_OUTPUT_DATA_BUFFER[1];
-            HRESULT result = Constants.S_OK;
-            ComObject.WithComInstance(sample, unknown =>
-            {
-                output[0].pSample = unknown;
-                result = _decoder.Object.ProcessOutput(0, 1, output, out _);
-            });
-
-            if (result == Constants.MF_E_TRANSFORM_NEED_MORE_INPUT)
-            {
-                return;
-            }
-
-            if (result == Constants.MF_E_TRANSFORM_STREAM_CHANGE)
-            {
-                SetOutputType();
-                continue;
-            }
-
-            result.ThrowOnError();
-            buffer.WithLock((data, max, current) => Copy((byte*)data));
-            _hasPicture = true;
-        }
+        Copy(picture.Luma, picture.Chroma, picture.Stride, picture.Width, picture.Height);
+        _hasPicture = true;
     }
 
     // Decoded NV12 (decoder's size and stride) into the camera's frame, centred: a larger picture is cropped, a
-    // smaller one gets dark borders.
-    private void Copy(byte* source)
+    // smaller one gets dark borders. The decoder's padding lines (1088 for 1080) are at the bottom and left out.
+    private void Copy(byte* luma, byte* chroma, int stride, int decodedWidth, int decodedHeight)
     {
-        var copyWidth = Math.Min(_width, _decodedWidth) & ~1;
-        var copyHeight = Math.Min(_height, _decodedHeight) & ~1;
-        var sourceX = ((_decodedWidth - copyWidth) / 2) & ~1;
-        var sourceY = ((_decodedHeight - copyHeight) / 2) & ~1;
+        if (decodedHeight > _height && decodedHeight - _height < 16)
+        {
+            decodedHeight = _height;
+        }
+
+        var copyWidth = Math.Min(_width, decodedWidth) & ~1;
+        var copyHeight = Math.Min(_height, decodedHeight) & ~1;
+        var sourceX = ((decodedWidth - copyWidth) / 2) & ~1;
+        var sourceY = ((decodedHeight - copyHeight) / 2) & ~1;
         var targetX = ((_width - copyWidth) / 2) & ~1;
         var targetY = ((_height - copyHeight) / 2) & ~1;
 
@@ -297,15 +229,14 @@ public sealed unsafe partial class PhoneFrames(int width, int height) : IDisposa
         {
             for (var row = 0; row < copyHeight; row++)
             {
-                Buffer.MemoryCopy(source + ((sourceY + row) * _decodedStride) + sourceX, target + ((targetY + row) * _width) + targetX, copyWidth, copyWidth);
+                Buffer.MemoryCopy(luma + ((sourceY + row) * stride) + sourceX, target + ((targetY + row) * _width) + targetX, copyWidth, copyWidth);
             }
 
-            var sourceChroma = source + (_decodedStride * _decodedHeight);
             var targetChroma = target + (_width * _height);
 
             for (var row = 0; row < copyHeight / 2; row++)
             {
-                Buffer.MemoryCopy(sourceChroma + (((sourceY / 2) + row) * _decodedStride) + sourceX, targetChroma + (((targetY / 2) + row) * _width) + targetX, copyWidth, copyWidth);
+                Buffer.MemoryCopy(chroma + (((sourceY / 2) + row) * stride) + sourceX, targetChroma + (((targetY / 2) + row) * _width) + targetX, copyWidth, copyWidth);
             }
         }
     }

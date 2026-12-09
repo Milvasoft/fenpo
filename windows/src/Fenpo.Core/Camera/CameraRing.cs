@@ -74,6 +74,12 @@ public static unsafe class CameraRing
 
         /// <summary>UTC ticks, refreshed by Fenpo.exe while the phone sends frames.</summary>
         public long WriterHeartbeat;
+
+        /// <summary>
+        /// The picture size the app using the camera picked, width in the high 32 bits and height in the low ones.
+        /// Was unused before; 0 from a media source that does not know it means 1920×1080.
+        /// </summary>
+        public long RequestedSize;
     }
 
     /// <summary>
@@ -237,6 +243,25 @@ public static unsafe class CameraRing
     /// <param name="staleAfter">How old the last frame may be.</param>
     /// <returns>True while the phone sends.</returns>
     public static bool WriterActive(byte* memory, TimeSpan staleAfter) => DateTime.UtcNow.Ticks - Volatile.Read(ref ((Header*)memory)->WriterHeartbeat) < staleAfter.Ticks;
+
+    /// <summary>
+    /// Tells Fenpo.exe the picture size the app picked (reader side), so the phone is asked for that size.
+    /// </summary>
+    /// <param name="memory">Start of the mapping.</param>
+    /// <param name="width">Width in pixels.</param>
+    /// <param name="height">Height in pixels.</param>
+    public static void SetRequestedSize(byte* memory, int width, int height) => Volatile.Write(ref ((Header*)memory)->RequestedSize, ((long)width << 32) | (uint)height);
+
+    /// <summary>
+    /// The picture size the app picked (writer side); 1920×1080 when the media source does not say.
+    /// </summary>
+    /// <param name="memory">Start of the mapping.</param>
+    /// <returns>Width and height.</returns>
+    public static (int Width, int Height) RequestedSize(byte* memory)
+    {
+        var size = Volatile.Read(ref ((Header*)memory)->RequestedSize);
+        return size == 0 ? (1920, 1080) : ((int)(size >> 32), (int)(size & 0xFFFFFFFF));
+    }
 
     private static byte* Slot(byte* memory, long sequence) => memory + HeaderSize + ((sequence % SlotCount) * (long)SlotSize);
 

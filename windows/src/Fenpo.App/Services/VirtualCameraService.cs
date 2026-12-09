@@ -35,6 +35,7 @@ public sealed partial class VirtualCameraService(CameraService camera, ISettings
     private unsafe byte* _memory;
     private byte[] _config = [];
     private bool _startedForApp;
+    private (int Width, int Height) _asked = (1920, 1080);
 
     /// <summary>
     /// Raised from any thread when installed or in use changed.
@@ -260,6 +261,11 @@ public sealed partial class VirtualCameraService(CameraService camera, ISettings
 
         var inUse = CameraRing.ReaderActive(_memory, _readerStale);
 
+        if (inUse && InUse)
+        {
+            FollowSize();
+        }
+
         if (inUse == InUse)
         {
             return;
@@ -269,15 +275,45 @@ public sealed partial class VirtualCameraService(CameraService camera, ISettings
         _logger.LogInformation("Fenpo Kamera {State}", inUse ? "opened by an app" : "closed");
         Changed?.Invoke(this, EventArgs.Empty);
 
-        if (inUse && _camera.State is not (CameraState.Streaming or CameraState.Starting or CameraState.WaitingForTap))
+        if (inUse)
         {
-            _startedForApp = true;
-            _ = _camera.StartCameraAsync("Fenpo Kamera");
+            _asked = CameraRing.RequestedSize(_memory);
+
+            if (_camera.State is not (CameraState.Streaming or CameraState.Starting or CameraState.WaitingForTap))
+            {
+                _startedForApp = true;
+                _ = _camera.StartCameraAsync("Fenpo Kamera", (uint)_asked.Width, (uint)_asked.Height);
+            }
+            else
+            {
+                FollowSize(force: true);
+            }
         }
         else if (!inUse && _startedForApp)
         {
             _startedForApp = false;
             _ = _camera.StopCameraAsync();
+        }
+    }
+
+    // The app picked a size (1080p or 720p). When the phone streams another size, for the preview or for an app that
+    // picked differently before, it is asked again for this one; once per pick, so a phone that cannot give the size
+    // is not asked over and over.
+    private unsafe void FollowSize(bool force = false)
+    {
+        var size = CameraRing.RequestedSize(_memory);
+
+        if (!force && size == _asked)
+        {
+            return;
+        }
+
+        _asked = size;
+
+        if (_camera.State is CameraState.Streaming && _camera.Video is { } video && (video.Width != size.Width || video.Height != size.Height))
+        {
+            _logger.LogInformation("Fenpo Kamera: the app picked {Width}x{Height}, the phone sends {PhoneWidth}x{PhoneHeight}; asking the phone again", size.Width, size.Height, video.Width, video.Height);
+            _ = _camera.StartCameraAsync("Fenpo Kamera", (uint)size.Width, (uint)size.Height);
         }
     }
 

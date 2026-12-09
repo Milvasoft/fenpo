@@ -67,8 +67,10 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
     /// Asks the phone to start its camera for an app; Android first asks for a tap on the phone.
     /// </summary>
     /// <param name="consumer">App using the camera, shown on the phone.</param>
+    /// <param name="width">Picture width asked for; 1280 asks for 720p.</param>
+    /// <param name="height">Picture height asked for.</param>
     /// <returns>False when the phone could not be reached.</returns>
-    public async Task<bool> StartCameraAsync(string consumer)
+    public async Task<bool> StartCameraAsync(string consumer, uint width = 1920, uint height = 1080)
     {
         if (!CanUseCamera)
         {
@@ -83,7 +85,7 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
         var start = new CameraStart
         {
             Settings = _sent,
-            Video = new VideoFormat { Codec = VideoCodec.H264, Width = 1920, Height = 1080, Fps = 30, BitrateKbps = 6000 },
+            Video = new VideoFormat { Codec = VideoCodec.H264, Width = width, Height = height, Fps = 30, BitrateKbps = width >= 1920 ? 6000u : 3500u },
             Consumer = consumer,
 
             // No audio until the PC has a virtual microphone to put it in.
@@ -91,7 +93,7 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
         };
         SetState(CameraState.Starting);
         var sent = await _channel.SendAsync(new Envelope { CameraStart = start });
-        _logger.LogInformation("Camera asked for {Consumer}: {Sent}", consumer, sent);
+        _logger.LogInformation("Camera asked for {Consumer} at {Width}x{Height}: {Sent}", consumer, width, height, sent);
 
         if (!sent)
         {

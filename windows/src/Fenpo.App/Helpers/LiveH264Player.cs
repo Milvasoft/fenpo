@@ -3,19 +3,20 @@ using System.Runtime.InteropServices;
 using System.Threading.Channels;
 using DirectN;
 using DirectN.Extensions;
-using DirectN.Extensions.Com;
-using DirectN.Extensions.Utilities;
 using Fenpo.Protocol.V1;
+using Fenpo.Video;
 using Microsoft.Extensions.Logging;
-using ComObject = DirectN.Extensions.Com.ComObject;
 
 namespace Fenpo.App.Helpers;
 
 /// <summary>
 /// Plays a live H.264 stream from the phone (video.proto): Windows' H.264 decoder (the same one Fenpo Kamera uses)
 /// turns every frame into a picture as soon as it arrives, and <see cref="FrameReady"/> hands it to
-/// <see cref="Controls.LiveVideoView"/>. Windows' media player was dropped: after a few seconds it showed only the key
-/// frames of a stream that came in evenly at 30 frames a second. Used by the screen mirror window and the camera preview.
+/// <see cref="Controls.LiveVideoView"/>. With a graphics card the picture is decoded and converted to BGRA there
+/// (<see cref="VideoConverter"/>) and never comes back to the processor; without one it is decoded and converted on
+/// the processor. While <see cref="Paused"/> frames are skipped, not decoded. Windows' media player was dropped: after
+/// a few seconds it showed only the key frames of a stream that came in evenly at 30 frames a second. Used by the
+/// screen mirror window and the camera preview.
 /// </summary>
 public sealed class LiveH264Player : IDisposable
 {
@@ -33,12 +34,13 @@ public sealed class LiveH264Player : IDisposable
     private readonly Stopwatch _sinceShown = Stopwatch.StartNew();
     private readonly Stopwatch _sinceKeyFrameAsked = Stopwatch.StartNew();
     private readonly Stopwatch _window = Stopwatch.StartNew();
-    private IComObject<IMFTransform>? _decoder;
+    private readonly VideoConverter? _converter;
+    private readonly H264Decoder _decoder;
+    private readonly H264Decoder.PictureHandler _onPicture;
     private byte[] _config = [];
     private byte[] _picture = [];
-    private int _decodedWidth;
-    private int _decodedHeight;
-    private int _decodedStride;
+    private bool _decoding;
+    private bool _wasPaused;
     private int _framesIn;
     private int _picturesOut;
     private int _keyFrames;
@@ -64,20 +66,27 @@ public sealed class LiveH264Player : IDisposable
             Functions.MFStartup(0x00020070, 1).ThrowOnError(); // MF_VERSION, MFSTARTUP_LITE
         }
 
+        _converter = VideoConverter.TryCreate(logger);
+        _decoder = new H264Decoder(Size.Width, Size.Height, _converter?.Device ?? 0, _converter is not null, text => _logger.LogInformation("Live stream: {Text}", text))
+        {
+            SystemMemory = _converter is null,
+        };
+        _onPicture = OnPicture;
+
         _thread = new Thread(Run) { IsBackground = true, Name = "Fenpo live video" };
         _thread.SetApartmentState(ApartmentState.MTA);
         _thread.Start();
     }
 
     /// <summary>
-    /// Receives a decoded picture.
+    /// Receives a picture, valid only during the call: a BGRA texture on <see cref="Device"/>, or BGRA bytes.
     /// </summary>
-    /// <param name="bgra">The picture, valid only during the call.</param>
-    public delegate void FrameHandler(ReadOnlySpan<byte> bgra);
+    /// <param name="texture">An ID3D11Texture2D (BGRA, <see cref="Size"/>), or 0.</param>
+    /// <param name="bgra">When <paramref name="texture"/> is 0: 4 bytes a pixel, rows without padding.</param>
+    public delegate void FrameHandler(nint texture, ReadOnlySpan<byte> bgra);
 
     /// <summary>
-    /// A picture is ready, on the decoding thread: BGRA at <see cref="Size"/>, 4 bytes a pixel, rows without padding.
-    /// The span is valid only during the call.
+    /// A picture is ready, on the decoding thread, at <see cref="Size"/>.
     /// </summary>
     public event FrameHandler? FrameReady;
 
@@ -86,11 +95,27 @@ public sealed class LiveH264Player : IDisposable
     /// </summary>
     public (uint Width, uint Height) Size { get; }
 
+    /// <summary>
+    /// Gets the ID3D11Device the textures of <see cref="FrameReady"/> are on, or 0 when pictures come as bytes.
+    /// </summary>
+    public nint Device => _converter?.Device ?? 0;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether nobody can see the picture (the window is minimized, hidden, or a game
+    /// fills its screen): frames are then skipped instead of decoded, and the picture starts again at a key frame.
+    /// </summary>
+    public bool Paused { get; set; }
+
     /// <inheritdoc/>
     public void Dispose()
     {
         _stop.Cancel();
-        _thread.Join(TimeSpan.FromSeconds(2));
+
+        if (_thread.Join(TimeSpan.FromSeconds(2)))
+        {
+            _decoder.Dispose();
+            _converter?.Dispose();
+        }
     }
 
     private void Run()
@@ -107,8 +132,7 @@ public sealed class LiveH264Player : IDisposable
         }
         finally
         {
-            _decoder?.Dispose();
-            _decoder = null;
+            _decoder.Reset();
         }
     }
 
@@ -131,7 +155,23 @@ public sealed class LiveH264Player : IDisposable
                     continue;
                 }
 
-                if (_decoder is null && !packet.KeyFrame)
+                if (Paused)
+                {
+                    _wasPaused = true;
+                    continue;
+                }
+
+                if (_wasPaused)
+                {
+                    // Back in view: the frames skipped meanwhile are gone, so the picture starts again at a key frame.
+                    _wasPaused = false;
+                    _decoding = false;
+                    _decoder.Flush();
+                    _sinceKeyFrameAsked.Restart();
+                    _keyFrameNeeded();
+                }
+
+                if (!_decoding && !packet.KeyFrame)
                 {
                     continue;
                 }
@@ -146,119 +186,37 @@ public sealed class LiveH264Player : IDisposable
     {
         try
         {
-            EnsureDecoder();
             byte[] data = packet.KeyFrame ? [.. _config, .. packet.Data.Span] : packet.Data.ToByteArray();
-            Feed(data, (long)packet.PtsUs * 10);
-            Drain();
+            _decoder.Decode(data, (long)packet.PtsUs * 10, _onPicture);
+            _decoding = true;
         }
         catch (Exception exception) when (exception is COMException or InvalidOperationException or ArgumentException)
         {
             _logger.LogWarning("Decoding the live stream failed, starting again at the next key frame: {Reason}", exception.Message);
-            _decoder?.Dispose();
-            _decoder = null;
+            _decoder.Reset();
+            _decoding = false;
             AskForKeyFrame();
         }
     }
 
-    private void EnsureDecoder()
+    private void OnPicture(in Nv12Picture picture)
     {
-        if (_decoder is not null)
+        if (picture.Texture != 0 && _converter is not null)
         {
+            _converter.Convert(picture, Size.Width, Size.Height);
+            Shown();
+            FrameReady?.Invoke(_converter.Output, default);
             return;
         }
 
-        var decoder = ComObject.CoCreate<IMFTransform>(Constants.CLSID_MSH264DecoderMFT) ?? throw new InvalidOperationException("No H.264 decoder");
-
-        if (decoder.Object.GetAttributes(out var attributes).IsSuccess && attributes is not null)
-        {
-            attributes.SetUINT32(Constants.MF_LOW_LATENCY, 1);
-        }
-
-        Functions.MFCreateMediaType(out var inputObject).ThrowOnError();
-        using var input = new ComObject<IMFMediaType>(inputObject);
-        input.Set(Constants.MF_MT_MAJOR_TYPE, Constants.MFMediaType_Video);
-        input.Set(Constants.MF_MT_SUBTYPE, Constants.MFVideoFormat_H264);
-        input.SetSize(Constants.MF_MT_FRAME_SIZE, Size.Width, Size.Height);
-        input.SetRatio(Constants.MF_MT_FRAME_RATE, 30, 1);
-        decoder.Object.SetInputType(0, input.Object, 0).ThrowOnError();
-        _decoder = decoder;
-        SetOutputType();
+        Show(picture);
     }
 
-    // NV12 out; the size comes from the stream (a 1080p stream decodes as 1088 lines, the last 8 cropped).
-    private void SetOutputType()
+    // Decoded NV12 (decoder's size and stride) to BGRA at the announced size on the processor, then out to the view.
+    private unsafe void Show(in Nv12Picture picture)
     {
-        for (uint index = 0; _decoder!.Object.GetOutputAvailableType(0, index, out var typeObject).IsSuccess; index++)
-        {
-            using var type = new ComObject<IMFMediaType>(typeObject);
-
-            if (type.Object.GetGUID(Constants.MF_MT_SUBTYPE, out var subtype).IsSuccess && subtype == Constants.MFVideoFormat_NV12)
-            {
-                _decoder.Object.SetOutputType(0, type.Object, 0).ThrowOnError();
-                type.Object.GetUINT64(Constants.MF_MT_FRAME_SIZE, out var size).ThrowOnError();
-                _decodedWidth = (int)(size >> 32);
-                _decodedHeight = (int)(size & 0xFFFFFFFF);
-                _decodedStride = type.Object.GetUINT32(Constants.MF_MT_DEFAULT_STRIDE, out var stride).IsSuccess ? (int)stride : _decodedWidth;
-                return;
-            }
-        }
-
-        throw new InvalidOperationException("The decoder offers no NV12 output");
-    }
-
-    private unsafe void Feed(byte[] data, long time)
-    {
-        Functions.MFCreateMemoryBuffer((uint)data.Length, out var bufferObject).ThrowOnError();
-        using var buffer = new ComObject<IMFMediaBuffer>(bufferObject);
-        buffer.WithLock((target, max, _) => data.AsSpan().CopyTo(new Span<byte>((void*)target, data.Length)));
-        buffer.Object.SetCurrentLength((uint)data.Length).ThrowOnError();
-        Functions.MFCreateSample(out var sampleObject).ThrowOnError();
-        using var sample = new ComObject<IMFSample>(sampleObject);
-        sample.Object.AddBuffer(buffer.Object).ThrowOnError();
-        sample.Object.SetSampleTime(time).ThrowOnError();
-        _decoder!.Object.ProcessInput(0, sample.Object, 0).ThrowOnError();
-    }
-
-    private unsafe void Drain()
-    {
-        while (true)
-        {
-            _decoder!.Object.GetOutputStreamInfo(0, out var info).ThrowOnError();
-            Functions.MFCreateMemoryBuffer(Math.Max(info.cbSize, (uint)(_decodedStride * _decodedHeight * 3 / 2)), out var bufferObject).ThrowOnError();
-            using var buffer = new ComObject<IMFMediaBuffer>(bufferObject);
-            Functions.MFCreateSample(out var sampleObject).ThrowOnError();
-            using var sample = new ComObject<IMFSample>(sampleObject);
-            sample.Object.AddBuffer(buffer.Object).ThrowOnError();
-
-            var output = new MFT_OUTPUT_DATA_BUFFER[1];
-            HRESULT result = Constants.S_OK;
-            ComObject.WithComInstance(sample, unknown =>
-            {
-                output[0].pSample = unknown;
-                result = _decoder.Object.ProcessOutput(0, 1, output, out _);
-            });
-
-            if (result == Constants.MF_E_TRANSFORM_NEED_MORE_INPUT)
-            {
-                return;
-            }
-
-            if (result == Constants.MF_E_TRANSFORM_STREAM_CHANGE)
-            {
-                SetOutputType();
-                continue;
-            }
-
-            result.ThrowOnError();
-            buffer.WithLock((data, max, current) => Show((byte*)data));
-        }
-    }
-
-    // Decoded NV12 (decoder's size and stride) to BGRA at the announced size, then out to the view.
-    private unsafe void Show(byte* nv12)
-    {
-        var width = (int)Math.Min(Size.Width, (uint)_decodedWidth) & ~1;
-        var height = (int)Math.Min(Size.Height, (uint)_decodedHeight) & ~1;
+        var width = (int)Math.Min(Size.Width, (uint)picture.Width) & ~1;
+        var height = (int)Math.Min(Size.Height, (uint)picture.Height) & ~1;
         var length = (int)(Size.Width * Size.Height * 4);
 
         if (_picture.Length != length)
@@ -268,20 +226,25 @@ public sealed class LiveH264Player : IDisposable
 
         fixed (byte* bgra = _picture)
         {
-            ToBgra(nv12, _decodedStride, _decodedHeight, bgra, (int)Size.Width * 4, width, height);
+            ToBgra(picture.Luma, picture.Chroma, picture.Stride, bgra, (int)Size.Width * 4, width, height);
         }
 
+        Shown();
+        FrameReady?.Invoke(0, _picture);
+    }
+
+    private void Shown()
+    {
         _longestGap = _sinceShown.Elapsed > _longestGap ? _sinceShown.Elapsed : _longestGap;
         _sinceShown.Restart();
         _picturesOut++;
-        FrameReady?.Invoke(_picture);
     }
 
     // BT.709 limited range, the phones' HD default; rows in parallel bands.
-    private static unsafe void ToBgra(byte* nv12, int stride, int decodedHeight, byte* bgra, int bgraStride, int width, int height)
+    private static unsafe void ToBgra(byte* luma, byte* chroma, int stride, byte* bgra, int bgraStride, int width, int height)
     {
-        var luma = (nint)nv12;
-        var chroma = (nint)(nv12 + (stride * decodedHeight));
+        var lumaStart = (nint)luma;
+        var chromaStart = (nint)chroma;
         var target = (nint)bgra;
         var bands = Math.Clamp(Environment.ProcessorCount, 1, 8);
         var rowsPerBand = ((height / 2) + bands - 1) / bands * 2;
@@ -293,8 +256,8 @@ public sealed class LiveH264Player : IDisposable
 
             for (var row = first; row < last; row++)
             {
-                var y = (byte*)luma + (row * stride);
-                var uv = (byte*)chroma + ((row / 2) * stride);
+                var y = (byte*)lumaStart + (row * stride);
+                var uv = (byte*)chromaStart + ((row / 2) * stride);
                 var output = (byte*)target + (row * bgraStride);
 
                 for (var column = 0; column < width; column += 2)
@@ -349,7 +312,7 @@ public sealed class LiveH264Player : IDisposable
         if (_window.Elapsed >= TimeSpan.FromSeconds(3))
         {
             var seconds = _window.Elapsed.TotalSeconds;
-            _logger.LogInformation("Live stream: {In:F1} frames/s in, {Out:F1} pictures/s out, {KeyFrames} key frames, {Queued} waiting, longest gap {Gap} ms", _framesIn / seconds, _picturesOut / seconds, _keyFrames, _packets.Count, (int)_longestGap.TotalMilliseconds);
+            _logger.LogInformation("Live stream: {In:F1} frames/s in, {Out:F1} pictures/s out, {KeyFrames} key frames, {Queued} waiting, longest gap {Gap} ms, {Where}", _framesIn / seconds, _picturesOut / seconds, _keyFrames, _packets.Count, (int)_longestGap.TotalMilliseconds, _decoder.UsesGpu ? "graphics card" : "processor");
             _framesIn = 0;
             _picturesOut = 0;
             _keyFrames = 0;

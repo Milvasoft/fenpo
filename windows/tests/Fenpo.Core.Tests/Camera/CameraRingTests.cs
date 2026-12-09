@@ -73,13 +73,25 @@ public sealed unsafe class CameraRingTests : IDisposable
         Assert.Equal(16, (int)Marshal.OffsetOf<CameraRing.Header>(nameof(CameraRing.Header.ReaderActive)));
         Assert.Equal(20, (int)Marshal.OffsetOf<CameraRing.Header>(nameof(CameraRing.Header.Mirrored)));
         Assert.Equal(24, (int)Marshal.OffsetOf<CameraRing.Header>(nameof(CameraRing.Header.NextSequence)));
-        Assert.Equal(40, sizeof(CameraRing.Header));
+        Assert.Equal(32, (int)Marshal.OffsetOf<CameraRing.Header>(nameof(CameraRing.Header.WriterHeartbeat)));
+
+        // The requested size came after the version 1 fields, in the header's spare room.
+        Assert.Equal(40, (int)Marshal.OffsetOf<CameraRing.Header>(nameof(CameraRing.Header.RequestedSize)));
+        Assert.Equal(48, sizeof(CameraRing.Header));
 
         // Setting it up again keeps the flag, as the media source does on every open.
         CameraRing.SetMirrored(_memory, mirrored: true);
         CameraRing.Initialize(_memory);
         Assert.True(CameraRing.IsReady(_memory));
         Assert.True(CameraRing.Mirrored(_memory));
+    }
+
+    [Fact]
+    public void TheRequestedSizeIsFullHdUntilTheMediaSourceSaysOtherwise()
+    {
+        Assert.Equal((1920, 1080), CameraRing.RequestedSize(_memory));
+        CameraRing.SetRequestedSize(_memory, 1280, 720);
+        Assert.Equal((1280, 720), CameraRing.RequestedSize(_memory));
     }
 
     [Fact]
