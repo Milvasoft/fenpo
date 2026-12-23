@@ -16,14 +16,11 @@ public sealed class AncsClient(IphoneLink link, ILogger<AncsClient> logger) : IN
 {
     private static readonly TimeSpan _responseTimeout = TimeSpan.FromSeconds(5);
 
-    // The iPhone refuses the subscription while "Share System Notifications" is off for this PC, and does not announce
-    // when it is turned on: the subscription is tried again this often for as long as the link stays.
-    private static readonly TimeSpan _retryInterval = TimeSpan.FromSeconds(15);
-
     private readonly IphoneLink _link = link;
     private readonly ILogger<AncsClient> _logger = logger;
     private readonly SemaphoreSlim _controlPointGate = new(1, 1);
     private readonly AncsResponseReader _reader = new();
+    private readonly AncsRecovery _recovery = new();
     private readonly Lock _readerLock = new();
     private readonly ConcurrentDictionary<string, string> _appNames = new();
     private Session? _session;
@@ -72,7 +69,13 @@ public sealed class AncsClient(IphoneLink link, ILogger<AncsClient> logger) : IN
         _link.ServicesLost += (_, _) =>
         {
             _latest = null;
-            SetRefused(false);
+
+            // Services renewed on a standing link say nothing new about the refusal; the next subscription does.
+            if (!_link.IsConnected)
+            {
+                SetRefused(false);
+            }
+
             Stop();
         };
     }
@@ -118,6 +121,13 @@ public sealed class AncsClient(IphoneLink link, ILogger<AncsClient> logger) : IN
             if (notificationSource is null || controlPoint is null || dataSource is null)
             {
                 _logger.LogWarning("ANCS characteristics missing (generation {Generation})", services.Generation);
+                _ = RecoverAsync(services);
+                return;
+            }
+
+            // The services were replaced meanwhile; the newer ones start their own session.
+            if (!ReferenceEquals(_latest, services))
+            {
                 return;
             }
 
@@ -135,14 +145,20 @@ public sealed class AncsClient(IphoneLink link, ILogger<AncsClient> logger) : IN
             {
                 dataSubscription?.Dispose();
 
+                // Lost or replaced while subscribing: not the phone's refusal.
+                if (!ReferenceEquals(_latest, services))
+                {
+                    return;
+                }
+
                 if (!_refused)
                 {
-                    _logger.LogWarning("ANCS subscription failed (generation {Generation}): {Result}; notification sharing may be off for this PC on the iPhone, trying again every {Interval} s", services.Generation, refusal?.Describe() ?? "unknown", _retryInterval.TotalSeconds);
+                    _logger.LogWarning("ANCS subscription failed (generation {Generation}): {Result}; notification sharing may be off for this PC on the iPhone, trying again", services.Generation, refusal?.Describe() ?? "unknown");
                 }
 
                 Stop();
                 SetRefused(true);
-                _ = RetryAsync(services);
+                _ = RecoverAsync(services);
                 return;
             }
 
@@ -150,12 +166,19 @@ public sealed class AncsClient(IphoneLink link, ILogger<AncsClient> logger) : IN
             ReplaceSubscriptions([dataSubscription, sourceSubscription]);
 
             _logger.LogInformation("ANCS started (generation {Generation})", services.Generation);
+            _recovery.Reset();
             SetRefused(false);
             AvailabilityChanged?.Invoke(this, true);
         }
         catch (Exception exception) when (exception is ObjectDisposedException or System.Runtime.InteropServices.COMException)
         {
-            _logger.LogWarning(exception, "ANCS start failed (generation {Generation}); waiting for the next discovery", services.Generation);
+            _logger.LogWarning(exception, "ANCS start failed (generation {Generation})", services.Generation);
+
+            if (ReferenceEquals(_latest, services))
+            {
+                Stop();
+                _ = RecoverAsync(services);
+            }
         }
     }
 
@@ -168,14 +191,34 @@ public sealed class AncsClient(IphoneLink link, ILogger<AncsClient> logger) : IN
         }
     }
 
-    private async Task RetryAsync(LinkServices services)
+    private async Task RecoverAsync(LinkServices services)
     {
-        await Task.Delay(_retryInterval);
+        // Without these services there is nothing to recover: the phone left, or newer ones are already starting.
+        if (!ReferenceEquals(_latest, services))
+        {
+            return;
+        }
+
+        var (step, delay) = _recovery.Next();
+        await Task.Delay(delay);
 
         // Only while the same link is up and nothing else started a session in between.
-        if (ReferenceEquals(_latest, services) && _session is null)
+        if (!ReferenceEquals(_latest, services) || _session is not null)
         {
-            await StartAsync(services);
+            return;
+        }
+
+        switch (step)
+        {
+            case AncsRecoveryStep.Rediscover:
+                _link.Rediscover("notifications refused");
+                break;
+            case AncsRecoveryStep.Reopen:
+                await _link.ReopenAsync("notifications refused");
+                break;
+            default:
+                await StartAsync(services);
+                break;
         }
     }
 

@@ -20,6 +20,10 @@ public sealed class PcNotificationForwarder(PhoneChannel channel, ISettingsStore
     // The listener's change event does not reach desktop apps; Windows' list is read this often instead.
     private static readonly TimeSpan _interval = TimeSpan.FromSeconds(2);
 
+    // While no phone takes them, the list is only read for the apps to pick in Settings. Reading it costs a call to
+    // Windows for every notification in it.
+    private static readonly TimeSpan _idleInterval = TimeSpan.FromMinutes(1);
+
     // On BLE the sealed message must stay under 4096 bytes.
     private const int _bleTextLimit = 1500;
 
@@ -30,7 +34,10 @@ public sealed class PcNotificationForwarder(PhoneChannel channel, ISettingsStore
     private readonly CancellationTokenSource _stopping = new();
     private HashSet<uint> _known = [];
     private HashSet<uint> _sent = [];
+    private HashSet<uint> _listed = [];
     private bool _primed;
+    private bool _taking;
+    private long _readAt;
     private string _ownId = string.Empty;
 
     /// <summary>
@@ -70,9 +77,12 @@ public sealed class PcNotificationForwarder(PhoneChannel channel, ISettingsStore
         {
             try
             {
-                if (HasAccess)
+                var phoneTakes = _settings.Current.PcNotificationsToPhone && _channel.IsConnected && _channel.Supports(Capability.PcNotifications);
+
+                if ((phoneTakes || _taking || !_primed || System.Diagnostics.Stopwatch.GetElapsedTime(_readAt) >= _idleInterval) && HasAccess)
                 {
-                    await ReadAsync();
+                    _readAt = System.Diagnostics.Stopwatch.GetTimestamp();
+                    await ReadAsync(phoneTakes);
                 }
             }
             catch (Exception exception) when (exception is System.Runtime.InteropServices.COMException or UnauthorizedAccessException)
@@ -91,20 +101,30 @@ public sealed class PcNotificationForwarder(PhoneChannel channel, ISettingsStore
         }
     }
 
-    private async Task ReadAsync()
+    private async Task ReadAsync(bool phoneTakes)
     {
-        var notifications = (await UserNotificationListener.Current.GetNotificationsAsync(NotificationKinds.Toast))
+        var listed = await UserNotificationListener.Current.GetNotificationsAsync(NotificationKinds.Toast);
+        var ids = listed.Select(n => n.Id).ToHashSet();
+        var started = phoneTakes && !_taking;
+
+        if (_primed && phoneTakes == _taking && ids.SetEquals(_listed))
+        {
+            return;
+        }
+
+        _taking = phoneTakes;
+        var notifications = listed
             .Where(n => n.AppInfo?.AppUserModelId is { } id && id != _ownId)
             .ToList();
         Remember(notifications);
 
         var current = notifications.Select(n => n.Id).ToHashSet();
-        var phoneTakes = _settings.Current.PcNotificationsToPhone && _channel.IsConnected && _channel.Supports(Capability.PcNotifications);
 
         // What was already there when Fenpo started (or the phone came) is not news.
-        if (!_primed || !phoneTakes)
+        if (!_primed || !phoneTakes || started)
         {
             _known = current;
+            _listed = ids;
             _sent.Clear();
             _primed = true;
             return;
@@ -127,6 +147,7 @@ public sealed class PcNotificationForwarder(PhoneChannel channel, ISettingsStore
         }
 
         _known = current;
+        _listed = ids;
     }
 
     private async Task<bool> SendAsync(UserNotification notification)

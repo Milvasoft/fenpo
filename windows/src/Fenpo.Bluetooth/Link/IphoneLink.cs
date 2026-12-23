@@ -20,11 +20,22 @@ public sealed record LinkServices(int Generation, IReadOnlyDictionary<Guid, Gatt
 public sealed class IphoneLink(ILogger<IphoneLink> logger) : IAsyncDisposable
 {
     private static readonly TimeSpan _settleDelay = TimeSpan.FromSeconds(4);
+
+    // The iPhone sends Service Changed twice per connection, hardly ever more: after the second one there is little left
+    // to wait for.
+    private static readonly TimeSpan _settledDelay = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan _discoveryRetry = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan _reopenPause = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan _reopenRetry = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan _brokenBondWindow = TimeSpan.FromSeconds(15);
     private const int _brokenBondDiscoveries = 2;
 
+    // Three quick drops each. A phone at the edge of range reached five in two weeks of logs, always with a good bond.
+    private const int _dropSeriesBeforeUnstable = 6;
+
     private readonly ILogger<IphoneLink> _logger = logger;
     private readonly SemaphoreSlim _discoveryGate = new(1, 1);
+    private readonly SemaphoreSlim _deviceGate = new(1, 1);
     private readonly Lock _lock = new();
     private readonly List<DateTimeOffset> _shortConnections = [];
     private BluetoothLEDevice? _device;
@@ -32,6 +43,10 @@ public sealed class IphoneLink(ILogger<IphoneLink> logger) : IAsyncDisposable
     private CancellationTokenSource? _pendingDiscovery;
     private DateTimeOffset _connectedAt;
     private int _generation;
+    private int _serviceChanges;
+    private int _dropSeries;
+    private volatile string? _openId;
+    private bool _reportedConnected;
     private int _unencryptedDiscoveries;
     private bool _wasDisconnected = true;
 
@@ -57,7 +72,8 @@ public sealed class IphoneLink(ILogger<IphoneLink> logger) : IAsyncDisposable
     public event EventHandler? BrokenBondDetected;
 
     /// <summary>
-    /// Raised when the link connects and drops again within seconds, repeatedly (S1). That is how a broken bond looks,
+    /// Raised when the link connects and drops again within seconds, over and over, without the phone's services being
+    /// reached in between (S1). That is how a broken bond looks,
     /// but also how a phone at the edge of Bluetooth range looks (21 October), so the link keeps reconnecting.
     /// </summary>
     public event EventHandler? UnstableLinkDetected;
@@ -90,6 +106,104 @@ public sealed class IphoneLink(ILogger<IphoneLink> logger) : IAsyncDisposable
     /// <returns>False when the device cannot be opened.</returns>
     public async Task<bool> StartAsync(string deviceId, CancellationToken cancellationToken = default)
     {
+        await _deviceGate.WaitAsync(cancellationToken);
+
+        try
+        {
+            if (!await OpenAsync(deviceId, cancellationToken))
+            {
+                return false;
+            }
+
+            _openId = deviceId;
+            _reportedConnected = IsConnected;
+            return true;
+        }
+        finally
+        {
+            _deviceGate.Release();
+        }
+    }
+
+    /// <summary>
+    /// Renews the services on the standing link; clients rebuild from <see cref="ServicesReady"/>.
+    /// </summary>
+    /// <param name="reason">Why, for the log.</param>
+    public void Rediscover(string reason)
+    {
+        if (!IsConnected)
+        {
+            return;
+        }
+
+        _logger.LogInformation("Renewing the services of {Name}: {Reason}", Name, reason);
+        var old = Current;
+        Invalidate();
+        DisposeServices(old);
+        ScheduleDiscovery(reason, _settledDelay);
+    }
+
+    /// <summary>
+    /// Lets go of the phone and opens it again, as after a reconnect. Keeps trying until it is open or the link is
+    /// stopped.
+    /// </summary>
+    /// <param name="reason">Why, for the log.</param>
+    /// <returns>A task that completes when the phone is open again.</returns>
+    public async Task ReopenAsync(string reason)
+    {
+        if (_openId is not { } deviceId)
+        {
+            return;
+        }
+
+        _logger.LogInformation("Opening {Name} again: {Reason}", Name, reason);
+        var closed = false;
+
+        while (_openId == deviceId)
+        {
+            await _deviceGate.WaitAsync();
+
+            try
+            {
+                // Stopped, or another phone is used, while waiting.
+                if (_openId != deviceId)
+                {
+                    return;
+                }
+
+                if (!closed)
+                {
+                    var old = Current;
+                    Invalidate();
+                    DisposeServices(old);
+                    Close();
+                    closed = true;
+                    await Task.Delay(_reopenPause);
+                }
+
+                if (await OpenAsync(deviceId, CancellationToken.None))
+                {
+                    // The link can come or go while nobody listens to the device.
+                    ReportConnection(IsConnected);
+                    return;
+                }
+            }
+            catch (Exception exception) when (exception is System.Runtime.InteropServices.COMException or ObjectDisposedException)
+            {
+                _logger.LogWarning(exception, "Opening the phone again failed");
+                Close();
+            }
+            finally
+            {
+                _deviceGate.Release();
+            }
+
+            await Task.Delay(_reopenRetry);
+        }
+    }
+
+    private async Task<bool> OpenAsync(string deviceId, CancellationToken cancellationToken)
+    {
         _device = await BluetoothLEDevice.FromIdAsync(deviceId).AsTask(cancellationToken);
 
         if (_device is null)
@@ -99,17 +213,14 @@ public sealed class IphoneLink(ILogger<IphoneLink> logger) : IAsyncDisposable
         }
 
         _device.ConnectionStatusChanged += OnConnectionStatusChanged;
-        _device.GattServicesChanged += (_, _) =>
-        {
-            _logger.LogInformation("Service Changed from {Name}", _device.Name);
-            InvalidateAndRediscover("services changed");
-        };
+        _device.GattServicesChanged += OnGattServicesChanged;
 
         // MaintainConnection makes Windows reconnect by itself when the phone comes back (S1: within a second).
         _session = await GattSession.FromDeviceIdAsync(_device.BluetoothDeviceId).AsTask(cancellationToken);
         _session.MaintainConnection = true;
 
         _logger.LogInformation("Opened {Name} ({Address:X12}), status {Status}", _device.Name, _device.BluetoothAddress, _device.ConnectionStatus);
+        _wasDisconnected |= !IsConnected;
         ScheduleDiscovery("start", TimeSpan.Zero);
         return true;
     }
@@ -123,25 +234,77 @@ public sealed class IphoneLink(ILogger<IphoneLink> logger) : IAsyncDisposable
     {
         await DisposeAsync();
         ServicesLost?.Invoke(this, EventArgs.Empty);
+        _reportedConnected = false;
         ConnectionChanged?.Invoke(this, false);
     }
 
     /// <inheritdoc/>
-    public ValueTask DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
-        _pendingDiscovery?.Cancel();
+        // First, so a reopening that is under way ends.
+        _openId = null;
+        await _deviceGate.WaitAsync();
+
+        try
+        {
+            Close();
+        }
+        finally
+        {
+            _deviceGate.Release();
+        }
+    }
+
+    private void Close()
+    {
+        lock (_lock)
+        {
+            _pendingDiscovery?.Cancel();
+        }
+
         Current = null;
         _session?.Dispose();
-        _device?.Dispose();
         _session = null;
-        _device = null;
-        return ValueTask.CompletedTask;
+
+        if (_device is { } device)
+        {
+            device.ConnectionStatusChanged -= OnConnectionStatusChanged;
+            device.GattServicesChanged -= OnGattServicesChanged;
+            device.Dispose();
+            _device = null;
+        }
+    }
+
+    // Windows keeps a service open, with what it knows about it, until its object is closed.
+    private static void DisposeServices(LinkServices? services)
+    {
+        foreach (var service in services?.Services.Values ?? [])
+        {
+            service.Dispose();
+        }
+    }
+
+    private void OnGattServicesChanged(BluetoothLEDevice sender, object args)
+    {
+        _logger.LogInformation("Service Changed from {Name}", sender.Name);
+        Invalidate();
+        ScheduleDiscovery("services changed", Interlocked.Increment(ref _serviceChanges) >= 2 ? _settledDelay : _settleDelay);
+    }
+
+    private void ReportConnection(bool connected)
+    {
+        if (_reportedConnected != connected)
+        {
+            _reportedConnected = connected;
+            ConnectionChanged?.Invoke(this, connected);
+        }
     }
 
     private void OnConnectionStatusChanged(BluetoothLEDevice sender, object args)
     {
         var connected = sender.ConnectionStatus == BluetoothConnectionStatus.Connected;
         _logger.LogInformation("{Name}: {Status}", sender.Name, sender.ConnectionStatus);
+        _reportedConnected = connected;
         ConnectionChanged?.Invoke(this, connected);
 
         if (connected)
@@ -151,7 +314,9 @@ public sealed class IphoneLink(ILogger<IphoneLink> logger) : IAsyncDisposable
             if (_wasDisconnected)
             {
                 _wasDisconnected = false;
-                InvalidateAndRediscover("reconnected");
+                Interlocked.Exchange(ref _serviceChanges, 0);
+                Invalidate();
+                ScheduleDiscovery("reconnected", _settleDelay);
             }
 
             return;
@@ -182,8 +347,14 @@ public sealed class IphoneLink(ILogger<IphoneLink> logger) : IAsyncDisposable
             _shortConnections.Clear();
         }
 
+        var series = Interlocked.Increment(ref _dropSeries);
         _logger.LogWarning("{Name} keeps dropping right after connecting: out of range, or a broken bond", Name);
-        UnstableLinkDetected?.Invoke(this, EventArgs.Empty);
+
+        // Fenpo tells its user to pair again on this, so a good bond must not get here.
+        if (series >= _dropSeriesBeforeUnstable)
+        {
+            UnstableLinkDetected?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     // A phone without this PC's bond asks its user to pair whenever the link tries to encrypt, for example a phone that
@@ -225,12 +396,6 @@ public sealed class IphoneLink(ILogger<IphoneLink> logger) : IAsyncDisposable
             _unencryptedDiscoveries = 0;
             ReportBrokenBond("the link cannot be encrypted");
         }
-    }
-
-    private void InvalidateAndRediscover(string reason)
-    {
-        Invalidate();
-        ScheduleDiscovery(reason, _settleDelay);
     }
 
     private void Invalidate()
@@ -319,9 +484,22 @@ public sealed class IphoneLink(ILogger<IphoneLink> logger) : IAsyncDisposable
                 var generation = Interlocked.Increment(ref _generation);
                 Current = new LinkServices(generation, services);
                 _logger.LogInformation("Discovery ({Reason}) generation {Generation}: {Count} services, ANCS {Ancs}, AMS {Ams}", reason, generation, services.Count, services.ContainsKey(GattUuids.Ancs), services.ContainsKey(GattUuids.Ams));
+
+                if (services.ContainsKey(GattUuids.Ancs))
+                {
+                    Interlocked.Exchange(ref _dropSeries, 0);
+                }
+
                 ServicesReady?.Invoke(this, Current);
                 TrackEncryption(unencrypted);
                 return;
+            }
+
+            // The next event would start over, but a link that stays up sends none.
+            if (IsConnected && !cancellationToken.IsCancellationRequested)
+            {
+                _logger.LogInformation("Discovery ({Reason}) found nothing on a standing link; again in {Delay} s", reason, _discoveryRetry.TotalSeconds);
+                ScheduleDiscovery(reason, _discoveryRetry);
             }
         }
         finally
