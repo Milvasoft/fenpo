@@ -28,6 +28,7 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
     private readonly LocalizationService _localization;
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private readonly DispatcherQueueTimer _reload;
+    private readonly DispatcherQueueTimer _retry;
     private readonly HashSet<string> _lookedUp = [];
     private List<PhoneMessage> _messages = [];
 
@@ -55,11 +56,19 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
         _reload.IsRepeating = false;
         _reload.Tick += (sender, e) => _ = LoadAsync();
 
+        // The phone is asked rarely while it refuses; with this page open the user may be turning it on right now.
+        _retry = _dispatcher.CreateTimer();
+        _retry.Interval = TimeSpan.FromSeconds(20);
+        _retry.Tick += (sender, e) => RetryIfSeen();
+        _retry.Start();
+        ((App)App.Current).MainWindowShown += OnMainWindowShown;
+
         _source.AvailabilityChanged += OnAvailabilityChanged;
         _source.MessagesChanged += OnMessagesChanged;
         _phoneBook.ContactsChanged += OnContactsChanged;
         _notifications.Changed += OnContactsChanged;
         ApplyAvailability(_source.Availability);
+        RetryIfSeen();
         _ = LoadAsync();
     }
 
@@ -142,6 +151,8 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         _reload.Stop();
+        _retry.Stop();
+        ((App)App.Current).MainWindowShown -= OnMainWindowShown;
         _source.AvailabilityChanged -= OnAvailabilityChanged;
         _source.MessagesChanged -= OnMessagesChanged;
         _phoneBook.ContactsChanged -= OnContactsChanged;
@@ -231,6 +242,16 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
             _ = LoadAsync();
         }
     });
+
+    private void OnMainWindowShown(object? sender, EventArgs e) => RetryIfSeen();
+
+    private void RetryIfSeen()
+    {
+        if (_source.Availability != MessagesAvailability.Ready && ((App)App.Current).IsMainWindowVisible)
+        {
+            _source.RetryNow();
+        }
+    }
 
     private void OnContactsChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(Rebuild);
 

@@ -53,6 +53,7 @@ public sealed partial class PhotosViewModel : ObservableObject, IDisposable
     private readonly LocalizationService _localization;
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private bool _wasAvailable;
+    private bool _stale;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="PhotosViewModel"/> class.
@@ -69,6 +70,7 @@ public sealed partial class PhotosViewModel : ObservableObject, IDisposable
         _localization = localization;
         _photos.ThumbnailArrived += OnThumbnailArrived;
         _channel.Changed += OnChannelChanged;
+        ((App)App.Current).MainWindowShown += OnMainWindowShown;
         _ = RefreshAsync();
     }
 
@@ -100,6 +102,7 @@ public sealed partial class PhotosViewModel : ObservableObject, IDisposable
     {
         _photos.ThumbnailArrived -= OnThumbnailArrived;
         _channel.Changed -= OnChannelChanged;
+        ((App)App.Current).MainWindowShown -= OnMainWindowShown;
     }
 
     /// <summary>
@@ -218,12 +221,22 @@ public sealed partial class PhotosViewModel : ObservableObject, IDisposable
         row.Thumbnail = image;
     }
 
-    // The phone came or went, or Wi‑Fi did: the list follows.
+    // The phone came or went, or Wi‑Fi did: the list follows. Reading it wakes the phone's Wi‑Fi, so while the window is
+    // hidden in the tray it waits until someone looks.
     private void OnChannelChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(() =>
     {
-        if (_photos.Available != _wasAvailable)
+        _stale |= _photos.Available != _wasAvailable;
+        Follow();
+    });
+
+    private void OnMainWindowShown(object? sender, EventArgs e) => Follow();
+
+    private void Follow()
+    {
+        if (_stale && ((App)App.Current).IsMainWindowVisible)
         {
+            _stale = false;
             _ = RefreshAsync();
         }
-    });
+    }
 }

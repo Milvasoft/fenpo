@@ -232,6 +232,28 @@ public sealed class ProximityDetectorTests
     }
 
     [Fact]
+    public void OldSamplesDoNotLockAfterAReset()
+    {
+        var detector = new ProximityDetector { Delay = TimeSpan.FromSeconds(30) };
+        var locks = 0;
+        detector.LockRequested += (_, _) => locks++;
+        detector.SetConnected(true, _start);
+        detector.AddSample(_start, -50);
+        detector.SetConnected(false, _start.AddSeconds(1));
+
+        // The lock was off for an hour with the phone away; turning it on must not lock because of the old sample.
+        detector.Reset();
+
+        for (var s = 3600; s <= 3700; s++)
+        {
+            detector.Tick(_start.AddSeconds(s));
+        }
+
+        Assert.Equal(0, locks);
+        Assert.Equal(ProximityState.Unknown, detector.State);
+    }
+
+    [Fact]
     public void NoMeasurementValueIsIgnored()
     {
         var detector = new ProximityDetector();

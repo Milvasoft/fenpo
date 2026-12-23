@@ -21,6 +21,13 @@ public interface IMessageSource
     MessagesAvailability Availability { get; }
 
     /// <summary>
+    /// Looks now whether messages can be read, when they could not be so far; call while the user looks at the messages.
+    /// </summary>
+    void RetryNow()
+    {
+    }
+
+    /// <summary>
     /// Lists the newest messages of a folder, newest first.
     /// </summary>
     /// <param name="folder">Folder.</param>

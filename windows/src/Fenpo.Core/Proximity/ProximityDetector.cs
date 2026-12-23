@@ -127,6 +127,18 @@ public sealed class ProximityDetector
     }
 
     /// <summary>
+    /// Forgets what was measured, for example after a time without measuring: the phone is unknown until it is heard
+    /// again, so old samples are no reason to lock. The link state is kept.
+    /// </summary>
+    public void Reset()
+    {
+        _samples.Clear();
+        _lastSample = null;
+        _measured = false;
+        State = ProximityState.Unknown;
+    }
+
+    /// <summary>
     /// Re-evaluates timers; call about once a second.
     /// </summary>
     /// <param name="now">Current time.</param>

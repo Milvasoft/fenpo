@@ -28,6 +28,7 @@ public sealed class ProximityLockService(
     private readonly ILogger<ProximityLockService> _logger = logger;
     private readonly ProximityDetector _detector = new();
     private readonly Lock _lock = new();
+    private bool _measuring;
 
     /// <summary>
     /// Raised when the phone's proximity state changes.
@@ -47,14 +48,14 @@ public sealed class ProximityLockService(
         // The iPhone's signal comes from its advertisements; an Android phone measures the PC on the BLE link instead.
         _monitor.Sample += (_, sample) => Locked(() =>
         {
-            if (_status.Active == PhoneKind.Iphone)
+            if (_measuring && _status.Active == PhoneKind.Iphone)
             {
                 _detector.AddSample(sample.At, sample.Rssi);
             }
         });
         _channel.AndroidRssi += (_, rssi) => Locked(() =>
         {
-            if (_status.Active == PhoneKind.Android)
+            if (_measuring && _status.Active == PhoneKind.Android)
             {
                 _detector.AddSample(DateTimeOffset.Now, rssi);
             }
@@ -87,13 +88,17 @@ public sealed class ProximityLockService(
             StateChanged?.Invoke(this, state);
         };
         _detector.LockRequested += (_, _) => LockIfEnabled();
-        _monitor.Start();
-
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
 
         while (await timer.WaitForNextTickAsync(stoppingToken))
         {
-            Locked(() => _detector.Tick(DateTimeOffset.Now));
+            Locked(() =>
+            {
+                if (_measuring)
+                {
+                    _detector.Tick(DateTimeOffset.Now);
+                }
+            });
         }
     }
 
@@ -106,6 +111,24 @@ public sealed class ProximityLockService(
     {
         _detector.ThresholdDbm = current.ProximityThresholdDbm;
         _detector.Delay = TimeSpan.FromSeconds(current.ProximityDelaySeconds);
+
+        if (current.ProximityLock == _measuring)
+        {
+            return;
+        }
+
+        // Scanning wakes Fenpo for every Bluetooth device around, so it only runs while the lock is on.
+        _measuring = current.ProximityLock;
+
+        if (_measuring)
+        {
+            _detector.Reset();
+            _monitor.Start();
+        }
+        else
+        {
+            _monitor.Stop();
+        }
     });
 
     private void LockIfEnabled()

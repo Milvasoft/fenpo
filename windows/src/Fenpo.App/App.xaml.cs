@@ -190,6 +190,16 @@ public partial class App : Application
     }
 
     /// <summary>
+    /// Raised on the UI thread when the main window comes back from the tray.
+    /// </summary>
+    public event EventHandler? MainWindowShown;
+
+    /// <summary>
+    /// Gets a value indicating whether the main window is open; closing it only hides it, and its page lives on.
+    /// </summary>
+    public bool IsMainWindowVisible => _window?.AppWindow.IsVisible == true;
+
+    /// <summary>
     /// Shows the main window, optionally on a page.
     /// </summary>
     /// <param name="page">Page tag, or null to keep the current page.</param>
@@ -210,8 +220,14 @@ public partial class App : Application
             presenter.Restore();
         }
 
+        var wasHidden = !_window.AppWindow.IsVisible;
         _window.AppWindow.Show();
         _window.Activate();
+
+        if (wasHidden)
+        {
+            MainWindowShown?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>

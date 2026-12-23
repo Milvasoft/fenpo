@@ -8,7 +8,8 @@ namespace Fenpo.Bluetooth.Pbap;
 
 /// <summary>
 /// The iPhone's contacts over PBAP, read once per connection so messages and calls show names instead of numbers.
-/// Nothing is written to disk. One try per connection: the iPhone in our tests refused the RFCOMM connection outright
+/// Nothing is written to disk. One try per connection, and at most one an hour once the phone answered or failed a few
+/// times in a row: the iPhone in our tests refused the RFCOMM connection outright
 /// and never offered "Sync Contacts", probably because it only syncs contacts with hands-free (HFP) devices.
 /// </summary>
 public sealed class PhonebookSource(IphoneLink link, PbapClientRecord record, ILogger<PbapClient> pbapLogger, ILogger<PhonebookSource> logger) : IContactSource
@@ -19,7 +20,11 @@ public sealed class PhonebookSource(IphoneLink link, PbapClientRecord record, IL
     private readonly ILogger<PhonebookSource> _logger = logger;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private string? _classicDeviceId;
+    private static readonly TimeSpan _pause = TimeSpan.FromHours(1);
+    private const int _failuresBeforePause = 3;
     private bool _readThisConnection;
+    private int _failures;
+    private DateTimeOffset _notBefore;
 
     /// <inheritdoc/>
     public event EventHandler? ContactsChanged;
@@ -51,6 +56,12 @@ public sealed class PhonebookSource(IphoneLink link, PbapClientRecord record, IL
     /// <param name="classicDeviceId">BluetoothDevice id, or null when the phone has none.</param>
     public void UsePhone(string? classicDeviceId)
     {
+        if (classicDeviceId != _classicDeviceId)
+        {
+            _failures = 0;
+            _notBefore = default;
+        }
+
         _classicDeviceId = classicDeviceId;
 
         if (_link.IsConnected)
@@ -61,7 +72,7 @@ public sealed class PhonebookSource(IphoneLink link, PbapClientRecord record, IL
 
     private async Task ReadAsync()
     {
-        if (_classicDeviceId is null || _readThisConnection || !await _gate.WaitAsync(0))
+        if (_classicDeviceId is null || _readThisConnection || DateTimeOffset.Now < _notBefore || !await _gate.WaitAsync(0))
         {
             return;
         }
@@ -83,11 +94,13 @@ public sealed class PhonebookSource(IphoneLink link, PbapClientRecord record, IL
 
             if (code != ObexResponse.Success || await client.PullPhoneBookAsync(timeout.Token) is not { } vcards)
             {
+                PauseReading();
                 _logger.LogInformation("Phone book refused: 0x{Code:X2}", code);
                 Availability = ContactsAvailability.NeedsPermission;
                 return;
             }
 
+            PauseReading();
             var contacts = VCard.Parse(vcards);
             NamesByNumber = VCard.NamesByNumber(contacts);
             Availability = ContactsAvailability.Ready;
@@ -96,6 +109,11 @@ public sealed class PhonebookSource(IphoneLink link, PbapClientRecord record, IL
         }
         catch (Exception exception) when (exception is not ObjectDisposedException)
         {
+            if (++_failures >= _failuresBeforePause)
+            {
+                PauseReading();
+            }
+
             _logger.LogInformation("Reading the phone book failed: {Reason}", exception.Message.Trim());
         }
         finally
@@ -103,5 +121,13 @@ public sealed class PhonebookSource(IphoneLink link, PbapClientRecord record, IL
             await client.DisposeAsync();
             _gate.Release();
         }
+    }
+
+    // The link comes and goes many times a day and the phone book hardly changes; reading it each time only competes
+    // with the notifications and messages for the radio.
+    private void PauseReading()
+    {
+        _failures = 0;
+        _notBefore = DateTimeOffset.Now + _pause;
     }
 }
