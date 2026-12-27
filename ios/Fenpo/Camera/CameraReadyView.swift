@@ -29,7 +29,8 @@ struct CameraReadyView: View {
                     Text("camera.ready.message")
                         .font(.subheadline)
                         .foregroundStyle(.textSecondary)
-                    ProgressView()
+                    LogoWaitingView()
+                        .frame(width: 64, height: 64)
                         .padding(.top, 6)
                 }
                 .multilineTextAlignment(.center)
