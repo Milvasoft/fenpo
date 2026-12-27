@@ -109,6 +109,11 @@ public struct LogoPlayback: Equatable, Sendable {
     public let frame: Double
     public let opacity: Double
 
+    public init(frame: Double, opacity: Double) {
+        self.frame = frame
+        self.opacity = opacity
+    }
+
     /// A wait shorter than this shows no logo, so it does not flash.
     public static let waitDelay = 0.25
     /// How long the finished logo rests between two rounds.
