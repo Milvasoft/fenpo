@@ -20,7 +20,7 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <StackPanel>
-                <Image Source="ms-appx:///Assets/AppLogo.png" Width="48" Height="48" HorizontalAlignment="Left" />
+                <controls:LogoAnimation Width="48" Height="48" HorizontalAlignment="Left" />
                 <TextBlock x:Uid="AppPair_Title" FontSize="30" FontWeight="SemiBold" Margin="0,18,0,8" Foreground="{ThemeResource FenpoTextBrush}" />
                 <TextBlock x:Uid="AppPair_Intro" Style="{StaticResource FenpoSecondaryTextStyle}" FontSize="14" TextWrapping="Wrap" />
             </StackPanel>

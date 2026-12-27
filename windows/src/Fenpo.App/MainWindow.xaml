@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:Fenpo.App.Controls"
     mc:Ignorable="d"
     Title="Fenpo">
 
@@ -18,13 +19,13 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Title bar: logo and name; caption buttons are drawn by the system. -->
+        <!-- Title bar: logo (plays once when the window first opens) and name; caption buttons are drawn by the system. -->
         <Grid x:Name="AppTitleBar" Padding="16,0,0,0" ColumnSpacing="10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <Image Source="ms-appx:///Assets/AppLogo.png" Width="16" Height="16" VerticalAlignment="Center" />
+            <controls:LogoAnimation Width="16" Height="16" VerticalAlignment="Center" />
             <TextBlock Grid.Column="1" Text="Fenpo" FontSize="12" VerticalAlignment="Center" Foreground="{ThemeResource FenpoTextBrush}" />
         </Grid>
 

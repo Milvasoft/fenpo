@@ -3,6 +3,7 @@
     x:Class="Fenpo.App.Views.MessagesPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Fenpo.App.Controls"
     xmlns:helpers="using:Fenpo.App.Helpers"
     xmlns:vm="using:Fenpo.App.ViewModels">
 
@@ -84,8 +85,8 @@
         <!-- Not connected, connecting, or the phone refused: what to do. -->
         <StackPanel Grid.Column="1" Visibility="{x:Bind ViewModel.ShowState, Mode=OneWay}" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="420" Spacing="8" Padding="24">
             <FontIcon Glyph="&#xE8BD;" FontSize="32" Foreground="{ThemeResource FenpoTextTertiaryBrush}" Visibility="{x:Bind helpers:BindHelpers.CollapsedWhen(ViewModel.IsConnecting), Mode=OneWay}" />
-            <ProgressRing IsActive="{x:Bind ViewModel.IsConnecting, Mode=OneWay}" Width="28" Height="28" Visibility="{x:Bind ViewModel.IsConnecting, Mode=OneWay}" />
-            <TextBlock Text="{x:Bind ViewModel.StateTitle, Mode=OneWay}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center" Foreground="{ThemeResource FenpoTextBrush}" />
+            <controls:LogoAnimation IsWaiting="{x:Bind ViewModel.IsConnecting, Mode=OneWay}" Width="56" Height="56" HorizontalAlignment="Center" Visibility="{x:Bind ViewModel.IsConnecting, Mode=OneWay}" AutomationProperties.LabeledBy="{x:Bind StateTitle}" />
+            <TextBlock x:Name="StateTitle" Text="{x:Bind ViewModel.StateTitle, Mode=OneWay}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center" Foreground="{ThemeResource FenpoTextBrush}" />
             <TextBlock Text="{x:Bind ViewModel.StateText, Mode=OneWay}" Style="{StaticResource FenpoSecondaryTextStyle}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
         </StackPanel>
 
