@@ -66,7 +66,7 @@ jobs:
         run: |
           curl -sSLo protoc.zip "https://github.com/protocolbuffers/protobuf/releases/download/v${PROTOC_VERSION}/protoc-${PROTOC_VERSION}-win64.zip"
           mkdir -p "$RUNNER_TEMP/protoc"
-          unzip -q protoc.zip -d "$RUNNER_TEMP/protoc"
+          7z x -y -o"$RUNNER_TEMP/protoc" protoc.zip > /dev/null
           echo "$RUNNER_TEMP/protoc/bin" >> "$GITHUB_PATH"
 
       - name: Generate protocol code
