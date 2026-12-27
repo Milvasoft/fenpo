@@ -7,7 +7,9 @@
 
     <style name="Theme.Fenpo.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/fenpo_surface</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_splash</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+        <!-- The logo takes 1.8 s; the app never waits for it. 1000 is the most the system accepts here. -->
+        <item name="windowSplashScreenAnimationDuration">1000</item>
         <item name="postSplashScreenTheme">@style/Theme.Fenpo</item>
     </style>
 </resources>
