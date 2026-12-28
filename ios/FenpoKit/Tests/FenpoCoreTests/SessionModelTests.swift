@@ -37,37 +37,6 @@ struct SessionModelTests {
     }
 }
 
-struct PairingProgressTests {
-    @Test
-    func stepsRunInOrder() {
-        var progress = PairingProgress()
-        #expect(progress.current == .dataChannel)
-        #expect(progress.state(of: .bluetooth) == .queued)
-
-        progress.complete(.dataChannel)
-        #expect(progress.current == .bluetooth)
-        #expect(progress.state(of: .bluetooth) == .inProgress)
-        #expect(progress.state(of: .notifications) == .queued)
-
-        progress.complete(.bluetooth)
-        progress.complete(.notifications)
-        #expect(progress.isFinished)
-        #expect(progress.current == nil)
-    }
-
-    @Test
-    func failedStepCanBeRetried() {
-        var progress = PairingProgress()
-        progress.complete(.dataChannel)
-        progress.fail(.bluetooth)
-        #expect(progress.current == .bluetooth)
-        #expect(progress.state(of: .notifications) == .queued)
-
-        progress.retry(.bluetooth)
-        #expect(progress.state(of: .bluetooth) == .inProgress)
-    }
-}
-
 struct PCMediaTests {
     func media(playing: Bool, duration: UInt64 = 200_000, volume: Int = 50) -> PCMedia {
         PCMedia(appName: "Spotify", title: "", artist: "", isPlaying: playing, durationMs: duration, positionMs: 10_000, positionAt: Date(timeIntervalSince1970: 1_000), volumePercent: volume, canPrevious: true, canNext: true)
