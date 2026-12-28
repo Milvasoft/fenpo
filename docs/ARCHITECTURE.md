@@ -137,8 +137,8 @@ Taslak v1 dosyaları hazır: `protocol/fenpo/v1/` (ayrıntı `protocol/README.md
 | Dosya | İçerik |
 |---|---|
 | `common.proto` | `DevicePlatform` (WINDOWS, IOS, ANDROID), `Capability` |
-| `hello.proto` | `Hello` (işletim sistemi sürümü ve model dahil), `Ping`, `Pong`, `Error` |
-| `pairing.proto` | QR biçimi, `PairingRequest`, `PairingResult` (BLE kanal anahtarı dahil) |
+| `hello.proto` | `Hello` (işletim sistemi sürümü, model ve oturumun rolü dahil), `Ping`, `Pong`, `Error` |
+| `pairing.proto` | QR biçimi, `PairingRequest`, `PairingResult` (BLE kanal anahtarı ve ret nedeni dahil) |
 | `content.proto` | `ClipboardItem` (hassas işaretiyle), `ClipboardRequest`, `OpenUrl` |
 | `transfer.proto` | `TransferOffer`, `TransferAccept`, `TransferStreamHeader`, `TransferProgress`, `TransferCancel` |
 | `device.proto` | `DeviceState` (Android'in ölçtüğü BLE RSSI dahil), `PcStatus`, `RingDevice`, `LockPc` |
@@ -156,6 +156,8 @@ Taslak v1 dosyaları hazır: `protocol/fenpo/v1/` (ayrıntı `protocol/README.md
 | `envelope.proto` | `Envelope` ve özellik gruplarına ayrılmış alan numarası aralıkları |
 
 **El sıkışma:** Her bağlantının ilk mesajı `Hello` (eşleşme bağlantısında `PairingRequest`). Cihaz türünü, işletim sistemi sürümünü, modeli ve yetenek listesini taşır; iki taraf sadece ikisinin de desteklediği özellikleri açar. Böylece Android veya başka bir istemci, Windows tarafında özel durum açmadan eklenebilir. iPhone'daki cihaz satırının iOS sürümü `Hello.os_version`'dan gelir (DECISIONS #30).
+
+**Oturumlar:** Bir telefonun aynı cihaz kimliğiyle aynı anda birden çok Wi‑Fi oturumu olabilir: uygulamanınki ve uzantılarının (paylaşım, Dosyalar, yayın) kısa oturumları. `Hello.session_role` hangisi olduğunu söyler; alan yoksa uygulamadır. Yeni oturum eskisini sırf yeni olduğu için kapatmaz. PC her oturumu 15 saniyede bir `Ping` ile yoklar, cevabı 10 saniye bekler, arka arkaya iki cevapsızda kapatır; telefondan gelen her mesaj ve dosya ya da görüntü bağlantısından geçen her bayt da cevap sayılır. Aynı telefon yeni oturum açınca diğerleri hemen yoklanır, 4 saniye susan kapanır. PC kendi mesajlarını uygulamanın oturumuna yollar.
 
 **PC durumu:** Telefon, PC'nin ANCS'ye abone olup olmadığını ve MAP'e bağlanıp bağlanmadığını kendisi göremez. PC bunları `PcStatus` ile `Hello`'dan hemen sonra ve her değişiklikte bildirir; iPhone'un eşleşme ekranındaki "Bildirim paylaşımı" ve "Mesajlar" adımları buna bakar.
 
@@ -176,7 +178,7 @@ Windows'ta bildirim, mesaj ve medya servisleri kaynaktan bağımsız arayüzler 
 
 1. PC ilk açılışta bir ECDSA P-256 anahtarı ve kendinden imzalı bir sertifika üretir (Windows'ta DPAPI ile korunur). P-256 seçildi çünkü hem Windows Schannel hem Apple Network.framework hem Android TLS yığını bunu sorunsuz destekliyor; Ed25519 sertifikaları TLS'te her yerde desteklenmiyor.
 2. PC ekranında QR: `fenpo://pair?v=1&id=<pcId>&n=<ad>&a=<ip:port,…>&fp=<sha256 sertifika parmak izi>&t=<tek kullanımlık 128 bit token>`. Sayısal yedek kod yok: QR olmadan telefonun elinde doğrulayacağı parmak izi olmaz ve kısa bir kod araya giren saldırgana karşı koruma sağlamaz. Kamera QR'ı okuyamazsa PC QR'ı yeniden gösterir (S5).
-3. Telefon TLS ile bağlanır, sunucu sertifikasını `fp` ile doğrular, kendi sertifikasıyla `PairingRequest` gönderir (`t` token'ı içinde). PC token'ı tüketir, iPhone'un parmak izini TLS el sıkışmasından hesaplayıp sabitler. Kabulde aynı bağlantı normal oturuma döner (telefon `Hello`, PC `Hello`); retde PC bağlantıyı kapatır. Bundan sonra her bağlantı karşılıklı sertifika sabitlemeli TLS 1.3.
+3. Telefon TLS ile bağlanır, sunucu sertifikasını `fp` ile doğrular, kendi sertifikasıyla `PairingRequest` gönderir (`t` token'ı içinde). PC token'ı tüketir, iPhone'un parmak izini TLS el sıkışmasından hesaplayıp sabitler. Kabulde aynı bağlantı normal oturuma döner (telefon `Hello`, PC `Hello`); retde PC nedeni bildirip bağlantıyı kapatır (süresi dolmuş kod, geçersiz kod, reddedildi, cevap verilmedi, başka anahtarla kayıtlı). Son iki neden sonradan eklendi: PC bunları yalnızca `PairingRequest.highest_failure` ile bildiğini söyleyen telefona yollar, diğerlerine eskisi gibi "reddedildi" der. Bundan sonra her bağlantı karşılıklı sertifika sabitlemeli TLS 1.3.
 4. iPhone AccessorySetupKit ile PC'nin Fenpo BLE servisini seçer, bağlanır ve şifreleme isteyen bir karakteristiğe erişir. iOS eşleşme penceresi çıkar, bağ kurulur. PC aynı bağ üzerinden ANCS'yi bulur (önbelleksiz keşif) ve iOS "Bildirimleri paylaş" diye sorar.
 5. Klasik Bluetooth (MAP, PBAP, HFP) için Windows eşleşmesi gerekir. Sihirbaz kullanıcıyı Windows Bluetooth eşleşmesine ve iPhone'daki "Bildirimleri göster" ve "Kişileri eşzamanla" anahtarlarına yönlendirir.
 6. ③ kanalındaki mesajlar ayrıca, PC'nin eşleşmede ürettiği ve `PairingResult.ble_channel_key` ile TLS üzerinden ilettiği anahtarla AES-256-GCM ile şifrelenir. Nonce `[1 bayt gönderen: 0x01 telefon, 0x02 PC][3 bayt sıfır][8 bayt sayaç]`, AAD `fenpo-ble-v1`. Her gönderen sayacını kalıcı ve artan tutar; alıcı son gördüğünden küçük veya eşit sayacı reddeder. BLE bağı tek başına güven kaynağı sayılmaz.

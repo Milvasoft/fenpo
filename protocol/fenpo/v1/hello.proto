@@ -19,9 +19,21 @@ message Hello {
   repeated Capability capabilities = 6;
   string os_version = 7;                 // e.g. "iOS 27.0.1", "Windows 11 26300".
   string model = 8;                      // Hardware model identifier, e.g. "iPhone14,5".
+  SessionRole session_role = 9;          // Which part of the phone's app opened this session. Missing means APP.
 }
 
-// Keep-alive on both channels. The receiver answers with Pong carrying the same nonce.
+// A phone may hold several sessions with the same device_id at once: its app's own and short ones from its extensions.
+// The PC sends its own messages to the app's session and answers an extension on the extension's.
+enum SessionRole {
+  SESSION_ROLE_UNSPECIFIED = 0;          // Apps from before this field; read as APP.
+  SESSION_ROLE_APP = 1;
+  SESSION_ROLE_SHARE = 2;                // The share sheet.
+  SESSION_ROLE_FILES = 3;                // The PC's folders in the Files app or the file picker.
+  SESSION_ROLE_BROADCAST = 4;            // The screen broadcast.
+}
+
+// Keep-alive on both channels. The receiver answers with Pong carrying the same nonce. Every session has to answer,
+// an extension's too: after two unanswered pings the other side closes it (protocol/README.md, Sessions).
 message Ping {
   uint64 nonce = 1;
 }

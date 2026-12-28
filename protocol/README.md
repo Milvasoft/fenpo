@@ -5,7 +5,7 @@ Single source of truth for every message exchanged between Fenpo apps. Windows (
 | File | Contents |
 |---|---|
 | `fenpo/v1/common.proto` | `DevicePlatform`, `Capability` |
-| `fenpo/v1/hello.proto` | `Hello`, `Ping`, `Pong`, `Error` |
+| `fenpo/v1/hello.proto` | `Hello` (with the session's role), `Ping`, `Pong`, `Error` |
 | `fenpo/v1/pairing.proto` | QR format, `PairingRequest`, `PairingResult` |
 | `fenpo/v1/content.proto` | Clipboard, open URL |
 | `fenpo/v1/transfer.proto` | File transfer negotiation and progress |
@@ -32,6 +32,19 @@ Single source of truth for every message exchanged between Fenpo apps. Windows (
 | Android | protobuf Gradle plugin, Kotlin lite (or Wire, decided in Android phase A) | build time |
 
 Include path is this `protocol/` folder, so imports are written as `fenpo/v1/<file>.proto`.
+
+## Pairing
+
+- The PC answers a `PairingRequest` with a `PairingResult`. When it refuses, `failure` says why: `TOKEN_EXPIRED` (the code ran out), `TOKEN_INVALID` (already used, or not a code of this PC), `REJECTED_BY_USER`, `NO_ANSWER` (nobody answered on the PC within 60 seconds) or `OTHER_KEY` (the PC knows this `device_id` with another certificate, and its user has to forget the phone first).
+- A code is used up by the first request that carries it, whatever the outcome. After any failure the phone needs a new code; sending the same one again cannot succeed.
+- `NO_ANSWER` and `OTHER_KEY` came after the first released apps. A phone puts the highest `PairingFailure` value it has a text for into `PairingRequest.highest_failure`. To a phone that sends nothing there, or a lower number than the reason, the PC sends `REJECTED_BY_USER`, which released apps have always received in these two cases. Sending new values to every phone was not chosen: it would rely on how each generated library and each released app treats an enum value it does not know, and that cannot be repaired from the PC. Values added later follow the same rule.
+
+## Sessions
+
+- A session is a Wi‑Fi control connection after `Hello`. One phone may have several at once with the same `device_id`: its app's own and short ones from its extensions (share sheet, Files, broadcast). `Hello.session_role` says which one it is; a missing value means the app. A session never replaces another one just by being newer.
+- Every session answers `Ping` with a `Pong` carrying the same nonce, extensions too. The PC pings an open session every 15 seconds and waits 10 seconds for the answer; after two misses in a row it closes the session. Any message from the phone counts as an answer, and so do bytes the phone moves on its file and media connections. When a phone opens another session, the PC pings its other ones at once and closes those that stay silent for 4 seconds.
+- An app that is suspended cannot answer. Its session is closed, and it connects again when it runs.
+- The PC sends its own messages to the app's session when there is one, and its answers on the session the request came on.
 
 ## Fenpo BLE channel
 
