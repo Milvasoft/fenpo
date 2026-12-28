@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Fenpo.App.Services;
+using Fenpo.Bluetooth;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Settings;
 using Microsoft.UI.Dispatching;
@@ -22,6 +23,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private readonly ISettingsStore _settings;
     private readonly LocalizationService _localization;
     private readonly IPhoneStatusSource _status;
+    private readonly BluetoothHostedService _bluetooth;
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private bool _loadingStartup;
 
@@ -31,12 +33,15 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     /// <param name="settings">Settings store.</param>
     /// <param name="localization">Strings and the language restart state.</param>
     /// <param name="status">Phone status (device section).</param>
-    public SettingsViewModel(ISettingsStore settings, LocalizationService localization, IPhoneStatusSource status)
+    /// <param name="bluetooth">Paired phones to choose the iPhone from.</param>
+    public SettingsViewModel(ISettingsStore settings, LocalizationService localization, IPhoneStatusSource status, BluetoothHostedService bluetooth)
     {
         _settings = settings;
         _localization = localization;
         _status = status;
+        _bluetooth = bluetooth;
         _status.Changed += OnStatusChanged;
+        _bluetooth.ChoicesChanged += OnChoicesChanged;
         ApplyStatus(status.Current);
 
         var current = settings.Current;
@@ -66,7 +71,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     /// </summary>
     public string RestartMessage => _localization.Format("LanguageRestart_Message", LanguageIndex switch
     {
-        1 => "TÃ¼rkÃ§e",
+        1 => "Türkçe",
         2 => "English",
         _ => LocalizationService.SystemLanguageName,
     });
@@ -78,7 +83,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     public partial int ThemeIndex { get; set; }
 
     /// <summary>
-    /// Gets or sets the selected language: 0 System, 1 TÃ¼rkÃ§e, 2 English.
+    /// Gets or sets the selected language: 0 System, 1 Türkçe, 2 English.
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RestartMessage))]
@@ -143,6 +148,18 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     /// </summary>
     [ObservableProperty]
     public partial bool OtherIsAndroid { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the iPhone refuses this PC's pairing.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool NeedsRepair { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the user may pick the iPhone among the paired phones.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool CanChoosePhone { get; set; }
 
     /// <summary>
     /// Gets the Android phone's name, for the confirmation.
@@ -304,7 +321,11 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     /// <summary>
     /// Stops following the phone status.
     /// </summary>
-    public void Dispose() => _status.Changed -= OnStatusChanged;
+    public void Dispose()
+    {
+        _status.Changed -= OnStatusChanged;
+        _bluetooth.ChoicesChanged -= OnChoicesChanged;
+    }
 
     /// <summary>
     /// Saves the folder for received files.
@@ -320,6 +341,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private void UseOtherPhone() => _status.Use(_status.Active == PhoneKind.Iphone ? PhoneKind.Android : PhoneKind.Iphone);
 
     private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.TryEnqueue(() => ApplyStatus(status));
+
+    // The status source reports only the phone in use; the iPhone may be the other one.
+    private void OnChoicesChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(() => ApplyStatus(_status.Current));
 
     private string Hint(PhoneStatus status) => status.ModelName is { } model
         ? _localization.Format("Settings_DeviceModelState", model, PhoneStatusText.State(status, _localization))
@@ -338,5 +362,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         ActiveIsAndroid = IsPaired && _status.Active == PhoneKind.Android;
         OtherIsAndroid = twoPhones && _status.Active == PhoneKind.Iphone;
         OtherDeviceHint = twoPhones ? Hint(other) : string.Empty;
+        NeedsRepair = _status.StatusOf(PhoneKind.Iphone).State == PhoneConnectionState.BrokenBond;
+        CanChoosePhone = _bluetooth.Choices.Count > 0;
     }
 }

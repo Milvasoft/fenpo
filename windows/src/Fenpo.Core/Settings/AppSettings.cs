@@ -120,10 +120,17 @@ public sealed record AppSettings
     public PhoneKind? ActivePhone { get; init; }
 
     /// <summary>
-    /// Gets the Bluetooth LE ids of phones that said Hello as Android on the Fenpo channel. The iPhone link (ANCS, AMS)
-    /// never picks them, even though they are paired phones too.
+    /// Gets the Bluetooth LE ids of phones that said Hello as Android on the Fenpo channel or proved twice to have no
+    /// iPhone services. The iPhone link (ANCS, AMS) never picks them, even though they are paired phones too. A phone
+    /// leaves the list when it is paired in Windows again, and all do when the iPhone is forgotten.
     /// </summary>
     public IReadOnlyList<string> NonApplePhoneIds { get; init; } = [];
+
+    /// <summary>
+    /// Gets a value indicating whether <see cref="NonApplePhoneIds"/> was emptied once, since versions up to 1.0.14
+    /// could put an iPhone on it for good.
+    /// </summary>
+    public bool PhoneListsCleaned { get; init; }
 
     /// <summary>
     /// Gets the Bluetooth LE ids of paired iPhones that no longer have this PC's bond. Connecting to one makes it ask its

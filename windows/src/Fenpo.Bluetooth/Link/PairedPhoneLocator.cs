@@ -19,7 +19,8 @@ public sealed record PairedPhone(string LeDeviceId, string? ClassicDeviceId, str
 /// Android phone paired in Windows Settings (or for the Fenpo app) is a paired LE phone too and must not become the
 /// iPhone link (Fenpo 1.0.1 picked a Galaxy that way and never reached the user's iPhone). The two records of one phone have
 /// different addresses but the same container id; names are not enough, since two iPhones in one house are often both
-/// called "iPhone", and the wrong classic record makes the other iPhone ask its user to pair.
+/// called "iPhone", and the wrong classic record makes the other iPhone ask its user to pair. A phone the user picked
+/// (<see cref="PhonesAsync"/>) is the preferred one from then on and needs no such name.
 /// </summary>
 public sealed class PairedPhoneLocator(ILogger<PairedPhoneLocator> logger)
 {
@@ -49,9 +50,7 @@ public sealed class PairedPhoneLocator(ILogger<PairedPhoneLocator> logger)
         {
             foreach (var candidate in leDevices)
             {
-                using var device = await BluetoothLEDevice.FromIdAsync(candidate.Id).AsTask(cancellationToken);
-
-                if (device?.Appearance?.RawValue is >= _appearancePhone and < _appearancePhone + 0x40 && IsIphone(candidate, classicDevices))
+                if (IsIphone(candidate, classicDevices) && await HasPhoneAppearanceAsync(candidate, cancellationToken))
                 {
                     chosen = candidate;
                     break;
@@ -67,11 +66,45 @@ public sealed class PairedPhoneLocator(ILogger<PairedPhoneLocator> logger)
             return null;
         }
 
-        // The LE record keeps "iPhone"; the classic record has the name the user gave the phone ("bugiphone").
-        var classic = ClassicOf(chosen, classicDevices);
-        var name = string.IsNullOrWhiteSpace(classic?.Name) ? chosen.Name : classic.Name;
-        _logger.LogInformation("Using {Name} (classic record {Classic})", name, classic is null ? "missing" : "present");
-        return new PairedPhone(chosen.Id, classic?.Id, name);
+        var phone = ToPhone(chosen, classicDevices);
+        _logger.LogInformation("Using {Name} (classic record {Classic})", phone.Name, phone.ClassicDeviceId is null ? "missing" : "present");
+        return phone;
+    }
+
+    /// <summary>
+    /// Lists the paired devices that may be the user's iPhone: phones by appearance, and whatever is called iPhone.
+    /// </summary>
+    /// <param name="excludedLeDeviceIds">Devices known not to be one, or not usable.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The phones, for the user to pick from.</returns>
+    public async Task<IReadOnlyList<PairedPhone>> PhonesAsync(IReadOnlyCollection<string> excludedLeDeviceIds, CancellationToken cancellationToken = default)
+    {
+        var leDevices = await DeviceInformation.FindAllAsync(BluetoothLEDevice.GetDeviceSelectorFromPairingState(true), _properties).AsTask(cancellationToken);
+        var classicDevices = await DeviceInformation.FindAllAsync(BluetoothDevice.GetDeviceSelectorFromPairingState(true), _properties).AsTask(cancellationToken);
+        var phones = new List<PairedPhone>();
+
+        foreach (var le in leDevices.Where(d => !excludedLeDeviceIds.Contains(d.Id, StringComparer.OrdinalIgnoreCase)))
+        {
+            if (IsIphone(le, classicDevices) || await HasPhoneAppearanceAsync(le, cancellationToken))
+            {
+                phones.Add(ToPhone(le, classicDevices));
+            }
+        }
+
+        return phones;
+    }
+
+    private static async Task<bool> HasPhoneAppearanceAsync(DeviceInformation le, CancellationToken cancellationToken)
+    {
+        using var device = await BluetoothLEDevice.FromIdAsync(le.Id).AsTask(cancellationToken);
+        return device?.Appearance?.RawValue is >= _appearancePhone and < _appearancePhone + 0x40;
+    }
+
+    // The LE record keeps "iPhone"; the classic record has the name the user gave the phone ("bugiphone").
+    private static PairedPhone ToPhone(DeviceInformation le, IReadOnlyList<DeviceInformation> classicDevices)
+    {
+        var classic = ClassicOf(le, classicDevices);
+        return new PairedPhone(le.Id, classic?.Id, string.IsNullOrWhiteSpace(classic?.Name) ? le.Name : classic.Name);
     }
 
     private static bool IsIphone(DeviceInformation le, IReadOnlyList<DeviceInformation> classicDevices)

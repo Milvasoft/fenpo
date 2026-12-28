@@ -117,6 +117,10 @@ public sealed partial class PairingViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool BrokenBond { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether phones are paired in Windows and none was recognised.</summary>
+    [ObservableProperty]
+    public partial bool CanChoosePhone { get; set; }
+
     /// <summary>Gets or sets the found phone's name.</summary>
     [ObservableProperty]
     public partial string PhoneName { get; set; } = string.Empty;
@@ -194,6 +198,7 @@ public sealed partial class PairingViewModel : ObservableObject, IDisposable
         NotificationsOk = status.NotificationsAvailable;
         MessagesOk = status.MessagesAvailable;
         BrokenBond = broken;
+        CanChoosePhone = !PhoneFound && !broken && _bluetooth.Choices.Count > 0;
 
         OpenBluetoothStep = StepStates.Of(steps.PhonePage);
         PairStep = StepStates.Of(steps.Pair);

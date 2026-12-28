@@ -79,10 +79,21 @@
                 </Border>
 
                 <Border Style="{StaticResource FenpoNoticeStyle}" Padding="12,10" Margin="0,14,0,0" Visibility="{x:Bind ViewModel.BrokenBond, Mode=OneWay}">
-                    <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}">
-                        <Run x:Uid="Pair_BrokenTitle" FontWeight="SemiBold" />
-                        <Run x:Uid="Pair_BrokenText" />
-                    </TextBlock>
+                    <StackPanel Spacing="10">
+                        <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}">
+                            <Run x:Uid="Pair_BrokenTitle" FontWeight="SemiBold" />
+                            <Run x:Uid="Pair_BrokenText" />
+                        </TextBlock>
+                        <Button x:Uid="Repair_Button" Click="OnRepairClick" />
+                    </StackPanel>
+                </Border>
+
+                <!-- A phone is paired in Windows, but none that Fenpo knows for an iPhone. -->
+                <Border Style="{StaticResource FenpoNoticeStyle}" Padding="12,10" Margin="0,14,0,0" Visibility="{x:Bind ViewModel.CanChoosePhone, Mode=OneWay}">
+                    <StackPanel Spacing="10">
+                        <TextBlock x:Uid="Choose_Hint" TextWrapping="Wrap" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
+                        <Button x:Uid="Choose_Button" Click="OnChoosePhoneClick" />
+                    </StackPanel>
                 </Border>
             </StackPanel>
             </ScrollViewer>

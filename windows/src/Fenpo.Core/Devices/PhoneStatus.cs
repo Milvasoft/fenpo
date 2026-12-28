@@ -17,8 +17,12 @@ public enum PhoneConnectionState
     /// <summary>Connected and services running.</summary>
     Connected,
 
-    /// <summary>The link keeps dropping right after connecting: the bond is broken and needs re-pairing (S1).</summary>
+    /// <summary>The phone refuses to encrypt with this PC's bond: it needs pairing again (S1).</summary>
     BrokenBond,
+
+    /// <summary>The link keeps dropping right after connecting, as at the edge of Bluetooth range. Fenpo keeps
+    /// trying.</summary>
+    Unstable,
 }
 
 /// <summary>

@@ -329,6 +329,40 @@
                             <Button Grid.Column="2" x:Uid="Settings_Pair" VerticalAlignment="Center" Click="OnPairClick" Visibility="{x:Bind helpers:BindHelpers.CollapsedWhen(ViewModel.IsPaired), Mode=OneWay}" />
                             <Button Grid.Column="2" x:Uid="Settings_ForgetPhone" Tag="Active" VerticalAlignment="Center" Click="OnForgetClick" Visibility="{x:Bind ViewModel.IsPaired, Mode=OneWay}" />
                         </Grid>
+                        <!-- The iPhone refuses this PC's pairing: remove it on both sides and pair again. -->
+                        <StackPanel Visibility="{x:Bind ViewModel.NeedsRepair, Mode=OneWay}">
+                            <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                            <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE90F;" Style="{StaticResource FenpoRowIconStyle}" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock x:Uid="Settings_Repair" Style="{StaticResource FenpoRowLabelStyle}" />
+                                    <TextBlock x:Uid="Settings_RepairHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <Button Grid.Column="2" x:Uid="Repair_Button" VerticalAlignment="Center" Click="OnRepairClick" />
+                            </Grid>
+                        </StackPanel>
+                        <!-- Several phones are paired in Windows, or none that Fenpo knows for an iPhone. -->
+                        <StackPanel Visibility="{x:Bind ViewModel.CanChoosePhone, Mode=OneWay}">
+                            <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                            <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE8EA;" Style="{StaticResource FenpoRowIconStyle}" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock x:Uid="Settings_Choose" Style="{StaticResource FenpoRowLabelStyle}" />
+                                    <TextBlock x:Uid="Settings_ChooseHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <Button Grid.Column="2" x:Uid="Choose_Button" VerticalAlignment="Center" Click="OnChoosePhoneClick" />
+                            </Grid>
+                        </StackPanel>
                         <!-- The other paired phone: Fenpo uses one at a time. -->
                         <StackPanel Visibility="{x:Bind ViewModel.HasOtherPhone, Mode=OneWay}">
                             <Border Style="{StaticResource FenpoRowDividerStyle}" />

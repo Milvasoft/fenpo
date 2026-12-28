@@ -369,6 +369,35 @@
   <data name="Filter_Other.Content" xml:space="preserve">
     <value>Diğer</value>
   </data>
+  <data name="Choose_Button.Content" xml:space="preserve">
+    <value>Telefonu seç</value>
+  </data>
+  <data name="Choose_Confirm" xml:space="preserve">
+    <value>Bunu kullan</value>
+  </data>
+  <data name="Choose_Hint.Text" xml:space="preserve">
+    <value>Windows’ta eşleşmiş bir telefon var ama Fenpo onun iPhone olduğundan emin değil. iPhone’unu kendin seçebilirsin.</value>
+  </data>
+  <data name="Choose_Text" xml:space="preserve">
+    <value>Windows’ta eşleşmiş telefonlar:</value>
+  </data>
+  <data name="Choose_Title" xml:space="preserve">
+    <value>Hangisi senin iPhone’un?</value>
+  </data>
+  <data name="Repair_Button.Content" xml:space="preserve">
+    <value>Eşleşmeyi onar</value>
+  </data>
+  <data name="Repair_Confirm" xml:space="preserve">
+    <value>Kaldır ve yeniden eşleştir</value>
+  </data>
+  <data name="Repair_Text" xml:space="preserve">
+    <value>1. iPhone’da Ayarlar › Bluetooth’u aç, bu bilgisayarın yanındaki (i) simgesine dokun ve “Bu Aygıtı Unut”u seç.
+2. Aşağıdaki düğmeye bas; Fenpo eşleşmeyi bu bilgisayardan da kaldırır.
+3. Açılan ekrandaki adımlarla yeniden eşleştir.</value>
+  </data>
+  <data name="Repair_Title" xml:space="preserve">
+    <value>iPhone eşleşmesi onarılsın mı?</value>
+  </data>
   <data name="Forget_Cancel" xml:space="preserve">
     <value>Vazgeç</value>
   </data>
@@ -379,7 +408,7 @@
     <value>Bu bilgisayar telefonu artık tanımaz. Yeniden bağlamak için telefondaki Fenpo ile QR kodu okut.</value>
   </data>
   <data name="Forget_TextIphone" xml:space="preserve">
-    <value>Bu bilgisayar iPhone'u artık tanımaz; Windows'taki Bluetooth eşleşmesi de kaldırılır. Yeniden bağlamak için Ayarlar › Telefon ekle'yi kullan. iPhone'da da Ayarlar › Bluetooth'tan bu bilgisayarı unutabilirsin.</value>
+    <value>Bu bilgisayar iPhone'u artık tanımaz; Windows'taki Bluetooth eşleşmesi de kaldırılır. iPhone'da da kaldırman gerekir: Ayarlar › Bluetooth › bu bilgisayarın yanındaki (i) › Bu Aygıtı Unut. Yalnızca bir tarafta kalırsa bağlantı sürekli kopar. Yeniden bağlamak için Ayarlar › Telefon ekle'yi kullan.</value>
   </data>
   <data name="Forget_Title" xml:space="preserve">
     <value>{0} eşleşmesi kaldırılsın mı?</value>
@@ -745,7 +774,7 @@
     <value>Bildirimler</value>
   </data>
   <data name="Pair_BrokenText.Text" xml:space="preserve">
-    <value>Windows Ayarlar’da ve iPhone’da bu eşleşmeyi kaldırıp yeniden eşleştir.</value>
+    <value>iPhone bu bilgisayarın eşleşmesini artık kabul etmiyor. İki tarafta da kaldırıp yeniden eşleştirmek gerekiyor.</value>
   </data>
   <data name="Pair_BrokenTitle.Text" xml:space="preserve">
     <value>Eşleşme bozuk görünüyor.</value>
@@ -905,6 +934,18 @@
   </data>
   <data name="Settings_ChangeFolder.Content" xml:space="preserve">
     <value>Değiştir</value>
+  </data>
+  <data name="Settings_Choose.Text" xml:space="preserve">
+    <value>iPhone seçimi</value>
+  </data>
+  <data name="Settings_ChooseHint.Text" xml:space="preserve">
+    <value>Birden çok telefon eşleşmişse ya da iPhone’un tanınmadıysa hangisi olduğunu seç</value>
+  </data>
+  <data name="Settings_Repair.Text" xml:space="preserve">
+    <value>iPhone eşleşmesi bozuk</value>
+  </data>
+  <data name="Settings_RepairHint.Text" xml:space="preserve">
+    <value>iPhone bu bilgisayarın eşleşmesini artık kabul etmiyor; iki tarafta da kaldırıp yeniden eşleştir</value>
   </data>
   <data name="Settings_Clipboard.Text" xml:space="preserve">
     <value>Pano paylaşımı</value>
@@ -1103,6 +1144,9 @@
   </data>
   <data name="Status_NotPaired" xml:space="preserve">
     <value>Eşleşmiş telefon yok</value>
+  </data>
+  <data name="Status_Unstable" xml:space="preserve">
+    <value>Bağlantı kararsız, yeniden deneniyor</value>
   </data>
   <data name="Theme_Dark.Content" xml:space="preserve">
     <value>Koyu</value>

@@ -16,6 +16,9 @@ namespace Fenpo.Bluetooth.Status;
 /// </summary>
 public sealed class PhoneStatusTracker(IphoneLink link, AncsClient ancs, ISettingsStore settings, ILogger<PhoneStatusTracker> logger) : IPhoneStatusSource
 {
+    // Without a new connection for this long an unstable link counts as gone.
+    private static readonly TimeSpan _unstableRest = TimeSpan.FromMinutes(1);
+
     private readonly IphoneLink _link = link;
     private readonly AncsClient _ancs = ancs;
     private readonly ISettingsStore _settings = settings;
@@ -25,6 +28,7 @@ public sealed class PhoneStatusTracker(IphoneLink link, AncsClient ancs, ISettin
     private PhoneStatus _android = PhoneStatus.Unknown;
     private PhoneKind _active = settings.Current.ActivePhone ?? PhoneKind.Iphone;
     private GattSubscription? _batterySubscription;
+    private int _drops;
 
     /// <inheritdoc/>
     public event EventHandler<PhoneStatus>? Changed;
@@ -77,15 +81,27 @@ public sealed class PhoneStatusTracker(IphoneLink link, AncsClient ancs, ISettin
     /// </summary>
     public void Attach()
     {
-        _link.ConnectionChanged += (_, connected) => Update(s => s with
+        _link.ConnectionChanged += (_, connected) =>
         {
-            // Windows may report "connected" again after discovery already finished; that must not undo Connected.
-            State = !connected ? PhoneConnectionState.Disconnected : s.State == PhoneConnectionState.Connected ? PhoneConnectionState.Connected : PhoneConnectionState.Connecting,
-            BluetoothConnected = connected,
-        });
+            Update(s => s with
+            {
+                // Windows may report "connected" again after discovery already finished; that must not undo Connected.
+                // An unstable link stays unstable through its drops, until the phone's services are reached.
+                State = s.State == PhoneConnectionState.Unstable ? PhoneConnectionState.Unstable
+                    : !connected ? PhoneConnectionState.Disconnected
+                    : s.State == PhoneConnectionState.Connected ? PhoneConnectionState.Connected
+                    : PhoneConnectionState.Connecting,
+                BluetoothConnected = connected,
+            });
+
+            if (!connected)
+            {
+                _ = SettleUnstableAsync();
+            }
+        };
         _link.ServicesReady += (sender, services) => _ = ReadServicesAsync(services);
         _link.BrokenBondDetected += (_, _) => Update(s => s with { State = PhoneConnectionState.BrokenBond });
-        _link.UnstableLinkDetected += (_, _) => Update(s => s with { State = PhoneConnectionState.BrokenBond });
+        _link.UnstableLinkDetected += (_, _) => Update(s => s with { State = PhoneConnectionState.Unstable });
         _ancs.AvailabilityChanged += (_, available) => Update(s => s with { NotificationsAvailable = available, NotificationsRefused = !available && s.NotificationsRefused });
         _ancs.RefusedChanged += (_, refused) => Update(s => s with { NotificationsRefused = refused });
 
@@ -135,6 +151,18 @@ public sealed class PhoneStatusTracker(IphoneLink link, AncsClient ancs, ISettin
         if (!Choose() && shown)
         {
             Changed?.Invoke(this, updated);
+        }
+    }
+
+    // A phone that stopped coming back is simply away.
+    private async Task SettleUnstableAsync()
+    {
+        var drop = Interlocked.Increment(ref _drops);
+        await Task.Delay(_unstableRest);
+
+        if (Volatile.Read(ref _drops) == drop)
+        {
+            Update(s => s.State == PhoneConnectionState.Unstable && !s.BluetoothConnected ? s with { State = PhoneConnectionState.Disconnected } : s);
         }
     }
 

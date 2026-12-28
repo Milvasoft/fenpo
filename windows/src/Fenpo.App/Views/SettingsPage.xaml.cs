@@ -46,6 +46,10 @@ public sealed partial class SettingsPage : Page
 
     private void OnConnectAppClick(object sender, RoutedEventArgs e) => App.GetService<MainWindow>().ShowAppPairing();
 
+    private async void OnRepairClick(object sender, RoutedEventArgs e) => await PhoneDialogs.RepairAsync(this);
+
+    private async void OnChoosePhoneClick(object sender, RoutedEventArgs e) => await PhoneDialogs.ChooseAsync(this);
+
     // "Active" is the phone in use, "Other" the second paired phone.
     private async void OnForgetClick(object sender, RoutedEventArgs e)
     {

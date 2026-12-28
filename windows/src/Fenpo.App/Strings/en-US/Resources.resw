@@ -369,6 +369,35 @@
   <data name="Filter_Other.Content" xml:space="preserve">
     <value>Other</value>
   </data>
+  <data name="Choose_Button.Content" xml:space="preserve">
+    <value>Choose the phone</value>
+  </data>
+  <data name="Choose_Confirm" xml:space="preserve">
+    <value>Use this one</value>
+  </data>
+  <data name="Choose_Hint.Text" xml:space="preserve">
+    <value>A phone is paired in Windows, but Fenpo is not sure that it is an iPhone. You can choose your iPhone yourself.</value>
+  </data>
+  <data name="Choose_Text" xml:space="preserve">
+    <value>Phones paired in Windows:</value>
+  </data>
+  <data name="Choose_Title" xml:space="preserve">
+    <value>Which one is your iPhone?</value>
+  </data>
+  <data name="Repair_Button.Content" xml:space="preserve">
+    <value>Repair the pairing</value>
+  </data>
+  <data name="Repair_Confirm" xml:space="preserve">
+    <value>Remove and pair again</value>
+  </data>
+  <data name="Repair_Text" xml:space="preserve">
+    <value>1. On the iPhone, open Settings › Bluetooth, tap the (i) next to this PC and choose “Forget This Device”.
+2. Press the button below; Fenpo removes the pairing from this PC too.
+3. Pair again with the steps on the next screen.</value>
+  </data>
+  <data name="Repair_Title" xml:space="preserve">
+    <value>Repair the iPhone’s pairing?</value>
+  </data>
   <data name="Forget_Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
@@ -379,7 +408,7 @@
     <value>This PC will no longer know the phone. To connect again, scan the QR code with Fenpo on the phone.</value>
   </data>
   <data name="Forget_TextIphone" xml:space="preserve">
-    <value>This PC no longer knows the iPhone, and its Bluetooth pairing in Windows is removed too. To connect again, use Settings › Add a phone. On the iPhone you can also forget this PC in Settings › Bluetooth.</value>
+    <value>This PC no longer knows the iPhone, and its Bluetooth pairing in Windows is removed too. You have to remove it on the iPhone too: Settings › Bluetooth › (i) next to this PC › Forget This Device. With only one side left the connection keeps dropping. To connect again, use Settings › Add a phone.</value>
   </data>
   <data name="Forget_Title" xml:space="preserve">
     <value>Remove {0}?</value>
@@ -745,7 +774,7 @@
     <value>Notifications</value>
   </data>
   <data name="Pair_BrokenText.Text" xml:space="preserve">
-    <value>Remove it in Windows Settings and on the iPhone, then pair again.</value>
+    <value>The iPhone no longer accepts this PC’s pairing. It has to be removed on both sides and made again.</value>
   </data>
   <data name="Pair_BrokenTitle.Text" xml:space="preserve">
     <value>The pairing looks broken.</value>
@@ -905,6 +934,18 @@
   </data>
   <data name="Settings_ChangeFolder.Content" xml:space="preserve">
     <value>Change</value>
+  </data>
+  <data name="Settings_Choose.Text" xml:space="preserve">
+    <value>Choice of iPhone</value>
+  </data>
+  <data name="Settings_ChooseHint.Text" xml:space="preserve">
+    <value>Choose which one it is when several phones are paired or your iPhone was not recognised</value>
+  </data>
+  <data name="Settings_Repair.Text" xml:space="preserve">
+    <value>The iPhone’s pairing is broken</value>
+  </data>
+  <data name="Settings_RepairHint.Text" xml:space="preserve">
+    <value>The iPhone no longer accepts this PC’s pairing; remove it on both sides and pair again</value>
   </data>
   <data name="Settings_Clipboard.Text" xml:space="preserve">
     <value>Clipboard sharing</value>
@@ -1103,6 +1144,9 @@
   </data>
   <data name="Status_NotPaired" xml:space="preserve">
     <value>No paired phone</value>
+  </data>
+  <data name="Status_Unstable" xml:space="preserve">
+    <value>Unstable connection, trying again</value>
   </data>
   <data name="Theme_Dark.Content" xml:space="preserve">
     <value>Dark</value>

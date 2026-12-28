@@ -19,6 +19,7 @@ public static class PhoneStatusText
         PhoneConnectionState.Connected => "Status_Connected",
         PhoneConnectionState.Connecting => "Status_Connecting",
         PhoneConnectionState.BrokenBond => "Status_BrokenBond",
+        PhoneConnectionState.Unstable => "Status_Unstable",
         PhoneConnectionState.Disconnected => "Status_Disconnected",
         _ => "Status_NotPaired",
     });

@@ -25,6 +25,12 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W15 | — | Telefon bağlıyken bilgisayarın Bluetooth'unu kapatıp aç, üç kere | Her seferinde telefon geri gelir; nRF Connect gibi bir tarayıcıda Fenpo servisi bir kere görünür | — |
 | W16 | — | Bilgisayarı 10 dakika uyut, uyandır (hem klasik uyku S3 hem modern bekleme) | Kayıtta "The PC woke up"; 1 dakika içinde iPhone bildirimleri ve telefondaki Fenpo geri gelir, servis yine bir tane | — |
 | W17 | USB Bluetooth adaptörü | Fenpo çalışırken adaptörü çıkar, tak | Kayıtta kanalın durumu "NoAdapter" ya da "Off", takınca "Running" | — |
+| W18 | Ayarlar › Cihaz | iPhone satırında **Eşleşmeyi kaldır**, iPhone'da da unut, Windows'tan yeniden eşleştir | Fenpo yeniden başlatılmadan aynı iPhone kullanılır | — |
+| W19 | — | iPhone'u yeniden başlat, kilidini 3 dakika açma, sonra aç | iPhone listeden çıkarılmaz (kayıtta "NotAnIphone" yok), kilit açılınca bildirimler gelir | — |
+| W20 | Ayarlar › Cihaz, eşleşme sihirbazı | Eşleşmeyi yalnızca iPhone'da unut, 2 dakika bekle, **Eşleşmeyi onar** ve anlatılanı yap | "Eşleşme bozuk" görünür; onarınca bildirimler yeniden gelir | — |
+| W21 | Telefonum | iPhone'u kapsama sınırında (birkaç oda ötede) 15 dakika tut, sonra yaklaş | "Bağlantı kararsız" görünebilir, "bozuk" görünmez; yaklaşınca kendiliğinden bağlanır | — |
+| W22 | Ayarlar › Cihaz | İki iPhone eşleştir; sonra adı değiştirilmiş ve tanınmayan tek iPhone ile dene | **Telefonu seç** çıkar, seçilen telefon kullanılır ve yeniden başlatınca da öyle kalır | — |
+| W23 | — | 1.0.14'ten güncelle | iPhone daha önce yanlışlıkla dışlandıysa kendiliğinden geri gelir; Android telefon iPhone yerine geçmez | — |
 
 ## Aramalar
 

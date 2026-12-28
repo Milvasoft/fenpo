@@ -1,4 +1,5 @@
 using Fenpo.App.ViewModels;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
 namespace Fenpo.App.Views;
@@ -22,4 +23,8 @@ public sealed partial class PairingView : UserControl
     /// Gets the view model.
     /// </summary>
     public PairingViewModel ViewModel { get; }
+
+    private async void OnRepairClick(object sender, RoutedEventArgs e) => await PhoneDialogs.RepairAsync(this);
+
+    private async void OnChoosePhoneClick(object sender, RoutedEventArgs e) => await PhoneDialogs.ChooseAsync(this);
 }
