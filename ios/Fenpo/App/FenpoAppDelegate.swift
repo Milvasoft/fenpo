@@ -9,9 +9,15 @@ final class FenpoAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificatio
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         let centrals = launchOptions?[.bluetoothCentrals] as? [String] ?? []
         let reason = centrals.isEmpty ? "user or system" : "Bluetooth restoration \(centrals)"
-        log.info("Launch \(LocalDevice.appVersion), reason: \(reason), app \(application.applicationState.logName)")
+        log.info("Launch \(LocalDevice.appVersion), reason: \(reason), app \(application.applicationState.logName), protected data \(application.isProtectedDataAvailable ? "available" : "locked")")
         UNUserNotificationCenter.current().delegate = self
+        FenpoApp.services?.launched(protectedDataAvailable: application.isProtectedDataAvailable)
         return true
+    }
+
+    /// Also the first unlock after a restart, when iOS may have started Fenpo for Bluetooth before.
+    func applicationProtectedDataDidBecomeAvailable(_ application: UIApplication) {
+        FenpoApp.services?.protectedDataBecameAvailable()
     }
 
     /// Notifications show while Fenpo is open too: the PC's notifications, files that arrived, the hotspot hint.

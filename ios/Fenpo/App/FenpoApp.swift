@@ -11,8 +11,8 @@ struct FenpoApp: App {
 
     private let log = FenpoLog("App")
 
-    /// The real services, or `nil` in screenshot scenes.
-    @MainActor private static var services: FenpoServices?
+    /// The real services, or `nil` in screenshot scenes. Set before the app delegate launches.
+    @MainActor private(set) static var services: FenpoServices?
 
     var body: some Scene {
         WindowGroup {

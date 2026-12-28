@@ -153,6 +153,8 @@ public final class FenpoServices {
     /// The PC name the Files location was last set up for (`.some(nil)`: removed).
     private var filesDomainName: String??
     private var isActive = false
+    /// The storage was unlocked when this process started: an empty record means "not paired".
+    private var isEmptyTrusted = false
     private let network = NetworkWatcher()
     private var schedule = ReconnectSchedule()
     private var reconnecting: Task<Void, Never>?
@@ -275,12 +277,32 @@ public final class FenpoServices {
         }
     }
 
-    /// Activates AccessorySetupKit and reconnects to the paired PC.
+    /// Activates AccessorySetupKit and reconnects to the paired PC. Runs before the app object
+    /// exists; `launched` follows.
     public func start() {
-        InstallRecord.recordFirstLaunch(pairedStore: pairedStore, identityStore: identityStore)
         FenpoActionsRegistry.shared.register(actions)
         accessories.activate()
         pairing.resumeChannel()
+    }
+
+    /// The app has launched.
+    /// - Parameter protectedDataAvailable: `UIApplication.isProtectedDataAvailable` now. When it is
+    ///   `false` the iPhone may not have been unlocked since its restart, and an empty storage
+    ///   proves nothing for as long as this process runs.
+    public func launched(protectedDataAvailable: Bool) {
+        isEmptyTrusted = protectedDataAvailable
+        InstallRecord.recordFirstLaunch(pairedStore: pairedStore, identityStore: identityStore, isEmptyTrusted: protectedDataAvailable)
+        pairing.resumeChannelIfNeeded()
+        publishStatus()
+    }
+
+    /// The iPhone was unlocked: what could not be read at launch can be read now.
+    public func protectedDataBecameAvailable() {
+        guard !pairing.isChannelConfigured else {
+            return
+        }
+        pairedStore.reload()
+        pairing.resumeChannelIfNeeded()
         publishStatus()
     }
 
@@ -288,6 +310,8 @@ public final class FenpoServices {
     public func appBecameActive() {
         isActive = true
         logReturnToFront()
+        // First: everything below reads the pairing.
+        protectedDataBecameAvailable()
         clipboard.appBecameActive()
         // In front, Fenpo keeps the channel open anyway.
         idleWatch?.cancel()
@@ -344,7 +368,13 @@ public final class FenpoServices {
 
     /// Writes the widget status and tells the app.
     public func publishStatus() {
-        let record = pairedStore.load()
+        let pairing = pairedStore.state(isEmptyTrusted: isEmptyTrusted)
+        guard !pairing.isUnreadable else {
+            // Not "not paired": the widgets and the Files location keep what they have.
+            onChange?()
+            return
+        }
+        let record = pairing.value
         if filesDomainName != .some(record?.name) {
             filesDomainName = .some(record?.name)
             let name = record?.name

@@ -43,6 +43,16 @@ public struct PairedPCRecord: Codable, Equatable, Sendable {
 
 /// Keeps the pairing record in the App Group and the BLE channel key and counters in the keychain.
 public struct PairedPCStore: Sendable {
+    /// Why a pairing's secrets cannot be used.
+    public enum Error: Swift.Error, Equatable, Sendable {
+        /// The counters of the channel key are gone. Starting over at zero would use nonces of this
+        /// key twice, so the key is lost with them.
+        case countersMissing
+    }
+
+    /// Set by the first launch of every installation (`InstallRecord`): when it can be read, so can the record.
+    static let installMarkerKey = "install.firstDate"
+
     private static let recordKey = "pairing.record"
     private static let keyService = "com.fenpo.ble-key"
     private static let countersService = "com.fenpo.ble-counters"
@@ -63,12 +73,27 @@ public struct PairedPCStore: Sendable {
         suiteName.flatMap(UserDefaults.init(suiteName:)) ?? .standard
     }
 
-    /// The paired PC, if any.
+    /// The paired PC, if any, and if it can be read now.
     public func load() -> PairedPCRecord? {
-        guard let data = defaults.data(forKey: Self.recordKey) else {
-            return nil
+        state(isEmptyTrusted: false).value
+    }
+
+    /// The paired PC, with "not paired" told apart from "cannot be read now".
+    /// - Parameter isEmptyTrusted: The iPhone was unlocked when this process started.
+    public func state(isEmptyTrusted: Bool) -> StoredState<PairedPCRecord> {
+        let defaults = defaults
+        return StoredState(
+            data: defaults.data(forKey: Self.recordKey),
+            hasMarker: defaults.object(forKey: Self.installMarkerKey) != nil,
+            isEmptyTrusted: isEmptyTrusted
+        ) { data in
+            try? JSONDecoder().decode(PairedPCRecord.self, from: data)
         }
-        return try? JSONDecoder().decode(PairedPCRecord.self, from: data)
+    }
+
+    /// Reads the storage again, after it was locked when this process first looked.
+    func reload() {
+        defaults.synchronize()
     }
 
     /// Saves a new pairing with its BLE channel key, replacing any previous one.
@@ -96,13 +121,18 @@ public struct PairedPCStore: Sendable {
         try keychain.data(service: Self.keyService, account: pcID).map(Array.init)
     }
 
-    /// Persisted AES-GCM counters of a PC's channel key.
+    /// Persisted AES-GCM counters of a PC's channel key. They are written together with the key, so
+    /// there is no key without them.
     /// - Parameter pcID: PC id.
+    /// - Throws: `Error.countersMissing`, or `KeychainError` while the keychain cannot be read.
     public func counters(for pcID: String) throws -> BLEChannelCounters {
         guard let data = try keychain.data(service: Self.countersService, account: pcID) else {
-            return BLEChannelCounters()
+            throw Error.countersMissing
         }
-        return try JSONDecoder().decode(BLEChannelCounters.self, from: data)
+        guard let counters = try? JSONDecoder().decode(BLEChannelCounters.self, from: data) else {
+            throw Error.countersMissing
+        }
+        return counters
     }
 
     /// Saves AES-GCM counters; call after every seal and open.
@@ -131,7 +161,9 @@ public struct PairedPCStore: Sendable {
 public enum LocalDevice {
     private static let deviceIDKey = "device.id"
 
-    /// Stable id created at first launch, shared with the extensions.
+    /// Stable id created on first use, shared with the extensions. Read it only after the pairing
+    /// record was read or while the user pairs: before the first unlock after a restart the stored
+    /// id looks missing, and a new one would replace it.
     public static var deviceID: String {
         let defaults = UserDefaults(suiteName: FenpoIdentifiers.appGroup) ?? .standard
         if let id = defaults.string(forKey: deviceIDKey) {

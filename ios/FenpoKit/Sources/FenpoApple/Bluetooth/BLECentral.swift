@@ -190,12 +190,26 @@ public final class BLECentral: NSObject {
         }
     }
 
+    /// The channel has its key; `configure` was called and `disconnect()` was not.
+    public var isConfigured: Bool {
+        cipher != nil
+    }
+
+    /// The key for the channel cannot be used any more; only a new pairing brings another.
+    public func reportLostKey() {
+        problem = .keyLost
+    }
+
     /// Connects to the PC and keeps reconnecting until `disconnect()`.
     /// - Parameter identifier: Bluetooth identifier from AccessorySetupKit.
     public func connect(to identifier: UUID) {
         targetIdentifier = identifier
         reachedWrongPC = false
         clearProblem()
+        // iOS restored the link and it is up already; `configure` has sent the Hello.
+        if state == .ready, peripheral?.identifier == identifier {
+            return
+        }
         connectTarget()
     }
 

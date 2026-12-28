@@ -9,6 +9,11 @@ import UIKit
 /// `PairingFailureReason`, or `CancellationError` when the user left it.
 @MainActor
 public final class LivePairing: PairingProviding {
+    private enum Failure: Swift.Error {
+        /// The keychain can be read, but has no channel key for the paired PC.
+        case keyMissing
+    }
+
     private let identityStore: DeviceIdentityStore
     private let store: PairedPCStore
     private nonisolated let central: BLECentral
@@ -50,6 +55,19 @@ public final class LivePairing: PairingProviding {
         }
     }
 
+    /// The Bluetooth channel has its key.
+    public var isChannelConfigured: Bool {
+        central.isConfigured
+    }
+
+    /// Does what `resumeChannel()` does if it could not be done yet, e.g. because Fenpo was started
+    /// before the first unlock. Safe to call any time.
+    public func resumeChannelIfNeeded() {
+        if !central.isConfigured {
+            resumeChannel()
+        }
+    }
+
     /// Keys the BLE channel for the stored pairing and starts reconnecting. Call at launch.
     public func resumeChannel() {
         guard let record = store.load(), let identifier = record.bluetoothIdentifier, record.bluetoothReachedAnotherPC != true else {
@@ -58,6 +76,9 @@ public final class LivePairing: PairingProviding {
         do {
             try configureChannel(for: record)
             central.connect(to: identifier)
+        } catch PairedPCStore.Error.countersMissing, Failure.keyMissing {
+            log.error("The Bluetooth channel key is lost")
+            central.reportLostKey()
         } catch {
             log.error("Resuming the BLE channel failed: \(String(describing: error))")
         }
@@ -249,7 +270,7 @@ public final class LivePairing: PairingProviding {
 
     private func configureChannel(for record: PairedPCRecord) throws {
         guard let key = try store.bleChannelKey(for: record.pcID) else {
-            throw PairingFailureReason.general
+            throw Failure.keyMissing
         }
         let cipher = try AESGCMChannelCipher(key: key, counters: try store.counters(for: record.pcID))
         let store = store
