@@ -21,9 +21,14 @@ public struct PairedPCRecord: Codable, Equatable, Sendable {
     /// When pairing finished.
     public var pairedAt: Date
 
-    /// Set when the Bluetooth accessory turned out to be another Fenpo PC; the phone stops using
-    /// it until the PC is paired again. `nil` in records from before this was checked.
+    /// Set when the Bluetooth accessory is, or by its name may be, another Fenpo PC; the phone stops
+    /// using it until the user decides. `nil` in records from before this was checked.
     public var bluetoothReachedAnotherPC: Bool?
+
+    /// The accessory answered as this PC, or the user said it is this PC: its name is not checked
+    /// any more. `false` right after the user picked it; `nil` in records from before this was kept,
+    /// whose accessory counts as known.
+    public var bluetoothConfirmed: Bool?
 
     /// Creates a record.
     public init(pcID: String, name: String, certificateSHA256: [UInt8], endpoints: [String], bluetoothIdentifier: UUID? = nil, pairedAt: Date = .now) {

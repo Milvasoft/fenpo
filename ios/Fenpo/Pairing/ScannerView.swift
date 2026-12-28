@@ -1,15 +1,18 @@
 import FenpoApple
+import FenpoCore
 import SwiftUI
 import UIKit
 
 /// "Scan the code on your computer": camera with a finder, close and torch buttons, and a glass sheet.
-/// Always dark, like the camera.
+/// Always dark, like the camera. A code Fenpo cannot use is explained while the camera goes on.
 struct ScannerView: View {
-    let onCode: (String) -> Void
+    /// Takes a code; returns why it cannot be used, or `nil` when it can.
+    let onCode: (String) -> PairingFailureReason?
     let onClose: () -> Void
 
     @State private var camera: CameraAccess.State = .checking
     @State private var isTorchOn = false
+    @State private var rejection: PairingFailureReason?
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -26,8 +29,10 @@ struct ScannerView: View {
 
                 VStack(spacing: 0) {
                     topBar
-                    Spacer()
+                    Spacer(minLength: 0)
+                    // The camera stays visible above the text, however large the text is.
                     sheet
+                        .frame(maxHeight: proxy.size.height * 0.6, alignment: .bottom)
                 }
             }
         }
@@ -57,7 +62,8 @@ struct ScannerView: View {
     @ViewBuilder
     private var background: some View {
         if camera == .ready {
-            QRCodeScanner(onCode: onCode)
+            QRCodeScanner(onCode: take)
+                .accessibilityLabel("pairing.scan.title")
         } else {
             RadialGradient(colors: [.scannerCenter, .scannerEdge], center: UnitPoint(x: 0.5, y: 0.45), startRadius: 0, endRadius: 420)
         }
@@ -78,7 +84,28 @@ struct ScannerView: View {
         .padding(.top, 4)
     }
 
+    private func take(_ code: String) -> Bool {
+        guard let reason = onCode(code) else {
+            return true
+        }
+        rejection = reason
+        AccessibilityNotification.Announcement(reason.announcement).post()
+        return false
+    }
+
     private var sheet: some View {
+        ViewThatFits(in: .vertical) {
+            sheetContent
+            ScrollView {
+                sheetContent
+            }
+        }
+        .fenpoGlass(in: .rect(cornerRadius: 44, style: .continuous), interactive: false)
+        .clipShape(.rect(cornerRadius: 44, style: .continuous))
+        .padding(8)
+    }
+
+    private var sheetContent: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("pairing.scan.title")
                 .font(.title2.weight(.semibold))
@@ -95,6 +122,9 @@ struct ScannerView: View {
                 }
                 .buttonStyle(PrimaryPillButtonStyle())
                 .padding(.top, 12)
+            } else if let rejection {
+                NoticeBanner(title: rejection.title, message: Text(rejection.message))
+                    .padding(.top, 10)
             } else {
                 // No numeric fallback (DECISIONS #39): the PC shows the code again instead.
                 Text("pairing.scan.hint")
@@ -108,8 +138,6 @@ struct ScannerView: View {
         .padding(.top, 26)
         .padding(.bottom, 30)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .fenpoGlass(in: .rect(cornerRadius: 44, style: .continuous))
-        .padding(8)
     }
 }
 
@@ -160,11 +188,11 @@ struct ScannerFinder: Shape {
 }
 
 #Preview("Türkçe") {
-    ScannerView(onCode: { _ in }, onClose: {})
+    ScannerView(onCode: { _ in nil }, onClose: {})
         .preview(.light, "tr")
 }
 
 #Preview("English") {
-    ScannerView(onCode: { _ in }, onClose: {})
+    ScannerView(onCode: { _ in nil }, onClose: {})
         .preview(.dark, "en")
 }

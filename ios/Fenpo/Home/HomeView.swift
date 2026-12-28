@@ -11,8 +11,8 @@ struct HomeView: View {
                 VStack(spacing: 0) {
                     if let pc = model.snapshot.pc {
                         PCCard(pc: pc, isConnected: model.snapshot.isConnected, proximity: model.snapshot.proximity, links: model.snapshot.links)
-                        if model.snapshot.bluetoothNeedsPairing {
-                            NoticeBanner(title: "home.bluetoothOtherPC.title", message: Text("home.bluetoothOtherPC.message \(pc.name)"))
+                        if let problem = model.snapshot.bluetoothProblem {
+                            bluetoothNotice(problem, pcName: pc.name)
                                 .padding(.top, 12)
                         }
                         if model.snapshot.notificationsShared == false {
@@ -39,7 +39,7 @@ struct HomeView: View {
                         }
                     } else {
                         AddPCCard {
-                            model.isPairingPresented = true
+                            model.pairingEntry = .scan
                         }
                     }
                 }
@@ -52,11 +52,25 @@ struct HomeView: View {
             }
             .tabHeader("app.name") {
                 GlassCircleButton(systemImage: "plus", label: "home.addPC.accessibility") {
-                    model.isPairingPresented = true
+                    model.pairingEntry = .scan
                 }
             }
             .refreshable {
                 await model.refresh()
+            }
+        }
+    }
+
+    /// What Bluetooth waits for, with the button that opens the step.
+    private func bluetoothNotice(_ problem: BluetoothProblem, pcName: String) -> NoticeBanner {
+        switch problem {
+        case .notSetUp:
+            NoticeBanner(title: "home.bluetoothNotSetUp.title", message: Text("home.bluetoothNotSetUp.message \(pcName)"), actionTitle: "pairing.connectBluetooth") {
+                model.pairingEntry = .bluetooth(isQuestioned: false)
+            }
+        case .otherPC:
+            NoticeBanner(title: "home.bluetoothOtherPC.title", message: Text("home.bluetoothOtherPC.message \(pcName)"), actionTitle: "home.bluetoothOtherPC.button") {
+                model.pairingEntry = .bluetooth(isQuestioned: true)
             }
         }
     }

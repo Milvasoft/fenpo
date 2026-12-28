@@ -80,7 +80,7 @@ struct PCView: View {
                         Text("home.addPC.message")
                     } actions: {
                         Button("home.addPC.button") {
-                            model.isPairingPresented = true
+                            model.pairingEntry = .scan
                         }
                         .buttonStyle(PrimaryPillButtonStyle())
                         .padding(.horizontal, 40)

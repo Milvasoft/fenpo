@@ -66,6 +66,19 @@ struct CardRows<Content: View>: View {
     }
 }
 
+/// Full width text button under a `PrimaryPillButtonStyle` one.
+struct SecondaryPillButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline)
+            .foregroundStyle(.accent)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(.rect)
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
 /// Full width capsule button in the brand color.
 struct PrimaryPillButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled

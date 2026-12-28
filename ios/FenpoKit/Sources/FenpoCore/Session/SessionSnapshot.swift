@@ -33,8 +33,8 @@ public struct SessionSnapshot: Equatable, Sendable {
     /// What plays on the PC; `nil` when nothing does or the PC is not connected.
     public var pcMedia: PCMedia?
 
-    /// The Bluetooth link reached another Fenpo PC and was dropped; pairing again fixes it.
-    public var bluetoothNeedsPairing: Bool
+    /// What keeps Bluetooth from working until the user does something; `nil` when nothing does.
+    public var bluetoothProblem: BluetoothProblem?
 
     /// Creates a snapshot.
     public init(
@@ -48,7 +48,7 @@ public struct SessionSnapshot: Equatable, Sendable {
         transfers: [TransferRecord],
         activeTransfers: [ActiveTransfer] = [],
         pcMedia: PCMedia? = nil,
-        bluetoothNeedsPairing: Bool = false
+        bluetoothProblem: BluetoothProblem? = nil
     ) {
         self.pc = pc
         self.links = links
@@ -60,7 +60,7 @@ public struct SessionSnapshot: Equatable, Sendable {
         self.transfers = transfers
         self.activeTransfers = activeTransfers
         self.pcMedia = pcMedia
-        self.bluetoothNeedsPairing = bluetoothNeedsPairing
+        self.bluetoothProblem = bluetoothProblem
     }
 
     /// State before any pairing.
@@ -78,6 +78,15 @@ public struct SessionSnapshot: Equatable, Sendable {
     public var isConnected: Bool {
         pc != nil && links.isConnected
     }
+}
+
+/// Why Bluetooth to the paired PC needs the user.
+public enum BluetoothProblem: Equatable, Sendable {
+    /// The Bluetooth step of pairing was left for later.
+    case notSetUp
+
+    /// The picked accessory is, or by its name may be, another PC.
+    case otherPC
 }
 
 /// A transfer that is still moving.

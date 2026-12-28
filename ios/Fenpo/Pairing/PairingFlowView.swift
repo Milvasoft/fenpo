@@ -1,112 +1,41 @@
-import FenpoApple
 import FenpoCore
 import SwiftUI
 
-/// Pairing from start to end: scan the QR code (or type the code), then the setup steps.
+/// Pairing from start to end: scan the QR code, then the setup steps.
 struct PairingFlowView: View {
-    private enum Stage {
-        case scanning
-        case setup
-    }
-
     @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
+    @State private var flow: PairingFlowModel
 
-    @State private var stage: Stage = .scanning
-    @State private var progress = PairingProgress()
-    @State private var pcName = ""
-    @State private var scannedCode: String?
-
-    private let log = FenpoLog("Pairing")
+    /// Creates the flow.
+    /// - Parameters:
+    ///   - entry: Where to start.
+    ///   - pairing: Runs the steps.
+    ///   - pcName: Name of the paired PC, for a flow that continues a pairing.
+    init(entry: PairingEntry, pairing: any PairingProviding, pcName: String) {
+        _flow = State(initialValue: PairingFlowModel(entry: entry, pairing: pairing, pcName: pcName))
+    }
 
     var body: some View {
         content
-            .onAppear(perform: openScreenshotScene)
+            .onDisappear {
+                flow.cancel()
+            }
     }
 
     @ViewBuilder
     private var content: some View {
-        switch stage {
+        switch flow.stage {
         case .scanning:
-            ScannerView(
-                onCode: { start(scannedCode: $0) },
-                onClose: { dismiss() }
-            )
+            ScannerView(onCode: { flow.accept($0) }, onClose: close)
         case .setup:
-            SetupStepsView(
-                pcName: pcName,
-                progress: progress,
-                onConnectBluetooth: connectBluetooth,
-                onRetry: retry,
-                onDone: {
-                    Task { await model.pairingFinished() }
-                }
-            )
+            SetupStepsView(flow: flow, onClose: close)
         }
     }
 
-    private func openScreenshotScene() {
-        #if DEBUG
-        switch ScreenshotScene.current {
-        case .steps:
-            pcName = SampleSession.pairedSnapshot().pc?.name ?? ""
-            progress.complete(.dataChannel)
-            stage = .setup
-        default:
-            break
-        }
-        #endif
-    }
-
-    private func start(scannedCode: String) {
-        self.scannedCode = scannedCode
-        stage = .setup
-        runDataChannel()
-    }
-
-    private func runDataChannel() {
-        guard let scannedCode else {
-            return
-        }
+    private func close() {
+        flow.cancel()
         Task {
-            do {
-                let pc = try await model.pairing.startDataChannel(scannedCode: scannedCode)
-                pcName = pc.name
-                progress.complete(.dataChannel)
-            } catch {
-                log.error("Data channel failed: \(error.localizedDescription)")
-                progress.fail(.dataChannel)
-            }
-        }
-    }
-
-    private func connectBluetooth() {
-        Task {
-            do {
-                try await model.pairing.bondBluetooth()
-                progress.complete(.bluetooth)
-            } catch {
-                log.error("Bluetooth bond failed: \(error.localizedDescription)")
-                progress.fail(.bluetooth)
-                return
-            }
-            do {
-                try await model.pairing.waitForNotificationSharing()
-                progress.complete(.notifications)
-            } catch {
-                log.error("Notification sharing failed: \(error.localizedDescription)")
-                progress.fail(.notifications)
-            }
-        }
-    }
-
-    private func retry(_ step: PairingProgress.Step) {
-        progress.retry(step)
-        switch step {
-        case .dataChannel:
-            runDataChannel()
-        case .bluetooth, .notifications:
-            connectBluetooth()
+            await model.pairingFinished()
         }
     }
 }

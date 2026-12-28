@@ -22,9 +22,9 @@ public final class AccessorySetup {
 
     private let session = ASAccessorySession()
     private var isActivated = false
+    /// iOS reported the session as active; the picker and `accessories` work from then on.
+    private var isReady = false
     private var pickerContinuation: CheckedContinuation<ASAccessory, Swift.Error>?
-    /// PC names whose name-filtered picker was closed without a PC: the next picker for them lists
-    /// every Fenpo PC, in case the PC's Bluetooth name does not contain its pairing name.
     private let log = FenpoLog("AccessorySetup")
 
     /// Accessories this app has added.
@@ -47,9 +47,19 @@ public final class AccessorySetup {
         }
     }
 
+    /// Waits a few seconds for the session to become active, for a step that starts right after launch.
+    public func waitUntilReady() async throws {
+        for _ in 0..<50 where !isReady {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        guard isReady else {
+            throw Error.notActivated
+        }
+    }
+
     /// Shows the system picker for nearby Fenpo PCs and returns the one the user added. Every Fenpo
     /// PC advertises the same service, so the picker can list another Fenpo PC nearby; `BLECentral`
-    /// turns that one away by its name before bonding. The picker is not narrowed with
+    /// stops at one whose name does not fit, before bonding, and the user decides. The picker is not narrowed with
     /// `bluetoothNameSubstring`: AccessorySetupKit stops the app (FatalError in
     /// `_validateDiscoveryDescriptor`) for a name that is not listed in Info.plist's
     /// `NSAccessorySetupBluetoothNames`, and a PC's name is only known at pairing (build 94).
@@ -57,9 +67,7 @@ public final class AccessorySetup {
     ///   - name: PC name from pairing, shown in the picker.
     ///   - image: Picture shown in the picker.
     public func pickPC(named name: String, image: UIImage) async throws -> ASAccessory {
-        guard isActivated else {
-            throw Error.notActivated
-        }
+        try await waitUntilReady()
         let descriptor = ASDiscoveryDescriptor()
         descriptor.bluetoothServiceUUID = CBUUID(string: BLEChannelIdentifiers.service)
         let item = ASPickerDisplayItem(name: name, productImage: image, descriptor: descriptor)
@@ -68,7 +76,9 @@ public final class AccessorySetup {
     }
 
     private func showPicker(for item: ASPickerDisplayItem) async throws -> ASAccessory {
-        try await withCheckedThrowingContinuation { continuation in
+        // A step that was given up may still wait for its picker.
+        finishPicker(throwing: Error.cancelled)
+        return try await withCheckedThrowingContinuation { continuation in
             pickerContinuation = continuation
             session.showPicker(for: [item]) { [weak self] error in
                 guard let error else {
@@ -93,6 +103,7 @@ public final class AccessorySetup {
     private func handle(_ event: ASAccessoryEvent) {
         switch event.eventType {
         case .activated:
+            isReady = true
             accessories = session.accessories
             log.info("Accessory session active with \(self.accessories.count) accessory(ies)")
         case .accessoryAdded:

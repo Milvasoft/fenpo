@@ -1,59 +1,178 @@
 import FenpoCore
 import SwiftUI
+import UIKit
 
-/// "Almost done": data channel, Bluetooth bond and notification sharing, each with its state.
+/// The steps after the scan: data channel, Bluetooth bond and notification sharing, each with its
+/// state. A failed step says why and what to do; Close and "Scan again" are always there.
 struct SetupStepsView: View {
-    let pcName: String
-    let progress: PairingProgress
-    let onConnectBluetooth: () -> Void
-    let onRetry: (PairingProgress.Step) -> Void
-    let onDone: () -> Void
+    let flow: PairingFlowModel
+    let onClose: () -> Void
+
+    /// A step that takes longer than this gets help.
+    private static let helpDelay: Duration = .seconds(20)
+
+    @State private var showsHelp = false
+    @Environment(\.openURL) private var openURL
+
+    private var progress: PairingProgress {
+        flow.progress
+    }
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                CardRows(separatorInset: 64) {
-                    StepRow(icon: .wifi, color: .leaf, title: "pairing.step.wifi", subtitle: subtitle(for: .dataChannel), state: progress.state(of: .dataChannel))
-                    StepRow(icon: .bluetooth, color: .blue, title: "pairing.step.bluetooth", subtitle: subtitle(for: .bluetooth), state: progress.state(of: .bluetooth))
-                    StepRow(icon: .bell, color: .slate, title: "pairing.step.notifications", subtitle: subtitle(for: .notifications), state: progress.state(of: .notifications))
+            // With large text the steps and the buttons need more room than the screen has.
+            ViewThatFits(in: .vertical) {
+                content
+                ScrollView {
+                    content
                 }
-                .padding(.top, 8)
-
-                Spacer(minLength: 24)
-
-                bottomAction
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 16)
             .fenpoScreenBackground()
-            .navigationTitle("pairing.almostDone")
+            .navigationTitle(title)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("common.close", systemImage: "xmark", action: onClose)
+                }
+                if !progress.isFinished {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("pairing.scanAgain", systemImage: "qrcode.viewfinder") {
+                            flow.scanAgain()
+                        }
+                    }
+                }
+            }
+        }
+        .task(id: progress) {
+            showsHelp = false
+            try? await Task.sleep(for: Self.helpDelay)
+            showsHelp = !Task.isCancelled
+        }
+        .onChange(of: progress.failure) { _, failure in
+            if let failure {
+                AccessibilityNotification.Announcement(failure.announcement).post()
+            }
+        }
+    }
+
+    private var content: some View {
+        VStack(spacing: 0) {
+            CardRows(separatorInset: 64) {
+                StepRow(icon: .wifi, color: .leaf, title: "pairing.step.wifi", subtitle: subtitle(for: .dataChannel), state: progress.state(of: .dataChannel))
+                StepRow(icon: .bluetooth, color: .blue, title: "pairing.step.bluetooth", subtitle: subtitle(for: .bluetooth), state: progress.state(of: .bluetooth))
+                StepRow(icon: .bell, color: .slate, title: "pairing.step.notifications", subtitle: subtitle(for: .notifications), state: progress.state(of: .notifications))
+            }
+            .padding(.top, 8)
+
+            if let failure = progress.failure {
+                NoticeBanner(title: failure.title, message: Text(failure.message))
+                    .padding(.top, 12)
+            } else if let hint {
+                Text(hint)
+                    .font(.footnote)
+                    .foregroundStyle(.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            Spacer(minLength: 24)
+
+            VStack(spacing: 4) {
+                actions
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 16)
+    }
+
+    private var title: LocalizedStringKey {
+        if progress.isFinished {
+            "pairing.title.done"
+        } else if progress.isPaired {
+            "pairing.almostDone"
+        } else if progress.failure != nil {
+            "pairing.title.failed"
+        } else {
+            "pairing.title.connecting"
+        }
+    }
+
+    /// What to look at while a step waits for the user, on the iPhone or on the PC.
+    private var hint: LocalizedStringResource? {
+        guard let step = progress.current, progress.state(of: step) == .inProgress else {
+            return nil
+        }
+        switch step {
+        case .dataChannel:
+            switch progress.wait {
+            case .connecting:
+                return nil
+            case .localNetwork:
+                return "pairing.hint.localNetwork"
+            case .approval:
+                return showsHelp ? "pairing.hint.approval.long" : "pairing.hint.approval"
+            }
+        case .bluetooth:
+            return showsHelp ? "pairing.hint.bluetooth.long" : nil
+        case .notifications:
+            return showsHelp ? "pairing.failure.notifications.message" : "pairing.notifications.hint"
         }
     }
 
     @ViewBuilder
-    private var bottomAction: some View {
-        if let step = progress.current {
-            switch (step, progress.state(of: step)) {
-            case (_, .failed):
-                Button("common.retry") {
-                    onRetry(step)
-                }
+    private var actions: some View {
+        if let failure = progress.failure {
+            failureActions(failure)
+        } else if progress.isFinished {
+            Button("pairing.done", action: onClose)
                 .buttonStyle(PrimaryPillButtonStyle())
-            case (.bluetooth, _):
-                Button("pairing.connectBluetooth", action: onConnectBluetooth)
-                    .buttonStyle(PrimaryPillButtonStyle())
-            case (.notifications, _):
-                Text("pairing.notifications.hint")
-                    .font(.footnote)
-                    .foregroundStyle(.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-            case (.dataChannel, _):
-                EmptyView()
+        } else if progress.state(of: .bluetooth) == .ready {
+            Button("pairing.connectBluetooth") {
+                flow.connectBluetooth(.automatic)
             }
+            .buttonStyle(PrimaryPillButtonStyle())
+        }
+        if progress.isPaired, !progress.isFinished {
+            Button("pairing.later") {
+                flow.skip()
+            }
+            .buttonStyle(SecondaryPillButtonStyle())
+        }
+    }
+
+    @ViewBuilder
+    private func failureActions(_ failure: PairingFailureReason) -> some View {
+        if failure == .otherPC {
+            Button("pairing.chooseAnother") {
+                flow.connectBluetooth(.another)
+            }
+            .buttonStyle(PrimaryPillButtonStyle())
+            Button("pairing.thisIsMyPC") {
+                flow.connectBluetooth(.confirmed)
+            }
+            .buttonStyle(SecondaryPillButtonStyle())
+        } else if failure.needsSettings {
+            Button("common.openSettings") {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    openURL(url)
+                }
+            }
+            .buttonStyle(PrimaryPillButtonStyle())
+            Button("common.retry") {
+                flow.tryAgain()
+            }
+            .buttonStyle(SecondaryPillButtonStyle())
+        } else if progress.canTryAgain {
+            Button("common.retry") {
+                flow.tryAgain()
+            }
+            .buttonStyle(PrimaryPillButtonStyle())
         } else {
-            Button("pairing.done", action: onDone)
-                .buttonStyle(PrimaryPillButtonStyle())
+            Button("pairing.scanAgain") {
+                flow.scanAgain()
+            }
+            .buttonStyle(PrimaryPillButtonStyle())
         }
     }
 
@@ -61,12 +180,23 @@ struct SetupStepsView: View {
         switch (step, progress.state(of: step)) {
         case (_, .queued):
             Text("pairing.step.queued")
+        case (_, .ready):
+            Text("pairing.step.ready")
         case (_, .failed):
             Text("pairing.step.failed")
+        case (_, .skipped):
+            Text("pairing.step.skipped")
         case (.dataChannel, .inProgress):
-            Text("pairing.step.wifi.inProgress")
+            switch progress.wait {
+            case .connecting:
+                Text("pairing.step.wifi.connecting \(flow.pcName)")
+            case .localNetwork:
+                Text("pairing.step.wifi.localNetwork")
+            case .approval:
+                Text("pairing.step.wifi.approval \(flow.pcName)")
+            }
         case (.dataChannel, .done):
-            Text("pairing.step.wifi.done \(pcName)")
+            Text("pairing.step.wifi.done \(flow.pcName)")
         case (.bluetooth, .inProgress):
             Text("pairing.step.bluetooth.inProgress")
         case (.bluetooth, .done):
@@ -98,18 +228,22 @@ struct StepRow: View {
                     .font(.footnote)
                     .foregroundStyle(.textSecondary)
             }
+            .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             switch state {
             case .done:
                 Image(systemName: "checkmark")
                     .font(.body.weight(.semibold))
                     .foregroundStyle(.green)
+                    .accessibilityHidden(true)
             case .inProgress:
                 ProgressView()
+                    .accessibilityHidden(true)
             case .failed:
                 Image(systemName: "exclamationmark.circle")
                     .foregroundStyle(.red)
-            case .queued:
+                    .accessibilityHidden(true)
+            case .queued, .ready, .skipped:
                 EmptyView()
             }
         }
@@ -120,20 +254,12 @@ struct StepRow: View {
     }
 }
 
-private extension PairingProgress {
-    static var waitingForBluetooth: PairingProgress {
-        var progress = PairingProgress()
-        progress.complete(.dataChannel)
-        return progress
-    }
-}
-
 #Preview("Light · Türkçe") {
-    SetupStepsView(pcName: "BUGRA-PC", progress: .waitingForBluetooth, onConnectBluetooth: {}, onRetry: { _ in }, onDone: {})
+    SetupStepsView(flow: PairingFlowModel(entry: .bluetooth(isQuestioned: false), pairing: SamplePairing(), pcName: "BUGRA-PC"), onClose: {})
         .preview(.light, "tr")
 }
 
-#Preview("Dark · English") {
-    SetupStepsView(pcName: "BUGRA-PC", progress: .waitingForBluetooth, onConnectBluetooth: {}, onRetry: { _ in }, onDone: {})
+#Preview("Dark · English, another PC") {
+    SetupStepsView(flow: PairingFlowModel(entry: .bluetooth(isQuestioned: true), pairing: SamplePairing(), pcName: "BUGRA-PC"), onClose: {})
         .preview(.dark, "en")
 }

@@ -15,6 +15,8 @@ enum ScreenshotScene: String {
     case scan
     case developer
     case steps
+    /// The Bluetooth step after the user picked a PC with another name.
+    case stepsOtherPC = "steps-other-pc"
     case ringing
     case camera
     case touchpad
@@ -42,8 +44,11 @@ enum ScreenshotScene: String {
             model.selectedTab = .pc
         case .settings, .developer:
             model.selectedTab = .settings
-        case .scan, .steps:
-            model.isPairingPresented = true
+        case .scan:
+            model.pairingEntry = .scan
+        case .steps, .stepsOtherPC:
+            model.snapshot = SampleSession.pairedSnapshot()
+            model.pairingEntry = .bluetooth(isQuestioned: self == .stepsOtherPC)
         case .ringing:
             model.isRinging = true
         case .camera:
@@ -75,7 +80,7 @@ enum ScreenshotScene: String {
         case .homeBluetoothOtherPC:
             var snapshot = SampleSession.pairedSnapshot()
             snapshot.links.bluetooth = false
-            snapshot.bluetoothNeedsPairing = true
+            snapshot.bluetoothProblem = .otherPC
             return SampleSession(snapshot: snapshot)
         default:
             return SampleSession()

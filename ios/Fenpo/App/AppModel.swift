@@ -87,8 +87,8 @@ final class AppModel {
 
     @ObservationIgnored private var isRefreshScheduled = false
 
-    /// The pairing flow is on screen.
-    var isPairingPresented = false
+    /// The pairing flow is on screen, opened at this step.
+    var pairingEntry: PairingEntry?
 
     /// Result of the last action, if it is still on screen.
     var toast: Toast?
@@ -457,9 +457,10 @@ final class AppModel {
         }
     }
 
-    /// Called when the pairing flow finishes.
+    /// Called when the pairing flow finishes or is closed. A pairing the PC accepted stays; Home
+    /// offers the steps that are left.
     func pairingFinished() async {
-        isPairingPresented = false
+        pairingEntry = nil
         await refresh()
     }
 

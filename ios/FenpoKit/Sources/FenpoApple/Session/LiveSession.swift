@@ -56,8 +56,15 @@ public final class LiveSession: SessionProviding {
             transfers: transferStore.load(),
             activeTransfers: transfers.active.values.sorted { $0.id < $1.id },
             pcMedia: pcMedia,
-            bluetoothNeedsPairing: record.bluetoothReachedAnotherPC == true
+            bluetoothProblem: bluetoothProblem(of: record)
         )
+    }
+
+    private func bluetoothProblem(of record: PairedPCRecord) -> BluetoothProblem? {
+        if record.bluetoothReachedAnotherPC == true {
+            return .otherPC
+        }
+        return record.bluetoothIdentifier == nil ? .notSetUp : nil
     }
 
     private func sendLock() throws {
@@ -172,10 +179,21 @@ public final class FenpoServices {
             self?.route(envelope, from: .wifi)
         }
         central.onHello = { [weak self] in
+            self?.confirmBluetoothPC()
             self?.channelGreeted(.bluetooth)
         }
-        central.onWrongPC = { [weak self] _ in
-            self?.forgetWrongBluetoothPC()
+        central.onWrongPC = { [weak self] wrongPC in
+            switch wrongPC {
+            case .name:
+                self?.questionBluetoothPC()
+            case .helloID:
+                self?.forgetWrongBluetoothPC()
+            }
+        }
+        pairing.onPaired = { [weak self] in
+            // Wi-Fi may still be connected to the PC from before.
+            self?.wifi.disconnect()
+            self?.publishStatus()
         }
         wifi.onStateChange = { [weak self] state in
             if state == .connected {
@@ -521,6 +539,35 @@ public final class FenpoServices {
         return String(format: "%.1f s", Date().timeIntervalSince(date))
     }
 
+    /// The PC answered with its id over Bluetooth: this accessory is the paired PC, whatever its
+    /// name is now or becomes later.
+    private func confirmBluetoothPC() {
+        guard var record = pairedStore.load(), record.bluetoothIdentifier != nil, record.bluetoothConfirmed != true else {
+            return
+        }
+        record.bluetoothConfirmed = true
+        do {
+            try pairedStore.update(record)
+        } catch {
+            log.error("Saving the confirmed Bluetooth accessory failed: \(String(describing: error))")
+        }
+    }
+
+    /// The picked accessory has a Bluetooth name that does not fit the PC. It may still be the right
+    /// one, so it stays, unused, until the user says so or picks another.
+    private func questionBluetoothPC() {
+        guard var record = pairedStore.load() else {
+            return
+        }
+        record.bluetoothReachedAnotherPC = true
+        do {
+            try pairedStore.update(record)
+        } catch {
+            log.error("Saving the questioned Bluetooth accessory failed: \(String(describing: error))")
+        }
+        onChange?()
+    }
+
     /// The Bluetooth accessory is another Fenpo PC (two PCs nearby advertise the same service):
     /// forget it so Fenpo stops connecting and iOS stops asking to pair with that PC. Wi-Fi keeps
     /// working; Home asks the user to pair again.
@@ -530,6 +577,7 @@ public final class FenpoServices {
         }
         let identifier = record.bluetoothIdentifier
         record.bluetoothIdentifier = nil
+        record.bluetoothConfirmed = nil
         record.bluetoothReachedAnotherPC = true
         do {
             try pairedStore.update(record)
@@ -607,11 +655,13 @@ public final class FenpoServices {
     /// Pairs with the macOS test peripheral: fixed key, AccessorySetupKit picker, bond, the tool's Hello.
     public func pairWithTestPeripheral() async throws {
         log.info("Test pairing started")
+        central.disconnect()
+        wifi.disconnect()
         try pairedStore.save(
             PairedPCRecord(pcID: TestPeripheral.pcID, name: TestPeripheral.name, certificateSHA256: [], endpoints: []),
             bleChannelKey: TestPeripheral.bleChannelKey
         )
-        try await pairing.bondBluetooth()
+        try await pairing.bondBluetooth(.automatic)
         try await pairing.waitForNotificationSharing()
         log.info("Test pairing finished")
     }

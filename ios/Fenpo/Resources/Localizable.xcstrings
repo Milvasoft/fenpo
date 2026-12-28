@@ -1395,19 +1395,70 @@
         }
       }
     },
+    "home.bluetoothNotSetUp.message %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications, and the clipboard while Fenpo is closed, need a Bluetooth connection to %@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildirimler ve Fenpo kapalıyken pano için %@ ile Bluetooth bağlantısı gerekir."
+          }
+        }
+      }
+    },
+    "home.bluetoothNotSetUp.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth isn’t set up yet"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth daha kurulmadı"
+          }
+        }
+      }
+    },
+    "home.bluetoothOtherPC.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarı seç"
+          }
+        }
+      }
+    },
     "home.bluetoothOtherPC.message %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fenpo dropped a Bluetooth link to a nearby PC that isn’t %@. Tap Remove pairing on the PC tab, then scan the code on your PC again. Wi‑Fi keeps working meanwhile."
+            "value": "The PC picked for Bluetooth may not be %@, so Fenpo isn’t using it. Wi‑Fi keeps working meanwhile."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fenpo, Bluetooth’ta %@ yerine yakındaki başka bir bilgisayara bağlanmıştı ve bu bağlantıyı bıraktı. PC sekmesinde Eşleştirmeyi kaldır’a dokun, sonra bilgisayarındaki kodu yeniden okut. Wi‑Fi bu arada çalışmaya devam eder."
+            "value": "Bluetooth için seçilen bilgisayar %@ olmayabilir, bu yüzden Fenpo onu kullanmıyor. Wi‑Fi bu arada çalışmaya devam eder."
           }
         }
       }
@@ -1418,13 +1469,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bluetooth reached another PC"
+            "value": "Bluetooth isn’t connected to the right PC"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bluetooth başka bir bilgisayara bağlanmıştı"
+            "value": "Bluetooth doğru bilgisayara bağlı değil"
           }
         }
       }
@@ -2757,13 +2808,30 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fenpo can’t use the camera. Allow camera access in Settings, or enter the code manually."
+            "value": "Fenpo can’t use the camera. Allow camera access for Fenpo in Settings, then come back here."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fenpo kamerayı kullanamıyor. Ayarlar’dan kamera iznini aç ya da kodu elle gir."
+            "value": "Fenpo kamerayı kullanamıyor. Ayarlar’da Fenpo’ya kamera izni ver, sonra buraya dön."
+          }
+        }
+      }
+    },
+    "pairing.chooseAnother": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose another PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başka bilgisayar seç"
           }
         }
       }
@@ -2798,6 +2866,703 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bitti"
+          }
+        }
+      }
+    },
+    "pairing.failure.bluetoothDenied.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on Bluetooth for Fenpo in Settings, then come back and try again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarlar’da Fenpo için Bluetooth’u aç, sonra buraya dönüp yeniden dene."
+          }
+        }
+      }
+    },
+    "pairing.failure.bluetoothDenied.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo can’t use Bluetooth"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo Bluetooth’u kullanamıyor"
+          }
+        }
+      }
+    },
+    "pairing.failure.bluetoothLost.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On your iPhone, open Settings › Bluetooth, tap ⓘ next to your PC and choose Forget This Device. On your PC, remove the iPhone from the Bluetooth devices. Then try again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone’da Ayarlar › Bluetooth’ta bilgisayarının yanındaki ⓘ’ye dokunup Bu Aygıtı Unut’u seç, bilgisayarında da iPhone’u Bluetooth aygıtlarından kaldır. Sonra yeniden dene."
+          }
+        }
+      }
+    },
+    "pairing.failure.bluetoothLost.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Bluetooth pairing exists on one side only"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth eşleşmesi tek tarafta kalmış"
+          }
+        }
+      }
+    },
+    "pairing.failure.bluetoothNotFound.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make sure your PC is nearby, its Bluetooth is on and Fenpo is running. You can also leave this step for later; Wi‑Fi keeps working."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarın yakında, Bluetooth’unun açık ve Fenpo’nun çalışır durumda olduğundan emin ol. Bu adımı sonraya da bırakabilirsin; Wi‑Fi çalışmaya devam eder."
+          }
+        }
+      }
+    },
+    "pairing.failure.bluetoothNotFound.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t connect over Bluetooth"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth bağlantısı kurulamadı"
+          }
+        }
+      }
+    },
+    "pairing.failure.bluetoothOff.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on Bluetooth on your iPhone, then try again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone’da Bluetooth’u aç, sonra yeniden dene."
+          }
+        }
+      }
+    },
+    "pairing.failure.bluetoothOff.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth is off"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth kapalı"
+          }
+        }
+      }
+    },
+    "pairing.failure.certificate.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The device that answered isn’t the PC that showed the code, so Fenpo didn’t send it anything. Show a new code on your PC and scan that."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yanıt veren cihaz, kodu gösteren bilgisayar değil; bu yüzden Fenpo ona bir şey göndermedi. Bilgisayarında yeni bir kod göster ve onu okut."
+          }
+        }
+      }
+    },
+    "pairing.failure.certificate.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The security check failed"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Güvenlik denetimi tutmadı"
+          }
+        }
+      }
+    },
+    "pairing.failure.codeExpired.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each code works once and only for a short time. Show a new code on your PC and scan that."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her kod bir kez ve kısa bir süre geçerli. Bilgisayarında yeni bir kod göster ve onu okut."
+          }
+        }
+      }
+    },
+    "pairing.failure.codeExpired.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This code no longer works"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kod artık geçmiyor"
+          }
+        }
+      }
+    },
+    "pairing.failure.connectionLost.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The connection closed before your PC answered. Show a new code on your PC and scan that."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayar yanıt vermeden bağlantı kapandı. Bilgisayarında yeni bir kod göster ve onu okut."
+          }
+        }
+      }
+    },
+    "pairing.failure.connectionLost.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The connection dropped"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantı koptu"
+          }
+        }
+      }
+    },
+    "pairing.failure.general.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show a new code on your PC and scan that. If it keeps happening, update Fenpo on both sides."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarında yeni bir kod göster ve onu okut. Sürerse Fenpo’yu iki tarafta da güncelle."
+          }
+        }
+      }
+    },
+    "pairing.failure.general.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pairing didn’t finish"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşleşme tamamlanamadı"
+          }
+        }
+      }
+    },
+    "pairing.failure.localNetwork.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo can’t reach your PC without it. Turn on Local Network for Fenpo in Settings, then come back and try again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo, izin olmadan bilgisayarına ulaşamaz. Ayarlar’da Fenpo için Yerel Ağ’ı aç, sonra buraya dönüp yeniden dene."
+          }
+        }
+      }
+    },
+    "pairing.failure.localNetwork.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local network access is off"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yerel ağ izni kapalı"
+          }
+        }
+      }
+    },
+    "pairing.failure.newerCode.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This code comes from a newer Fenpo. Update Fenpo on your iPhone from the App Store, then scan the code again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kod daha yeni bir Fenpo’dan. App Store’dan iPhone’daki Fenpo’yu güncelle, sonra kodu yeniden okut."
+          }
+        }
+      }
+    },
+    "pairing.failure.newerCode.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A newer Fenpo is needed"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo’nun yeni sürümü gerekiyor"
+          }
+        }
+      }
+    },
+    "pairing.failure.noAnswer.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The question on your PC wasn’t answered. Scan a new code and choose Pair this time."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayardaki soru yanıtsız kaldı. Yeni bir kod okut ve bu kez soruda Eşleştir’i seç."
+          }
+        }
+      }
+    },
+    "pairing.failure.noAnswer.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No answer from your PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayardan yanıt gelmedi"
+          }
+        }
+      }
+    },
+    "pairing.failure.notFenpoCode.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point the camera at the code Fenpo shows on your PC."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamerayı, bilgisayarındaki Fenpo’nun gösterdiği koda tut."
+          }
+        }
+      }
+    },
+    "pairing.failure.notFenpoCode.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This isn’t a Fenpo code"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bir Fenpo kodu değil"
+          }
+        }
+      }
+    },
+    "pairing.failure.notifications.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings › Bluetooth, tap ⓘ next to your PC and turn on Share System Notifications. You can also go on without notifications."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarlar › Bluetooth’ta bilgisayarının yanındaki ⓘ’ye dokun ve Sistem Bildirimlerini Paylaş’ı aç. Bildirimsiz de devam edebilirsin."
+          }
+        }
+      }
+    },
+    "pairing.failure.notifications.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications aren’t shared"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildirimler paylaşılmıyor"
+          }
+        }
+      }
+    },
+    "pairing.failure.noWiFi.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect your iPhone to the same network as your PC, then try again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone’u bilgisayarınla aynı ağa bağla, sonra yeniden dene."
+          }
+        }
+      }
+    },
+    "pairing.failure.noWiFi.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your iPhone isn’t on Wi‑Fi"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone Wi‑Fi’a bağlı değil"
+          }
+        }
+      }
+    },
+    "pairing.failure.otherPC.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PC you picked has a different Bluetooth name. It can still be yours if your PC was renamed. If someone nearby also uses Fenpo, choose your own PC."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seçtiğin bilgisayarın Bluetooth adı farklı. Bilgisayarının adı değiştiyse doğru olabilir. Yakında Fenpo kullanan başka biri varsa kendi bilgisayarını seç."
+          }
+        }
+      }
+    },
+    "pairing.failure.otherPC.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is this the right PC?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu doğru bilgisayar mı?"
+          }
+        }
+      }
+    },
+    "pairing.failure.refused.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan a new code and choose Pair in the question on your PC. If no question opened, first remove this iPhone in Fenpo on your PC."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni bir kod okut ve bilgisayardaki soruda Eşleştir’i seç. Soru hiç açılmadıysa önce bilgisayardaki Fenpo’da bu iPhone’u kaldır."
+          }
+        }
+      }
+    },
+    "pairing.failure.refused.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC didn’t approve the pairing"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayar eşleşmeyi onaylamadı"
+          }
+        }
+      }
+    },
+    "pairing.failure.unreachable.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make sure both are on the same Wi‑Fi network. Guest networks and VPNs can keep devices apart, and a firewall on your PC may be blocking Fenpo."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İkisinin aynı Wi‑Fi ağında olduğundan emin ol. Misafir ağları ve VPN cihazları birbirinden ayırabilir; bilgisayardaki güvenlik duvarı da Fenpo’yu engelliyor olabilir."
+          }
+        }
+      }
+    },
+    "pairing.failure.unreachable.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t reach your PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarına ulaşılamadı"
+          }
+        }
+      }
+    },
+    "pairing.failure.version.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update Fenpo on both your iPhone and your PC, then scan the code again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo’yu hem iPhone’da hem bilgisayarında güncelle, sonra kodu yeniden okut."
+          }
+        }
+      }
+    },
+    "pairing.failure.version.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Fenpo versions don’t match"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo sürümleri uyuşmuyor"
+          }
+        }
+      }
+    },
+    "pairing.hint.approval": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On your PC, choose Pair in the question that opens."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarında açılan soruda Eşleştir’i seç."
+          }
+        }
+      }
+    },
+    "pairing.hint.approval.long": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can’t see the question? Bring the Fenpo window on your PC to the front and choose Pair. If that doesn’t help, scan the code again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soruyu göremiyor musun? Bilgisayarında Fenpo penceresini öne getir ve Eşleştir’i seç. Olmazsa kodu yeniden okut."
+          }
+        }
+      }
+    },
+    "pairing.hint.bluetooth.long": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is taking a while. Make sure your PC is on and nearby with Bluetooth turned on, and confirm if your iPhone asks to pair. You can also leave this step for later."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzun sürdü. Bilgisayarın açık, yakında ve Bluetooth’unun açık olduğundan emin ol; iPhone eşleşmeyi sorarsa onayla. İstersen bu adımı sonraya bırak."
+          }
+        }
+      }
+    },
+    "pairing.hint.localNetwork": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If your iPhone asks whether Fenpo may find devices on your local network, tap Allow. Fenpo then goes on by itself."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone, Fenpo’nun yerel ağdaki cihazları bulmasını soruyorsa İzin Ver’e dokun. Fenpo ardından kendiliğinden devam eder."
+          }
+        }
+      }
+    },
+    "pairing.later": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do this later"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonra yap"
           }
         }
       }
@@ -2870,6 +3635,23 @@
         }
       }
     },
+    "pairing.scanAgain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan again"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kodu yeniden okut"
+          }
+        }
+      }
+    },
     "pairing.step.bluetooth": {
       "extractionState": "manual",
       "localizations": {
@@ -2927,13 +3709,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Didn’t finish. Make sure the PC is on and nearby, then try again."
+            "value": "Didn’t finish"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tamamlanmadı. PC’nin açık ve yakında olduğundan emin ol, sonra yeniden dene."
+            "value": "Tamamlanmadı"
           }
         }
       }
@@ -3006,6 +3788,40 @@
         }
       }
     },
+    "pairing.step.ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for you to start it"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başlatman için bekliyor"
+          }
+        }
+      }
+    },
+    "pairing.step.skipped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left for later"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonraya bırakıldı"
+          }
+        }
+      }
+    },
     "pairing.step.wifi": {
       "extractionState": "manual",
       "localizations": {
@@ -3019,6 +3835,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wi‑Fi bağlantısı"
+          }
+        }
+      }
+    },
+    "pairing.step.wifi.approval %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for approval on %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ üzerinde onay bekleniyor"
+          }
+        }
+      }
+    },
+    "pairing.step.wifi.connecting %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking for %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ aranıyor"
           }
         }
       }
@@ -3040,19 +3890,87 @@
         }
       }
     },
-    "pairing.step.wifi.inProgress": {
+    "pairing.step.wifi.localNetwork": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setting up the encrypted channel"
+            "value": "Waiting for local network access"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şifreli kanal kuruluyor"
+            "value": "Yerel ağ izni bekleniyor"
+          }
+        }
+      }
+    },
+    "pairing.thisIsMyPC": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is my PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu benim bilgisayarım"
+          }
+        }
+      }
+    },
+    "pairing.title.connecting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecting"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlanıyor"
+          }
+        }
+      }
+    },
+    "pairing.title.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlandı"
+          }
+        }
+      }
+    },
+    "pairing.title.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t pair"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşleştirilemedi"
           }
         }
       }

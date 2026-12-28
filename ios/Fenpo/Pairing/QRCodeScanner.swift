@@ -2,9 +2,10 @@ import AVFoundation
 import SwiftUI
 import VisionKit
 
-/// Live camera that reports the first QR code it recognizes.
+/// Live camera that reports the QR codes it recognizes until one is taken.
 struct QRCodeScanner: UIViewControllerRepresentable {
-    let onCode: (String) -> Void
+    /// Gets each new code; returns whether it was the right one, which ends the scan.
+    let onCode: (String) -> Bool
 
     /// The device has a camera that VisionKit can scan with, and access is granted.
     @MainActor
@@ -42,22 +43,24 @@ struct QRCodeScanner: UIViewControllerRepresentable {
 
     @MainActor
     final class Coordinator: NSObject {
-        private let onCode: (String) -> Void
-        private var delivered = false
+        private let onCode: (String) -> Bool
+        private var isDone = false
+        /// The camera finds the same code again and again; each one is reported once in a row.
+        private var lastRejected: String?
 
-        init(onCode: @escaping (String) -> Void) {
+        init(onCode: @escaping (String) -> Bool) {
             self.onCode = onCode
         }
 
         fileprivate func handle(_ items: [RecognizedItem]) {
-            guard !delivered else {
-                return
-            }
-            for item in items {
-                if case .barcode(let barcode) = item, let payload = barcode.payloadStringValue {
-                    delivered = true
-                    onCode(payload)
-                    return
+            for item in items where !isDone {
+                guard case .barcode(let barcode) = item, let payload = barcode.payloadStringValue, payload != lastRejected else {
+                    continue
+                }
+                if onCode(payload) {
+                    isDone = true
+                } else {
+                    lastRejected = payload
                 }
             }
         }
@@ -67,6 +70,11 @@ struct QRCodeScanner: UIViewControllerRepresentable {
 extension QRCodeScanner.Coordinator: DataScannerViewControllerDelegate {
     func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
         handle(addedItems)
+    }
+
+    /// A code can become readable, or change, after the camera first saw it.
+    func dataScanner(_ dataScanner: DataScannerViewController, didUpdate updatedItems: [RecognizedItem], allItems: [RecognizedItem]) {
+        handle(updatedItems)
     }
 }
 

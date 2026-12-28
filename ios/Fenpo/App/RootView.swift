@@ -71,8 +71,8 @@ struct RootView: View {
                 model.sendFiles(urls)
             }
         }
-        .fullScreenCover(isPresented: $model.isPairingPresented) {
-            PairingFlowView()
+        .fullScreenCover(item: $model.pairingEntry) { entry in
+            PairingFlowView(entry: entry, pairing: model.pairing, pcName: model.snapshot.pc?.name ?? "")
         }
     }
 }
