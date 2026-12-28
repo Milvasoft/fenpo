@@ -46,6 +46,8 @@ public sealed partial class AppPairingView : UserControl
                 RequestedTheme = ActualTheme,
             };
 
+            // When the time to answer runs out the phone is told so; a question left on the screen would answer nothing.
+            _ = approval.Decision.ContinueWith(_ => DispatcherQueue.TryEnqueue(dialog.Hide), TaskScheduler.Default);
             allowed = await dialog.ShowAsync() == ContentDialogResult.Primary;
         }
         catch (Exception exception) when (exception is InvalidOperationException or ArgumentException or System.Runtime.InteropServices.COMException)

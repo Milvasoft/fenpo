@@ -25,6 +25,7 @@ public sealed class ControlServerTests : IAsyncLifetime
     private readonly PairingTokens _tokens;
     private readonly RecordingTransfers _transfers = new();
     private readonly ConcurrentQueue<bool> _sessionChanges = new();
+    private readonly ConcurrentQueue<FailedPairing> _failures = new();
     private PcCertificate _pcCertificate = null!;
     private ControlServer _server = null!;
 
@@ -36,13 +37,23 @@ public sealed class ControlServerTests : IAsyncLifetime
         _server = new ControlServer(_pcCertificate, _tokens, _devices, new NoCounters(), new PcIdentity("pc-1", "TEST-PC", "0.1.0", "Windows test", string.Empty), NullLogger<ControlServer>.Instance, _clock);
         _server.UseTransfers(_transfers);
         _server.SessionChanged += (_, change) => _sessionChanges.Enqueue(change.Connected);
-        _server.PairingApprovalRequested += (_, approval) => approval.Decide(_approve);
+        _server.PairingFailed += (_, failure) => _failures.Enqueue(failure);
+        _server.PairingApprovalRequested += (_, approval) =>
+        {
+            _asked = approval;
+
+            if (_approve is { } allow)
+            {
+                approval.Decide(allow);
+            }
+        };
         _server.Start(0);
         return ValueTask.CompletedTask;
     }
 
-    // What the PC's user answers when a phone asks to pair.
-    private bool _approve = true;
+    // What the PC's user answers when a phone asks to pair; null when nobody is there.
+    private bool? _approve = true;
+    private PairingApproval? _asked;
 
     public async ValueTask DisposeAsync()
     {
@@ -110,6 +121,7 @@ public sealed class ControlServerTests : IAsyncLifetime
 
         Assert.False(result.PairingResult.Accepted);
         Assert.Equal(PairingFailure.RejectedByUser, result.PairingResult.Failure);
+        Assert.Equal(PairingFailureReason.Refused, Assert.Single(_failures).Reason);
         Assert.Empty(_devices.All);
     }
 
@@ -124,7 +136,62 @@ public sealed class ControlServerTests : IAsyncLifetime
         var result = await RequestAsync(phone, new Envelope { Id = 1, PairingRequest = Request(uri.Token) });
 
         Assert.False(result.PairingResult.Accepted);
-        Assert.Equal(PairingFailure.TokenInvalid, result.PairingResult.Failure);
+        Assert.Equal(PairingFailure.TokenExpired, result.PairingResult.Failure);
+        Assert.Equal(PairingFailureReason.CodeExpired, Assert.Single(_failures).Reason);
+    }
+
+    [Fact]
+    public async Task EachWrongCodeHasItsReason()
+    {
+        using var certificate = PhoneCertificate();
+        var used = _server.PairingUri().Token;
+        await PairAsync(certificate);
+        var expired = _server.PairingUri().Token;
+        _clock.Advance(PairingTokens.Lifetime);
+
+        Assert.Equal(PairingFailure.TokenInvalid, await FailureOfAsync(certificate, Request(used)));
+        Assert.Equal(PairingFailure.TokenExpired, await FailureOfAsync(certificate, Request(expired)));
+        Assert.Equal(PairingFailure.TokenInvalid, await FailureOfAsync(certificate, Request(new byte[16])));
+
+        Assert.Equal(new[] { PairingFailureReason.CodeUsed, PairingFailureReason.CodeExpired, PairingFailureReason.CodeForeign }, _failures.Select(f => f.Reason).ToArray());
+        Assert.All(_failures, f => Assert.Equal(("bugiphone", DevicePlatform.Ios), (f.DeviceName, f.Platform)));
+    }
+
+    // A phone that does not say which reasons it knows gets the value it always got.
+    [Theory]
+    [InlineData(0u, PairingFailure.RejectedByUser)]
+    [InlineData((uint)PairingFailure.NoAnswer, PairingFailure.NoAnswer)]
+    public async Task WithoutAnAnswerThePairingEndsAfterAMinute(uint highestKnown, PairingFailure expected)
+    {
+        _approve = null;
+        using var certificate = PhoneCertificate();
+        var request = Request(_server.PairingUri().Token);
+        request.HighestFailure = highestKnown;
+
+        var failure = FailureOfAsync(certificate, request);
+        await UntilAsync(() => _clock.Waiting == 1);
+        _clock.Advance(ControlServer.ApprovalTimeout);
+
+        Assert.Equal(expected, await failure);
+        Assert.Equal(PairingFailureReason.NoAnswer, Assert.Single(_failures).Reason);
+        Assert.False(await _asked!.Decision);
+        Assert.Empty(_devices.All);
+    }
+
+    [Theory]
+    [InlineData(0u, PairingFailure.RejectedByUser)]
+    [InlineData((uint)PairingFailure.OtherKey, PairingFailure.OtherKey)]
+    public async Task AnotherKeyForAKnownPhoneNamesTheOldOne(uint highestKnown, PairingFailure expected)
+    {
+        using var paired = PhoneCertificate();
+        using var other = PhoneCertificate();
+        await PairAsync(paired);
+        var request = Request(_server.PairingUri().Token);
+        request.DeviceName = "new phone";
+        request.HighestFailure = highestKnown;
+
+        Assert.Equal(expected, await FailureOfAsync(other, request));
+        Assert.Equal(new FailedPairing("new phone", DevicePlatform.Ios, PairingFailureReason.OtherKey, "bugiphone"), Assert.Single(_failures));
     }
 
     [Fact]
@@ -406,6 +473,14 @@ public sealed class ControlServerTests : IAsyncLifetime
         var uri = _server.PairingUri();
         await using var phone = await ConnectAsync(certificate, uri.Fingerprint);
         Assert.True((await RequestAsync(phone, new Envelope { Id = 1, PairingRequest = Request(uri.Token) })).PairingResult.Accepted);
+    }
+
+    private async Task<PairingFailure> FailureOfAsync(X509Certificate2 certificate, PairingRequest request)
+    {
+        await using var phone = await ConnectAsync(certificate, _pcCertificate.Fingerprint);
+        var result = (await RequestAsync(phone, new Envelope { Id = 1, PairingRequest = request })).PairingResult;
+        Assert.False(result.Accepted);
+        return result.Failure;
     }
 
     private async Task<SslStream> OpenSessionAsync(X509Certificate2 certificate, SessionRole role = SessionRole.Unspecified)

@@ -1,9 +1,11 @@
 using System.Runtime.InteropServices.WindowsRuntime;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Fenpo.App.Services;
 using Fenpo.Core.Channel;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Pairing;
+using Fenpo.Core.Settings;
 using Fenpo.Protocol.V1;
 using Fenpo.Transport;
 using Microsoft.UI.Dispatching;
@@ -15,16 +17,23 @@ using Windows.Storage.Streams;
 namespace Fenpo.App.ViewModels;
 
 /// <summary>
-/// Pairing with the Fenpo iPhone app (design "iPhone’unu bağla" with the QR code): the phone reads the QR, pairs over
-/// Wi‑Fi (④), then bonds over Bluetooth and shares notifications.
+/// Pairing with Fenpo on the phone (design "iPhone’unu bağla" with the QR code): the phone reads the QR, pairs over
+/// Wi‑Fi (④), then bonds over Bluetooth, and an iPhone shares its notifications. Which step stands where comes from
+/// <see cref="PairingSteps"/>.
 /// </summary>
 public sealed partial class AppPairingViewModel : ObservableObject, IDisposable
 {
     private readonly ControlServer _server;
     private readonly PairingTokens _tokens;
     private readonly IPhoneStatusSource _status;
+    private readonly PhoneChannel _channel;
+    private readonly ISettingsStore _settings;
+    private readonly LocalizationService _localization;
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private readonly DispatcherQueueTimer _refresh;
+
+    // The status source only reports the phone in use; the one being paired may be the other one.
+    private readonly DispatcherQueueTimer _poll;
     private bool _closing;
 
     // The phone that paired on this screen; until then no step after the scan is done, whatever other phone is connected.
@@ -36,17 +45,28 @@ public sealed partial class AppPairingViewModel : ObservableObject, IDisposable
     /// <param name="server">Control server (QR content, pairing events).</param>
     /// <param name="tokens">One-time tokens.</param>
     /// <param name="status">Phone status (Bluetooth and notification steps).</param>
-    public AppPairingViewModel(ControlServer server, PairingTokens tokens, IPhoneStatusSource status)
+    /// <param name="channel">Channels to the phone (which of them is up).</param>
+    /// <param name="settings">Settings store (setup finished).</param>
+    /// <param name="localization">Texts.</param>
+    public AppPairingViewModel(ControlServer server, PairingTokens tokens, IPhoneStatusSource status, PhoneChannel channel, ISettingsStore settings, LocalizationService localization)
     {
+        _settings = settings;
         _server = server;
         _tokens = tokens;
         _status = status;
+        _channel = channel;
+        _localization = localization;
+        BluetoothHint = _localization.GetString("AppPair_BluetoothHint");
+        _poll = _dispatcher.CreateTimer();
+        _poll.Interval = TimeSpan.FromSeconds(2);
+        _poll.Tick += (sender, e) => ApplySteps();
 
         // A fresh token whenever the screen opens; redraw when it is used or runs out.
         _refresh = _dispatcher.CreateTimer();
         _refresh.Tick += (sender, e) => DrawQr();
         _tokens.Rotated += OnTokenRotated;
         _server.Paired += OnPaired;
+        _server.PairingFailed += OnPairingFailed;
         _server.PairingApprovalRequested += OnApprovalRequested;
         _status.Changed += OnStatusChanged;
         _tokens.Rotate();
@@ -96,11 +116,41 @@ public sealed partial class AppPairingViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool IsPaired { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether the phone is connected; what is left can be done later.</summary>
+    [ObservableProperty]
+    public partial bool IsConnected { get; set; }
+
+    /// <summary>Gets or sets the result's title, with the phone's name.</summary>
+    [ObservableProperty]
+    public partial string ResultTitle { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets what the result means for the open steps.</summary>
+    [ObservableProperty]
+    public partial string ResultText { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets what to do on the phone for the Bluetooth step; the two platforms ask different things.</summary>
+    [ObservableProperty]
+    public partial string BluetoothHint { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the last attempt that failed, until a phone asks again.</summary>
+    [ObservableProperty]
+    public partial FailedPairing? Failure { get; set; }
+
+    /// <summary>Gets or sets why the last attempt failed and what to do, or an empty text.</summary>
+    [ObservableProperty]
+    public partial string FailureText { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the steps as the model has them.</summary>
+    [ObservableProperty]
+    public partial PairingSteps? Steps { get; set; }
+
     /// <inheritdoc/>
     public void Dispose()
     {
         _refresh.Stop();
+        _poll.Stop();
         _tokens.Rotated -= OnTokenRotated;
+        _server.PairingFailed -= OnPairingFailed;
         _server.Paired -= OnPaired;
         _server.PairingApprovalRequested -= OnApprovalRequested;
         _status.Changed -= OnStatusChanged;
@@ -119,36 +169,89 @@ public sealed partial class AppPairingViewModel : ObservableObject, IDisposable
 
     // Called on the connection's thread; the view answers on the UI thread. Without an answer the server times out and
     // refuses the phone.
-    private void OnApprovalRequested(object? sender, PairingApproval approval) => _dispatcher.TryEnqueue(() => ApprovalRequested?.Invoke(this, approval));
+    private void OnApprovalRequested(object? sender, PairingApproval approval) => _dispatcher.TryEnqueue(() =>
+    {
+        ShowFailure(null);
+        ApprovalRequested?.Invoke(this, approval);
+    });
+
+    private void OnPairingFailed(object? sender, FailedPairing failure) => _dispatcher.TryEnqueue(() => ShowFailure(failure));
 
     private void OnPaired(object? sender, (PairedAppDevice Device, DevicePlatform Platform) paired) => _dispatcher.TryEnqueue(() =>
     {
+        var android = paired.Platform == DevicePlatform.Android;
+        ShowFailure(null);
         IsPaired = true;
-        ShowAudioNotice = paired.Platform == DevicePlatform.Android;
-        _pairedKind = paired.Platform == DevicePlatform.Android ? PhoneKind.Android : PhoneKind.Iphone;
+        ShowAudioNotice = android;
+        BluetoothHint = _localization.GetString(android ? "AppPair_BluetoothHintAndroid" : "AppPair_BluetoothHintIphone");
+        ResultTitle = _localization.Format("AppPair_ResultTitle", paired.Device.Name);
+        _pairedKind = android ? PhoneKind.Android : PhoneKind.Iphone;
         ApplySteps();
+        _poll.Start();
     });
+
+    private void ShowFailure(FailedPairing? failure)
+    {
+        Failure = failure;
+
+        if (failure is null)
+        {
+            FailureText = string.Empty;
+            return;
+        }
+
+        var reason = failure.Reason switch
+        {
+            PairingFailureReason.Refused => _localization.Format("PairFail_Refused", failure.DeviceName),
+            PairingFailureReason.NoAnswer => _localization.Format("PairFail_NoAnswer", failure.DeviceName),
+            PairingFailureReason.CodeExpired => _localization.Format("PairFail_CodeExpired", failure.DeviceName),
+            PairingFailureReason.CodeUsed => _localization.Format("PairFail_CodeUsed", failure.DeviceName),
+            PairingFailureReason.OtherKey => _localization.Format("PairFail_OtherKey", failure.DeviceName, failure.KnownAs ?? failure.DeviceName),
+            _ => _localization.Format("PairFail_CodeForeign", failure.DeviceName),
+        };
+
+        // With another key a new code alone does not help; its text says what does.
+        FailureText = failure.Reason == PairingFailureReason.OtherKey ? reason : $"{reason} {_localization.GetString("PairFail_NewCode")}";
+    }
 
     private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.TryEnqueue(ApplySteps);
 
     private void ApplySteps()
     {
-        if (_pairedKind is not { } kind)
+        var kind = _pairedKind ?? PhoneKind.Iphone;
+        var status = _status.StatusOf(kind);
+        var steps = PairingSteps.For(new PairingSituation
         {
-            ScanStep = StepState.Current;
-            BluetoothStep = StepState.Pending;
-            MessagesStep = StepState.Pending;
-            return;
+            Kind = kind,
+            WithApp = true,
+            Paired = _pairedKind is not null,
+            Broken = kind == PhoneKind.Iphone && status.State == PhoneConnectionState.BrokenBond,
+            AppConnected = status.AppConnected,
+            BluetoothLinked = status.BluetoothConnected || _channel.OnBluetooth(kind),
+            Notifications = status.NotificationsAvailable,
+            Messages = status.MessagesAvailable,
+        });
+        Steps = steps;
+        ScanStep = StepStates.Of(steps.Pair);
+        MessagesStep = StepStates.Of(steps.Messages);
+
+        // The iPhone's notification question comes with the Bluetooth pairing; this screen has one row for both.
+        BluetoothStep = steps.Bluetooth == PairingStepState.Done && steps.Notifications is PairingStepState.Current or PairingStepState.StillPossible
+            ? StepStates.Of(steps.Notifications)
+            : StepStates.Of(steps.Bluetooth);
+
+        IsConnected = steps.Stage == PairingStage.Connected;
+
+        // A phone connected here is a finished setup too: the first-run wizard does not come back at the next start.
+        if (IsConnected && !_settings.Current.SetupCompleted)
+        {
+            _settings.Update(s => s with { SetupCompleted = true });
         }
 
-        var status = _status.StatusOf(kind);
-        var bluetoothDone = status.AppConnected && status.NotificationsAvailable;
-        ScanStep = IsPaired ? StepState.Done : StepState.Current;
-        BluetoothStep = bluetoothDone ? StepState.Done : IsPaired ? StepState.Current : StepState.Pending;
-        MessagesStep = status.MessagesAvailable ? StepState.Done : bluetoothDone ? StepState.Current : StepState.Pending;
+        ResultText = _localization.GetString(steps.IsComplete ? "AppPair_ResultReady" : "AppPair_ResultOpen");
 
-        // Messages are optional; once the app is linked over Bluetooth and notifications flow, the screen is done.
-        if (IsPaired && bluetoothDone && !ShowAudioNotice && !_closing)
+        // An Android phone's screen stays for the sound notice, any other until everything but messages is done.
+        if (steps.IsComplete && !ShowAudioNotice && !_closing)
         {
             _closing = true;
             var close = _dispatcher.CreateTimer();

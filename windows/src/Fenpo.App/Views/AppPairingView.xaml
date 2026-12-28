@@ -29,8 +29,19 @@
                 <StackPanel Spacing="14">
                     <controls:WizardStep Number="1" x:Uid="AppPair_Step1" State="Done" />
                     <controls:WizardStep Number="2" x:Uid="AppPair_Step2" State="{x:Bind ViewModel.ScanStep, Mode=OneWay}" />
-                    <controls:WizardStep Number="3" x:Uid="AppPair_Step3" State="{x:Bind ViewModel.BluetoothStep, Mode=OneWay}" />
+                    <controls:WizardStep Number="3" x:Uid="AppPair_Step3" Hint="{x:Bind ViewModel.BluetoothHint, Mode=OneWay}" State="{x:Bind ViewModel.BluetoothStep, Mode=OneWay}" />
                     <controls:WizardStep Number="4" x:Uid="AppPair_Step4" State="{x:Bind ViewModel.MessagesStep, Mode=OneWay}" />
+
+                    <Border Style="{StaticResource FenpoNoticeStyle}" Margin="0,8,0,0" Visibility="{x:Bind helpers:BindHelpers.VisibleWhenText(ViewModel.FailureText), Mode=OneWay}">
+                        <TextBlock Text="{x:Bind ViewModel.FailureText, Mode=OneWay}" AutomationProperties.LiveSetting="Assertive" TextWrapping="Wrap" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
+                    </Border>
+
+                    <Border Style="{StaticResource FenpoNoticeStyle}" Margin="0,8,0,0" Visibility="{x:Bind ViewModel.IsConnected, Mode=OneWay}">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="{x:Bind ViewModel.ResultTitle, Mode=OneWay}" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />
+                            <TextBlock Text="{x:Bind ViewModel.ResultText, Mode=OneWay}" TextWrapping="Wrap" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
+                        </StackPanel>
+                    </Border>
 
                     <Border Style="{StaticResource FenpoNoticeStyle}" Margin="0,8,0,0" Visibility="{x:Bind ViewModel.ShowAudioNotice, Mode=OneWay}">
                         <StackPanel Spacing="10">
@@ -48,7 +59,8 @@
             </ScrollViewer>
 
             <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
-                <Button x:Uid="Pair_Later" Command="{x:Bind ViewModel.LaterCommand}" />
+                <Button x:Uid="Pair_Later" Command="{x:Bind ViewModel.LaterCommand}" Visibility="{x:Bind helpers:BindHelpers.CollapsedWhen(ViewModel.IsConnected), Mode=OneWay}" />
+                <Button x:Uid="AppPair_Finish" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.LaterCommand}" Visibility="{x:Bind ViewModel.IsConnected, Mode=OneWay}" />
             </StackPanel>
         </Grid>
 

@@ -66,6 +66,27 @@
   <data name="AppPair_AudioTitle.Text" xml:space="preserve">
     <value>The phone's sound may come to this PC.</value>
   </data>
+  <data name="AppPair_BluetoothHint" xml:space="preserve">
+    <value>The phone asks to pair, allow it</value>
+  </data>
+  <data name="AppPair_BluetoothHintAndroid" xml:space="preserve">
+    <value>The phone asks to pair with this PC, allow it</value>
+  </data>
+  <data name="AppPair_BluetoothHintIphone" xml:space="preserve">
+    <value>The iPhone asks to pair and to share notifications, allow both</value>
+  </data>
+  <data name="AppPair_Finish.Content" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="AppPair_ResultOpen" xml:space="preserve">
+    <value>You can use Fenpo now. The steps still open can be done now or later.</value>
+  </data>
+  <data name="AppPair_ResultReady" xml:space="preserve">
+    <value>Everything is set. Fenpo connects by itself from now on.</value>
+  </data>
+  <data name="AppPair_ResultTitle" xml:space="preserve">
+    <value>Connected to {0}</value>
+  </data>
   <data name="AppPair_Intro.Text" xml:space="preserve">
     <value>Pair once and Fenpo connects whenever the phone is near.</value>
   </data>
@@ -89,9 +110,6 @@
   </data>
   <data name="AppPair_Step2.Title" xml:space="preserve">
     <value>Scan the code with Fenpo on the phone</value>
-  </data>
-  <data name="AppPair_Step3.Hint" xml:space="preserve">
-    <value>The phone asks to pair and to share notifications, allow both</value>
   </data>
   <data name="AppPair_Step3.Title" xml:space="preserve">
     <value>Confirm the Bluetooth pairing</value>
@@ -370,7 +388,28 @@
     <value>Pair {0}?</value>
   </data>
   <data name="PairApprove_Text" xml:space="preserve">
-    <value>This phone read the QR code. Allow only if it is your own phone. Once paired, it can use this PC.</value>
+    <value>This phone read the QR code. Choose “Pair” only if it is your own phone. Once paired, it can use this PC.</value>
+  </data>
+  <data name="PairFail_CodeExpired" xml:space="preserve">
+    <value>{0} scanned a code that had run out.</value>
+  </data>
+  <data name="PairFail_CodeForeign" xml:space="preserve">
+    <value>{0} scanned a code that is not from this PC.</value>
+  </data>
+  <data name="PairFail_CodeUsed" xml:space="preserve">
+    <value>{0} scanned a code that was already used.</value>
+  </data>
+  <data name="PairFail_NewCode" xml:space="preserve">
+    <value>Scan the code on this screen.</value>
+  </data>
+  <data name="PairFail_NoAnswer" xml:space="preserve">
+    <value>{0} asked to pair, but nobody answered on this PC.</value>
+  </data>
+  <data name="PairFail_OtherKey" xml:space="preserve">
+    <value>{0} is already paired here as {1}, but its Fenpo was set up again. Remove {1} under Settings › Device, then scan the code again.</value>
+  </data>
+  <data name="PairFail_Refused" xml:space="preserve">
+    <value>You refused {0}.</value>
   </data>
   <data name="PairApprove_Allow" xml:space="preserve">
     <value>Pair</value>

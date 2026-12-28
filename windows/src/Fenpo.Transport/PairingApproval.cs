@@ -21,7 +21,8 @@ public sealed class PairingApproval(string deviceName, DevicePlatform platform)
     public DevicePlatform Platform { get; } = platform;
 
     /// <summary>
-    /// Gets a task that completes with the user's answer.
+    /// Gets a task that completes with the user's answer, or with false when the time to answer ran out. A question
+    /// still on the screen then has to go: the phone was told already.
     /// </summary>
     public Task<bool> Decision => _decision.Task;
 
@@ -30,4 +31,10 @@ public sealed class PairingApproval(string deviceName, DevicePlatform platform)
     /// </summary>
     /// <param name="allow">True to pair the phone.</param>
     public void Decide(bool allow) => _decision.TrySetResult(allow);
+
+    /// <summary>
+    /// Ends the question without an answer.
+    /// </summary>
+    /// <returns>False when the user answered just before.</returns>
+    internal bool Expire() => _decision.TrySetResult(false);
 }

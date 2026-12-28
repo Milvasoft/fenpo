@@ -2,6 +2,7 @@ using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Fenpo.Core.Devices;
+using Fenpo.Core.Pairing;
 using Fenpo.Core.Settings;
 using Microsoft.UI.Dispatching;
 using Windows.Devices.Radios;
@@ -33,6 +34,9 @@ public sealed partial class PairingViewModel : ObservableObject, IDisposable
     private readonly ISettingsStore _settings;
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private readonly DispatcherQueueTimer _poll;
+    private bool _settingsOpened;
+    private bool? _completeBefore;
+    private bool _closing;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="PairingViewModel"/> class.
@@ -47,10 +51,15 @@ public sealed partial class PairingViewModel : ObservableObject, IDisposable
 
         _poll = _dispatcher.CreateTimer();
         _poll.Interval = TimeSpan.FromSeconds(2);
-        _poll.Tick += (_, _) => _ = RefreshEnvironmentAsync();
+        _poll.Tick += (_, _) =>
+        {
+            // The status source only reports changes of the phone in use, which may be the other one.
+            Apply();
+            _ = RefreshEnvironmentAsync();
+        };
         _poll.Start();
 
-        Apply(_status.Current);
+        Apply();
         _ = RefreshEnvironmentAsync();
     }
 
@@ -108,6 +117,10 @@ public sealed partial class PairingViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial string PhoneName { get; set; } = string.Empty;
 
+    /// <summary>Gets or sets the steps as the model has them.</summary>
+    [ObservableProperty]
+    public partial PairingSteps? Steps { get; set; }
+
     /// <inheritdoc/>
     public void Dispose()
     {
@@ -115,8 +128,14 @@ public sealed partial class PairingViewModel : ObservableObject, IDisposable
         _status.Changed -= OnStatusChanged;
     }
 
+    // Fenpo cannot see the phone's screen; whoever goes on to pair in Windows has the phone's Bluetooth page open.
     [RelayCommand]
-    private static async Task OpenBluetoothSettingsAsync() => await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:bluetooth"));
+    private async Task OpenBluetoothSettingsAsync()
+    {
+        _settingsOpened = true;
+        Apply();
+        await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:bluetooth"));
+    }
 
     [RelayCommand]
     private void ClosePhoneLink()
@@ -146,25 +165,48 @@ public sealed partial class PairingViewModel : ObservableObject, IDisposable
         Closed?.Invoke(this, EventArgs.Empty);
     }
 
-    private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.TryEnqueue(() => Apply(status));
+    private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.TryEnqueue(Apply);
 
-    private void Apply(PhoneStatus status)
+    // Always the iPhone's own status: the phone in use may be an Android phone, whose state says nothing here.
+    private void Apply()
     {
-        PhoneFound = status.State != PhoneConnectionState.NotPaired;
+        var status = _status.StatusOf(PhoneKind.Iphone);
+        var broken = status.State == PhoneConnectionState.BrokenBond;
+        var steps = PairingSteps.For(new PairingSituation
+        {
+            Kind = PhoneKind.Iphone,
+            PhonePageOpen = _settingsOpened,
+            Paired = status.State != PhoneConnectionState.NotPaired,
+            Broken = broken,
+            AppConnected = status.AppConnected,
+            BluetoothLinked = status.BluetoothConnected,
+            Notifications = status.NotificationsAvailable,
+            Messages = status.MessagesAvailable,
+        });
+        Steps = steps;
+        PhoneFound = steps.Pair == PairingStepState.Done;
         PhoneName = status.Name;
         NotificationsOk = status.NotificationsAvailable;
         MessagesOk = status.MessagesAvailable;
-        BrokenBond = status.State == PhoneConnectionState.BrokenBond;
+        BrokenBond = broken;
 
-        OpenBluetoothStep = PhoneFound ? StepState.Done : StepState.Current;
-        PairStep = PhoneFound ? StepState.Done : StepState.Current;
-        NotificationsStep = NotificationsOk ? StepState.Done : PhoneFound ? StepState.Current : StepState.Pending;
-        MessagesStep = MessagesOk ? StepState.Done : NotificationsOk ? StepState.Current : StepState.Pending;
+        OpenBluetoothStep = StepStates.Of(steps.PhonePage);
+        PairStep = StepStates.Of(steps.Pair);
+        NotificationsStep = StepStates.Of(steps.Notifications);
+        MessagesStep = StepStates.Of(steps.Messages);
 
-        // Messages are optional; once the phone is paired and notifications flow the wizard is done.
-        if (PhoneFound && NotificationsOk && !_settings.Current.SetupCompleted)
+        // Opened with a phone that already works, the wizard stays: the user wants to see or do something here.
+        _completeBefore ??= steps.IsComplete;
+
+        if (steps.IsComplete && !_settings.Current.SetupCompleted)
         {
             _settings.Update(s => s with { SetupCompleted = true });
+        }
+
+        // Messages are optional; once the phone is paired and notifications flow the wizard is done.
+        if (steps.IsComplete && _completeBefore == false && !_closing)
+        {
+            _closing = true;
             var timer = _dispatcher.CreateTimer();
             timer.Interval = TimeSpan.FromSeconds(3);
             timer.IsRepeating = false;

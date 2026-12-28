@@ -16,6 +16,11 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W6 | iPhone'da Fenpo önde | Paylaşım menüsünü açıp PC'ye dosya gönder, Fenpo'ya dön; PC'den telefonu çaldır | Fenpo'nun bağlantısı kopmaz, telefon çalar | — |
 | W7 | Dosyalar | Telefona ve telefondan birkaç GB'lık birer dosya gönder | Aktarım sürerken telefon bağlı görünür, kayıtta "stopped answering" çıkmaz | — |
 | W8 | iPhone'da Fenpo | Ana ekrana dön, 1 dakika bekle, PC'den büyük bir dosya gönder | Kayıtta oturumun kapandığı görünür; telefon Bluetooth'la çağrılıp Wi‑Fi'a gelir, dosya gider | — |
+| W9 | Telefon ekle › QR kodu, Android | Kodu okut, PC'de **Eşleştir** de; Bluetooth ve mesaj izinlerini verme | "… bağlandı" ve **Bitti** düğmesi çıkar, açık adımlar beklemede görünmez | — |
+| W10 | Telefon ekle › QR kodu, iPhone | Kodu okut, **Eşleştir** de, bildirim paylaşımına izin ver | Bütün adımlar işaretlenince ekran 3 sn sonra kapanır | — |
+| W11 | Telefon ekle › QR kodu | Bir kere **Reddet** de; bir kere 60 sn yanıt verme; bir kere yenilenmiş kodun, bir kere kullanılmış kodun fotoğrafını okut | Her seferinde ekranda ayrı neden yazar; yanıt verilmeyince soru penceresi kendiliğinden kapanır | — |
+| W12 | Telefon ekle › QR kodu | Eşleşmiş telefonda Fenpo'yu silip yeniden kur, kodu okut (telefon aynı kimliği verirse) | Eski eşleşmeyi Ayarlar › Cihaz'dan kaldırmasını söyler; kaldırınca eşleşir | — |
+| W13 | Telefon ekle, uygulamasız iPhone | Android telefon bağlıyken iPhone'u Windows'tan eşleştir, bildirimlere izin ver | Adımlar Android'e göre değil iPhone'a göre ilerler, sonunda ekran kapanır | — |
 
 ## Aramalar
 

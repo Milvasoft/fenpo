@@ -32,7 +32,6 @@ public sealed class ControlServer(
 {
     private static readonly TimeSpan _firstMessageTimeout = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan _handshakeTimeout = TimeSpan.FromSeconds(15);
-    private static readonly TimeSpan _approvalTimeout = TimeSpan.FromSeconds(60);
 
     // Below this the timer would only spin on rounding.
     private static readonly TimeSpan _shortestCheckWait = TimeSpan.FromMilliseconds(50);
@@ -63,9 +62,20 @@ public sealed class ControlServer(
     private CancellationTokenSource? _stop;
 
     /// <summary>
+    /// How long the PC's user has to answer a phone that asks to pair.
+    /// </summary>
+    public static readonly TimeSpan ApprovalTimeout = TimeSpan.FromSeconds(60);
+
+    /// <summary>
     /// Raised after a phone paired, with the platform it reported.
     /// </summary>
     public event EventHandler<(PairedAppDevice Device, DevicePlatform Platform)>? Paired;
+
+    /// <summary>
+    /// Raised when a phone's attempt to pair ended without a pairing, with the reason. Every attempt ends with this or
+    /// with <see cref="Paired"/>, unless the phone left while the question was open.
+    /// </summary>
+    public event EventHandler<FailedPairing>? PairingFailed;
 
     /// <summary>
     /// Gets or sets who may open a media stream (camera, screen). Without one, no stream opens.
@@ -645,51 +655,65 @@ public sealed class ControlServer(
         return await EnvelopeFraming.ReadAsync(ssl, timeout.Token);
     }
 
+    // The PC's user hears the reason first: a phone that is gone by now must not keep it from the screen.
+    private async Task<PairedAppDevice?> RefuseAsync(SslStream ssl, Envelope request, PairingFailureReason reason, string? knownAs, CancellationToken cancellationToken)
+    {
+        var pairing = request.PairingRequest;
+        _logger.LogInformation("Pairing from {Name} ({Platform}) failed: {Reason}", pairing.DeviceName, pairing.Platform, reason);
+        PairingFailed?.Invoke(this, new FailedPairing(pairing.DeviceName, pairing.Platform, reason, knownAs));
+        var result = new PairingResult { Accepted = false, Failure = PairingFailures.ToWire(reason, pairing.HighestFailure) };
+        await EnvelopeFraming.WriteAsync(ssl, new Envelope { Version = 1, Id = 1, ReplyTo = request.Id, PairingResult = result }, cancellationToken);
+        return null;
+    }
+
     private async Task<PairedAppDevice?> PairAsync(SslStream ssl, Envelope request, string fingerprint, CancellationToken cancellationToken)
     {
         var pairing = request.PairingRequest;
 
-        if (!_tokens.TryConsume(pairing.Token.Span))
+        PairingFailureReason? wrongCode = _tokens.Consume(pairing.Token.Span) switch
         {
-            _logger.LogInformation("Pairing from {Name} refused: token invalid or expired", pairing.DeviceName);
-            await EnvelopeFraming.WriteAsync(ssl, new Envelope { Version = 1, Id = 1, ReplyTo = request.Id, PairingResult = new PairingResult { Accepted = false, Failure = PairingFailure.TokenInvalid } }, cancellationToken);
-            return null;
+            PairingTokenCheck.Valid => null,
+            PairingTokenCheck.Expired => PairingFailureReason.CodeExpired,
+            PairingTokenCheck.Used => PairingFailureReason.CodeUsed,
+            _ => PairingFailureReason.CodeForeign,
+        };
+
+        if (wrongCode is { } wrong)
+        {
+            return await RefuseAsync(ssl, request, wrong, null, cancellationToken);
         }
 
         // A device id that is already paired with another certificate is not taken over: the id comes from the phone,
         // so a second phone claiming it would replace the first one's key and certificate (FNP-WIN-02). The user has to
         // forget the old phone first.
-        if (_devices.All.Any(d => d.DeviceId == pairing.DeviceId && d.CertificateSha256 != fingerprint))
+        if (_devices.All.FirstOrDefault(d => d.DeviceId == pairing.DeviceId && d.CertificateSha256 != fingerprint) is { } known)
         {
-            _logger.LogWarning("Pairing from {Name} refused: device id already paired with another certificate", pairing.DeviceName);
-            await EnvelopeFraming.WriteAsync(ssl, new Envelope { Version = 1, Id = 1, ReplyTo = request.Id, PairingResult = new PairingResult { Accepted = false, Failure = PairingFailure.RejectedByUser } }, cancellationToken);
-            return null;
+            return await RefuseAsync(ssl, request, PairingFailureReason.OtherKey, known.Name, cancellationToken);
         }
 
         // The PC's user allows each new pairing; without someone listening for the request nothing is paired.
         if (PairingApprovalRequested is null)
         {
-            await EnvelopeFraming.WriteAsync(ssl, new Envelope { Version = 1, Id = 1, ReplyTo = request.Id, PairingResult = new PairingResult { Accepted = false, Failure = PairingFailure.RejectedByUser } }, cancellationToken);
-            return null;
+            return await RefuseAsync(ssl, request, PairingFailureReason.NoAnswer, null, cancellationToken);
         }
 
         var approval = new PairingApproval(pairing.DeviceName, pairing.Platform);
         PairingApprovalRequested.Invoke(this, approval);
-        var allowed = false;
+        var answered = true;
 
         try
         {
-            allowed = await approval.Decision.WaitAsync(_approvalTimeout, cancellationToken);
+            await approval.Decision.WaitAsync(ApprovalTimeout, _time, cancellationToken);
         }
         catch (TimeoutException)
         {
-            _logger.LogInformation("Pairing from {Name} not answered in time", pairing.DeviceName);
+            // An answer given at this very moment still counts, so the PC and the phone never say different things.
+            answered = !approval.Expire();
         }
 
-        if (!allowed)
+        if (!await approval.Decision)
         {
-            await EnvelopeFraming.WriteAsync(ssl, new Envelope { Version = 1, Id = 1, ReplyTo = request.Id, PairingResult = new PairingResult { Accepted = false, Failure = PairingFailure.RejectedByUser } }, cancellationToken);
-            return null;
+            return await RefuseAsync(ssl, request, answered ? PairingFailureReason.Refused : PairingFailureReason.NoAnswer, null, cancellationToken);
         }
 
         var device = new PairedAppDevice(pairing.DeviceId, pairing.DeviceName, RandomNumberGenerator.GetBytes(BleSeal.KeyLength), fingerprint, pairing.Platform);

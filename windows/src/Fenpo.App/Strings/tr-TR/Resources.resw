@@ -66,6 +66,27 @@
   <data name="AppPair_AudioTitle.Text" xml:space="preserve">
     <value>Telefonun sesi bu bilgisayara gelebilir.</value>
   </data>
+  <data name="AppPair_BluetoothHint" xml:space="preserve">
+    <value>Telefon eşleşmek için soracak, onayla</value>
+  </data>
+  <data name="AppPair_BluetoothHintAndroid" xml:space="preserve">
+    <value>Telefon bu bilgisayarla eşleşmek için soracak, onayla</value>
+  </data>
+  <data name="AppPair_BluetoothHintIphone" xml:space="preserve">
+    <value>iPhone eşleşmeyi ve bildirim paylaşımını soracak, ikisini de onayla</value>
+  </data>
+  <data name="AppPair_Finish.Content" xml:space="preserve">
+    <value>Bitti</value>
+  </data>
+  <data name="AppPair_ResultOpen" xml:space="preserve">
+    <value>Fenpo’yu kullanmaya başlayabilirsin. Açık kalan adımları şimdi ya da sonra tamamlayabilirsin.</value>
+  </data>
+  <data name="AppPair_ResultReady" xml:space="preserve">
+    <value>Her şey hazır. Fenpo bundan sonra kendiliğinden bağlanır.</value>
+  </data>
+  <data name="AppPair_ResultTitle" xml:space="preserve">
+    <value>{0} bağlandı</value>
+  </data>
   <data name="AppPair_Intro.Text" xml:space="preserve">
     <value>Bir kere eşleştir, sonra telefon yanına geldiğinde Fenpo kendiliğinden bağlanır.</value>
   </data>
@@ -89,9 +110,6 @@
   </data>
   <data name="AppPair_Step2.Title" xml:space="preserve">
     <value>Kodu telefondaki Fenpo ile okut</value>
-  </data>
-  <data name="AppPair_Step3.Hint" xml:space="preserve">
-    <value>Telefon eşleşmeyi ve bildirim paylaşımını soracak, onayla</value>
   </data>
   <data name="AppPair_Step3.Title" xml:space="preserve">
     <value>Bluetooth eşleşmesini onayla</value>
@@ -370,7 +388,28 @@
     <value>{0} eşleştirilsin mi?</value>
   </data>
   <data name="PairApprove_Text" xml:space="preserve">
-    <value>Bu telefon QR kodunu okudu. Yalnızca kendi telefonunuzsa izin verin. Eşleşince bu PC'yi kullanabilir.</value>
+    <value>Bu telefon QR kodunu okuttu. Yalnızca kendi telefonunsa “Eşleştir”i seç. Eşleşince bu bilgisayarı kullanabilir.</value>
+  </data>
+  <data name="PairFail_CodeExpired" xml:space="preserve">
+    <value>{0} süresi dolmuş bir kod okuttu.</value>
+  </data>
+  <data name="PairFail_CodeForeign" xml:space="preserve">
+    <value>{0} bu bilgisayara ait olmayan bir kod okuttu.</value>
+  </data>
+  <data name="PairFail_CodeUsed" xml:space="preserve">
+    <value>{0} daha önce kullanılmış bir kod okuttu.</value>
+  </data>
+  <data name="PairFail_NewCode" xml:space="preserve">
+    <value>Bu ekrandaki kodu okut.</value>
+  </data>
+  <data name="PairFail_NoAnswer" xml:space="preserve">
+    <value>{0} eşleşmek istedi ama bu bilgisayarda yanıt verilmedi.</value>
+  </data>
+  <data name="PairFail_OtherKey" xml:space="preserve">
+    <value>{0} burada {1} adıyla zaten eşleşmiş ama telefondaki Fenpo yeniden kurulmuş. Ayarlar › Cihaz bölümünde {1} eşleşmesini kaldır, sonra kodu yeniden okut.</value>
+  </data>
+  <data name="PairFail_Refused" xml:space="preserve">
+    <value>{0} isteğini reddettin.</value>
   </data>
   <data name="PairApprove_Allow" xml:space="preserve">
     <value>Eşleştir</value>
