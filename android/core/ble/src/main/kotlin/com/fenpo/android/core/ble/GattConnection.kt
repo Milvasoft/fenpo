@@ -177,7 +177,13 @@ class GattConnection(
         val ready = CompletableDeferred<Unit>().also { connected = it }
 
         @Suppress("DEPRECATION") // The settings-based connectGatt is API 37; minSdk is 31.
-        val gatt = device.connectGatt(context, autoConnect, callback, BluetoothDevice.TRANSPORT_LE)
+        val opened: BluetoothGatt? = device.connectGatt(context, autoConnect, callback, BluetoothDevice.TRANSPORT_LE)
+        if (opened == null) {
+            // Bluetooth is off: no callback would ever come.
+            close()
+            throw GattException("Bluetooth is off")
+        }
+        val gatt: BluetoothGatt = opened
         this.gatt = gatt
         try {
             if (autoConnect) ready.await() else withTimeout(CONNECT_TIMEOUT) { ready.await() }
