@@ -10,6 +10,9 @@ import androidx.annotation.RequiresApi
  * Bound by the system while the associated PC is in range (docs/ANDROID.md §1). Fenpo does not need
  * to be running: the system starts it here when the PC's advertisement appears, and the
  * association allows starting the foreground connection service from the background.
+ *
+ * "Disappeared" only means that Android did not hear the advertisement for a while; the connection
+ * goes on ([ConnectionPolicy]).
  */
 class FenpoCompanionService : CompanionDeviceService() {
     // Android 16+; the system calls this instead of onDeviceAppeared there.
@@ -18,17 +21,15 @@ class FenpoCompanionService : CompanionDeviceService() {
         Log.i(TAG, "Presence event ${event.event} for association ${event.associationId}")
         when (event.event) {
             DevicePresenceEvent.EVENT_BLE_APPEARED, DevicePresenceEvent.EVENT_BT_CONNECTED -> {
-                ConnectionService.start(
-                    this,
-                )
+                onPresence(ConnectionEvent.PC_APPEARED)
             }
 
             DevicePresenceEvent.EVENT_BLE_DISAPPEARED -> {
-                ConnectionService.stop(this)
+                onPresence(ConnectionEvent.PC_DISAPPEARED)
             }
 
             DevicePresenceEvent.EVENT_ASSOCIATION_REMOVED -> {
-                ConnectionService.stop(this)
+                connectionStarter(this).associationRemoved(event.associationId)
             }
         }
     }
@@ -38,27 +39,31 @@ class FenpoCompanionService : CompanionDeviceService() {
     @Deprecated("Replaced by onDevicePresenceEvent on Android 16")
     override fun onDeviceAppeared(associationInfo: AssociationInfo) {
         Log.i(TAG, "PC appeared: association ${associationInfo.id}")
-        ConnectionService.start(this)
+        onPresence(ConnectionEvent.PC_APPEARED)
     }
 
     @RequiresApi(ANDROID_13)
     @Deprecated("Replaced by onDevicePresenceEvent on Android 16")
     override fun onDeviceDisappeared(associationInfo: AssociationInfo) {
         Log.i(TAG, "PC disappeared: association ${associationInfo.id}")
-        ConnectionService.stop(this)
+        onPresence(ConnectionEvent.PC_DISAPPEARED)
     }
 
     // Android 12.
     @Deprecated("Replaced by the AssociationInfo overload on Android 13")
     override fun onDeviceAppeared(address: String) {
         Log.i(TAG, "PC appeared at $address")
-        ConnectionService.start(this)
+        onPresence(ConnectionEvent.PC_APPEARED)
     }
 
     @Deprecated("Replaced by the AssociationInfo overload on Android 13")
     override fun onDeviceDisappeared(address: String) {
         Log.i(TAG, "PC disappeared at $address")
-        ConnectionService.stop(this)
+        onPresence(ConnectionEvent.PC_DISAPPEARED)
+    }
+
+    private fun onPresence(event: ConnectionEvent) {
+        connectionStarter(this).onEvent(event)
     }
 
     private companion object {

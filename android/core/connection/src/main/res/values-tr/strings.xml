@@ -56,4 +56,8 @@
     <string name="clipboard_sent_auto">Kopyaladığın PC’ye gönderildi</string>
     <string name="connection_wrong_pc_title">Bluetooth başka bir PC’ye bağlanıyor</string>
     <string name="connection_wrong_pc_text">Fenpo’nun Bluetooth bağlantısı %1$s yerine büyük ihtimalle yakındaki başka bir PC’ye gidiyor. Wi‑Fi çalışmaya devam ediyor. Bluetooth’u düzeltmek için telefonu %1$s ile yeniden eşleştir.</string>
+    <string name="connection_waiting">PC bekleniyor</string>
+    <string name="connection_not_paired">PC bu telefonu artık tanımıyor. Fenpo’da yeniden eşleştir.</string>
+    <string name="connection_bond_lost">Bluetooth eşleşmesi kaldırılmış. Fenpo’da yeniden eşleştir.</string>
+    <string name="connection_no_answer">PC’deki Fenpo yanıt vermiyor</string>
 </resources>

@@ -6,6 +6,7 @@ import android.content.IntentSender
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fenpo.android.core.connection.AssociationOutcome
+import com.fenpo.android.core.connection.ConnectionStarter
 import com.fenpo.android.core.connection.PcLinkSetup
 import com.fenpo.android.core.data.device.LocalDeviceRepository
 import com.fenpo.android.core.data.pc.PairedPc
@@ -42,6 +43,7 @@ class PairingViewModel
         private val localDeviceRepository: LocalDeviceRepository,
         private val pairedPcRepository: PairedPcRepository,
         private val linkSetup: PcLinkSetup,
+        private val connectionStarter: ConnectionStarter,
     ) : ViewModel() {
         private val uri: PairingUri? = (PairingUri.parse(code) as? PairingUriResult.Valid)?.uri
 
@@ -83,6 +85,8 @@ class PairingViewModel
                                 ),
                                 bleChannelKey = pc.bleChannelKey.toByteArray(),
                             )
+                            // Wi‑Fi works from here on, even if the Bluetooth steps are never finished.
+                            connectionStarter.pairingChanged()
                             _state.update {
                                 it.copy(
                                     pcName = pc.pcName,

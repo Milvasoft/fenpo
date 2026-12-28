@@ -5,6 +5,8 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import com.fenpo.android.core.data.pc.PairedPc
 import com.fenpo.android.core.data.pc.PairedPcRepository
@@ -18,16 +20,11 @@ import com.fenpo.protocol.v1.Hello
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelChildren
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.yield
 import okio.ByteString.Companion.decodeHex
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -46,20 +43,16 @@ internal class WifiLink(
     private val connector: TlsConnector,
     private val localHello: Hello,
     private val status: ConnectionStatus,
+    private val pace: RetryPace,
     private val pairedPcRepository: PairedPcRepository,
     private val onOther: (Envelope, LinkPath) -> Unit,
     private val onSession: (PcSession?) -> Unit,
 ) {
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
     private val discovery = PcDiscovery(context)
-    private val retry = Channel<Unit>(Channel.CONFLATED)
+    private val networks = NetworkChoice<Network>()
 
     @Volatile private var current: EnvelopeConnection? = null
-
-    /** Ask for a new attempt now, e.g. because the PC sent new addresses over Bluetooth. */
-    fun retryNow() {
-        retry.trySend(Unit)
-    }
 
     /**
      * The PC says it has no Wi-Fi channel to this phone (`WifiWanted`): a connection the phone
@@ -70,43 +63,56 @@ internal class WifiLink(
             Log.i(TAG, "The PC lost the Wi-Fi link; reconnecting")
             it.close()
         }
-        retryNow()
+        pace.hurry()
     }
 
     /** Runs until cancelled. */
-    suspend fun run() {
-        localNetworks().collectLatest { network ->
-            if (network == null) {
-                status.update { it.copy(wifi = LinkState.OFF) }
-                return@collectLatest
-            }
-            var backoff = MIN_BACKOFF
-            while (true) {
-                when (connectOnce(network)) {
-                    Outcome.ENDED -> {
-                        backoff = MIN_BACKOFF
-                    }
-
-                    Outcome.UNREACHABLE -> {
-                        backoff = (backoff * 2).coerceAtMost(MAX_BACKOFF)
-                    }
-
-                    Outcome.NOT_PAIRED -> {
-                        // The PC forgot this phone; only pairing again helps. Bluetooth tells the same story.
-                        Log.w(TAG, "The PC does not know this phone any more")
-                        return@collectLatest
-                    }
+    suspend fun run(): Unit =
+        coroutineScope {
+            launch { watchNetworks() }
+            networks.current.collectLatest { network ->
+                if (network == null) {
+                    status.update { it.copy(wifi = it.wifi.ended()) }
+                } else {
+                    keepLinked(network)
                 }
-                withTimeoutOrNull(backoff) { retry.receive() }
+            }
+        }
+
+    private suspend fun keepLinked(network: Network) {
+        while (true) {
+            when (connectOnce(network)) {
+                Outcome.ENDED -> {
+                    pace.pause()
+                }
+
+                Outcome.UNREACHABLE -> {
+                    pace.pause()
+                    networks.tryNext(network)
+                    // Lets a changed network end this loop before the next attempt.
+                    yield()
+                }
+
+                Outcome.SILENT -> {
+                    status.update { it.copy(wifi = LinkState.NO_ANSWER) }
+                    pace.pause(RetryPace.AFTER_SILENCE)
+                }
+
+                Outcome.NOT_PAIRED -> {
+                    // The PC forgot this phone; only pairing again helps, and that starts a new link.
+                    Log.w(TAG, "The PC does not know this phone any more")
+                    status.update { it.copy(wifi = LinkState.NOT_PAIRED) }
+                    pace.pause(RetryPace.RARELY)
+                }
             }
         }
     }
 
     private suspend fun connectOnce(network: Network): Outcome {
-        status.update { it.copy(wifi = LinkState.CONNECTING) }
+        status.update { it.copy(wifi = it.wifi.trying()) }
         val (endpoint, connection) =
             open(network) ?: run {
-                status.update { it.copy(wifi = LinkState.OFF) }
+                status.update { it.copy(wifi = it.wifi.ended()) }
                 return Outcome.UNREACHABLE
             }
         current = connection
@@ -117,7 +123,7 @@ internal class WifiLink(
                 status,
                 transport = { body, replyTo -> connection.send(body, replyTo) },
                 onAddresses = { addresses ->
-                    pairedPcRepository.saveAddresses(addresses)
+                    pairedPcRepository.saveAddresses(pc.pairing, addresses)
                 },
                 onOther = onOther,
                 // File transfer data connections go to the same PC address (transfer.proto).
@@ -126,34 +132,40 @@ internal class WifiLink(
                     connector.connectData(target, pin, network.socketFactory)
                 },
             )
+        var silent = false
         try {
-            status.update { it.copy(wifi = LinkState.CONNECTED) }
             connection.send(Envelope.Body.Hello(localHello))
             return coroutineScope {
                 // A blocking socket read does not see cancellation; closing the socket ends it.
                 val closer = launch { awaitCancellation() }
                 closer.invokeOnCompletion { connection.close() }
                 launch {
-                    session.awaitHello()
-                    onSession(session)
-                    session.heartbeat.run()
-                    Log.w(TAG, "PC stopped answering Ping over Wi-Fi, reconnecting")
+                    if (session.helloWithin() == null) {
+                        Log.w(TAG, "The PC did not answer over Wi-Fi")
+                        silent = true
+                    } else {
+                        status.update { it.copy(wifi = LinkState.CONNECTED) }
+                        pace.reset()
+                        onSession(session)
+                        session.heartbeat.run()
+                        Log.w(TAG, "PC stopped answering Ping over Wi-Fi, reconnecting")
+                    }
                     connection.close()
                 }
                 val outcome = read(connection, session)
                 coroutineContext.cancelChildren()
-                outcome
+                if (silent) Outcome.SILENT else outcome
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.i(TAG, "Wi-Fi link ended: ${e.message}")
-            return Outcome.ENDED
+            return if (silent) Outcome.SILENT else Outcome.ENDED
         } finally {
             current = null
             onSession(null)
             connection.close()
-            status.update { it.copy(wifi = LinkState.OFF) }
+            status.update { it.copy(wifi = it.wifi.ended()) }
         }
     }
 
@@ -226,45 +238,41 @@ internal class WifiLink(
         candidates: List<String>,
     ) {
         val ordered = AddressOrder.withFirst(working.toString(), candidates)
-        if (ordered != pairedPcRepository.pairedPc.first()?.addresses) pairedPcRepository.saveAddresses(ordered)
+        if (ordered != pairedPcRepository.pairedPc.first()?.addresses) {
+            pairedPcRepository.saveAddresses(pc.pairing, ordered)
+        }
     }
 
-    /** The current Wi-Fi or Ethernet network, also one without internet access, or `null`. */
-    private fun localNetworks(): Flow<Network?> =
-        callbackFlow {
-            val available = LinkedHashSet<Network>()
-            val callback =
-                object : ConnectivityManager.NetworkCallback() {
-                    override fun onAvailable(network: Network) {
-                        available += network
-                        trySend(network)
-                    }
-
-                    override fun onLost(network: Network) {
-                        available -= network
-                        trySend(available.lastOrNull())
-                    }
+    /** Follows the Wi-Fi and Ethernet networks, also those without internet access, until cancelled. */
+    private suspend fun watchNetworks() {
+        val callback =
+            object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) {
+                    pace.reset()
+                    networks.onAvailable(network, linked = current != null)
                 }
-            val request =
-                NetworkRequest
-                    .Builder()
-                    .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
-                    .addTransportType(NetworkCapabilities.TRANSPORT_ETHERNET)
-                    .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-                    .build()
-            trySend(null)
-            connectivity.registerNetworkCallback(request, callback)
-            awaitClose { connectivity.unregisterNetworkCallback(callback) }
-        }.distinctUntilChanged()
 
-    private enum class Outcome { ENDED, UNREACHABLE, NOT_PAIRED }
+                override fun onLost(network: Network) = networks.onLost(network)
+            }
+        val request =
+            NetworkRequest
+                .Builder()
+                .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                .addTransportType(NetworkCapabilities.TRANSPORT_ETHERNET)
+                .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .build()
+        connectivity.registerNetworkCallback(request, callback, Handler(Looper.getMainLooper()))
+        try {
+            awaitCancellation()
+        } finally {
+            connectivity.unregisterNetworkCallback(callback)
+        }
+    }
+
+    private enum class Outcome { ENDED, UNREACHABLE, SILENT, NOT_PAIRED }
 
     private companion object {
         const val TAG = "FenpoWifi"
-        val MIN_BACKOFF = 5.seconds
-
-        // A PC that restarts is back within seconds; a connect attempt on the local network is cheap.
-        val MAX_BACKOFF = 30.seconds
         val DISCOVERY_TIMEOUT = 8.seconds
 
         // Pings every 30 s keep traffic flowing; this only catches a socket that went silent.

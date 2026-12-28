@@ -8,6 +8,9 @@ import com.fenpo.protocol.v1.Hello
 import com.fenpo.protocol.v1.Pong
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /** The two ways the phone reaches the PC (docs/ARCHITECTURE.md, ③ and ④). */
 enum class LinkPath { BLUETOOTH, WIFI }
@@ -41,6 +44,12 @@ internal class PcSession(
 
     /** Waits for the PC's `Hello` on this channel. */
     suspend fun awaitHello(): Hello = hello.await()
+
+    /**
+     * The PC's `Hello`, or `null` if it stayed silent for [limit]. A channel counts as connected
+     * only with it: a Bluetooth link opens to a PC that forgot this phone too.
+     */
+    suspend fun helloWithin(limit: Duration = HELLO_LIMIT): Hello? = withTimeoutOrNull(limit) { awaitHello() }
 
     /** The PC's `Hello` on this channel, if it arrived. */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -90,5 +99,6 @@ internal class PcSession(
 
     private companion object {
         const val TAG = "FenpoConnection"
+        val HELLO_LIMIT = 15.seconds
     }
 }

@@ -18,12 +18,12 @@ import android.util.Log
 import androidx.annotation.RequiresApi
 import com.fenpo.android.core.transport.ble.FenpoBleUuids
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.CancellableContinuation
-import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.regex.Pattern
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.coroutines.resume
+import kotlin.time.Duration.Companion.seconds
 
 /** Result of [CompanionAssociation.associate]. */
 sealed interface AssociationOutcome {
@@ -38,9 +38,10 @@ sealed interface AssociationOutcome {
         val address: String,
     ) : AssociationOutcome
 
-    /** The user cancelled or no Fenpo PC was found; [reason] is for logs. */
+    /** The user cancelled, or no Fenpo PC was found ([nothingFound]); [reason] is for logs. */
     data class Failed(
         val reason: String,
+        val nothingFound: Boolean = false,
     ) : AssociationOutcome
 }
 
@@ -49,7 +50,7 @@ sealed interface AssociationOutcome {
  * BLE association filtered by the fixed Fenpo service UUID and the PC's name. Every Fenpo PC
  * advertises the same service, so with two PCs in a house the service alone picked whichever came
  * first (device report from the iPhone, 18 October); the PC's Bluetooth name is its computer
- * name, the same one its QR code carries. The association lets Fenpo start its
+ * name, which its QR code carries too, sometimes cut ([PcName]). The association lets Fenpo start its
  * connection service from the background, exempts it from battery optimization and wakes it when
  * the PC comes into range.
  *
@@ -63,10 +64,17 @@ class CompanionAssociation
         @param:ApplicationContext private val context: Context,
     ) {
         private val manager: CompanionDeviceManager = context.getSystemService(CompanionDeviceManager::class.java)
-        private var pending: CancellableContinuation<AssociationOutcome>? = null
+
+        /** The searches whose dialog is open, oldest first: every dialog brings one activity result. */
+        private val dialogs = ArrayDeque<Search>()
+
+        /** The search that may still open a dialog. */
+        private var latest: Search? = null
 
         /**
-         * Shows the system dialog (through [launch]) and waits for the user's choice.
+         * Shows the system dialog (through [launch]) and waits for the user's choice. When no PC with
+         * a matching name is found, searches once more for any Fenpo PC: the PC may have been renamed.
+         * The dialog names what it found, and the channel's key and `Hello` tell a wrong PC later.
          *
          * @param activity The visible activity. Android 12 requires the manager to come from an
          *   Activity context (it casts it); it is only held while the dialog is open.
@@ -77,49 +85,69 @@ class CompanionAssociation
             activity: Activity,
             pcName: String,
             launch: (IntentSender) -> Unit,
-        ): AssociationOutcome =
-            suspendCancellableCoroutine { continuation ->
-                pending = continuation
-                continuation.invokeOnCancellation { pending = null }
-                val filter =
-                    BluetoothLeDeviceFilter
-                        .Builder()
-                        .setScanFilter(ScanFilter.Builder().setServiceUuid(ParcelUuid(FenpoBleUuids.SERVICE)).build())
-                if (pcName.isNotBlank()) {
-                    filter.setNamePattern(
-                        Pattern.compile("^" + Pattern.quote(pcName.trim()) + "$", Pattern.CASE_INSENSITIVE),
-                    )
-                }
-                val request =
-                    AssociationRequest
-                        .Builder()
-                        .addDeviceFilter(filter.build())
-                        .setSingleDevice(true)
-                        .build()
-                val activityManager = activity.getSystemService(CompanionDeviceManager::class.java)
+        ): AssociationOutcome {
+            dialogs.clear()
+            if (pcName.isNotBlank()) {
+                val outcome = search(activity, PcName.pattern(pcName), launch)
+                if (outcome !is AssociationOutcome.Failed || !outcome.nothingFound) return outcome
+                Log.i(TAG, "No PC with this name, searching for any Fenpo PC")
+            }
+            return search(activity, null, launch)
+        }
+
+        private suspend fun search(
+            activity: Activity,
+            name: Pattern?,
+            launch: (IntentSender) -> Unit,
+        ): AssociationOutcome {
+            val filter =
+                BluetoothLeDeviceFilter
+                    .Builder()
+                    .setScanFilter(ScanFilter.Builder().setServiceUuid(ParcelUuid(FenpoBleUuids.SERVICE)).build())
+            if (name != null) filter.setNamePattern(name)
+            val request =
+                AssociationRequest
+                    .Builder()
+                    .addDeviceFilter(filter.build())
+                    .setSingleDevice(true)
+                    .build()
+            val activityManager = activity.getSystemService(CompanionDeviceManager::class.java)
+            val search = Search(launch)
+            latest = search
+            try {
                 if (Build.VERSION.SDK_INT >= ANDROID_13) {
-                    activityManager.associate(request, context.mainExecutor, callback(launch))
+                    // The system's dialog searches itself and closes with "discovery timeout".
+                    activityManager.associate(request, context.mainExecutor, search)
                 } else {
                     @Suppress("DEPRECATION")
-                    activityManager.associate(request, callback(launch), null)
+                    activityManager.associate(request, search, null)
+                    if (withTimeoutOrNull(SEARCH_LIMIT) { search.answered.await() } == null) {
+                        return AssociationOutcome.Failed("Nothing found", nothingFound = true)
+                    }
                 }
+                return search.outcome.await()
+            } finally {
+                latest = null
             }
+        }
 
         /** Passes the dialog's activity result; required on Android 12, harmless on 13+. */
         fun onDialogResult(
             resultCode: Int,
             data: Intent?,
         ) {
-            if (resultCode != Activity.RESULT_OK) return finish(AssociationOutcome.Failed("Dialog closed"))
+            val search = dialogs.removeFirstOrNull() ?: return
+            if (resultCode != Activity.RESULT_OK) {
+                val nothingFound = resultCode == RESULT_DISCOVERY_TIMEOUT
+                return search.finish(AssociationOutcome.Failed("Dialog closed ($resultCode)", nothingFound))
+            }
             if (Build.VERSION.SDK_INT >= ANDROID_13) return // onAssociationCreated delivers the result.
             @Suppress("DEPRECATION")
             val scan = data?.getParcelableExtra<ScanResult>(CompanionDeviceManager.EXTRA_DEVICE)
             val address = scan?.device?.address?.uppercase()
             Log.i(TAG, "Associated (Android 12) at $address")
-            finish(
-                if (address ==
-                    null
-                ) {
+            search.finish(
+                if (address == null) {
                     AssociationOutcome.Failed("No device in result")
                 } else {
                     AssociationOutcome.Associated(0, address)
@@ -127,40 +155,54 @@ class CompanionAssociation
             )
         }
 
-        private fun callback(launch: (IntentSender) -> Unit) =
-            object : CompanionDeviceManager.Callback() {
-                // Android 13+.
-                override fun onAssociationPending(intentSender: IntentSender) = launch(intentSender)
+        /** One request to the system; a late answer to an earlier one cannot end the next. */
+        private inner class Search(
+            private val launch: (IntentSender) -> Unit,
+        ) : CompanionDeviceManager.Callback() {
+            val outcome = CompletableDeferred<AssociationOutcome>()
 
-                // Android 12.
-                @Deprecated("Replaced by onAssociationPending on Android 13")
-                override fun onDeviceFound(intentSender: IntentSender) {
-                    if (Build.VERSION.SDK_INT < ANDROID_13) launch(intentSender)
-                }
+            /** Android 12: the system found a PC or gave up. */
+            val answered = CompletableDeferred<Unit>()
 
-                @RequiresApi(ANDROID_13)
-                override fun onAssociationCreated(associationInfo: AssociationInfo) {
-                    val address = associationInfo.deviceMacAddress?.toString()?.uppercase()
-                    Log.i(TAG, "Associated ${associationInfo.id} at $address")
-                    finish(
-                        if (address == null) {
-                            AssociationOutcome.Failed("No address")
-                        } else {
-                            AssociationOutcome.Associated(associationInfo.id, address)
-                        },
-                    )
-                }
-
-                override fun onFailure(error: CharSequence?) {
-                    Log.w(TAG, "Association failed: $error")
-                    finish(AssociationOutcome.Failed(error?.toString().orEmpty()))
-                }
+            fun finish(result: AssociationOutcome) {
+                outcome.complete(result)
+                answered.complete(Unit)
             }
 
-        private fun finish(outcome: AssociationOutcome) {
-            val continuation = pending ?: return
-            pending = null
-            if (continuation.isActive) continuation.resume(outcome)
+            private fun showDialog(intentSender: IntentSender) {
+                // Not after the time limit or a closed screen.
+                if (this !== latest) return
+                dialogs.addLast(this)
+                launch(intentSender)
+            }
+
+            // Android 13+.
+            override fun onAssociationPending(intentSender: IntentSender) = showDialog(intentSender)
+
+            // Android 12.
+            @Deprecated("Replaced by onAssociationPending on Android 13")
+            override fun onDeviceFound(intentSender: IntentSender) {
+                if (Build.VERSION.SDK_INT < ANDROID_13 && answered.complete(Unit)) showDialog(intentSender)
+            }
+
+            @RequiresApi(ANDROID_13)
+            override fun onAssociationCreated(associationInfo: AssociationInfo) {
+                val address = associationInfo.deviceMacAddress?.toString()?.uppercase()
+                Log.i(TAG, "Associated ${associationInfo.id} at $address")
+                finish(
+                    if (address == null) {
+                        AssociationOutcome.Failed("No address")
+                    } else {
+                        AssociationOutcome.Associated(associationInfo.id, address)
+                    },
+                )
+            }
+
+            override fun onFailure(error: CharSequence?) {
+                Log.w(TAG, "Association failed: $error")
+                val reason = error?.toString().orEmpty()
+                finish(AssociationOutcome.Failed(reason, nothingFound = reason == DISCOVERY_TIMEOUT))
+            }
         }
 
         /** Wakes Fenpo through [FenpoCompanionService] when the PC appears or disappears. */
@@ -179,16 +221,18 @@ class CompanionAssociation
             }
         }
 
-        /** Removes the association, e.g. when the user unpairs the PC. */
-        fun forget(
-            associationId: Int,
-            address: String,
+        /** Removes this app's associations except the given one, all of them for `null`. */
+        fun forgetAllBut(
+            associationId: Int?,
+            address: String?,
         ) {
-            if (Build.VERSION.SDK_INT >= ANDROID_13 && associationId != 0) {
-                manager.disassociate(associationId)
+            if (Build.VERSION.SDK_INT >= ANDROID_13) {
+                manager.myAssociations.filter { it.id != associationId }.forEach { manager.disassociate(it.id) }
             } else {
                 @Suppress("DEPRECATION")
-                manager.disassociate(address)
+                manager.associations
+                    .filterNot { it.equals(address, ignoreCase = true) }
+                    .forEach { manager.disassociate(it) }
             }
         }
 
@@ -205,5 +249,10 @@ class CompanionAssociation
             const val TAG = "FenpoCdm"
             const val ANDROID_13 = 33
             const val ANDROID_16 = 36
+
+            // CompanionDeviceManager.RESULT_DISCOVERY_TIMEOUT and the reason that comes with it (Android 13+).
+            const val RESULT_DISCOVERY_TIMEOUT = 2
+            const val DISCOVERY_TIMEOUT = "discovery_timeout"
+            val SEARCH_LIMIT = 15.seconds
         }
     }

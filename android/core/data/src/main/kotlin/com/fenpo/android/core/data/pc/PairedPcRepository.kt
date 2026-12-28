@@ -2,6 +2,7 @@ package com.fenpo.android.core.data.pc
 
 import android.util.Base64
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -25,6 +27,8 @@ import javax.inject.Singleton
  * @property addresses Last known data channel endpoints, `host:port` or `[ipv6]:port`.
  * @property bleAddress Bluetooth address of the PC from the companion device association.
  * @property associationId CompanionDeviceManager association id, 0 before association.
+ * @property pairing Changes with every pairing, also with the same PC: each one brings a new BLE key.
+ *   Empty for a pairing made before Fenpo stored it.
  */
 data class PairedPc(
     val id: String,
@@ -33,6 +37,7 @@ data class PairedPc(
     val addresses: List<String> = emptyList(),
     val bleAddress: String = "",
     val associationId: Int = 0,
+    val pairing: String = "",
 )
 
 /** AES-GCM counters of the BLE channel (docs/ANDROID.md §4); they never go back for one key. */
@@ -41,7 +46,18 @@ data class BleCounters(
     val lastReceived: Long = 0,
 )
 
-/** The paired PC, if any. Pairing writes it; home, PC and the connection read it. */
+/** The BLE channel key of one pairing with the counters that belong to it. */
+class BleSecrets(
+    val key: ByteArray,
+    val counters: BleCounters,
+)
+
+/**
+ * The paired PC, if any. Pairing writes it; home, PC and the connection read it.
+ *
+ * What a connection writes names its [PairedPc.pairing]; a late write of a connection from before
+ * the last pairing is ignored, so it cannot touch the new pairing's counters or addresses.
+ */
 interface PairedPcRepository {
     /** The paired PC, or `null` before the first pairing. */
     val pairedPc: Flow<PairedPc?>
@@ -59,19 +75,28 @@ interface PairedPcRepository {
     )
 
     /** Replaces the PC's data channel addresses ("ip:port"), best first, as last seen on the network. */
-    suspend fun saveAddresses(addresses: List<String>)
+    suspend fun saveAddresses(
+        pairing: String,
+        addresses: List<String>,
+    )
 
-    /** Current BLE channel counters. */
-    suspend fun bleCounters(): BleCounters
+    /**
+     * The BLE channel key, decrypted, and its counters, read in one go so a key never meets the
+     * counters of another pairing; `null` if [pairing] is not the current one or has no key.
+     */
+    suspend fun bleSecrets(pairing: String): BleSecrets?
 
     /** Stores the next send counter before a message leaves the phone. */
-    suspend fun saveBleSendCounter(nextSend: Long)
+    suspend fun saveBleSendCounter(
+        pairing: String,
+        nextSend: Long,
+    )
 
     /** Stores the last counter accepted from the PC. */
-    suspend fun saveBleReceivedCounter(lastReceived: Long)
-
-    /** The BLE channel key of the paired PC, decrypted, or `null` if none. */
-    suspend fun bleChannelKey(): ByteArray?
+    suspend fun saveBleReceivedCounter(
+        pairing: String,
+        lastReceived: Long,
+    )
 
     /** Forgets the paired PC. */
     suspend fun clear()
@@ -98,6 +123,7 @@ internal class DataStorePairedPcRepository
                     addresses = prefs[PC_ADDRESSES]?.split(SEPARATOR)?.filter { it.isNotEmpty() }.orEmpty(),
                     bleAddress = prefs[PC_BLE_ADDRESS].orEmpty(),
                     associationId = prefs[PC_ASSOCIATION] ?: 0,
+                    pairing = prefs[PC_PAIRING].orEmpty(),
                 )
             }
 
@@ -108,6 +134,7 @@ internal class DataStorePairedPcRepository
             val sealed = withContext(Dispatchers.IO) { secretBox.seal(bleChannelKey) }
             dataStore.edit {
                 it[PC_ID] = pc.id
+                it[PC_PAIRING] = UUID.randomUUID().toString()
                 it[PC_NAME] = pc.name
                 it[PC_CERT] = pc.certificateSha256
                 it[PC_ADDRESSES] = pc.addresses.joinToString(SEPARATOR)
@@ -129,31 +156,45 @@ internal class DataStorePairedPcRepository
             }
         }
 
-        override suspend fun saveAddresses(addresses: List<String>) {
-            dataStore.edit { it[PC_ADDRESSES] = addresses.joinToString(SEPARATOR) }
-        }
+        override suspend fun saveAddresses(
+            pairing: String,
+            addresses: List<String>,
+        ) = editPairing(pairing) { it[PC_ADDRESSES] = addresses.joinToString(SEPARATOR) }
 
-        override suspend fun bleCounters(): BleCounters {
+        override suspend fun bleSecrets(pairing: String): BleSecrets? {
             val prefs = dataStore.data.first()
+            if (!prefs.holds(pairing)) return null
+            val stored = prefs[PC_BLE_KEY] ?: return null
             val defaults = BleCounters()
-            return BleCounters(
-                prefs[SEND_COUNTER] ?: defaults.nextSend,
-                prefs[RECEIVED_COUNTER] ?: defaults.lastReceived,
-            )
+            val counters =
+                BleCounters(
+                    prefs[SEND_COUNTER] ?: defaults.nextSend,
+                    prefs[RECEIVED_COUNTER] ?: defaults.lastReceived,
+                )
+            val key = withContext(Dispatchers.IO) { secretBox.open(Base64.decode(stored, Base64.NO_WRAP)) }
+            return BleSecrets(key, counters)
         }
 
-        override suspend fun saveBleSendCounter(nextSend: Long) {
-            dataStore.edit { it[SEND_COUNTER] = maxOf(nextSend, it[SEND_COUNTER] ?: 0) }
+        override suspend fun saveBleSendCounter(
+            pairing: String,
+            nextSend: Long,
+        ) = editPairing(pairing) { it[SEND_COUNTER] = maxOf(nextSend, it[SEND_COUNTER] ?: 0) }
+
+        override suspend fun saveBleReceivedCounter(
+            pairing: String,
+            lastReceived: Long,
+        ) = editPairing(pairing) { it[RECEIVED_COUNTER] = maxOf(lastReceived, it[RECEIVED_COUNTER] ?: 0) }
+
+        /** Applies [change] only while [pairing] is still the stored one. */
+        private suspend fun editPairing(
+            pairing: String,
+            change: (MutablePreferences) -> Unit,
+        ) {
+            dataStore.edit { prefs -> if (prefs.holds(pairing)) change(prefs) }
         }
 
-        override suspend fun saveBleReceivedCounter(lastReceived: Long) {
-            dataStore.edit { it[RECEIVED_COUNTER] = maxOf(lastReceived, it[RECEIVED_COUNTER] ?: 0) }
-        }
-
-        override suspend fun bleChannelKey(): ByteArray? {
-            val stored = dataStore.data.first()[PC_BLE_KEY] ?: return null
-            return withContext(Dispatchers.IO) { secretBox.open(Base64.decode(stored, Base64.NO_WRAP)) }
-        }
+        private fun Preferences.holds(pairing: String): Boolean =
+            this[PC_ID] != null && this[PC_PAIRING].orEmpty() == pairing
 
         override suspend fun clear() {
             dataStore.edit { prefs -> KEYS.forEach { prefs.remove(it) } }
@@ -162,6 +203,7 @@ internal class DataStorePairedPcRepository
         private companion object {
             const val SEPARATOR = ","
             val PC_ID = stringPreferencesKey("paired_pc_id")
+            val PC_PAIRING = stringPreferencesKey("paired_pc_pairing")
             val PC_NAME = stringPreferencesKey("paired_pc_name")
             val PC_CERT = stringPreferencesKey("paired_pc_certificate_sha256")
             val PC_ADDRESSES = stringPreferencesKey("paired_pc_addresses")
@@ -173,6 +215,7 @@ internal class DataStorePairedPcRepository
             val KEYS =
                 listOf(
                     PC_ID,
+                    PC_PAIRING,
                     PC_NAME,
                     PC_CERT,
                     PC_ADDRESSES,

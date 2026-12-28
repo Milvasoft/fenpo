@@ -40,7 +40,7 @@ The second command is exactly what CI runs (`.github/workflows/android.yml`).
 | `core:pairing` | Parser for the `fenpo://pair?...` QR code and the pairing exchange (`PairingRequest` → `PairingResult` → `Hello`) |
 | `core:security` | Phone's TLS identity in the Android Keystore, AES-GCM box for stored secrets |
 | `core:ble` | GATT client (one operation at a time, MTU, bond, Android 12 and 13+ paths) and the encrypted BLE channel |
-| `core:connection` | Companion device association and presence, the `connectedDevice` service, connection state |
+| `core:connection` | Companion device association and presence, the `connectedDevice` service and when it starts, the BLE and Wi‑Fi links, connection state |
 | `core:data` | Settings (DataStore), app language, device id and name, paired PC, permission checks |
 | `core:designsystem` | `FenpoTheme`, colour roles from the design, icons generated from the design's SVGs, shared components |
 | `core:testing` | `captureScreenVariants`: screenshots in both themes and both languages |

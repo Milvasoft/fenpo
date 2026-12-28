@@ -56,4 +56,8 @@
     <string name="clipboard_sent_auto">What you copied was sent to your PC</string>
     <string name="connection_wrong_pc_title">Bluetooth reaches another PC</string>
     <string name="connection_wrong_pc_text">Fenpo’s Bluetooth link does not reach %1$s, probably another PC nearby. Wi‑Fi keeps working. Pair this phone with %1$s again to fix Bluetooth.</string>
+    <string name="connection_waiting">Waiting for your PC</string>
+    <string name="connection_not_paired">Your PC no longer knows this phone. Pair again in Fenpo.</string>
+    <string name="connection_bond_lost">The Bluetooth pairing was removed. Pair again in Fenpo.</string>
+    <string name="connection_no_answer">Fenpo on your PC does not answer</string>
 </resources>
