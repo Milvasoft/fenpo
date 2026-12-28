@@ -27,11 +27,15 @@ public sealed class ControlServer(
     IPairedAppDevices devices,
     IBleCounters counters,
     PcIdentity identity,
-    ILogger<ControlServer> logger) : IAsyncDisposable
+    ILogger<ControlServer> logger,
+    TimeProvider? time = null) : IAsyncDisposable
 {
     private static readonly TimeSpan _firstMessageTimeout = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan _handshakeTimeout = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan _approvalTimeout = TimeSpan.FromSeconds(60);
+
+    // Below this the timer would only spin on rounding.
+    private static readonly TimeSpan _shortestCheckWait = TimeSpan.FromMilliseconds(50);
     private static readonly int _maxConnections = 128;
     private readonly SemaphoreSlim _connectionSlots = new(_maxConnections, _maxConnections);
     private static readonly string[] _virtualAdapters = ["Hyper-V", "vEthernet", "WSL", "VirtualBox", "VMware", "Virtual Adapter", "Wi-Fi Direct"];
@@ -42,8 +46,17 @@ public sealed class ControlServer(
     private readonly IBleCounters _counters = counters;
     private readonly PcIdentity _identity = identity;
     private readonly ILogger<ControlServer> _logger = logger;
+    private readonly TimeProvider _time = time ?? TimeProvider.System;
+
     // A phone may hold several sessions at once: the app's own and short ones from its extensions (share sheet).
     private readonly ConcurrentDictionary<Session, byte> _sessions = new();
+
+    // The session each phone's messages go to, as last reported by SessionChanged.
+    private readonly Dictionary<string, Session> _sending = [];
+    private readonly Lock _sendingLock = new();
+    private readonly Lock _checkLock = new();
+    private Timer? _checkTimer;
+    private long _nextNonce;
     private ITransferDataConnections? _transfers;
     private IMediaStreamConnections? _mediaStreams;
     private TcpListener? _listener;
@@ -66,7 +79,9 @@ public sealed class ControlServer(
     public event EventHandler<PairingApproval>? PairingApprovalRequested;
 
     /// <summary>
-    /// Raised when a paired phone's first session opens (true) or its last one closes (false).
+    /// Raised with true when a paired phone's first session opens and again whenever its messages start to go to another
+    /// session, and with false when its last session closes. Two sessions may change at the same moment on different
+    /// threads; <see cref="IsConnected"/> tells what is true now.
     /// </summary>
     public event EventHandler<(PairedAppDevice Device, bool Connected)>? SessionChanged;
 
@@ -128,12 +143,16 @@ public sealed class ControlServer(
 
         Port = ((IPEndPoint)_listener.LocalEndpoint).Port;
         _stop = new CancellationTokenSource();
+
+        // Runs only while a phone is connected (ScheduleCheck).
+        _checkTimer = new Timer(_ => OnCheckTimer(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
         _ = Task.Run(() => AcceptLoopAsync(_listener, _stop.Token));
         _logger.LogInformation("Fenpo control server listening on port {Port}", Port);
     }
 
     /// <summary>
-    /// Sends a message to a connected phone.
+    /// Sends a message to a connected phone, on its best session (<see cref="SessionLiveness.BestFirst"/>). A session
+    /// that cannot be written to is closed and the next one is tried.
     /// </summary>
     /// <param name="deviceId">Phone id.</param>
     /// <param name="envelope">Message.</param>
@@ -141,13 +160,15 @@ public sealed class ControlServer(
     /// <returns>False when the phone is not connected.</returns>
     public async Task<bool> SendAsync(string deviceId, Envelope envelope, CancellationToken cancellationToken = default)
     {
-        // The longest-lived session is the app's own; extensions come and go.
-        if (SessionsOf(deviceId).OrderBy(s => s.Opened).FirstOrDefault() is not { } session)
+        foreach (var session in BestFirst(deviceId))
         {
-            return false;
+            if (await SendOnAsync(session, envelope, cancellationToken))
+            {
+                return true;
+            }
         }
 
-        return await SendOnAsync(session, envelope, cancellationToken);
+        return false;
     }
 
     /// <summary>
@@ -169,8 +190,118 @@ public sealed class ControlServer(
         catch (Exception exception) when (exception is IOException or ObjectDisposedException)
         {
             _logger.LogDebug("Sending to {Phone} over Wi-Fi failed: {Reason}", session.Device.Name, exception.Message);
+            await CloseAsync(session);
             return false;
         }
+    }
+
+    /// <summary>
+    /// Pings every open session now, for example after the PC woke up, when a connection may be gone without the phone
+    /// having been able to say so. Sessions that do not answer close as usual.
+    /// </summary>
+    public void PingAll()
+    {
+        foreach (var session in _sessions.Keys)
+        {
+            session.Liveness.Ask(quick: false);
+            _ = PingAsync(session);
+        }
+
+        ScheduleCheck();
+    }
+
+    /// <summary>
+    /// Pings the sessions that were quiet and closes those that stopped answering. The server calls this itself when
+    /// something is due; calling it more often does no harm.
+    /// </summary>
+    public void CheckSessions()
+    {
+        foreach (var session in _sessions.Keys)
+        {
+            switch (session.Liveness.Check())
+            {
+                case SessionCheck.Ping:
+                    _ = PingAsync(session);
+                    break;
+                case SessionCheck.Dead:
+                    _logger.LogInformation("Fenpo app on {Phone} stopped answering; closing its Wi-Fi session", session.Device.Name);
+                    _ = CloseAsync(session);
+                    break;
+            }
+        }
+
+        // A session that became doubtful gives way to another one of the same phone.
+        foreach (var device in _sessions.Keys.Select(s => s.Device).DistinctBy(d => d.DeviceId).ToList())
+        {
+            UpdateSending(device);
+        }
+
+        ScheduleCheck();
+    }
+
+    private void OnCheckTimer()
+    {
+        try
+        {
+            CheckSessions();
+        }
+        catch (Exception exception)
+        {
+            // Nothing above a timer callback catches: a failing listener of SessionChanged would end the program.
+            _logger.LogError(exception, "Checking the Wi-Fi sessions failed");
+            ScheduleCheck();
+        }
+    }
+
+    // One timer for all sessions, set to the next moment at which one of them can need something.
+    private void ScheduleCheck()
+    {
+        lock (_checkLock)
+        {
+            var next = _sessions.Keys.Select(s => (TimeSpan?)s.Liveness.NextCheck()).Min();
+            _checkTimer?.Change(next is { } due ? (due > _shortestCheckWait ? due : _shortestCheckWait) : Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        }
+    }
+
+    private Task<bool> PingAsync(Session session) => SendOnAsync(session, new Envelope { Ping = new Ping { Nonce = (ulong)Interlocked.Increment(ref _nextNonce) } }, CancellationToken.None);
+
+    private async Task CloseAsync(Session session)
+    {
+        if (_sessions.TryRemove(session, out _))
+        {
+            UpdateSending(session.Device);
+        }
+
+        await session.DisposeAsync();
+    }
+
+    // Reports when a phone's messages start to go to another session, or to none.
+    private void UpdateSending(PairedAppDevice device)
+    {
+        bool connected;
+
+        lock (_sendingLock)
+        {
+            var best = BestFirst(device.DeviceId).FirstOrDefault();
+
+            if (ReferenceEquals(best, _sending.GetValueOrDefault(device.DeviceId)))
+            {
+                return;
+            }
+
+            if (best is null)
+            {
+                _sending.Remove(device.DeviceId);
+            }
+            else
+            {
+                _sending[device.DeviceId] = best;
+            }
+
+            connected = best is not null;
+        }
+
+        SessionChanged?.Invoke(this, (device, connected));
     }
 
     /// <summary>
@@ -180,18 +311,22 @@ public sealed class ControlServer(
     /// <returns>A task that completes when closed.</returns>
     public async Task DisconnectAsync(string deviceId)
     {
-        PairedAppDevice? device = null;
+        var sessions = SessionsOf(deviceId).ToList();
 
-        foreach (var session in SessionsOf(deviceId).ToList())
+        // All out before any is reported, so the phone does not seem to move from one session to the next.
+        foreach (var session in sessions)
         {
             _sessions.TryRemove(session, out _);
-            await session.DisposeAsync();
-            device = session.Device;
         }
 
-        if (device is not null)
+        foreach (var session in sessions)
         {
-            SessionChanged?.Invoke(this, (device, false));
+            await CloseAsync(session);
+        }
+
+        if (sessions.Count > 0)
+        {
+            UpdateSending(sessions[0].Device);
         }
     }
 
@@ -201,6 +336,14 @@ public sealed class ControlServer(
     /// <param name="deviceId">Phone id.</param>
     /// <returns>True when connected over Wi-Fi.</returns>
     public bool IsConnected(string deviceId) => SessionsOf(deviceId).Any();
+
+    /// <summary>
+    /// Gets a value indicating whether a phone has a session that is not waiting unusually long for an answer. While
+    /// none has, the phone may be gone already, and another channel is the better choice.
+    /// </summary>
+    /// <param name="deviceId">Phone id.</param>
+    /// <returns>True when a message over Wi‑Fi can be expected to arrive.</returns>
+    public bool IsAnswering(string deviceId) => SessionsOf(deviceId).Any(s => !s.Liveness.IsDoubtful);
 
     /// <summary>
     /// Gets the LAN IPv4 addresses phones can reach: adapters that are up, not loopback, tunnels or virtual switches
@@ -217,6 +360,16 @@ public sealed class ControlServer(
         .Distinct()];
 
     private IEnumerable<Session> SessionsOf(string deviceId) => _sessions.Keys.Where(s => s.Device.DeviceId == deviceId);
+
+    private IReadOnlyList<Session> BestFirst(string deviceId) => SessionLiveness.BestFirst(SessionsOf(deviceId), s => s.Liveness);
+
+    private Stream Watched(SslStream ssl, PairedAppDevice device) => new WatchedStream(ssl, _time, () =>
+    {
+        foreach (var session in SessionsOf(device.DeviceId))
+        {
+            session.Liveness.DataMoved();
+        }
+    });
 
     private static bool IsLinkLocal(IPAddress address) => address.GetAddressBytes() is [169, 254, ..];
 
@@ -236,12 +389,35 @@ public sealed class ControlServer(
         _listener?.Stop();
         _listener = null;
 
+        lock (_checkLock)
+        {
+            _checkTimer?.Dispose();
+            _checkTimer = null;
+        }
+
         foreach (var session in _sessions.Keys)
         {
             await session.DisposeAsync();
         }
 
         _sessions.Clear();
+    }
+
+    // A second guard under the pings: Windows itself gives up a connection whose other end is gone, also one that
+    // carries a file or has not said Hello yet.
+    private void KeepAlive(TcpClient client)
+    {
+        try
+        {
+            client.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.KeepAlive, true);
+            client.Client.SetSocketOption(SocketOptionLevel.Tcp, SocketOptionName.TcpKeepAliveTime, 30);
+            client.Client.SetSocketOption(SocketOptionLevel.Tcp, SocketOptionName.TcpKeepAliveInterval, 5);
+            client.Client.SetSocketOption(SocketOptionLevel.Tcp, SocketOptionName.TcpKeepAliveRetryCount, 4);
+        }
+        catch (Exception exception) when (exception is SocketException or ObjectDisposedException)
+        {
+            _logger.LogDebug(exception, "TCP keep-alive could not be set");
+        }
     }
 
     private async Task AcceptLoopAsync(TcpListener listener, CancellationToken cancellationToken)
@@ -276,6 +452,7 @@ public sealed class ControlServer(
     private async Task ServeAsync(TcpClient client, CancellationToken cancellationToken)
     {
         var remote = client.Client.RemoteEndPoint?.ToString() ?? "?";
+        KeepAlive(client);
         var ssl = new SslStream(client.GetStream(), leaveInnerStreamOpen: false, (sender, certificate, chain, errors) => certificate is not null);
         Session? session = null;
 
@@ -332,7 +509,7 @@ public sealed class ControlServer(
                     }
 
                     // The same connection continues as a session: the phone sends Hello next.
-                    first = await EnvelopeFraming.ReadAsync(ssl, cancellationToken);
+                    first = await ReadHelloAsync(ssl, cancellationToken);
 
                     if (first?.BodyCase != Envelope.BodyOneofCase.Hello)
                     {
@@ -350,7 +527,7 @@ public sealed class ControlServer(
                             return;
                         }
 
-                        await _mediaStreams.HandleAsync(streaming, first.MediaStreamOpen, ssl, cancellationToken);
+                        await _mediaStreams.HandleAsync(streaming, first.MediaStreamOpen, Watched(ssl, streaming), cancellationToken);
                     }
 
                     return;
@@ -369,20 +546,32 @@ public sealed class ControlServer(
                     return;
             }
 
-            session = new Session(device, ssl);
-            var firstSession = !SessionsOf(device.DeviceId).Any();
+            session = new Session(device, ssl, new SessionLiveness(_time, first.Hello.SessionRole));
             _sessions[session] = 0;
             await session.SendAsync(new Envelope { ReplyTo = first.Id, Hello = PcHello.Create(_identity) }, cancellationToken);
             _logger.LogInformation("Fenpo app on {Phone} connected over Wi-Fi ({Platform} {Os}, {Count} sessions)", device.Name, first.Hello.Platform, first.Hello.OsVersion, SessionsOf(device.DeviceId).Count());
             HelloReceived?.Invoke(this, (device, first.Hello));
+            UpdateSending(device);
 
-            if (firstSession)
+            // A phone that comes back opens a new session while its old one looks open for a long time. The others are
+            // not closed for being older: the iPhone's extensions open their own next to the app's.
+            foreach (var other in SessionsOf(device.DeviceId).Where(s => s != session))
             {
-                SessionChanged?.Invoke(this, (device, true));
+                other.Liveness.Ask(quick: true);
+                _ = PingAsync(other);
             }
+
+            ScheduleCheck();
 
             while (await EnvelopeFraming.ReadAsync(ssl, cancellationToken) is { } envelope)
             {
+                session.Liveness.Heard(ownMessage: envelope.BodyCase is not (Envelope.BodyOneofCase.Ping or Envelope.BodyOneofCase.Pong));
+
+                if (_sessions.Count > 1)
+                {
+                    UpdateSending(device);
+                }
+
                 if (envelope.BodyCase == Envelope.BodyOneofCase.Ping)
                 {
                     await session.SendAsync(new Envelope { ReplyTo = envelope.Id, Pong = new Pong { Nonce = envelope.Ping.Nonce } }, cancellationToken);
@@ -399,9 +588,9 @@ public sealed class ControlServer(
         }
         finally
         {
-            if (session is not null && _sessions.TryRemove(session, out _) && !SessionsOf(session.Device.DeviceId).Any())
+            if (session is not null && _sessions.TryRemove(session, out _))
             {
-                SessionChanged?.Invoke(this, (session.Device, false));
+                UpdateSending(session.Device);
             }
 
             await ssl.DisposeAsync();
@@ -444,7 +633,16 @@ public sealed class ControlServer(
             return;
         }
 
-        await _transfers.HandleAsync(device, header.TransferId, ssl, cancellationToken);
+        await _transfers.HandleAsync(device, header.TransferId, Watched(ssl, device), cancellationToken);
+    }
+
+    // The Hello after a pairing gets the same time as a connection's first message; without a limit a phone that
+    // vanished right then would hold its connection for good.
+    private static async Task<Envelope?> ReadHelloAsync(SslStream ssl, CancellationToken cancellationToken)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(_firstMessageTimeout);
+        return await EnvelopeFraming.ReadAsync(ssl, timeout.Token);
     }
 
     private async Task<PairedAppDevice?> PairAsync(SslStream ssl, Envelope request, string fingerprint, CancellationToken cancellationToken)
@@ -520,24 +718,30 @@ public sealed class ControlServer(
         return device;
     }
 
-    private sealed class Session(PairedAppDevice device, SslStream stream) : IAsyncDisposable
+    private sealed class Session(PairedAppDevice device, SslStream stream, SessionLiveness liveness) : IAsyncDisposable
     {
         private readonly SemaphoreSlim _writeGate = new(1, 1);
         private ulong _nextId = 2;
 
         public PairedAppDevice Device { get; } = device;
 
-        public DateTimeOffset Opened { get; } = DateTimeOffset.Now;
+        public SessionLiveness Liveness { get; } = liveness;
 
+        // Cancelling ends the wait, not the write: a write stopped half way would break the TLS stream for every later
+        // message. One stuck on a phone that is gone ends when the session is closed.
         public async Task SendAsync(Envelope envelope, CancellationToken cancellationToken)
         {
             await _writeGate.WaitAsync(cancellationToken);
+            await WriteAsync(envelope).WaitAsync(cancellationToken);
+        }
 
+        private async Task WriteAsync(Envelope envelope)
+        {
             try
             {
                 envelope.Version = 1;
                 envelope.Id = _nextId++;
-                await EnvelopeFraming.WriteAsync(stream, envelope, cancellationToken);
+                await EnvelopeFraming.WriteAsync(stream, envelope);
             }
             finally
             {

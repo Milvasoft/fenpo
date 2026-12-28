@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Collections.Concurrent;
 using System.Net.Security;
 using System.Net.Sockets;
 using System.Security.Authentication;
@@ -20,16 +21,21 @@ public sealed class ControlServerTests : IAsyncLifetime
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), $"fenpo-transport-{Guid.NewGuid():N}");
     private readonly MemoryDevices _devices = new();
-    private readonly PairingTokens _tokens = new();
+    private readonly TestClock _clock = new();
+    private readonly PairingTokens _tokens;
     private readonly RecordingTransfers _transfers = new();
+    private readonly ConcurrentQueue<bool> _sessionChanges = new();
     private PcCertificate _pcCertificate = null!;
     private ControlServer _server = null!;
+
+    public ControlServerTests() => _tokens = new PairingTokens(_clock);
 
     public ValueTask InitializeAsync()
     {
         _pcCertificate = PcCertificate.LoadOrCreate(Path.Combine(_folder, "pc.pfx"), "TEST-PC");
-        _server = new ControlServer(_pcCertificate, _tokens, _devices, new NoCounters(), new PcIdentity("pc-1", "TEST-PC", "0.1.0", "Windows test", string.Empty), NullLogger<ControlServer>.Instance);
+        _server = new ControlServer(_pcCertificate, _tokens, _devices, new NoCounters(), new PcIdentity("pc-1", "TEST-PC", "0.1.0", "Windows test", string.Empty), NullLogger<ControlServer>.Instance, _clock);
         _server.UseTransfers(_transfers);
+        _server.SessionChanged += (_, change) => _sessionChanges.Enqueue(change.Connected);
         _server.PairingApprovalRequested += (_, approval) => approval.Decide(_approve);
         _server.Start(0);
         return ValueTask.CompletedTask;
@@ -221,6 +227,132 @@ public sealed class ControlServerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AReturningPhoneReplacesItsSilentSession()
+    {
+        using var certificate = PhoneCertificate();
+        await PairAsync(certificate);
+        await using var old = await OpenSessionAsync(certificate);
+        await using var current = await OpenSessionAsync(certificate);
+        Assert.Equal(Envelope.BodyOneofCase.Ping, (await ReadAsync(old))?.BodyCase);
+
+        // Already before the old session is given up, messages go to the new one.
+        Assert.True(await _server.SendAsync("phone-1", Message("first"), TestContext.Current.CancellationToken));
+        Assert.Equal("first", (await ReadAsync(current))?.WifiWanted.Reason);
+
+        Check(after: 4);
+
+        Assert.Null(await ReadAsync(old));
+        Assert.True(_server.IsConnected("phone-1"));
+        Assert.True(await _server.SendAsync("phone-1", Message("second"), TestContext.Current.CancellationToken));
+        Assert.Equal("second", (await ReadAsync(current))?.WifiWanted.Reason);
+    }
+
+    [Fact]
+    public async Task TwoAnsweringSessionsOfOnePhoneBothStay()
+    {
+        using var certificate = PhoneCertificate();
+        await PairAsync(certificate);
+        await using var app = await OpenSessionAsync(certificate, SessionRole.App);
+        await using var share = await OpenSessionAsync(certificate, SessionRole.Share);
+        await AnswerPingAsync(app);
+
+        // The server answers in order, so after this it has seen the pong too.
+        Assert.Equal(1ul, (await RequestAsync(app, new Envelope { Id = 5, Ping = new Ping { Nonce = 1 } })).Pong.Nonce);
+        Check(after: 4);
+
+        Assert.Equal(2ul, (await RequestAsync(app, new Envelope { Id = 6, Ping = new Ping { Nonce = 2 } })).Pong.Nonce);
+        Assert.Equal(3ul, (await RequestAsync(share, new Envelope { Id = 6, Ping = new Ping { Nonce = 3 } })).Pong.Nonce);
+
+        // The extension came later, but the PC's messages are for the app.
+        Assert.True(await _server.SendAsync("phone-1", Message("for the app"), TestContext.Current.CancellationToken));
+        Assert.Equal("for the app", (await ReadAsync(app))?.WifiWanted.Reason);
+    }
+
+    [Fact]
+    public async Task APhoneThatVanishedIsReportedOnce()
+    {
+        using var certificate = PhoneCertificate();
+        await PairAsync(certificate);
+        await using var phone = await OpenSessionAsync(certificate);
+        await UntilAsync(() => _sessionChanges.Count == 1);
+
+        Check(after: 15);
+        Assert.Equal(Envelope.BodyOneofCase.Ping, (await ReadAsync(phone))?.BodyCase);
+        Check(after: 10);
+        Assert.True(_server.IsConnected("phone-1"));
+        Assert.False(_server.IsAnswering("phone-1"));
+        Check(after: 5);
+        Assert.Equal(Envelope.BodyOneofCase.Ping, (await ReadAsync(phone))?.BodyCase);
+        Check(after: 10);
+
+        await UntilAsync(() => _sessionChanges.Count == 2);
+        Assert.False(_server.IsConnected("phone-1"));
+        Assert.Null(await ReadAsync(phone));
+        Assert.False(await _server.SendAsync("phone-1", Message("too late"), TestContext.Current.CancellationToken));
+        Assert.Equal(new[] { true, false }, _sessionChanges.ToArray());
+    }
+
+    [Fact]
+    public async Task OneLateAnswerKeepsTheSession()
+    {
+        using var certificate = PhoneCertificate();
+        await PairAsync(certificate);
+        await using var phone = await OpenSessionAsync(certificate);
+
+        Check(after: 15);
+        Check(after: 12);
+        await AnswerPingAsync(phone);
+        await UntilAsync(() => _server.IsAnswering("phone-1"));
+
+        // The miss is forgotten: one more does not close the session either.
+        Check(after: 15);
+        Check(after: 10);
+        Assert.True(_server.IsConnected("phone-1"));
+    }
+
+    [Fact]
+    public async Task APhoneThatOnlyAnswersPingsStaysConnected()
+    {
+        using var certificate = PhoneCertificate();
+        await PairAsync(certificate);
+        await using var phone = await OpenSessionAsync(certificate);
+
+        for (var i = 0; i < 8; i++)
+        {
+            Check(after: 15);
+            _clock.Advance(TimeSpan.FromSeconds(3));
+            Assert.False(_server.IsAnswering("phone-1"));
+            await AnswerPingAsync(phone);
+            await UntilAsync(() => _server.IsAnswering("phone-1"));
+        }
+
+        Assert.True(_server.IsConnected("phone-1"));
+        Assert.Equal(new[] { true }, _sessionChanges.ToArray());
+    }
+
+    [Fact]
+    public async Task AFileOnItsWayKeepsTheControlSession()
+    {
+        using var certificate = PhoneCertificate();
+        await PairAsync(certificate);
+        await using var phone = await OpenSessionAsync(certificate);
+        Check(after: 15);
+        _clock.Advance(TimeSpan.FromSeconds(1));
+
+        await using var data = await ConnectAsync(certificate, _pcCertificate.Fingerprint);
+        await WriteBareFrameAsync(data, new TransferStreamHeader { TransferId = "t-1" }.ToByteArray());
+        await data.WriteAsync("hello"u8.ToArray(), TestContext.Current.CancellationToken);
+        await data.FlushAsync(TestContext.Current.CancellationToken);
+        await _transfers.Received.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        // The first unanswered ping does not count while bytes move, so the second one is only the first miss.
+        Check(after: 9);
+        Check(after: 5);
+        Check(after: 10);
+        Assert.True(_server.IsConnected("phone-1"));
+    }
+
+    [Fact]
     public async Task Tls12IsRefused()
     {
         using var phoneCertificate = PhoneCertificate();
@@ -260,6 +392,59 @@ public sealed class ControlServerTests : IAsyncLifetime
         DeviceName = "bugiphone",
         Platform = DevicePlatform.Ios,
     };
+
+    private static Envelope Message(string text) => new() { WifiWanted = new WifiWanted { Reason = text } };
+
+    private void Check(int after)
+    {
+        _clock.Advance(TimeSpan.FromSeconds(after));
+        _server.CheckSessions();
+    }
+
+    private async Task PairAsync(X509Certificate2 certificate)
+    {
+        var uri = _server.PairingUri();
+        await using var phone = await ConnectAsync(certificate, uri.Fingerprint);
+        Assert.True((await RequestAsync(phone, new Envelope { Id = 1, PairingRequest = Request(uri.Token) })).PairingResult.Accepted);
+    }
+
+    private async Task<SslStream> OpenSessionAsync(X509Certificate2 certificate, SessionRole role = SessionRole.Unspecified)
+    {
+        var phone = await ConnectAsync(certificate, _pcCertificate.Fingerprint);
+        var hello = await RequestAsync(phone, new Envelope { Id = 1, Hello = new Hello { DeviceId = "phone-1", Platform = DevicePlatform.Ios, SessionRole = role } });
+        Assert.Equal(Envelope.BodyOneofCase.Hello, hello.BodyCase);
+        return phone;
+    }
+
+    // What a released phone does with a ping.
+    private static async Task AnswerPingAsync(Stream phone)
+    {
+        var ping = await ReadAsync(phone);
+        Assert.Equal(Envelope.BodyOneofCase.Ping, ping?.BodyCase);
+        await EnvelopeFraming.WriteAsync(phone, new Envelope { Version = 1, Id = 100, ReplyTo = ping!.Id, Pong = new Pong { Nonce = ping.Ping.Nonce } });
+    }
+
+    // The next message from the PC, or null when it closed the connection.
+    private static async Task<Envelope?> ReadAsync(Stream phone)
+    {
+        try
+        {
+            return await EnvelopeFraming.ReadAsync(phone).WaitAsync(TimeSpan.FromSeconds(10));
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+    }
+
+    private static async Task UntilAsync(Func<bool> condition)
+    {
+        for (var i = 0; !condition(); i++)
+        {
+            Assert.True(i < 500, "Waited too long");
+            await Task.Delay(20);
+        }
+    }
 
     private static X509Certificate2 PhoneCertificate()
     {

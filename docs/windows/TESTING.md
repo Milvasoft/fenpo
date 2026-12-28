@@ -11,6 +11,11 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W1 | Ayarlar › Cihaz › Telefon ekle | **QR koduyla bağla**, telefonda Fenpo › Kodu okut | Telefon bağlanır, Telefonum'da "Bağlı" | — |
 | W2 | Ayarlar › Cihaz | iPhone satırında **Eşleşmeyi kaldır** › Kaldır | Fenpo iPhone'u unutur, Windows Bluetooth listesinden de kalkar; Telefonum "Eşleşmedi" | — |
 | W3 | Telefonum, Bildirimler | iPhone'da Ayarlar › Bluetooth › PC (i) › Sistem Bildirimlerini Paylaş kapalı | Üstte "iPhone bu bilgisayarla bildirim paylaşmıyor" uyarısı; anahtar açılınca 15 sn içinde kaybolur, bildirimler gelir | — |
+| W4 | Telefonum | Telefonda Fenpo açık ve Wi‑Fi üzerinden bağlıyken telefonun Bluetooth'unu, sonra Wi‑Fi'ını kapat | En geç 45 sn içinde "Bağlı değil" | — |
+| W5 | Pano | Telefonun Wi‑Fi'ını 10 sn kapatıp aç; PC'den hemen ve 1 dakika sonra birer metin gönder | İkisi de telefona ulaşır | — |
+| W6 | iPhone'da Fenpo önde | Paylaşım menüsünü açıp PC'ye dosya gönder, Fenpo'ya dön; PC'den telefonu çaldır | Fenpo'nun bağlantısı kopmaz, telefon çalar | — |
+| W7 | Dosyalar | Telefona ve telefondan birkaç GB'lık birer dosya gönder | Aktarım sürerken telefon bağlı görünür, kayıtta "stopped answering" çıkmaz | — |
+| W8 | iPhone'da Fenpo | Ana ekrana dön, 1 dakika bekle, PC'den büyük bir dosya gönder | Kayıtta oturumun kapandığı görünür; telefon Bluetooth'la çağrılıp Wi‑Fi'a gelir, dosya gider | — |
 
 ## Aramalar
 

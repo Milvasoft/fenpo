@@ -48,6 +48,9 @@ public sealed class PhoneChannel(
     private readonly ConcurrentDictionary<string, Hello> _bleHellos = new();
     private readonly ConcurrentDictionary<string, PairedAppDevice> _connected = new();
 
+    // Held while the three above change together: a phone's old session may close while its new one opens.
+    private readonly Lock _channels = new();
+
     /// <summary>
     /// Raised from a background thread for every message the channels do not answer themselves.
     /// </summary>
@@ -101,7 +104,11 @@ public sealed class PhoneChannel(
         _wifi.HelloReceived += (sender, e) => OnHello(e.Device, e.Hello, overWifi: true);
         _wifi.SessionChanged += (sender, e) =>
         {
-            if (!e.Connected)
+            if (e.Connected)
+            {
+                OnWifiMoved(e.Device);
+            }
+            else
             {
                 OnLeft(e.Device, overWifi: true);
             }
@@ -146,7 +153,7 @@ public sealed class PhoneChannel(
             return false;
         }
 
-        if ((_wifiHellos.ContainsKey(phone.DeviceId) && await _wifi.SendAsync(phone.DeviceId, envelope, cancellationToken)) || _ble.Send(phone.DeviceId, envelope))
+        if (await SendToAsync(phone.DeviceId, envelope, cancellationToken))
         {
             return true;
         }
@@ -164,14 +171,15 @@ public sealed class PhoneChannel(
     /// <returns>True when the phone is on Wi‑Fi.</returns>
     public async Task<bool> EnsureWifiAsync(string reason, CancellationToken cancellationToken = default)
     {
-        if (WifiConnected)
-        {
-            return true;
-        }
-
-        if (Phone is not { } phone || !_bleHellos.ContainsKey(phone.DeviceId))
+        if (Phone is not { } phone)
         {
             return false;
+        }
+
+        // A Wi‑Fi connection that stopped answering is not one the phone can be reached on: it is asked to come again.
+        if ((WifiConnected && _wifi.IsAnswering(phone.DeviceId)) || !_bleHellos.ContainsKey(phone.DeviceId))
+        {
+            return WifiConnected;
         }
 
         var created = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -186,7 +194,7 @@ public sealed class PhoneChannel(
 
         try
         {
-            if (!WifiConnected)
+            if (!WifiConnected || !_wifi.IsAnswering(phone.DeviceId))
             {
                 await waiter.Task.WaitAsync(WifiWait, cancellationToken);
             }
@@ -225,7 +233,7 @@ public sealed class PhoneChannel(
             return false;
         }
 
-        return (_wifiHellos.ContainsKey(phone.DeviceId) && await _wifi.SendAsync(phone.DeviceId, envelope, cancellationToken)) || _ble.Send(phone.DeviceId, envelope);
+        return await SendToAsync(phone.DeviceId, envelope, cancellationToken);
     }
 
     /// <summary>
@@ -250,7 +258,7 @@ public sealed class PhoneChannel(
         foreach (var phone in _connected.Values.Where(d => HelloOf(d.DeviceId) is { } hello && hello.Capabilities.Contains(capability)).ToList())
         {
             var copy = envelope.Clone();
-            sent |= (_wifiHellos.ContainsKey(phone.DeviceId) && await _wifi.SendAsync(phone.DeviceId, copy, cancellationToken)) || _ble.Send(phone.DeviceId, copy);
+            sent |= await SendToAsync(phone.DeviceId, copy, cancellationToken);
         }
 
         return sent;
@@ -321,6 +329,25 @@ public sealed class PhoneChannel(
         return _ble.Send(deviceId, reply) || await _wifi.SendAsync(deviceId, reply, cancellationToken);
     }
 
+    // Over Wi‑Fi first. While the phone owes an answer there, writing would still succeed and the message be lost, so
+    // Bluetooth goes first until it answered or its session is closed.
+    private async Task<bool> SendToAsync(string deviceId, Envelope envelope, CancellationToken cancellationToken)
+    {
+        if (!_wifiHellos.ContainsKey(deviceId))
+        {
+            return _ble.Send(deviceId, envelope);
+        }
+
+        if (!_wifi.IsAnswering(deviceId) && _ble.Send(deviceId, envelope))
+        {
+            return true;
+        }
+
+        return await _wifi.SendAsync(deviceId, envelope, cancellationToken) || _ble.Send(deviceId, envelope);
+    }
+
+    private static bool IsExtension(Hello hello) => hello.SessionRole is SessionRole.Share or SessionRole.Files or SessionRole.Broadcast;
+
     private static PhoneKind? KindOf(Hello? hello) => hello?.Platform switch
     {
         DevicePlatform.Ios => PhoneKind.Iphone,
@@ -345,16 +372,48 @@ public sealed class PhoneChannel(
         });
     }
 
+    // The phone's messages go to another of its Wi‑Fi sessions now. Status, addresses and the player went out with that
+    // session's Hello, so only the state is confirmed; telling Hello again would restart the notification snapshot.
+    private void OnWifiMoved(PairedAppDevice device)
+    {
+        if (!_wifiHellos.TryGetValue(device.DeviceId, out var hello) || KindOf(hello) is not { } kind)
+        {
+            return;
+        }
+
+        _status.Update(kind, s => s with { AppConnected = IsOnAnyChannel(device.DeviceId), WifiConnected = _wifiHellos.ContainsKey(device.DeviceId) });
+    }
+
     private void OnHello(PairedAppDevice device, Hello hello, bool overWifi)
     {
-        (overWifi ? _wifiHellos : _bleHellos)[device.DeviceId] = hello;
+        // An extension's session comes next to the app's: what the app offered stays what the phone offers.
+        var besideTheApp = false;
 
-        if (overWifi)
+        lock (_channels)
+        {
+            var hellos = overWifi ? _wifiHellos : _bleHellos;
+            besideTheApp = IsExtension(hello) && hellos.TryGetValue(device.DeviceId, out var before) && !IsExtension(before);
+
+            if (!besideTheApp)
+            {
+                hellos[device.DeviceId] = hello;
+            }
+
+            _connected[device.DeviceId] = device;
+        }
+
+        // An extension cannot take what the app is wanted for.
+        if (overWifi && !IsExtension(hello))
         {
             Interlocked.Exchange(ref _wifiWaiter, null)?.TrySetResult();
         }
 
-        _connected[device.DeviceId] = device;
+        if (besideTheApp)
+        {
+            _logger.LogInformation("An extension of Fenpo on {Phone} opened a session ({Role})", device.Name, hello.SessionRole);
+            return;
+        }
+
         _logger.LogInformation("{Phone} offers {Capabilities} over {Channel}", device.Name, string.Join(", ", hello.Capabilities), overWifi ? "Wi-Fi" : "Bluetooth");
 
         // Records from before platforms were kept learn theirs here.
@@ -392,28 +451,45 @@ public sealed class PhoneChannel(
 
     private void OnLeft(PairedAppDevice device, bool overWifi)
     {
-        (overWifi ? _wifiHellos : _bleHellos).TryRemove(device.DeviceId, out var hello);
-        var kind = KindOf(hello ?? HelloOf(device.DeviceId)) ?? (device.Platform == DevicePlatform.Android ? PhoneKind.Android : PhoneKind.Iphone);
-        var connected = _wifiHellos.ContainsKey(device.DeviceId) || _bleHellos.ContainsKey(device.DeviceId);
+        Hello? hello;
+        bool connected;
 
-        if (!connected)
+        lock (_channels)
         {
-            _connected.TryRemove(device.DeviceId, out _);
+            // The last session closed while the phone opened a new one: its Hello is either here already and must stay,
+            // or comes after this.
+            if (overWifi && _wifi.IsConnected(device.DeviceId))
+            {
+                return;
+            }
+
+            (overWifi ? _wifiHellos : _bleHellos).TryRemove(device.DeviceId, out hello);
+            connected = IsOnAnyChannel(device.DeviceId);
+
+            if (!connected)
+            {
+                _connected.TryRemove(device.DeviceId, out _);
+            }
         }
+
+        var kind = KindOf(hello ?? HelloOf(device.DeviceId)) ?? (device.Platform == DevicePlatform.Android ? PhoneKind.Android : PhoneKind.Iphone);
 
         _logger.LogInformation("Fenpo on {Phone} left the {Channel} channel; still connected: {Connected}", device.Name, overWifi ? "Wi-Fi" : "Bluetooth", connected);
 
+        // Read again inside the update: a Hello handled meanwhile on another thread must not be undone.
         _status.Update(kind, s => s with
         {
-            AppConnected = connected,
+            AppConnected = IsOnAnyChannel(device.DeviceId),
             WifiConnected = _wifiHellos.ContainsKey(device.DeviceId),
-            State = kind == PhoneKind.Android && !connected ? PhoneConnectionState.Disconnected : s.State,
+            State = kind == PhoneKind.Android && !IsOnAnyChannel(device.DeviceId) ? PhoneConnectionState.Disconnected : s.State,
 
             // Focus is known only while Fenpo on the phone is connected; without it the PC is not kept quiet.
             FocusActive = connected && s.FocusActive,
         });
         Changed?.Invoke(this, EventArgs.Empty);
     }
+
+    private bool IsOnAnyChannel(string deviceId) => _wifiHellos.ContainsKey(deviceId) || _bleHellos.ContainsKey(deviceId);
 
     /// <summary>
     /// Sends a request over Wi‑Fi and waits for the first message that answers it (its <c>reply_to</c>).
