@@ -34,6 +34,10 @@ message PairingRequest {
   // The PC computes the phone's fingerprint from the TLS handshake; a claimed value proves nothing.
   reserved 5;
   reserved "certificate_sha256";
+
+  // Highest PairingFailure value this phone has a text for. Missing (0) means the values up to 4, the ones the first
+  // released apps know; the PC sends such a phone REJECTED_BY_USER instead of a newer value (protocol/README.md, Pairing).
+  uint32 highest_failure = 6;
 }
 
 message PairingResult {
@@ -51,8 +55,11 @@ message PairingResult {
 
 enum PairingFailure {
   PAIRING_FAILURE_UNSPECIFIED = 0;
-  PAIRING_FAILURE_TOKEN_EXPIRED = 1;
-  PAIRING_FAILURE_TOKEN_INVALID = 2;
+  PAIRING_FAILURE_TOKEN_EXPIRED = 1;     // The code was this PC's, but it ran out before the phone used it.
+  PAIRING_FAILURE_TOKEN_INVALID = 2;     // Already used, or not a code of this PC.
   PAIRING_FAILURE_REJECTED_BY_USER = 3;
   PAIRING_FAILURE_PROTOCOL_MISMATCH = 4;
+  PAIRING_FAILURE_NO_ANSWER = 5;         // Nobody answered the question on the PC in time.
+  PAIRING_FAILURE_OTHER_KEY = 6;         // The PC knows this device_id with another certificate; its user has to
+                                         // forget the phone there first.
 }
