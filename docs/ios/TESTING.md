@@ -180,11 +180,42 @@ Buğra'nın Windows PC'si ve iPhone'u ile, QR → Wi‑Fi → Bluetooth eşleşm
 | M8 | PC'yi yeniden başlatın | M7 ile aynı |
 | M8b | iPhone'da Fenpo arka plandayken Windows'ta yalnızca Fenpo'yu yeniden başlatın (ya da PC'nin Bluetooth'unu kapatıp açın) | Birkaç saniye içinde Windows kaydında "Fenpo BLE channel opened"; iPhone kaydında `Fenpo service changed on the PC; rediscovering` (ya da `Fenpo service missing; trying again`), `Subscribed to tx; sending Hello` |
 | M9 | Tarayıcıyı tekrar açıp 10 saniye bekleyin, kapatın. Geliştirici → Kayıt | `[Bonjour] Found ...` satırında PC'nin `_fenpo._tcp` kaydı ve TXT'deki `id`, `v`. Windows tarafı bunun telefonda doğrulanmasını istedi |
-| M10 | iPhone hücresel veride, Wi‑Fi kapalıyken QR okutun | "Tamamlanmadı" ve **Yeniden dene**. Mesaj, ne yapılacağını anlatıyor mu? |
-| M11 | QR'ın fotoğrafını çekin, 6 dakika bekleyin (QR 5 dakikada yenilenir), fotoğraftaki eski QR'ı okutun | Eşleşme reddedilir (`TOKEN_INVALID`), "Tamamlanmadı" |
-| M11b | Yakında Fenpo'su açık **ikinci bir PC** varken (ör. Buğra'nın ve Sena'nın PC'leri) eşleştirin; M2'de seçiciye bakın | Seçicide yalnızca QR'daki PC çıkar. Hiç PC çıkmazsa seçiciyi kapatıp **Yeniden dene**: ikinci seçici bütün Fenpo PC'lerini gösterir (PC'nin Bluetooth adı QR'daki adı içermiyor demektir; kayıtta `Showing the accessory picker for every Fenpo PC`). Yanlış PC'yi seçerseniz iOS eşleşme sormaz, adım "Tamamlanmadı" olur ve kayıtta `Left the Bluetooth link: Bluetooth name … is another PC` |
-| M11c | Bugün yanlış PC'ye bağlı olan bir iPhone'a (Bluetooth çipi gri, Fenpo açılınca başka PC için eşleşme isteği) bu derlemeyi kurup Fenpo'yu açın | Eşleşme isteği gelmez; ana ekranda "Bluetooth başka bir bilgisayara bağlanmıştı" uyarısı. PC sekmesi → **Eşleştirmeyi kaldır**, QR'ı yeniden okutun; Bluetooth yeşil olur |
+| M10 | iPhone hücresel veride, Wi‑Fi kapalıyken QR okutun | Birkaç saniyede "iPhone Wi‑Fi’a bağlı değil". Wi‑Fi'ı açıp **Yeniden dene**: aynı kodla devam eder |
+| M11 | QR'ın fotoğrafını çekin, 6 dakika bekleyin (QR 5 dakikada yenilenir), fotoğraftaki eski QR'ı okutun | "Bu kod artık geçmiyor" ve **Kodu yeniden okut** |
+| M11b | Yakında Fenpo'su açık **ikinci bir PC** varken (ör. Buğra'nın ve Sena'nın PC'leri) eşleştirin; M2'de seçiciden bilerek yanlış PC'yi seçin | Seçici bütün Fenpo PC'lerini gösterebilir. Yanlış PC seçilince iOS eşleşme sormaz, "Bu doğru bilgisayar mı?" çıkar; kayıtta `Left the Bluetooth link: Bluetooth name … does not fit the paired PC`. **Başka bilgisayar seç** seçiciyi yeniden açar, doğru PC ile adım tamamlanır |
+| M11c | M11b'de soru çıkınca **Kapat**'a basın | Ana ekranda "Bluetooth doğru bilgisayara bağlı değil"; başka PC için eşleşme isteği gelmez, Wi‑Fi çalışır. **Bilgisayarı seç** aynı soruyu açar |
 | M12 | PC sekmesi → **Eşleştirmeyi kaldır** | Ana ekran "Bilgisayarını ekle"ye döner; aksesuar iOS Ayarlar → Gizlilik ve Güvenlik → Aksesuarlar'dan da kalkar |
+
+## Eşleşme ve bağlantı onarımı
+
+Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Olmayan satır için iPhone kaydını (Geliştirici → Kayıt) gönderin.
+
+| # | Adım | Beklenen |
+|---|---|---|
+| K1 | Fenpo'yu silip yeniden kurun, kodu okutun, yerel ağ sorusunu 20 saniye açık bırakıp **İzin Ver** | "Yerel ağ izni bekleniyor"; izinden sonra kodu yeniden okutmadan devam eder |
+| K2 | K1'i **İzin Verme** ile yapın | Yaklaşık bir dakika içinde "Yerel ağ izni kapalı" ve **Ayarlar’ı aç**. İzni açıp dönünce **Yeniden dene** aynı kodla çalışır |
+| K3 | PC'de birden çok ağ kartı varken (VPN, sanal makine, Ethernet) kodu okutun | PC'deki soru birkaç saniyede, bir kez çıkar |
+| K4 | PC'deki soruyu reddedin; ayrı bir denemede hiç yanıtlamayın | "Bilgisayar eşleşmeyi onaylamadı"; ikincisinde en geç 90 saniyede "Bilgisayardan yanıt gelmedi". Kamera, PC'de hâlâ görünen kullanılmış kodu kendiliğinden yeniden almaz |
+| K5 | Tarayıcıya başka bir QR (ör. Wi‑Fi kodu) gösterin | "Bu bir Fenpo kodu değil"; kamera açık kalır, ardından doğru kod okunur |
+| K6 | Her adımda **Kapat** ve **Kodu yeniden okut**'u deneyin | Hiçbir adımda takılmaz; PC onayladıysa eşleşme kalır |
+| K7 | Bluetooth adımında **Sonra yap** | "Bağlandı"; ana ekranda "Bluetooth daha kurulmadı", düğmesi yalnızca Bluetooth adımını açar |
+| K8 | Bluetooth adımında seçiciyi kapatın; ayrıca iPhone'da Bluetooth kapalıyken deneyin | Nedeni söyleyen metin ve **Yeniden dene**; ikinci deneme çalışır |
+| K9 | Windows'ta PC'nin adını değiştirip yeniden başlatın, sonra eşleştirin; ad farklı görünüyorsa **Bu benim bilgisayarım** | Adım tamamlanır, soru sonraki açılışlarda bir daha çıkmaz |
+| K10 | En büyük yazı boyutu, VoiceOver, açık ve koyu temayla eşleşme ekranlarını ve ana ekrandaki uyarıları gezin | Metin kesilmez, düğmelere ulaşılır; hata çıkınca VoiceOver okur |
+| W1 | Fenpo öndeyken yönlendiriciyi ya da iPhone'un Wi‑Fi'ını kapatıp açın | Fenpo'yu kapatmadan, ağ geldikten sonra 20 saniye içinde Wi‑Fi yeniden bağlanır |
+| W2 | Fenpo öndeyken PC'yi uykuya alın, 2 dakika sonra uyandırın | Yaklaşık 35 saniyede Wi‑Fi bağlı görünmez (`no answer from the PC`); uyanınca kendiliğinden bağlanır |
+| W3 | PC'nin IP adresini değiştirin (başka ağ ya da DHCP), Fenpo'yu açın | Bonjour ile bulur ve bağlanır; sonraki açılışta yeni adres de bilinir |
+| W4 | PC'deki Fenpo'da bu iPhone'u kaldırın, iPhone'da Fenpo'yu açın | "Bilgisayarın bu iPhone’u tanımıyor" ve **Kodu okut**; denemeler durur |
+| W5 | Büyük bir dosya aktarırken ve 10 dakika boş beklerken bağlantıyı izleyin | Bağlantı kendi kendine kopmaz |
+| W6 | Fenpo'yu 30 dakika açık tutun: PC açık, sonra PC kapalı | Pil ve ısınma kabul edilebilir mi? |
+| B1 | Windows Ayarlar'da iPhone'u Bluetooth aygıtlarından kaldırın, iPhone'da Fenpo'yu açın | "Bluetooth eşleşmesi artık çalışmıyor"; eşleşme isteği tekrar tekrar çıkmaz. Metindeki adımlarla ve **Bluetooth’u bağla** ile düzelir |
+| B2 | iPhone'da Ayarlar → Bluetooth → PC → **Bu Aygıtı Unut** | Ana ekran ne yapılacağını söyler; **Bluetooth’u bağla** ile düzelir |
+| B3 | Aynı PC ile, eşleştirmeyi kaldırmadan yeniden kod okutun | Bluetooth yeni anahtarla kendiliğinden bağlanır; pano ve bildirimler iki yönde çalışır |
+| B4 | PC'yi menzilden çıkarıp geri getirin, uçak modunu açıp kapatın, 10 kez | Her seferinde yeniden bağlanır; "Bluetooth eşleşmesi artık çalışmıyor" hiç çıkmaz |
+| L1 | iPhone eşleşmiş ve PC yakındayken iPhone'u yeniden başlatın, 5 dakika kilidi açmadan bekleyin, sonra açın | Eşleşme durur. Fenpo'yu açmadan bir dakika içinde Bluetooth bağlanır. Kayıtta `First launch: keychain leftovers removed` **olmaz** |
+| L2 | L1'den sonra widget'lara ve Dosyalar'daki PC konumuna bakın | İkisi de PC'yi göstermeyi sürdürür |
+| L3 | Fenpo'yu silin, yeniden kurun, açın | "Bilgisayarını ekle"; kayıtta `First launch: keychain leftovers removed` ve `First launch recorded`; yeni eşleşme çalışır |
+| L4 | App Store'daki sürümden bu derlemeye, eşleşmeyi kaldırmadan güncelleyin | Yeniden eşleşme gerekmez; Bluetooth ve Wi‑Fi bağlanır |
 
 ## Gerçek PC ile özellikler
 
