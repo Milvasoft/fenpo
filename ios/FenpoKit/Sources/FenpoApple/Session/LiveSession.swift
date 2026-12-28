@@ -47,7 +47,7 @@ public final class LiveSession: SessionProviding {
         }
         return SessionSnapshot(
             pc: PairedPC(id: record.pcID, name: record.name, systemName: "Windows"),
-            links: ChannelLinks(bluetooth: central.state == .ready, wifi: wifi.state == .connected, usb: false),
+            links: ChannelLinks(bluetooth: central.state == .ready && central.problem == nil, wifi: wifi.state == .connected, usb: false),
             notificationsShared: central.state == .ready ? central.pcStatus?.notificationsSubscribed : nil,
             proximity: .unknown,
             phoneClipboardPreview: nil,
@@ -65,7 +65,17 @@ public final class LiveSession: SessionProviding {
         if record.bluetoothReachedAnotherPC == true {
             return .otherPC
         }
-        return record.bluetoothIdentifier == nil ? .notSetUp : nil
+        guard let identifier = record.bluetoothIdentifier, !accessories.isGone(identifier) else {
+            return .notSetUp
+        }
+        switch central.problem {
+        case .pairingLost:
+            return .pairingLost
+        case .keyLost:
+            return .keyLost
+        case nil:
+            return nil
+        }
     }
 
     private func sendLock() throws {
@@ -186,6 +196,12 @@ public final class FenpoServices {
         wifi.onEnvelope = { [weak self] envelope in
             self?.route(envelope, from: .wifi)
         }
+        central.onProblemChange = { [weak self] in
+            self?.publishStatus()
+        }
+        accessories.onChange = { [weak self] in
+            self?.onChange?()
+        }
         central.onHello = { [weak self] in
             self?.confirmBluetoothPC()
             self?.channelGreeted(.bluetooth)
@@ -283,6 +299,7 @@ public final class FenpoServices {
         } else {
             reconnectNow()
         }
+        central.tryAgainIfStopped()
         camera.appBecameActive()
         screenshots.check()
     }
@@ -337,7 +354,7 @@ public final class FenpoServices {
         }
         statusStore.save(SharedStatus(
             pcName: record?.name,
-            isConnected: record != nil && (central.state == .ready || wifi.state == .connected),
+            isConnected: record != nil && ((central.state == .ready && central.problem == nil) || wifi.state == .connected),
             pcBatteryPercent: pcBattery?.percent,
             pcCharging: pcBattery?.charging,
             lastTransferName: transferStore.load().first?.fileName

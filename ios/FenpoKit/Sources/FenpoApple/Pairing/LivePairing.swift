@@ -240,6 +240,8 @@ public final class LivePairing: PairingProviding {
             PairingFailureReason.bluetoothDenied
         case BLECentral.Error.wrongPC:
             PairingFailureReason.otherPC
+        case BLECentral.Error.pairingLost:
+            PairingFailureReason.bluetoothPairingLost
         default:
             PairingFailureReason.general
         }

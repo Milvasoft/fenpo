@@ -43,6 +43,19 @@ public final class BLECentral: NSObject {
 
         /// The Bluetooth link reached a PC other than the paired one.
         case wrongPC
+
+        /// The Bluetooth pairing was refused or exists on one side only; trying has stopped.
+        case pairingLost
+    }
+
+    /// Why the channel does not work although the PC may be near.
+    public enum Problem: Equatable, Sendable {
+        /// The Bluetooth pairing was refused or exists on one side only. Trying has stopped until
+        /// `tryAgainIfStopped()` or `connect(to:)`.
+        case pairingLost
+
+        /// The PC's messages cannot be decrypted: the two sides have different channel keys.
+        case keyLost
     }
 
     /// How a link showed that it leads to another PC.
@@ -87,6 +100,19 @@ public final class BLECentral: NSObject {
         }
     }
 
+    /// What only the user can repair, if anything. Goes away once the channel works.
+    public private(set) var problem: Problem? {
+        didSet {
+            if problem != oldValue {
+                log.info("BLE problem: \(problem.map { String(describing: $0) } ?? "none")")
+                onProblemChange?()
+            }
+        }
+    }
+
+    /// Called when `problem` changes.
+    public var onProblemChange: (() -> Void)?
+
     /// Called on every state change.
     public var onStateChange: ((State) -> Void)?
 
@@ -113,6 +139,11 @@ public final class BLECentral: NSObject {
     private var expectedPC: (id: String, name: String, isKnown: Bool)?
     /// Set when the link reached another PC; `waitUntilReady()` stops on it.
     private var reachedWrongPC = false
+    /// Trying to connect has stopped because of `Problem.pairingLost`.
+    private var isStopped = false
+    /// Refused accesses since the channel last worked.
+    private var refusals = 0
+    private var messageHealth = SealedMessageHealth()
     private var sequencer = EnvelopeSequencer()
     private var reassembler = BLEReassembler()
     private var outbox: [[UInt8]] = []
@@ -164,7 +195,17 @@ public final class BLECentral: NSObject {
     public func connect(to identifier: UUID) {
         targetIdentifier = identifier
         reachedWrongPC = false
+        clearProblem()
         connectTarget()
+    }
+
+    /// Tries once more after the pairing was found lost: the user may have repaired it. If not, the
+    /// first refusal stops it again.
+    public func tryAgainIfStopped() {
+        if isStopped {
+            log.info("Trying the lost Bluetooth pairing again")
+            connectTarget()
+        }
     }
 
     /// The channel to this accessory is up and the PC has answered on it.
@@ -183,6 +224,7 @@ public final class BLECentral: NSObject {
         resetLink()
         cipher = nil
         persistCounters = nil
+        clearProblem()
         state = manager.state == .poweredOn ? .idle : state
     }
 
@@ -193,6 +235,9 @@ public final class BLECentral: NSObject {
             try Task.checkCancellation()
             if reachedWrongPC {
                 throw Error.wrongPC
+            }
+            if isStopped {
+                throw Error.pairingLost
             }
             switch state {
             case .bluetoothOff, .unauthorized, .unsupported:
@@ -273,6 +318,7 @@ public final class BLECentral: NSObject {
             return
         }
         peripheral.delegate = self
+        isStopped = false
         state = .connecting
         startWatchdog()
         if peripheral.state == .connected {
@@ -325,9 +371,18 @@ public final class BLECentral: NSObject {
                 log.error("Dropped a BLE message from the PC: the channel key is not set yet (app \(UIApplication.shared.applicationState.logName))")
                 return
             }
-            let plaintext = try cipher.open(message)
+            let plaintext: [UInt8]
+            do {
+                plaintext = try cipher.open(message)
+            } catch {
+                messageHealth.failed(at: .now)
+                checkMessageHealth()
+                throw error
+            }
             self.cipher = cipher
             persistCounters?(cipher.counters)
+            messageHealth.read()
+            problem = nil
             handle(try Fenpo_V1_Envelope(serializedBytes: plaintext))
         } catch {
             log.error("Dropped BLE message: \(String(describing: error))")
@@ -378,7 +433,7 @@ public final class BLECentral: NSObject {
                 return
             }
             rediscoveryTask = nil
-            guard let peripheral, peripheral.state == .connected, state != .ready else {
+            guard let peripheral, peripheral.state == .connected, state != .ready, !isStopped else {
                 return
             }
             log.info("Rediscovering the Fenpo service (\(reason))")
@@ -393,6 +448,48 @@ public final class BLECentral: NSObject {
         rediscover(after: delay, reason: reason)
     }
 
+    private func clearProblem() {
+        isStopped = false
+        refusals = 0
+        messageHealth = SealedMessageHealth()
+        problem = nil
+    }
+
+    private func checkMessageHealth() {
+        if problem == nil, messageHealth.isKeyLost(at: .now) {
+            problem = .keyLost
+        }
+    }
+
+    /// Looks at an error of the link and stops trying when only the user can repair its cause.
+    /// - Returns: Whether trying has stopped.
+    private func stops(on error: (any Swift.Error)?) -> Bool {
+        guard let error = error as NSError? else {
+            return false
+        }
+        let fault = BluetoothFault(domain: error.domain, code: error.code)
+        guard fault != .other else {
+            return false
+        }
+        refusals += 1
+        guard fault.stopsRetrying(inARow: refusals, isKnownPC: expectedPC?.isKnown ?? true) else {
+            return false
+        }
+        log.error("The Bluetooth pairing does not work any more: \(String(describing: error)); stopped trying")
+        isStopped = true
+        rediscoveryTask?.cancel()
+        rediscoveryTask = nil
+        connectedSince = nil
+        if let peripheral {
+            manager.cancelPeripheralConnection(peripheral)
+        }
+        resetLink()
+        state = manager.state == .poweredOn ? .idle : state
+        problem = .pairingLost
+        notifyChange()
+        return true
+    }
+
     /// Checks every few seconds that a connected link has a ready Fenpo channel.
     private func startWatchdog() {
         guard watchdog == nil else {
@@ -404,11 +501,12 @@ public final class BLECentral: NSObject {
                 guard let self else {
                     return
                 }
-                guard let peripheral, peripheral.state == .connected, targetIdentifier != nil else {
+                guard let peripheral, peripheral.state == .connected, targetIdentifier != nil, !isStopped else {
                     connectedSince = nil
                     continue
                 }
                 if state == .ready, tx?.isNotifying == true {
+                    checkMessageHealth()
                     connectedSince = nil
                     continue
                 }
@@ -446,6 +544,11 @@ public final class BLECentral: NSObject {
         rediscoveryTask?.cancel()
         rediscoveryTask = nil
         connectedSince = nil
+        // The PC's encrypted characteristic answered: the Bluetooth pairing works.
+        refusals = 0
+        if problem == .pairingLost {
+            problem = nil
+        }
         state = .ready
         sendHello()
     }
@@ -544,17 +647,23 @@ extension BLECentral: @preconcurrency CBCentralManagerDelegate {
 
     public func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: (any Swift.Error)?) {
         log.error("Connect failed: \(String(describing: error))")
+        if peripheral.identifier == targetIdentifier, stops(on: error) {
+            return
+        }
         reconnect(peripheral)
     }
 
     public func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: (any Swift.Error)?) {
         log.info("Disconnected: \(String(describing: error))")
+        if peripheral.identifier == targetIdentifier, stops(on: error) {
+            return
+        }
         reconnect(peripheral)
     }
 
     private func reconnect(_ peripheral: CBPeripheral) {
         resetLink()
-        guard peripheral.identifier == targetIdentifier, manager.state == .poweredOn else {
+        guard peripheral.identifier == targetIdentifier, manager.state == .poweredOn, !isStopped else {
             return
         }
         state = .connecting
@@ -615,6 +724,9 @@ extension BLECentral: @preconcurrency CBPeripheralDelegate {
             return
         }
         if let error {
+            if stops(on: error) {
+                return
+            }
             log.error("Subscribing to tx failed: \(String(describing: error)); trying again")
             retryDiscovery(reason: "subscribe failed")
             return

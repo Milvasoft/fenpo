@@ -92,6 +92,12 @@ public enum BluetoothProblem: Equatable, Sendable {
 
     /// The picked accessory is, or by its name may be, another PC.
     case otherPC
+
+    /// The Bluetooth pairing was refused or exists on one side only.
+    case pairingLost
+
+    /// The key for the Bluetooth channel is lost or differs from the PC's; a new code brings a new one.
+    case keyLost
 }
 
 /// A transfer that is still moving.

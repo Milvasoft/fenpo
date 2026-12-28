@@ -1395,6 +1395,40 @@
         }
       }
     },
+    "home.bluetoothLost.message %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It was deleted on one side. On your iPhone, open Settings › Bluetooth, tap ⓘ next to %@ and choose Forget This Device. On your PC, remove the iPhone from the Bluetooth devices. Then connect Bluetooth again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşleşme bir tarafta silinmiş. iPhone’da Ayarlar › Bluetooth’ta %@ yanındaki ⓘ’ye dokunup Bu Aygıtı Unut’u seç, bilgisayarında da iPhone’u Bluetooth aygıtlarından kaldır. Sonra Bluetooth’u yeniden bağla."
+          }
+        }
+      }
+    },
+    "home.bluetoothLost.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Bluetooth pairing no longer works"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth eşleşmesi artık çalışmıyor"
+          }
+        }
+      }
+    },
     "home.bluetoothNotSetUp.message %@": {
       "extractionState": "manual",
       "localizations": {
@@ -1629,6 +1663,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Panoda yeni bir şey var"
+          }
+        }
+      }
+    },
+    "home.keyLost.message %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The security key Fenpo uses with %@ over Bluetooth is missing or doesn’t match. Scan the code on your PC again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo, %@ ile Bluetooth üzerinden kullandığı güvenlik anahtarını kaybetti ya da anahtarlar uyuşmuyor. Bilgisayarındaki kodu yeniden okut."
+          }
+        }
+      }
+    },
+    "home.keyLost.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pair again to use Bluetooth"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth için yeniden eşleştir"
           }
         }
       }
@@ -2944,13 +3012,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On your iPhone, open Settings › Bluetooth, tap ⓘ next to your PC and choose Forget This Device. On your PC, remove the iPhone from the Bluetooth devices. Then try again."
+            "value": "Try again, and confirm if your iPhone asks to pair. If it keeps happening, open Settings › Bluetooth on your iPhone, tap ⓘ next to your PC and choose Forget This Device, and remove the iPhone from the Bluetooth devices on your PC."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone’da Ayarlar › Bluetooth’ta bilgisayarının yanındaki ⓘ’ye dokunup Bu Aygıtı Unut’u seç, bilgisayarında da iPhone’u Bluetooth aygıtlarından kaldır. Sonra yeniden dene."
+            "value": "Yeniden dene ve iPhone eşleşmeyi sorarsa onayla. Sürerse iPhone’da Ayarlar › Bluetooth’ta bilgisayarının yanındaki ⓘ’ye dokunup Bu Aygıtı Unut’u seç, bilgisayarında da iPhone’u Bluetooth aygıtlarından kaldır."
           }
         }
       }
@@ -2961,13 +3029,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The Bluetooth pairing exists on one side only"
+            "value": "Bluetooth pairing didn’t work"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bluetooth eşleşmesi tek tarafta kalmış"
+            "value": "Bluetooth eşleşmesi kurulamadı"
           }
         }
       }

@@ -30,6 +30,15 @@ public final class AccessorySetup {
     /// Accessories this app has added.
     public private(set) var accessories: [ASAccessory] = []
 
+    /// Called when `accessories` changes, also when the user forgets the PC in the iPhone's Settings.
+    public var onChange: (() -> Void)?
+
+    /// Whether iOS no longer has this accessory; `false` while that is not known yet.
+    /// - Parameter bluetoothIdentifier: Identifier of the accessory.
+    public func isGone(_ bluetoothIdentifier: UUID) -> Bool {
+        isReady && !accessories.contains { $0.bluetoothIdentifier == bluetoothIdentifier }
+    }
+
     /// Creates the setup helper.
     public init() {
     }
@@ -106,6 +115,7 @@ public final class AccessorySetup {
             isReady = true
             accessories = session.accessories
             log.info("Accessory session active with \(self.accessories.count) accessory(ies)")
+            onChange?()
         case .accessoryAdded:
             accessories = session.accessories
             if let accessory = event.accessory, let continuation = pickerContinuation {
@@ -114,6 +124,7 @@ public final class AccessorySetup {
             }
         case .accessoryRemoved, .accessoryChanged:
             accessories = session.accessories
+            onChange?()
         case .pickerDidDismiss:
             finishPicker(throwing: Error.cancelled)
         default:

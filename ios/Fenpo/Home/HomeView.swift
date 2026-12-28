@@ -77,6 +77,14 @@ struct HomeView: View {
             NoticeBanner(title: "home.bluetoothOtherPC.title", message: Text("home.bluetoothOtherPC.message \(pcName)"), actionTitle: "home.bluetoothOtherPC.button") {
                 model.pairingEntry = .bluetooth(isQuestioned: true)
             }
+        case .pairingLost:
+            NoticeBanner(title: "home.bluetoothLost.title", message: Text("home.bluetoothLost.message \(pcName)"), actionTitle: "pairing.connectBluetooth") {
+                model.pairingEntry = .bluetooth(isQuestioned: false)
+            }
+        case .keyLost:
+            NoticeBanner(title: "home.keyLost.title", message: Text("home.keyLost.message \(pcName)"), actionTitle: "home.addPC.button") {
+                model.pairingEntry = .scan
+            }
         }
     }
 
