@@ -18,6 +18,12 @@ extension LocalDevice {
     }
 }
 
+/// What the paired PC said when it did not open a session.
+public enum DataChannelError: Error, Equatable, Sendable {
+    /// The PC, proved by its certificate, does not know this iPhone any more.
+    case forgottenByPC
+}
+
 /// An open control connection after `Hello`.
 public struct DataChannel: Sendable {
     /// The TLS connection; cancel it when done.
@@ -45,39 +51,72 @@ public struct DataChannelClient: Sendable {
         self.identityStore = identityStore
     }
 
-    /// Connects to the first reachable address and exchanges `Hello`.
+    /// Connects to the paired PC at whichever address answers first and exchanges `Hello`.
+    /// - Parameter found: PCs Bonjour sees now; the paired one's services are tried like its
+    ///   addresses. Empty in the extensions, which do not browse.
+    /// - Throws: `DataChannelError.forgottenByPC`, or a `FenpoActionError`.
     @MainActor
-    public func connect() async throws -> DataChannel {
+    public func connect(found: [FoundPC] = []) async throws -> DataChannel {
         guard let record = store.load() else {
             throw FenpoActionError.notPaired
         }
         let endpoints = record.endpoints.compactMap(Endpoint.init(parsing:))
-        guard !endpoints.isEmpty, !record.certificateSHA256.isEmpty else {
+        let services = PCAddresses.services(in: found, of: record.pcID)
+        guard !endpoints.isEmpty || !services.isEmpty, !record.certificateSHA256.isEmpty else {
             throw FenpoActionError.notConnected
         }
         let identity = try identityStore.loadOrCreate()
-        let hello = LocalDevice.makeHello()
-        let log = FenpoLog("DataChannel")
+        let connections = endpoints.map { TLSControlConnection(endpoint: $0, pinnedServerSHA256: record.certificateSHA256, identity: identity) }
+            + services.map { TLSControlConnection(service: $0, pinnedServerSHA256: record.certificateSHA256, identity: identity) }
 
-        for endpoint in endpoints {
-            let connection = TLSControlConnection(endpoint: endpoint, pinnedServerSHA256: record.certificateSHA256, identity: identity)
-            do {
-                try await withTimeout(.seconds(5)) {
-                    try await connection.start()
-                }
-                var sequencer = EnvelopeSequencer()
-                try await connection.send(sequencer.envelope(.hello(hello)))
-                let answer = try await withTimeout(.seconds(5)) {
-                    try await connection.receive()
-                }
-                let session = try Handshake.negotiate(local: hello, remote: answer)
-                return DataChannel(connection: connection, session: session, sequencer: sequencer, endpoint: endpoint)
-            } catch {
-                log.info("No data channel at \(endpoint.description): \(String(describing: error))")
-                await connection.cancel()
-            }
+        let patience = ConnectPatience(limit: .seconds(5), permissionLimit: .seconds(5))
+        guard case .connected(let connection) = await ConnectionRace.run(connections, patience: patience) else {
+            throw FenpoActionError.notConnected
         }
-        throw FenpoActionError.notConnected
+        do {
+            return try await greet(on: connection, record: record)
+        } catch {
+            FenpoLog("DataChannel").info("No data channel at \(connection.name): \(String(describing: error))")
+            await connection.cancel()
+            if case Handshake.Error.peerError(.notPaired, _) = error {
+                throw DataChannelError.forgottenByPC
+            }
+            throw FenpoActionError.notConnected
+        }
+    }
+
+    /// Exchanges `Hello` on a connection whose certificate matched.
+    @MainActor
+    private func greet(on connection: TLSControlConnection, record: PairedPCRecord) async throws -> DataChannel {
+        let hello = LocalDevice.makeHello()
+        var sequencer = EnvelopeSequencer()
+        try await connection.send(sequencer.envelope(.hello(hello)))
+        let answer = try await withTimeout(.seconds(5)) {
+            try await connection.receive()
+        }
+        let session = try Handshake.negotiate(local: hello, remote: answer)
+        if let endpoint = connection.endpoint {
+            return DataChannel(connection: connection, session: session, sequencer: sequencer, endpoint: endpoint)
+        }
+        guard let endpoint = await connection.remoteEndpoint else {
+            throw FenpoActionError.notConnected
+        }
+        remember(endpoint, for: record)
+        return DataChannel(connection: connection, session: session, sequencer: sequencer, endpoint: endpoint)
+    }
+
+    /// Keeps an address Bonjour led to, now that the PC there has proved who it is.
+    private func remember(_ endpoint: Endpoint, for record: PairedPCRecord) {
+        // The pairing may have changed while connecting.
+        guard var current = store.load(), current.pcID == record.pcID, current.certificateSHA256 == record.certificateSHA256 else {
+            return
+        }
+        current.endpoints = PCAddresses.adding(endpoint, to: current.endpoints)
+        do {
+            try store.update(current)
+        } catch {
+            FenpoLog("DataChannel").error("Saving the PC's new address failed: \(String(describing: error))")
+        }
     }
 
     /// Opens a data or media connection to the same PC: same pinned TLS, no Hello. The caller writes

@@ -37,6 +37,9 @@ public actor TLSControlConnection {
     /// Where this connection goes, for the log.
     public nonisolated let name: String
 
+    /// Address this connection was made for; `nil` for a Bonjour service, see `remoteEndpoint`.
+    public nonisolated let endpoint: Endpoint?
+
     /// Prepares a connection; nothing happens until `start()`.
     /// - Parameters:
     ///   - endpoint: PC address.
@@ -45,11 +48,33 @@ public actor TLSControlConnection {
     public init(endpoint: Endpoint, pinnedServerSHA256: [UInt8], identity: DeviceIdentity) {
         let opening = Once<Void>()
         self.opening = opening
+        self.endpoint = endpoint
         name = endpoint.description
         connection = NWConnection(
             host: NWEndpoint.Host(endpoint.host),
             port: NWEndpoint.Port(rawValue: endpoint.port) ?? .any,
             using: Self.makeParameters(pinnedServerSHA256: pinnedServerSHA256, identity: identity, opening: opening)
+        )
+    }
+
+    /// Prepares a connection to a PC that Bonjour found, over IPv4 like the PC's addresses. The
+    /// certificate has to match all the same.
+    /// - Parameters:
+    ///   - service: The found service.
+    ///   - pinnedServerSHA256: SHA-256 of the PC certificate from the pairing record.
+    ///   - identity: The phone's identity, presented as client certificate.
+    public init(service: FoundPC, pinnedServerSHA256: [UInt8], identity: DeviceIdentity) {
+        let opening = Once<Void>()
+        self.opening = opening
+        endpoint = nil
+        name = "Bonjour service \(service.serviceName)"
+        let parameters = Self.makeParameters(pinnedServerSHA256: pinnedServerSHA256, identity: identity, opening: opening)
+        if let options = parameters.defaultProtocolStack.internetProtocol as? NWProtocolIP.Options {
+            options.version = .v4
+        }
+        connection = NWConnection(
+            to: .service(name: service.serviceName, type: FenpoIdentifiers.bonjourServiceType, domain: service.domain, interface: nil),
+            using: parameters
         )
     }
 

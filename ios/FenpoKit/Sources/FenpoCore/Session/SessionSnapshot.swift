@@ -36,6 +36,9 @@ public struct SessionSnapshot: Equatable, Sendable {
     /// What keeps Bluetooth from working until the user does something; `nil` when nothing does.
     public var bluetoothProblem: BluetoothProblem?
 
+    /// The PC does not know this iPhone any more: only pairing again helps.
+    public var pairingRemovedOnPC: Bool
+
     /// Creates a snapshot.
     public init(
         pc: PairedPC?,
@@ -48,7 +51,8 @@ public struct SessionSnapshot: Equatable, Sendable {
         transfers: [TransferRecord],
         activeTransfers: [ActiveTransfer] = [],
         pcMedia: PCMedia? = nil,
-        bluetoothProblem: BluetoothProblem? = nil
+        bluetoothProblem: BluetoothProblem? = nil,
+        pairingRemovedOnPC: Bool = false
     ) {
         self.pc = pc
         self.links = links
@@ -61,6 +65,7 @@ public struct SessionSnapshot: Equatable, Sendable {
         self.activeTransfers = activeTransfers
         self.pcMedia = pcMedia
         self.bluetoothProblem = bluetoothProblem
+        self.pairingRemovedOnPC = pairingRemovedOnPC
     }
 
     /// State before any pairing.

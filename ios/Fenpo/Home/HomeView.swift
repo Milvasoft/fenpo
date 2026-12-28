@@ -11,7 +11,12 @@ struct HomeView: View {
                 VStack(spacing: 0) {
                     if let pc = model.snapshot.pc {
                         PCCard(pc: pc, isConnected: model.snapshot.isConnected, proximity: model.snapshot.proximity, links: model.snapshot.links)
-                        if let problem = model.snapshot.bluetoothProblem {
+                        if model.snapshot.pairingRemovedOnPC {
+                            NoticeBanner(title: "home.pairingRemoved.title", message: Text("home.pairingRemoved.message \(pc.name)"), actionTitle: "home.addPC.button") {
+                                model.pairingEntry = .scan
+                            }
+                            .padding(.top, 12)
+                        } else if let problem = model.snapshot.bluetoothProblem {
                             bluetoothNotice(problem, pcName: pc.name)
                                 .padding(.top, 12)
                         }

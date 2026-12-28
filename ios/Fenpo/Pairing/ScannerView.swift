@@ -42,7 +42,7 @@ struct ScannerView: View {
             camera = await CameraAccess.prepare()
         }
         .onDisappear {
-            FenpoServices.shared.browser.stop()
+            FenpoServices.shared.browser.stop(for: .scanner)
             if isTorchOn {
                 CameraAccess.setTorch(false)
             }
@@ -56,7 +56,7 @@ struct ScannerView: View {
             return
         }
         #endif
-        FenpoServices.shared.browser.start()
+        FenpoServices.shared.browser.start(for: .scanner)
     }
 
     @ViewBuilder

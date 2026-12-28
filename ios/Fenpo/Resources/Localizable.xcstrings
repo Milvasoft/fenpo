@@ -1667,6 +1667,40 @@
         }
       }
     },
+    "home.pairingRemoved.message %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The pairing was removed on %@. To connect again, scan the code on your PC."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşleştirme %@ üzerinde kaldırılmış. Yeniden bağlanmak için bilgisayarındaki kodu okut."
+          }
+        }
+      }
+    },
+    "home.pairingRemoved.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC doesn’t know this iPhone any more"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarın bu iPhone’u tanımıyor"
+          }
+        }
+      }
+    },
     "home.pasteFromPC": {
       "extractionState": "manual",
       "localizations": {

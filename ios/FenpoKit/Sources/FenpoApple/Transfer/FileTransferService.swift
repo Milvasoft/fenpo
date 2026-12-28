@@ -113,6 +113,7 @@ public final class FileTransferService {
                         throw FenpoActionError.transferFailed
                     }
                     try await stream.sendRaw(chunk)
+                    wifi.noteActivity()
                     written += UInt64(chunk.count)
                     active[id]?.bytesDone = written
                 }
@@ -278,6 +279,7 @@ public final class FileTransferService {
                 guard let data = try await connection.receiveRaw() else {
                     throw FenpoActionError.transferFailed
                 }
+                wifi.noteActivity()
                 for piece in splitter.consume(Array(data)) {
                     try handles[piece.fileIndex].write(contentsOf: piece.bytes)
                     hashers[piece.fileIndex].update(data: piece.bytes)

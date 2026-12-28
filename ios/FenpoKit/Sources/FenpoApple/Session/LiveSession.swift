@@ -56,7 +56,8 @@ public final class LiveSession: SessionProviding {
             transfers: transferStore.load(),
             activeTransfers: transfers.active.values.sorted { $0.id < $1.id },
             pcMedia: pcMedia,
-            bluetoothProblem: bluetoothProblem(of: record)
+            bluetoothProblem: bluetoothProblem(of: record),
+            pairingRemovedOnPC: wifi.isForgottenByPC
         )
     }
 
@@ -74,7 +75,7 @@ public final class LiveSession: SessionProviding {
     private func removePairing() async throws {
         let identifier = store.load()?.bluetoothIdentifier
         central.disconnect()
-        wifi.disconnect()
+        wifi.pairingChanged()
         try store.remove()
         if let identifier {
             do {
@@ -142,6 +143,13 @@ public final class FenpoServices {
     /// The PC name the Files location was last set up for (`.some(nil)`: removed).
     private var filesDomainName: String??
     private var isActive = false
+    private let network = NetworkWatcher()
+    private var schedule = ReconnectSchedule()
+    private var reconnecting: Task<Void, Never>?
+    /// When the Wi-Fi channel last came up; `nil` while it is down.
+    private var wifiUpSince: ContinuousClock.Instant?
+    /// A connection that held this long was a good one: after it, waiting starts at the short end again.
+    private static let goodConnection: Duration = .seconds(15)
     private let log = FenpoLog("Services")
 
     private init() {
@@ -191,17 +199,45 @@ public final class FenpoServices {
             }
         }
         pairing.onPaired = { [weak self] in
+            guard let self else {
+                return
+            }
             // Wi-Fi may still be connected to the PC from before.
-            self?.wifi.disconnect()
-            self?.publishStatus()
+            wifi.pairingChanged()
+            schedule.reset()
+            reconnect(after: schedule.next())
+            publishStatus()
+        }
+        wifi.foundPCs = { [weak self] in
+            self?.browser.found ?? []
+        }
+        browser.onFound = { [weak self] pc in
+            guard let self, self.wifi.state == .idle, pc.id == self.pairedStore.load()?.pcID else {
+                return
+            }
+            reconnectNow()
+        }
+        network.onChange = { [weak self] in
+            guard let self else {
+                return
+            }
+            if wifi.state == .connected {
+                wifi.checkNow()
+            } else {
+                reconnectNow()
+            }
         }
         wifi.onStateChange = { [weak self] state in
-            if state == .connected {
-                self?.channelGreeted(.wifi)
-            } else {
-                self?.clearMediaIfDisconnected()
+            guard let self else {
+                return
             }
-            self?.onChange?()
+            if state == .connected {
+                channelGreeted(.wifi)
+            } else {
+                clearMediaIfDisconnected()
+            }
+            wifiChanged(to: state)
+            onChange?()
         }
         hotspot.send = { [weak self] body, channel in
             self?.send(body, on: channel)
@@ -241,7 +277,12 @@ public final class FenpoServices {
         idleWatch?.cancel()
         idleWatch = nil
         endWifiTask()
-        connectWiFiIfUseful()
+        network.start()
+        if wifi.state == .connected {
+            wifi.checkNow()
+        } else {
+            reconnectNow()
+        }
         camera.appBecameActive()
         screenshots.check()
     }
@@ -249,6 +290,8 @@ public final class FenpoServices {
     /// Fenpo went to the background: iOS suspends sockets, so close the channel unless a transfer runs.
     public func appEnteredBackground() {
         isActive = false
+        network.stop()
+        stopReconnecting()
         enteredBackgroundAt = .now
         backgroundMessages = [:]
         log.info("Background: BLE \(String(describing: central.state)), PC Hello \(central.session != nil ? "received" : "missing"), Wi-Fi \(String(describing: wifi.state))")
@@ -302,16 +345,82 @@ public final class FenpoServices {
         onChange?()
     }
 
-    private func connectWiFiIfUseful() {
-        guard isActive, pairedStore.load()?.endpoints.isEmpty == false, wifi.state == .idle else {
+    /// Fenpo is in front, paired with a real PC, and the Wi-Fi channel is down.
+    private var wantsWiFi: Bool {
+        isActive && wifi.state != .connected && pairedStore.load()?.certificateSHA256.isEmpty == false
+    }
+
+    /// Something changed that makes an attempt worthwhile now.
+    private func reconnectNow() {
+        schedule.reset()
+        reconnect(after: nil)
+    }
+
+    /// Tries to open the Wi-Fi channel until it is up or Fenpo leaves the front.
+    /// - Parameter pause: Wait before the first attempt.
+    private func reconnect(after pause: Duration?) {
+        reconnecting?.cancel()
+        guard wantsWiFi else {
+            stopReconnecting()
             return
         }
-        Task {
-            do {
-                try await wifi.connectIfNeeded()
-            } catch {
-                log.info("Wi-Fi channel not available: \(String(describing: error))")
+        browser.start(for: .reconnect)
+        reconnecting = Task { [weak self] in
+            var pause = pause
+            while !Task.isCancelled {
+                if let pause {
+                    try? await Task.sleep(for: pause)
+                }
+                guard let self, !Task.isCancelled else {
+                    return
+                }
+                guard wantsWiFi else {
+                    stopReconnecting()
+                    return
+                }
+                do {
+                    try await wifi.connectIfNeeded()
+                    return
+                } catch {
+                    log.info("Wi-Fi channel not available: \(String(describing: error))")
+                }
+                guard !Task.isCancelled else {
+                    return
+                }
+                if wifi.isForgottenByPC {
+                    // Asking again changes nothing; Home says what to do.
+                    onChange?()
+                    stopReconnecting()
+                    return
+                }
+                pause = schedule.next()
             }
+        }
+    }
+
+    private func stopReconnecting() {
+        reconnecting?.cancel()
+        reconnecting = nil
+        browser.stop(for: .reconnect)
+    }
+
+    private func wifiChanged(to state: WiFiChannel.State) {
+        switch state {
+        case .connected:
+            wifiUpSince = .now
+            browser.stop(for: .reconnect)
+        case .connecting:
+            break
+        case .idle:
+            // Also the end of an attempt that failed; the loop that made it goes on by itself.
+            guard let since = wifiUpSince else {
+                return
+            }
+            wifiUpSince = nil
+            if since.duration(to: .now) >= Self.goodConnection {
+                schedule.reset()
+            }
+            reconnect(after: schedule.next())
         }
     }
 
@@ -348,7 +457,9 @@ public final class FenpoServices {
         wifiWantedAt = .now
         awaitingClipboardOverWifi = wanted.reason.localizedCaseInsensitiveContains("clipboard")
         guard !isActive else {
-            connectWiFiIfUseful()
+            if wifi.state != .connected {
+                reconnectNow()
+            }
             return
         }
         beginWifiTask()
@@ -613,10 +724,12 @@ public final class FenpoServices {
         if !state.addresses.isEmpty, var record = pairedStore.load(), record.endpoints != state.addresses {
             record.endpoints = state.addresses
             try? pairedStore.update(record)
+            if wifi.state != .connected {
+                reconnectNow()
+            }
         }
         log.info("PC state: battery \(state.hasBatteryPercent ? "\(state.batteryPercent)%" : "unknown"), \(state.addresses.count) address(es)")
         publishStatus()
-        connectWiFiIfUseful()
     }
 
     private func notifyScreenRequested() {

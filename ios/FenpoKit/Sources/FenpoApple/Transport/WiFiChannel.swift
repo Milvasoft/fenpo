@@ -5,6 +5,9 @@ import Foundation
 
 /// The long-lived Wi-Fi control connection (path ④) while Fenpo is in front, or for one job in an
 /// extension. Carries what does not fit BLE: file transfer negotiation, camera control, large items.
+///
+/// Notices by itself when the PC stops answering and closes then. It never connects again by itself:
+/// in the app `FenpoServices` does that, in an extension nobody does.
 @MainActor
 public final class WiFiChannel {
     /// Connection state.
@@ -36,6 +39,13 @@ public final class WiFiChannel {
     /// Address of the PC's control server on this connection; data and media connections go there too.
     public private(set) var endpoint: Endpoint?
 
+    /// The PC, proved by its certificate, said that it does not know this iPhone any more. Cleared by
+    /// the next connection that works and by a new pairing.
+    public private(set) var isForgottenByPC = false
+
+    /// PCs Bonjour sees now, tried next to the known addresses; empty when nothing browses.
+    public var foundPCs: () -> [FoundPC] = { [] }
+
     /// Called for every Envelope that is not a reply someone waits for and not a Ping.
     public var onEnvelope: ((Fenpo_V1_Envelope) -> Void)?
 
@@ -46,7 +56,10 @@ public final class WiFiChannel {
     private var connection: TLSControlConnection?
     private var sequencer = EnvelopeSequencer()
     private var receiveTask: Task<Void, Never>?
-    private var keepAliveTask: Task<Void, Never>?
+    private var liveness = ChannelLiveness(now: .now)
+    private var livenessTask: Task<Void, Never>?
+    /// Counts connects and disconnects, so an attempt that was overtaken does not become the connection.
+    private var generation = 0
     private var waiters: [UUID: (matches: (Fenpo_V1_Envelope) -> Bool, continuation: CheckedContinuation<Fenpo_V1_Envelope, Swift.Error>)] = [:]
     private let log = FenpoLog("WiFi")
 
@@ -75,32 +88,63 @@ public final class WiFiChannel {
             }
         case .idle:
             state = .connecting
+            generation += 1
+            let attempt = generation
             do {
-                let channel = try await client.connect()
+                let channel = try await client.connect(found: foundPCs())
+                guard attempt == generation else {
+                    await channel.connection.cancel()
+                    throw FenpoActionError.notConnected
+                }
+                isForgottenByPC = false
                 connection = channel.connection
                 session = channel.session
                 sequencer = channel.sequencer
                 endpoint = channel.endpoint
                 state = .connected
                 startReceiving(channel.connection)
-                startKeepAlive()
+                liveness = ChannelLiveness(now: .now)
+                watchLiveness(of: channel.connection)
             } catch {
+                guard attempt == generation else {
+                    throw FenpoActionError.notConnected
+                }
+                if error as? DataChannelError == .forgottenByPC {
+                    log.error("The PC does not know this iPhone any more")
+                    isForgottenByPC = true
+                    state = .idle
+                    throw FenpoActionError.notConnected
+                }
                 state = .idle
                 throw error
             }
         }
     }
 
-    /// Closes the connection.
+    /// Closes the connection, or gives up one that is being opened.
     public func disconnect() {
-        receiveTask?.cancel()
-        keepAliveTask?.cancel()
-        if let connection {
-            Task {
-                await connection.cancel()
-            }
-        }
+        generation += 1
         closed()
+    }
+
+    /// A new pairing replaced the old one: closes the connection and forgets what the PC before said.
+    public func pairingChanged() {
+        isForgottenByPC = false
+        disconnect()
+    }
+
+    /// Asks the PC for a sign of life now, e.g. after the network changed.
+    public func checkNow() {
+        guard let connection else {
+            return
+        }
+        liveness.probe()
+        watchLiveness(of: connection)
+    }
+
+    /// Data arrived from the PC on another connection of this session, or it took some: it is there.
+    public func noteActivity() {
+        liveness.heard(at: .now)
     }
 
     /// Sends a message.
@@ -113,8 +157,18 @@ public final class WiFiChannel {
             throw FenpoActionError.notConnected
         }
         let envelope = sequencer.envelope(body, replyTo: replyTo)
-        try await connection.send(envelope)
+        try await send(envelope, on: connection)
         return envelope.id
+    }
+
+    /// A connection that refuses a message is gone; a message that is too large is not its fault.
+    private func send(_ envelope: Fenpo_V1_Envelope, on connection: TLSControlConnection) async throws {
+        do {
+            try await connection.send(envelope)
+        } catch let error as TLSConnectionError {
+            lost(connection, reason: String(describing: error))
+            throw error
+        }
     }
 
     /// Sends a request and waits for the Envelope that answers it (`reply_to` is its id). The wait
@@ -140,7 +194,7 @@ public final class WiFiChannel {
             waiters[waiterID] = ({ $0.replyTo == requestID }, continuation)
             Task {
                 do {
-                    try await connection.send(envelope)
+                    try await self.send(envelope, on: connection)
                 } catch {
                     self.fail(waiter: waiterID, with: error)
                 }
@@ -181,25 +235,60 @@ public final class WiFiChannel {
             while !Task.isCancelled {
                 do {
                     let envelope = try await connection.receive()
-                    self?.handle(envelope)
+                    guard let self, self.connection === connection else {
+                        return
+                    }
+                    liveness.heard(at: .now)
+                    handle(envelope)
                 } catch {
-                    self?.log.info("Wi-Fi channel closed: \(String(describing: error))")
-                    self?.closed()
+                    self?.lost(connection, reason: String(describing: error))
                     return
                 }
             }
         }
     }
 
-    private func startKeepAlive() {
-        keepAliveTask = Task { [weak self] in
+    private func watchLiveness(of connection: TLSControlConnection) {
+        livenessTask?.cancel()
+        livenessTask = Task { [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(30))
-                var ping = Fenpo_V1_Ping()
-                ping.nonce = UInt64.random(in: 1...UInt64.max)
-                _ = try? await self?.send(.ping(ping))
+                guard let pause = self?.checkLiveness(of: connection) else {
+                    return
+                }
+                try? await Task.sleep(for: pause)
             }
         }
+    }
+
+    /// Does what `liveness` says and returns how long to wait before the next look; `nil` when the
+    /// connection is not this channel's any more.
+    private func checkLiveness(of connection: TLSControlConnection) -> Duration? {
+        guard self.connection === connection else {
+            return nil
+        }
+        switch liveness.next(at: .now) {
+        case .wait(let duration):
+            return duration
+        case .ping:
+            var ping = Fenpo_V1_Ping()
+            ping.nonce = UInt64.random(in: 1...UInt64.max)
+            Task {
+                _ = try? await self.send(.ping(ping))
+            }
+            return ChannelLiveness.answerLimit
+        case .close:
+            lost(connection, reason: "no answer from the PC")
+            return nil
+        }
+    }
+
+    /// The connection broke. A report about one that was already replaced changes nothing.
+    private func lost(_ connection: TLSControlConnection, reason: String) {
+        guard self.connection === connection else {
+            return
+        }
+        log.info("Wi-Fi channel closed: \(reason)")
+        closed()
     }
 
     private func handle(_ envelope: Fenpo_V1_Envelope) {
@@ -228,7 +317,13 @@ public final class WiFiChannel {
     }
 
     private func closed() {
-        keepAliveTask?.cancel()
+        receiveTask?.cancel()
+        livenessTask?.cancel()
+        if let connection {
+            Task {
+                await connection.cancel()
+            }
+        }
         connection = nil
         session = nil
         endpoint = nil
