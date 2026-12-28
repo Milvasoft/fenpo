@@ -272,7 +272,7 @@ public final class CameraService {
             }
         }
         sender.start()
-        log.info("Media connection open to \(connection.endpoint.description)")
+        log.info("Media connection open to \(connection.name)")
         return sender
     }
 

@@ -28,6 +28,9 @@ public struct DataChannel: Sendable {
 
     /// Id source of this connection, already past the `Hello`.
     public var sequencer: EnvelopeSequencer
+
+    /// Address of the PC's control server; data and media connections go there too.
+    public let endpoint: Endpoint
 }
 
 /// Opens the Wi-Fi control connection (path ④) to the paired PC from any process, including the
@@ -68,7 +71,7 @@ public struct DataChannelClient: Sendable {
                     try await connection.receive()
                 }
                 let session = try Handshake.negotiate(local: hello, remote: answer)
-                return DataChannel(connection: connection, session: session, sequencer: sequencer)
+                return DataChannel(connection: connection, session: session, sequencer: sequencer, endpoint: endpoint)
             } catch {
                 log.info("No data channel at \(endpoint.description): \(String(describing: error))")
                 await connection.cancel()

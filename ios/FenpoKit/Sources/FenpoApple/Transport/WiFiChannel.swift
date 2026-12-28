@@ -80,7 +80,7 @@ public final class WiFiChannel {
                 connection = channel.connection
                 session = channel.session
                 sequencer = channel.sequencer
-                endpoint = channel.connection.endpoint
+                endpoint = channel.endpoint
                 state = .connected
                 startReceiving(channel.connection)
                 startKeepAlive()

@@ -16,6 +16,9 @@ public enum TLSConnectionError: Error, Equatable, Sendable {
 
     /// Network.framework reported an error.
     case network(String)
+
+    /// The device that answered has another certificate than the pinned one.
+    case certificateMismatch
 }
 
 /// One TLS 1.3 control connection to the PC (path ④): pinned server certificate, the phone's
@@ -28,9 +31,11 @@ public actor TLSControlConnection {
     private var decoder = EnvelopeFrameDecoder()
     private var pending: [[UInt8]] = []
     private let log = FenpoLog("TLS")
+    /// Waits for the handshake in `start()`; the certificate check can end it early.
+    private let opening: Once<Void>
 
-    /// Endpoint this connection goes to.
-    public nonisolated let endpoint: Endpoint
+    /// Where this connection goes, for the log.
+    public nonisolated let name: String
 
     /// Prepares a connection; nothing happens until `start()`.
     /// - Parameters:
@@ -38,7 +43,17 @@ public actor TLSControlConnection {
     ///   - pinnedServerSHA256: SHA-256 of the PC certificate (from the QR code or the pairing record).
     ///   - identity: The phone's identity, presented as client certificate.
     public init(endpoint: Endpoint, pinnedServerSHA256: [UInt8], identity: DeviceIdentity) {
-        self.endpoint = endpoint
+        let opening = Once<Void>()
+        self.opening = opening
+        name = endpoint.description
+        connection = NWConnection(
+            host: NWEndpoint.Host(endpoint.host),
+            port: NWEndpoint.Port(rawValue: endpoint.port) ?? .any,
+            using: Self.makeParameters(pinnedServerSHA256: pinnedServerSHA256, identity: identity, opening: opening)
+        )
+    }
+
+    private static func makeParameters(pinnedServerSHA256: [UInt8], identity: DeviceIdentity, opening: Once<Void>) -> NWParameters {
         let tls = NWProtocolTLS.Options()
         let options = tls.securityProtocolOptions
         sec_protocol_options_set_min_tls_protocol_version(options, .TLSv13)
@@ -48,33 +63,41 @@ public actor TLSControlConnection {
         }
         let verifyQueue = DispatchQueue(label: "com.fenpo.tls.verify")
         sec_protocol_options_set_verify_block(options, { _, trust, complete in
-            complete(Self.matches(trust: trust, pinned: pinnedServerSHA256))
+            let isPinned = Self.matches(trust: trust, pinned: pinnedServerSHA256)
+            if !isPinned {
+                opening.resume(throwing: TLSConnectionError.certificateMismatch)
+            }
+            complete(isPinned)
         }, verifyQueue)
-
-        let parameters = NWParameters(tls: tls, tcp: NWProtocolTCP.Options())
-        connection = NWConnection(
-            host: NWEndpoint.Host(endpoint.host),
-            port: NWEndpoint.Port(rawValue: endpoint.port) ?? .any,
-            using: parameters
-        )
+        return NWParameters(tls: tls, tcp: NWProtocolTCP.Options())
     }
 
-    /// Connects and completes the TLS handshake.
-    public func start() async throws {
-        let once = Once<Void>()
+    /// Connects and completes the TLS handshake. Call once.
+    /// - Parameter onLocalNetworkQuestion: Called with whether iOS holds the connection back for the
+    ///   local network permission: while its prompt is open, and after it was refused.
+    public func start(onLocalNetworkQuestion: @escaping @Sendable (Bool) -> Void = { _ in }) async throws {
+        let once = opening
+        let connection = connection
         try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Swift.Error>) in
                 once.set(continuation)
-                connection.stateUpdateHandler = { state in
+                guard !Task.isCancelled else {
+                    once.resume(throwing: CancellationError())
+                    return
+                }
+                connection.pathUpdateHandler = { path in
+                    onLocalNetworkQuestion(path.unsatisfiedReason == .localNetworkDenied)
+                }
+                connection.stateUpdateHandler = { [weak connection] state in
                     switch state {
                     case .ready:
                         once.resume(returning: ())
                     case .failed(let error):
                         once.resume(throwing: TLSConnectionError.network(String(describing: error)))
                     case .waiting:
-                        // Also the state while iOS shows the local network prompt; the caller's
-                        // timeout decides when to give up.
-                        break
+                        // Also the state while iOS shows the local network prompt; the caller
+                        // decides when to give up.
+                        onLocalNetworkQuestion(connection?.currentPath?.unsatisfiedReason == .localNetworkDenied)
                     case .cancelled:
                         once.resume(throwing: TLSConnectionError.cancelled)
                     default:
@@ -85,8 +108,25 @@ public actor TLSControlConnection {
             }
         } onCancel: {
             connection.cancel()
+            once.resume(throwing: CancellationError())
         }
-        log.info("TLS ready to \(self.endpoint.description)")
+        log.info("TLS ready to \(self.name)")
+    }
+
+    /// Tries again at once when the connection waits, e.g. for the local network permission.
+    public func retryIfWaiting() {
+        if case .waiting = connection.state {
+            connection.restart()
+        }
+    }
+
+    /// Address this connection reached, once it is ready. `nil` for anything but IPv4: the PC
+    /// listens on IPv4 only.
+    public var remoteEndpoint: Endpoint? {
+        guard case .hostPort(let host, let port)? = connection.currentPath?.remoteEndpoint, case .ipv4(let address) = host else {
+            return nil
+        }
+        return Endpoint(host: address.rawValue.map { String($0) }.joined(separator: "."), port: port.rawValue)
     }
 
     /// Sends one Envelope.
