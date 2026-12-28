@@ -17,9 +17,15 @@ Kısaca: Android, iPhone'dan daha çok şeye izin veriyor (bildirimlere yazılı
 Kaynaklar: [Companion device pairing](https://developer.android.com/develop/connectivity/bluetooth/companion-device-pairing), [CompanionDeviceManager](https://developer.android.com/reference/android/companion/CompanionDeviceManager), [ObservingDevicePresenceRequest.Builder](https://developer.android.com/reference/android/companion/ObservingDevicePresenceRequest.Builder), [CompanionDeviceService](https://developer.android.com/reference/android/companion/CompanionDeviceService), [DevicePresenceEvent](https://developer.android.com/reference/android/companion/DevicePresenceEvent), [AssociationRequest](https://developer.android.com/reference/android/companion/AssociationRequest), [Manifest.permission](https://developer.android.com/reference/android/Manifest.permission), [AOSP AndroidManifest.xml](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/core/res/AndroidManifest.xml)
 
 ## 2. Arka planda ayakta kalma: ön plan servisi ve sürüm kuralları
-**Karar: PC yakındayken tek bir `connectedDevice` ön plan servisi çalışır; BLE bağlantısı ve TLS kontrol bağlantısı bu serviste yaşar. Servis CDM varlık olayıyla başlar, PC kaybolunca durur. Samsung ve Xiaomi için kurulumda ek bir pil adımı var.**
+**Karar: Eşleşmiş bir PC olduğu sürece tek bir `connectedDevice` ön plan servisi çalışır; BLE bağlantısı ve TLS kontrol bağlantısı bu serviste yaşar. Servis her fırsatta başlar, sadece PC unutulunca ya da CDM ilişkisi kaldırılınca durur. Samsung ve Xiaomi için kurulumda ek bir pil adımı var.**
+- **Değişen karar (Aralık 2026):** Önceden servis CDM varlık olayıyla başlıyor, "kayboldu" gelince duruyordu. "Kayboldu" sadece Android'in PC'nin BLE reklamını bir süre duymadığını söyler; PC o sırada Wi‑Fi'de olabilir ve çalışan bağlantı kapanıyordu. Artık yalnızca bir ipucu: Bluetooth bağlı değilse onun denemeleri seyrekleşir, Wi‑Fi'ye dokunulmaz.
+- **Başlatan olaylar** (`ConnectionPolicy`, tablo testli): uygulama öne gelince, Wi‑Fi eşleşmesi bitince (Bluetooth adımı yarım kalsa da), telefon açılınca (`BOOT_COMPLETED`), uygulama güncellenince, PC görününce. Servis zaten çalışıyorsa bekleme kısalır ve hemen denenir.
+- **Bağlantılar servisten ayrı** (`PcConnection`): saklı eşleşmeyi izler. Yeniden eşleşince eski anahtarlı bağlantılar biter, yenileri başlar; Bluetooth adresi sonradan gelince Wi‑Fi kopmadan eklenir. BLE sayaçları ait oldukları eşleşmeyle yazılır, eski bir bağlantının geç yazması yok sayılır.
+- **"Yakındaki cihazlar" izni yoksa** servis bu manifestle başlayamaz (aşağıdaki ön koşul). Bağlantı uygulama açıkken servissiz çalışır, ana ekran nedenini söyler. Android 17'de aynı izin grubu yerel ağı da kapattığı için (§3) Wi‑Fi de çalışmayabilir. `CHANGE_NETWORK_STATE` (normal izin) bildirilirse ön koşul Bluetooth izni olmadan da sağlanır; denenmedi, açık seçenek.
+- **Sessiz kip:** 15 dakika hiçbir yol yoksa denemeler 15 dakikada bire iner. Ağ değişikliği, PC'nin görünmesi, ekranın açılması ve uygulamanın açılması hemen denetir.
+- **Reddedilen başlatma:** `startForegroundService` ve `startForeground` `ForegroundServiceStartNotAllowedException` ile `SecurityException` atabilir; ikisi de yakalanır, uygulama açıksa bağlantı servissiz çalışır, değilse sonraki olay yeniden dener. İzin, servis istenmeden önce sorulur: istenip ön plana geçemeyen servis uygulamayı çökertir.
 - `connectedDevice` (API 34+ zorunlu tür): `FOREGROUND_SERVICE_CONNECTED_DEVICE` + ön koşul izinlerinden biri (`BLUETOOTH_CONNECT`, `CHANGE_NETWORK_STATE` vb.). Bu türde süre sınırı yok. Google'ın kendi belgesi bu tür için CDM varlık API'sini öneriyor.
-- Arka plandan FGS başlatma (API 31+) yasak; istisnalar arasında CDM ilişkisi + `REQUEST_COMPANION_START_FOREGROUND_SERVICES_FROM_BACKGROUND` ve pil optimizasyonu muafiyeti var. `BOOT_COMPLETED`'tan `connectedDevice` başlatılabiliyor (Android 15 yasağı dataSync, camera, mediaProjection vb. için).
+- Arka plandan FGS başlatma (API 31+) yasak; istisnalar arasında CDM ilişkisi + `REQUEST_COMPANION_START_FOREGROUND_SERVICES_FROM_BACKGROUND` ve pil optimizasyonu muafiyeti var. `BOOT_COMPLETED`'tan `connectedDevice` başlatılabiliyor (Android 15 yasağı dataSync, camera, mediaProjection vb. için). `MY_PACKAGE_REPLACED` de istisna. `BOOT_COMPLETED` ilk kilit açmadan sonra gelir. **Emin olunmayan:** sistemin öldürdüğü servisi `START_STICKY` ile yeniden başlatmasının ön plana izin verip vermediği, Xiaomi gibi üreticilerin açılış yayınını "Otomatik başlatma" kapalıyken iletip iletmediği (§21, B1 ve B2).
 - `dataSync` kullanılmaz: Android 15'ten beri 24 saatte 6 saat sınırı var.
 - Android 16: iş (job) kotaları ön plan servisiyle eş zamanlı çalışan işlere de uygulanıyor; uzun iş WorkManager'a verilmez. Android 17: RAM tabanlı bellek sınırları, arka planda ses için görünürken başlatılmış FGS, `IntentSender` için BAL kısıtı. Yeni bir FGS süre sınırı yok.
 - Sürekli bildirim zorunlu. Tasarımda onu işe yarar kılıyoruz: bağlantı durumu + "Panoyu gönder" ve "PC'yi kilitle" eylemleri (`design/android/android.html`).
@@ -37,7 +43,7 @@ Kaynaklar: [Local network permission](https://developer.android.com/privacy-and-
 
 ## 4. BLE kanalı: Windows `GattServiceProvider`'a merkez olarak bağlanma
 **Karar: Çalışıyor; cihazda doğrulanacak (A1, A2). İlk bağlantı ön planda doğrudan (`autoConnect=false`, `TRANSPORT_LE`), bağ kurulduktan sonra bağlantı servisi `autoConnect=true` ile tutar. Bağ, şifreli `rx`/`tx` karakteristiğine erişimle tetiklenir. Yakınlık için RSSI'yi telefon ölçüp kanaldan gönderir.**
-- `autoConnect=false` doğrudan bağlanır, kopunca yeniden denemez; `true` cihaz görününce bağlanır ve kopmadan sonra kendisi dener, ama süreç ölünce bağlantı da gider. Bu yüzden bağlantı `connectedDevice` servisinde yaşar, servisi CDM varlık olayı ayakta tutar (§1, §2).
+- `autoConnect=false` doğrudan bağlanır, kopunca yeniden denemez; `true` cihaz görününce bağlanır ve kopmadan sonra kendisi dener, ama süreç ölünce bağlantı da gider. Bu yüzden bağlantı `connectedDevice` servisinde yaşar (§2).
 - API 37'de yeni `connectGatt(BluetoothGattConnectionSettings, Executor, Callback)`: `setAutoConnectEnabled`, `setTransport`, `setAutomaticMtuEnabled` (varsayılan açık), `setRssiThresholdDbm`. Eski dört parametreli `connectGatt` 37'de kullanımdan kalktı; 33–36 için o kullanılır.
 - **MTU:** Android 14'ten beri ilk `requestMtu` her zaman 517 ister, sonrakileri yok sayar; sonuç min(517, Windows'un MTU'su). Parça boyutu `onMtuChanged`'den (MTU − 3). Windows tarafı `tx` bildiriminde istemci başına `MaxNotificationSize`'a bakmalı.
 - API 33 GATT API'leri: `writeCharacteristic(ch, value, writeType)` ve `writeDescriptor` `int` durum kodu döndürüyor (`ERROR_GATT_WRITE_REQUEST_BUSY`), `onCharacteristicChanged` değeri parametre olarak veriyor. Bildirim için CCCD'ye (0x2902) yazmak şart. Bütün GATT işlemleri tek kuyrukta sıralı (S1'deki Control Point dersiyle aynı).
@@ -148,8 +154,11 @@ Kaynaklar: [KeyGenParameterSpec](https://raw.githubusercontent.com/aosp-mirror/p
 - Kontrol bağlantısında zarf sınırı PC ile aynı: 1 MB.
 
 ### Wi‑Fi kanalı (Aşama C, uygulandı)
-- `ConnectionService` iki yolu yan yana çalıştırır: BLE (③) ve Wi‑Fi TLS (④). Biri açıkken telefon bağlı sayılır. Her bağlantı `Hello` ile başlar; PC'nin `Hello`'su gelince 30 saniyede bir `Ping` atılır, 10 saniyede `Pong` gelmezse yol yeniden kurulur.
-- Wi‑Fi yolu Wi‑Fi veya Ethernet ağı varken çalışır (internet şartı yok), soket o ağa bağlanır. Sırayla saklı adresler denenir, hiçbiri cevap vermezse 8 saniye DNS-SD (`_fenpo._tcp`, TXT `id` = PC kimliği). Cevap veren adres listenin başına yazılır. Ulaşılamazsa 5 saniyeden 5 dakikaya kadar artan aralıkla yeniden denenir; ağ değişince ve PC BLE üzerinden `DeviceState.addresses` gönderince hemen. PC `ERROR_CODE_NOT_PAIRED` derse Wi‑Fi yolu durur.
+- `PcConnection` iki yolu yan yana çalıştırır: BLE (③) ve Wi‑Fi TLS (④). Biri açıkken telefon bağlı sayılır. Her bağlantı `Hello` ile başlar ve ancak PC'nin `Hello`'su gelince "bağlı" sayılır; 15 saniyede gelmezse durum "yanıt yok" olur ve 2 dakika beklenir. Sonra 30 saniyede bir `Ping` atılır; 10 saniyede `Pong` gelmezse hemen ikincisi, o da cevapsız kalırsa yol yeniden kurulur.
+- Wi‑Fi yolu Wi‑Fi veya Ethernet ağı varken çalışır (internet şartı yok), soket o ağa bağlanır. Sırayla saklı adresler denenir, hiçbiri cevap vermezse 8 saniye DNS-SD (`_fenpo._tcp`, TXT `id` = PC kimliği). Cevap veren adres listenin başına yazılır. Ulaşılamazsa 5 saniyeden 30 saniyeye kadar artan aralıkla yeniden denenir (BLE 1–60 saniye); ağ değişince ve PC BLE üzerinden `DeviceState.addresses` gönderince hemen. Yeni bir ağ çalışan bağlantıyı bozmaz; ağ kaybolunca ya da PC orada bulunamayınca ötekine geçilir.
+- PC `ERROR_CODE_NOT_PAIRED` derse durum "eşleşme yok" olur, ana ekran *Yeniden eşleştir* gösterir, denemeler 15 dakikada bire iner. BLE'de PC bunu söyleyemez (anahtarı yoksa mesajı okuyamaz); telefon, Wi‑Fi "eşleşme yok" derken BLE iki kez sessiz kalırsa aynı sonuca varır. Telefondaki Bluetooth bağı silinirse BLE denemeleri durur ve yeniden eşleştirme istenir.
+- **Bu bilgisayarı unut** (Ayarlar): bağlantılar, saklı anahtar ve sayaçlar, CDM ilişkisi ve paylaşım hedefi silinir. PC tarafı ve Android'in Bluetooth eşleşmesi kullanıcıya kalır; pencere ikisini de söyler.
+- **PC adı** (`PcName`): QR'daki ad eski Windows sürümlerinde 15 karakterde kesilmiş olabilir. Adlar eşitse ya da kısası en az 15 karakterken biri ötekinin başıysa tutar; i, İ, ı ve I aynı harf sayılır. Bu adla PC bulunamazsa ad olmadan bir kez daha aranır: Android 12'de 15 saniye sonra, 13+'da sistem penceresinin kendi süresi (yaklaşık 20 saniye) dolunca.
 - Telefon `CAPABILITY_DEVICE_STATE` sunar ve PC de sunuyorsa `DeviceState`'i (pil, şarj, Rahatsız Etmeyin) `Hello`'dan sonra ve her değişiklikte en iyi yoldan gönderir: Wi‑Fi, yoksa BLE.
 - Kalıcı bildirim yolu söyler: "Bağlı, Bluetooth", "Bağlı, Wi‑Fi", "Bağlı, Bluetooth ve Wi‑Fi".
 
@@ -296,6 +305,26 @@ Gerçek telefon (DECISIONS #27) ve Windows'ta Fenpo BLE çevre birimi (S4'ün Wi
 | A6 | Kamera FGS'si ekran kapalıyken | Web kamerası telefon kilitlenince sürüyor mu | "Ekranı karart" modu ekran açık kalarak |
 
 A3 emülatörde de yapılabilir; diğerleri gerçek Bluetooth istiyor.
+
+### Açık: bağlantının ayakta kalması ve onarım (Aralık 2026)
+
+Kod yazıldı, birim testleri var; aşağıdakilerin hiçbiri cihazda denenmedi.
+
+| # | Deneme | Beklenen |
+|---|---|---|
+| B1 | Telefonu yeniden başlat, kilidini aç, Fenpo'yu açma. Android 12, 14, 15, 16; bir de Xiaomi | Bildirim kendiliğinden gelir, bağlanır; log'da reddedilen başlatma yok |
+| B2 | Uygulama sürecini öldür (`adb shell am kill`, Xiaomi'de son uygulamalardan silmek), sonra Fenpo'yu aç | Başka bir işlem olmadan bağlanır, çökme yok |
+| B3 | PC masadayken 8 saat log: "PC disappeared" geliyor mu | Gelse de Wi‑Fi bağlantısı kopmaz |
+| B4 | Bluetooth adımını iptal et, eşleştirme ekranından çık | Wi‑Fi ile bağlı kalır |
+| B5 | "Yakındaki cihazlar" iznini kapat, Fenpo'yu aç, kapat, izni geri ver. Android 12 ve 17 | Açıkken Wi‑Fi (17'de belki değil), ana ekranda nedeni; izin gelince servis başlar; çökme yok |
+| B6 | Servis çalışırken aynı PC ile ve başka bir PC ile yeniden eşleş | Yeni anahtar hemen kullanılır, eski ilişki silinir |
+| B7 | PC'de telefonun eşleşmesini kaldır | Telefon iki yolda da "bağlı" demez, *Yeniden eşleştir* gösterir |
+| B8 | Android'in Bluetooth ayarlarında PC'yi unut | BLE denemeleri durur, onarım gösterilir, Wi‑Fi sürer. Android dönen adresle `ACTION_BOND_STATE_CHANGED` gönderiyor mu |
+| B9 | *Bu bilgisayarı unut*, sonra yeniden eşleş | Bildirim ve CDM ilişkisi gider; yeniden eşleşme çalışır |
+| B10 | Adı 15 karakterden uzun bir PC; sonra adı değiştirilmiş bir PC. Android 12 ve 13+ | İlk aramada bulunur; ikincisinde ikinci pencere açılır. Android 12 ikinci `associate` çağrısını kabul ediyor mu, 13+ süre dolunca 2 sonucunu veriyor mu |
+| B11 | Telefonun Wi‑Fi'sini 10 saniye kapat; Bluetooth'u kapat aç; ikinci bir ağ (Ethernet) tak | Yollar saniyeler içinde döner; ikinci ağ çalışan bağlantıyı kesmez |
+| B12 | Ekran 1 saat kapalı, sonra PC'den çaldır. Pixel ya da Samsung ve Xiaomi | Telefon çalar |
+| B13 | PC'yi 20 dakika kapat, sonra aç | Bildirim "PC bekleniyor" olur; PC açılınca varlık olayıyla ya da en geç 15 dakikada bağlanır |
 
 ### Sonuçlar (16 Ekim, Galaxy S10+ SM-G975F, Android 12 / API 31, One UI; PC'de S4 PeripheralSpike, MediaTek adaptör)
 
