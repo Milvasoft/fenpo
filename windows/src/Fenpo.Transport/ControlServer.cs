@@ -11,6 +11,7 @@ using Fenpo.Core.Transfers;
 using Fenpo.Protocol.V1;
 using Google.Protobuf;
 using Microsoft.Extensions.Logging;
+using Ping = Fenpo.Protocol.V1.Ping;
 
 namespace Fenpo.Transport;
 

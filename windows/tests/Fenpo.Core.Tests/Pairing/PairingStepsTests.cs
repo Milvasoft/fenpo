@@ -51,8 +51,7 @@ public sealed class PairingStepsTests
     }
 
     [Fact]
-    public void BluetoothThatIsOffCanStillBeTurnedOn() =>
-        Check(_android with { Paired = true, AppConnected = true, Bluetooth = BluetoothState.Off }, Unavailable, Done, StillPossible, Unavailable, StillPossible, Connected);
+    public void BluetoothThatIsOffCanStillBeTurnedOn() => Check(_android with { Paired = true, AppConnected = true, Bluetooth = BluetoothState.Off }, Unavailable, Done, StillPossible, Unavailable, StillPossible, Connected);
 
     [Fact]
     public void AnIphoneWithTheAppIsDoneWithTheAppOrNotifications()
@@ -72,8 +71,7 @@ public sealed class PairingStepsTests
     }
 
     [Fact]
-    public void WithoutAnAdapterAnIphoneHasOnlyTheApp() =>
-        Check(_iphoneApp with { Paired = true, AppConnected = true, Bluetooth = BluetoothState.NoAdapter }, Unavailable, Done, Unavailable, Unavailable, Unavailable, Connected);
+    public void WithoutAnAdapterAnIphoneHasOnlyTheApp() => Check(_iphoneApp with { Paired = true, AppConnected = true, Bluetooth = BluetoothState.NoAdapter }, Unavailable, Done, Unavailable, Unavailable, Unavailable, Connected);
 
     [Fact]
     public void ABrokenBluetoothPairingDoesNotUndoTheApp()
@@ -95,9 +93,7 @@ public sealed class PairingStepsTests
     }
 
     [Fact]
-    public void ABrokenPairingIsNotAFoundPhone() =>
-        Check(_iphone with { Paired = true, Broken = true, Notifications = true }, Done, Current, Current, Pending, Pending, NeedsRepair);
+    public void ABrokenPairingIsNotAFoundPhone() => Check(_iphone with { Paired = true, Broken = true, Notifications = true }, Done, Current, Current, Pending, Pending, NeedsRepair);
 
-    private static void Check(PairingSituation now, PairingStepState phonePage, PairingStepState pair, PairingStepState bluetooth, PairingStepState notifications, PairingStepState messages, PairingStage stage) =>
-        Assert.Equal(new PairingSteps(phonePage, pair, bluetooth, notifications, messages, stage), PairingSteps.For(now));
+    private static void Check(PairingSituation now, PairingStepState phonePage, PairingStepState pair, PairingStepState bluetooth, PairingStepState notifications, PairingStepState messages, PairingStage stage) => Assert.Equal(new PairingSteps(phonePage, pair, bluetooth, notifications, messages, stage), PairingSteps.For(now));
 }
