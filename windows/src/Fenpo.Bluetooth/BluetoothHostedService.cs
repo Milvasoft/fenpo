@@ -42,11 +42,35 @@ public sealed class BluetoothHostedService(
     private readonly ISettingsStore _settings = settings;
     private readonly ILogger<BluetoothHostedService> _logger = logger;
     private readonly SemaphoreSlim _relocate = new(0, 1);
+    private readonly SemaphoreSlim _searchNow = new(0, 1);
+    private readonly ChannelSupervisor _supervisor = new(channel.StartAsync, channel.StopAsync, logger);
+    private readonly RadioWatcher _radio = new(logger);
+    private volatile bool _radioWasOff;
+
+    /// <summary>
+    /// Raised on a background thread when <see cref="ChannelState"/> changed.
+    /// </summary>
+    public event EventHandler<BluetoothState>? ChannelStateChanged;
 
     /// <summary>
     /// Gets the phone in use, once found.
     /// </summary>
     public PairedPhone? Phone { get; private set; }
+
+    /// <summary>
+    /// Gets what Bluetooth on this PC can do for the Fenpo channel.
+    /// </summary>
+    public BluetoothState ChannelState => _supervisor.State;
+
+    /// <summary>
+    /// The PC woke up: Windows keeps neither the Fenpo service nor the link to the iPhone reliably through sleep, so
+    /// both are made again.
+    /// </summary>
+    public void OnWake()
+    {
+        _supervisor.Rebuild();
+        _ = ReopenLinkAsync("the PC woke up");
+    }
 
     /// <summary>
     /// Removes the iPhone's Bluetooth pairing from Windows (its LE and classic records), and those of iPhones whose bond
@@ -119,8 +143,6 @@ public sealed class BluetoothHostedService(
         _messages.Attach();
         _contacts.Attach();
 
-        // The Fenpo service is advertised all the time so the iPhone app can find and wake for this PC (S4).
-        await _channel.StartAsync();
         _channel.AndroidPhoneSeen += (sender, id) => OnAndroidPhoneSeen(id);
         _channel.IphoneSeen += (sender, id) => OnIphoneSeen(id);
         _link.ServicesReady += (sender, services) => OnServicesReady(services);
@@ -128,6 +150,28 @@ public sealed class BluetoothHostedService(
         _status.ActiveChanged += (sender, kind) => _ = UseMessagesOfAsync(kind);
         _status.Attach();
 
+        // The Fenpo service is advertised all the time so the iPhone app can find and wake for this PC (S4). It has its
+        // own loop: Bluetooth that is off or a failing adapter must not hold up the search for the iPhone, nor end it.
+        _channel.ServiceLost += (sender, args) => _supervisor.Rebuild();
+        _supervisor.StateChanged += (sender, state) => ChannelStateChanged?.Invoke(this, state);
+        _radio.TurnedOff += (sender, args) => OnRadioOff();
+        _radio.TurnedOn += (sender, args) => OnRadioOn();
+        _radio.Start();
+        var supervising = Task.Run(() => _supervisor.RunAsync(stoppingToken), CancellationToken.None);
+
+        try
+        {
+            await SearchAsync(stoppingToken);
+        }
+        finally
+        {
+            _radio.Dispose();
+            await supervising;
+        }
+    }
+
+    private async Task SearchAsync(CancellationToken stoppingToken)
+    {
         while (!stoppingToken.IsCancellationRequested)
         {
             try
@@ -165,7 +209,58 @@ public sealed class BluetoothHostedService(
                 _logger.LogError(exception, "Looking for the paired phone failed");
             }
 
-            await Task.Delay(_searchInterval, stoppingToken);
+            await _searchNow.WaitAsync(_searchInterval, stoppingToken);
+        }
+    }
+
+    private void OnRadioOff()
+    {
+        _radioWasOff = true;
+
+        // The service went with the radio; the start then finds Bluetooth off and says so.
+        _supervisor.Rebuild();
+    }
+
+    private void OnRadioOn()
+    {
+        _supervisor.TryNow();
+
+        // Also raised once at the start, when nothing has to be opened again.
+        if (_radioWasOff)
+        {
+            _radioWasOff = false;
+            _ = ReopenLinkAsync("Bluetooth is back");
+        }
+    }
+
+    // The iPhone in use is opened again; without one the search goes on at once.
+    private async Task ReopenLinkAsync(string reason)
+    {
+        if (Phone is null)
+        {
+            Release(_searchNow);
+            return;
+        }
+
+        try
+        {
+            await _link.ReopenAsync(reason);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(exception, "Opening the iPhone again failed");
+        }
+    }
+
+    private static void Release(SemaphoreSlim semaphore)
+    {
+        try
+        {
+            semaphore.Release();
+        }
+        catch (SemaphoreFullException)
+        {
+            // Asked for already.
         }
     }
 

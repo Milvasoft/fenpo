@@ -21,6 +21,10 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W11 | Telefon ekle › QR kodu | Bir kere **Reddet** de; bir kere 60 sn yanıt verme; bir kere yenilenmiş kodun, bir kere kullanılmış kodun fotoğrafını okut | Her seferinde ekranda ayrı neden yazar; yanıt verilmeyince soru penceresi kendiliğinden kapanır | — |
 | W12 | Telefon ekle › QR kodu | Eşleşmiş telefonda Fenpo'yu silip yeniden kur, kodu okut (telefon aynı kimliği verirse) | Eski eşleşmeyi Ayarlar › Cihaz'dan kaldırmasını söyler; kaldırınca eşleşir | — |
 | W13 | Telefon ekle, uygulamasız iPhone | Android telefon bağlıyken iPhone'u Windows'tan eşleştir, bildirimlere izin ver | Adımlar Android'e göre değil iPhone'a göre ilerler, sonunda ekran kapanır | — |
+| W14 | — | Bluetooth kapalıyken Fenpo'yu başlat, 1 dakika sonra Bluetooth'u aç | 10 sn içinde kayıtta "Fenpo BLE channel advertised"; telefondaki Fenpo Bluetooth'la bağlanır | — |
+| W15 | — | Telefon bağlıyken bilgisayarın Bluetooth'unu kapatıp aç, üç kere | Her seferinde telefon geri gelir; nRF Connect gibi bir tarayıcıda Fenpo servisi bir kere görünür | — |
+| W16 | — | Bilgisayarı 10 dakika uyut, uyandır (hem klasik uyku S3 hem modern bekleme) | Kayıtta "The PC woke up"; 1 dakika içinde iPhone bildirimleri ve telefondaki Fenpo geri gelir, servis yine bir tane | — |
+| W17 | USB Bluetooth adaptörü | Fenpo çalışırken adaptörü çıkar, tak | Kayıtta kanalın durumu "NoAdapter" ya da "Off", takınca "Running" | — |
 
 ## Aramalar
 

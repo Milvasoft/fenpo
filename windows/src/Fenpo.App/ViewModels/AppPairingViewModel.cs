@@ -2,6 +2,7 @@ using System.Runtime.InteropServices.WindowsRuntime;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Fenpo.App.Services;
+using Fenpo.Bluetooth;
 using Fenpo.Core.Channel;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Pairing;
@@ -27,6 +28,7 @@ public sealed partial class AppPairingViewModel : ObservableObject, IDisposable
     private readonly PairingTokens _tokens;
     private readonly IPhoneStatusSource _status;
     private readonly PhoneChannel _channel;
+    private readonly BluetoothHostedService _bluetooth;
     private readonly ISettingsStore _settings;
     private readonly LocalizationService _localization;
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
@@ -46,10 +48,12 @@ public sealed partial class AppPairingViewModel : ObservableObject, IDisposable
     /// <param name="tokens">One-time tokens.</param>
     /// <param name="status">Phone status (Bluetooth and notification steps).</param>
     /// <param name="channel">Channels to the phone (which of them is up).</param>
+    /// <param name="bluetooth">What Bluetooth on this PC can do.</param>
     /// <param name="settings">Settings store (setup finished).</param>
     /// <param name="localization">Texts.</param>
-    public AppPairingViewModel(ControlServer server, PairingTokens tokens, IPhoneStatusSource status, PhoneChannel channel, ISettingsStore settings, LocalizationService localization)
+    public AppPairingViewModel(ControlServer server, PairingTokens tokens, IPhoneStatusSource status, PhoneChannel channel, BluetoothHostedService bluetooth, ISettingsStore settings, LocalizationService localization)
     {
+        _bluetooth = bluetooth;
         _settings = settings;
         _server = server;
         _tokens = tokens;
@@ -230,6 +234,7 @@ public sealed partial class AppPairingViewModel : ObservableObject, IDisposable
             BluetoothLinked = status.BluetoothConnected || _channel.OnBluetooth(kind),
             Notifications = status.NotificationsAvailable,
             Messages = status.MessagesAvailable,
+            Bluetooth = _bluetooth.ChannelState,
         });
         Steps = steps;
         ScanStep = StepStates.Of(steps.Pair);

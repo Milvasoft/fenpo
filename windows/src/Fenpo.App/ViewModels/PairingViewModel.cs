@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Fenpo.Bluetooth;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Pairing;
 using Fenpo.Core.Settings;
@@ -31,6 +32,7 @@ public enum StepState
 public sealed partial class PairingViewModel : ObservableObject, IDisposable
 {
     private readonly IPhoneStatusSource _status;
+    private readonly BluetoothHostedService _bluetooth;
     private readonly ISettingsStore _settings;
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private readonly DispatcherQueueTimer _poll;
@@ -42,9 +44,11 @@ public sealed partial class PairingViewModel : ObservableObject, IDisposable
     /// Initializes a new instance of the <see cref="PairingViewModel"/> class.
     /// </summary>
     /// <param name="status">Phone status.</param>
+    /// <param name="bluetooth">What Bluetooth on this PC can do.</param>
     /// <param name="settings">Settings store.</param>
-    public PairingViewModel(IPhoneStatusSource status, ISettingsStore settings)
+    public PairingViewModel(IPhoneStatusSource status, BluetoothHostedService bluetooth, ISettingsStore settings)
     {
+        _bluetooth = bluetooth;
         _status = status;
         _settings = settings;
         _status.Changed += OnStatusChanged;
@@ -182,6 +186,7 @@ public sealed partial class PairingViewModel : ObservableObject, IDisposable
             BluetoothLinked = status.BluetoothConnected,
             Notifications = status.NotificationsAvailable,
             Messages = status.MessagesAvailable,
+            Bluetooth = _bluetooth.ChannelState,
         });
         Steps = steps;
         PhoneFound = steps.Pair == PairingStepState.Done;

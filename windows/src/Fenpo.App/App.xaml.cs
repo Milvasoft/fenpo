@@ -127,6 +127,7 @@ public partial class App : Application
                 .AddHostedService<MediaStreamRouter>()
                 .AddSingleton<ControlServer>()
                 .AddHostedService<TransportHostedService>()
+                .AddHostedService<WakeService>()
                 .AddSingleton<PhoneActions>()
                 .AddHostedService(sp => sp.GetRequiredService<PhoneActions>())
                 .AddSingleton<ClipboardSync>()
