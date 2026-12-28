@@ -1,5 +1,6 @@
 package com.fenpo.android.feature.home
 
+import com.fenpo.android.core.connection.ConnectionProblem
 import java.time.Instant
 
 /**
@@ -28,6 +29,7 @@ data class HomeUiState(
  * The PC card at the top of the home screen.
  *
  * @property osLabel Operating system as reported in `Hello`, e.g. "Windows 11"; `null` until known.
+ * @property problem What the user can do something about, if anything; also while one path works.
  */
 data class PcCardState(
     val name: String,
@@ -35,6 +37,7 @@ data class PcCardState(
     val connected: Boolean,
     val bluetooth: Boolean,
     val wifi: Boolean,
+    val problem: ConnectionProblem? = null,
 )
 
 /** "Notifications go to your PC" row. */

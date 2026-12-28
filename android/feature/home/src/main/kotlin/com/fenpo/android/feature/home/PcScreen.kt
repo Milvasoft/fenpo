@@ -49,6 +49,7 @@ fun PcRoute(
     modifier: Modifier = Modifier,
     onOpenTouchpad: () -> Unit = {},
     onOpenPresenter: () -> Unit = {},
+    onOpenPermissions: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
     pcViewModel: PcViewModel = hiltViewModel(),
 ) {
@@ -82,6 +83,7 @@ fun PcRoute(
         onVolume = { up -> run(0) { pcViewModel.volume(up) } },
         onOpenTouchpad = onOpenTouchpad,
         onOpenPresenter = onOpenPresenter,
+        onOpenPermissions = onOpenPermissions,
         modifier = modifier,
     )
 }
@@ -103,11 +105,16 @@ fun PcScreen(
     onVolume: (Boolean) -> Unit = {},
     onOpenTouchpad: () -> Unit = {},
     onOpenPresenter: () -> Unit = {},
+    onOpenPermissions: () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         FenpoRootTopBar(title = stringResource(R.string.pc_title))
         Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-            if (pc != null) PcCard(pc) else NotPairedCard(onPair = onPair)
+            if (pc != null) {
+                PcCard(pc, onPair = onPair, onOpenPermissions = onOpenPermissions)
+            } else {
+                NotPairedCard(onPair = onPair)
+            }
         }
         if (pc == null) return@Column
         tab.media?.let { media ->

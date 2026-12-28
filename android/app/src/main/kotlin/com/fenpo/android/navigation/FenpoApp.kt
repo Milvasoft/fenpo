@@ -137,6 +137,7 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                                 onOpenNotificationSettings = { backStack.add(NotificationAppsKey) },
                                 onOpenCamera = { context.startActivity(CameraActivity.intent(context)) },
                                 onOpenTransfer = { backStack.add(TransferDetailKey(it)) },
+                                onOpenPermissions = { backStack.add(PermissionsKey) },
                             )
                         }
                     }
@@ -156,6 +157,7 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                                 onPair = { backStack.add(ScannerKey) },
                                 onOpenTouchpad = { backStack.add(TouchpadKey) },
                                 onOpenPresenter = { backStack.add(PresenterKey) },
+                                onOpenPermissions = { backStack.add(PermissionsKey) },
                             )
                         }
                     }

@@ -26,16 +26,19 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.fenpo.android.core.connection.ConnectionProblem
 import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.LinkChip
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import com.fenpo.android.core.designsystem.theme.FenpoTheme
 
-/** The paired PC: connection state, name, operating system and active connection paths. */
+/** The paired PC: connection state, name, operating system, active connection paths and what is wrong. */
 @Composable
 internal fun PcCard(
     pc: PcCardState,
     modifier: Modifier = Modifier,
+    onPair: () -> Unit = {},
+    onOpenPermissions: () -> Unit = {},
 ) {
     val glow = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
     FenpoCard(modifier = modifier.fillMaxWidth()) {
@@ -81,6 +84,40 @@ internal fun PcCard(
                     )
                     LinkChip(label = stringResource(R.string.link_wifi), icon = FenpoIcons.Wifi, active = pc.wifi)
                 }
+            }
+            if (pc.problem != null) Problem(pc.problem, pc.name, onPair, onOpenPermissions)
+        }
+    }
+}
+
+/** Why the PC, or one path to it, is not there, and the way out. */
+@Composable
+private fun Problem(
+    problem: ConnectionProblem,
+    pcName: String,
+    onPair: () -> Unit,
+    onOpenPermissions: () -> Unit,
+) {
+    val text =
+        when (problem) {
+            ConnectionProblem.NOT_PAIRED -> stringResource(R.string.problem_not_paired, pcName)
+            ConnectionProblem.NEARBY_DEVICES_OFF -> stringResource(R.string.problem_nearby_devices)
+            ConnectionProblem.BOND_LOST -> stringResource(R.string.problem_bond_lost, pcName)
+            ConnectionProblem.NO_ANSWER -> stringResource(R.string.problem_no_answer, pcName)
+        }
+    Column(modifier = Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(text = text, style = MaterialTheme.typography.bodyMedium)
+        when (problem) {
+            ConnectionProblem.NOT_PAIRED, ConnectionProblem.BOND_LOST -> {
+                Button(onClick = onPair) { Text(stringResource(R.string.problem_pair_again)) }
+            }
+
+            ConnectionProblem.NEARBY_DEVICES_OFF -> {
+                Button(onClick = onOpenPermissions) { Text(stringResource(R.string.problem_open_permissions)) }
+            }
+
+            ConnectionProblem.NO_ANSWER -> {
+                Unit
             }
         }
     }

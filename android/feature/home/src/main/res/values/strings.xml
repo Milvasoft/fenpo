@@ -58,4 +58,10 @@
     <string name="pc_touchpad_summary">The phone as a touchpad</string>
     <string name="pc_presenter">Presentation remote</string>
     <string name="pc_presenter_summary">Next, previous and a laser pointer</string>
+    <string name="problem_not_paired">%1$s no longer knows this phone. Pair again to reconnect.</string>
+    <string name="problem_nearby_devices">The Nearby devices permission is off. Without it Fenpo cannot use Bluetooth or stay connected in the background.</string>
+    <string name="problem_bond_lost">The Bluetooth pairing with %1$s was removed on this phone. Pair again to get Bluetooth back.</string>
+    <string name="problem_no_answer">%1$s can be reached, but Fenpo does not answer there. Open Fenpo on the PC. If this stays, pair again with the + button on the home screen.</string>
+    <string name="problem_pair_again">Pair again</string>
+    <string name="problem_open_permissions">Open permissions</string>
 </resources>

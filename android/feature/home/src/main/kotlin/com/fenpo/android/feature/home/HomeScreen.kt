@@ -67,6 +67,7 @@ fun HomeRoute(
     modifier: Modifier = Modifier,
     onOpenCamera: () -> Unit = {},
     onOpenTransfer: (String) -> Unit = {},
+    onOpenPermissions: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -92,6 +93,7 @@ fun HomeRoute(
         onOpenNotificationSettings = onOpenNotificationSettings,
         modifier = modifier,
         onOpenTransfer = onOpenTransfer,
+        onOpenPermissions = onOpenPermissions,
         onQuickAction = { action ->
             when (action) {
                 QuickAction.SEND_CLIPBOARD -> {
@@ -130,6 +132,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     onQuickAction: (QuickAction) -> Unit = {},
     onOpenTransfer: (String) -> Unit = {},
+    onOpenPermissions: () -> Unit = {},
 ) {
     Column(
         modifier =
@@ -143,7 +146,11 @@ fun HomeScreen(
             }
         }
         Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (state.pc != null) PcCard(state.pc) else NotPairedCard(onPair = onPair)
+            if (state.pc != null) {
+                PcCard(state.pc, onPair = onPair, onOpenPermissions = onOpenPermissions)
+            } else {
+                NotPairedCard(onPair = onPair)
+            }
             QuickActions(state = state, onQuickAction = onQuickAction)
             if (state.mirroring != null) {
                 MirroringRow(summary = state.mirroring, now = state.now, onClick = onOpenNotificationSettings)

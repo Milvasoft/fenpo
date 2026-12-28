@@ -77,6 +77,7 @@ class HomeViewModel
                                 connected = connection.connected,
                                 bluetooth = connection.bluetooth == LinkState.CONNECTED,
                                 wifi = connection.wifi == LinkState.CONNECTED,
+                                problem = connection.problem,
                             )
                         },
                     phoneClipboardPreview = toPc,

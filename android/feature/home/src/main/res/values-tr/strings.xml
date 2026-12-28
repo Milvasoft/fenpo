@@ -57,4 +57,10 @@
     <string name="pc_touchpad_summary">Telefon dokunmatik yüzey olur</string>
     <string name="pc_presenter">Sunum kumandası</string>
     <string name="pc_presenter_summary">Sonraki, önceki ve lazer işaretçi</string>
+    <string name="problem_not_paired">%1$s bu telefonu artık tanımıyor. Bağlanmak için yeniden eşleştir.</string>
+    <string name="problem_nearby_devices">Yakındaki cihazlar izni kapalı. Fenpo bu izin olmadan Bluetooth’u kullanamaz ve arka planda bağlı kalamaz.</string>
+    <string name="problem_bond_lost">%1$s ile Bluetooth eşleşmesi bu telefondan kaldırılmış. Bluetooth’u geri getirmek için yeniden eşleştir.</string>
+    <string name="problem_no_answer">%1$s bulundu ama oradaki Fenpo yanıt vermiyor. PC’de Fenpo’yu aç. Düzelmezse ana ekrandaki + düğmesiyle yeniden eşleştir.</string>
+    <string name="problem_pair_again">Yeniden eşleştir</string>
+    <string name="problem_open_permissions">İzinleri aç</string>
 </resources>
