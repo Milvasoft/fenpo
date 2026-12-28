@@ -56,4 +56,9 @@
     <string name="hotspot_note">Android, uygulamaların hotspot adını ve şifresini okumasına izin vermiyor. Bir kez buraya yaz: bu telefonda şifreli saklanır ve sadece PC’ne gider. PC bağlanmak isteyince hotspot ayarlarını açan bir bildirim gelir.</string>
     <string name="pc_control_row">PC’den kontrol</string>
     <string name="pc_control_summary">Ekranı paylaşırken PC bu telefonda dokunabilir, kaydırabilir ve yazabilir</string>
+    <string name="section_pc">Bilgisayar</string>
+    <string name="forget_pc">Bu bilgisayarı unut</string>
+    <string name="forget_pc_title">%1$s unutulsun mu?</string>
+    <string name="forget_pc_text">Bu telefonun bağlantısı kesilir ve eşleşme silinir.\n\nSonra iki tarafta da tamamla:\n• PC’de Fenpo’nun ayarlarını aç ve bu telefon için Eşleşmeyi kaldır’ı seç.\n• Bu telefonda Android’in Bluetooth ayarlarını aç ve %1$s cihazını orada da unut.\n\nYeniden bağlanmak için PC’deki kodu okut.</string>
+    <string name="forget_pc_confirm">Unut</string>
 </resources>

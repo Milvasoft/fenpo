@@ -2,8 +2,10 @@ package com.fenpo.android.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fenpo.android.core.connection.PcLinkSetup
 import com.fenpo.android.core.data.hotspot.HotspotRepository
 import com.fenpo.android.core.data.notifications.NotificationAppsRepository
+import com.fenpo.android.core.data.pc.PairedPcRepository
 import com.fenpo.android.core.data.permissions.PermissionChecker
 import com.fenpo.android.core.data.settings.AppLanguage
 import com.fenpo.android.core.data.settings.Feature
@@ -20,7 +22,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** Everything the Settings screen shows. */
+/**
+ * Everything the Settings screen shows.
+ *
+ * @property pcName The paired PC, or `null` without one.
+ */
 data class SettingsUiState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val language: AppLanguage = AppLanguage.SYSTEM,
@@ -28,6 +34,7 @@ data class SettingsUiState(
     val missingPermissions: Int = 0,
     val mirroredApps: Int? = null,
     val hotspotName: String? = null,
+    val pcName: String? = null,
 )
 
 @HiltViewModel
@@ -39,6 +46,8 @@ class SettingsViewModel
         private val permissionChecker: PermissionChecker,
         notificationApps: NotificationAppsRepository,
         hotspot: HotspotRepository,
+        pairedPcRepository: PairedPcRepository,
+        private val linkSetup: PcLinkSetup,
     ) : ViewModel() {
         private val systemState = MutableStateFlow(readSystemState())
 
@@ -48,7 +57,8 @@ class SettingsViewModel
                 systemState,
                 notificationApps.settings,
                 hotspot.details,
-            ) { settings, system, apps, hotspotDetails ->
+                pairedPcRepository.pairedPc,
+            ) { settings, system, apps, hotspotDetails, pc ->
                 SettingsUiState(
                     themeMode = settings.themeMode,
                     language = system.first,
@@ -56,6 +66,7 @@ class SettingsViewModel
                     missingPermissions = system.second,
                     mirroredApps = apps.apps.count { it.enabled }.takeIf { apps.apps.isNotEmpty() },
                     hotspotName = hotspotDetails?.ssid,
+                    pcName = pc?.name,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
@@ -78,6 +89,10 @@ class SettingsViewModel
             enabled: Boolean,
         ) {
             viewModelScope.launch { settingsRepository.setFeatureEnabled(feature, enabled) }
+        }
+
+        fun forgetPc() {
+            viewModelScope.launch { linkSetup.forget() }
         }
 
         private fun readSystemState() = languageController.current() to permissionChecker.missing().size

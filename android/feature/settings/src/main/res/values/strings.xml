@@ -58,4 +58,9 @@
     <string name="hotspot_note">Android does not let apps read the hotspot’s name and password. Type them here once: they are kept encrypted on this phone and go only to your PC. When the PC wants to join, a notification opens the hotspot settings.</string>
     <string name="pc_control_row">Control from the PC</string>
     <string name="pc_control_summary">While you share this screen, your PC can tap, swipe and type on this phone</string>
+    <string name="section_pc">Computer</string>
+    <string name="forget_pc">Forget this PC</string>
+    <string name="forget_pc_title">Forget %1$s?</string>
+    <string name="forget_pc_text">This phone disconnects and deletes the pairing.\n\nThen finish on both sides:\n• On the PC, open Fenpo’s settings and choose Remove pairing for this phone.\n• On this phone, open Android’s Bluetooth settings and forget %1$s there too.\n\nTo connect again, scan the code on the PC.</string>
+    <string name="forget_pc_confirm">Forget</string>
 </resources>

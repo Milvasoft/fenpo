@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "com.fenpo.android.feature.settings"
 }
+
+dependencies {
+    implementation(project(":core:connection"))
+}

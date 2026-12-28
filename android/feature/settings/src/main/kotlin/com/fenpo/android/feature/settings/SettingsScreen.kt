@@ -130,6 +130,7 @@ fun SettingsRoute(
         onOpenPcControl = onOpenPcControl,
         onOpenPermissions = onOpenPermissions,
         onOpenNotificationApps = onOpenNotificationApps,
+        onForgetPc = viewModel::forgetPc,
         modifier = modifier,
     )
 }
@@ -153,9 +154,11 @@ fun SettingsScreen(
     onOpenNotificationApps: () -> Unit = {},
     onOpenHotspot: () -> Unit = {},
     onOpenPcControl: () -> Unit = {},
+    onForgetPc: () -> Unit = {},
     showLanguageDialog: Boolean = false,
 ) {
     var languageDialog by rememberSaveable { mutableStateOf(showLanguageDialog) }
+    var forgetDialog by rememberSaveable { mutableStateOf(false) }
     Column(
         modifier =
             modifier
@@ -287,6 +290,27 @@ fun SettingsScreen(
             },
             modifier = Modifier.clickable(onClick = onOpenPermissions),
         )
+
+        if (state.pcName != null) {
+            SectionLabel(stringResource(R.string.section_pc))
+            FenpoListRow(
+                title = stringResource(R.string.forget_pc),
+                supporting = state.pcName,
+                leading = { LeadingIcon(FenpoIcons.Pc) },
+                modifier = Modifier.clickable { forgetDialog = true },
+            )
+        }
+    }
+
+    if (forgetDialog && state.pcName != null) {
+        ForgetPcDialog(
+            pcName = state.pcName,
+            onDismiss = { forgetDialog = false },
+            onForget = {
+                forgetDialog = false
+                onForgetPc()
+            },
+        )
     }
 
     if (languageDialog) {
@@ -300,6 +324,27 @@ fun SettingsScreen(
             },
         )
     }
+}
+
+/** Asks before the PC is forgotten and says what stays to do on the PC and in Android's settings. */
+@Composable
+private fun ForgetPcDialog(
+    pcName: String,
+    onDismiss: () -> Unit,
+    onForget: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.forget_pc_title, pcName)) },
+        text = {
+            Text(
+                text = stringResource(R.string.forget_pc_text, pcName),
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+            )
+        },
+        confirmButton = { TextButton(onClick = onForget) { Text(stringResource(R.string.forget_pc_confirm)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 @Composable
