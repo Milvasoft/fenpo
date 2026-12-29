@@ -15,6 +15,7 @@ import kotlinx.coroutines.CancellationException
 import okio.ByteString
 import java.io.IOException
 import java.net.SocketTimeoutException
+import javax.net.SocketFactory
 import javax.net.ssl.SSLException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -72,6 +73,12 @@ public enum class PairingError {
     /** Someone declined the pairing on the PC. */
     REJECTED_BY_USER,
 
+    /** Nobody answered the question on the PC in time. */
+    NO_ANSWER,
+
+    /** The PC still knows this phone with another key; the user must forget it there first. */
+    OTHER_KEY,
+
     /** No common protocol version; one side needs an update. */
     PROTOCOL_MISMATCH,
 
@@ -98,15 +105,24 @@ public class PairingClient(
     private val resultTimeout: Duration = 90.seconds,
     private val replyTimeout: Duration = 10.seconds,
 ) {
-    /** Runs the pairing. Never throws except for cancellation. */
-    public suspend fun pair(code: PairingUri): PairingOutcome {
+    /**
+     * Runs the pairing. Never throws except for cancellation.
+     *
+     * @param socketFactory Makes the TCP socket, e.g. one bound to the Wi-Fi network.
+     * @param onAsked Called once the PC was reached and asks its user, who has a minute to answer.
+     */
+    public suspend fun pair(
+        code: PairingUri,
+        socketFactory: SocketFactory = SocketFactory.getDefault(),
+        onAsked: () -> Unit = {},
+    ): PairingOutcome {
         val connection =
-            when (val opened = open(code)) {
+            when (val opened = open(code, socketFactory)) {
                 is Opened.Connected -> opened.connection
                 is Opened.Failed -> return opened.outcome
             }
         return try {
-            exchange(code, connection).also { if (it is PairingOutcome.Failed) connection.close() }
+            exchange(code, connection, onAsked).also { if (it is PairingOutcome.Failed) connection.close() }
         } catch (e: CancellationException) {
             connection.close()
             throw e
@@ -130,12 +146,15 @@ public class PairingClient(
     }
 
     /** Tries the addresses in the PC's order. A wrong certificate stops at once: it is not a network problem. */
-    private suspend fun open(code: PairingUri): Opened {
+    private suspend fun open(
+        code: PairingUri,
+        socketFactory: SocketFactory,
+    ): Opened {
         var lastError: Throwable? = null
         var handshakeFailed = false
         for (endpoint in code.addresses) {
             try {
-                return Opened.Connected(connector.connect(endpoint, code.certificateSha256))
+                return Opened.Connected(connector.connect(endpoint, code.certificateSha256, socketFactory))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -151,6 +170,7 @@ public class PairingClient(
     private suspend fun exchange(
         code: PairingUri,
         connection: EnvelopeConnection,
+        onAsked: () -> Unit,
     ): PairingOutcome {
         val requestId =
             connection.send(
@@ -160,9 +180,11 @@ public class PairingClient(
                         device_id = device.id,
                         device_name = device.name,
                         platform = DevicePlatform.DEVICE_PLATFORM_ANDROID,
+                        highest_failure = HIGHEST_FAILURE.value,
                     ),
                 ),
             )
+        onAsked()
 
         val result =
             when (val body = connection.receive(resultTimeout)?.body) {
@@ -212,10 +234,15 @@ public class PairingClient(
             PairingFailure.PAIRING_FAILURE_TOKEN_INVALID -> PairingError.TOKEN_INVALID
             PairingFailure.PAIRING_FAILURE_REJECTED_BY_USER -> PairingError.REJECTED_BY_USER
             PairingFailure.PAIRING_FAILURE_PROTOCOL_MISMATCH -> PairingError.PROTOCOL_MISMATCH
+            PairingFailure.PAIRING_FAILURE_NO_ANSWER -> PairingError.NO_ANSWER
+            PairingFailure.PAIRING_FAILURE_OTHER_KEY -> PairingError.OTHER_KEY
             PairingFailure.PAIRING_FAILURE_UNSPECIFIED -> PairingError.UNEXPECTED_RESPONSE
         }
 
     private companion object {
         const val BLE_KEY_BYTES = 32
+
+        /** The newest failure this app has a text for; the PC sends nothing above it (pairing.proto). */
+        val HIGHEST_FAILURE = PairingFailure.PAIRING_FAILURE_OTHER_KEY
     }
 }

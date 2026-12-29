@@ -3,6 +3,7 @@ package com.fenpo.android.core.transport.session
 import com.fenpo.protocol.v1.Capability
 import com.fenpo.protocol.v1.DevicePlatform
 import com.fenpo.protocol.v1.Hello
+import com.fenpo.protocol.v1.SessionRole
 
 /**
  * This phone as described in its `Hello`.
@@ -34,6 +35,8 @@ public data class LocalDevice(
             capabilities = capabilities.sortedBy { it.value },
             os_version = osVersion,
             model = model,
+            // Sharing and the file provider use the app's own connection, so this is the only role.
+            session_role = SessionRole.SESSION_ROLE_APP,
         )
 }
 
