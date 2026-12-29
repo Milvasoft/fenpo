@@ -199,6 +199,10 @@ private fun statusText(state: PhotoBackupUiState): String =
             pluralStringResource(R.plurals.photo_backup_sending, status.left, status.left)
         }
 
+        is PhotoBackupStatus.NotSaved -> {
+            pluralStringResource(R.plurals.photo_backup_not_saved, status.count, status.count)
+        }
+
         PhotoBackupStatus.RefusedByPc -> {
             stringResource(R.string.photo_backup_refused)
         }

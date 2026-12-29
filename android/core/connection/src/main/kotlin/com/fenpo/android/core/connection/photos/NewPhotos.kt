@@ -4,6 +4,7 @@ import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
 import android.database.ContentObserver
+import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
@@ -25,6 +26,17 @@ internal data class NewPhoto(
     val takenAt: Instant,
 )
 
+/**
+ * What the backup has to do.
+ *
+ * @property new Not looked at yet, oldest first, at most [NewPhotos.LIMIT].
+ * @property failed Those of [PhotoBackupProgress.failed] that are still on the phone, in that order.
+ */
+internal data class FoundPhotos(
+    val new: List<NewPhoto>,
+    val failed: List<NewPhoto> = emptyList(),
+)
+
 /** The phone's photos as the backup sees them; tests bring their own. */
 internal interface NewPhotos {
     /** Emits whenever something in the library changed. */
@@ -33,11 +45,10 @@ internal interface NewPhotos {
     /** MediaStore's version now, see [PhotoBackupProgress.version]. */
     fun version(): String
 
-    /** What came after [progress], oldest first, at most [LIMIT]. */
-    fun after(
+    fun find(
         settings: PhotoBackupSettings,
         progress: PhotoBackupProgress,
-    ): List<NewPhoto>
+    ): FoundPhotos
 
     /** `null` when it is gone or cannot be read. */
     fun open(photo: NewPhoto): OutgoingFile?
@@ -74,35 +85,28 @@ internal class MediaStoreNewPhotos
 
         override fun version(): String = MediaStore.getVersion(context)
 
-        override fun after(
+        override fun find(
             settings: PhotoBackupSettings,
             progress: PhotoBackupProgress,
+        ): FoundPhotos {
+            val handled = progress.done.toHashSet() + progress.failed.keys
+            val new = query(newOnes(settings, progress)) { it.photos(except = handled, limit = NewPhotos.LIMIT) }
+            if (progress.failed.isEmpty()) return FoundPhotos(new)
+            val still = query(failedOnes(settings, progress)) { it.photos() }.associateBy { it.id }
+            return FoundPhotos(new, progress.failed.keys.mapNotNull { still[it] })
+        }
+
+        private fun query(
+            selection: Pair<String, Array<String>>,
+            read: (Cursor) -> List<NewPhoto>,
         ): List<NewPhoto> {
-            val (selection, args) = selection(settings, progress)
             val query =
                 Bundle().apply {
-                    putString(ContentResolver.QUERY_ARG_SQL_SELECTION, selection)
-                    putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, args)
-                    putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, MediaStore.MediaColumns.GENERATION_MODIFIED)
-                    putInt(ContentResolver.QUERY_ARG_LIMIT, NewPhotos.LIMIT)
+                    putString(ContentResolver.QUERY_ARG_SQL_SELECTION, selection.first)
+                    putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, selection.second)
+                    putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, ORDER)
                 }
-            return resolver
-                .query(ALL_MEDIA, COLUMNS, query, null)
-                ?.use { cursor ->
-                    buildList {
-                        while (cursor.moveToNext()) {
-                            val taken = cursor.getLong(TAKEN).takeIf { it > 0 } ?: (cursor.getLong(ADDED) * MILLIS)
-                            add(
-                                NewPhoto(
-                                    id = cursor.getLong(ID),
-                                    generation = cursor.getLong(GENERATION),
-                                    video = cursor.getInt(TYPE) == MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO,
-                                    takenAt = Instant.ofEpochMilli(taken),
-                                ),
-                            )
-                        }
-                    }
-                }.orEmpty()
+            return resolver.query(ALL_MEDIA, COLUMNS, query, null)?.use(read).orEmpty()
         }
 
         override fun open(photo: NewPhoto): OutgoingFile? {
@@ -120,7 +124,7 @@ internal class MediaStoreNewPhotos
         companion object {
             private const val MILLIS = 1000L
             private val ALL_MEDIA: Uri = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL)
-            private val COLUMNS =
+            internal val COLUMNS =
                 arrayOf(
                     MediaStore.MediaColumns._ID,
                     MediaStore.MediaColumns.GENERATION_MODIFIED,
@@ -128,29 +132,65 @@ internal class MediaStoreNewPhotos
                     MediaStore.MediaColumns.DATE_TAKEN,
                     MediaStore.MediaColumns.DATE_ADDED,
                 )
+            private const val ORDER = "${MediaStore.MediaColumns.GENERATION_MODIFIED}, ${MediaStore.MediaColumns._ID}"
             private const val ID = 0
             private const val GENERATION = 1
             private const val TYPE = 2
             private const val TAKEN = 3
             private const val ADDED = 4
 
-            /** A photo counts once it is whole: publishing it gives it a new generation. */
-            fun selection(
+            /** The rows as photos. Those in [except] do not count towards [limit], which SQL could not do. */
+            internal fun Cursor.photos(
+                except: Set<Long> = emptySet(),
+                limit: Int = Int.MAX_VALUE,
+            ): List<NewPhoto> =
+                buildList {
+                    while (size < limit && moveToNext()) {
+                        val id = getLong(ID)
+                        if (id in except) continue
+                        val taken = getLong(TAKEN).takeIf { it > 0 } ?: (getLong(ADDED) * MILLIS)
+                        add(
+                            NewPhoto(
+                                id = id,
+                                generation = getLong(GENERATION),
+                                video = getInt(TYPE) == MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO,
+                                takenAt = Instant.ofEpochMilli(taken),
+                            ),
+                        )
+                    }
+                }
+
+            /** Several photos can have the generation of the last one, so it is looked at again. */
+            fun newOnes(
                 settings: PhotoBackupSettings,
                 progress: PhotoBackupProgress,
+            ) = selection(
+                settings,
+                "${MediaStore.MediaColumns.GENERATION_MODIFIED} >= ?",
+                progress.generation.toString(),
+            )
+
+            fun failedOnes(
+                settings: PhotoBackupSettings,
+                progress: PhotoBackupProgress,
+            ) = selection(settings, "${MediaStore.MediaColumns._ID} IN (${progress.failed.keys.joinToString()})")
+
+            /** A photo counts once it is whole: publishing it gives it a new generation. */
+            private fun selection(
+                settings: PhotoBackupSettings,
+                which: String,
+                vararg args: String,
             ): Pair<String, Array<String>> {
                 val image = MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE
                 val video = MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO
                 val types = if (settings.videos) "$image, $video" else "$image"
                 val path = MediaStore.MediaColumns.RELATIVE_PATH
                 val selection =
-                    "${MediaStore.Files.FileColumns.MEDIA_TYPE} IN ($types)" +
+                    "$which AND ${MediaStore.Files.FileColumns.MEDIA_TYPE} IN ($types)" +
                         " AND ${MediaStore.MediaColumns.IS_PENDING} = 0" +
-                        " AND ${MediaStore.MediaColumns.GENERATION_MODIFIED} > ?" +
                         " AND ${MediaStore.MediaColumns.DATE_ADDED} >= ?" +
                         " AND ($path LIKE 'DCIM/%' OR $path LIKE 'Pictures/%')"
-                return selection to
-                    arrayOf(progress.generation.toString(), settings.since.epochSecond.toString())
+                return selection to arrayOf(*args, settings.since.epochSecond.toString())
             }
         }
     }

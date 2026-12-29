@@ -117,6 +117,13 @@ class SettingsScreenshotTest {
         )
 
     @Test
+    fun photoBackupNotSaved() =
+        photoBackup(
+            "settings_photo_backup_not_saved",
+            PhotoBackupUiState(enabled = true, status = PhotoBackupStatus.NotSaved(4)),
+        )
+
+    @Test
     fun photoBackupUpToDate() {
         val now = Instant.parse("2026-12-29T10:00:00Z")
         val state = PhotoBackupUiState(true, false, PhotoBackupStatus.UpToDate, now.minusSeconds(600), now = now)

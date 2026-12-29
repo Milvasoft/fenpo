@@ -29,15 +29,19 @@ data class PhotoBackupSettings(
 /**
  * How far the backup is.
  *
- * @property version MediaStore's version; with another one [generation] and [done] mean nothing.
- * @property generation MediaStore generation of the last item handled; everything later is new.
+ * @property version MediaStore's version; with another one [generation], [done] and [failed] mean nothing.
+ * @property generation MediaStore generation of the last item looked at. Several can share one, so
+ *   what is new has this one or a later one and is neither in [done] nor in [failed].
  * @property done Ids handled lately: a photo that is edited or marked gets a new generation.
+ * @property failed Ids that did not get through yet with how many attempts count against them, the
+ *   one tried longest ago first.
  * @property lastAt When the PC last got a photo.
  */
 data class PhotoBackupProgress(
     val version: String = "",
     val generation: Long = 0,
     val done: List<Long> = emptyList(),
+    val failed: Map<Long, Int> = emptyMap(),
     val lastAt: Instant? = null,
 )
 
@@ -79,6 +83,7 @@ internal class DataStorePhotoBackupRepository
                         version = prefs[VERSION].orEmpty(),
                         generation = prefs[GENERATION] ?: 0,
                         done = prefs[DONE].orEmpty().split(SEPARATOR).mapNotNull { it.toLongOrNull() },
+                        failed = decodeFailed(prefs[FAILED].orEmpty()),
                         lastAt = prefs[LAST_AT]?.let(Instant::ofEpochMilli),
                     )
                 }.distinctUntilChanged()
@@ -89,7 +94,7 @@ internal class DataStorePhotoBackupRepository
                 prefs[ENABLED] = enabled
                 if (!enabled) return@edit
                 prefs[SINCE] = System.currentTimeMillis()
-                listOf(VERSION, GENERATION, DONE, LAST_AT).forEach { prefs.remove(it) }
+                listOf(VERSION, GENERATION, DONE, FAILED, LAST_AT).forEach { prefs.remove(it) }
             }
         }
 
@@ -101,20 +106,30 @@ internal class DataStorePhotoBackupRepository
             dataStore.edit { prefs ->
                 prefs[VERSION] = progress.version
                 prefs[GENERATION] = progress.generation
-                prefs[DONE] = progress.done.takeLast(MAX_DONE).joinToString(SEPARATOR)
+                prefs[DONE] = progress.done.joinToString(SEPARATOR)
+                prefs[FAILED] = progress.failed.entries.joinToString(SEPARATOR) { (id, count) -> "$id$COUNT$count" }
                 progress.lastAt?.let { prefs[LAST_AT] = it.toEpochMilli() }
             }
         }
 
+        private fun decodeFailed(text: String): Map<Long, Int> =
+            text
+                .split(SEPARATOR)
+                .mapNotNull { entry ->
+                    val id = entry.substringBefore(COUNT).toLongOrNull() ?: return@mapNotNull null
+                    id to (entry.substringAfter(COUNT).toIntOrNull() ?: 0)
+                }.toMap()
+
         private companion object {
             const val SEPARATOR = ","
-            const val MAX_DONE = 500
+            const val COUNT = ":"
             val ENABLED = booleanPreferencesKey("photo_backup_enabled")
             val VIDEOS = booleanPreferencesKey("photo_backup_videos")
             val SINCE = longPreferencesKey("photo_backup_since")
             val VERSION = stringPreferencesKey("photo_backup_media_version")
             val GENERATION = longPreferencesKey("photo_backup_generation")
             val DONE = stringPreferencesKey("photo_backup_done")
+            val FAILED = stringPreferencesKey("photo_backup_failed")
             val LAST_AT = longPreferencesKey("photo_backup_last_at")
         }
     }

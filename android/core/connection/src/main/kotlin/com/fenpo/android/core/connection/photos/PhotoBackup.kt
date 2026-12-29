@@ -33,10 +33,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.produceIn
 import kotlinx.coroutines.withContext
-import java.time.Instant
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -51,6 +52,11 @@ sealed interface PhotoBackupStatus {
     data object RefusedByPc : PhotoBackupStatus
 
     data object UpToDate : PhotoBackupStatus
+
+    /** The PC could not save photos; they are tried again later. */
+    data class NotSaved(
+        val count: Int,
+    ) : PhotoBackupStatus
 
     /** @property left Photos still to go, this one included. */
     data class Sending(
@@ -91,7 +97,7 @@ internal class PhotoBackup
         private val sender: PhotoSender,
         private val state: PhotoBackupState,
     ) : PcFeature {
-        /** After a failure; shorter in tests. */
+        /** Between two rounds when photos failed; shorter in tests. */
         internal var retryPause: Duration = 1.minutes
 
         /** A burst of photos is looked up once. */
@@ -117,38 +123,38 @@ internal class PhotoBackup
             coroutineScope {
                 // Photos may also have come while the PC was away.
                 val changes = merge(photos.changes, target.map { }).conflate().produceIn(this)
-                // Not to try a photo that cannot be sent forever.
-                val failures = HashMap<Long, Int>()
+                var round = BackupRound()
+                var roundPc: Any? = null
                 while (true) {
                     if (target.first() == null) state.set(PhotoBackupStatus.WaitingForPc)
                     val pc = target.first { it != null }
+                    if (pc !== roundPc) {
+                        round = BackupRound()
+                        roundPc = pc
+                    }
                     val progress = progressNow()
-                    val new = withContext(Dispatchers.IO) { photos.after(settings, progress) }
-                    if (new.isEmpty()) {
-                        state.set(PhotoBackupStatus.UpToDate)
-                        changes.receive()
+                    val found = withContext(Dispatchers.IO) { photos.find(settings, progress) }
+                    val photo = round.next(found)
+                    if (photo == null) {
+                        val left = found.new.size + found.failed.size
+                        if (left == 0) {
+                            state.set(PhotoBackupStatus.UpToDate)
+                            changes.receive()
+                        } else {
+                            state.set(PhotoBackupStatus.NotSaved(left))
+                            // A new connection is worth an attempt at once, another photo is not.
+                            withTimeoutOrNull(retryPause) { target.first { it !== pc } }
+                                ?: withTimeoutOrNull(RECHECK) { changes.receive() }
+                        }
                         delay(settle)
+                        round = BackupRound()
                         continue
                     }
-                    val photo = new.first()
-                    if (photo.id in progress.done) {
-                        repository.saveProgress(progress.copy(generation = photo.generation))
-                        continue
-                    }
-                    state.set(PhotoBackupStatus.Sending(new.count { it.id !in progress.done }))
+                    state.set(PhotoBackupStatus.Sending(found.new.size + found.failed.size))
                     val file = withContext(Dispatchers.IO) { photos.open(photo) }
                     val ending = file?.use { sender.send(it) }
                     Log.i(TAG, "Photo ${photo.id}: ${ending ?: "gone"}")
                     when (ending) {
-                        Ending.COMPLETED, Ending.ALREADY_THERE -> {
-                            repository.saveProgress(progress.after(photo).copy(lastAt = Instant.now()))
-                        }
-
-                        // Cancelled on the PC: not wanted. Gone from the phone: nothing to send.
-                        Ending.CANCELLED, null -> {
-                            repository.saveProgress(progress.after(photo))
-                        }
-
                         Ending.DECLINED -> {
                             state.set(PhotoBackupStatus.RefusedByPc)
                             target.first { it !== pc }
@@ -159,15 +165,8 @@ internal class PhotoBackup
                             Unit
                         }
 
-                        Ending.FAILED -> {
-                            val count = (failures[photo.id] ?: 0) + 1
-                            failures[photo.id] = count
-                            if (count >= MAX_FAILURES) {
-                                Log.w(TAG, "Photo ${photo.id} left out after $count attempts")
-                                repository.saveProgress(progress.after(photo))
-                            } else {
-                                delay(retryPause)
-                            }
+                        else -> {
+                            repository.saveProgress(round.after(progress, photo, ending))
                         }
                     }
                 }
@@ -184,12 +183,11 @@ internal class PhotoBackup
             }
         }
 
-        private fun PhotoBackupProgress.after(photo: NewPhoto) =
-            copy(generation = photo.generation, done = done + photo.id)
-
         private companion object {
             const val TAG = "FenpoBackup"
-            const val MAX_FAILURES = 3
+
+            /** Room on the PC's disk does not announce itself. */
+            val RECHECK = 1.hours
         }
     }
 

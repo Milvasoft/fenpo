@@ -72,13 +72,17 @@
         <item quantity="one">Gönderilecek %1$d fotoğraf kaldı</item>
         <item quantity="other">Gönderilecek %1$d fotoğraf kaldı</item>
     </plurals>
+    <plurals name="photo_backup_not_saved">
+        <item quantity="one">PC hepsini kaydedemedi, %1$d fotoğraf bekliyor. PC’nin diski dolu mu, yedek sürücüsü takılı mı, bak. Fenpo yeniden dener.</item>
+        <item quantity="other">PC hepsini kaydedemedi, %1$d fotoğraf bekliyor. PC’nin diski dolu mu, yedek sürücüsü takılı mı, bak. Fenpo yeniden dener.</item>
+    </plurals>
     <string name="photo_backup_refused">Yedekleme PC’de kapalı. Windows’taki Fenpo’dan aç.</string>
     <string name="photo_backup_last">Güncel. Son fotoğraf: %1$s</string>
     <string name="photo_backup_nothing_new">Güncel, henüz yeni fotoğraf yok</string>
     <string name="photo_backup_waiting">PC’nin aynı Wi‑Fi’da olması bekleniyor. Bağlanınca fotoğrafların gider.</string>
     <string name="photo_backup_pc_too_old">PC’deki Fenpo eski bir sürüm, fotoğraf yedekleme yok. PC’deki Fenpo’yu güncelle.</string>
     <string name="photo_backup_limited">Fenpo yalnızca seçtiğin fotoğrafları görebiliyor, yeniler kendiliğinden gitmez. Anahtarı kapatıp aç ve tüm fotoğraflara izin ver.</string>
-    <string name="photo_backup_note">Kameradaki ve Pictures klasöründeki fotoğraflar, PC’deki yedek klasörüne yıl ve aya göre kopyalanır. Buluta hiçbir şey gitmez, iki tarafta da hiçbir şey silinmez: burada sildiğin fotoğraf PC’de kalır.</string>
+    <string name="photo_backup_note">Kameradaki ve Pictures klasöründeki fotoğraflar, PC’deki yedek klasörüne yıl ve aya göre kopyalanır. Buluta hiçbir şey gitmez, iki tarafta da hiçbir şey silinmez: burada sildiğin fotoğraf PC’de kalır. Android, giden fotoğraflardan konum bilgisini siler.</string>
     <string name="notification_apps_hidden">PC’de metni gizli</string>
     <string name="quiet_hours">Sessiz saatler</string>
     <string name="quiet_hours_summary">Bildirimler PC’ye gider ama ekrana çıkmaz</string>

@@ -1,6 +1,7 @@
 package com.fenpo.android.core.connection.photos
 
 import android.content.Context
+import android.database.MatrixCursor
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -152,7 +153,52 @@ class PhotoBackupTest {
             library.add(1, 2)
             connect(Capability.CAPABILITY_PHOTO_BACKUP)
             until { "2" in sent }
-            assertEquals(listOf("1", "1", "1", "2"), sent)
+            assertEquals(listOf("1", "2"), sent.take(2))
+            status(PhotoBackupStatus.NotSaved(1))
+            // Five times another photo got through after it: this one is left out.
+            for (id in 3L..6L) {
+                library.add(id)
+                until {
+                    repository.progress.value.done
+                        .contains(id)
+                }
+            }
+            status(PhotoBackupStatus.UpToDate)
+            assertTrue(1L in repository.progress.value.done)
+        }
+
+    @Test
+    fun aFullDiskOnThePcLosesNothing() =
+        test {
+            answer = { Ending.FAILED }
+            library.add(1, 2, 3, 4, 5)
+            connect(Capability.CAPABILITY_PHOTO_BACKUP)
+            status(PhotoBackupStatus.NotSaved(5))
+            assertEquals(listOf("1", "2", "3"), sent.take(3))
+            repeat(8) {
+                val before = sent.size
+                connect(Capability.CAPABILITY_PHOTO_BACKUP)
+                until { sent.size >= before + 3 }
+            }
+            assertEquals(emptyList(), repository.progress.value.done)
+
+            answer = { Ending.COMPLETED }
+            connect(Capability.CAPABILITY_PHOTO_BACKUP)
+            until {
+                repository.progress.value.done
+                    .toSet() == setOf(1L, 2L, 3L, 4L, 5L)
+            }
+            status(PhotoBackupStatus.UpToDate)
+        }
+
+    @Test
+    fun photosOfOneGenerationAllGo() =
+        test {
+            library.addTogether(1, 2, 3)
+            connect(Capability.CAPABILITY_PHOTO_BACKUP)
+            until { sent.size == 3 }
+            status(PhotoBackupStatus.UpToDate)
+            assertEquals(listOf("1", "2", "3"), sent)
         }
 
     @Test
@@ -171,12 +217,31 @@ class PhotoBackupTest {
     @Test
     fun looksOnlyAtNewPhotosUnlessVideosAreWantedToo() {
         val settings = PhotoBackupSettings(enabled = true, since = Instant.ofEpochSecond(1000))
-        val (photos, args) = MediaStoreNewPhotos.selection(settings, PhotoBackupProgress(generation = 7))
+        val (photos, args) = MediaStoreNewPhotos.newOnes(settings, PhotoBackupProgress(generation = 7))
+        assertTrue("generation_modified >= ?" in photos)
         assertTrue("media_type IN (1)" in photos)
         assertEquals(listOf("7", "1000"), args.toList())
-        val (both, _) = MediaStoreNewPhotos.selection(settings.copy(videos = true), PhotoBackupProgress())
+        val (both, _) = MediaStoreNewPhotos.newOnes(settings.copy(videos = true), PhotoBackupProgress())
         assertTrue("media_type IN (1, 3)" in both)
         assertFalse("Download" in both)
+        val progress = PhotoBackupProgress(failed = mapOf(4L to 0, 9L to 2))
+        val (failed, since) = MediaStoreNewPhotos.failedOnes(settings, progress)
+        assertTrue("_id IN (4, 9)" in failed)
+        assertEquals(listOf("1000"), since.toList())
+    }
+
+    @Test
+    fun whatIsDoneTakesNoRoomInTheList() {
+        val rows = MatrixCursor(MediaStoreNewPhotos.COLUMNS)
+        for (id in 1L..10L) rows.addRow(arrayOf(id, 7L, if (id == 9L) 3 else 1, if (id == 8L) 5000L else 0L, 2L))
+        val found = with(MediaStoreNewPhotos) { rows.photos(except = (1L..7L).toSet(), limit = 2) }
+        assertEquals(
+            listOf(
+                NewPhoto(8, 7, video = false, Instant.ofEpochMilli(5000)),
+                NewPhoto(9, 7, video = true, Instant.ofEpochMilli(2000)),
+            ),
+            found,
+        )
     }
 
     private inner class Library : NewPhotos {
@@ -187,6 +252,12 @@ class PhotoBackupTest {
 
         fun add(vararg ids: Long) {
             all.update { list -> list + ids.map { NewPhoto(it, ++generation, false, Instant.EPOCH) } }
+            changes.tryEmit(Unit)
+        }
+
+        fun addTogether(vararg ids: Long) {
+            generation++
+            all.update { list -> list + ids.map { NewPhoto(it, generation, false, Instant.EPOCH) } }
             changes.tryEmit(Unit)
         }
 
@@ -202,10 +273,17 @@ class PhotoBackupTest {
 
         override fun version() = version
 
-        override fun after(
+        override fun find(
             settings: PhotoBackupSettings,
             progress: PhotoBackupProgress,
-        ) = all.value.filter { it.generation > progress.generation }.sortedBy { it.generation }
+        ) = FoundPhotos(
+            new =
+                all.value
+                    .filter { it.generation >= progress.generation }
+                    .filter { it.id !in progress.done && it.id !in progress.failed }
+                    .sortedBy { it.generation },
+            failed = progress.failed.keys.mapNotNull { id -> all.value.find { it.id == id } },
+        )
 
         override fun open(photo: NewPhoto): OutgoingFile? {
             val file = File(context.cacheDir, photo.id.toString()).apply { writeText("photo") }

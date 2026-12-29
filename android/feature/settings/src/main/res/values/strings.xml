@@ -74,13 +74,17 @@
         <item quantity="one">%1$d photo left to send</item>
         <item quantity="other">%1$d photos left to send</item>
     </plurals>
+    <plurals name="photo_backup_not_saved">
+        <item quantity="one">The PC could not save everything, %1$d photo is waiting. See whether its disk is full or the backup drive is missing. Fenpo tries again.</item>
+        <item quantity="other">The PC could not save everything, %1$d photos are waiting. See whether its disk is full or the backup drive is missing. Fenpo tries again.</item>
+    </plurals>
     <string name="photo_backup_refused">The backup is turned off on the PC. Turn it on in Fenpo on Windows.</string>
     <string name="photo_backup_last">Up to date. Last photo: %1$s</string>
     <string name="photo_backup_nothing_new">Up to date, no new photos yet</string>
     <string name="photo_backup_waiting">Waits for the PC on the same Wi‑Fi. Your photos go once it is there.</string>
     <string name="photo_backup_pc_too_old">Fenpo on your PC is an older version without photo backup. Update it on the PC.</string>
     <string name="photo_backup_limited">Fenpo may see only the photos you picked, so new ones do not go by themselves. Turn the switch off and on and allow all photos.</string>
-    <string name="photo_backup_note">Photos from the camera and the Pictures folder are copied to the backup folder on your PC, sorted by year and month. Nothing goes to a cloud, and nothing is deleted on either side: a photo you delete here stays on the PC.</string>
+    <string name="photo_backup_note">Photos from the camera and the Pictures folder are copied to the backup folder on your PC, sorted by year and month. Nothing goes to a cloud, and nothing is deleted on either side: a photo you delete here stays on the PC. Android removes the location from what Fenpo sends.</string>
     <string name="notification_apps_hidden">Text hidden on the PC</string>
     <string name="quiet_hours">Quiet hours</string>
     <string name="quiet_hours_summary">Notifications still reach the PC, but do not pop up</string>
