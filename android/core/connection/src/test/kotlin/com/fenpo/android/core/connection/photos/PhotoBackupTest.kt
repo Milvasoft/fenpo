@@ -213,7 +213,7 @@ class PhotoBackupTest {
         }
     }
 
-    private class Stored : PhotoBackupRepository {
+    internal class Stored : PhotoBackupRepository {
         override val settings = MutableStateFlow(PhotoBackupSettings())
         override val progress = MutableStateFlow(PhotoBackupProgress())
 

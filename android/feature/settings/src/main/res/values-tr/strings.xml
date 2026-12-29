@@ -97,4 +97,10 @@
         <item quantity="one">%1$d dakika sonra</item>
         <item quantity="other">%1$d dakika sonra</item>
     </plurals>
+    <string name="section_help">Yardım</string>
+    <string name="report_title">Sorun raporu</string>
+    <string name="report_summary">Sana yardım edecek kişi için, içinde kişisel bilgi yok</string>
+    <string name="report_text">Fenpo’nun bu telefonda nasıl ayarlandığını ve bağlandığını anlatır. İçinde mesaj, pano, dosya adı, cihaz adı, telefon numarası ya da adres yoktur. Aşağıda okuyabilirsin; yalnızca senin paylaştığın yere gider.</string>
+    <string name="report_share">Paylaş</string>
+    <string name="report_copy">Kopyala</string>
 </resources>

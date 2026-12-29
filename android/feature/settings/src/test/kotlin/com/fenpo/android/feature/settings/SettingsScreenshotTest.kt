@@ -124,6 +124,23 @@ class SettingsScreenshotTest {
     }
 
     @Test
+    fun problemReport() =
+        captureScreenVariants("settings_report") {
+            val text =
+                """
+                Fenpo problem report
+                Written: 2026-12-29T10:00:00Z
+                Fenpo: 1.0.4 (5)
+
+                Connection
+                Bluetooth: OFF
+                Wi-Fi: CONNECTED
+                Problem: none
+                """.trimIndent()
+            ProblemReportScreen(text = text, onBack = {}, onShare = {}, onCopy = {})
+        }
+
+    @Test
     fun hotspot() =
         captureScreenVariants("settings_hotspot") {
             HotspotScreen(

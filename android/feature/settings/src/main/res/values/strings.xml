@@ -99,4 +99,10 @@
         <item quantity="one">After %1$d minute</item>
         <item quantity="other">After %1$d minutes</item>
     </plurals>
+    <string name="section_help">Help</string>
+    <string name="report_title">Problem report</string>
+    <string name="report_summary">For whoever helps you, with nothing personal in it</string>
+    <string name="report_text">It says how Fenpo is set up and connected on this phone. It contains no messages, clipboard, file names, device names, phone numbers or addresses. Read it below; it goes only where you share it.</string>
+    <string name="report_share">Share</string>
+    <string name="report_copy">Copy</string>
 </resources>
