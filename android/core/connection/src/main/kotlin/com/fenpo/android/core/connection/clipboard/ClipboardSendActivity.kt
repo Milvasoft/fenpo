@@ -29,6 +29,7 @@ class ClipboardSendActivity : ComponentActivity() {
             val message =
                 when (clipboardSync.sendCurrent()) {
                     ClipboardSendResult.SENT -> R.string.clipboard_sent
+                    ClipboardSendResult.HELD -> R.string.clipboard_held
                     ClipboardSendResult.EMPTY -> R.string.clipboard_empty
                     ClipboardSendResult.TOO_LARGE -> R.string.clipboard_too_large
                     ClipboardSendResult.NOT_CONNECTED -> R.string.pc_not_connected

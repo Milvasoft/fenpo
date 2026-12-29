@@ -61,4 +61,5 @@
     <string name="connection_bond_lost">The Bluetooth pairing was removed. Pair again in Fenpo.</string>
     <string name="connection_no_answer">Fenpo on your PC does not answer</string>
     <string name="transfer_waiting">Waiting for your PC, continues by itself</string>
+    <string name="clipboard_held">Your PC is away. The clipboard goes if it connects within 5 minutes.</string>
 </resources>
