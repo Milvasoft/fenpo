@@ -161,7 +161,7 @@ fun TransferDetailScreen(
         }
         FenpoCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             val context = LocalContext.current
-            InfoRow(R.string.transfer_detail_status, status(active != null, record?.outcome))
+            InfoRow(R.string.transfer_detail_status, status(active != null, active?.waiting == true, record?.outcome))
             val count = active?.fileCount ?: record?.fileCount ?: 1
             if (count > 1) {
                 RowDivider()
@@ -266,10 +266,12 @@ private fun InfoRow(
 @Composable
 private fun status(
     moving: Boolean,
+    waiting: Boolean,
     outcome: TransferOutcome?,
 ): String =
     stringResource(
         when {
+            waiting -> R.string.transfers_waiting
             moving -> R.string.transfer_detail_in_progress
             outcome == TransferOutcome.COMPLETED -> R.string.transfer_detail_completed
             outcome == TransferOutcome.DECLINED -> R.string.transfer_detail_declined

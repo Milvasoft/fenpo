@@ -60,4 +60,5 @@
     <string name="connection_not_paired">Your PC no longer knows this phone. Pair again in Fenpo.</string>
     <string name="connection_bond_lost">The Bluetooth pairing was removed. Pair again in Fenpo.</string>
     <string name="connection_no_answer">Fenpo on your PC does not answer</string>
+    <string name="transfer_waiting">Waiting for your PC, continues by itself</string>
 </resources>

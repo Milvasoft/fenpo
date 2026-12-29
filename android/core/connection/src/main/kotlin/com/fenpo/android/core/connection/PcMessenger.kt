@@ -41,6 +41,9 @@ class PcMessenger
         /** PC messages for features: clipboard, links, ring, transfers. */
         val incoming: SharedFlow<Envelope> = _incoming.asSharedFlow()
 
+        /** How many features listen; a message that comes before them is lost. */
+        internal val incomingListeners: StateFlow<Int> get() = _incoming.subscriptionCount
+
         /** `true` while at least one path has finished `Hello`. */
         val connected: Boolean get() = sessions.value.isNotEmpty()
 

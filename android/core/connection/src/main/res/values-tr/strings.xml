@@ -60,4 +60,5 @@
     <string name="connection_not_paired">PC bu telefonu artık tanımıyor. Fenpo’da yeniden eşleştir.</string>
     <string name="connection_bond_lost">Bluetooth eşleşmesi kaldırılmış. Fenpo’da yeniden eşleştir.</string>
     <string name="connection_no_answer">PC’deki Fenpo yanıt vermiyor</string>
+    <string name="transfer_waiting">PC bekleniyor, kendiliğinden sürecek</string>
 </resources>

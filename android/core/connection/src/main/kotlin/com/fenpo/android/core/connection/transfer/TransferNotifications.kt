@@ -31,7 +31,14 @@ internal class TransferNotifications(
     ) {
         if (!allowed()) return
         createChannel()
-        val title = context.getString(if (transfer.incoming) R.string.transfer_receiving else R.string.transfer_sending)
+        val title =
+            context.getString(
+                when {
+                    transfer.waiting -> R.string.transfer_waiting
+                    transfer.incoming -> R.string.transfer_receiving
+                    else -> R.string.transfer_sending
+                },
+            )
         val percent = if (transfer.totalBytes > 0) (transfer.bytesDone * PERCENT / transfer.totalBytes).toInt() else 0
         val builder =
             NotificationCompat

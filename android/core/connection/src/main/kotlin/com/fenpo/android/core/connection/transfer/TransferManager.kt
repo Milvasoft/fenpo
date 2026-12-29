@@ -1,15 +1,13 @@
 package com.fenpo.android.core.connection.transfer
 
 import android.app.PendingIntent
-import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
 import android.os.Environment
-import android.os.ParcelFileDescriptor
 import android.os.StatFs
 import android.provider.MediaStore
-import android.provider.OpenableColumns
 import android.util.Log
+import com.fenpo.android.core.connection.LinkPath
 import com.fenpo.android.core.connection.PcMessenger
 import com.fenpo.android.core.data.transfer.TransferHistory
 import com.fenpo.android.core.data.transfer.TransferOutcome
@@ -18,11 +16,11 @@ import com.fenpo.android.core.transport.TransferStream
 import com.fenpo.android.core.transport.tls.DataConnection
 import com.fenpo.protocol.v1.Capability
 import com.fenpo.protocol.v1.Envelope
-import com.fenpo.protocol.v1.FileInfo
 import com.fenpo.protocol.v1.TransferAccept
 import com.fenpo.protocol.v1.TransferCancel
 import com.fenpo.protocol.v1.TransferOffer
 import com.fenpo.protocol.v1.TransferProgress
+import com.fenpo.protocol.v1.TransferPurpose
 import com.fenpo.protocol.v1.TransferState
 import com.fenpo.protocol.v1.TransferStreamHeader
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -33,29 +31,49 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
+import okio.EOFException
 import okio.HashingSink
 import okio.blackholeSink
 import okio.buffer
 import okio.sink
 import okio.source
 import java.io.File
-import java.io.FileInputStream
 import java.io.IOException
 import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-/** A transfer that is still moving bytes. */
+/**
+ * A transfer that is still moving bytes.
+ *
+ * @property waiting The connection broke; the transfer goes on when the PC is back on Wi-Fi.
+ */
 data class ActiveTransfer(
     val id: String,
     val incoming: Boolean,
@@ -63,6 +81,7 @@ data class ActiveTransfer(
     val fileCount: Int,
     val bytesDone: Long,
     val totalBytes: Long,
+    val waiting: Boolean = false,
 )
 
 /** Why "Send to PC" did not start. */
@@ -73,6 +92,9 @@ enum class SendResult { STARTED, NOTHING_TO_SEND, NOT_CONNECTED, NEEDS_WIFI, UNS
  * control channel; the bytes move on a separate TLS data connection that the phone always opens,
  * in both directions, to the PC's address on Wi-Fi. Received files go to `Download/Fenpo` through
  * MediaStore, which needs no storage permission. Runs inside the connection service.
+ *
+ * A transfer whose connection breaks goes on where it stopped once the PC is back (protocol/README,
+ * "Resuming"): the side that sends offers it again, the side that receives keeps what it has.
  */
 @Singleton
 class TransferManager
@@ -87,8 +109,20 @@ class TransferManager
         private val outcomes = ConcurrentHashMap<String, CompletableDeferred<TransferState>>()
         private val jobs = ConcurrentHashMap<String, Job>()
         private val fetches = ConcurrentHashMap<String, Fetch>()
+
+        /** Transfers from the PC that run or wait; a repeated offer goes to them. */
+        private val receivers = ConcurrentHashMap<String, Channel<TransferOffer>>()
+
+        /** What arrived last, for a PC that did not get the "completed" and offers it again. */
+        private val arrived = Recent<Download>()
+
+        /** Transfers nobody wants any more; the PC may offer them again if it did not hear that. */
+        private val unwanted = Recent<Unit>()
         private val notifications = TransferNotifications(context)
         private val _active = MutableStateFlow<List<ActiveTransfer>>(emptyList())
+
+        /** Changes with every [run], `null` in between: a transfer does not wait for another PC. */
+        private val currentRun = MutableStateFlow<Any?>(null)
 
         /** Transfers in progress, for the Transfers tab and the notification. */
         val active: StateFlow<List<ActiveTransfer>> = _active.asStateFlow()
@@ -96,34 +130,53 @@ class TransferManager
         /** Set by the connection service: the notification's "Cancel" goes through it. */
         var cancelIntentFor: (String) -> PendingIntent? = { null }
 
+        /** Pause before a broken transfer is offered again; shorter in tests. */
+        internal var retryPause: Duration = 2.seconds
+
         /** Handles the PC's transfer messages until cancelled; started by the connection service. */
         suspend fun run() {
-            messenger.incoming.collect { envelope ->
-                when (val body = envelope.body) {
-                    is Envelope.Body.TransferOffer -> {
-                        val id = body.value.transfer_id
-                        val fetch = fetches.remove(id)
-                        jobs[id] =
-                            scope.launch { if (fetch != null) receiveFetch(body.value, fetch) else receive(body.value) }
-                    }
+            val run = Any()
+            currentRun.value = run
+            try {
+                messenger.incoming.collect { envelope ->
+                    when (val body = envelope.body) {
+                        is Envelope.Body.TransferOffer -> {
+                            onOffer(body.value)
+                        }
 
-                    is Envelope.Body.TransferAccept -> {
-                        accepts.remove(body.value.transfer_id)?.complete(body.value)
-                    }
+                        is Envelope.Body.TransferAccept -> {
+                            accepts.remove(body.value.transfer_id)?.complete(body.value)
+                        }
 
-                    is Envelope.Body.TransferProgress -> {
-                        onProgress(body.value)
-                    }
+                        is Envelope.Body.TransferProgress -> {
+                            onProgress(body.value)
+                        }
 
-                    is Envelope.Body.TransferCancel -> {
-                        Log.i(TAG, "The PC cancelled ${body.value.transfer_id}")
-                        jobs.remove(body.value.transfer_id)?.cancel()
-                    }
+                        is Envelope.Body.TransferCancel -> {
+                            Log.i(TAG, "The PC cancelled ${body.value.transfer_id}")
+                            jobs.remove(body.value.transfer_id)?.cancel()
+                        }
 
-                    else -> {
-                        Unit
+                        else -> {
+                            Unit
+                        }
                     }
                 }
+            } finally {
+                currentRun.compareAndSet(run, null)
+            }
+        }
+
+        private suspend fun onOffer(offer: TransferOffer) {
+            val id = offer.transfer_id
+            val fetch = fetches.remove(id)
+            val before = arrived[id]
+            when {
+                receivers[id]?.trySend(offer)?.isSuccess == true -> Unit
+                id in unwanted -> decline(id, "not wanted any more")
+                fetch != null -> jobs[id] = scope.launch { receiveFetch(offer, fetch) }
+                before != null && before.isFor(offer) -> scope.launch { receiveOnce(id, before, resume = true) }
+                else -> jobs[id] = scope.launch { receive(offer) }
             }
         }
 
@@ -144,11 +197,37 @@ class TransferManager
             if (!messenger.connected) return SendResult.NOT_CONNECTED
             if (Capability.CAPABILITY_FILE_TRANSFER !in messenger.capabilities.value) return SendResult.UNSUPPORTED
             if (!messenger.wifiOpen) return SendResult.NEEDS_WIFI
-            val files = withContext(Dispatchers.IO) { uris.mapNotNull(::openOutgoing) }
+            val files = withContext(Dispatchers.IO) { uris.mapNotNull { OutgoingFile.open(context, it) } }
             if (files.isEmpty()) return SendResult.NOTHING_TO_SEND
-            jobs[transferId] = scope.launch { sendFiles(transferId, files, destinationPath) }
+            val offer = offerOf(transferId, files).copy(destination_path = destinationPath)
+            jobs[transferId] = scope.launch { sendFiles(offer, files) }
             return SendResult.STARTED
         }
+
+        /**
+         * Sends one new photo or video for the photo backup, without showing it among the transfers.
+         *
+         * @param onBytes Called with the bytes sent so far.
+         */
+        internal suspend fun backUp(
+            file: OutgoingFile,
+            onBytes: (Long) -> Unit,
+        ): Ending {
+            val offer =
+                offerOf(UUID.randomUUID().toString(), listOf(file))
+                    .copy(purpose = TransferPurpose.TRANSFER_PURPOSE_PHOTO_BACKUP)
+            return withContext(Dispatchers.IO) { sendResuming(offer, listOf(file), {}, onBytes) }
+        }
+
+        private fun offerOf(
+            id: String,
+            files: List<OutgoingFile>,
+        ) = TransferOffer(
+            transfer_id = id,
+            files = files.map { it.info },
+            total_bytes = files.sumOf { it.info.size },
+            can_resume = true,
+        )
 
         /**
          * Receives the file the phone asked for with `FileFetch` (files.proto) into [target], without
@@ -163,7 +242,11 @@ class TransferManager
         ): CompletableDeferred<Boolean> {
             val done = CompletableDeferred<Boolean>()
             fetches[transferId] = Fetch(target, done)
-            done.invokeOnCompletion { fetches.remove(transferId) }
+            done.invokeOnCompletion {
+                fetches.remove(transferId)
+                // The app that wanted the file is gone; offered again it would end up in Downloads.
+                unwanted[transferId] = Unit
+            }
             return done
         }
 
@@ -174,223 +257,336 @@ class TransferManager
 
         /** Stops a transfer from this side, e.g. the notification's "Cancel". */
         fun cancel(id: String) {
+            unwanted[id] = Unit
             scope.launch { messenger.send(Envelope.Body.TransferCancel(TransferCancel(transfer_id = id))) }
             jobs.remove(id)?.cancel()
         }
 
-        private class Outgoing(
-            val info: FileInfo,
-            val descriptor: ParcelFileDescriptor,
-            val temp: File? = null,
-        )
-
-        private fun openOutgoing(uri: Uri): Outgoing? {
-            val resolver = context.contentResolver
-            var descriptor = runCatching { resolver.openFileDescriptor(uri, "r") }.getOrNull() ?: return null
-            var name: String? = null
-            resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
-                if (c.moveToFirst()) name = c.getString(0)
-            }
-            var temp: File? = null
-            if (descriptor.statSize < 0) {
-                // A pipe (Samsung Gallery's share provider): its length is unknown and the provider's SIZE
-                // column may describe a different file, so copy it first and offer the real size.
-                temp = File(File(context.cacheDir, OUTGOING_FOLDER).apply { mkdirs() }, UUID.randomUUID().toString())
-                val copied =
-                    runCatching {
-                        ParcelFileDescriptor.AutoCloseInputStream(descriptor).use { input ->
-                            temp.outputStream().use { input.copyTo(it) }
-                        }
-                    }
-                if (copied.isFailure) {
-                    temp.delete()
-                    return null
-                }
-                descriptor = ParcelFileDescriptor.open(temp, ParcelFileDescriptor.MODE_READ_ONLY)
-            }
-            val size = descriptor.statSize
-            val info =
-                FileInfo(
-                    file_id = UUID.randomUUID().toString(),
-                    name = FileNames.safe(name ?: uri.lastPathSegment.orEmpty()),
-                    size = size,
-                    mime_type = resolver.getType(uri) ?: "application/octet-stream",
-                )
-            return Outgoing(info, descriptor, temp)
-        }
-
         private suspend fun sendFiles(
-            id: String,
-            files: List<Outgoing>,
-            destinationPath: String,
+            offer: TransferOffer,
+            files: List<OutgoingFile>,
         ) {
-            val total = files.sumOf { it.info.size }
+            val id = offer.transfer_id
             val first = files.first().info.name
             var outcome = TransferOutcome.FAILED
-            var data: DataConnection? = null
-            track(ActiveTransfer(id, incoming = false, first, files.size, 0, total))
+            track(ActiveTransfer(id, incoming = false, first, files.size, 0, offer.total_bytes))
             try {
-                val accepted = CompletableDeferred<TransferAccept>().also { accepts[id] = it }
-                val done = CompletableDeferred<TransferState>().also { outcomes[id] = it }
-                val offer =
-                    TransferOffer(
-                        transfer_id = id,
-                        files = files.map { it.info },
-                        total_bytes = total,
-                        destination_path = destinationPath,
-                    )
-                if (!messenger.send(Envelope.Body.TransferOffer(offer), Capability.CAPABILITY_FILE_TRANSFER)) {
-                    Log.w(TAG, "Offer $id not sent")
-                    return
-                }
-                // The PC may ask its user first.
-                val accept = withTimeout(ACCEPT_TIMEOUT) { accepted.await() }
-                if (!accept.accepted) {
-                    outcome = TransferOutcome.DECLINED
-                    return
-                }
-                data =
-                    messenger.openDataConnection(accept.data_port) ?: run {
-                        Log.w(TAG, "No Wi-Fi for the data connection of $id")
-                        return
-                    }
-                TransferStream.writeHeader(data.sink, TransferStreamHeader(transfer_id = id))
-                var sent = 0L
-                for (file in files) {
-                    FileInputStream(file.descriptor.fileDescriptor).source().buffer().use { source ->
-                        val before = sent
-                        TransferStream.copyExactly(source, data.sink, file.info.size) { n -> progress(id, before + n) }
-                        sent += file.info.size
-                    }
-                }
-                // Close only after the PC confirmed. Closing a socket with unread input sends a TCP reset,
-                // which made the PC lose the last bytes of larger files (device test, 16 October): the
-                // PC's TLS 1.3 session tickets arrive on this connection and are never read. Drain them.
-                val connection = data
-                val drain = scope.launch { runCatching { connection.source.readAll(blackholeSink()) } }
-                val state =
-                    try {
-                        withTimeout(CONFIRM_TIMEOUT) { done.await() }
-                    } finally {
-                        drain.cancel()
-                    }
+                val ending = sendResuming(offer, files, { setWaiting(id, it) }) { progress(id, it) }
                 outcome =
-                    when (state) {
-                        TransferState.TRANSFER_STATE_COMPLETED -> TransferOutcome.COMPLETED
-                        TransferState.TRANSFER_STATE_CANCELLED -> TransferOutcome.CANCELLED
-                        else -> TransferOutcome.FAILED
+                    when (ending) {
+                        Ending.COMPLETED, Ending.ALREADY_THERE -> TransferOutcome.COMPLETED
+                        Ending.DECLINED -> TransferOutcome.DECLINED
+                        Ending.CANCELLED -> TransferOutcome.CANCELLED
+                        Ending.FAILED, Ending.BROKEN -> TransferOutcome.FAILED
                     }
-                if (outcome != TransferOutcome.COMPLETED) Log.w(TAG, "The PC reported $state for $id after $sent bytes")
             } catch (e: CancellationException) {
                 outcome = TransferOutcome.CANCELLED
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "Sending $id failed: ${e.message}")
             } finally {
-                data?.close()
-                files.forEach {
-                    runCatching { it.descriptor.close() }
-                    it.temp?.delete()
+                files.forEach { it.close() }
+                val total = offer.total_bytes
+                withContext(NonCancellable) {
+                    finish(TransferRecord(id, first, files.size, incoming = false, Instant.now(), total, outcome))
                 }
-                accepts.remove(id)
-                outcomes.remove(id)
-                finish(TransferRecord(id, first, files.size, incoming = false, Instant.now(), total, outcome))
             }
+        }
+
+        /** Offers and sends until the transfer ends for good; never returns [Ending.BROKEN]. */
+        private suspend fun sendResuming(
+            offer: TransferOffer,
+            files: List<OutgoingFile>,
+            onWaiting: (Boolean) -> Unit,
+            onBytes: (Long) -> Unit,
+        ): Ending {
+            val run = currentRun.value
+            val clock = ResumeClock()
+            while (true) {
+                val ending =
+                    sendOnce(offer, files) {
+                        clock.onBytes(it)
+                        onBytes(it)
+                    }
+                if (ending != Ending.BROKEN) return ending
+                if (files.any { !it.unchanged }) {
+                    Log.w(TAG, "${offer.transfer_id} changed on the phone, not continued")
+                    return Ending.FAILED
+                }
+                onWaiting(true)
+                delay(retryPause)
+                withTimeoutOrNull(clock.left) {
+                    combine(messenger.sessions, currentRun) { open, now -> LinkPath.WIFI in open || now !== run }
+                        .first { it }
+                } ?: return Ending.FAILED
+                if (currentRun.value !== run) return Ending.FAILED
+                onWaiting(false)
+                Log.i(TAG, "Offering ${offer.transfer_id} again")
+            }
+        }
+
+        private suspend fun sendOnce(
+            offer: TransferOffer,
+            files: List<OutgoingFile>,
+            onBytes: (Long) -> Unit,
+        ): Ending {
+            val id = offer.transfer_id
+            val session = messenger.sessions.value[LinkPath.WIFI] ?: return Ending.BROKEN
+            val accepted = CompletableDeferred<TransferAccept>().also { accepts[id] = it }
+            val done = CompletableDeferred<TransferState>().also { outcomes[id] = it }
+
+            /** `null` when the Wi-Fi session ends before the PC says anything. */
+            suspend fun <T> CompletableDeferred<T>.orBroken(limit: Duration): T? =
+                withTimeout(limit) {
+                    select {
+                        onAwait { it }
+                        async { messenger.sessions.first { it[LinkPath.WIFI] !== session } }.onAwait { null }
+                    }.also { coroutineContext.cancelChildren() }
+                }
+            try {
+                if (!messenger.send(Envelope.Body.TransferOffer(offer), Capability.CAPABILITY_FILE_TRANSFER)) {
+                    Log.w(TAG, "Offer $id not sent")
+                    return Ending.BROKEN
+                }
+                // The PC may ask its user first.
+                val accept = accepted.orBroken(ACCEPT_TIMEOUT) ?: return Ending.BROKEN
+                if (!accept.accepted) return Ending.DECLINED
+                if (accept.already_have) return Ending.ALREADY_THERE
+                val start =
+                    FilePosition.of(accept.resume_from, files.map { it.info.size }) ?: run {
+                        Log.w(TAG, "The PC wants $id from ${accept.resume_from}, which is past its end")
+                        return Ending.FAILED
+                    }
+                val ending =
+                    try {
+                        messenger.openDataConnection(accept.data_port)?.use { data ->
+                            data.closingWhenCancelled {
+                                val header = TransferStreamHeader(transfer_id = id, offset = accept.resume_from)
+                                TransferStream.writeHeader(data.sink, header)
+                                write(files, start, accept.resume_from, data, onBytes)
+                                // Close only after the PC confirmed. Closing a socket with unread input sends a TCP
+                                // reset, which made the PC lose the last bytes of larger files (device test, 16
+                                // October): the PC's TLS 1.3 session tickets arrive on this connection and are never
+                                // read. Drain them.
+                                val drain = scope.launch { runCatching { data.source.readAll(blackholeSink()) } }
+                                try {
+                                    done.orBroken(CONFIRM_TIMEOUT)?.ending()
+                                } finally {
+                                    drain.cancel()
+                                }
+                            }
+                        }
+                    } catch (e: TransferFailure) {
+                        throw e
+                    } catch (e: IOException) {
+                        Log.i(TAG, "The data connection of $id broke: ${e.message}")
+                        // The PC may have ended the transfer; an older one says "failed" and forgets it.
+                        withTimeoutOrNull(REPORT_WAIT) { done.await() }?.ending()
+                    }
+                return ending ?: Ending.BROKEN
+            } catch (e: TimeoutCancellationException) {
+                currentCoroutineContext().ensureActive()
+                Log.w(TAG, "The PC did not answer about $id: ${e.message}")
+                return Ending.FAILED
+            } finally {
+                accepts.remove(id, accepted)
+                outcomes.remove(id, done)
+            }
+        }
+
+        private fun write(
+            files: List<OutgoingFile>,
+            start: FilePosition,
+            offset: Long,
+            data: DataConnection,
+            onBytes: (Long) -> Unit,
+        ) {
+            var sent = offset
+            for (index in start.index until files.size) {
+                val file = files[index]
+                val from = if (index == start.index) start.within else 0
+                val before = sent
+                val source = file.source(from)
+                try {
+                    TransferStream.copyExactly(source, data.sink, file.info.size - from) { n -> onBytes(before + n) }
+                } catch (e: EOFException) {
+                    throw TransferFailure("${file.info.name} got shorter", e)
+                }
+                sent += file.info.size - from
+            }
+        }
+
+        private fun TransferState.ending(): Ending =
+            when (this) {
+                TransferState.TRANSFER_STATE_COMPLETED -> Ending.COMPLETED
+                TransferState.TRANSFER_STATE_CANCELLED -> Ending.CANCELLED
+                else -> Ending.FAILED
+            }
+
+        private suspend fun decline(
+            id: String,
+            why: String,
+        ) {
+            Log.i(TAG, "Declining $id: $why")
+            messenger.send(Envelope.Body.TransferAccept(TransferAccept(transfer_id = id, accepted = false)))
         }
 
         private suspend fun receive(offer: TransferOffer) {
             val id = offer.transfer_id
-            val files = offer.files
-            if (!sizesAddUp(offer)) {
-                Log.i(TAG, "Declining $id: the file sizes do not add up to the total")
-                messenger.send(Envelope.Body.TransferAccept(TransferAccept(transfer_id = id, accepted = false)))
-                return
+            when {
+                !sizesAddUp(offer) -> return decline(id, "the file sizes do not add up to the total")
+                offer.files.isEmpty() -> return decline(id, "no files")
+                !messenger.wifiOpen -> return decline(id, "no Wi-Fi")
+                !hasRoomFor(offer.total_bytes) -> return decline(id, "no room")
             }
-            if (files.isEmpty() || !messenger.wifiOpen || !hasRoomFor(offer.total_bytes)) {
-                Log.i(TAG, "Declining $id: ${if (messenger.wifiOpen) "no room" else "no Wi-Fi"}")
-                messenger.send(Envelope.Body.TransferAccept(TransferAccept(transfer_id = id, accepted = false)))
-                return
-            }
-            val first = FileNames.safe(files.first().name)
-            val written = mutableListOf<Uri>()
+            val first = FileNames.safe(offer.files.first().name)
+            val offers = Channel<TransferOffer>(Channel.CONFLATED).also { receivers[id] = it }
+            var download = Download(context, offer)
             var outcome = TransferOutcome.FAILED
-            var data: DataConnection? = null
-            track(ActiveTransfer(id, incoming = true, first, files.size, 0, offer.total_bytes))
+            // The transfer was shown as failed already and nothing happened since.
+            var silent = false
+
+            suspend fun end() {
+                if (silent) return
+                silent = true
+                val uri = download.firstUri?.takeIf { outcome == TransferOutcome.COMPLETED }?.toString()
+                val count = offer.files.size
+                finish(TransferRecord(id, first, count, true, Instant.now(), offer.total_bytes, outcome, uri))
+            }
+            track(ActiveTransfer(id, incoming = true, first, offer.files.size, 0, offer.total_bytes))
             try {
-                messenger.send(
-                    Envelope.Body.TransferAccept(TransferAccept(transfer_id = id, accepted = true, data_port = 0)),
-                )
-                // The PC fails the transfer when the phone has not connected within 30 s.
-                data = withTimeout(CONNECT_TIMEOUT) { messenger.openDataConnection(0) } ?: return
-                data.setReadTimeout(READ_TIMEOUT)
-                TransferStream.writeHeader(data.sink, TransferStreamHeader(transfer_id = id))
-                var received = 0L
-                for (file in files) {
-                    val uri =
-                        createDownload(FileNames.safe(file.name), file.mime_type)
-                            ?: throw IOException("No room in Downloads")
-                    written += uri
-                    val output = context.contentResolver.openOutputStream(uri) ?: throw IOException("Cannot write $uri")
-                    val hashing = HashingSink.sha256(output.sink())
-                    hashing.buffer().use { sink ->
-                        val before = received
-                        TransferStream.copyExactly(
-                            data.source,
-                            sink,
-                            file.size,
-                        ) { n -> progress(id, before + n, report = true) }
+                while (true) {
+                    val (ending, repeated) = receiveUntilOffered(id, download, offer.can_resume, offers)
+                    if (ending == Ending.COMPLETED) {
+                        outcome = TransferOutcome.COMPLETED
+                        arrived[id] = download
+                        break
                     }
-                    if (file.sha256.size > 0 &&
-                        hashing.hash != file.sha256
-                    ) {
-                        throw IOException("SHA-256 mismatch for ${file.name}")
+                    if (ending != Ending.BROKEN) break
+                    setWaiting(id, true)
+                    val next =
+                        repeated
+                            ?: withTimeoutOrNull(SHOWN_WAITING) { offers.receive() }
+                            ?: run {
+                                // The PC has given up by now. If it comes back after all, the bytes are still here.
+                                end()
+                                withTimeoutOrNull(KEPT_WAITING) { offers.receive() }
+                            }
+                            ?: break
+                    if (!download.isFor(next)) {
+                        Log.i(TAG, "The files of $id changed on the PC, starting over")
+                        download.discard()
+                        if (!sizesAddUp(next) || !hasRoomFor(next.total_bytes)) {
+                            decline(id, "the new files do not fit")
+                            break
+                        }
+                        download = Download(context, next)
                     }
-                    publish(uri)
-                    received += file.size
+                    if (silent) {
+                        silent = false
+                        track(
+                            ActiveTransfer(
+                                id,
+                                incoming = true,
+                                first,
+                                offer.files.size,
+                                download.bytes,
+                                offer.total_bytes,
+                            ),
+                        )
+                    } else {
+                        setWaiting(id, false)
+                    }
                 }
-                messenger.send(
-                    Envelope.Body.TransferProgress(
-                        TransferProgress(
-                            transfer_id = id,
-                            bytes_done = received,
-                            state = TransferState.TRANSFER_STATE_COMPLETED,
-                        ),
-                    ),
-                )
-                outcome = TransferOutcome.COMPLETED
             } catch (e: CancellationException) {
                 outcome = TransferOutcome.CANCELLED
                 throw e
-            } catch (e: Exception) {
-                Log.w(TAG, "Receiving $id failed: ${e.message}")
-                messenger.send(
-                    Envelope.Body.TransferProgress(
-                        TransferProgress(transfer_id = id, state = TransferState.TRANSFER_STATE_FAILED),
-                    ),
-                )
             } finally {
-                data?.close()
+                receivers.remove(id, offers)
+                jobs.remove(id)
                 withContext(NonCancellable) {
-                    if (outcome !=
-                        TransferOutcome.COMPLETED
-                    ) {
-                        written.forEach { runCatching { context.contentResolver.delete(it, null, null) } }
-                    }
-                    finish(
-                        TransferRecord(
-                            id,
-                            first,
-                            files.size,
-                            incoming = true,
-                            Instant.now(),
-                            offer.total_bytes,
-                            outcome,
-                            uri = written.firstOrNull()?.takeIf { outcome == TransferOutcome.COMPLETED }?.toString(),
-                        ),
-                    )
+                    if (outcome != TransferOutcome.COMPLETED) download.discard()
+                    end()
                 }
             }
         }
+
+        /** One attempt; a repeated offer ends it, because then the PC knows better that it is dead. */
+        private suspend fun receiveUntilOffered(
+            id: String,
+            download: Download,
+            resume: Boolean,
+            offers: Channel<TransferOffer>,
+        ): Pair<Ending, TransferOffer?> =
+            coroutineScope {
+                val attempt = async { receiveOnce(id, download, resume) }
+                select {
+                    attempt.onAwait { it to null }
+                    offers.onReceive { next ->
+                        attempt.cancelAndJoin()
+                        Ending.BROKEN to next
+                    }
+                }
+            }
+
+        /**
+         * Accepts [download] from where it stands and receives the rest.
+         *
+         * @param resume The PC offers the transfer again after an interruption, so a broken connection
+         *   is not reported as a failure.
+         */
+        private suspend fun receiveOnce(
+            id: String,
+            download: Download,
+            resume: Boolean,
+        ): Ending {
+            val from = download.bytes
+            try {
+                val accept = TransferAccept(transfer_id = id, accepted = true, data_port = 0, resume_from = from)
+                messenger.send(Envelope.Body.TransferAccept(accept))
+                // The PC fails the transfer when the phone has not connected within 30 s.
+                val data =
+                    withTimeout(CONNECT_TIMEOUT) { messenger.openDataConnection(0) } ?: throw IOException("No Wi-Fi")
+                val told =
+                    data.use {
+                        data.closingWhenCancelled {
+                            data.setReadTimeout(READ_TIMEOUT)
+                            TransferStream.writeHeader(data.sink, TransferStreamHeader(transfer_id = id, offset = from))
+                            download.receive(data.source) { progress(id, it, report = true) }
+                            report(id, TransferState.TRANSFER_STATE_COMPLETED, download.bytes)
+                        }
+                    }
+                // Not told that everything is there, the PC offers it again and hears it then.
+                return if (told || !resume) Ending.COMPLETED else Ending.BROKEN
+            } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
+                Log.w(TAG, "Receiving $id stopped after ${download.bytes} bytes: ${e.message}")
+                if (resume && e !is TransferFailure) return Ending.BROKEN
+                report(id, TransferState.TRANSFER_STATE_FAILED)
+                return Ending.FAILED
+            }
+        }
+
+        private suspend fun report(
+            id: String,
+            state: TransferState,
+            bytes: Long = 0,
+        ): Boolean =
+            messenger.send(
+                Envelope.Body.TransferProgress(TransferProgress(transfer_id = id, bytes_done = bytes, state = state)),
+            )
+
+        /** Runs [block]; a blocking read or write does not see cancellation, closing the socket ends it. */
+        private suspend fun <T> DataConnection.closingWhenCancelled(block: suspend () -> T): T =
+            coroutineScope {
+                val closer = launch { awaitCancellation() }
+                closer.invokeOnCompletion { close() }
+                try {
+                    withContext(Dispatchers.IO) { block() }
+                } finally {
+                    closer.cancel()
+                }
+            }
 
         /** A file the phone asked for: one file, into the asker's own place, no history or notification. */
         private suspend fun receiveFetch(
@@ -450,29 +646,6 @@ class TransferManager
             }
         }
 
-        private fun createDownload(
-            name: String,
-            mimeType: String,
-        ): Uri? {
-            val values =
-                ContentValues().apply {
-                    put(MediaStore.Downloads.DISPLAY_NAME, name)
-                    put(MediaStore.Downloads.MIME_TYPE, mimeType.ifEmpty { "application/octet-stream" })
-                    put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/$FOLDER")
-                    put(MediaStore.Downloads.IS_PENDING, 1)
-                }
-            return context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-        }
-
-        private fun publish(uri: Uri) {
-            context.contentResolver.update(
-                uri,
-                ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) },
-                null,
-                null,
-            )
-        }
-
         /**
          * The room check uses the declared total, so the total must be what the files really add up to;
          * a count cap stops an offer of thousands of entries. Overflow counts as a mismatch.
@@ -503,20 +676,20 @@ class TransferManager
             val now = System.currentTimeMillis()
             if (now - lastReport < PROGRESS_INTERVAL_MS) return
             lastReport = now
-            _active.value.firstOrNull { it.id == id }?.let { notifications.progress(it, cancelIntentFor(it.id)) }
-            if (report) {
-                scope.launch {
-                    messenger.send(
-                        Envelope.Body.TransferProgress(
-                            TransferProgress(
-                                transfer_id = id,
-                                bytes_done = done,
-                                state = TransferState.TRANSFER_STATE_IN_PROGRESS,
-                            ),
-                        ),
-                    )
-                }
-            }
+            show(id)
+            if (report) scope.launch { report(id, TransferState.TRANSFER_STATE_IN_PROGRESS, done) }
+        }
+
+        private fun setWaiting(
+            id: String,
+            waiting: Boolean,
+        ) {
+            _active.update { list -> list.map { if (it.id == id) it.copy(waiting = waiting) else it } }
+            show(id)
+        }
+
+        private fun show(id: String) {
+            _active.value.firstOrNull { it.id == id }?.let { notifications.progress(it, cancelIntentFor(id)) }
         }
 
         private fun onProgress(progress: TransferProgress) {
@@ -536,7 +709,7 @@ class TransferManager
         }
 
         private suspend fun finish(record: TransferRecord) {
-            jobs.remove(record.id)
+            if (!record.incoming) jobs.remove(record.id)
             _active.update { list -> list.filterNot { it.id == record.id } }
             notifications.finished(record)
             history.add(record)
@@ -545,8 +718,6 @@ class TransferManager
 
         private companion object {
             const val TAG = "FenpoTransfer"
-            const val FOLDER = "Fenpo"
-            const val OUTGOING_FOLDER = "outgoing"
             const val PARTIAL = ".part"
             const val PROGRESS_INTERVAL_MS = 500L
             const val FREE_SPACE_MARGIN = 200L * 1024 * 1024
@@ -555,8 +726,34 @@ class TransferManager
             val CONFIRM_TIMEOUT = 30.seconds
             val CONNECT_TIMEOUT = 30.seconds
             val READ_TIMEOUT = 30.seconds
+            val REPORT_WAIT = 2.seconds
+
+            // The PC gives up after ten minutes without a new byte; what arrived is kept for an hour in all.
+            val SHOWN_WAITING = 11.minutes
+            val KEPT_WAITING = 49.minutes
         }
     }
+
+/** The last few transfers by id. */
+private class Recent<T : Any> {
+    private val entries =
+        object : LinkedHashMap<String, T>() {
+            override fun removeEldestEntry(eldest: Map.Entry<String, T>) = size > MAX
+        }
+
+    operator fun get(id: String): T? = synchronized(entries) { entries[id] }
+
+    operator fun set(
+        id: String,
+        value: T,
+    ) = synchronized(entries) { entries[id] = value }
+
+    operator fun contains(id: String): Boolean = get(id) != null
+
+    private companion object {
+        const val MAX = 32
+    }
+}
 
 /** File names from the other side, made safe for MediaStore. */
 internal object FileNames {

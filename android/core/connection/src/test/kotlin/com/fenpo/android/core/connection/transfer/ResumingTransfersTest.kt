@@ -1,0 +1,357 @@
+package com.fenpo.android.core.connection.transfer
+
+import android.content.ContentProvider
+import android.content.ContentUris
+import android.content.ContentValues
+import android.content.Context
+import android.content.pm.ProviderInfo
+import android.database.Cursor
+import android.net.Uri
+import android.os.Environment
+import android.os.ParcelFileDescriptor
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fenpo.android.core.connection.ConnectionStatus
+import com.fenpo.android.core.connection.LinkPath
+import com.fenpo.android.core.connection.PcMessenger
+import com.fenpo.android.core.connection.PcSession
+import com.fenpo.android.core.data.transfer.TransferHistory
+import com.fenpo.android.core.data.transfer.TransferOutcome
+import com.fenpo.android.core.data.transfer.TransferRecord
+import com.fenpo.android.core.transport.TransferStream
+import com.fenpo.android.core.transport.testing.TestTls
+import com.fenpo.android.core.transport.testing.TestTlsServer
+import com.fenpo.android.core.transport.tls.TlsConnector
+import com.fenpo.android.core.transport.tls.sha256
+import com.fenpo.protocol.v1.Capability
+import com.fenpo.protocol.v1.Envelope
+import com.fenpo.protocol.v1.FileInfo
+import com.fenpo.protocol.v1.Hello
+import com.fenpo.protocol.v1.TransferAccept
+import com.fenpo.protocol.v1.TransferOffer
+import com.fenpo.protocol.v1.TransferProgress
+import com.fenpo.protocol.v1.TransferState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import okio.ByteString.Companion.toByteString
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.shadows.ShadowStatFs
+import java.io.File
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.random.Random
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+
+/** Transfers whose data connection breaks, against an in-process TLS server that plays the PC. */
+@RunWith(AndroidJUnit4::class)
+class ResumingTransfersTest {
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val messenger = PcMessenger()
+    private val history =
+        object : TransferHistory {
+            override val records = MutableStateFlow<List<TransferRecord>>(emptyList())
+
+            override suspend fun add(record: TransferRecord) {
+                records.value = listOf(record) + records.value
+            }
+        }
+    private val manager = TransferManager(context, messenger, history).apply { retryPause = 50.milliseconds }
+    private val pc = TestTls.identity("pc")
+    private val phone = TestTls.identity("phone")
+    private val fromPhone = CopyOnWriteArrayList<Envelope.Body>()
+
+    @Before
+    fun mediaStore() {
+        val blocks = 1_000_000
+        ShadowStatFs.registerStats(Environment.getExternalStorageDirectory(), blocks, blocks, blocks)
+        val info = ProviderInfo().apply { authority = "media" }
+        Robolectric.buildContentProvider(FakeDownloads::class.java).create(info)
+        FakeDownloads.folder = File(context.cacheDir, "downloads").apply { mkdirs() }
+        FakeDownloads.deleted.clear()
+    }
+
+    /** Opens a Wi-Fi session to [server]; [onSent] sees everything the phone sends. */
+    private suspend fun connect(
+        server: TestTlsServer,
+        onSent: (Envelope.Body) -> Unit = {},
+    ) {
+        val session =
+            PcSession(
+                LinkPath.WIFI,
+                ConnectionStatus(),
+                transport = { body, _ ->
+                    fromPhone += body
+                    onSent(body)
+                    1L
+                },
+                onAddresses = {},
+                openData = { TlsConnector(phone).connectData(server.endpoint, pc.certificate.sha256()) },
+            )
+        val hello = Hello(capabilities = listOf(Capability.CAPABILITY_FILE_TRANSFER))
+        session.onEnvelope(Envelope(id = 1, body = Envelope.Body.Hello(hello)))
+        messenger.onSession(LinkPath.WIFI, session)
+    }
+
+    private fun fromPc(body: Envelope.Body) = messenger.deliver(Envelope(id = 2, body = body), LinkPath.WIFI)
+
+    private fun completed(id: String) =
+        Envelope.Body.TransferProgress(
+            TransferProgress(transfer_id = id, state = TransferState.TRANSFER_STATE_COMPLETED),
+        )
+
+    @Test
+    fun goesOnSendingWhereThePcStopped() =
+        runBlocking {
+            val bytes = Random.nextBytes(3_000_000)
+            val file = File(context.cacheDir, "film.mp4").apply { writeBytes(bytes) }
+            val offers = CopyOnWriteArrayList<TransferOffer>()
+            val offsets = CopyOnWriteArrayList<Long>()
+            var got = ByteArray(0)
+            TestTls
+                .startDataServer(pc) { data ->
+                    val header = TransferStream.readHeader(data.source)
+                    offsets += header.offset
+                    if (got.isEmpty()) {
+                        got = data.source.readByteArray(200_000)
+                        return@startDataServer
+                    }
+                    got += data.source.readByteArray(bytes.size - header.offset)
+                    fromPc(completed(header.transfer_id))
+                    // The phone closes first, once it knows.
+                    data.source.exhausted()
+                }.use { server ->
+                    connect(server) { body ->
+                        if (body !is Envelope.Body.TransferOffer) return@connect
+                        offers += body.value
+                        val id = body.value.transfer_id
+                        val accept = TransferAccept(transfer_id = id, accepted = true, resume_from = got.size.toLong())
+                        fromPc(Envelope.Body.TransferAccept(accept))
+                    }
+                    val handler = launch(Dispatchers.Default) { manager.run() }
+                    messenger.awaitListener()
+                    assertEquals(SendResult.STARTED, manager.send(listOf(Uri.fromFile(file))))
+                    val record = withTimeout(20.seconds) { history.records.first { it.isNotEmpty() } }.single()
+                    handler.cancel()
+
+                    assertEquals(TransferOutcome.COMPLETED, record.outcome)
+                    assertContentEquals(bytes, got)
+                    assertEquals(listOf(0L, 200_000L), offsets)
+                    assertEquals(2, offers.size)
+                    assertTrue(offers.all { it.can_resume })
+                    assertEquals(offers[0], offers[1], "The same offer again")
+                }
+        }
+
+    @Test
+    fun anOlderPcThatSaysFailedIsNotAskedAgain() =
+        runBlocking {
+            val file = File(context.cacheDir, "old.bin").apply { writeBytes(Random.nextBytes(3_000_000)) }
+            TestTls
+                .startDataServer(pc) { data ->
+                    val header = TransferStream.readHeader(data.source)
+                    val progress =
+                        TransferProgress(
+                            transfer_id = header.transfer_id,
+                            state = TransferState.TRANSFER_STATE_FAILED,
+                        )
+                    fromPc(Envelope.Body.TransferProgress(progress))
+                }.use { server ->
+                    connect(server) { body ->
+                        if (body !is Envelope.Body.TransferOffer) return@connect
+                        val accept = TransferAccept(transfer_id = body.value.transfer_id, accepted = true)
+                        fromPc(Envelope.Body.TransferAccept(accept))
+                    }
+                    val handler = launch(Dispatchers.Default) { manager.run() }
+                    messenger.awaitListener()
+                    manager.send(listOf(Uri.fromFile(file)))
+                    val record = withTimeout(20.seconds) { history.records.first { it.isNotEmpty() } }.single()
+                    handler.cancel()
+
+                    assertEquals(TransferOutcome.FAILED, record.outcome)
+                    assertEquals(1, fromPhone.count { it is Envelope.Body.TransferOffer })
+                }
+        }
+
+    private val parts = listOf(Random.nextBytes(100_000), ByteArray(0), Random.nextBytes(300_000))
+    private val offer =
+        TransferOffer(
+            transfer_id = "from-pc",
+            files =
+                parts.mapIndexed { i, part ->
+                    FileInfo(file_id = "$i", name = "$i.bin", size = part.size.toLong(), sha256 = part.sha())
+                },
+            total_bytes = parts.sumOf { it.size.toLong() },
+            can_resume = true,
+        )
+    private val all = parts.reduce(ByteArray::plus)
+
+    private fun ByteArray.sha() = toByteString().sha256()
+
+    @Test
+    fun goesOnReceivingWhereItStopped() =
+        runBlocking {
+            val offsets = CopyOnWriteArrayList<Long>()
+            TestTls
+                .startDataServer(pc) { data ->
+                    val header = TransferStream.readHeader(data.source)
+                    offsets += header.offset
+                    val from = header.offset.toInt()
+                    val until = if (from == 0) 250_000 else all.size
+                    data.sink.write(all, from, until - from)
+                    data.sink.flush()
+                }.use { server ->
+                    connect(server)
+                    val handler = launch(Dispatchers.Default) { manager.run() }
+                    messenger.awaitListener()
+                    fromPc(Envelope.Body.TransferOffer(offer))
+                    withTimeout(20.seconds) { manager.active.first { list -> list.any { it.waiting } } }
+                    assertEquals(0, fromPhone.count { it.failed }, "Neither side reports a failure")
+
+                    fromPc(Envelope.Body.TransferOffer(offer))
+                    val record = withTimeout(20.seconds) { history.records.first { it.isNotEmpty() } }.single()
+                    handler.cancel()
+
+                    assertEquals(TransferOutcome.COMPLETED, record.outcome)
+                    assertEquals(listOf(0L, 250_000L), offsets)
+                    val resumed =
+                        fromPhone.filterIsInstance<Envelope.Body.TransferAccept>().map {
+                            it.value.resume_from
+                        }
+                    assertEquals(listOf(0L, 250_000L), resumed)
+                    val saved =
+                        FakeDownloads.folder
+                            .listFiles()
+                            .orEmpty()
+                            .sortedBy { it.name.toLong() }
+                    assertEquals(parts.map { it.sha() }, saved.takeLast(parts.size).map { it.readBytes().sha() })
+                }
+        }
+
+    @Test
+    fun startsOverWhenTheFilesChangedOnThePc() =
+        runBlocking {
+            val changed = Random.nextBytes(50_000)
+            TestTls
+                .startDataServer(pc) { data ->
+                    val header = TransferStream.readHeader(data.source)
+                    if (fromPhone.count { it is Envelope.Body.TransferAccept } == 1) {
+                        data.sink.write(all, 0, 250_000)
+                    } else {
+                        assertEquals(0L, header.offset)
+                        data.sink.write(changed)
+                    }
+                    data.sink.flush()
+                }.use { server ->
+                    connect(server)
+                    val handler = launch(Dispatchers.Default) { manager.run() }
+                    messenger.awaitListener()
+                    fromPc(Envelope.Body.TransferOffer(offer))
+                    withTimeout(20.seconds) { manager.active.first { list -> list.any { it.waiting } } }
+                    val file = FileInfo(name = "0.bin", size = changed.size.toLong(), sha256 = changed.sha())
+                    fromPc(
+                        Envelope.Body.TransferOffer(
+                            offer.copy(files = listOf(file), total_bytes = changed.size.toLong()),
+                        ),
+                    )
+                    val record = withTimeout(20.seconds) { history.records.first { it.isNotEmpty() } }.single()
+                    handler.cancel()
+
+                    assertEquals(TransferOutcome.COMPLETED, record.outcome)
+                    assertEquals(3, FakeDownloads.deleted.size, "What came before is thrown away")
+                }
+        }
+
+    @Test
+    fun aTransferCancelledHereIsDeclinedWhenThePcOffersItAgain() =
+        runBlocking {
+            val pcSide = TestTls.startDataServer(pc) { data -> TransferStream.readHeader(data.source) }
+            pcSide.use { server ->
+                connect(server)
+                val handler = launch(Dispatchers.Default) { manager.run() }
+                messenger.awaitListener()
+                fromPc(Envelope.Body.TransferOffer(offer))
+                withTimeout(20.seconds) { manager.active.first { list -> list.any { it.waiting } } }
+                manager.cancel(offer.transfer_id)
+                val record = withTimeout(20.seconds) { history.records.first { it.isNotEmpty() } }.single()
+                assertEquals(TransferOutcome.CANCELLED, record.outcome)
+
+                fromPhone.clear()
+                fromPc(Envelope.Body.TransferOffer(offer))
+                val answer =
+                    withTimeout(20.seconds) {
+                        while (fromPhone.none { it is Envelope.Body.TransferAccept }) delay(10)
+                        fromPhone.filterIsInstance<Envelope.Body.TransferAccept>().single()
+                    }
+                handler.cancel()
+                assertEquals(false, answer.value.accepted)
+            }
+        }
+
+    private val Envelope.Body.failed: Boolean
+        get() =
+            this is Envelope.Body.TransferProgress &&
+                value.state == TransferState.TRANSFER_STATE_FAILED
+
+    /** Messages delivered before anyone collects would be lost. */
+    private suspend fun PcMessenger.awaitListener() = withTimeout(10.seconds) { incomingListeners.first { it > 0 } }
+}
+
+/** MediaStore's Downloads as plain files, named by their row id. */
+class FakeDownloads : ContentProvider() {
+    private var lastId = 0L
+
+    override fun onCreate(): Boolean = true
+
+    override fun insert(
+        uri: Uri,
+        values: ContentValues?,
+    ): Uri = ContentUris.withAppendedId(uri, ++lastId)
+
+    override fun openFile(
+        uri: Uri,
+        mode: String,
+    ): ParcelFileDescriptor =
+        ParcelFileDescriptor.open(File(folder, uri.lastPathSegment!!), ParcelFileDescriptor.parseMode(mode))
+
+    override fun delete(
+        uri: Uri,
+        selection: String?,
+        args: Array<out String>?,
+    ): Int {
+        deleted += uri
+        return if (File(folder, uri.lastPathSegment!!).delete()) 1 else 0
+    }
+
+    override fun update(
+        uri: Uri,
+        values: ContentValues?,
+        selection: String?,
+        args: Array<out String>?,
+    ): Int = 1
+
+    override fun query(
+        uri: Uri,
+        projection: Array<out String>?,
+        selection: String?,
+        args: Array<out String>?,
+        order: String?,
+    ): Cursor? = null
+
+    override fun getType(uri: Uri): String? = null
+
+    companion object {
+        lateinit var folder: File
+        val deleted = CopyOnWriteArrayList<Uri>()
+    }
+}

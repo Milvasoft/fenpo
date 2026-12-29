@@ -37,7 +37,7 @@ data class TransferRecord(
 interface TransferHistory {
     val records: Flow<List<TransferRecord>>
 
-    /** Adds [record] at the top and keeps the list short. */
+    /** Adds [record] at the top, in place of an earlier one of the same transfer, and keeps the list short. */
     suspend fun add(record: TransferRecord)
 }
 
@@ -50,7 +50,10 @@ internal class DataStoreTransferHistory
         override val records: Flow<List<TransferRecord>> = dataStore.data.map { decode(it[KEY]) }
 
         override suspend fun add(record: TransferRecord) {
-            dataStore.edit { it[KEY] = encode((listOf(record) + decode(it[KEY])).take(MAX_RECORDS)) }
+            dataStore.edit { prefs ->
+                val others = decode(prefs[KEY]).filterNot { it.id == record.id }
+                prefs[KEY] = encode((listOf(record) + others).take(MAX_RECORDS))
+            }
         }
 
         internal companion object {

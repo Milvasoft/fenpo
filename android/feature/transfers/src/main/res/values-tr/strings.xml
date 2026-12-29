@@ -55,4 +55,5 @@
     <string name="transfer_detail_missing">Dosya artık bu telefonda yok. Taşınmış ya da silinmiş olabilir.</string>
     <string name="transfer_detail_send_again">Seç ve yeniden gönder</string>
     <string name="transfer_detail_send_again_note">Fenpo gönderdiklerinin kopyasını tutmaz; dosyaları yeniden seç.</string>
+    <string name="transfers_waiting">PC bekleniyor, kendiliğinden sürecek</string>
 </resources>

@@ -44,6 +44,13 @@ class TransfersScreenshotTest {
         }
 
     @Test
+    fun transferWaitingForThePc() =
+        captureScreenVariants("transfers_waiting") {
+            val film = ActiveTransfer("a", incoming = true, "Tatil.mp4", 1, 64, 100, waiting = true)
+            TransfersScreen(state = TransfersUiState(active = listOf(film), now = NOW))
+        }
+
+    @Test
     fun receivedFile() =
         captureScreenVariants("transfer_detail_received") {
             TransferDetailScreen(

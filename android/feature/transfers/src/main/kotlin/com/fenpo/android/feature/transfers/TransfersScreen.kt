@@ -120,7 +120,13 @@ private fun ActiveRow(
             title = transfer.fileName,
             supporting =
                 withCount(
-                    stringResource(if (transfer.incoming) R.string.transfers_receiving else R.string.transfers_sending),
+                    stringResource(
+                        when {
+                            transfer.waiting -> R.string.transfers_waiting
+                            transfer.incoming -> R.string.transfers_receiving
+                            else -> R.string.transfers_sending
+                        },
+                    ),
                     transfer.fileCount,
                 ),
             leading = { TransferBadge(transfer.fileName) },
