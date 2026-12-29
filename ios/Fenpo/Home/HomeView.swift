@@ -82,6 +82,8 @@ struct HomeView: View {
             Task { await model.connectNow() }
         }
         return switch problem {
+        case .paused:
+            NoticeBanner(title: "home.paused.title \(pcName)", message: Text("home.paused.message"), actionTitle: "home.paused.connect", isBusy: model.isConnecting, action: connect)
         case .offline:
             NoticeBanner(title: "home.offline.title", message: Text("home.offline.message \(pcName)"), actionTitle: "home.connectNow", isBusy: model.isConnecting, action: connect)
         case .noWiFi:

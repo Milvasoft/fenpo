@@ -134,6 +134,8 @@ extension FenpoActionError: @retroactive CustomLocalizedStringResourceConvertibl
             "action.error.transferFailed"
         case .cancelled:
             "action.error.cancelled"
+        case .paused:
+            "action.error.paused"
         case .wakeNotSetUp:
             "action.error.wakeNotSetUp"
         case .commandGone:

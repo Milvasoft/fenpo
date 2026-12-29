@@ -154,6 +154,23 @@
         }
       }
     },
+    "action.error.paused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You disconnected from your PC. Open Fenpo and tap Connect."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarınla bağlantıyı sen kestin. Fenpo’yu açıp Bağlan’a dokun."
+          }
+        }
+      }
+    },
     "action.error.pcLocked": {
       "extractionState": "manual",
       "localizations": {
@@ -2156,6 +2173,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC panosu boş"
+          }
+        }
+      }
+    },
+    "home.paused.connect": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlan"
+          }
+        }
+      }
+    },
+    "home.paused.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your devices are still paired. Nothing travels between them until you connect."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cihazların hâlâ eşleşmiş durumda. Sen bağlanana kadar aralarında hiçbir şey gidip gelmez."
+          }
+        }
+      }
+    },
+    "home.paused.title %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You disconnected from %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ile bağlantıyı kestin"
           }
         }
       }
@@ -5110,6 +5178,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fener"
+          }
+        }
+      }
+    },
+    "pc.disconnect": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantıyı kes"
+          }
+        }
+      }
+    },
+    "pc.disconnect.confirm.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo stays away from your PC until you tap Connect. You stay paired; a transfer in progress stops."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sen Bağlan’a dokunana kadar Fenpo bilgisayarına bağlanmaz. Eşleşme kalır, süren aktarım durur."
+          }
+        }
+      }
+    },
+    "pc.disconnect.confirm.title %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect from %@?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ile bağlantı kesilsin mi?"
           }
         }
       }

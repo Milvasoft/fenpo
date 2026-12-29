@@ -65,11 +65,14 @@ public struct DataChannelClient: Sendable {
     /// Connects to the paired PC at whichever address answers first and exchanges `Hello`.
     /// - Parameter found: PCs Bonjour sees now; the paired one's services are tried like its
     ///   addresses. Empty in the extensions, which do not browse.
-    /// - Throws: A `DataChannelError`, or `FenpoActionError.notPaired`.
+    /// - Throws: A `DataChannelError`, or `FenpoActionError.notPaired` or `.paused`.
     @MainActor
     public func connect(found: [FoundPC] = []) async throws -> DataChannel {
         guard let record = store.load() else {
             throw FenpoActionError.notPaired
+        }
+        guard !ConnectionPause().isOn else {
+            throw FenpoActionError.paused
         }
         let endpoints = record.endpoints.compactMap(Endpoint.init(parsing:))
         let services = PCAddresses.services(in: found, of: record.pcID)

@@ -1,5 +1,8 @@
 /// Why the paired PC is not reachable, for Home: each reason has its own text and way forward.
 public enum ConnectionProblem: Equatable, Sendable, CaseIterable {
+    /// The user disconnected on purpose.
+    case paused
+
     /// The iPhone has neither Wi-Fi nor Bluetooth.
     case offline
 
@@ -22,8 +25,12 @@ public enum ConnectionProblem: Equatable, Sendable, CaseIterable {
     ///     first one ended.
     ///   - hasWiFi: The iPhone has a Wi-Fi network; `nil` while unknown.
     ///   - isBluetoothOff: Bluetooth is off or Fenpo may not use it.
+    ///   - isPaused: The user disconnected on purpose.
     /// - Returns: `nil` while the PC is reachable or Fenpo is still looking for it.
-    public static func find(links: ChannelLinks, failures: [AddressFailure]?, hasWiFi: Bool?, isBluetoothOff: Bool) -> ConnectionProblem? {
+    public static func find(links: ChannelLinks, failures: [AddressFailure]?, hasWiFi: Bool?, isBluetoothOff: Bool, isPaused: Bool = false) -> ConnectionProblem? {
+        guard !isPaused else {
+            return .paused
+        }
         guard !links.wifi, !links.usb, let failures else {
             return nil
         }

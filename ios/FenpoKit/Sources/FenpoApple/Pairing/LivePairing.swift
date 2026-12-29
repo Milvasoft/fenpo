@@ -70,7 +70,7 @@ public final class LivePairing: PairingProviding {
 
     /// Keys the BLE channel for the stored pairing and starts reconnecting. Call at launch.
     public func resumeChannel() {
-        guard let record = store.load(), let identifier = record.bluetoothIdentifier, record.bluetoothReachedAnotherPC != true else {
+        guard !ConnectionPause().isOn, let record = store.load(), let identifier = record.bluetoothIdentifier, record.bluetoothReachedAnotherPC != true else {
             return
         }
         do {

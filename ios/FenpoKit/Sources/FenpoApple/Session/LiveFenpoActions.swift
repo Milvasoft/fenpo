@@ -121,6 +121,9 @@ public final class LiveFenpoActions: FenpoActions {
         guard store.load() != nil else {
             throw FenpoActionError.notPaired
         }
+        guard !ConnectionPause().isOn else {
+            throw FenpoActionError.paused
+        }
         async let bluetooth = answersOverBluetooth()
         async let wifi = answersOverWiFi()
         let links = ChannelLinks(bluetooth: await bluetooth, wifi: await wifi, usb: false)
@@ -226,6 +229,9 @@ public final class LiveFenpoActions: FenpoActions {
         guard store.load() != nil else {
             throw FenpoActionError.notPaired
         }
+        guard !ConnectionPause().isOn else {
+            throw FenpoActionError.paused
+        }
         try await transfers.send(files)
     }
 
@@ -309,7 +315,7 @@ public final class LiveFenpoActions: FenpoActions {
 
     /// Gives a just-launched app a few seconds to reconnect BLE.
     private func bluetoothReady() async -> Bool {
-        guard let central else {
+        guard let central, !ConnectionPause().isOn else {
             return false
         }
         if central.state == .ready {
@@ -323,6 +329,8 @@ public final class LiveFenpoActions: FenpoActions {
     private func connectWiFi() async throws {
         do {
             try await wifi.connectIfNeeded()
+        } catch let error as FenpoActionError {
+            throw error
         } catch {
             log.info("Wi-Fi channel not available: \(String(describing: error))")
             throw FenpoActionError.notConnected

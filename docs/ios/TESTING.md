@@ -323,6 +323,7 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G30 | Aktarımlar'da dosya düğmesiyle iCloud Drive'dan indirilmemiş büyük bir dosya ve üç yerel dosya seçin | Hepsi gider; okunamayan varsa söylenir |
 | G31 | Denetim Merkezi'nden **PC'yi kilitle**, Fenpo kapalıyken | PC kilitlenir (önceden "uygulamayı aç" hatası verebiliyordu) |
 | G32 | Ayarlar → **Sorun raporu**; bir süre kullandıktan sonra açıp paylaşın | Birkaç saniyede açılır; metinde PC adı, IP, Wi‑Fi adı, dosya adı ya da numara yok (gördüğünüz varsa satırı yazın); `.txt` olarak paylaşılır |
+| G33 | PC sekmesi → **Bağlantıyı kes**; Fenpo'yu kapatıp açın, iPhone'u yeniden başlatın, paylaşım menüsünden dosya gönderin, sonra **Bağlan** | Kesikken PC telefonu bağlı görmez, ana ekran "bağlantıyı kestin" yazar, paylaşım menüsü nedenini söyler; Bağlan'dan sonra Bluetooth da Wi‑Fi da kendiliğinden gelir |
 
 ## Pano, Fenpo'yu açmadan
 

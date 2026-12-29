@@ -91,6 +91,9 @@ public enum FenpoActionError: Error, Equatable, Sendable {
     /// The transfer stopped before every byte arrived.
     case transferFailed
 
+    /// The user disconnected from the PC on purpose.
+    case paused
+
     /// The user stopped it, here or on the PC.
     case cancelled
 

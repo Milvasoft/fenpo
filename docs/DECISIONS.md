@@ -76,6 +76,7 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 71 | 29 Aralık | iPhone bilgisayarı uyandırırken paketi yalnızca bilgisayarın son IP adresine gönderir; Apple'ın multicast izni istenmez. Ekran, bunun uykudan sonra bir süre işe yaradığını yazar | İzin ayrı başvuru ve gerekçe ister. Yönlendirici adresi unutunca tek adrese giden paket ulaşmaz; kullanıcı bunu hata sanmamalı |
 | 72 | 29 Aralık | Hızlı işlem widget'ında yalnızca *Panoyu al* Fenpo'yu açmadan çalışır; panoyu göndermek ve seçiciler uygulamayı açar. Widget sürecinde çalışan bir düğme kısa bir Wi‑Fi bağlantısı kurar, Bluetooth'a dokunmaz; yalnız Bluetooth varken ulaşamadığını söyler | iOS panoyu yalnızca öndeki uygulamaya okutur, seçiciyi widget açamaz. Bluetooth kanalının sayaçları iki süreçten birden kullanılırsa aynı nonce iki kez geçer |
 | 73 | 29 Aralık | Sorun raporu telefonda hazırlanır, kullanıcı tamamını görür ve kendisi paylaşır. Adlar, adresler, bağlantılar, dosya yolları, numaralar ve anahtarlar "<address 1>" gibi işaretlerle değişir; rapor İngilizcedir | Fenpo'nun sunucusu yok. Aynı değer aynı numarayı aldığı için iki satırın aynı bilgisayardan söz ettiği yine görülür |
+| 74 | 29 Aralık | *Bağlantıyı kes* eşleşmeyi bırakmaz; karar App Group'ta durur, yeniden başlatmada ve uzantılarda da geçerlidir, yalnız *Bağlan* ya da yeni eşleşme kaldırır | Fenpo kendiliğinden bağlanıp bilerek verilen kararı bozmamalı; paylaşım menüsünden gönderen de neden gitmediğini görmeli |
 
 ## Açık konular
 

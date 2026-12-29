@@ -192,7 +192,11 @@ public protocol SessionProviding: Sendable {
     func lockPC() async throws
 
     /// Tries to reach the PC now instead of at the next planned attempt; returns once that ended.
+    /// Ends a disconnection the user asked for.
     func connectNow() async
+
+    /// Leaves the PC and stays away until `connectNow()`; the pairing stays.
+    func disconnect() async
 
     /// Stops a transfer that moves or waits for the connection.
     /// - Parameter id: Transfer id.

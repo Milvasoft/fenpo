@@ -5,6 +5,7 @@ import SwiftUI
 struct PCView: View {
     @Environment(AppModel.self) private var model
     @State private var isConfirmingUnpair = false
+    @State private var isConfirmingDisconnect = false
 
     var body: some View {
         @Bindable var model = model
@@ -64,6 +65,16 @@ struct PCView: View {
                                     Task { await model.lockPC() }
                                 }
                                 .disabled(!model.snapshot.isConnected)
+                                if model.snapshot.connectionProblem == .paused {
+                                    ActionRow(icon: .symbol("link"), color: .green, title: "home.paused.connect") {
+                                        Task { await model.connectNow() }
+                                    }
+                                    .disabled(model.isConnecting)
+                                } else {
+                                    ActionRow(icon: .symbol("pause"), color: .slate, title: "pc.disconnect") {
+                                        isConfirmingDisconnect = true
+                                    }
+                                }
                                 ActionRow(icon: .symbol("xmark"), color: .red, title: "pc.unpair", role: .destructive) {
                                     isConfirmingUnpair = true
                                 }
@@ -71,6 +82,13 @@ struct PCView: View {
                         }
                         .padding(.horizontal, 16)
                         .padding(.bottom, 24)
+                    }
+                    .confirmationDialog("pc.disconnect.confirm.title \(pc.name)", isPresented: $isConfirmingDisconnect, titleVisibility: .visible) {
+                        Button("pc.disconnect") {
+                            Task { await model.disconnect() }
+                        }
+                    } message: {
+                        Text("pc.disconnect.confirm.message")
                     }
                     .confirmationDialog("pc.unpair.confirm.title \(pc.name)", isPresented: $isConfirmingUnpair, titleVisibility: .visible) {
                         Button("pc.unpair", role: .destructive) {

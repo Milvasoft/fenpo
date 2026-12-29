@@ -25,6 +25,11 @@ public actor SampleSession: SessionProviding {
     public func lockPC() async throws {
     }
 
+    public func disconnect() async {
+        current.links = .none
+        current.connectionProblem = .paused
+    }
+
     public func connectNow() async {
     }
 

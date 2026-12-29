@@ -1,7 +1,26 @@
 import FenpoCore
+import Foundation
 import Testing
 
 struct ConnectionProblemTests {
+    @Test
+    func disconnectedOnPurposeComesFirst() throws {
+        #expect(ConnectionProblem.find(links: .none, failures: nil, hasWiFi: true, isBluetoothOff: false, isPaused: true) == .paused)
+        #expect(ConnectionProblem.find(links: .none, failures: [.localNetworkDenied], hasWiFi: false, isBluetoothOff: true, isPaused: true) == .paused)
+
+        let name = "pause-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer {
+            defaults.removePersistentDomain(forName: name)
+        }
+        let pause = ConnectionPause(defaults: defaults)
+        #expect(!pause.isOn)
+        pause.set(true)
+        #expect(ConnectionPause(defaults: defaults).isOn)
+        pause.set(false)
+        #expect(!pause.isOn)
+    }
+
     static let up = ChannelLinks(bluetooth: false, wifi: true, usb: false)
     static let bluetoothOnly = ChannelLinks(bluetooth: true, wifi: false, usb: false)
 

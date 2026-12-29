@@ -42,7 +42,7 @@ public struct QuickActionNote: Codable, Equatable, Sendable {
     /// - Parameter error: What the action threw.
     public init(_ error: any Error, date: Date = Date()) {
         let outcome: Outcome = switch error as? FenpoActionError {
-        case .notConnected:
+        case .notConnected, .paused:
             .notConnected
         case .notPaired:
             .notPaired

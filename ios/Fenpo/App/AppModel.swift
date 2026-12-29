@@ -387,6 +387,12 @@ final class AppModel {
         }
     }
 
+    /// Leaves the PC until the user connects again; the pairing stays.
+    func disconnect() async {
+        await session.disconnect()
+        await refresh()
+    }
+
     /// Forgets the paired PC.
     func unpair() async {
         do {

@@ -17,6 +17,9 @@ public final class LiveSession: SessionProviding {
     /// Tries to reach the PC now; set by `FenpoServices`, which owns the attempts.
     var tryNow: () async -> Void = {}
 
+    /// Leaves the PC and stays away; set by `FenpoServices`, which owns the connections.
+    var leave: () -> Void = {}
+
     /// The pairing was removed here; set by `FenpoServices`.
     var onUnpaired: () -> Void = {}
 
@@ -50,6 +53,10 @@ public final class LiveSession: SessionProviding {
         await startAttempt()
     }
 
+    public nonisolated func disconnect() async {
+        await startPause()
+    }
+
     public nonisolated func cancelTransfer(_ id: String) async {
         await stopTransfer(id)
     }
@@ -60,6 +67,10 @@ public final class LiveSession: SessionProviding {
 
     private func startAttempt() async {
         await tryNow()
+    }
+
+    private func startPause() {
+        leave()
     }
 
     private func stopTransfer(_ id: String) {
@@ -89,7 +100,8 @@ public final class LiveSession: SessionProviding {
                 links: links,
                 failures: wifi.lastFailures,
                 hasWiFi: hasWiFi(),
-                isBluetoothOff: central.state == .bluetoothOff || central.state == .unauthorized
+                isBluetoothOff: central.state == .bluetoothOff || central.state == .unauthorized,
+                isPaused: ConnectionPause().isOn
             ),
             commands: PCCommandStore().load(for: record.pcID),
             runsCommands: negotiated.map { $0.supports(.pcCommands) },
@@ -264,6 +276,7 @@ public final class FenpoServices {
             guard let self else {
                 return
             }
+            ConnectionPause().set(false)
             // Wi-Fi may still be connected to the PC from before.
             wifi.pairingChanged()
             schedule.reset()
@@ -288,6 +301,10 @@ public final class FenpoServices {
         session.onUnpaired = { [weak self] in
             self?.photoBackup.pairingRemoved()
             PCCommandStore().remove()
+            ConnectionPause().set(false)
+        }
+        session.leave = { [weak self] in
+            self?.leavePC()
         }
         photoBackup.hasWiFi = { [weak self] in
             self?.network.hasWiFi
@@ -455,7 +472,7 @@ public final class FenpoServices {
 
     /// Fenpo is in front, paired with a real PC, and the Wi-Fi channel is down.
     private var wantsWiFi: Bool {
-        isActive && wifi.state != .connected && pairedStore.load()?.certificateSHA256.isEmpty == false
+        isActive && wifi.state != .connected && !ConnectionPause().isOn && pairedStore.load()?.certificateSHA256.isEmpty == false
     }
 
     /// Something changed that makes an attempt worthwhile now.
@@ -467,12 +484,31 @@ public final class FenpoServices {
     /// The user asked for an attempt: starts one on both ways and waits until the one over Wi-Fi ended.
     private func connectNow() async {
         log.info("Connect now")
+        if ConnectionPause().isOn {
+            ConnectionPause().set(false)
+            pairing.resumeChannelIfNeeded()
+            publishStatus()
+        }
         central.tryAgainIfStopped()
         reconnectNow()
         let limit = ContinuousClock.now + .seconds(8)
         repeat {
             try? await Task.sleep(for: .milliseconds(200))
         } while wifi.state == .connecting && ContinuousClock.now < limit && !Task.isCancelled
+    }
+
+    /// The user disconnects on purpose: closes both ways and opens neither until they connect again.
+    private func leavePC() {
+        log.info("Disconnected by the user")
+        ConnectionPause().set(true)
+        transfers.cancelAll()
+        if camera.state != nil {
+            camera.stopFromPhone(reason: "Disconnected on the iPhone")
+        }
+        stopReconnecting()
+        central.disconnect()
+        wifi.disconnect()
+        publishStatus()
     }
 
     /// Tries to open the Wi-Fi channel until it is up or Fenpo leaves the front.

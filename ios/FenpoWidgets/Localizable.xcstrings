@@ -137,6 +137,23 @@
         }
       }
     },
+    "action.error.paused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You disconnected from your PC. Open Fenpo and tap Connect."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarınla bağlantıyı sen kestin. Fenpo’yu açıp Bağlan’a dokun."
+          }
+        }
+      }
+    },
     "action.error.pcLocked": {
       "extractionState": "manual",
       "localizations": {

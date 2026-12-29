@@ -184,6 +184,8 @@ extension FenpoActionError {
             "action.error.notPaired"
         case .notConnected:
             "share.error.wifi"
+        case .paused:
+            "action.error.paused"
         case .unsupportedByPC:
             "action.error.unsupportedByPC"
         case .declinedByPC:
