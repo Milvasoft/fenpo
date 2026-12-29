@@ -1988,4 +1988,133 @@
   <data name="Dial_CallName" xml:space="preserve">
     <value>Call {0}</value>
   </data>
+  <data name="Folders_Title.Text" xml:space="preserve">
+    <value>Folders on the phone</value>
+  </data>
+  <data name="Folders_Refresh.Content" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Folders_Way.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="Folders_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Files on the phone</value>
+  </data>
+  <data name="Folders_New.Content" xml:space="preserve">
+    <value>New folder</value>
+  </data>
+  <data name="Folders_Add.Content" xml:space="preserve">
+    <value>Add files</value>
+  </data>
+  <data name="Folders_Copy.Content" xml:space="preserve">
+    <value>Copy to PC</value>
+  </data>
+  <data name="Folders_CancelCopy.Content" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Folders_Phone" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="Folders_NotConnected" xml:space="preserve">
+    <value>Fenpo on the phone is not connected. Its folders show here once it is.</value>
+  </data>
+  <data name="Folders_Unsupported" xml:space="preserve">
+    <value>Fenpo on the phone is an older version that cannot show its folders. Update Fenpo on the phone.</value>
+  </data>
+  <data name="Folders_NeedsWifi" xml:space="preserve">
+    <value>Folders open over Wi‑Fi. Connect the phone to the same Wi‑Fi as this PC.</value>
+  </data>
+  <data name="Folders_NoAnswer" xml:space="preserve">
+    <value>The phone did not answer. Open Fenpo on the phone, then press Refresh.</value>
+  </data>
+  <data name="Folders_NothingPicked" xml:space="preserve">
+    <value>No folder is chosen on the phone yet. Add one on the phone in Fenpo &gt; Settings &gt; Folders on your PC.</value>
+  </data>
+  <data name="Folders_Empty" xml:space="preserve">
+    <value>This folder is empty.</value>
+  </data>
+  <data name="Folders_Gone" xml:space="preserve">
+    <value>This folder is no longer on the phone, or no longer shown to the PC.</value>
+  </data>
+  <data name="Folders_Truncated" xml:space="preserve">
+    <value>This folder has too many files; only the first part is shown.</value>
+  </data>
+  <data name="Folders_ChangeFailed" xml:space="preserve">
+    <value>The phone did not do it. Check the permission and the name.</value>
+  </data>
+  <data name="Folders_Busy" xml:space="preserve">
+    <value>A copy is still running. Try again when it is done.</value>
+  </data>
+  <data name="Folders_Copying" xml:space="preserve">
+    <value>{0} files copied…</value>
+  </data>
+  <data name="Folders_Copied" xml:space="preserve">
+    <value>{0} files copied: {1}</value>
+  </data>
+  <data name="Folders_CopyPartly" xml:space="preserve">
+    <value>Some files did not come. The others are on the PC.</value>
+  </data>
+  <data name="Folders_CopyFailed" xml:space="preserve">
+    <value>The files did not come from the phone. Check that it is on Wi‑Fi and try again.</value>
+  </data>
+  <data name="Folders_CopyCancelled" xml:space="preserve">
+    <value>The copy was cancelled. The files that had arrived are on the PC.</value>
+  </data>
+  <data name="Folders_DropCaption" xml:space="preserve">
+    <value>Add to {0}</value>
+  </data>
+  <data name="Folders_MenuOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Folders_MenuCopy" xml:space="preserve">
+    <value>Copy to PC</value>
+  </data>
+  <data name="Folders_MenuSaveTo" xml:space="preserve">
+    <value>Save to…</value>
+  </data>
+  <data name="Folders_MenuRename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="Folders_MenuDelete" xml:space="preserve">
+    <value>Delete from phone</value>
+  </data>
+  <data name="Folders_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Folders_NewTitle" xml:space="preserve">
+    <value>New folder on the phone</value>
+  </data>
+  <data name="Folders_NewConfirm" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="Folders_RenameTitle" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="Folders_RenameConfirm" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Folders_DeleteOne" xml:space="preserve">
+    <value>Delete {0}?</value>
+  </data>
+  <data name="Folders_DeleteMany" xml:space="preserve">
+    <value>Delete {0} items?</value>
+  </data>
+  <data name="Folders_DeleteText" xml:space="preserve">
+    <value>It is deleted from the phone for good. This cannot be undone.</value>
+  </data>
+  <data name="Folders_DeleteConfirm" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Folders_CopyStarting" xml:space="preserve">
+    <value>Copying from the phone…</value>
+  </data>
+  <data name="Folders_CopiedLeftOut" xml:space="preserve">
+    <value>{0} files copied: {1}. {2} items that are hidden or cannot be copied stayed on the phone.</value>
+  </data>
+  <data name="Folders_OnlyHidden" xml:space="preserve">
+    <value>This folder has only items that are hidden or cannot be copied.</value>
+  </data>
+  <data name="Folders_ChangeSlow" xml:space="preserve">
+    <value>The phone did not answer. It may still be working on it, so press Refresh in a moment.</value>
+  </data>
 </root>

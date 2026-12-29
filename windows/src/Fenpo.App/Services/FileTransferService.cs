@@ -187,9 +187,10 @@ public sealed class FileTransferService(
     /// <param name="folder">Where the files go.</param>
     /// <param name="listed">Whether the transfer shows in the Files list.</param>
     /// <param name="offerWithin">How long the phone may take until it offers them; the transfer itself has its own limits.</param>
+    /// <param name="offered">Called when the phone offered them.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The saved files once every byte arrived; throws when the transfer fails.</returns>
-    public async Task<IReadOnlyList<string>> ExpectAsync(string transferId, string folder, bool listed, TimeSpan offerWithin, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<string>> ExpectAsync(string transferId, string folder, bool listed, TimeSpan offerWithin, Action? offered = null, CancellationToken cancellationToken = default)
     {
         var expected = new Expected(folder, listed);
         _expected[transferId] = expected;
@@ -197,6 +198,7 @@ public sealed class FileTransferService(
         try
         {
             await Task.WhenAny(expected.Offered.Task, expected.Done.Task).WaitAsync(offerWithin, cancellationToken);
+            offered?.Invoke();
             return await expected.Done.Task.WaitAsync(cancellationToken);
         }
         finally
@@ -206,6 +208,12 @@ public sealed class FileTransferService(
             if (!expected.Done.Task.IsCompletedSuccessfully)
             {
                 _unwanted[transferId] = 0;
+
+                // Given up on while the bytes were moving.
+                if (_active.TryGetValue(transferId, out var running))
+                {
+                    _ = CancelAsync(running);
+                }
             }
         }
     }
@@ -219,13 +227,15 @@ public sealed class FileTransferService(
     /// Offers files to the phone; the transfer continues in the background.
     /// </summary>
     /// <param name="paths">Files on the PC. Folders are skipped.</param>
+    /// <param name="destination">Folder of the phone they go into (files.proto), or empty for the phone's own choice.</param>
     /// <returns>Whether the offer went out, or why not.</returns>
-    public async Task<SendFilesResult> SendAsync(IReadOnlyList<string> paths)
+    public async Task<SendFilesResult> SendAsync(IReadOnlyList<string> paths, string destination = "")
     {
-        var result = await OfferAsync(paths);
+        var result = await OfferAsync(paths, destination);
 
-        // Picked for a phone that is only away for now: it gets them when it comes.
-        if (result is SendFilesResult.NotConnected or SendFilesResult.NeedsWifi && _channel.KnowsPhone && paths.Where(File.Exists).ToList() is { Count: > 0 } existing)
+        // Picked for a phone that is only away for now: it gets them when it comes. Not for a folder of the phone, which
+        // the user has to see to choose.
+        if (destination.Length == 0 && result is SendFilesResult.NotConnected or SendFilesResult.NeedsWifi && _channel.KnowsPhone && paths.Where(File.Exists).ToList() is { Count: > 0 } existing)
         {
             ShowWaiting(_waiting.Add(existing, DateTimeOffset.Now));
             result = SendFilesResult.Queued;
@@ -235,7 +245,7 @@ public sealed class FileTransferService(
         return result;
     }
 
-    private async Task<SendFilesResult> OfferAsync(IReadOnlyList<string> paths)
+    private async Task<SendFilesResult> OfferAsync(IReadOnlyList<string> paths, string destination = "")
     {
         if (!_channel.IsConnected || _channel.Phone is not { } phone)
         {
@@ -260,10 +270,10 @@ public sealed class FileTransferService(
         }
 
         var files = existing.Select(Describe).ToList();
-        var transfer = new FileTransfer(Guid.NewGuid().ToString(), phone.DeviceId, incoming: false, files, existing);
+        var transfer = new FileTransfer(Guid.NewGuid().ToString(), phone.DeviceId, incoming: false, files, existing) { Destination = destination };
         Track(transfer);
 
-        var offer = new TransferOffer { TransferId = transfer.Id, TotalBytes = transfer.TotalBytes, CanResume = true };
+        var offer = new TransferOffer { TransferId = transfer.Id, TotalBytes = transfer.TotalBytes, CanResume = true, DestinationPath = destination };
         offer.Files.AddRange(files);
 
         if (!await _channel.SendOverWifiAsync(new Envelope { TransferOffer = offer }))
@@ -633,6 +643,10 @@ public sealed class FileTransferService(
                     _logger.LogInformation("{Phone} cancelled transfer {Id}", message.Device.Name, cancelled.Id);
                     Abandon(cancelled);
                     break;
+                case Envelope.BodyOneofCase.TransferCancel when _expected.TryGetValue(message.Envelope.TransferCancel.TransferId, out var awaited):
+                    // Cancelled there before it was offered.
+                    awaited.Done.TrySetException(new TransferCancelledException());
+                    break;
             }
         }
         catch (Exception exception)
@@ -832,7 +846,7 @@ public sealed class FileTransferService(
                     _logger.LogWarning("Leftovers of transfer {Id} stay in {Folder}: {Reason}", transfer.Id, transfer.Folder, exception.Message);
                 }
 
-                transfer.Expected?.Done.TrySetException(new IOException("The transfer did not finish"));
+                transfer.Expected?.Done.TrySetException(transfer.State == FileTransferState.Cancelled ? new TransferCancelledException() : new IOException("The transfer did not finish"));
             }
 
             batch.Dispose();

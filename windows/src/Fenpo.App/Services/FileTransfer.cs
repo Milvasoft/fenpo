@@ -83,6 +83,9 @@ public sealed class FileTransfer
     /// <summary>Gets the PC files of an outgoing transfer (for "Retry").</summary>
     public IReadOnlyList<string> SourcePaths { get; }
 
+    /// <summary>Gets the phone's folder an outgoing transfer goes into (files.proto); empty for the phone's own choice.</summary>
+    public string Destination { get; init; } = string.Empty;
+
     /// <summary>Gets where the received files were saved.</summary>
     public IReadOnlyList<string> SavedPaths { get; private set; } = [];
 

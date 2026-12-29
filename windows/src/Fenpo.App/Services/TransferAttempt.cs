@@ -106,6 +106,11 @@ internal sealed class WifiWatch : IDisposable
 }
 
 /// <summary>
+/// Someone cancelled a transfer the PC asked for, on the phone or in the list.
+/// </summary>
+internal sealed class TransferCancelledException() : IOException("The transfer was cancelled");
+
+/// <summary>
 /// Files the PC asked the phone for.
 /// </summary>
 /// <param name="Folder">Where they go.</param>

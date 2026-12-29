@@ -129,16 +129,9 @@ public sealed class SharedFolderService(PhoneChannel channel, FileTransferServic
 
         var prefix = path.Trim('/');
 
-        foreach (var item in new DirectoryInfo(full).EnumerateFileSystemInfos())
-        {
-            // Hidden and system items, and links that could lead out of the shared folder, are not shown.
-            if ((item.Attributes & (FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint)) != 0)
-            {
-                continue;
-            }
-
-            listing.Entries.Add(Entry(item, $"{prefix}/{item.Name}", root!.ReadOnly));
-        }
+        // Hidden and system items, and links that could lead out of the shared folder, are not shown.
+        var items = new DirectoryInfo(full).EnumerateFileSystemInfos().Where(i => (i.Attributes & (FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint)) == 0);
+        FolderListings.Fill(listing, items.Select(i => Entry(i, $"{prefix}/{i.Name}", root!.ReadOnly)));
 
         await _channel.ReplyAsync(message, new Envelope { FolderListing = listing });
         Watch(prefix, full);

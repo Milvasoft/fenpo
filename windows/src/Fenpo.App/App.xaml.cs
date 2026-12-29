@@ -101,6 +101,7 @@ public partial class App : Application
                 .AddSingleton<PcNotificationForwarder>()
                 .AddHostedService<SharedFolderService>()
                 .AddSingleton<PhotoLibraryService>()
+                .AddSingleton<PhoneFolderService>()
                 .AddSingleton<HotspotService>()
                 .AddHostedService(sp => sp.GetRequiredService<HotspotService>())
                 .AddHostedService(sp => sp.GetRequiredService<PhotoLibraryService>())
@@ -189,6 +190,7 @@ public partial class App : Application
                 .AddTransient<NotificationSettingsViewModel>()
                 .AddTransient<PcCommandsViewModel>()
                 .AddTransient<PhotosViewModel>()
+                .AddTransient<PhoneFoldersViewModel>()
                 .AddTransient<PairingViewModel>()
                 .AddTransient<ConnectionCheckViewModel>()
                 .AddTransient<SettingsViewModel>())
@@ -317,6 +319,7 @@ public partial class App : Application
         capture.Register(_trayWindow);
         _trayWindow.OpenRequested += (sender, page) => ShowMainWindow(page);
 
+        _ = Task.Run(() => DragCopies.DropOld(GetService<ILogger<App>>()));
         _trayIcon = GetService<TrayIconService>();
         _trayIcon.PanelRequested += (sender, e) => _trayWindow.Toggle();
         _trayIcon.OpenRequested += (sender, e) => ShowMainWindow();

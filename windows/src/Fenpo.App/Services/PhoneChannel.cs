@@ -34,7 +34,7 @@ public sealed class PhoneChannel(
     LanWatcher network,
     ILogger<PhoneChannel> logger) : IHostedService
 {
-    private readonly System.Collections.Concurrent.ConcurrentDictionary<Envelope, TaskCompletionSource<Envelope>> _requests = new(ReferenceEqualityComparer.Instance);
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<Envelope, TaskCompletionSource<Envelope?>> _requests = new(ReferenceEqualityComparer.Instance);
 
     // How long the PC waits for a phone it asked to come to Wi‑Fi (protocol/README.md, "Wi‑Fi on demand").
     private static readonly TimeSpan WifiWait = TimeSpan.FromSeconds(10);
@@ -499,6 +499,12 @@ public sealed class PhoneChannel(
             return;
         }
 
+        // Questions go to the phone in use only.
+        if (overWifi && Phone?.DeviceId == device.DeviceId)
+        {
+            DropRequests();
+        }
+
         _logger.LogInformation("{Phone} offers {Capabilities} over {Channel}", device.Name, string.Join(", ", hello.Capabilities), overWifi ? "Wi-Fi" : "Bluetooth");
 
         // Records from before platforms were kept learn theirs here.
@@ -586,7 +592,7 @@ public sealed class PhoneChannel(
     public async Task<Envelope?> RequestOverWifiAsync(Envelope request, TimeSpan timeout, CancellationToken cancellationToken = default)
     {
         // Waiting before sending: the id is set while the message is written, and the answer may come at once.
-        var answer = new TaskCompletionSource<Envelope>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var answer = new TaskCompletionSource<Envelope?>(TaskCreationOptions.RunContinuationsAsynchronously);
         _requests[request] = answer;
 
         try
@@ -605,6 +611,19 @@ public sealed class PhoneChannel(
         finally
         {
             _requests.TryRemove(request, out _);
+        }
+    }
+
+    // Ids start again with each session: what was asked in the one before could take an answer that belongs to a new
+    // request. What is still being sent has no id yet and goes out on the new session.
+    private void DropRequests()
+    {
+        foreach (var request in _requests.Keys.Where(r => r.Id != 0))
+        {
+            if (_requests.TryRemove(request, out var answer))
+            {
+                answer.TrySetResult(null);
+            }
         }
     }
 

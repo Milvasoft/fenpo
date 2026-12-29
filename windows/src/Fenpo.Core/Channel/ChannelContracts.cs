@@ -115,6 +115,7 @@ public static class PcHello
             Capability.Messages,
             Capability.PcNotifications,
             Capability.FileProvider,
+            Capability.PhoneFolders,
             Capability.Photos,
             Capability.Hotspot,
             Capability.PhotoAlbums,

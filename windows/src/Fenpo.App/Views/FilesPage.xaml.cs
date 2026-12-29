@@ -1,4 +1,6 @@
+using Fenpo.App.Services;
 using Fenpo.App.ViewModels;
+using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -22,6 +24,7 @@ public sealed partial class FilesPage : Page
         ViewModel = App.GetService<AppFeatureViewModel>();
         Files = App.GetService<FilesViewModel>();
         Photos = App.GetService<PhotosViewModel>();
+        Folders = App.GetService<PhoneFoldersViewModel>();
         InitializeComponent();
     }
 
@@ -29,6 +32,11 @@ public sealed partial class FilesPage : Page
     /// Gets the phone's photos.
     /// </summary>
     public PhotosViewModel Photos { get; }
+
+    /// <summary>
+    /// Gets the phone's folders.
+    /// </summary>
+    public PhoneFoldersViewModel Folders { get; }
 
     /// <summary>
     /// Gets the view model (is the phone app connected).
@@ -46,14 +54,9 @@ public sealed partial class FilesPage : Page
     /// <returns>A task that completes when the offer went out or the picker was closed.</returns>
     public async Task PickAndSendAsync()
     {
-        var picker = new FileOpenPicker();
-        picker.FileTypeFilter.Add("*");
-        WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.GetService<MainWindow>()));
-        var files = await picker.PickMultipleFilesAsync();
-
-        if (files.Count > 0)
+        if (await PickFilesAsync() is { Count: > 0 } files)
         {
-            await Files.SendAsync([.. files.Select(f => f.Path)]);
+            await Files.SendAsync(files);
         }
     }
 
@@ -64,6 +67,15 @@ public sealed partial class FilesPage : Page
         ViewModel.Dispose();
         Files.Dispose();
         Photos.Dispose();
+        Folders.Dispose();
+    }
+
+    private static async Task<IReadOnlyList<string>> PickFilesAsync()
+    {
+        var picker = new FileOpenPicker();
+        picker.FileTypeFilter.Add("*");
+        WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.GetService<MainWindow>()));
+        return [.. (await picker.PickMultipleFilesAsync()).Select(f => f.Path)];
     }
 
     private void OnPhotoClick(object sender, ItemClickEventArgs e)
@@ -85,23 +97,32 @@ public sealed partial class FilesPage : Page
             return;
         }
 
-        e.Data.RequestedOperation = DataPackageOperation.Copy;
-        e.Data.SetDataProvider(StandardDataFormats.StorageItems, async request =>
+        OfferCopies(e.Data, DragCopies.Photos, folder => Photos.CopyAsync(items, folder, listed: false));
+    }
+
+    // Copies what is dragged to a new folder of Fenpo's when it is dropped, for the program it was dropped on.
+    private static void OfferCopies(DataPackage data, string kind, Func<string, Task<IReadOnlyList<string>>> copy)
+    {
+        data.RequestedOperation = DataPackageOperation.Copy;
+        data.SetDataProvider(StandardDataFormats.StorageItems, async request =>
         {
             var deferral = request.GetDeferral();
 
             try
             {
-                var folder = Path.Combine(ApplicationData.Current.TemporaryFolder.Path, "photos", Guid.NewGuid().ToString("N"));
-                var saved = await Photos.CopyAsync(items, folder, listed: false);
-                var files = new List<IStorageItem>();
+                var items = new List<IStorageItem>();
 
-                foreach (var path in saved)
+                foreach (var path in await copy(DragCopies.NewFolder(kind)))
                 {
-                    files.Add(await StorageFile.GetFileFromPathAsync(path));
+                    items.Add(Directory.Exists(path) ? await StorageFolder.GetFolderFromPathAsync(path) : await StorageFile.GetFileFromPathAsync(path));
                 }
 
-                request.SetData(files);
+                request.SetData(items);
+            }
+            catch (Exception exception)
+            {
+                // Nothing above catches here: the drop stays empty instead of ending Fenpo.
+                App.GetService<ILogger<FilesPage>>().LogWarning("A drop from the phone failed: {Reason}", exception.Message);
             }
             finally
             {

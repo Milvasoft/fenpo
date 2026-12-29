@@ -1988,4 +1988,133 @@
   <data name="Dial_CallName" xml:space="preserve">
     <value>{0} kişisini ara</value>
   </data>
+  <data name="Folders_Title.Text" xml:space="preserve">
+    <value>Telefondaki klasörler</value>
+  </data>
+  <data name="Folders_Refresh.Content" xml:space="preserve">
+    <value>Yenile</value>
+  </data>
+  <data name="Folders_Way.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Açık klasör</value>
+  </data>
+  <data name="Folders_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefondaki dosyalar</value>
+  </data>
+  <data name="Folders_New.Content" xml:space="preserve">
+    <value>Yeni klasör</value>
+  </data>
+  <data name="Folders_Add.Content" xml:space="preserve">
+    <value>Dosya ekle</value>
+  </data>
+  <data name="Folders_Copy.Content" xml:space="preserve">
+    <value>PC’ye kopyala</value>
+  </data>
+  <data name="Folders_CancelCopy.Content" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="Folders_Phone" xml:space="preserve">
+    <value>Telefon</value>
+  </data>
+  <data name="Folders_NotConnected" xml:space="preserve">
+    <value>Telefondaki Fenpo bağlı değil. Klasörler telefon bağlanınca burada görünür.</value>
+  </data>
+  <data name="Folders_Unsupported" xml:space="preserve">
+    <value>Telefondaki Fenpo eski bir sürüm, klasörlerini gösteremiyor. Telefonda Fenpo’yu güncelle.</value>
+  </data>
+  <data name="Folders_NeedsWifi" xml:space="preserve">
+    <value>Klasörler Wi‑Fi ile açılır. Telefonu bu bilgisayarla aynı Wi‑Fi’ye bağla.</value>
+  </data>
+  <data name="Folders_NoAnswer" xml:space="preserve">
+    <value>Telefon cevap vermedi. Telefonda Fenpo’yu aç, sonra Yenile’ye bas.</value>
+  </data>
+  <data name="Folders_NothingPicked" xml:space="preserve">
+    <value>Telefonda henüz klasör seçilmedi. Telefonda Fenpo &gt; Ayarlar &gt; PC’de görünen klasörler’den ekle.</value>
+  </data>
+  <data name="Folders_Empty" xml:space="preserve">
+    <value>Bu klasör boş.</value>
+  </data>
+  <data name="Folders_Gone" xml:space="preserve">
+    <value>Bu klasör artık telefonda yok ya da PC’ye gösterilmiyor.</value>
+  </data>
+  <data name="Folders_Truncated" xml:space="preserve">
+    <value>Bu klasörde çok dosya var, yalnızca ilk kısmı görünüyor.</value>
+  </data>
+  <data name="Folders_ChangeFailed" xml:space="preserve">
+    <value>Telefon bunu yapmadı. İzni ve adı kontrol et.</value>
+  </data>
+  <data name="Folders_Busy" xml:space="preserve">
+    <value>Önceki kopyalama sürüyor. Bitince yeniden dene.</value>
+  </data>
+  <data name="Folders_Copying" xml:space="preserve">
+    <value>{0} dosya kopyalandı…</value>
+  </data>
+  <data name="Folders_Copied" xml:space="preserve">
+    <value>{0} dosya kopyalandı: {1}</value>
+  </data>
+  <data name="Folders_CopyPartly" xml:space="preserve">
+    <value>Bazı dosyalar gelmedi. Gelenler bilgisayarda.</value>
+  </data>
+  <data name="Folders_CopyFailed" xml:space="preserve">
+    <value>Dosyalar telefondan alınamadı. Telefonun Wi‑Fi’ye bağlı olduğuna bak ve yeniden dene.</value>
+  </data>
+  <data name="Folders_CopyCancelled" xml:space="preserve">
+    <value>Kopyalama iptal edildi. O ana kadar gelen dosyalar bilgisayarda.</value>
+  </data>
+  <data name="Folders_DropCaption" xml:space="preserve">
+    <value>{0} klasörüne ekle</value>
+  </data>
+  <data name="Folders_MenuOpen" xml:space="preserve">
+    <value>Aç</value>
+  </data>
+  <data name="Folders_MenuCopy" xml:space="preserve">
+    <value>PC’ye kopyala</value>
+  </data>
+  <data name="Folders_MenuSaveTo" xml:space="preserve">
+    <value>Başka yere kaydet…</value>
+  </data>
+  <data name="Folders_MenuRename" xml:space="preserve">
+    <value>Yeniden adlandır</value>
+  </data>
+  <data name="Folders_MenuDelete" xml:space="preserve">
+    <value>Telefondan sil</value>
+  </data>
+  <data name="Folders_Name" xml:space="preserve">
+    <value>Ad</value>
+  </data>
+  <data name="Folders_NewTitle" xml:space="preserve">
+    <value>Telefonda yeni klasör</value>
+  </data>
+  <data name="Folders_NewConfirm" xml:space="preserve">
+    <value>Oluştur</value>
+  </data>
+  <data name="Folders_RenameTitle" xml:space="preserve">
+    <value>Yeniden adlandır</value>
+  </data>
+  <data name="Folders_RenameConfirm" xml:space="preserve">
+    <value>Kaydet</value>
+  </data>
+  <data name="Folders_DeleteOne" xml:space="preserve">
+    <value>{0} silinsin mi?</value>
+  </data>
+  <data name="Folders_DeleteMany" xml:space="preserve">
+    <value>{0} öğe silinsin mi?</value>
+  </data>
+  <data name="Folders_DeleteText" xml:space="preserve">
+    <value>Telefondan kalıcı olarak silinir, geri alınamaz.</value>
+  </data>
+  <data name="Folders_DeleteConfirm" xml:space="preserve">
+    <value>Sil</value>
+  </data>
+  <data name="Folders_CopyStarting" xml:space="preserve">
+    <value>Telefondan kopyalanıyor…</value>
+  </data>
+  <data name="Folders_CopiedLeftOut" xml:space="preserve">
+    <value>{0} dosya kopyalandı: {1}. Gizli ya da kopyalanamayan {2} öğe telefonda kaldı.</value>
+  </data>
+  <data name="Folders_OnlyHidden" xml:space="preserve">
+    <value>Bu klasörde yalnızca gizli ya da kopyalanamayan öğeler var.</value>
+  </data>
+  <data name="Folders_ChangeSlow" xml:space="preserve">
+    <value>Telefondan cevap gelmedi. İşlem telefonda sürüyor olabilir, biraz sonra Yenile’ye bas.</value>
+  </data>
 </root>

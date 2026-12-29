@@ -80,6 +80,68 @@
                     </StackPanel>
                 </Border>
 
+                <!-- On its own, so it can be cancelled while the phone is away and the card below is disabled. -->
+                <Border Style="{StaticResource FenpoCardStyle}" Visibility="{x:Bind Folders.IsCopying, Mode=OneWay}">
+                    <Grid Padding="16,10" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ProgressBar IsIndeterminate="{x:Bind Folders.IsCopying, Mode=OneWay}" Width="120" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{x:Bind Folders.CopyText, Mode=OneWay}" Foreground="{ThemeResource FenpoTextBrush}" VerticalAlignment="Center" />
+                        <HyperlinkButton Grid.Column="2" x:Uid="Folders_CancelCopy" Padding="4,0" Command="{x:Bind Folders.CancelCopyCommand}" />
+                    </Grid>
+                </Border>
+
+                <!-- The folders an Android phone's user picked for the PC. The design does not draw it; it follows the cards around it. -->
+                <Border Style="{StaticResource FenpoCardStyle}" Opacity="{x:Bind ViewModel.ContentOpacity, Mode=OneWay}" IsHitTestVisible="{x:Bind ViewModel.AppConnected, Mode=OneWay}" Visibility="{x:Bind Folders.IsAndroid, Mode=OneWay}">
+                    <StackPanel Padding="16,14" Spacing="8">
+                        <Grid>
+                            <TextBlock x:Uid="Folders_Title" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                                <ProgressRing IsActive="{x:Bind Folders.IsLoading, Mode=OneWay}" Width="16" Height="16" />
+                                <HyperlinkButton x:Uid="Folders_Refresh" Padding="4,0" Command="{x:Bind Folders.RefreshCommand}" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid ColumnSpacing="8" Visibility="{x:Bind Folders.IsOpen, Mode=OneWay}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <BreadcrumbBar x:Uid="Folders_Way" VerticalAlignment="Center" ItemsSource="{x:Bind Folders.Way}" ItemClicked="OnFolderStepClicked" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                <Button x:Uid="Folders_New" Click="OnNewFolderClick" Visibility="{x:Bind Folders.CanAdd, Mode=OneWay}" />
+                                <Button x:Uid="Folders_Add" Click="OnAddToFolderClick" Visibility="{x:Bind Folders.CanAdd, Mode=OneWay}" />
+                                <Button x:Name="CopyFromPhoneButton" x:Uid="Folders_Copy" IsEnabled="False" Click="OnCopyFromPhoneClick" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="{x:Bind Folders.Notice, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Visibility="{x:Bind Folders.HasNotice, Mode=OneWay}" />
+                        <!-- Its own height and scrolling: a camera folder has thousands of files. -->
+                        <ListView x:Name="FolderList" x:Uid="Folders_List" MaxHeight="420" ItemsSource="{x:Bind Folders.Items}" SelectionMode="Extended" Visibility="{x:Bind Folders.HasItems, Mode=OneWay}"
+                                  CanDragItems="True" DragItemsStarting="OnFolderDragStarting" AllowDrop="True" DragOver="OnFolderDragOver" Drop="OnFolderDrop"
+                                  SelectionChanged="OnFolderSelectionChanged" DoubleTapped="OnFolderDoubleTapped" KeyDown="OnFolderKeyDown" ContextRequested="OnFolderContextRequested" ContainerContentChanging="OnFolderItemShown">
+                            <ListView.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PhoneFileViewModel">
+                                    <Grid Padding="0,6" ColumnSpacing="12" AutomationProperties.Name="{x:Bind Name}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid Width="32" Height="32" CornerRadius="6" Background="{ThemeResource FenpoAccentSoftBrush}">
+                                            <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
+                                            <Image Source="{x:Bind Thumbnail, Mode=OneWay}" Stretch="UniformToFill" />
+                                        </Grid>
+                                        <TextBlock Grid.Column="1" Text="{x:Bind Name}" Foreground="{ThemeResource FenpoTextBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="{x:Bind Detail}" Style="{StaticResource FenpoCaptionTextStyle}" VerticalAlignment="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </StackPanel>
+                </Border>
+
                 <!-- Design "Son fotoğraflar": the phone's library, newest first; drag one to a folder. -->
                 <Border Style="{StaticResource FenpoCardStyle}" Opacity="{x:Bind ViewModel.ContentOpacity, Mode=OneWay}" IsHitTestVisible="{x:Bind ViewModel.AppConnected, Mode=OneWay}">
                     <StackPanel Padding="16,14" Spacing="8">

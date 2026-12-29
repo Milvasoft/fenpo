@@ -74,15 +74,16 @@ public sealed partial class FilesViewModel : ObservableObject, IDisposable
     /// Sends files to the phone and says why when it cannot.
     /// </summary>
     /// <param name="paths">Files.</param>
+    /// <param name="destination">Folder of the phone they go into, or empty.</param>
     /// <returns>A task that completes when the offer went out or failed.</returns>
-    public async Task SendAsync(IReadOnlyList<string> paths)
+    public async Task SendAsync(IReadOnlyList<string> paths, string destination = "")
     {
         if (paths.Count == 0)
         {
             return;
         }
 
-        await _transfers.SendAsync(paths);
+        await _transfers.SendAsync(paths, destination);
     }
 
     /// <summary>
@@ -274,7 +275,7 @@ public sealed partial class TransferRowViewModel : ObservableObject
             default:
                 if (!Transfer.Incoming && _owner is not null)
                 {
-                    await _owner.SendAsync(Transfer.SourcePaths);
+                    await _owner.SendAsync(Transfer.SourcePaths, Transfer.Destination);
                 }
 
                 break;

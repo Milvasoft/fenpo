@@ -159,7 +159,7 @@ public sealed class PhotoLibraryService(PhoneChannel channel, FileTransferServic
     {
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         var transferId = Guid.NewGuid().ToString();
-        var expected = _transfers.ExpectAsync(transferId, folder, listed, _exportTime, stop.Token);
+        var expected = _transfers.ExpectAsync(transferId, folder, listed, _exportTime, cancellationToken: stop.Token);
         var fetch = new PhotoFetch { TransferId = transferId };
         fetch.Ids.AddRange(ids);
 
