@@ -260,7 +260,53 @@ public sealed class FileTransferService(
         return result;
     }
 
-    private async Task<SendFilesResult> OfferAsync(IReadOnlyList<string> paths, string destination = "")
+    /// <summary>
+    /// Sends files into a folder of the phone without showing them in the list, and waits for the end.
+    /// </summary>
+    /// <param name="paths">Files on the PC.</param>
+    /// <param name="destination">Folder of the phone.</param>
+    /// <param name="cancellationToken">Cancels the transfer.</param>
+    /// <returns>True when all of them arrived.</returns>
+    public async Task<bool> SendQuietlyAsync(IReadOnlyList<string> paths, string destination, CancellationToken cancellationToken)
+    {
+        FileTransfer? transfer = null;
+
+        if (await OfferAsync(paths, destination, quiet => transfer = quiet) != SendFilesResult.Started || transfer is null)
+        {
+            return false;
+        }
+
+        var ended = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        void Look(object? sender, EventArgs e)
+        {
+            if (transfer.IsFinished)
+            {
+                ended.TrySetResult();
+            }
+        }
+
+        transfer.Changed += Look;
+        Look(null, EventArgs.Empty);
+
+        try
+        {
+            await ended.Task.WaitAsync(cancellationToken);
+            return transfer.State == FileTransferState.Completed;
+        }
+        catch (OperationCanceledException)
+        {
+            await CancelAsync(transfer);
+            throw;
+        }
+        finally
+        {
+            transfer.Changed -= Look;
+        }
+    }
+
+    // With quiet the transfer is not in the list; the caller gets it instead.
+    private async Task<SendFilesResult> OfferAsync(IReadOnlyList<string> paths, string destination = "", Action<FileTransfer>? quiet = null)
     {
         if (!_channel.IsConnected || _channel.Phone is not { } phone)
         {
@@ -285,7 +331,8 @@ public sealed class FileTransferService(
         }
 
         var files = existing.Select(Describe).ToList();
-        var transfer = new FileTransfer(Guid.NewGuid().ToString(), phone.DeviceId, incoming: false, files, existing) { Destination = destination, CanResume = true };
+        var transfer = new FileTransfer(Guid.NewGuid().ToString(), phone.DeviceId, incoming: false, files, existing) { Destination = destination, CanResume = true, Quiet = quiet is not null };
+        quiet?.Invoke(transfer);
         Track(transfer);
 
         var offer = new TransferOffer { TransferId = transfer.Id, TotalBytes = transfer.TotalBytes, CanResume = true, DestinationPath = destination };

@@ -130,16 +130,47 @@ public sealed partial class FilesPage
         }
     }
 
+    private void OnSyncFolderClick(object sender, RoutedEventArgs e) => _ = SyncFolderAsync();
+
+    private void OnSyncNowClick(object sender, RoutedEventArgs e) => Synced.Sync((SyncedPairViewModel)((FrameworkElement)sender).Tag);
+
+    private void OnSyncBackClick(object sender, RoutedEventArgs e) => Synced.BringBack((SyncedPairViewModel)((FrameworkElement)sender).Tag);
+
+    private void OnSyncDeleteClick(object sender, RoutedEventArgs e) => Synced.DeleteMany((SyncedPairViewModel)((FrameworkElement)sender).Tag);
+
+    private void OnSyncEndClick(object sender, RoutedEventArgs e) => Synced.Remove((SyncedPairViewModel)((FrameworkElement)sender).Tag);
+
+    // Says what syncing means before the first file moves.
+    private async Task SyncFolderAsync()
+    {
+        var folder = Folders.Way[^1];
+        var localization = App.GetService<LocalizationService>();
+
+        if (await Dialog(localization.Format("Sync_AskTitle", folder.Name), Text("Sync_AskText"), Text("Sync_AskConfirm")).ShowAsync() != ContentDialogResult.Primary || await PickFolderAsync() is not { } target)
+        {
+            return;
+        }
+
+        if (Synced.Add(folder, target) is { Length: > 0 } problem)
+        {
+            await new ContentDialog { Title = localization.Format("Sync_AskTitle", folder.Name), Content = new TextBlock { Text = problem, TextWrapping = TextWrapping.Wrap }, CloseButtonText = Text("Sync_ProblemClose"), XamlRoot = XamlRoot, RequestedTheme = ActualTheme }.ShowAsync();
+        }
+    }
+
     private async Task SaveFromPhoneAsync(IReadOnlyList<PhoneFileViewModel> items)
+    {
+        if (await PickFolderAsync() is { } folder)
+        {
+            await Folders.CopyAsync(items, folder, listed: true);
+        }
+    }
+
+    private static async Task<string?> PickFolderAsync()
     {
         var picker = new FolderPicker { SuggestedStartLocation = PickerLocationId.DocumentsLibrary };
         picker.FileTypeFilter.Add("*");
         WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.GetService<MainWindow>()));
-
-        if (await picker.PickSingleFolderAsync() is { } folder)
-        {
-            await Folders.CopyAsync(items, folder.Path, listed: true);
-        }
+        return (await picker.PickSingleFolderAsync())?.Path;
     }
 
     private async Task NewFolderOnPhoneAsync()

@@ -161,6 +161,39 @@
                     </Grid>
                 </Border>
 
+                <Border Style="{StaticResource FenpoCardStyle}" Visibility="{x:Bind Synced.HasItems, Mode=OneWay}">
+                    <StackPanel Padding="16,14" Spacing="4">
+                        <TextBlock x:Uid="Sync_Title" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />
+                        <ItemsControl ItemsSource="{x:Bind Synced.Items}" IsTabStop="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SyncedPairViewModel">
+                                    <Grid Padding="0,8" ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <controls:IconTile Glyph="&#xE895;" Tone="Leaf" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{x:Bind Title}" Style="{StaticResource FenpoRowLabelStyle}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{x:Bind Text}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                                            <ProgressBar IsIndeterminate="{x:Bind IsRunning}" Visibility="{x:Bind IsRunning}" Margin="0,6,0,0" />
+                                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0" Visibility="{x:Bind Asks}">
+                                                <Button x:Uid="Sync_Back" Tag="{x:Bind}" Click="OnSyncBackClick" />
+                                                <Button x:Uid="Sync_Delete" Tag="{x:Bind}" Click="OnSyncDeleteClick" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                            <Button x:Uid="Sync_Now" Tag="{x:Bind}" Click="OnSyncNowClick" Visibility="{x:Bind CanSync}" />
+                                            <Button x:Uid="Sync_End" Tag="{x:Bind}" Click="OnSyncEndClick" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
                 <!-- The folders an Android phone's user picked for the PC. The design does not draw it; it follows the cards around it. -->
                 <Border Style="{StaticResource FenpoCardStyle}" Opacity="{x:Bind ViewModel.ContentOpacity, Mode=OneWay}" IsHitTestVisible="{x:Bind ViewModel.AppConnected, Mode=OneWay}" Visibility="{x:Bind Folders.IsAndroid, Mode=OneWay}">
                     <StackPanel Padding="16,14" Spacing="8">
@@ -180,6 +213,7 @@
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                                 <Button x:Uid="Folders_New" Click="OnNewFolderClick" Visibility="{x:Bind Folders.CanAdd, Mode=OneWay}" />
                                 <Button x:Uid="Folders_Add" Click="OnAddToFolderClick" Visibility="{x:Bind Folders.CanAdd, Mode=OneWay}" />
+                                <Button x:Uid="Folders_Sync" Click="OnSyncFolderClick" Visibility="{x:Bind Folders.CanAdd, Mode=OneWay}" />
                                 <Button x:Name="CopyFromPhoneButton" x:Uid="Folders_Copy" IsEnabled="False" Click="OnCopyFromPhoneClick" />
                             </StackPanel>
                         </Grid>

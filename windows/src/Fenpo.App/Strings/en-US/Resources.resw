@@ -2429,6 +2429,9 @@
   <data name="Folders_ChangeSlow" xml:space="preserve">
     <value>The phone did not answer. It may still be working on it, so press Refresh in a moment.</value>
   </data>
+  <data name="Folders_Sync.Content" xml:space="preserve">
+    <value>Sync</value>
+  </data>
   <data name="Capture_Title.Text" xml:space="preserve">
     <value>Take it with the phone</value>
   </data>
@@ -2884,5 +2887,77 @@
   </data>
   <data name="Tour_Settings" xml:space="preserve">
     <value>Hide the parts you don’t use, change their order and choose what is allowed.</value>
+  </data>
+  <data name="Sync_Title.Text" xml:space="preserve">
+    <value>Synced folders</value>
+  </data>
+  <data name="Sync_Now.Content" xml:space="preserve">
+    <value>Sync now</value>
+  </data>
+  <data name="Sync_End.Content" xml:space="preserve">
+    <value>Stop syncing</value>
+  </data>
+  <data name="Sync_Back.Content" xml:space="preserve">
+    <value>Bring them back</value>
+  </data>
+  <data name="Sync_Delete.Content" xml:space="preserve">
+    <value>Delete them there too</value>
+  </data>
+  <data name="Sync_AskTitle" xml:space="preserve">
+    <value>Sync “{0}”?</value>
+  </data>
+  <data name="Sync_AskText" xml:space="preserve">
+    <value>The phone’s folder and the PC folder you choose stay the same: files that are added, changed or deleted go both ways. What goes away on the PC is in the Recycle Bin; what goes away on the phone is gone. A file that changed on both sides is kept twice. It works while the phone is on Wi‑Fi.</value>
+  </data>
+  <data name="Sync_AskConfirm" xml:space="preserve">
+    <value>Choose a folder</value>
+  </data>
+  <data name="Sync_ProblemClose" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Sync_TooWide" xml:space="preserve">
+    <value>That folder is too wide. Choose a folder inside it or make a new one.</value>
+  </data>
+  <data name="Sync_Overlaps" xml:space="preserve">
+    <value>One of these folders is synced already, or is inside one that is.</value>
+  </data>
+  <data name="Sync_Waiting" xml:space="preserve">
+    <value>Syncs when the phone connects over Wi‑Fi</value>
+  </data>
+  <data name="Sync_Running" xml:space="preserve">
+    <value>Syncing… {0} files moved</value>
+  </data>
+  <data name="Sync_Asks" xml:space="preserve">
+    <value>{0} files were deleted on one side. What should happen on the other?</value>
+  </data>
+  <data name="Sync_NoPcFolder" xml:space="preserve">
+    <value>The PC folder is not there; nothing was deleted</value>
+  </data>
+  <data name="Sync_NoPhoneFolder" xml:space="preserve">
+    <value>The phone’s folder could not be read. Check in Fenpo › Settings on the phone that it is still picked</value>
+  </data>
+  <data name="Sync_TooLarge" xml:space="preserve">
+    <value>The folder has too many files (20,000 at most)</value>
+  </data>
+  <data name="Sync_DoneAt" xml:space="preserve">
+    <value>In sync · {0}</value>
+  </data>
+  <data name="Sync_PartlyAt" xml:space="preserve">
+    <value>Some files are left and will be tried again · {0}</value>
+  </data>
+  <data name="Sync_ToPhone" xml:space="preserve">
+    <value>{0} to the phone</value>
+  </data>
+  <data name="Sync_ToPc" xml:space="preserve">
+    <value>{0} to the PC</value>
+  </data>
+  <data name="Sync_Deleted" xml:space="preserve">
+    <value>{0} deleted</value>
+  </data>
+  <data name="Sync_Conflicts" xml:space="preserve">
+    <value>{0} kept twice</value>
+  </data>
+  <data name="Sync_LeftOut" xml:space="preserve">
+    <value>{0} have names Windows can’t use</value>
   </data>
 </root>

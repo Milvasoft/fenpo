@@ -140,9 +140,20 @@ public sealed class PhoneFolderService(PhoneChannel channel, FileTransferService
     /// <returns>Whether the phone did it; null when it did not answer, so nobody knows.</returns>
     public async Task<bool?> ChangeAsync(FileChangeKind kind, string path, string name = "")
     {
-        var answer = await _channel.RequestOverWifiAsync(new Envelope { FileChange = new FileChange { Kind = kind, Path = path, NewName = name } }, _changeTime);
+        var answer = await RequestChangeAsync(kind, path, name);
         return answer is null ? null : answer.FileChangeResult is { Ok: true };
     }
+
+    /// <summary>
+    /// The same for who needs the item as it is afterwards.
+    /// </summary>
+    /// <param name="kind">What.</param>
+    /// <param name="path">The item, or the folder to create in.</param>
+    /// <param name="name">New name.</param>
+    /// <returns>The phone's answer, or null.</returns>
+    public async Task<FileChangeResult?> ChangeItemAsync(FileChangeKind kind, string path, string name) => (await RequestChangeAsync(kind, path, name))?.FileChangeResult;
+
+    private Task<Envelope?> RequestChangeAsync(FileChangeKind kind, string path, string name) => _channel.RequestOverWifiAsync(new Envelope { FileChange = new FileChange { Kind = kind, Path = path, NewName = name } }, _changeTime);
 
     /// <summary>
     /// Sends files into a folder of the phone.

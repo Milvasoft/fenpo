@@ -2429,6 +2429,9 @@
   <data name="Folders_ChangeSlow" xml:space="preserve">
     <value>Telefondan cevap gelmedi. İşlem telefonda sürüyor olabilir, biraz sonra Yenile’ye bas.</value>
   </data>
+  <data name="Folders_Sync.Content" xml:space="preserve">
+    <value>Eşitle</value>
+  </data>
   <data name="Capture_Title.Text" xml:space="preserve">
     <value>Telefonla çek</value>
   </data>
@@ -2884,5 +2887,77 @@
   </data>
   <data name="Tour_Settings" xml:space="preserve">
     <value>Kullanmadığın bölümleri menüden kaldır, sıralarını değiştir, izinleri buradan ver.</value>
+  </data>
+  <data name="Sync_Title.Text" xml:space="preserve">
+    <value>Eşitlenen klasörler</value>
+  </data>
+  <data name="Sync_Now.Content" xml:space="preserve">
+    <value>Şimdi eşitle</value>
+  </data>
+  <data name="Sync_End.Content" xml:space="preserve">
+    <value>Eşitlemeyi bitir</value>
+  </data>
+  <data name="Sync_Back.Content" xml:space="preserve">
+    <value>Silinenleri geri getir</value>
+  </data>
+  <data name="Sync_Delete.Content" xml:space="preserve">
+    <value>Öbür taraftan da sil</value>
+  </data>
+  <data name="Sync_AskTitle" xml:space="preserve">
+    <value>“{0}” eşitlensin mi?</value>
+  </data>
+  <data name="Sync_AskText" xml:space="preserve">
+    <value>Telefondaki klasör ile seçeceğin bilgisayar klasörü aynı kalır: eklenen, değişen ve silinen dosyalar iki yöne de geçer. Bilgisayarda silinenler Geri Dönüşüm Kutusu’na gider, telefonda silinenler geri gelmez. İki tarafta da değişen dosyanın iki hâli de kalır. Telefon Wi‑Fi’deyken çalışır.</value>
+  </data>
+  <data name="Sync_AskConfirm" xml:space="preserve">
+    <value>Klasör seç</value>
+  </data>
+  <data name="Sync_ProblemClose" xml:space="preserve">
+    <value>Tamam</value>
+  </data>
+  <data name="Sync_TooWide" xml:space="preserve">
+    <value>Bu klasör çok geniş. İçinden bir klasör seç ya da yeni bir klasör aç.</value>
+  </data>
+  <data name="Sync_Overlaps" xml:space="preserve">
+    <value>Bu klasörlerden biri zaten eşitleniyor ya da eşitlenen bir klasörün içinde.</value>
+  </data>
+  <data name="Sync_Waiting" xml:space="preserve">
+    <value>Telefon Wi‑Fi’den bağlanınca eşitlenir</value>
+  </data>
+  <data name="Sync_Running" xml:space="preserve">
+    <value>Eşitleniyor… {0} dosya geçti</value>
+  </data>
+  <data name="Sync_Asks" xml:space="preserve">
+    <value>{0} dosya bir tarafta silinmiş. Öbür tarafta ne olsun?</value>
+  </data>
+  <data name="Sync_NoPcFolder" xml:space="preserve">
+    <value>Bilgisayardaki klasör yerinde yok; bir şey silinmedi</value>
+  </data>
+  <data name="Sync_NoPhoneFolder" xml:space="preserve">
+    <value>Telefondaki klasör okunamadı. Telefonda Fenpo › Ayarlar’dan klasörün hâlâ seçili olduğuna bak</value>
+  </data>
+  <data name="Sync_TooLarge" xml:space="preserve">
+    <value>Klasörde çok fazla dosya var (en çok 20.000)</value>
+  </data>
+  <data name="Sync_DoneAt" xml:space="preserve">
+    <value>Eşit · {0}</value>
+  </data>
+  <data name="Sync_PartlyAt" xml:space="preserve">
+    <value>Bazı dosyalar kaldı, yeniden denenecek · {0}</value>
+  </data>
+  <data name="Sync_ToPhone" xml:space="preserve">
+    <value>telefona {0}</value>
+  </data>
+  <data name="Sync_ToPc" xml:space="preserve">
+    <value>bilgisayara {0}</value>
+  </data>
+  <data name="Sync_Deleted" xml:space="preserve">
+    <value>{0} silindi</value>
+  </data>
+  <data name="Sync_Conflicts" xml:space="preserve">
+    <value>{0} dosyanın iki hâli de kaldı</value>
+  </data>
+  <data name="Sync_LeftOut" xml:space="preserve">
+    <value>{0} dosyanın adı Windows’ta olamıyor</value>
   </data>
 </root>

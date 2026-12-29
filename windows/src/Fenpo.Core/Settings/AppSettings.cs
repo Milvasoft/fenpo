@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Fenpo.Core.Commands;
 using Fenpo.Core.Devices;
+using Fenpo.Core.Sync;
 
 namespace Fenpo.Core.Settings;
 
@@ -300,6 +301,11 @@ public sealed record AppSettings
     /// Gets the last news the user closed (<see cref="WhatsNew.Edition"/>).
     /// </summary>
     public int NewsSeen { get; init; }
+
+    /// <summary>
+    /// Gets the folders that are kept the same on an Android phone and here.
+    /// </summary>
+    public IReadOnlyList<SyncedPair> SyncedFolders { get; init; } = [];
 
     /// <summary>
     /// Gets the parts of the menu in the user's order and which are off; empty until the user arranges them. Read it

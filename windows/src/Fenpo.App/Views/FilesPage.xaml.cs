@@ -26,6 +26,7 @@ public sealed partial class FilesPage : Page
         Photos = App.GetService<PhotosViewModel>();
         Folders = App.GetService<PhoneFoldersViewModel>();
         Capture = App.GetService<CaptureViewModel>();
+        Synced = App.GetService<FolderSyncViewModel>();
         InitializeComponent();
     }
 
@@ -38,6 +39,11 @@ public sealed partial class FilesPage : Page
     /// Gets the phone's folders.
     /// </summary>
     public PhoneFoldersViewModel Folders { get; }
+
+    /// <summary>
+    /// Gets the synced folders.
+    /// </summary>
+    public FolderSyncViewModel Synced { get; }
 
     /// <summary>
     /// Gets what the phone takes for the PC.
@@ -73,6 +79,7 @@ public sealed partial class FilesPage : Page
         ViewModel.Dispose();
         Files.Dispose();
         Photos.Dispose();
+        Synced.Dispose();
         Folders.Dispose();
         Capture.Dispose();
     }
