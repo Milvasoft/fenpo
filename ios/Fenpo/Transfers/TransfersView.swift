@@ -52,11 +52,16 @@ struct TransfersView: View {
             }
             .fenpoScreenBackground()
             .navigationDestination(for: TransferRoute.self) { route in
-                TransferDetailView(recordID: route.id)
+                TransferDetailView(recordID: route.id, opensFile: route.opensFile)
             }
             .tabHeader("tab.transfers") {
-                GlassCircleButton(systemImage: "plus", label: "home.sendPhotos") {
-                    model.sendPhotos()
+                HStack(spacing: 8) {
+                    GlassCircleButton(systemImage: "doc.badge.plus", label: "transfers.sendFiles") {
+                        model.pickFiles()
+                    }
+                    GlassCircleButton(systemImage: "photo.badge.plus", label: "home.sendPhotos") {
+                        model.sendPhotos()
+                    }
                 }
                 .disabled(model.snapshot.pc == nil)
             }

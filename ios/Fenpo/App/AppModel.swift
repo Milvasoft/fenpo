@@ -499,6 +499,42 @@ final class AppModel {
         isPhotoPickerPresented = true
     }
 
+    /// The file picker is on screen.
+    var isFilePickerPresented = false
+
+    /// Opens the file picker.
+    func pickFiles() {
+        isFilePickerPresented = true
+    }
+
+    /// Says that some picked files could not be read, e.g. ones iCloud Drive has not downloaded.
+    func filesUnreadable() {
+        show(Toast(message: "transfers.toast.unreadable", isError: true))
+    }
+
+    /// Goes where a widget button or a shortcut leads.
+    /// - Parameter request: What it asked for.
+    func open(_ request: AppRequests.Request) {
+        guard snapshot.pc != nil else {
+            show(Toast(message: "action.error.notPaired", isError: true))
+            return
+        }
+        switch request {
+        case .sendPhotos:
+            sendPhotos()
+        case .sendFiles:
+            pickFiles()
+        case .lastReceivedFile:
+            selectedTab = .transfers
+            guard let record = snapshot.transfers.first(where: { $0.direction == .fromPC && $0.outcome == .completed }) else {
+                transfersPath = []
+                show(Toast(message: "transfers.toast.nothingReceived", isError: true))
+                return
+            }
+            transfersPath = [TransferRoute(id: record.id, opensFile: true)]
+        }
+    }
+
     /// The switch for saving received pictures was turned on: asks for permission and says how to fix a refusal.
     /// - Returns: Whether the switch can stay on.
     func allowSavingPhotos() async -> Bool {

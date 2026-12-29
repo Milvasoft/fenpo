@@ -118,6 +118,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.fenpo.app.widgets
         TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: Fenpo connects to your paired PC on the same Wi‑Fi network to send files and photos, show the PC’s shared folders, and use your iPhone as the PC’s webcam or screen.
         INFOPLIST_FILE: FenpoWidgets/Info.plist
         CODE_SIGN_ENTITLEMENTS: FenpoWidgets/FenpoWidgets.entitlements
         INFOPLIST_KEY_CFBundleDisplayName: Fenpo

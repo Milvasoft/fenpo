@@ -1,5 +1,6 @@
 import PhotosUI
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Tab bar with Fenpo, Transfers, PC and Settings, plus the pairing flow on top.
 struct RootView: View {
@@ -69,6 +70,29 @@ struct RootView: View {
                     }
                 }
                 model.sendFiles(urls)
+            }
+        }
+        .fileImporter(isPresented: $model.isFilePickerPresented, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
+            guard case .success(let urls) = result, !urls.isEmpty else {
+                return
+            }
+            Task {
+                let copies = await PickedFile.copies(of: urls)
+                if copies.count < urls.count {
+                    model.filesUnreadable()
+                }
+                model.sendFiles(copies)
+            }
+        }
+        .onChange(of: AppRequests.shared.pending, initial: true) { _, request in
+            guard let request else {
+                return
+            }
+            AppRequests.shared.pending = nil
+            Task {
+                // After a cold start the pairing and the list of transfers are read first.
+                await model.refresh()
+                model.open(request)
             }
         }
         .fullScreenCover(item: $model.pairingEntry) { entry in

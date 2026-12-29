@@ -58,11 +58,11 @@ struct RunPCCommandIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let actions = try IntentSupport.actions(for: Self.self)
         if command.asksFirst {
             try await requestConfirmation(dialog: "intent.command.confirm \(command.name)")
         }
-        try await actions.runCommand(command.id)
+        let id = command.id
+        try await IntentSupport.run("RunCommand") { try await $0.runCommand(id) }
         return .result(dialog: "intent.command.done \(command.name)")
     }
 }

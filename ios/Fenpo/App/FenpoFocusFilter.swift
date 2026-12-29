@@ -24,7 +24,8 @@ struct FenpoFocusFilter: SetFocusFilterIntent {
         }
         UserDefaults(suiteName: FenpoIdentifiers.appGroup)?.set(silencePC, forKey: FocusSync.stateKey)
         do {
-            try await IntentSupport.actions(for: Self.self).reportFocus(silencePC)
+            let silencePC = self.silencePC
+            try await IntentSupport.run("FocusFilter") { try await $0.reportFocus(silencePC) }
         } catch {
             // The state is kept and sent again when the PC is back; a Focus change must not fail.
             IntentSupport.log.info("Focus state not delivered now: \(String(describing: error))")

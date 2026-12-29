@@ -68,6 +68,23 @@
           }
         }
       }
+    },
+    "Wake my PC with ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wake my PC with ${applicationName}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} ile PC’mi uyandır"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

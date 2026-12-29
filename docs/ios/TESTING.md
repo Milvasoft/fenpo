@@ -316,6 +316,12 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G23 | Uyandırma adaptörlerini bildiren Windows sürümüyle bir kez bağlanın, PC'yi uyutun, 1 dakika sonra ana ekranda **PC'yi uyandır** | Kayıtta `The PC can be woken through …` ve `Wake signal sent`; PC uyanır, Fenpo bağlanır |
 | G24 | G23'ü PC 30 dakika ve bir gece uyuduktan sonra tekrarlayın | Kaç dakikadan sonra uyanmadığını yazın (yönlendirici adresi unutunca çalışmaz, beklenen) |
 | G25 | Kestirmeler'de **PC'yi uyandır**, Fenpo kapalıyken | PC uyanır |
+| G26 | Ana ekrana **Hızlı işlemler** widget'ının iki boyutunu ekleyin; açık ve koyu görünüm, renkli ve saydam ikonlar, iki dil | Yazılar sığar, PC adı ve durum doğru, düğmeler parmakla rahat basılır |
+| G27 | Fenpo'yu kapatın (kaydırıp atın). PC'de metin kopyalayın, widget'ta **Panoyu al** | Fenpo açılmaz; widget "PC'nin panosu alındı" yazar, metin Notlar'a yapıştırılabilir. Kayıtta hangi süreçte çalıştığını yazın (`PasteFromPC runs in the …`). Widget süreci panoya yazamıyorsa not edin: o zaman `openAppWhenRun` gerekir |
+| G28 | G27'yi PC'nin Wi‑Fi'ı kapalıyken deneyin | Widget "PC'ye ulaşılamadı" yazar, 20 saniye sonra bağlantı durumuna döner |
+| G29 | Widget'ta **Panoyu gönder**, **Fotoğraf gönder**, **Dosya gönder**, **Son dosya**; Fenpo kapalıyken ve açıkken | Panoyu gönder yarım saniye Fenpo'yu açar ve gönderir; seçiciler doğrudan açılır; son gelen dosya önizlemede açılır |
+| G30 | Aktarımlar'da dosya düğmesiyle iCloud Drive'dan indirilmemiş büyük bir dosya ve üç yerel dosya seçin | Hepsi gider; okunamayan varsa söylenir |
+| G31 | Denetim Merkezi'nden **PC'yi kilitle**, Fenpo kapalıyken | PC kilitlenir (önceden "uygulamayı aç" hatası verebiliyordu) |
 
 ## Pano, Fenpo'yu açmadan
 

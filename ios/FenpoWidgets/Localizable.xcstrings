@@ -477,6 +477,40 @@
         }
       }
     },
+    "intent.lastReceived.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the file your PC sent last."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarının en son gönderdiği dosyayı açar."
+          }
+        }
+      }
+    },
+    "intent.lastReceived.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the last file from the PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’den gelen son dosyayı aç"
+          }
+        }
+      }
+    },
     "intent.lockPC.description": {
       "extractionState": "manual",
       "localizations": {
@@ -800,6 +834,74 @@
         }
       }
     },
+    "intent.sendFiles.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the file picker and sends what you pick to your PC."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosya seçiciyi açar, seçtiklerini bilgisayarına gönderir."
+          }
+        }
+      }
+    },
+    "intent.sendFiles.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send files to PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’ye dosya gönder"
+          }
+        }
+      }
+    },
+    "intent.sendPhotos.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the photo picker and sends what you pick to your PC."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraf seçiciyi açar, seçtiklerini bilgisayarına gönderir."
+          }
+        }
+      }
+    },
+    "intent.sendPhotos.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send photos to PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’ye fotoğraf gönder"
+          }
+        }
+      }
+    },
     "intent.sendText.description": {
       "extractionState": "manual",
       "localizations": {
@@ -1068,6 +1170,210 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC pili"
+          }
+        }
+      }
+    },
+    "widget.quick.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send and get the clipboard, send photos and files. Opens Fenpo only where iOS requires it."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panoyu gönder ya da al, fotoğraf ve dosya gönder. Fenpo’yu yalnızca iOS’un zorunlu tuttuğu yerde açar."
+          }
+        }
+      }
+    },
+    "widget.quick.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That didn’t work"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olmadı"
+          }
+        }
+      }
+    },
+    "widget.quick.lastReceived": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last file"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son dosya"
+          }
+        }
+      }
+    },
+    "widget.quick.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick actions"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hızlı işlemler"
+          }
+        }
+      }
+    },
+    "widget.quick.notConnected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t reach the PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’ye ulaşılamadı"
+          }
+        }
+      }
+    },
+    "widget.quick.nothingFromPC": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No text on the PC’s clipboard"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’nin panosunda metin yok"
+          }
+        }
+      }
+    },
+    "widget.quick.pairFirst": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Fenpo to pair"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşleştirmek için Fenpo’yu aç"
+          }
+        }
+      }
+    },
+    "widget.quick.paste": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get clipboard"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panoyu al"
+          }
+        }
+      }
+    },
+    "widget.quick.pasted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’s clipboard copied"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’nin panosu alındı"
+          }
+        }
+      }
+    },
+    "widget.quick.sendClipboard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send clipboard"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panoyu gönder"
+          }
+        }
+      }
+    },
+    "widget.quick.sendFiles": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send files"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosya gönder"
+          }
+        }
+      }
+    },
+    "widget.quick.sendPhotos": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send photos"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraf gönder"
           }
         }
       }

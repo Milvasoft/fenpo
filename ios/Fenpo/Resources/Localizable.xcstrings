@@ -2751,6 +2751,40 @@
         }
       }
     },
+    "intent.lastReceived.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the file your PC sent last."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarının en son gönderdiği dosyayı açar."
+          }
+        }
+      }
+    },
+    "intent.lastReceived.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the last file from the PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’den gelen son dosyayı aç"
+          }
+        }
+      }
+    },
     "intent.lockPC.description": {
       "extractionState": "manual",
       "localizations": {
@@ -3070,6 +3104,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Panoyu PC’ye gönder"
+          }
+        }
+      }
+    },
+    "intent.sendFiles.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the file picker and sends what you pick to your PC."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosya seçiciyi açar, seçtiklerini bilgisayarına gönderir."
+          }
+        }
+      }
+    },
+    "intent.sendFiles.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send files to PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’ye dosya gönder"
+          }
+        }
+      }
+    },
+    "intent.sendPhotos.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the photo picker and sends what you pick to your PC."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraf seçiciyi açar, seçtiklerini bilgisayarına gönderir."
+          }
+        }
+      }
+    },
+    "intent.sendPhotos.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send photos to PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’ye fotoğraf gönder"
           }
         }
       }
@@ -7410,6 +7512,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Biten"
+          }
+        }
+      }
+    },
+    "transfers.sendFiles": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send files"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosya gönder"
+          }
+        }
+      }
+    },
+    "transfers.toast.nothingReceived": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC hasn’t sent a file yet."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarın henüz dosya göndermedi."
+          }
+        }
+      }
+    },
+    "transfers.toast.unreadable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some files couldn’t be read. If they’re in iCloud Drive, download them first."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bazı dosyalar okunamadı. iCloud Drive’daysalar önce indir."
           }
         }
       }

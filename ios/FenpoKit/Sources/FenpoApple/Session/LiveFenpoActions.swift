@@ -8,17 +8,30 @@ import Foundation
 @MainActor
 public final class LiveFenpoActions: FenpoActions {
     private let store: PairedPCStore
-    private let central: BLECentral
+    /// `nil` outside the app: the Bluetooth channel and its counters belong to the app process.
+    private let central: BLECentral?
     private let wifi: WiFiChannel
     private let transfers: FileTransferService
     private let log = FenpoLog("Actions")
 
     /// Creates the actions.
-    public init(store: PairedPCStore, central: BLECentral, wifi: WiFiChannel, transfers: FileTransferService) {
+    public init(store: PairedPCStore, central: BLECentral?, wifi: WiFiChannel, transfers: FileTransferService) {
         self.store = store
         self.central = central
         self.wifi = wifi
         self.transfers = transfers
+    }
+
+    /// Does one thing over a short Wi-Fi connection, for a widget or control whose intent runs in the
+    /// extension's process while the app does not run.
+    /// - Parameter work: What to ask of the PC.
+    public static func once<T: Sendable>(_ work: @Sendable (any FenpoActions) async throws -> T) async throws -> T {
+        let wifi = WiFiChannel(client: DataChannelClient(role: .share))
+        defer {
+            wifi.disconnect()
+        }
+        let actions = LiveFenpoActions(store: PairedPCStore(), central: nil, wifi: wifi, transfers: FileTransferService(wifi: wifi))
+        return try await work(actions)
     }
 
     public nonisolated func sendText(_ text: String) async throws {
@@ -80,11 +93,10 @@ public final class LiveFenpoActions: FenpoActions {
         let body = Fenpo_V1_Envelope.OneOf_Body.runPcCommand(run)
         let reply: Fenpo_V1_Envelope
         do {
-            if await bluetoothReady(), let session = central.session {
+            if await bluetoothReady(), let central, let session = central.session {
                 guard session.supports(.pcCommands) else {
                     throw FenpoActionError.unsupportedByPC
                 }
-                let central = central
                 reply = try await withTimeout(.seconds(10)) {
                     try await central.request(body)
                 }
@@ -120,10 +132,9 @@ public final class LiveFenpoActions: FenpoActions {
     }
 
     private func answersOverBluetooth() async -> Bool {
-        guard central.isConfigured, await bluetoothReady() else {
+        guard let central, central.isConfigured, await bluetoothReady() else {
             return false
         }
-        let central = central
         let ping = makePing()
         return (try? await withTimeout(.seconds(5)) {
             try await central.request(ping)
@@ -177,7 +188,7 @@ public final class LiveFenpoActions: FenpoActions {
         let body = Fenpo_V1_Envelope.OneOf_Body.deviceState(focusState())
         switch channel {
         case .bluetooth:
-            guard central.state == .ready else {
+            guard let central, central.state == .ready else {
                 return
             }
             try? central.send(body)
@@ -237,8 +248,7 @@ public final class LiveFenpoActions: FenpoActions {
             throw FenpoActionError.notPaired
         }
         let reply: Fenpo_V1_Envelope
-        if await bluetoothReady() {
-            let central = central
+        if await bluetoothReady(), let central {
             reply = try await withTimeout(.seconds(5)) {
                 try await central.request(.clipboardRequest(Fenpo_V1_ClipboardRequest()))
             }
@@ -279,7 +289,7 @@ public final class LiveFenpoActions: FenpoActions {
         guard store.load() != nil else {
             throw FenpoActionError.notPaired
         }
-        if await bluetoothReady() {
+        if await bluetoothReady(), let central {
             do {
                 try central.send(body)
                 log.info("Sent \(what) over BLE")
@@ -299,10 +309,12 @@ public final class LiveFenpoActions: FenpoActions {
 
     /// Gives a just-launched app a few seconds to reconnect BLE.
     private func bluetoothReady() async -> Bool {
+        guard let central else {
+            return false
+        }
         if central.state == .ready {
             return true
         }
-        let central = central
         return (try? await withTimeout(.seconds(6)) {
             try await central.waitUntilReady()
         }) != nil

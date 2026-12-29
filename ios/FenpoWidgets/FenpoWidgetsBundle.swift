@@ -7,6 +7,7 @@ struct FenpoWidgetsBundle: WidgetBundle {
         SendClipboardControl()
         PasteFromPCControl()
         LockPCControl()
+        QuickActionsWidget()
         StatusWidget()
         PCBatteryWidget()
         PasteWidget()
