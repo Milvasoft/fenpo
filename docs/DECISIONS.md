@@ -86,6 +86,7 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 81 | 29 Aralık | Yedeklemede üst üste iki hatadan sonraki son deneme, daha önce hiç başarısız olmamış bir fotoğrafa verilir; bilgisayarda zaten olan fotoğraf başarı sayılmaz (77’ye ek) | En eski üç fotoğraf hiç gönderilemiyorsa her tur onlarla bitiyor, yeniler yedeklenmiyordu |
 | 82 | 29 Aralık | PC'nin istediği fotoğrafı iOS'un kamera ekranı, belgeyi iOS'un belge tarayıcısı çeker. Fenpo öndeyken hemen açılır, arkadayken bildirimle; istek 10 dakikada açılmazsa düşer. iPhone web kamerasıyken istek reddedilir | iOS kamerayı yalnız öndeki uygulamaya verir; hazır ekranlar köşe bulmayı ve düzleştirmeyi zaten yapıyor |
 | 83 | 29 Aralık | Kullanıcı ana ekrandaki kısayolları ve son aktarılanları sıralar, istemediğini gizler (Ayarlar › Ana ekran). Bilgisayar kartı ve uyarılar hep üstte kalır; Yenilikler kartı da bu yüzden kısayolların üstüne geçti. Gizlemek özelliği kapatmaz | Android'le aynı düzen; kullanıcıyı bekleyen şey gizlenmesin |
+| 84 | 29 Aralık | Görünüm tasarım dosyasından ayrıldı: ekranların arkasında renk geçişi, ince çerçeveli kartlar, ışıklı simge kutucukları; başlığın arkası yalnız kaydırınca belirir. Kartlar ilk açılışta sırayla gelir, basılan düğme küçülür, taşınan satır kayar. Hareketi Azalt açıksa hareket olmaz. Sekme çubuğu iOS’un kendisi kalır | Sena’nın isteği; Windows (70) ve Android ile aynı görünüm. Sekme çubuğunu iOS 26 zaten cam yapıyor |
 
 ## Açık konular
 

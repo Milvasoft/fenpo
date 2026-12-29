@@ -337,6 +337,9 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G44 | Fenpo'da bir seçici (Fotoğraf seç) açıkken PC'den fotoğraf isteyin | Seçici kapanınca kamera açılır ya da PC'de vazgeçilebilir; Fenpo takılmaz |
 | G45 | Ayarlar → Ana ekran'da kartların ve kısayolların sırasını değiştirin, birkaçını gizleyin, uygulamayı kapatıp açın | Ana ekran seçtiğiniz gibi görünür ve öyle kalır; kısayolların tümü gizliyse bölüm yoktur |
 | G46 | VoiceOver açıkken aynı ekranda bir satırı aşağı taşıyın ve gizleyin; yazıyı en büyük yapın | Düğmeler satırın adını söyler; satırlar üst üste binmez |
+| G47 | Sekmeleri ilk kez açın, bir ekrana girip dönün; her sekmede aşağı kaydırın, açık ve koyu temada | Kartlar sırayla gelir, hiçbiri görünmez kalmaz, dönünce yeniden oynamaz; başlığın arkası kaydırınca belirir, renk geçişinde dikiş görünmez |
+| G48 | Karta, satıra ve düğmeye basılı tutup bırakın; Ana ekran düzeninde bir satırı taşıyın | Kart küçülüp döner, satır parlar, taşınan satır yeni yerine kayar; bağlı değilken kapalı satırlar soluktur |
+| G49 | Ayarlar → Erişilebilirlik → Hareket → Hareketi Azalt açıkken G47 ve G48’i yineleyin; PC’den telefonu çaldırın | Hiçbir şey hareket etmez, her şey hemen görünür |
 
 ## Pano, Fenpo'yu açmadan
 
