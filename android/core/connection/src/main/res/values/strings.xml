@@ -24,6 +24,10 @@
     <string name="ring_title">Your PC is ringing this phone</string>
     <string name="ring_text">Tap to stop the sound.</string>
     <string name="ring_stop">Stop</string>
+    <string name="dial_channel_name">Calls from your PC</string>
+    <string name="dial_title">From your PC: call %1$s</string>
+    <string name="dial_tap">Tap to call</string>
+    <string name="dial_tap_number">%1$s · Tap to call</string>
     <string name="link_channel_name">Links from your PC</string>
     <string name="link_title">Link from your PC</string>
     <string name="link_open">Open</string>

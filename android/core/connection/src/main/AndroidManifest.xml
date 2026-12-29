@@ -29,7 +29,8 @@
         android:maxSdkVersion="32" />
 
     <!-- App names and icons of mirrored notifications: apps people get notifications from have a launcher entry.
-         The hotspot screen has no public action; its notification opens it when the phone has it. -->
+         The hotspot screen has no public action; its notification opens it when the phone has it.
+         The dialer: "Call" on the PC is offered only when the phone has one. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -37,6 +38,10 @@
         </intent>
         <intent>
             <action android:name="android.settings.TETHER_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+            <data android:scheme="tel" />
         </intent>
     </queries>
 

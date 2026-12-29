@@ -24,6 +24,10 @@
     <string name="ring_title">PC bu telefonu çaldırıyor</string>
     <string name="ring_text">Sesi durdurmak için dokun.</string>
     <string name="ring_stop">Durdur</string>
+    <string name="dial_channel_name">PC’den aramalar</string>
+    <string name="dial_title">PC’den arama: %1$s</string>
+    <string name="dial_tap">Aramak için dokun</string>
+    <string name="dial_tap_number">%1$s · Aramak için dokun</string>
     <string name="link_channel_name">PC’den gelen bağlantılar</string>
     <string name="link_title">PC’den bağlantı</string>
     <string name="link_open">Aç</string>

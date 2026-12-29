@@ -1,0 +1,50 @@
+package com.fenpo.android.core.data.device
+
+import android.app.Application
+import android.content.ComponentName
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fenpo.android.core.data.InMemoryPreferences
+import com.fenpo.android.core.data.entitlements.FreeEntitlements
+import com.fenpo.android.core.data.settings.DataStoreSettingsRepository
+import com.fenpo.protocol.v1.Capability
+import kotlinx.coroutines.test.runTest
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
+import kotlin.test.assertEquals
+
+@RunWith(AndroidJUnit4::class)
+class LocalDeviceRepositoryTest {
+    private val context = ApplicationProvider.getApplicationContext<Application>()
+    private val packages = shadowOf(context.packageManager)
+    private val store = InMemoryPreferences()
+    private val repository =
+        AndroidLocalDeviceRepository(context, store, DataStoreSettingsRepository(store), FreeEntitlements())
+
+    private suspend fun dials() = Capability.CAPABILITY_DIAL in repository.localDevice().capabilities
+
+    @Test
+    fun offersTheDialerOnlyWhereThereIsOne() =
+        runTest {
+            packages.setSystemFeature(PackageManager.FEATURE_TELEPHONY, true)
+            assertEquals(false, dials(), "No dialer")
+
+            val dialer = ComponentName("com.dialer", "com.dialer.Main")
+            packages.addActivityIfNotPresent(dialer)
+            packages.addIntentFilterForActivity(
+                dialer,
+                IntentFilter(Intent.ACTION_DIAL).apply {
+                    addCategory(Intent.CATEGORY_DEFAULT)
+                    addDataScheme("tel")
+                },
+            )
+            assertEquals(true, dials())
+
+            packages.setSystemFeature(PackageManager.FEATURE_TELEPHONY, false)
+            assertEquals(false, dials(), "A tablet")
+        }
+}

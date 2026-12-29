@@ -2,7 +2,9 @@ package com.fenpo.android.core.data.device
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.ContextCompat
@@ -66,7 +68,15 @@ internal class AndroidLocalDeviceRepository
                     add(Capability.CAPABILITY_PHOTOS)
                     add(Capability.CAPABILITY_PHOTO_ALBUMS)
                 }
+                if (canDial()) add(Capability.CAPABILITY_DIAL)
             }
+        }
+
+        /** A phone that calls and has a dialer; a tablet may have one of them only. */
+        private fun canDial(): Boolean {
+            val packages = context.packageManager
+            val dial = Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", "", null))
+            return packages.hasSystemFeature(PackageManager.FEATURE_TELEPHONY) && dial.resolveActivity(packages) != null
         }
 
         /** Stable UUID created on first use. */
