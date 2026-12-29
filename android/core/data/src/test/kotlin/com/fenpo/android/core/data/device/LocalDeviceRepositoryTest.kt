@@ -47,4 +47,14 @@ class LocalDeviceRepositoryTest {
             packages.setSystemFeature(PackageManager.FEATURE_TELEPHONY, false)
             assertEquals(false, dials(), "A tablet")
         }
+
+    @Test
+    fun offersPhotosForThePcOnlyWithACamera() =
+        runTest {
+            suspend fun takes() = Capability.CAPABILITY_CAPTURE in repository.localDevice().capabilities
+            packages.setSystemFeature(PackageManager.FEATURE_CAMERA_ANY, true)
+            assertEquals(true, takes())
+            packages.setSystemFeature(PackageManager.FEATURE_CAMERA_ANY, false)
+            assertEquals(false, takes())
+        }
 }

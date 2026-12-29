@@ -21,4 +21,25 @@
     <string name="camera_dimmed_hint">Kamerayı görmek için dokun</string>
     <string name="camera_permission_needed">PC’nin kamerası olmak için Fenpo’nun kamera iznine ihtiyacı var. Ayarlar’dan izin ver.</string>
     <string name="camera_no_request">PC’de bir uygulamada Fenpo Kamera’yı aç; kamera burada başlar.</string>
+    <string name="capture_channel_name">PC için fotoğraf ve belge</string>
+    <string name="capture_ask_photo">PC’n bir fotoğraf istiyor</string>
+    <string name="capture_ask_document">PC’n bir belge istiyor</string>
+    <string name="capture_ask_text">Kamerayı açmak için dokun.</string>
+    <string name="capture_permission_needed">Kamerayı açmak için Fenpo’nun kamera iznine ihtiyacı var. Ayarlar’dan izin ver.</string>
+    <string name="capture_no_camera">Bu telefonda kamera uygulaması yok.</string>
+    <string name="capture_sending">PC’ye gönderiliyor</string>
+    <string name="capture_not_wanted">PC artık bunu beklemiyor</string>
+    <string name="capture_corners">Köşeleri kâğıdın köşelerine sürükle.</string>
+    <string name="capture_close">Vazgeç</string>
+    <string name="capture_whiten">Kâğıdı beyazlat</string>
+    <string name="capture_page">Sayfa %1$d</string>
+    <string name="capture_page_picture">Sayfa %1$d, köşeleri sürüklenebilir</string>
+    <string name="capture_retake">Tekrar çek</string>
+    <string name="capture_add">Sayfa ekle</string>
+    <string name="capture_send">PC’ye gönder</string>
+    <string name="capture_discard_title">Çektiğin sayfalar silinsin mi?</string>
+    <string name="capture_discard_text">PC’ye hiçbir şey gitmez.</string>
+    <string name="capture_discard">Sil</string>
+    <string name="capture_keep">Kalsın</string>
+    <string name="capture_not_made">Olmadı. Telefonda boş yer olduğuna bak ve yeniden dene.</string>
 </resources>

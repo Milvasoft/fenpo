@@ -12,6 +12,19 @@
             android:taskAffinity="com.fenpo.android.camera"
             android:excludeFromRecents="false" />
 
+        <!--
+            A photo or a document for the PC (capture.proto). A task for each request, with the camera app
+            in it: Fenpo stays where it was, Recents leads back to pages, and the camera closes with the task.
+        -->
+        <activity
+            android:name=".capture.CaptureActivity"
+            android:exported="false"
+            android:documentLaunchMode="intoExisting" />
+
+        <receiver
+            android:name=".capture.CaptureDismissReceiver"
+            android:exported="false" />
+
         <service
             android:name=".CameraStreamService"
             android:exported="false"

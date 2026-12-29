@@ -87,4 +87,6 @@
         <item quantity="one">The connection has been gone for %1$d minute.</item>
         <item quantity="other">The connection has been gone for %1$d minutes.</item>
     </plurals>
+    <string name="capture_photo_name">Photo %1$s</string>
+    <string name="capture_document_name">Document %1$s</string>
 </resources>

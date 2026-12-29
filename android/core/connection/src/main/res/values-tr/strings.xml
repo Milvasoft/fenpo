@@ -87,4 +87,6 @@
         <item quantity="one">Bağlantı %1$d dakikadır yok.</item>
         <item quantity="other">Bağlantı %1$d dakikadır yok.</item>
     </plurals>
+    <string name="capture_photo_name">Foto %1$s</string>
+    <string name="capture_document_name">Belge %1$s</string>
 </resources>

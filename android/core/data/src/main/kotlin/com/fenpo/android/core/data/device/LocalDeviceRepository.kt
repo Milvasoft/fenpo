@@ -69,6 +69,9 @@ internal class AndroidLocalDeviceRepository
                     add(Capability.CAPABILITY_PHOTO_ALBUMS)
                 }
                 if (canDial()) add(Capability.CAPABILITY_DIAL)
+                if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
+                    add(Capability.CAPABILITY_CAPTURE)
+                }
             }
         }
 
