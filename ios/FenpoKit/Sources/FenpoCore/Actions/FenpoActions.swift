@@ -80,6 +80,9 @@ public enum FenpoActionError: Error, Equatable, Sendable {
     /// The transfer stopped before every byte arrived.
     case transferFailed
 
+    /// The user stopped it, here or on the PC.
+    case cancelled
+
     /// Clipboard sharing is off in Fenpo's Settings.
     case sharingOff
 }

@@ -37,8 +37,16 @@ public final class LiveSession: SessionProviding {
         try await sendLock()
     }
 
+    public nonisolated func cancelTransfer(_ id: String) async {
+        await stopTransfer(id)
+    }
+
     public nonisolated func unpair() async throws {
         try await removePairing()
+    }
+
+    private func stopTransfer(_ id: String) {
+        transfers.cancel(id)
     }
 
     private func makeSnapshot() -> SessionSnapshot {
@@ -84,6 +92,7 @@ public final class LiveSession: SessionProviding {
 
     private func removePairing() async throws {
         let identifier = store.load()?.bluetoothIdentifier
+        transfers.cancelAll()
         central.disconnect()
         wifi.pairingChanged()
         try store.remove()

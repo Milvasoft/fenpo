@@ -68,7 +68,30 @@ struct TransfersView: View {
 struct ActiveTransferRow: View {
     let transfer: ActiveTransfer
 
+    @Environment(AppModel.self) private var model
+
     var body: some View {
+        HStack(spacing: 4) {
+            status
+                .accessibilityElement(children: .combine)
+            Button {
+                Task { await model.cancelTransfer(transfer.id) }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.textSecondary)
+                    .frame(width: 44, height: 44)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("transfer.cancel")
+        }
+        .padding(.leading, 16)
+        .padding(.trailing, 6)
+        .padding(.vertical, 11)
+    }
+
+    private var status: some View {
         HStack(spacing: 12) {
             Image(systemName: transfer.direction == .toPC ? "arrow.up" : "arrow.down")
                 .font(.system(size: 16, weight: .semibold))
@@ -87,11 +110,13 @@ struct ActiveTransferRow: View {
                 Text("transfer.progress \(sizeText(transfer.bytesDone)) \(sizeText(transfer.totalBytes))")
                     .font(.caption)
                     .foregroundStyle(.textSecondary)
+                if transfer.isWaiting {
+                    Text("transfer.waiting")
+                        .font(.caption)
+                        .foregroundStyle(.textSecondary)
+                }
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 11)
-        .accessibilityElement(children: .combine)
     }
 
     private var title: Text {

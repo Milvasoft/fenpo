@@ -43,10 +43,11 @@ final class TransferActivities {
             return
         }
         for transfer in transfers where transfer.totalBytes >= Self.minimumBytes {
-            let state = TransferActivityAttributes.ContentState(bytesDone: transfer.bytesDone, totalBytes: transfer.totalBytes, filesLeft: transfer.filesLeft)
+            let state = TransferActivityAttributes.ContentState(bytesDone: transfer.bytesDone, totalBytes: transfer.totalBytes, filesLeft: transfer.filesLeft, isWaiting: transfer.isWaiting)
             if let activityID = activityIDs[transfer.id] {
                 // The system limits how often an activity may change; once a second is plenty.
-                if let last = lastUpdate[transfer.id], Date().timeIntervalSince(last) < 1 {
+                // A change to waiting is the last one for a while, so it always goes through.
+                if !transfer.isWaiting, let last = lastUpdate[transfer.id], Date().timeIntervalSince(last) < 1 {
                     continue
                 }
                 lastUpdate[transfer.id] = Date()

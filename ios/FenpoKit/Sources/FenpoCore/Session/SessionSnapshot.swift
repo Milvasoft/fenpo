@@ -123,6 +123,9 @@ public struct ActiveTransfer: Equatable, Sendable, Identifiable {
     /// Files moved completely.
     public var filesDone: Int
 
+    /// The connection broke; the transfer goes on by itself once it is back.
+    public var isWaiting = false
+
     /// Creates a summary.
     public init(id: String, firstFileName: String, fileCount: Int, direction: TransferRecord.Direction, bytesDone: UInt64 = 0, totalBytes: UInt64, filesDone: Int = 0) {
         self.id = id
@@ -154,6 +157,10 @@ public protocol SessionProviding: Sendable {
 
     /// Asks the PC to lock its Windows session.
     func lockPC() async throws
+
+    /// Stops a transfer that moves or waits for the connection.
+    /// - Parameter id: Transfer id.
+    func cancelTransfer(_ id: String) async
 
     /// Forgets the paired PC.
     func unpair() async throws

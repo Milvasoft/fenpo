@@ -203,6 +203,7 @@ public final class WiFiChannel {
     }
 
     /// Waits for the first incoming Envelope that matches. Register before sending the request.
+    /// Cancel the task to stop waiting.
     /// - Parameters:
     ///   - timeout: Longest wait.
     ///   - matches: Which Envelope ends the wait.
@@ -215,8 +216,18 @@ public final class WiFiChannel {
         defer {
             timer.cancel()
         }
-        return try await withCheckedThrowingContinuation { continuation in
-            waiters[id] = (matches, continuation)
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                guard state == .connected else {
+                    continuation.resume(throwing: Error.closed)
+                    return
+                }
+                waiters[id] = (matches, continuation)
+            }
+        } onCancel: {
+            Task { @MainActor [weak self] in
+                self?.fail(waiter: id, with: CancellationError())
+            }
         }
     }
 

@@ -68,6 +68,7 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 63 | 28 Aralık | Fenpo öndeyken Wi‑Fi bağlantısını kendisi geri getirir; Bonjour'dan gelen adres ancak sabitlenmiş sertifika ve `Hello` tuttuktan sonra saklanır | Ağ değişince bağlantı Fenpo yeniden açılana kadar gelmiyordu; Bonjour'da herkes istediği kimliği yazabilir |
 | 64 | 28 Aralık | Bluetooth eşleşmesi bir tarafta silinmişse iPhone denemeyi bırakır ve ne yapılacağını söyler. Daha önce çalışmış bir PC'de bunun için art arda iki ret gerekir | Sonsuz deneme eşleşme penceresini tekrar tekrar açıyordu; tek ret geçici olabilir |
 | 65 | 28 Aralık | Bluetooth kanalının sayaçları kaybolursa sıfırdan başlanmaz, yeniden eşleştirme istenir. İlk açılıştaki anahtar temizliği yalnızca saklama alanı kesin okunabiliyorken yapılır | Aynı anahtarla sayaç sıfırlamak nonce tekrarıdır. Yeniden başlatmadan sonra, kilit açılmadan her okuma boş görünür |
+| 66 | 29 Aralık | Yarım kalan aktarımda iPhone'a gelen kısım önbellekte bir saat durur ve tamamı gelmeden Fenpo klasöründe görünmez. Gönderen iPhone ise yeni bayt gitmeden 10 dakika bekler | Yarım dosya klasörde sağlam sanılıyordu; kopan bağlantı bütün aktarımı baştan başlatıyordu |
 
 ## Açık konular
 

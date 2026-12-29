@@ -53,6 +53,11 @@ struct ShareView: View {
                         if let progress = model.progress, model.state == .sending {
                             ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1)))
                                 .tint(.bloom)
+                            if model.isWaiting {
+                                Text("share.waiting")
+                                    .font(.footnote)
+                                    .foregroundStyle(.textSecondary)
+                            }
                         }
                     }
 
@@ -106,7 +111,10 @@ struct ShareView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("share.close", action: close)
+                    Button("share.close") {
+                        model.close()
+                        close()
+                    }
                 }
             }
         }
@@ -182,6 +190,8 @@ extension FenpoActionError {
             "action.error.declinedByPC"
         case .transferFailed:
             "action.error.transferFailed"
+        case .cancelled:
+            "share.error.cancelled"
         default:
             "share.error.generic"
         }

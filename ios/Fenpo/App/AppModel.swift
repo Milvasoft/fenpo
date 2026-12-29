@@ -305,6 +305,12 @@ final class AppModel {
         }
     }
 
+    /// Stops a transfer that moves or waits for the connection.
+    func cancelTransfer(_ id: String) async {
+        await session.cancelTransfer(id)
+        await refresh()
+    }
+
     /// Asks the PC to lock.
     func lockPC() async {
         await run(success: "home.toast.locked") {
@@ -470,7 +476,7 @@ final class AppModel {
             show(Toast(message: success, isError: false))
         } catch let error as FenpoActionError {
             log.info("Action failed: \(error)")
-            show(Toast(message: error.localizedStringResource, isError: true))
+            show(Toast(message: error.localizedStringResource, isError: error != .cancelled))
         } catch {
             log.error("Action failed: \(String(describing: error))")
             show(Toast(message: "action.error.generic", isError: true))

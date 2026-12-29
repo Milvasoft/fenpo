@@ -1,6 +1,23 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "action.error.cancelled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The transfer was stopped."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktarım durduruldu."
+          }
+        }
+      }
+    },
     "action.error.declinedByPC": {
       "extractionState": "manual",
       "localizations": {
@@ -3460,7 +3477,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu iPhone’daki Fenpo yeniden kurulmuş, eski eşleşme artık tutmuyor. Bilgisayarındaki Fenpo’da Ayarlar › Cihaz’ı aç, bu iPhone için Eşleştirmeyi kaldır’ı seç, sonra yeni bir kod okut."
+            "value": "Bu iPhone’daki Fenpo yeniden kurulmuş, eski eşleşme artık tutmuyor. Bilgisayarındaki Fenpo’da Ayarlar › Cihaz’ı aç, bu iPhone için Eşleşmeyi kaldır’ı seç, sonra yeni bir kod okut."
           }
         }
       }
@@ -5352,6 +5369,23 @@
         }
       }
     },
+    "transfer.cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop this transfer"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aktarımı durdur"
+          }
+        }
+      }
+    },
     "transfer.cancelled %@": {
       "extractionState": "manual",
       "localizations": {
@@ -5860,6 +5894,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC’ye gitti, %@"
+          }
+        }
+      }
+    },
+    "transfer.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The connection broke. It goes on by itself once your PC is reachable."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantı koptu. PC’ye ulaşılınca kendiliğinden sürer."
           }
         }
       }

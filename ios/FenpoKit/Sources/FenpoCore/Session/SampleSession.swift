@@ -25,6 +25,10 @@ public actor SampleSession: SessionProviding {
     public func lockPC() async throws {
     }
 
+    public func cancelTransfer(_ id: String) async {
+        current.activeTransfers.removeAll { $0.id == id }
+    }
+
     public func unpair() async throws {
         current = .unpaired
     }

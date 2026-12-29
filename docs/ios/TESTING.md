@@ -285,6 +285,19 @@ Kayıtta aranacaklar: `[Transfer]`, `[Camera]`, `[LiveActivity]`, `[Actions]`, `
 
 Geri bildirim kilometre taşı 1'deki gibi: tablo, iPhone kaydı (Geliştirici → Kayıt → Dışa aktar) ve Windows'un kaydı.
 
+## Yeni özellikler, Aralık 2026
+
+Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derlenmeden yazıldı; önce CI yeşil olmalı. Windows'un da bu özellikleri taşıyan sürümü gerekir; hangi satırda eskisiyle deneneceği ayrıca yazıyor.
+
+| # | Adım | Beklenen |
+|---|---|---|
+| G1 | iPhone'dan 500 MB'tan büyük bir video gönderirken yönlendiricinin Wi‑Fi'ını 1 dakika kapatıp açın | Aktarımlar'da "Bağlantı koptu…"; bağlantı gelince kaldığı yerden sürer (kayıtta `Going on at … bytes`), PC'de dosya tam ve açılır |
+| G2 | G1'i PC'den iPhone'a giden bir dosyayla yapın | Aynı; dosya Fenpo klasöründe ancak tamamlanınca görünür |
+| G3 | G2'de bağlantı kopukken Fenpo'yu uygulama değiştiriciden kapatıp yeniden açın | PC yeniden önerince kaldığı yerden sürer |
+| G4 | Aktarım sürerken ve bağlantı kopukken satırdaki **X** | İki yanda da "İptal edildi"; PC'de yarım dosya kalmaz |
+| G5 | Paylaş → Fenpo ile büyük bir video gönderirken Wi‑Fi'ı 30 saniye kapatın, sayfayı açık tutun | "Bağlantı koptu. Burayı açık tut…"; sonra kendiliğinden tamamlanır |
+| G6 | G1'i Microsoft Store'daki (eski) Windows sürümüyle yapın | Baştan başlayarak tamamlanır ya da "Tamamlanmadı" der; PC'de bozuk dosya kalmaz |
+
 ## Pano, Fenpo'yu açmadan
 
 Ne beklendiği ve iOS'un neye izin verip vermediği: [CLIPBOARD.md](CLIPBOARD.md). Windows'ta Fenpo açık (tepside de olur) ve **Pano paylaşımı** açık olsun. Her testten önce iPhone'da Fenpo'yu açıp kapatın ki Bluetooth bağlı olsun; Geliştirici → Durum'da **BLE** `ready` görünmeli. Panoyu kontrol etmek için Notlar'da yeni bir nota yapıştırın. Kayıtta `[Clipboard]`, `[Services]`, `[BLE]`, `[AppModel]` satırlarına bakın; kayıt pano içeriğini yazmaz, sadece türünü ve boyunu.

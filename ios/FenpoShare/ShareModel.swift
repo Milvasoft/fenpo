@@ -48,6 +48,9 @@ final class ShareModel {
     /// Bytes sent so far and in total, while sending files.
     private(set) var progress: (done: UInt64, total: UInt64)?
 
+    /// The connection broke while sending; it goes on by itself.
+    private(set) var isWaiting = false
+
     private let items: [NSExtensionItem]
     private let client = DataChannelClient(role: .share)
     private var wifi: WiFiChannel?
@@ -191,6 +194,7 @@ final class ShareModel {
                 return
             }
             self.progress = (active.bytesDone, active.totalBytes)
+            self.isWaiting = active.isWaiting
         }
         self.wifi = wifi
         self.transfers = transfers
@@ -200,6 +204,11 @@ final class ShareModel {
             try await transfers.send(files)
         }
         wifi.disconnect()
+    }
+
+    /// The user closes the sheet: tells the PC that the rest of the files does not come.
+    func close() {
+        transfers?.cancelAll()
     }
 
     private func run(_ job: @MainActor () async throws -> Void) async {

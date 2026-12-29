@@ -120,6 +120,23 @@
         }
       }
     },
+    "share.error.cancelled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The transfer was stopped."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktarım durduruldu."
+          }
+        }
+      }
+    },
     "share.error.generic": {
       "extractionState": "manual",
       "localizations": {
@@ -321,6 +338,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC’ye gönderildi."
+          }
+        }
+      }
+    },
+    "share.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The connection broke. Keep this open; it goes on by itself."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantı koptu. Burayı açık tut, kendiliğinden sürer."
           }
         }
       }
