@@ -6,6 +6,7 @@ Her başlıkta kısa bir karar, en önemli bilgiler ve kaynaklar var. "Spike" ya
 **Karar: Çalışıyor, dikkat edilecek yerler var.**
 - `312arjun/iphone-companion` (MIT, Python + bleak, altında WinRT GATT) Windows'ta ANCS ve AMS'yi uygulamasız yapıyor. Eşleşme: Windows Ayarlar > Cihaz ekle, iki tarafta kod onayı, iPhone'da "Bildirimleri paylaş" onayı.
 - Linux'taki numara (ANCS servis solicitation yayını) Windows'ta yasak: `BluetoothLEAdvertisementPublisher` bu alanları sisteme ayırıyor. İki yol var: Windows Ayarlar'dan eşleşme ya da iOS uygulamasının, şifreleme isteyen bir Fenpo karakteristiğine erişerek eşleşmeyi tetiklemesi.
+  - 29 Aralık: Windows 11 (10.0.26300) yayını `Started` ile kabul etti; havada veriyi taşıdığı ve iPhone'un PC'yi listelediği doğrulanmadı ([S9](../spikes/S9-inapp-pairing/README.md)).
 - ANCS bağ şifrelenmeden görünmüyor. Windows, bağsız denemedeki boş servis listesini önbelleğe alıyor; `BluetoothCacheMode.Uncached` kullan. Service Changed (0x2A05) aboneliği şart. Control Point yazmaları sıralı olmalı. Phone Link açıksa bağlantıyı tutup çakışıyor.
 - ANCS ile yazılı yanıt yok, sadece bildirimin sunduğu olumlu/olumsuz aksiyon. "Sessiz teslim" ayarlı uygulamalar iletilmiyor.
 - iOS 26.3+ "Notification Forwarding" (AccessoryNotifications) sadece AB'de; Türkiye için işe yaramıyor.

@@ -71,6 +71,7 @@ Planı en çok etkileyen belirsizlikleri, ürün kodu yazmadan önce küçük de
 | S5 | Wi‑Fi üzerinden TLS eşleşme | QR → karşılıklı sertifika sabitleme, DNS-SD keşif | Elle IP girme yedeği |
 | S6 | Arka planda `UIPasteboard` yazma | PC→iPhone pano kendiliğinden olabilir mi | PC'den gelen içerik bildirimden "Kopyala" ile alınır |
 | S7 | Sanal kamera | `VCamNetSample` ile .NET Native AOT medya kaynağı, MSIX ile kayıt | C++ medya kaynağına geçilir |
+| S9 | Uygulama içinden Bluetooth eşleşmesi | `DeviceInformationCustomPairing` ve ANCS solicitation yayını; iki kayıt da oluşuyor mu | Windows Ayarlar yolu kalır (#28) |
 | S8 | iPhone Device Information (0x180A) | Model adını uygulamasız okuyabilir miyiz | Model bilgisi Fenpo kanalından gelir |
 
 **Durum:**
@@ -80,6 +81,7 @@ Planı en çok etkileyen belirsizlikleri, ürün kodu yazmadan önce küçük de
 - **S4 Windows tarafı bitti (16 Ekim).** Sabit UUID'lerle GATT sunucusu ve reklam çalışıyor; reklama servis verisi sığmıyor. nRF Connect ile iPhone'dan: PC "BUGRAKOSEN" adıyla görünüyor, iki yönde veri gidiyor, MTU 527, bağ varken soru çıkmıyor. Kalan: Fenpo uygulaması ve ASK ile ilk eşleşme ([README](../spikes/S4-ble-peripheral/README.md)).
 - **S5 Windows tarafı yazıldı, çalıştırılamadı (16 Ekim).** TLS 1.3 sunucusu, eşleşme, `Hello`, QR, DNS-SD ve telefon simülatörüyle 9 senaryo hazır. Windows Defender sunucu DLL'ini yanlış alarmla karantinaya aldı; çalıştırmak Buğra'nın Defender kararını bekliyor. Protokol önerisi README'de ([README](../spikes/S5-tls-pairing/README.md)).
 - **S7 bitti (16 Ekim).** .NET Native AOT medya kaynağı HKLM kaydıyla Frame Server içinde görüntü veriyor; MSIX içindeki paketli COM sınıfını ise Frame Server görmüyor, kamera ayrı ve yönetici onaylı bir kurulum gerektiriyor (DECISIONS #35) ([README](../spikes/S7-virtual-camera/README.md)).
+- **S9 yazıldı, telefonla denenmedi (29 Aralık).** Windows, ANCS solicitation yayınını bu makinede reddetmedi; iPhone'un PC'yi listeleyip listelemediği ve uygulama içi eşleşmenin iki kaydı birden kurup kurmadığı açık ([README](../spikes/S9-inapp-pairing/README.md)).
 
 ### Aşama 1: Telefonun masada (MVP)
 
