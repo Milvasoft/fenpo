@@ -25,4 +25,15 @@
     <string name="touchpad_air_hint">Hold a finger here and turn the phone to move the pointer. Tap to click.</string>
     <string name="touchpad_dictate">Speak instead of typing</string>
     <string name="touchpad_no_dictation">This phone has no speech input. The microphone on your keyboard may work.</string>
+    <string name="pc_screen_connecting">Opening your PC’s screen</string>
+    <string name="pc_screen_locked">The PC is locked, and its lock screen cannot be shown. Unlock it at the PC, then try again.</string>
+    <string name="pc_screen_not_allowed">The PC does not show its screen. Allow it in Fenpo on Windows, then try again.</string>
+    <string name="pc_screen_ended">The PC stopped showing its screen.</string>
+    <string name="pc_screen_failed">The picture did not come. Check that both are on the same Wi‑Fi and try again.</string>
+    <string name="pc_screen_no_wifi">This needs a Wi‑Fi connection to your PC; Bluetooth is too slow for a picture.</string>
+    <string name="pc_screen_retry">Try again</string>
+    <string name="pc_screen_close">Close</string>
+    <string name="pc_screen_keyboard">Keyboard</string>
+    <string name="pc_screen_controls">Show the buttons</string>
+    <string name="pc_screen_monitor">Screen %1$d</string>
 </resources>

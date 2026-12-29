@@ -25,4 +25,15 @@
     <string name="touchpad_air_hint">Parmağını burada tut ve imleci oynatmak için telefonu çevir. Tıklamak için dokun.</string>
     <string name="touchpad_dictate">Yazmak yerine konuş</string>
     <string name="touchpad_no_dictation">Bu telefonda sesle yazma yok. Klavyendeki mikrofonu deneyebilirsin.</string>
+    <string name="pc_screen_connecting">PC’nin ekranı açılıyor</string>
+    <string name="pc_screen_locked">PC kilitli ve kilit ekranı gösterilemiyor. PC’nin başında kilidini aç, sonra yeniden dene.</string>
+    <string name="pc_screen_not_allowed">PC ekranını göstermiyor. Windows’taki Fenpo’dan izin ver, sonra yeniden dene.</string>
+    <string name="pc_screen_ended">PC ekranını göstermeyi bitirdi.</string>
+    <string name="pc_screen_failed">Görüntü gelmedi. İkisi de aynı Wi‑Fi’de mi, bak ve yeniden dene.</string>
+    <string name="pc_screen_no_wifi">Bunun için PC’ye Wi‑Fi’den bağlı olmalısın, Bluetooth görüntü için çok yavaş.</string>
+    <string name="pc_screen_retry">Yeniden dene</string>
+    <string name="pc_screen_close">Kapat</string>
+    <string name="pc_screen_keyboard">Klavye</string>
+    <string name="pc_screen_controls">Düğmeleri göster</string>
+    <string name="pc_screen_monitor">Ekran %1$d</string>
 </resources>

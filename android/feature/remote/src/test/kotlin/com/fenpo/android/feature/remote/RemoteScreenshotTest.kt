@@ -1,9 +1,18 @@
 package com.fenpo.android.feature.remote
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.graphics.Color
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fenpo.android.core.testing.captureScreenVariants
+import com.fenpo.android.feature.remote.pcscreen.MonitorChoice
+import com.fenpo.android.feature.remote.pcscreen.PcScreenActions
+import com.fenpo.android.feature.remote.pcscreen.PcScreenPhase
+import com.fenpo.android.feature.remote.pcscreen.PcScreenUiState
+import com.fenpo.android.feature.remote.pcscreen.PcScreenView
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 @RunWith(AndroidJUnit4::class)
@@ -60,4 +69,43 @@ class RemoteScreenshotTest {
                 ->
             })
         }
+
+    private fun pcScreen(
+        name: String,
+        state: PcScreenUiState,
+        typing: Boolean = false,
+    ) = captureScreenVariants(name, fixedDark = true) {
+        PcScreenView(
+            state = state,
+            actions = PcScreenActions(),
+            onClose = {},
+            onMonitor = {},
+            onRetry = {},
+            startWithKeyboard = typing,
+        ) { Box(it.background(Color(0xFF2F6F9F))) }
+    }
+
+    private val showing =
+        PcScreenUiState(
+            phase = PcScreenPhase.SHOWING,
+            width = 1920,
+            height = 1080,
+            monitors = listOf(MonitorChoice(1, "DELL"), MonitorChoice(2, "")),
+            monitor = 1,
+        )
+
+    @Test
+    @Config(qualifiers = "w892dp-h412dp-land")
+    fun pcScreen() = pcScreen("pc_screen", showing)
+
+    @Test
+    fun pcScreenWithKeyboard() = pcScreen("pc_screen_keyboard", showing, typing = true)
+
+    @Test
+    @Config(qualifiers = "w892dp-h412dp-land")
+    fun pcScreenLocked() = pcScreen("pc_screen_locked", showing.copy(phase = PcScreenPhase.LOCKED))
+
+    @Test
+    @Config(qualifiers = "w892dp-h412dp-land")
+    fun pcScreenNotAllowed() = pcScreen("pc_screen_not_allowed", PcScreenUiState(phase = PcScreenPhase.NOT_ALLOWED))
 }

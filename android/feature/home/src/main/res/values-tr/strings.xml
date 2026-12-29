@@ -122,4 +122,6 @@
     <string name="pc_sound_starting">Başlıyor</string>
     <string name="pc_sound_on">Çalıyor, ekran kapalıyken de</string>
     <string name="pc_sound_failed">PC ses göndermedi. Yeniden dene.</string>
+    <string name="pc_screen">PC’nin ekranı burada</string>
+    <string name="pc_screen_summary">PC’ni gör, dokunarak kullan</string>
 </resources>

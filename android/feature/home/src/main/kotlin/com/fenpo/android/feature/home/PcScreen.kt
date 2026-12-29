@@ -60,6 +60,7 @@ fun PcRoute(
     onPair: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenTouchpad: () -> Unit = {},
+    onOpenPcScreen: () -> Unit = {},
     onOpenPresenter: () -> Unit = {},
     onOpenPermissions: () -> Unit = {},
     onOpenCommands: () -> Unit = {},
@@ -97,6 +98,7 @@ fun PcRoute(
         onVolume = { up -> run(0) { pcViewModel.volume(up) } },
         onSound = pcViewModel::setSound,
         onOpenTouchpad = onOpenTouchpad,
+        onOpenPcScreen = onOpenPcScreen,
         onOpenPresenter = onOpenPresenter,
         onOpenPermissions = onOpenPermissions,
         onConnect = viewModel::connectNow,
@@ -129,6 +131,7 @@ fun PcScreen(
     onVolume: (Boolean) -> Unit = {},
     onSound: (Boolean) -> Unit = {},
     onOpenTouchpad: () -> Unit = {},
+    onOpenPcScreen: () -> Unit = {},
     onOpenPresenter: () -> Unit = {},
     onOpenPermissions: () -> Unit = {},
     onConnect: () -> Unit = {},
@@ -180,11 +183,21 @@ fun PcScreen(
         }
         var lastSound by remember { mutableStateOf(tab.sound) }
         LaunchedEffect(tab.sound) { tab.sound?.let { lastSound = it } }
-        AnimatedVisibility(visible = tab.sound != null) {
-            (tab.sound ?: lastSound)?.let { sound ->
-                Column(Modifier.appear(1)) {
-                    SectionLabel(stringResource(R.string.pc_here))
-                    FenpoCard(modifier = Modifier.padding(horizontal = 16.dp)) { SoundRow(sound, onSound) }
+        AnimatedVisibility(visible = tab.sound != null || tab.screen) {
+            Column(Modifier.appear(1)) {
+                SectionLabel(stringResource(R.string.pc_here))
+                FenpoCard(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    if (tab.screen) {
+                        ActionRow(
+                            FenpoIcons.Pc,
+                            R.string.pc_screen,
+                            R.string.pc_screen_summary,
+                            onClick = onOpenPcScreen,
+                        )
+                    }
+                    val sound = tab.sound ?: lastSound
+                    if (tab.screen && sound != null) RowDivider()
+                    sound?.let { SoundRow(it, onSound) }
                 }
             }
         }
@@ -247,7 +260,7 @@ private fun SoundRow(
     FenpoListRow(
         title = stringResource(R.string.pc_sound),
         supporting = stringResource(summary),
-        leading = { IconTile(FenpoIcons.VolumeUp) },
+        leading = { IconTile(FenpoIcons.Speaker) },
         trailing = { Switch(checked = on, onCheckedChange = null) },
         modifier = Modifier.toggleable(value = on, role = Role.Switch, onValueChange = onSound),
     )

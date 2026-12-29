@@ -76,6 +76,7 @@ import com.fenpo.android.feature.remote.PresenterKey
 import com.fenpo.android.feature.remote.PresenterRoute
 import com.fenpo.android.feature.remote.TouchpadKey
 import com.fenpo.android.feature.remote.TouchpadRoute
+import com.fenpo.android.feature.remote.pcscreen.PcScreenActivity
 import com.fenpo.android.feature.settings.ConnectionWaysKey
 import com.fenpo.android.feature.settings.ConnectionWaysRoute
 import com.fenpo.android.feature.settings.HotspotKey
@@ -195,6 +196,7 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                             PcRoute(
                                 onPair = { backStack.add(ScannerKey) },
                                 onOpenTouchpad = { backStack.add(TouchpadKey) },
+                                onOpenPcScreen = { context.startActivity(PcScreenActivity.intent(context)) },
                                 onOpenPresenter = { backStack.add(PresenterKey) },
                                 onOpenPermissions = { backStack.add(PermissionsKey) },
                                 onOpenCommands = { backStack.add(PcCommandsKey) },

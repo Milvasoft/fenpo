@@ -5,7 +5,7 @@ import com.fenpo.android.core.designsystem.R
 
 /**
  * Fenpo's icon set, generated from the symbols in design/android/android.html so the app draws
- * exactly the icons in the design. Use with `painterResource`.
+ * exactly the icons in the design; those it lacks are drawn in its style. Use with `painterResource`.
  */
 object FenpoIcons {
     @DrawableRes val Arrows = R.drawable.ic_arrows
@@ -89,4 +89,40 @@ object FenpoIcons {
     @DrawableRes val Usb = R.drawable.ic_usb
 
     @DrawableRes val Wifi = R.drawable.ic_wifi
+
+    @DrawableRes val Keyboard = R.drawable.ic_keyboard
+
+    @DrawableRes val Terminal = R.drawable.ic_terminal
+
+    @DrawableRes val Stop = R.drawable.ic_stop
+
+    @DrawableRes val Music = R.drawable.ic_music
+
+    @DrawableRes val Speaker = R.drawable.ic_speaker
+
+    @DrawableRes val Moon = R.drawable.ic_moon
+
+    @DrawableRes val Power = R.drawable.ic_power
+
+    @DrawableRes val Game = R.drawable.ic_game
+
+    @DrawableRes val Mail = R.drawable.ic_mail
+
+    @DrawableRes val Code = R.drawable.ic_code
+
+    @DrawableRes val Print = R.drawable.ic_print
+
+    @DrawableRes val Star = R.drawable.ic_star
+
+    @DrawableRes val Note = R.drawable.ic_note
+
+    @DrawableRes val Gauge = R.drawable.ic_gauge
+
+    @DrawableRes val Edit = R.drawable.ic_edit
+
+    @DrawableRes val Trash = R.drawable.ic_trash
+
+    @DrawableRes val Share = R.drawable.ic_share
+
+    @DrawableRes val Cursor = R.drawable.ic_cursor
 }

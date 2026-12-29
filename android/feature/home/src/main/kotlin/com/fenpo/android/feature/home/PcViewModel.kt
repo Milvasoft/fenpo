@@ -24,11 +24,13 @@ import javax.inject.Inject
  * The PC tab: what the PC plays, if it says, and what the phone can ask of it.
  *
  * @property media The PC's player, or `null` when nothing plays there or the PC does not report it.
+ * @property screen The PC lets this phone look at its screen.
  * @property sound The PC's sound on this phone, or `null` while the PC cannot be asked for it.
  */
 data class PcTabState(
     val media: MediaState? = null,
     val sound: PcSoundState? = null,
+    val screen: Boolean = false,
 )
 
 /** What a PC tab action came to; the screen turns it into a short message. */
@@ -43,17 +45,23 @@ class PcViewModel
         private val pcSound: PcSound,
     ) : ViewModel() {
         val state: StateFlow<PcTabState> =
-            combine(mediaBridge.pcMedia, sound(), ::tabState)
+            combine(mediaBridge.pcMedia, sound(), screen(), ::tabState)
                 .stateIn(
                     viewModelScope,
                     SharingStarted.WhileSubscribed(5_000),
-                    tabState(mediaBridge.pcMedia.value, null),
+                    tabState(mediaBridge.pcMedia.value, null, false),
                 )
 
         private fun tabState(
             media: MediaState?,
             sound: PcSoundState?,
-        ) = PcTabState(media = media?.takeIf { it.active }, sound = sound)
+            screen: Boolean,
+        ) = PcTabState(media = media?.takeIf { it.active }, sound = sound, screen = screen)
+
+        private fun screen() =
+            combine(messenger.capabilities, messenger.wifi) { offered, wifi ->
+                wifi && Capability.CAPABILITY_PC_SCREEN in offered
+            }
 
         private fun sound() = combine(pcSound.available, pcSound.state) { there, now -> now.takeIf { there } }
 

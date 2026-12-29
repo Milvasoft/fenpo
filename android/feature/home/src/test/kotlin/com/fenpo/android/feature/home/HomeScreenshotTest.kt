@@ -203,6 +203,7 @@ class HomeScreenshotTest {
                                 volume_percent = 40,
                             ),
                         sound = PcSoundState.PLAYING,
+                        screen = true,
                     ),
             )
         }

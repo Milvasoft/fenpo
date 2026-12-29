@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -30,6 +32,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,6 +41,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerInputScope
@@ -47,6 +52,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -188,7 +194,7 @@ fun TouchpadScreen(
 }
 
 @Composable
-private fun KeyRow(onKey: (PcKeyCode) -> Unit) {
+internal fun KeyRow(onKey: (PcKeyCode) -> Unit) {
     val keys =
         listOf(
             PcKeyCode.PC_KEY_CODE_ESCAPE to R.string.key_esc,
@@ -216,12 +222,15 @@ private fun KeyRow(onKey: (PcKeyCode) -> Unit) {
 
 /** Typing goes out as it happens: added characters as text, removed ones as Backspace. */
 @Composable
-private fun TypingField(
+internal fun TypingField(
     onText: (String) -> Unit,
     onKey: (PcKeyCode) -> Unit,
-    onDictate: () -> Unit,
+    onDictate: (() -> Unit)? = null,
+    takesFocus: Boolean = false,
 ) {
     var value by remember { mutableStateOf("") }
+    val focus = remember { FocusRequester() }
+    if (takesFocus) LaunchedEffect(focus) { focus.requestFocus() }
     OutlinedTextField(
         value = value,
         onValueChange = { next ->
@@ -230,16 +239,32 @@ private fun TypingField(
             onText(next.substring(common))
             value = next.takeLast(KEEP_CHARS)
         },
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                .focusRequester(focus),
         placeholder = { Text(stringResource(R.string.touchpad_type)) },
-        trailingIcon = {
-            IconButton(onClick = onDictate) {
-                Icon(
-                    painterResource(FenpoIcons.Microphone),
-                    contentDescription = stringResource(R.string.touchpad_dictate),
-                )
-            }
-        },
+        trailingIcon =
+            onDictate?.let {
+                {
+                    IconButton(onClick = it) {
+                        Icon(
+                            painterResource(FenpoIcons.Microphone),
+                            contentDescription = stringResource(R.string.touchpad_dictate),
+                        )
+                    }
+                }
+            },
+        // The keyboard's own Enter is the PC's.
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+        keyboardActions =
+            KeyboardActions(
+                onSend = {
+                    onKey(PcKeyCode.PC_KEY_CODE_ENTER)
+                    value = ""
+                },
+            ),
         singleLine = true,
     )
 }
