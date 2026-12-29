@@ -15,6 +15,7 @@ import android.util.Log
 import com.fenpo.android.core.connection.LinkPath
 import com.fenpo.android.core.connection.PcMessenger
 import com.fenpo.android.core.connection.PcSession
+import com.fenpo.android.core.connection.R
 import com.fenpo.android.core.data.notifications.NotificationAppSettings
 import com.fenpo.android.core.data.notifications.NotificationAppsRepository
 import com.fenpo.android.core.data.settings.SettingsRepository
@@ -36,10 +37,12 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Instant
+import java.time.LocalTime
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
@@ -95,7 +98,13 @@ class NotificationMirror
         suspend fun run(): Unit =
             coroutineScope {
                 launch { settingsRepository.settings.collect { enabled = it.features.notificationMirroring } }
-                launch { apps.settings.collect { appSettings = it } }
+                launch {
+                    apps.settings.collect {
+                        val before = appSettings
+                        appSettings = it
+                        rulesChanged(before, it)
+                    }
+                }
                 launch { snapshots() }
                 messenger.incoming.collect { envelope ->
                     when (val body = envelope.body) {
@@ -135,9 +144,11 @@ class NotificationMirror
                     converter.appName(sbn.packageName),
                     converter.hasReply(sbn.notification),
                 )
-                if (!appSettings.isEnabled(sbn.packageName)) return@launch
+                // Read here: right after the start [appSettings] does not know the user's rules yet.
+                val rules = apps.settings.first()
+                if (!rules.isEnabled(sbn.packageName)) return@launch
                 mirroredApps += sbn.packageName
-                val notification = converter.convert(sbn, nextSeq(), preExisting = false, update = update)
+                val notification = convert(sbn, rules, preExisting = false, update = update)
                 val sent = sendBest(notification)
                 Log.d(
                     TAG,
@@ -156,6 +167,36 @@ class NotificationMirror
             scope.launch {
                 val removed = NotificationRemoved(key = sbn.key, seq = nextSeq())
                 messenger.send(Envelope.Body.NotificationRemoved(removed), Capability.CAPABILITY_NOTIFICATION_MIRROR)
+            }
+        }
+
+        private fun convert(
+            sbn: StatusBarNotification,
+            rules: NotificationAppSettings,
+            preExisting: Boolean,
+            update: Boolean,
+        ): PhoneNotification =
+            NotificationRules.apply(
+                converter.convert(sbn, nextSeq(), preExisting, update),
+                rules,
+                LocalTime.now(),
+                context.getString(R.string.notification_new),
+            )
+
+        /** What the PC has already follows a changed rule: an app turned off goes, a text hides or comes back. */
+        private suspend fun rulesChanged(
+            before: NotificationAppSettings,
+            now: NotificationAppSettings,
+        ) {
+            if (!messenger.connected) return
+            for (sbn in listener?.activeNotifications.orEmpty()) {
+                val app = sbn.packageName
+                if (sbn.key !in sentKeys) continue
+                if (!now.isEnabled(app)) {
+                    onRemoved(sbn)
+                } else if (before.hidesText(app) != now.hidesText(app)) {
+                    sendBest(convert(sbn, now, preExisting = false, update = true).copy(silent = true))
+                }
             }
         }
 
@@ -180,11 +221,12 @@ class NotificationMirror
             if (Capability.CAPABILITY_NOTIFICATION_MIRROR !in session.awaitHello().capabilities) return
             val active = if (enabled) listener?.activeNotifications.orEmpty() else emptyArray()
             try {
+                val rules = apps.settings.first()
                 var sent = 0
                 for (sbn in active) {
-                    if (!shouldMirror(sbn) || !appSettings.isEnabled(sbn.packageName)) continue
+                    if (!shouldMirror(sbn) || !rules.isEnabled(sbn.packageName)) continue
                     mirroredApps += sbn.packageName
-                    val full = converter.convert(sbn, nextSeq(), preExisting = true, update = false)
+                    val full = convert(sbn, rules, preExisting = true, update = false)
                     val notification = if (path == LinkPath.WIFI) full else NotificationConverter.fitForBle(full)
                     sendLock.withLock { session.send(Envelope.Body.PhoneNotification(notification)) }
                     sentKeys += sbn.key
@@ -241,8 +283,14 @@ class NotificationMirror
             envelopeId: Long,
         ) {
             val sbn = mirroredNotification(request.key)
-            val action = sbn?.notification?.actions?.getOrNull(request.action_index)
+            val action =
+                sbn
+                    ?.takeUnless { appSettings.hidesText(it.packageName) }
+                    ?.notification
+                    ?.actions
+                    ?.getOrNull(request.action_index)
             if (action == null) {
+                keepReply(request)
                 Log.i(
                     TAG,
                     "Action ${request.action_index} from the PC: ${if (sbn == null) "not mirrored or gone" else "no such action"}",
@@ -277,6 +325,7 @@ class NotificationMirror
                     "Ran \"${action.title}\" for the PC${if (request.reply_text.isNotEmpty()) " with a reply" else ""}",
                 )
             } catch (e: PendingIntent.CanceledException) {
+                keepReply(request)
                 messenger.send(
                     Envelope.Body.Error(
                         Error(code = ErrorCode.ERROR_CODE_INVALID_REQUEST, message = "Action no longer available"),
@@ -284,6 +333,11 @@ class NotificationMirror
                     replyTo = envelopeId,
                 )
             }
+        }
+
+        /** The PC knows only that the reply reached the phone, so the phone keeps what its app did not take. */
+        private fun keepReply(request: RunNotificationAction) {
+            if (request.reply_text.isNotEmpty()) UnsentReply.show(context, request.key, request.reply_text)
         }
 
         /**

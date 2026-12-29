@@ -72,4 +72,8 @@
     <string name="last_file_none">PC’den henüz dosya gelmedi</string>
     <string name="last_file_gone">Son dosya artık bu telefonda değil</string>
     <string name="last_file_no_app">Bu dosyayı açan bir uygulama yok</string>
+    <string name="notification_new">Yeni bildirim</string>
+    <string name="unsent_reply_channel">Gönderilemeyen yanıtlar</string>
+    <string name="unsent_reply_title">Yanıtın gönderilemedi</string>
+    <string name="unsent_reply_copy">Kopyala</string>
 </resources>

@@ -151,6 +151,11 @@
             </intent-filter>
         </service>
 
+        <!-- "Copy" on a reply from the PC that could not be sent. -->
+        <receiver
+            android:name=".notifications.CopyReplyReceiver"
+            android:exported="false" />
+
         <!-- The PC's shared folders in the file picker (files.proto). -->
         <provider
             android:name=".files.PcDocumentsProvider"

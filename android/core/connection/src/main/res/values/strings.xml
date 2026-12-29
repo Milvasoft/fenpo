@@ -72,4 +72,8 @@
     <string name="last_file_none">No file from your PC yet</string>
     <string name="last_file_gone">The last file is no longer on this phone</string>
     <string name="last_file_no_app">No app on this phone opens this file</string>
+    <string name="notification_new">New notification</string>
+    <string name="unsent_reply_channel">Replies that were not sent</string>
+    <string name="unsent_reply_title">Your reply was not sent</string>
+    <string name="unsent_reply_copy">Copy</string>
 </resources>

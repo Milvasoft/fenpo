@@ -81,4 +81,16 @@
     <string name="photo_backup_pc_too_old">Fenpo on your PC is an older version without photo backup. Update it on the PC.</string>
     <string name="photo_backup_limited">Fenpo may see only the photos you picked, so new ones do not go by themselves. Turn the switch off and on and allow all photos.</string>
     <string name="photo_backup_note">Photos from the camera and the Pictures folder are copied to the backup folder on your PC, sorted by year and month. Nothing goes to a cloud, and nothing is deleted on either side: a photo you delete here stays on the PC.</string>
+    <string name="notification_apps_hidden">Text hidden on the PC</string>
+    <string name="quiet_hours">Quiet hours</string>
+    <string name="quiet_hours_summary">Notifications still reach the PC, but do not pop up</string>
+    <string name="quiet_hours_from">From %1$s</string>
+    <string name="quiet_hours_to">To %1$s</string>
+    <string name="quiet_hours_from_title">Quiet hours start at</string>
+    <string name="quiet_hours_to_title">Quiet hours end at</string>
+    <string name="rule_hide_text">Hide the text</string>
+    <string name="rule_hide_text_summary">The PC shows only that this app has something new</string>
+    <string name="rule_loud">Show in quiet hours too</string>
+    <string name="rule_loud_summary">Pops up on the PC at any time</string>
+    <string name="done">Done</string>
 </resources>
