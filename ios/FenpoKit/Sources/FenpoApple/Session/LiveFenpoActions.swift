@@ -55,6 +55,10 @@ public final class LiveFenpoActions: FenpoActions {
         try await performPresenter(command)
     }
 
+    public nonisolated func wakePC() async throws {
+        try await WakeSender.wake(store.load())
+    }
+
     public nonisolated func runCommand(_ id: String) async throws {
         try await performRunCommand(id)
     }

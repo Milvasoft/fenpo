@@ -239,6 +239,23 @@
         }
       }
     },
+    "action.error.wakeNotSetUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC hasn’t said how it can be woken. Turn on waking in Fenpo on your PC and connect once."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarın nasıl uyandırılacağını bildirmemiş. Bilgisayarındaki Fenpo’da uyandırmayı aç ve bir kez bağlan."
+          }
+        }
+      }
+    },
     "control.lockPC": {
       "extractionState": "manual",
       "localizations": {
@@ -847,6 +864,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Metni PC’ye gönder"
+          }
+        }
+      }
+    },
+    "intent.wakePC.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sends your PC the signal that wakes it from sleep. Works on the PC’s own network."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarına onu uykudan uyandıran sinyali gönderir. Bilgisayarın bağlı olduğu ağda çalışır."
+          }
+        }
+      }
+    },
+    "intent.wakePC.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wake signal sent. Your PC may take half a minute."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uyandırma sinyali gönderildi. Bilgisayarın açılması yarım dakika sürebilir."
+          }
+        }
+      }
+    },
+    "intent.wakePC.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wake PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’yi uyandır"
           }
         }
       }

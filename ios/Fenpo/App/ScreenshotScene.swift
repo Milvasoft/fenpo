@@ -117,6 +117,7 @@ enum ScreenshotScene: String {
             var snapshot = SampleSession.pairedSnapshot()
             snapshot.links = .none
             snapshot.connectionProblem = .pcUnreachable
+            snapshot.canWakePC = true
             snapshot.activeTransfers = []
             snapshot.pcMedia = nil
             return SampleSession(snapshot: snapshot)

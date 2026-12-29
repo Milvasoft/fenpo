@@ -313,6 +313,9 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G20 | Komutu PC'de silip iPhone'da eski listeden çalıştırın (Bluetooth kapalıyken deneyin); PC kilitliyken de deneyin | "Bu komut bilgisayarında artık yok"; "Bilgisayarın kilitli…" |
 | G21 | Kestirmeler'de **PC'de komut çalıştır** ile bir komut seçin; Fenpo kapalıyken ve iPhone kilitliyken çalıştırın | Seçicide PC'nin komutları; kilitliyken önce kilit açılması istenir, "önce sor" olan sorar. Kayıttaki `[Intents]` satırını yazın |
 | G22 | Eski Windows sürümüyle bağlanıp PC sekmesine ve **Komutlar**'a bakın | "Bilgisayarındaki Fenpo bu uygulamadan eski"; geri kalan her şey çalışır |
+| G23 | Uyandırma adaptörlerini bildiren Windows sürümüyle bir kez bağlanın, PC'yi uyutun, 1 dakika sonra ana ekranda **PC'yi uyandır** | Kayıtta `The PC can be woken through …` ve `Wake signal sent`; PC uyanır, Fenpo bağlanır |
+| G24 | G23'ü PC 30 dakika ve bir gece uyuduktan sonra tekrarlayın | Kaç dakikadan sonra uyanmadığını yazın (yönlendirici adresi unutunca çalışmaz, beklenen) |
+| G25 | Kestirmeler'de **PC'yi uyandır**, Fenpo kapalıyken | PC uyanır |
 
 ## Pano, Fenpo'yu açmadan
 

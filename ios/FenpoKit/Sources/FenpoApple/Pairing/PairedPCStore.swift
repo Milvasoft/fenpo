@@ -30,6 +30,9 @@ public struct PairedPCRecord: Codable, Equatable, Sendable {
     /// whose accessory counts as known.
     public var bluetoothConfirmed: Bool?
 
+    /// Network adapters that can wake the PC, as it last sent them; `nil` in records from before this.
+    public var wakeTargets: [WakeTarget]?
+
     /// Creates a record.
     public init(pcID: String, name: String, certificateSHA256: [UInt8], endpoints: [String], bluetoothIdentifier: UUID? = nil, pairedAt: Date = .now) {
         self.pcID = pcID

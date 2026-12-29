@@ -93,7 +93,8 @@ public final class LiveSession: SessionProviding {
             ),
             commands: PCCommandStore().load(for: record.pcID),
             runsCommands: negotiated.map { $0.supports(.pcCommands) },
-            versionGap: negotiated.flatMap { VersionGap.find(in: $0) }
+            versionGap: negotiated.flatMap { VersionGap.find(in: $0) },
+            canWakePC: record.wakeTargets?.isEmpty == false
         )
     }
 
@@ -237,6 +238,9 @@ public final class FenpoServices {
         }
         wifi.onEnvelope = { [weak self] envelope in
             self?.route(envelope, from: .wifi)
+        }
+        central.onStatus = { [weak self] status in
+            self?.keepWakeTargets(of: status)
         }
         central.onProblemChange = { [weak self] in
             self?.publishStatus()
@@ -719,6 +723,8 @@ public final class FenpoServices {
             openFromPC(message.url)
         case .mediaState(let state):
             apply(state)
+        case .pcStatus(let status):
+            keepWakeTargets(of: status)
         case .pcCommandList(let list):
             guard let pcID = pairedStore.load()?.pcID else {
                 return
@@ -750,6 +756,21 @@ public final class FenpoServices {
             reply(.error(error), to: envelope.id, on: channel)
         default:
             break
+        }
+    }
+
+    /// Remembers how to wake the PC, for when it sleeps and cannot say so any more.
+    private func keepWakeTargets(of status: Fenpo_V1_PcStatus) {
+        let targets = status.wakeTargets.compactMap(WakeTarget.init)
+        guard var record = pairedStore.load(), (record.wakeTargets ?? []) != targets else {
+            return
+        }
+        record.wakeTargets = targets
+        do {
+            try pairedStore.update(record)
+            log.info("The PC can be woken through \(targets.count) adapter(s)")
+        } catch {
+            log.error("Saving how to wake the PC failed: \(String(describing: error))")
         }
     }
 

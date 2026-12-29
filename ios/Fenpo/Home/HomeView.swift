@@ -95,7 +95,16 @@ struct HomeView: View {
         case .otherDevice:
             NoticeBanner(title: "home.otherDevice.title \(pcName)", message: Text("home.otherDevice.message"), actionTitle: "home.connectNow", isBusy: model.isConnecting, action: connect)
         case .pcUnreachable:
-            NoticeBanner(title: "home.unreachable.title \(pcName)", message: Text("home.unreachable.message"), actionTitle: "home.connectNow", isBusy: model.isConnecting, action: connect)
+            NoticeBanner(
+                title: "home.unreachable.title \(pcName)",
+                message: Text(model.snapshot.canWakePC ? "home.unreachable.message.wake" : "home.unreachable.message"),
+                actionTitle: "home.connectNow",
+                isBusy: model.isConnecting,
+                second: model.snapshot.canWakePC ? NoticeBanner.SecondAction(title: "home.wakePC", isBusy: model.isWaking) {
+                    Task { await model.wakePC() }
+                } : nil,
+                action: connect
+            )
         }
     }
 

@@ -73,6 +73,7 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 68 | 29 Aralık | Kurulumun sonundaki ekran kendiliğinden kapanmaz, neyin çalıştığını ve neyin sonraya kaldığını yazar. Bağlantı denemesi `Ping` ile yapılır | Panoya deneme metni göndermek kullanıcının panosunu silerdi; `Ping`'i bugün yayında olan Windows sürümü de yanıtlıyor |
 | 69 | 29 Aralık | iPhone'da fotoğraf yedekleme kapalı gelir, açıldığı andan sonra çekilenleri gönderir ve açıldığı bilgisayara bağlıdır: başka bir bilgisayarla eşleşince kapanır. Yeni arka plan modu eklenmez; Fenpo çalıştığında ya da Bluetooth uyandırdığında ilerler ve ekran bunu açıkça yazar | Fotoğraflar kullanıcı istemeden başka bir bilgisayara gitmemeli; iOS arka planda ne zaman çalışılacağını uygulamaya bırakmıyor |
 | 70 | 29 Aralık | PC komutları iPhone'da adlarıyla App Group'ta durur, Kestirmeler'den de seçilir. Çalıştırmak kilidi açık bir iPhone ister; PC'de "önce sor" seçiliyse Kestirmeler de sorar | Kilitli bir telefon bulan kişi bilgisayarda bir şey başlatamamalı; listeyi seçmek için PC'nin o an bağlı olması gerekmemeli |
+| 71 | 29 Aralık | iPhone bilgisayarı uyandırırken paketi yalnızca bilgisayarın son IP adresine gönderir; Apple'ın multicast izni istenmez. Ekran, bunun uykudan sonra bir süre işe yaradığını yazar | İzin ayrı başvuru ve gerekçe ister. Yönlendirici adresi unutunca tek adrese giden paket ulaşmaz; kullanıcı bunu hata sanmamalı |
 
 ## Açık konular
 

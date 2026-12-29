@@ -51,6 +51,9 @@ public struct SessionSnapshot: Equatable, Sendable {
     /// One side runs an older Fenpo; `nil` when not, or while no PC is connected.
     public var versionGap: VersionGap?
 
+    /// The PC said how it can be woken.
+    public var canWakePC: Bool
+
     /// Creates a snapshot.
     public init(
         pc: PairedPC?,
@@ -68,7 +71,8 @@ public struct SessionSnapshot: Equatable, Sendable {
         connectionProblem: ConnectionProblem? = nil,
         commands: [PCCommand] = [],
         runsCommands: Bool? = nil,
-        versionGap: VersionGap? = nil
+        versionGap: VersionGap? = nil,
+        canWakePC: Bool = false
     ) {
         self.pc = pc
         self.links = links
@@ -86,6 +90,7 @@ public struct SessionSnapshot: Equatable, Sendable {
         self.commands = commands
         self.runsCommands = runsCommands
         self.versionGap = versionGap
+        self.canWakePC = canWakePC
     }
 
     /// State before any pairing.

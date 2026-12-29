@@ -37,6 +37,9 @@ public protocol FenpoActions: Sendable {
     /// - Parameter command: Next or previous slide.
     func presenter(_ command: PresenterCommand) async throws
 
+    /// Sends the PC the signal that wakes it from sleep. Nothing confirms that it arrived.
+    func wakePC() async throws
+
     /// Runs a command the PC's user defined.
     /// - Parameter id: The command's id from the PC's list.
     func runCommand(_ id: String) async throws
@@ -90,6 +93,9 @@ public enum FenpoActionError: Error, Equatable, Sendable {
 
     /// The user stopped it, here or on the PC.
     case cancelled
+
+    /// The PC has not said how it can be woken.
+    case wakeNotSetUp
 
     /// The PC has no such command any more.
     case commandGone

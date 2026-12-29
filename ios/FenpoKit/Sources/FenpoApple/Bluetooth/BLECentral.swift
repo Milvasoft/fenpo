@@ -89,9 +89,15 @@ public final class BLECentral: NSObject {
     /// Latest `PcStatus` from the PC on this connection.
     public private(set) var pcStatus: Fenpo_V1_PcStatus? {
         didSet {
+            if let pcStatus {
+                onStatus?(pcStatus)
+            }
             notifyChange()
         }
     }
+
+    /// Called with every `PcStatus` from the PC.
+    public var onStatus: ((Fenpo_V1_PcStatus) -> Void)?
 
     /// What the PC agreed to in its `Hello` on this connection.
     public private(set) var session: NegotiatedSession? {

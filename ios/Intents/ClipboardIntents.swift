@@ -72,6 +72,17 @@ struct LockPCIntent: AppIntent {
     }
 }
 
+/// Wakes the PC from sleep, over Wi-Fi.
+struct WakePCIntent: AppIntent {
+    static let title: LocalizedStringResource = "intent.wakePC.title"
+    static let description = IntentDescription("intent.wakePC.description")
+
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        try await IntentSupport.actions(for: Self.self).wakePC()
+        return .result(dialog: "intent.wakePC.done")
+    }
+}
+
 /// Shared helpers of the intents.
 enum IntentSupport {
     static let log = FenpoLog("Intents")
@@ -109,6 +120,8 @@ extension FenpoActionError: @retroactive CustomLocalizedStringResourceConvertibl
             "action.error.transferFailed"
         case .cancelled:
             "action.error.cancelled"
+        case .wakeNotSetUp:
+            "action.error.wakeNotSetUp"
         case .commandGone:
             "action.error.commandGone"
         case .commandFailed:

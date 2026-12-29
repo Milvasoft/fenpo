@@ -256,6 +256,23 @@
         }
       }
     },
+    "action.error.wakeNotSetUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC hasn’t said how it can be woken. Turn on waking in Fenpo on your PC and connect once."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarın nasıl uyandırılacağını bildirmemiş. Bilgisayarındaki Fenpo’da uyandırmayı aç ve bir kez bağlan."
+          }
+        }
+      }
+    },
     "app.name": {
       "extractionState": "manual",
       "localizations": {
@@ -2360,6 +2377,23 @@
         }
       }
     },
+    "home.toast.wakeSent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wake signal sent. Your PC may take half a minute."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uyandırma sinyali gönderildi. Bilgisayarın açılması yarım dakika sürebilir."
+          }
+        }
+      }
+    },
     "home.unreachable.message": {
       "extractionState": "manual",
       "localizations": {
@@ -2377,6 +2411,23 @@
         }
       }
     },
+    "home.unreachable.message.wake": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It may be asleep: Wake PC sends it a signal, which works for a while after it fell asleep. Otherwise make sure it’s on, that Fenpo runs on it and that both are on the same Wi‑Fi. Fenpo keeps trying by itself."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uykuda olabilir: PC’yi uyandır ona bir sinyal gönderir, bu da uykuya daldıktan sonra bir süre işe yarar. Değilse açık olduğuna, üzerinde Fenpo’nun çalıştığına ve ikisinin aynı Wi‑Fi’da olduğuna bak. Fenpo kendiliğinden denemeyi sürdürür."
+          }
+        }
+      }
+    },
     "home.unreachable.title %@": {
       "extractionState": "manual",
       "localizations": {
@@ -2390,6 +2441,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ yanıt vermiyor"
+          }
+        }
+      }
+    },
+    "home.wakePC": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wake PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’yi uyandır"
           }
         }
       }
@@ -3070,6 +3138,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Metni PC’ye gönder"
+          }
+        }
+      }
+    },
+    "intent.wakePC.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sends your PC the signal that wakes it from sleep. Works on the PC’s own network."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarına onu uykudan uyandıran sinyali gönderir. Bilgisayarın bağlı olduğu ağda çalışır."
+          }
+        }
+      }
+    },
+    "intent.wakePC.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wake signal sent. Your PC may take half a minute."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uyandırma sinyali gönderildi. Bilgisayarın açılması yarım dakika sürebilir."
+          }
+        }
+      }
+    },
+    "intent.wakePC.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wake PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’yi uyandır"
           }
         }
       }

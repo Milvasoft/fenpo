@@ -82,6 +82,9 @@ final class AppModel {
     /// The photo backup, as Settings shows it.
     private(set) var photoBackupStatus = PhotoBackupStatus(phase: .off)
 
+    /// The wake signal is being sent.
+    private(set) var isWaking = false
+
     /// The command the PC was asked to run and has not answered yet.
     private(set) var runningCommand: String?
 
@@ -320,6 +323,22 @@ final class AppModel {
             } catch {
                 show(Toast(message: "action.error.generic", isError: true))
             }
+        }
+    }
+
+    /// Sends the wake signal and tries to connect while the PC wakes up.
+    func wakePC() async {
+        guard !isWaking else {
+            return
+        }
+        isWaking = true
+        await run(success: "home.toast.wakeSent") {
+            try await actions.wakePC()
+        }
+        isWaking = false
+        // Waking takes a while; the attempts Fenpo makes by itself go on after these.
+        for _ in 0..<3 where !snapshot.isConnected {
+            await connectNow()
         }
     }
 

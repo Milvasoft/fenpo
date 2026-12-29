@@ -37,6 +37,9 @@ public struct SampleActions: FenpoActions {
     public func presenter(_ command: PresenterCommand) async throws {
     }
 
+    public func wakePC() async throws {
+    }
+
     public func runCommand(_ id: String) async throws {
     }
 
