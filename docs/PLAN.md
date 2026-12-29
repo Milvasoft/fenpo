@@ -71,8 +71,8 @@ Planı en çok etkileyen belirsizlikleri, ürün kodu yazmadan önce küçük de
 | S5 | Wi‑Fi üzerinden TLS eşleşme | QR → karşılıklı sertifika sabitleme, DNS-SD keşif | Elle IP girme yedeği |
 | S6 | Arka planda `UIPasteboard` yazma | PC→iPhone pano kendiliğinden olabilir mi | PC'den gelen içerik bildirimden "Kopyala" ile alınır |
 | S7 | Sanal kamera | `VCamNetSample` ile .NET Native AOT medya kaynağı, MSIX ile kayıt | C++ medya kaynağına geçilir |
-| S9 | Uygulama içinden Bluetooth eşleşmesi | `DeviceInformationCustomPairing` ve ANCS solicitation yayını; iki kayıt da oluşuyor mu | Windows Ayarlar yolu kalır (#28) |
 | S8 | iPhone Device Information (0x180A) | Model adını uygulamasız okuyabilir miyiz | Model bilgisi Fenpo kanalından gelir |
+| S9 | Uygulama içinden Bluetooth eşleşmesi | `DeviceInformationCustomPairing` ve ANCS solicitation yayını; iki kayıt da oluşuyor mu | Windows Ayarlar yolu kalır (#28) |
 
 **Durum:**
 - **S1 ve S8 bitti (16 Ekim).** ANCS, AMS, Battery ve Current Time çalışıyor. Eşleşme Windows Ayarlar'dan yapılıyor; yakınlık kilidi reklam RSSI'siyle yapılacak (DECISIONS #28–30). DIS'ten model kimliği okunuyor, iOS sürümü okunmuyor. Yeniden bağlandıktan sonra abonelik yenileme ve canlı bildirim gecikmesi Aşama 1'de doğrulanacak ([README](../spikes/S1-ancs-ams/README.md)).
