@@ -82,6 +82,9 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W72 | Ayarlar › Menü ve özellikler | **Dosyalar**, **Pano**, **Aramalar** ve **Kamera**'yı sırayla kapat; her birinde telefondan dosya gönder, kopyala, telefonu çaldır, kamerayı aç. **Dosyalar**'ı bir aktarım ve bir fotoğraf yedeklemesi sürerken, **Aramalar**'ı telefon çalarken de kapat | PC hiçbirini almaz; telefon dosyada reddedildiğini söyler; süren aktarım durur, zil ve ada kapanır; açınca hepsi yeniden çalışır, yarım kalan fotoğraf sonraki bağlantıda yedeklenir | — |
 | W73 | Ayarlar › Ana sayfa kartları | Kartları sırala, birini gizle; Fenpo'yu kapatıp aç | İlk kart solda, ötekiler sağda; tek kart kalınca bütün genişliği kaplar; sıra kalıcıdır | — |
 | W74 | Donma izleyicisi | Fenpo açıkken PC'yi uykuya al ve uyandır; oturumu kilitle; bir dosya seçme penceresini ve Fenpo Kamera kurulumundaki yönetici onayını 2'şer dakika açık bırak; pencereyi başlığından tutup 1 dakika bırakma | Fenpo yeniden başlamaz, kayda donma notu düşmez | — |
+| W75 | Bütün sayfalar | Menüden sayfa sayfa gez, bir kartın üstüne gel, bir düğmeye bas; Ayarlar’da bir şey ara ve seç | Kartlar takılmadan sırayla gelir, düğme küçülüp döner, aranan satır kısa süre parlar | — |
+| W76 | Windows › Erişilebilirlik › Görsel efektler | **Animasyon efektleri**ni kapat, W75’i yinele; sonra karşıtlık temasını aç | Hiçbir şey hareket etmez; karşıtlık temasında bütün yazı ve simgeler okunur | — |
+| W77 | Menünün üstündeki telefon kartı | Telefonu bağla, Bluetooth ve Wi‑Fi’yi kapat; menüyü daralt; karta tıkla | Ad, durum ve pil doğru; dar menüde taşma yok; Telefonum açılır | — |
 
 ## Aramalar
 
