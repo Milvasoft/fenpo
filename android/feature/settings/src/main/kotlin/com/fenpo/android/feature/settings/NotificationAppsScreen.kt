@@ -152,8 +152,9 @@ private fun AppRow(
     )
 }
 
+/** A row whose whole width turns its switch. */
 @Composable
-private fun SwitchRow(
+internal fun SwitchRow(
     title: String,
     supporting: String,
     checked: Boolean,

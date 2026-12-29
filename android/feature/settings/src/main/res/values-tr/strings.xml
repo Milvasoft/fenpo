@@ -61,4 +61,22 @@
     <string name="forget_pc_title">%1$s unutulsun mu?</string>
     <string name="forget_pc_text">Bu telefonun bağlantısı kesilir ve eşleşme silinir.\n\nSonra iki tarafta da tamamla:\n• PC’de Fenpo’nun ayarlarını aç ve bu telefon için Eşleşmeyi kaldır’ı seç.\n• Bu telefonda Android’in Bluetooth ayarlarını aç ve %1$s cihazını orada da unut.\n\nYeniden bağlanmak için PC’deki kodu okut.</string>
     <string name="forget_pc_confirm">Unut</string>
+    <string name="photo_backup_title">Fotoğraf yedekleme</string>
+    <string name="photo_backup_on">Açık, yeni fotoğraflar PC’ye gidiyor</string>
+    <string name="photo_backup_off">Kapalı</string>
+    <string name="photo_backup_switch">Yeni fotoğrafları PC’ye gönder</string>
+    <string name="photo_backup_switch_summary">Yalnızca bundan sonra çektiklerin, Wi‑Fi üzerinden</string>
+    <string name="photo_backup_videos">Videolar da</string>
+    <string name="photo_backup_videos_summary">Büyük oldukları için daha uzun sürer</string>
+    <plurals name="photo_backup_sending">
+        <item quantity="one">Gönderilecek %1$d fotoğraf kaldı</item>
+        <item quantity="other">Gönderilecek %1$d fotoğraf kaldı</item>
+    </plurals>
+    <string name="photo_backup_refused">Yedekleme PC’de kapalı. Windows’taki Fenpo’dan aç.</string>
+    <string name="photo_backup_last">Güncel. Son fotoğraf: %1$s</string>
+    <string name="photo_backup_nothing_new">Güncel, henüz yeni fotoğraf yok</string>
+    <string name="photo_backup_waiting">PC’nin aynı Wi‑Fi’da olması bekleniyor. Bağlanınca fotoğrafların gider.</string>
+    <string name="photo_backup_pc_too_old">PC’deki Fenpo eski bir sürüm, fotoğraf yedekleme yok. PC’deki Fenpo’yu güncelle.</string>
+    <string name="photo_backup_limited">Fenpo yalnızca seçtiğin fotoğrafları görebiliyor, yeniler kendiliğinden gitmez. Anahtarı kapatıp aç ve tüm fotoğraflara izin ver.</string>
+    <string name="photo_backup_note">Kameradaki ve Pictures klasöründeki fotoğraflar, PC’deki yedek klasörüne yıl ve aya göre kopyalanır. Buluta hiçbir şey gitmez, iki tarafta da hiçbir şey silinmez: burada sildiğin fotoğraf PC’de kalır.</string>
 </resources>

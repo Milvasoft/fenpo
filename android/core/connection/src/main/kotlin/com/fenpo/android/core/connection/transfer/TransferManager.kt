@@ -47,6 +47,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
@@ -204,19 +205,25 @@ class TransferManager
             return SendResult.STARTED
         }
 
-        /**
-         * Sends one new photo or video for the photo backup, without showing it among the transfers.
-         *
-         * @param onBytes Called with the bytes sent so far.
-         */
-        internal suspend fun backUp(
-            file: OutgoingFile,
-            onBytes: (Long) -> Unit,
-        ): Ending {
-            val offer =
-                offerOf(UUID.randomUUID().toString(), listOf(file))
-                    .copy(purpose = TransferPurpose.TRANSFER_PURPOSE_PHOTO_BACKUP)
-            return withContext(Dispatchers.IO) { sendResuming(offer, listOf(file), {}, onBytes) }
+        /** Sends one new photo or video for the photo backup, without showing it among the transfers. */
+        internal suspend fun backUp(file: OutgoingFile): Ending {
+            val id = UUID.randomUUID().toString()
+            val offer = offerOf(id, listOf(file)).copy(purpose = TransferPurpose.TRANSFER_PURPOSE_PHOTO_BACKUP)
+            val sending = scope.async { sendResuming(offer, listOf(file), onWaiting = {}, onBytes = {}) }
+            jobs[id] = sending
+            return try {
+                sending.await()
+            } catch (e: CancellationException) {
+                // Turned off here, or cancelled on the PC.
+                if (!currentCoroutineContext().isActive) cancel(id)
+                currentCoroutineContext().ensureActive()
+                Ending.CANCELLED
+            } catch (e: Exception) {
+                Log.w(TAG, "Backing up $id failed: ${e.message}")
+                Ending.FAILED
+            } finally {
+                jobs.remove(id)
+            }
         }
 
         private fun offerOf(
@@ -293,7 +300,7 @@ class TransferManager
             }
         }
 
-        /** Offers and sends until the transfer ends for good; never returns [Ending.BROKEN]. */
+        /** Offers and sends until the transfer ends; [Ending.BROKEN] when the PC did not come back in time. */
         private suspend fun sendResuming(
             offer: TransferOffer,
             files: List<OutgoingFile>,
@@ -318,8 +325,8 @@ class TransferManager
                 withTimeoutOrNull(clock.left) {
                     combine(messenger.sessions, currentRun) { open, now -> LinkPath.WIFI in open || now !== run }
                         .first { it }
-                } ?: return Ending.FAILED
-                if (currentRun.value !== run) return Ending.FAILED
+                } ?: return Ending.BROKEN
+                if (currentRun.value !== run) return Ending.BROKEN
                 onWaiting(false)
                 Log.i(TAG, "Offering ${offer.transfer_id} again")
             }

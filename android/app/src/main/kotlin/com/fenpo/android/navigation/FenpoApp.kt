@@ -59,6 +59,8 @@ import com.fenpo.android.feature.settings.HotspotKey
 import com.fenpo.android.feature.settings.HotspotRoute
 import com.fenpo.android.feature.settings.NotificationAppsKey
 import com.fenpo.android.feature.settings.NotificationAppsRoute
+import com.fenpo.android.feature.settings.PhotoBackupKey
+import com.fenpo.android.feature.settings.PhotoBackupRoute
 import com.fenpo.android.feature.settings.SettingsKey
 import com.fenpo.android.feature.settings.SettingsRoute
 import com.fenpo.android.feature.transfers.TransferDetailKey
@@ -173,6 +175,7 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                                 onOpenPermissions = { backStack.add(PermissionsKey) },
                                 onOpenNotificationApps = { backStack.add(NotificationAppsKey) },
                                 onOpenHotspot = { backStack.add(HotspotKey) },
+                                onOpenPhotoBackup = { backStack.add(PhotoBackupKey) },
                                 onOpenPcControl = {
                                     context.startActivity(
                                         MirrorControlDisclosureActivity.intent(context),
@@ -182,6 +185,7 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                         }
                     }
                     entry<NotificationAppsKey> { Inset(bottom = true) { NotificationAppsRoute(onBack = pop) } }
+                    entry<PhotoBackupKey> { Inset(bottom = true) { PhotoBackupRoute(onBack = pop) } }
                     entry<HotspotKey> { Inset(bottom = true) { HotspotRoute(onBack = pop) } }
                     entry<ScannerKey> {
                         ScannerRoute(

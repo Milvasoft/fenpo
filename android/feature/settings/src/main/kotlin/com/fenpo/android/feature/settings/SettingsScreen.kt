@@ -62,6 +62,7 @@ fun SettingsRoute(
     modifier: Modifier = Modifier,
     onOpenHotspot: () -> Unit = {},
     onOpenPcControl: () -> Unit = {},
+    onOpenPhotoBackup: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val stored by viewModel.uiState.collectAsStateWithLifecycle()
@@ -128,6 +129,7 @@ fun SettingsRoute(
         },
         onOpenHotspot = onOpenHotspot,
         onOpenPcControl = onOpenPcControl,
+        onOpenPhotoBackup = onOpenPhotoBackup,
         onOpenPermissions = onOpenPermissions,
         onOpenNotificationApps = onOpenNotificationApps,
         onForgetPc = viewModel::forgetPc,
@@ -154,6 +156,7 @@ fun SettingsScreen(
     onOpenNotificationApps: () -> Unit = {},
     onOpenHotspot: () -> Unit = {},
     onOpenPcControl: () -> Unit = {},
+    onOpenPhotoBackup: () -> Unit = {},
     onForgetPc: () -> Unit = {},
     showLanguageDialog: Boolean = false,
 ) {
@@ -251,6 +254,12 @@ fun SettingsScreen(
             R.string.feature_photos_summary,
             state,
             onFeatureChange,
+        )
+        FenpoListRow(
+            title = stringResource(R.string.photo_backup_title),
+            supporting = stringResource(if (state.photoBackup) R.string.photo_backup_on else R.string.photo_backup_off),
+            leading = { LeadingIcon(FenpoIcons.Photo) },
+            modifier = Modifier.clickable(onClick = onOpenPhotoBackup),
         )
         FenpoListRow(
             title = stringResource(R.string.hotspot_row),

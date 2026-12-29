@@ -7,6 +7,7 @@ import com.fenpo.android.core.data.hotspot.HotspotRepository
 import com.fenpo.android.core.data.notifications.NotificationAppsRepository
 import com.fenpo.android.core.data.pc.PairedPcRepository
 import com.fenpo.android.core.data.permissions.PermissionChecker
+import com.fenpo.android.core.data.photobackup.PhotoBackupRepository
 import com.fenpo.android.core.data.settings.AppLanguage
 import com.fenpo.android.core.data.settings.Feature
 import com.fenpo.android.core.data.settings.FeatureSettings
@@ -35,6 +36,7 @@ data class SettingsUiState(
     val mirroredApps: Int? = null,
     val hotspotName: String? = null,
     val pcName: String? = null,
+    val photoBackup: Boolean = false,
 )
 
 @HiltViewModel
@@ -47,6 +49,7 @@ class SettingsViewModel
         notificationApps: NotificationAppsRepository,
         hotspot: HotspotRepository,
         pairedPcRepository: PairedPcRepository,
+        photoBackup: PhotoBackupRepository,
         private val linkSetup: PcLinkSetup,
     ) : ViewModel() {
         private val systemState = MutableStateFlow(readSystemState())
@@ -68,7 +71,8 @@ class SettingsViewModel
                     hotspotName = hotspotDetails?.ssid,
                     pcName = pc?.name,
                 )
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+            }.combine(photoBackup.settings) { state, backup -> state.copy(photoBackup = backup.enabled) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
         /** Re-reads the language and permissions, which can change in system Settings. */
         fun refresh() {

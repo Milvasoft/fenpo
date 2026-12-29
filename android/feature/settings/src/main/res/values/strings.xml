@@ -63,4 +63,22 @@
     <string name="forget_pc_title">Forget %1$s?</string>
     <string name="forget_pc_text">This phone disconnects and deletes the pairing.\n\nThen finish on both sides:\n• On the PC, open Fenpo’s settings and choose Remove pairing for this phone.\n• On this phone, open Android’s Bluetooth settings and forget %1$s there too.\n\nTo connect again, scan the code on the PC.</string>
     <string name="forget_pc_confirm">Forget</string>
+    <string name="photo_backup_title">Photo backup</string>
+    <string name="photo_backup_on">On, new photos go to your PC</string>
+    <string name="photo_backup_off">Off</string>
+    <string name="photo_backup_switch">Send new photos to the PC</string>
+    <string name="photo_backup_switch_summary">Only what you take from now on, over Wi‑Fi</string>
+    <string name="photo_backup_videos">Videos too</string>
+    <string name="photo_backup_videos_summary">They are large and take longer</string>
+    <plurals name="photo_backup_sending">
+        <item quantity="one">%1$d photo left to send</item>
+        <item quantity="other">%1$d photos left to send</item>
+    </plurals>
+    <string name="photo_backup_refused">The backup is turned off on the PC. Turn it on in Fenpo on Windows.</string>
+    <string name="photo_backup_last">Up to date. Last photo: %1$s</string>
+    <string name="photo_backup_nothing_new">Up to date, no new photos yet</string>
+    <string name="photo_backup_waiting">Waits for the PC on the same Wi‑Fi. Your photos go once it is there.</string>
+    <string name="photo_backup_pc_too_old">Fenpo on your PC is an older version without photo backup. Update it on the PC.</string>
+    <string name="photo_backup_limited">Fenpo may see only the photos you picked, so new ones do not go by themselves. Turn the switch off and on and allow all photos.</string>
+    <string name="photo_backup_note">Photos from the camera and the Pictures folder are copied to the backup folder on your PC, sorted by year and month. Nothing goes to a cloud, and nothing is deleted on either side: a photo you delete here stays on the PC.</string>
 </resources>

@@ -1,13 +1,16 @@
 package com.fenpo.android.feature.settings
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fenpo.android.core.connection.photos.PhotoBackupStatus
 import com.fenpo.android.core.data.hotspot.HotspotDetails
 import com.fenpo.android.core.data.notifications.NotificationApp
 import com.fenpo.android.core.data.notifications.NotificationAppSettings
+import com.fenpo.android.core.data.permissions.PhotoLibraryAccess
 import com.fenpo.android.core.testing.captureScreenVariants
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
+import java.time.Instant
 
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -63,6 +66,32 @@ class SettingsScreenshotTest {
                 onAppEnable = { _, _ -> },
             )
         }
+
+    private fun photoBackup(
+        name: String,
+        state: PhotoBackupUiState,
+        access: PhotoLibraryAccess = PhotoLibraryAccess.FULL,
+    ) = captureScreenVariants(name) {
+        PhotoBackupScreen(state = state, access = access, onBack = {}, onEnable = {}, onVideos = {})
+    }
+
+    @Test
+    fun photoBackupOff() = photoBackup("settings_photo_backup_off", PhotoBackupUiState())
+
+    @Test
+    fun photoBackupSending() =
+        photoBackup(
+            "settings_photo_backup_sending",
+            PhotoBackupUiState(enabled = true, videos = true, status = PhotoBackupStatus.Sending(3)),
+            PhotoLibraryAccess.LIMITED,
+        )
+
+    @Test
+    fun photoBackupUpToDate() {
+        val now = Instant.parse("2026-12-29T10:00:00Z")
+        val state = PhotoBackupUiState(true, false, PhotoBackupStatus.UpToDate, now.minusSeconds(600), now = now)
+        photoBackup("settings_photo_backup_done", state)
+    }
 
     @Test
     fun hotspot() =
