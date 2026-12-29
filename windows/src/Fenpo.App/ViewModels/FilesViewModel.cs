@@ -239,6 +239,7 @@ public sealed partial class TransferRowViewModel : ObservableObject
             (FileTransferState.Waiting, false) => _localization.GetString("Files_WaitingPhone"),
             (FileTransferState.Waiting, true) => _localization.GetString("Files_WaitingData"),
             (FileTransferState.Queued, _) => _localization.GetString("Files_WaitsForPhone"),
+            _ when t.OnHold => _localization.Format("Files_OnHold", done, total),
             (FileTransferState.Paused, _) => _localization.Format("Files_Paused", done, total),
             (FileTransferState.InProgress, false) => _localization.Format("Files_Sending", done, total),
             (FileTransferState.InProgress, true) => _localization.Format("Files_Receiving", done, total),
@@ -249,6 +250,9 @@ public sealed partial class TransferRowViewModel : ObservableObject
             (_, false) => _localization.GetString("Files_SendFailed"),
             _ => _localization.GetString("Files_ReceiveFailed"),
         };
+        CanPause = t.CanResume && !t.IsFinished && !t.OnHold && _service.CanPause;
+        CanGoOn = !t.IsFinished && t.OnHold;
+        CanGoFirst = t.State == FileTransferState.Queued && _service.Transfers.LastOrDefault(other => other.State == FileTransferState.Queued) != t;
         ShowProgress = t.State is FileTransferState.InProgress or FileTransferState.Paused;
         Progress = t.TotalBytes == 0 ? 0 : t.BytesDone * 100.0 / t.TotalBytes;
         Status = t.State == FileTransferState.Completed ? _localization.GetString("Files_Done") : string.Empty;
@@ -261,6 +265,33 @@ public sealed partial class TransferRowViewModel : ObservableObject
             _ => string.Empty,
         };
     }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether it can be paused.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool CanPause { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether it is paused and can go on.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool CanGoOn { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether others wait before it.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool CanGoFirst { get; set; }
+
+    [RelayCommand]
+    private Task PauseAsync() => _service.PauseAsync(Transfer, paused: true);
+
+    [RelayCommand]
+    private Task GoOnAsync() => _service.PauseAsync(Transfer, paused: false);
+
+    [RelayCommand]
+    private void GoFirst() => _service.SendFirst(Transfer);
 
     [RelayCommand]
     private async Task ActAsync()

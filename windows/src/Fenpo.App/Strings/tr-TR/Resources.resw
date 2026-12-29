@@ -231,6 +231,159 @@
   <data name="Control_Connecting" xml:space="preserve">
     <value>Telefona bağlanıyor… İmleç için iPhone'da AssistiveTouch açık olmalı · Ctrl+Alt+I ile vazgeç</value>
   </data>
+  <data name="Control_SoundHeader.Text" xml:space="preserve">
+    <value>Ses</value>
+  </data>
+  <data name="Control_SoundOnPhone.Text" xml:space="preserve">
+    <value>Bilgisayarın sesi telefonda çalsın</value>
+  </data>
+  <data name="Control_SoundOnPhoneHint" xml:space="preserve">
+    <value>Bilgisayarda ne çalıyorsa telefondan ya da ona bağlı kulaklıktan duyarsın.</value>
+  </data>
+  <data name="Control_Quiet.Text" xml:space="preserve">
+    <value>Bu sırada bilgisayarın hoparlörü sussun</value>
+  </data>
+  <data name="Control_QuietHint.Text" xml:space="preserve">
+    <value>Ses telefona geçince bilgisayarda kapanır, bitince eski hâline döner.</value>
+  </data>
+  <data name="Control_SoundOnPc.Text" xml:space="preserve">
+    <value>Telefonun sesi bilgisayarda çalsın</value>
+  </data>
+  <data name="Control_SoundOnPcHint" xml:space="preserve">
+    <value>Telefondaki video ve müziği bilgisayarın hoparlöründen duyarsın. Telefon her seferinde izin sorar; aramaların sesi geçmez.</value>
+  </data>
+  <data name="Control_SoundPlays" xml:space="preserve">
+    <value>Şu anda çalıyor.</value>
+  </data>
+  <data name="Control_SoundWaits" xml:space="preserve">
+    <value>Telefon bekleniyor. Telefonda bir soru çıktıysa onayla.</value>
+  </data>
+  <data name="Control_SoundFailed" xml:space="preserve">
+    <value>Ses başlamadı. Telefonla bilgisayar aynı Wi‑Fi ağında mı, bak ve yeniden dene.</value>
+  </data>
+  <data name="Control_NotOnIphone" xml:space="preserve">
+    <value>iPhone bunu uygulamalara açmıyor; Android telefonlarda çalışır.</value>
+  </data>
+  <data name="Control_OldPhoneApp" xml:space="preserve">
+    <value>Telefondaki Fenpo bunu henüz bilmiyor. Telefondaki uygulamayı güncelle.</value>
+  </data>
+  <data name="Control_PhoneAway" xml:space="preserve">
+    <value>Telefon bağlanınca burada görünür.</value>
+  </data>
+  <data name="Control_ScreenHeader.Text" xml:space="preserve">
+    <value>Bilgisayarın ekranı</value>
+  </data>
+  <data name="Control_Screen.Text" xml:space="preserve">
+    <value>Telefondan ekranıma bakılabilsin</value>
+  </data>
+  <data name="Control_ScreenHint.Text" xml:space="preserve">
+    <value>Açıkken eşleştirdiğin telefon ekranı görür ve dokunarak kullanır. Biri bakarken üstte bir yazı durur. Bilgisayar kilitliyken görüntü gitmez.</value>
+  </data>
+  <data name="Control_Watching" xml:space="preserve">
+    <value>{0} bu ekrana bakıyor</value>
+  </data>
+  <data name="Control_StopWatching.Content" xml:space="preserve">
+    <value>Durdur</value>
+  </data>
+  <data name="Control_PointHeader.Text" xml:space="preserve">
+    <value>Fare ve klavye</value>
+  </data>
+  <data name="Control_Point.Text" xml:space="preserve">
+    <value>Telefon bilgisayarın neresinde duruyor?</value>
+  </data>
+  <data name="Control_PointHint" xml:space="preserve">
+    <value>Fareyi o kenardan dışarı itince telefona geçer, klavye de onunla gider. Geri dönmek için Ctrl⁠+⁠Alt⁠+⁠Esc.</value>
+  </data>
+  <data name="Control_Side_None.Content" xml:space="preserve">
+    <value>Kapalı</value>
+  </data>
+  <data name="Control_Side_Left.Content" xml:space="preserve">
+    <value>Solunda</value>
+  </data>
+  <data name="Control_Side_Right.Content" xml:space="preserve">
+    <value>Sağında</value>
+  </data>
+  <data name="Control_Go.Content" xml:space="preserve">
+    <value>Şimdi telefona geç</value>
+  </data>
+  <data name="Control_MouseOnPhone" xml:space="preserve">
+    <value>Fare ve klavye telefonda · geri almak için Ctrl+Alt+Esc</value>
+  </data>
+  <data name="Control_PhoneHeader.Text" xml:space="preserve">
+    <value>Telefonun ayarları</value>
+  </data>
+  <data name="Control_Brightness.Text" xml:space="preserve">
+    <value>Ekran parlaklığı</value>
+  </data>
+  <data name="Control_BrightnessPermission" xml:space="preserve">
+    <value>Önce telefonda Fenpo'ya sistem ayarlarını değiştirme izni ver.</value>
+  </data>
+  <data name="Control_BrightnessAuto.Text" xml:space="preserve">
+    <value>Parlaklığı telefon ayarlasın</value>
+  </data>
+  <data name="Control_BrightnessAutoHint.Text" xml:space="preserve">
+    <value>Ortamın ışığına göre.</value>
+  </data>
+  <data name="Control_Ring.Text" xml:space="preserve">
+    <value>Zil sesi</value>
+  </data>
+  <data name="Control_RingHint.Text" xml:space="preserve">
+    <value>Aramalar ve bildirimler.</value>
+  </data>
+  <data name="Control_Alarm.Text" xml:space="preserve">
+    <value>Alarm sesi</value>
+  </data>
+  <data name="Control_AlarmHint.Text" xml:space="preserve">
+    <value>Telefon sessizdeyken de geçerlidir.</value>
+  </data>
+  <data name="Control_RingMode.Text" xml:space="preserve">
+    <value>Telefon çalınca</value>
+  </data>
+  <data name="Control_RingModeHint" xml:space="preserve">
+    <value>Toplantıya girerken telefonu eline almadan sustur.</value>
+  </data>
+  <data name="Control_SilentPermission" xml:space="preserve">
+    <value>Sessize almak için telefonda Fenpo'ya Rahatsız Etmeyin izni ver.</value>
+  </data>
+  <data name="Control_RingMode_Sound.Content" xml:space="preserve">
+    <value>Ses çıkarsın</value>
+  </data>
+  <data name="Control_RingMode_Vibrate.Content" xml:space="preserve">
+    <value>Titresin</value>
+  </data>
+  <data name="Control_RingMode_Silent.Content" xml:space="preserve">
+    <value>Sessiz kalsın</value>
+  </data>
+  <data name="Control_SoundOnPhoneToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Bilgisayarın sesi telefonda çalsın</value>
+  </data>
+  <data name="Control_QuietToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Bilgisayarın hoparlörü sussun</value>
+  </data>
+  <data name="Control_SoundOnPcToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefonun sesi bilgisayarda çalsın</value>
+  </data>
+  <data name="Control_ScreenToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefondan ekranıma bakılabilsin</value>
+  </data>
+  <data name="Control_SideBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefonun yeri</value>
+  </data>
+  <data name="Control_BrightnessSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefonun parlaklığı</value>
+  </data>
+  <data name="Control_BrightnessAutoToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Parlaklığı telefon ayarlasın</value>
+  </data>
+  <data name="Control_RingSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Zil sesi</value>
+  </data>
+  <data name="Control_AlarmSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Alarm sesi</value>
+  </data>
+  <data name="Control_RingModeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefon çalınca</value>
+  </data>
   <data name="Files_AndMore" xml:space="preserve">
     <value>{0} ve {1} dosya daha</value>
   </data>
@@ -344,6 +497,27 @@
   </data>
   <data name="Files_NothingCopied" xml:space="preserve">
     <value>Kopyalanmış dosya yok. Dosya Gezgini'nde dosyaları seçip Ctrl+C'ye bas, sonra buraya dön.</value>
+  </data>
+  <data name="Files_OnHold" xml:space="preserve">
+    <value>Duraklatıldı, {0} / {1}</value>
+  </data>
+  <data name="Files_First.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Önce bunu gönder</value>
+  </data>
+  <data name="Files_First.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Önce bunu gönder</value>
+  </data>
+  <data name="Files_Pause.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Duraklat</value>
+  </data>
+  <data name="Files_Pause.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Duraklat</value>
+  </data>
+  <data name="Files_GoOn.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Sürdür</value>
+  </data>
+  <data name="Files_GoOn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sürdür</value>
   </data>
   <data name="FilesTitle.Text" xml:space="preserve">
     <value>Dosyalar ve fotoğraflar</value>
@@ -727,6 +901,15 @@
   </data>
   <data name="Nav_Settings.Content" xml:space="preserve">
     <value>Ayarlar</value>
+  </data>
+  <data name="Nav_Control.Content" xml:space="preserve">
+    <value>Kontrol</value>
+  </data>
+  <data name="Nav_Notes.Content" xml:space="preserve">
+    <value>Notlar</value>
+  </data>
+  <data name="Nav_Activity.Content" xml:space="preserve">
+    <value>Etkinlik</value>
   </data>
   <data name="NeedsApp_Connect.Content" xml:space="preserve">
     <value>Telefondaki Fenpo ile bağla</value>
@@ -1881,7 +2064,7 @@
     <value>Ekle</value>
   </data>
   <data name="Commands_AddOwn.Text" xml:space="preserve">
-    <value>Program, dosya ya da bağlantı…</value>
+    <value>Kendi komutun…</value>
   </data>
   <data name="Commands_AddSleep.Text" xml:space="preserve">
     <value>Uyku</value>
@@ -1915,6 +2098,12 @@
   </data>
   <data name="Commands_Remove.Content" xml:space="preserve">
     <value>Kaldır</value>
+  </data>
+  <data name="Commands_KeysDetail" xml:space="preserve">
+    <value>{0} tuşlarına basar</value>
+  </data>
+  <data name="Commands_TextDetail" xml:space="preserve">
+    <value>Kayıtlı bir metin yazar</value>
   </data>
   <data name="CommandDialog.Title" xml:space="preserve">
     <value>Telefondan başlatılan komut</value>
@@ -1951,6 +2140,48 @@
   </data>
   <data name="CommandDialog_Failed" xml:space="preserve">
     <value>Windows bunu başlatamadı. Yolu ve parametreleri kontrol et.</value>
+  </data>
+  <data name="CommandDialog_Kind.Header" xml:space="preserve">
+    <value>Ne yapsın?</value>
+  </data>
+  <data name="CommandDialog_KindProgram.Content" xml:space="preserve">
+    <value>Program, dosya ya da bağlantı açsın</value>
+  </data>
+  <data name="CommandDialog_KindKeys.Content" xml:space="preserve">
+    <value>Tuş kısayoluna bassın</value>
+  </data>
+  <data name="CommandDialog_KindText.Content" xml:space="preserve">
+    <value>Bir metin yazsın</value>
+  </data>
+  <data name="CommandDialog_KindPlay.Content" xml:space="preserve">
+    <value>Çal ya da duraklat</value>
+  </data>
+  <data name="CommandDialog_KindMute.Content" xml:space="preserve">
+    <value>Sesi kapat ya da aç</value>
+  </data>
+  <data name="CommandDialog_KindLock.Content" xml:space="preserve">
+    <value>Bilgisayarı kilitle</value>
+  </data>
+  <data name="CommandDialog_KindSleep.Content" xml:space="preserve">
+    <value>Bilgisayarı uyut</value>
+  </data>
+  <data name="CommandDialog_Keys.Header" xml:space="preserve">
+    <value>Tuşlar</value>
+  </data>
+  <data name="CommandDialog_Keys.PlaceholderText" xml:space="preserve">
+    <value>Buraya tıkla ve tuşlara bas</value>
+  </data>
+  <data name="CommandDialog_Typed.Header" xml:space="preserve">
+    <value>Yazılacak metin</value>
+  </data>
+  <data name="CommandDialog_Look.Text" xml:space="preserve">
+    <value>Telefondaki simgesi ve rengi</value>
+  </data>
+  <data name="CommandDialog_Icon.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Simge</value>
+  </data>
+  <data name="CommandDialog_Color.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Renk</value>
   </data>
   <data name="News_Title.Text" xml:space="preserve">
     <value>Fenpo’da yenilikler</value>
@@ -2272,5 +2503,188 @@
   </data>
   <data name="SettingsLead.Text" xml:space="preserve">
     <value>Fenpo’nun nasıl göründüğü ve ne yaptığı.</value>
+  </data>
+  <data name="ControlTitle.Text" xml:space="preserve">
+    <value>Kontrol</value>
+  </data>
+  <data name="ControlLead.Text" xml:space="preserve">
+    <value>Ses, ekran ve fare bilgisayarla telefon arasında geçsin; telefonun parlaklığını ve sesini buradan ayarla.</value>
+  </data>
+  <data name="NotesTitle.Text" xml:space="preserve">
+    <value>Notlar</value>
+  </data>
+  <data name="NotesLead.Text" xml:space="preserve">
+    <value>Kendine bir şey yaz; bilgisayarda ve telefonda aynı liste durur.</value>
+  </data>
+  <data name="Notes_Box.PlaceholderText" xml:space="preserve">
+    <value>Bir not yaz, Ctrl+Enter ile kaydet</value>
+  </data>
+  <data name="Notes_Save" xml:space="preserve">
+    <value>Kaydet</value>
+  </data>
+  <data name="Notes_SaveChange" xml:space="preserve">
+    <value>Değişikliği kaydet</value>
+  </data>
+  <data name="Notes_Cancel.Content" xml:space="preserve">
+    <value>Vazgeç</value>
+  </data>
+  <data name="Notes_Deleted.Text" xml:space="preserve">
+    <value>Not silindi, telefondan da silinir.</value>
+  </data>
+  <data name="Notes_Undo.Content" xml:space="preserve">
+    <value>Geri al</value>
+  </data>
+  <data name="Notes_EmptyNote.Title" xml:space="preserve">
+    <value>Henüz not yok</value>
+  </data>
+  <data name="Notes_EmptyNote.Text" xml:space="preserve">
+    <value>Telefonda aklına gelen bir şeyi burada, burada yazdığını telefonda bulursun.</value>
+  </data>
+  <data name="Notes_Copy.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Kopyala</value>
+  </data>
+  <data name="Notes_Copy.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Kopyala</value>
+  </data>
+  <data name="Notes_Edit.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Düzenle</value>
+  </data>
+  <data name="Notes_Edit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Düzenle</value>
+  </data>
+  <data name="Notes_Delete.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Sil</value>
+  </data>
+  <data name="Notes_Delete.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sil</value>
+  </data>
+  <data name="Notes_Box.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Not</value>
+  </data>
+  <data name="ActivityTitle.Text" xml:space="preserve">
+    <value>Etkinlik</value>
+  </data>
+  <data name="ActivityLead.Text" xml:space="preserve">
+    <value>Son 30 günde telefonla bilgisayar arasında olanlar. Yalnız bu bilgisayarda, şifreli durur; mesajların içeriği yazılmaz.</value>
+  </data>
+  <data name="Activity_EmptyNote.Title" xml:space="preserve">
+    <value>Henüz bir şey olmadı</value>
+  </data>
+  <data name="Activity_EmptyNote.Text" xml:space="preserve">
+    <value>Giden ve gelen dosyalar, bağlantılar ve telefondan verilen komutlar burada sıralanır.</value>
+  </data>
+  <data name="Activity_Clear.Content" xml:space="preserve">
+    <value>Listeyi temizle</value>
+  </data>
+  <data name="Activity_Today" xml:space="preserve">
+    <value>Bugün</value>
+  </data>
+  <data name="Activity_Connected" xml:space="preserve">
+    <value>Telefon bağlandı</value>
+  </data>
+  <data name="Activity_Disconnected" xml:space="preserve">
+    <value>Telefon ayrıldı</value>
+  </data>
+  <data name="Activity_FilesSent" xml:space="preserve">
+    <value>Dosya telefona gitti</value>
+  </data>
+  <data name="Activity_FilesReceived" xml:space="preserve">
+    <value>Dosya telefondan geldi</value>
+  </data>
+  <data name="Activity_TransferFailed" xml:space="preserve">
+    <value>Aktarım tamamlanamadı</value>
+  </data>
+  <data name="Activity_CommandRun" xml:space="preserve">
+    <value>Telefondan komut çalıştı</value>
+  </data>
+  <data name="Activity_PcLocked" xml:space="preserve">
+    <value>Bilgisayar telefondan kilitlendi</value>
+  </data>
+  <data name="Activity_PcScreenShown" xml:space="preserve">
+    <value>Telefondan bu ekrana bakıldı</value>
+  </data>
+  <data name="Activity_PhoneScreenShown" xml:space="preserve">
+    <value>Telefonun ekranı açıldı</value>
+  </data>
+  <data name="Activity_PcSoundPlayed" xml:space="preserve">
+    <value>Bilgisayarın sesi telefonda çaldı</value>
+  </data>
+  <data name="Activity_PhoneSoundPlayed" xml:space="preserve">
+    <value>Telefonun sesi bilgisayarda çaldı</value>
+  </data>
+  <data name="Activity_MouseOnPhone" xml:space="preserve">
+    <value>Fare ve klavye telefona geçti</value>
+  </data>
+  <data name="Activity_SharedByLink" xml:space="preserve">
+    <value>QR kodla paylaşıldı</value>
+  </data>
+  <data name="Activity_Other" xml:space="preserve">
+    <value>Başka bir şey</value>
+  </data>
+  <data name="CommandIcon_terminal" xml:space="preserve">
+    <value>Komut</value>
+  </data>
+  <data name="CommandIcon_play" xml:space="preserve">
+    <value>Çal</value>
+  </data>
+  <data name="CommandIcon_stop" xml:space="preserve">
+    <value>Durdur</value>
+  </data>
+  <data name="CommandIcon_folder" xml:space="preserve">
+    <value>Klasör</value>
+  </data>
+  <data name="CommandIcon_globe" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="CommandIcon_music" xml:space="preserve">
+    <value>Müzik</value>
+  </data>
+  <data name="CommandIcon_volume" xml:space="preserve">
+    <value>Ses</value>
+  </data>
+  <data name="CommandIcon_mic" xml:space="preserve">
+    <value>Mikrofon</value>
+  </data>
+  <data name="CommandIcon_screen" xml:space="preserve">
+    <value>Ekran</value>
+  </data>
+  <data name="CommandIcon_lock" xml:space="preserve">
+    <value>Kilit</value>
+  </data>
+  <data name="CommandIcon_moon" xml:space="preserve">
+    <value>Ay</value>
+  </data>
+  <data name="CommandIcon_power" xml:space="preserve">
+    <value>Güç</value>
+  </data>
+  <data name="CommandIcon_camera" xml:space="preserve">
+    <value>Kamera</value>
+  </data>
+  <data name="CommandIcon_game" xml:space="preserve">
+    <value>Oyun</value>
+  </data>
+  <data name="CommandIcon_mail" xml:space="preserve">
+    <value>Posta</value>
+  </data>
+  <data name="CommandIcon_chat" xml:space="preserve">
+    <value>Sohbet</value>
+  </data>
+  <data name="CommandIcon_code" xml:space="preserve">
+    <value>Kod</value>
+  </data>
+  <data name="CommandIcon_print" xml:space="preserve">
+    <value>Yazıcı</value>
+  </data>
+  <data name="CommandIcon_star" xml:space="preserve">
+    <value>Yıldız</value>
+  </data>
+  <data name="CommandIcon_home" xml:space="preserve">
+    <value>Ev</value>
+  </data>
+  <data name="CommandIcon_light" xml:space="preserve">
+    <value>Işık</value>
+  </data>
+  <data name="CommandIcon_keyboard" xml:space="preserve">
+    <value>Klavye</value>
   </data>
 </root>

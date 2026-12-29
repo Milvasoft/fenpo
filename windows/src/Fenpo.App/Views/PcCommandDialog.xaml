@@ -3,12 +3,24 @@
     x:Class="Fenpo.App.Views.PcCommandDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Fenpo.App.Controls"
+    xmlns:local="using:Fenpo.App.Views"
     x:Uid="CommandDialog"
     DefaultButton="Primary"
     PrimaryButtonClick="OnSaveClick"
     SecondaryButtonClick="OnTryClick">
 
+    <ScrollViewer HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto" Padding="0,0,16,0">
     <StackPanel Width="420" Spacing="14">
+        <ComboBox x:Name="KindBox" x:Uid="CommandDialog_Kind" HorizontalAlignment="Stretch" SelectionChanged="OnKindChanged">
+            <ComboBoxItem x:Uid="CommandDialog_KindProgram" Tag="" />
+            <ComboBoxItem x:Uid="CommandDialog_KindKeys" Tag="fenpo:keys" />
+            <ComboBoxItem x:Uid="CommandDialog_KindText" Tag="fenpo:text" />
+            <ComboBoxItem x:Uid="CommandDialog_KindPlay" Tag="fenpo:play" />
+            <ComboBoxItem x:Uid="CommandDialog_KindMute" Tag="fenpo:mute" />
+            <ComboBoxItem x:Uid="CommandDialog_KindLock" Tag="fenpo:lock" />
+            <ComboBoxItem x:Uid="CommandDialog_KindSleep" Tag="fenpo:sleep" />
+        </ComboBox>
         <TextBox x:Name="NameBox" x:Uid="CommandDialog_Name" MaxLength="40" TextChanged="OnTextChanged" />
         <Grid x:Name="TargetRow" ColumnSpacing="8">
             <Grid.ColumnDefinitions>
@@ -19,8 +31,32 @@
             <Button Grid.Column="1" x:Uid="CommandDialog_Browse" VerticalAlignment="Bottom" Click="OnBrowseClick" />
         </Grid>
         <TextBox x:Name="ArgumentsBox" x:Uid="CommandDialog_Arguments" />
+        <TextBox x:Name="KeysBox" x:Uid="CommandDialog_Keys" IsReadOnly="True" PreviewKeyDown="OnKeysKeyDown" TextChanged="OnTextChanged" />
+        <TextBox x:Name="TypedBox" x:Uid="CommandDialog_Typed" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" MaxLength="2000" TextChanged="OnTextChanged" />
+        <StackPanel Spacing="8">
+            <TextBlock x:Uid="CommandDialog_Look" Foreground="{ThemeResource FenpoTextBrush}" />
+            <GridView x:Name="IconBox" x:Uid="CommandDialog_Icon" SelectionMode="Single" SelectionChanged="OnLookChanged">
+                <GridView.ItemTemplate>
+                    <DataTemplate x:DataType="local:CommandIcon">
+                        <Grid Width="36" Height="36" AutomationProperties.Name="{x:Bind Name}" ToolTipService.ToolTip="{x:Bind Name}">
+                            <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" />
+                        </Grid>
+                    </DataTemplate>
+                </GridView.ItemTemplate>
+            </GridView>
+            <GridView x:Name="ColorBox" x:Uid="CommandDialog_Color" SelectionMode="Single" SelectionChanged="OnLookChanged">
+                <GridView.ItemTemplate>
+                    <DataTemplate x:DataType="controls:IconTone">
+                        <Grid Width="36" Height="36">
+                            <controls:IconTile Tone="{x:Bind}" Size="24" />
+                        </Grid>
+                    </DataTemplate>
+                </GridView.ItemTemplate>
+            </GridView>
+        </StackPanel>
         <CheckBox x:Name="ConfirmBox" x:Uid="CommandDialog_Confirm" />
         <CheckBox x:Name="LockedBox" x:Uid="CommandDialog_Locked" />
         <TextBlock x:Name="Notice" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource FenpoAccentBrush}" Visibility="Collapsed" />
     </StackPanel>
+    </ScrollViewer>
 </ContentDialog>

@@ -20,7 +20,7 @@ public sealed record MediaFeed(MediaStreamOpen Open, ChannelReader<StreamPacket>
 /// Takes the phone's media connections (video.proto) from the control server, reads their packets and hands the
 /// stream to the screen mirror or the camera by its kind.
 /// </summary>
-public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService screen, CameraService camera, VirtualCameraService virtualCamera, ILogger<MediaStreamRouter> logger) : IMediaStreamConnections, IHostedService
+public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService screen, CameraService camera, VirtualCameraService virtualCamera, SoundService sound, PcScreenService pcScreen, ILogger<MediaStreamRouter> logger) : IMediaStreamConnections, IHostedService
 {
     // A backlog this long means the player is not keeping up; older video is dropped until the next key frame.
     private const int _maxQueued = 90;
@@ -28,6 +28,8 @@ public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService 
     private readonly ControlServer _server = server;
     private readonly ScreenMirrorService _screen = screen;
     private readonly CameraService _camera = camera;
+    private readonly SoundService _sound = sound;
+    private readonly PcScreenService _pcScreen = pcScreen;
     private readonly ILogger<MediaStreamRouter> _logger = logger;
 
     /// <inheritdoc/>
@@ -44,6 +46,15 @@ public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService 
     public async Task HandleAsync(PairedAppDevice device, MediaStreamOpen open, Stream stream, CancellationToken cancellationToken)
     {
         _logger.LogInformation("{Kind} stream from {Phone}: {Codec} {Width}x{Height} at {Fps} fps", open.Kind, device.Name, open.Video?.Codec, open.Video?.Width, open.Video?.Height, open.Video?.Fps);
+
+        // The PC writes on these.
+        if (open.Kind is StreamKind.PcSound or StreamKind.PcScreen)
+        {
+            await (open.Kind == StreamKind.PcSound ? _sound.ServeAsync(open, stream, cancellationToken) : _pcScreen.ServeAsync(open, stream, cancellationToken));
+            _logger.LogInformation("{Kind} stream to {Phone} closed", open.Kind, device.Name);
+            return;
+        }
+
         // Not single-reader: that variant cannot count its backlog, which the drop below needs.
         var packets = Channel.CreateUnbounded<StreamPacket>(new UnboundedChannelOptions { SingleWriter = true });
 
@@ -60,6 +71,8 @@ public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService 
                     break;
                 case StreamKind.Camera:
                     await _camera.AcceptAsync(feed);
+                    break;
+                case StreamKind.PhoneSound when _sound.Accept(feed):
                     break;
                 default:
                     return;
@@ -104,6 +117,12 @@ public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService 
         {
             packets.Writer.TryComplete();
             audio.Writer.TryComplete();
+
+            if (open.Kind == StreamKind.PhoneSound)
+            {
+                _sound.PhoneSoundEnded(open.StreamId);
+            }
+
             _logger.LogInformation("{Kind} stream from {Phone} closed", open.Kind, device.Name);
         }
     }

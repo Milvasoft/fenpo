@@ -27,6 +27,9 @@ public sealed partial class MainWindow : Window
         ["Files"] = typeof(FilesPage),
         ["Clipboard"] = typeof(ClipboardPage),
         ["Camera"] = typeof(CameraPage),
+        ["Control"] = typeof(ControlPage),
+        ["Notes"] = typeof(NotesPage),
+        ["Activity"] = typeof(ActivityPage),
         ["Settings"] = typeof(SettingsPage),
     };
 

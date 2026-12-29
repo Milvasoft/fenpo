@@ -19,7 +19,7 @@ public sealed class ArrangementTests
     {
         var list = Arrangement.Of<AppPart>([new("Camera"), new("Messages", false), new("FromTheFuture"), new("Messages"), new("Files")]);
 
-        Assert.Equal(["Notifications", "Camera", "Messages", "Calls", "Files", "Clipboard"], list.Select(i => i.Id));
+        Assert.Equal(["Notifications", "Camera", "Control", "Notes", "Activity", "Messages", "Calls", "Files", "Clipboard"], list.Select(i => i.Id));
         Assert.Equal(["Messages"], list.Where(i => !i.Shown).Select(i => i.Id));
     }
 
@@ -67,7 +67,7 @@ public sealed class ArrangementTests
             new JsonSettingsStore(path).Update(s => s with { MenuParts = [new("Camera"), new("Telepathy", false), new("Files", false)] });
             var read = new JsonSettingsStore(path).Current;
 
-            Assert.Equal([AppPart.Notifications, AppPart.Messages, AppPart.Calls, AppPart.Clipboard, AppPart.Camera], Arrangement.Menu(read).Order());
+            Assert.Equal([AppPart.Notifications, AppPart.Messages, AppPart.Calls, AppPart.Clipboard, AppPart.Camera, AppPart.Control, AppPart.Notes, AppPart.Activity], Arrangement.Menu(read).Order());
             Assert.DoesNotContain("ClipboardShared", File.ReadAllText(path), StringComparison.Ordinal);
         }
         finally

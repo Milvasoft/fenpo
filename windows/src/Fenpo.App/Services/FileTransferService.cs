@@ -61,6 +61,7 @@ public sealed class FileTransferService(
     // protocol/README.md, Resuming.
     private static readonly TimeSpan _senderGivesUpAfter = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan _receiverKeepsFor = TimeSpan.FromHours(1);
+    private static readonly TimeSpan _pausedAtMost = TimeSpan.FromDays(1);
     private static readonly TimeSpan _retryPause = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan _reportWait = TimeSpan.FromSeconds(3);
     private const int _historyLength = 30;
@@ -129,7 +130,11 @@ public sealed class FileTransferService(
     public Task StartAsync(CancellationToken cancellationToken)
     {
         _channel.MessageReceived += (sender, message) => _ = OnMessageAsync(message);
-        _channel.HelloReceived += (sender, hello) => _ = SendWaitingAsync();
+        _channel.HelloReceived += (sender, hello) =>
+        {
+            _ = SendWaitingAsync();
+            _ = TellHoldsAsync(hello.Device.DeviceId);
+        };
         _settings.Changed += OnSettingsChanged;
         _server.UseTransfers(this);
 
@@ -280,7 +285,7 @@ public sealed class FileTransferService(
         }
 
         var files = existing.Select(Describe).ToList();
-        var transfer = new FileTransfer(Guid.NewGuid().ToString(), phone.DeviceId, incoming: false, files, existing) { Destination = destination };
+        var transfer = new FileTransfer(Guid.NewGuid().ToString(), phone.DeviceId, incoming: false, files, existing) { Destination = destination, CanResume = true };
         Track(transfer);
 
         var offer = new TransferOffer { TransferId = transfer.Id, TotalBytes = transfer.TotalBytes, CanResume = true, DestinationPath = destination };
@@ -455,6 +460,75 @@ public sealed class FileTransferService(
     }
 
     /// <summary>
+    /// Gets a value indicating whether the phone knows what a paused transfer is.
+    /// </summary>
+    public bool CanPause => _channel.IsConnected && _channel.Supports(Capability.TransferPause);
+
+    /// <summary>
+    /// Pauses a transfer or lets it go on; the phone follows.
+    /// </summary>
+    /// <param name="transfer">Transfer.</param>
+    /// <param name="paused">Paused.</param>
+    /// <returns>A task.</returns>
+    public async Task PauseAsync(FileTransfer transfer, bool paused)
+    {
+        if (!transfer.CanResume || transfer.IsFinished || transfer.OnHold == paused)
+        {
+            return;
+        }
+
+        // Before the connection closes, so that the phone does not take it for a broken one.
+        transfer.HoldUntold = true;
+        await TellHoldsAsync(transfer.DeviceId, transfer, paused);
+        await HoldAsync(transfer, paused);
+    }
+
+    /// <summary>
+    /// Sends files that wait for the phone before the others that wait.
+    /// </summary>
+    /// <param name="transfer">What waits.</param>
+    public void SendFirst(FileTransfer transfer)
+    {
+        if (!_waiting.MoveFirst(transfer.Id))
+        {
+            return;
+        }
+
+        lock (_lock)
+        {
+            // The list shows the newest on top; what goes out first stands lowest among those that wait.
+            var last = _transfers.FindLastIndex(t => t.State == FileTransferState.Queued);
+            _transfers.Remove(transfer);
+            _transfers.Insert(last, transfer);
+        }
+
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    // The attempt that runs ends; both sides keep what they have.
+    private static async Task HoldAsync(FileTransfer transfer, bool paused)
+    {
+        if (transfer.SetHold(paused) && paused)
+        {
+            var attempt = transfer.Attempt;
+            attempt.Accepted.TrySetCanceled();
+            await StopAttemptAsync(attempt);
+        }
+    }
+
+    // What changed while the phone was away is said once it is back.
+    private async Task TellHoldsAsync(string deviceId, FileTransfer? only = null, bool? paused = null)
+    {
+        foreach (var transfer in only is not null ? [only] : _active.Values.Concat(_kept.Values).Distinct().Where(t => t.HoldUntold && t.DeviceId == deviceId))
+        {
+            if (await _channel.SendOverWifiToAsync(deviceId, new Envelope { TransferPause = new TransferPause { TransferId = transfer.Id, Paused = paused ?? transfer.OnHold } }))
+            {
+                transfer.HoldUntold = false;
+            }
+        }
+    }
+
+    /// <summary>
     /// Shows a received file in File Explorer, or the incoming folder.
     /// </summary>
     /// <param name="path">File, or null for the folder.</param>
@@ -553,6 +627,13 @@ public sealed class FileTransferService(
 
                 transfer.SetState(FileTransferState.Paused);
                 _logger.LogInformation("Transfer {Id} waits for the phone at {Bytes} bytes", transfer.Id, transfer.BytesDone);
+
+                if (!await transfer.WaitForHoldAsync(_pausedAtMost, token))
+                {
+                    _ = CancelAsync(transfer);
+                    end = FileTransferState.Cancelled;
+                    break;
+                }
 
                 if (!await WaitForPhoneAsync(transfer, token))
                 {
@@ -687,6 +768,11 @@ public sealed class FileTransferService(
                     }
 
                     break;
+                case Envelope.BodyOneofCase.TransferPause when (_active.GetValueOrDefault(message.Envelope.TransferPause.TransferId) ?? _kept.GetValueOrDefault(message.Envelope.TransferPause.TransferId)) is { } held && held.DeviceId == message.Device.DeviceId:
+                    _logger.LogInformation("{Phone} {What} transfer {Id}", message.Device.Name, message.Envelope.TransferPause.Paused ? "paused" : "goes on with", held.Id);
+                    held.HoldUntold = false;
+                    await HoldAsync(held, message.Envelope.TransferPause.Paused);
+                    break;
                 case Envelope.BodyOneofCase.TransferCancel when _active.TryGetValue(message.Envelope.TransferCancel.TransferId, out var cancelled) && cancelled.DeviceId == message.Device.DeviceId:
                     _logger.LogInformation("{Phone} cancelled transfer {Id}", message.Device.Name, cancelled.Id);
                     Abandon(cancelled);
@@ -730,6 +816,8 @@ public sealed class FileTransferService(
 
         if (ours && before is not null)
         {
+            // Offered again: the phone's user let it go on.
+            before.SetHold(false);
             var attempt = new TransferAttempt();
             var old = before.Attempt;
             before.Attempt = attempt;
@@ -774,6 +862,7 @@ public sealed class FileTransferService(
             Batch = new IncomingBatch([.. offer.Files], folder),
             Expected = expected,
             Backup = backup,
+            CanResume = offer.CanResume && !backup,
             Quiet = backup || expected is { Listed: false },
         };
 
@@ -862,6 +951,12 @@ public sealed class FileTransferService(
     {
         if (_kept.ContainsKey(transfer.Id))
         {
+            if (!await transfer.WaitForHoldAsync(_pausedAtMost))
+            {
+                await CancelAsync(transfer);
+                return;
+            }
+
             await Task.Delay(_receiverKeepsFor);
         }
 

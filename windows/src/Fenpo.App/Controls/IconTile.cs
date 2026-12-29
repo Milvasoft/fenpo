@@ -24,8 +24,11 @@ public enum IconTone
     /// <summary>Blue.</summary>
     Sky,
 
-    /// <summary>Orange.</summary>
+    /// <summary>Yellow-orange.</summary>
     Amber,
+
+    /// <summary>Deep orange.</summary>
+    Orange,
 
     /// <summary>Purple.</summary>
     Plum,

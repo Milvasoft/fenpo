@@ -127,6 +127,10 @@
         <GradientStop Color="#F0A548" Offset="0" />
         <GradientStop Color="#C76C12" Offset="1" />
     </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FenpoToneOrangeBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#F28C5A" Offset="0" />
+        <GradientStop Color="#CF5B2A" Offset="1" />
+    </LinearGradientBrush>
     <LinearGradientBrush x:Key="FenpoTonePlumBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#B27AE2" Offset="0" />
         <GradientStop Color="#8445BC" Offset="1" />

@@ -52,7 +52,7 @@ public sealed class SearchService(
     private const int _messageCount = 100;
 
     private static readonly TimeSpan _fresh = TimeSpan.FromMinutes(1);
-    private static readonly string[] _pages = ["Home", "Notifications", "Messages", "Calls", "Files", "Clipboard", "Camera", "Settings"];
+    private static readonly string[] _pages = ["Home", "Notifications", "Messages", "Calls", "Files", "Clipboard", "Camera", "Control", "Notes", "Activity", "Settings"];
 
     // Row labels of the settings page (x:Uid); the page scrolls to the row with the same label.
     private static readonly string[] _settings =

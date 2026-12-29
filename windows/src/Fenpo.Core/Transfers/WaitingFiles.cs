@@ -83,6 +83,27 @@ public sealed class WaitingFiles
         }
     }
 
+    /// <summary>
+    /// Puts files before all others that wait.
+    /// </summary>
+    /// <param name="id">Id of the entry.</param>
+    /// <returns>False when there is no such entry.</returns>
+    public bool MoveFirst(string id)
+    {
+        lock (_lock)
+        {
+            if (_waiting.Find(w => w.Id == id) is not { } entry)
+            {
+                return false;
+            }
+
+            _waiting.Remove(entry);
+            _waiting.Insert(0, entry);
+            Save();
+            return true;
+        }
+    }
+
     // The list holds while Fenpo runs even when the disk refuses it.
     private void Save()
     {

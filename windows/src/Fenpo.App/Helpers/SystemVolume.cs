@@ -8,18 +8,6 @@ namespace Fenpo.App.Helpers;
 /// </summary>
 internal static class SystemVolume
 {
-    private static readonly Guid _audioEndpointVolume = new("5CDF2C82-841E-4546-9722-0CF74078229A");
-
-    private enum DataFlow
-    {
-        Render = 0,
-    }
-
-    private enum Role
-    {
-        Multimedia = 1,
-    }
-
     /// <summary>
     /// Gets the volume from 0 to 100, or null when there is no playback device.
     /// </summary>
@@ -57,56 +45,102 @@ internal static class SystemVolume
         }
     }
 
-    private static IAudioEndpointVolume Endpoint()
+    /// <summary>
+    /// Gets whether the speakers are muted.
+    /// </summary>
+    /// <returns>True or false; null when there is no speaker.</returns>
+    public static bool? IsMuted()
     {
-        var enumerator = (IMMDeviceEnumerator)new MMDeviceEnumerator();
-        Marshal.ThrowExceptionForHR(enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia, out var device));
-        var iid = _audioEndpointVolume;
-        Marshal.ThrowExceptionForHR(device.Activate(ref iid, 1, IntPtr.Zero, out var activated));
-        return (IAudioEndpointVolume)activated;
+        try
+        {
+            Marshal.ThrowExceptionForHR(Endpoint().GetMute(out var muted));
+            return muted != 0;
+        }
+        catch (Exception exception) when (exception is COMException or InvalidCastException)
+        {
+            return null;
+        }
     }
 
-    [ComImport]
-    [Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")]
-    private class MMDeviceEnumerator
+    /// <summary>
+    /// Mutes the speakers in use when they are not muted yet.
+    /// </summary>
+    /// <returns>Their id for <see cref="Unmute"/>; null when nothing was changed.</returns>
+    public static string? Mute()
     {
+        try
+        {
+            var context = Guid.Empty;
+            var speakers = Speakers.Open<IAudioEndpointVolume>(out var id);
+            return speakers.GetMute(out var muted) >= 0 && muted == 0 && speakers.SetMute(1, ref context) >= 0 ? id : null;
+        }
+        catch (Exception exception) when (exception is COMException or InvalidCastException)
+        {
+            return null;
+        }
     }
 
-    [ComImport]
-    [Guid("A95664D2-9614-4F35-A746-DE8DB63617E6")]
-    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    private interface IMMDeviceEnumerator
+    /// <summary>
+    /// Turns speakers on again, also when others are in use by now.
+    /// </summary>
+    /// <param name="id">What <see cref="Mute"/> returned.</param>
+    public static void Unmute(string id)
     {
-        int EnumAudioEndpoints(int dataFlow, int stateMask, out IntPtr devices);
-
-        int GetDefaultAudioEndpoint(DataFlow dataFlow, Role role, out IMMDevice device);
+        try
+        {
+            var context = Guid.Empty;
+            Speakers.Open<IAudioEndpointVolume>(id).SetMute(0, ref context);
+        }
+        catch (Exception exception) when (exception is COMException or InvalidCastException)
+        {
+            // Unplugged: Windows forgets nothing, but nobody hears them either.
+        }
     }
 
-    [ComImport]
-    [Guid("D666063F-1587-4E43-81F1-B948E807363F")]
-    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    private interface IMMDevice
-    {
-        int Activate(ref Guid iid, int clsContext, IntPtr activationParams, [MarshalAs(UnmanagedType.IUnknown)] out object activated);
-    }
+    private static IAudioEndpointVolume Endpoint() => Speakers.Open<IAudioEndpointVolume>(out _);
 
     [ComImport]
     [Guid("5CDF2C82-841E-4546-9722-0CF74078229A")]
     [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IAudioEndpointVolume
     {
+        [PreserveSig]
         int RegisterControlChangeNotify(IntPtr notify);
 
+        [PreserveSig]
         int UnregisterControlChangeNotify(IntPtr notify);
 
+        [PreserveSig]
         int GetChannelCount(out uint count);
 
+        [PreserveSig]
         int SetMasterVolumeLevel(float levelDb, ref Guid eventContext);
 
+        [PreserveSig]
         int SetMasterVolumeLevelScalar(float level, ref Guid eventContext);
 
+        [PreserveSig]
         int GetMasterVolumeLevel(out float levelDb);
 
+        [PreserveSig]
         int GetMasterVolumeLevelScalar(out float level);
+
+        [PreserveSig]
+        int SetChannelVolumeLevel(uint channel, float levelDb, ref Guid eventContext);
+
+        [PreserveSig]
+        int SetChannelVolumeLevelScalar(uint channel, float level, ref Guid eventContext);
+
+        [PreserveSig]
+        int GetChannelVolumeLevel(uint channel, out float levelDb);
+
+        [PreserveSig]
+        int GetChannelVolumeLevelScalar(uint channel, out float level);
+
+        [PreserveSig]
+        int SetMute(int mute, ref Guid eventContext);
+
+        [PreserveSig]
+        int GetMute(out int mute);
     }
 }

@@ -80,7 +80,13 @@ public interface IBleCounters
 /// <param name="AppVersion">Fenpo version.</param>
 /// <param name="OsVersion">Windows version.</param>
 /// <param name="Model">Hardware model, if known.</param>
-public sealed record PcIdentity(string DeviceId, string DeviceName, string AppVersion, string OsVersion, string Model);
+public sealed record PcIdentity(string DeviceId, string DeviceName, string AppVersion, string OsVersion, string Model)
+{
+    /// <summary>
+    /// Gets or sets a value indicating whether the user lets the phone see this PC's screen; only then the PC offers it.
+    /// </summary>
+    public bool ScreenAllowed { get; set; }
+}
 
 /// <summary>
 /// Builds the PC's Hello, the same on the BLE and the Wi‑Fi channel.
@@ -92,7 +98,19 @@ public static class PcHello
     /// </summary>
     /// <param name="identity">PC identity.</param>
     /// <returns>The Hello message.</returns>
-    public static Hello Create(PcIdentity identity) => new()
+    public static Hello Create(PcIdentity identity)
+    {
+        var hello = Common(identity);
+
+        if (identity.ScreenAllowed)
+        {
+            hello.Capabilities.Add(Capability.PcScreen);
+        }
+
+        return hello;
+    }
+
+    private static Hello Common(PcIdentity identity) => new()
     {
         DeviceId = identity.DeviceId,
         DeviceName = identity.DeviceName,
@@ -122,6 +140,9 @@ public static class PcHello
             Capability.PhotoAlbums,
             Capability.PhotoBackup,
             Capability.PcCommands,
+            Capability.Notes,
+            Capability.PcLoad,
+            Capability.TransferPause,
         },
         OsVersion = identity.OsVersion,
         Model = identity.Model,

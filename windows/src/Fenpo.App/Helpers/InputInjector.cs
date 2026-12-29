@@ -45,6 +45,13 @@ internal static partial class InputInjector
     public static void Move(int dx, int dy) => Send(Mouse(dx, dy, 0, _move));
 
     /// <summary>
+    /// Puts the pointer on a place.
+    /// </summary>
+    /// <param name="x">Left, in pixels of all screens together.</param>
+    /// <param name="y">Top.</param>
+    public static void MoveTo(int x, int y) => _ = SetCursorPos(x, y);
+
+    /// <summary>
     /// Presses or releases a button.
     /// </summary>
     /// <param name="button">Button.</param>
@@ -113,6 +120,9 @@ internal static partial class InputInjector
             _ = SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<Input>());
         }
     }
+
+    [LibraryImport("user32.dll")]
+    private static partial int SetCursorPos(int x, int y);
 
     [LibraryImport("user32.dll")]
     private static partial uint SendInput(uint count, [In] Input[] inputs, int size);

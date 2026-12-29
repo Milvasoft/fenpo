@@ -373,9 +373,17 @@ public sealed class PhoneChannel(
     /// </summary>
     /// <param name="envelope">Message.</param>
     /// <returns>A task that completes when it was sent.</returns>
-    public async Task SendOverWifiIfUpAsync(Envelope envelope)
+    public async Task SendOverWifiIfUpAsync(Envelope envelope) => await SendOverWifiIfUpAsync(null, envelope);
+
+    /// <summary>
+    /// Sends over Wi‑Fi to every phone that is on it now and offers something.
+    /// </summary>
+    /// <param name="capability">What it has to offer; null for any phone.</param>
+    /// <param name="envelope">Message.</param>
+    /// <returns>A task.</returns>
+    public async Task SendOverWifiIfUpAsync(Capability? capability, Envelope envelope)
     {
-        foreach (var deviceId in _wifiHellos.Keys)
+        foreach (var deviceId in _wifiHellos.Where(h => capability is not { } needed || h.Value.Capabilities.Contains(needed)).Select(h => h.Key))
         {
             await _wifi.SendAsync(deviceId, envelope.Clone());
         }
@@ -629,10 +637,11 @@ public sealed class PhoneChannel(
 
     private void OnMessage(ChannelMessage message)
     {
-        // Input into the PC and actions on it (keyboard and pointer, clipboard, URLs, commands) come only from the phone in use.
+        // Input into the PC, actions on it (keyboard and pointer, clipboard, URLs, commands) and its screen and sound come only from the phone in use.
         // Every paired phone keeps its bond and session, so without this check a phone the user no longer uses could
         // still drive the PC (FNP-WIN-05).
         if (message.Envelope.BodyCase is Envelope.BodyOneofCase.PcInput or Envelope.BodyOneofCase.ClipboardRequest or Envelope.BodyOneofCase.Clipboard or Envelope.BodyOneofCase.OpenUrl or Envelope.BodyOneofCase.RunPcCommand
+                or Envelope.BodyOneofCase.PcSoundRequest or Envelope.BodyOneofCase.PcScreenStart or Envelope.BodyOneofCase.PcScreenStop or Envelope.BodyOneofCase.PcLoadRequest or Envelope.BodyOneofCase.PhoneInputState
             && Phone?.DeviceId != message.Device.DeviceId)
         {
             _logger.LogWarning("{Phone} is not the phone in use: {Kind} ignored", message.Device.Name, message.Envelope.BodyCase);

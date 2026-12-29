@@ -15,6 +15,16 @@ public sealed record PcCommandItem(PcCommandEntry Entry, string Detail)
 {
     /// <summary>Gets the name.</summary>
     public string Name => Entry.Name;
+
+    /// <summary>
+    /// Gets its picture.
+    /// </summary>
+    public string Glyph => Views.CommandIcon.GlyphOf(Entry.Icon);
+
+    /// <summary>
+    /// Gets its colour.
+    /// </summary>
+    public Controls.IconTone Tone => Entry.Color is >= 1 and <= 8 ? Views.CommandIcon.Tones[(int)Entry.Color - 1] : Controls.IconTone.Slate;
 }
 
 /// <summary>
@@ -58,9 +68,9 @@ public sealed partial class PcCommandsViewModel : ObservableObject
     /// <returns>The command; not saved yet.</returns>
     public PcCommandEntry Ready(string kind) => kind switch
     {
-        "sleep" => new(NewId(), _localization.GetString("Commands_Sleep"), PcCommands.Sleep, WhenLocked: true),
-        "shutdown" => new(NewId(), _localization.GetString("Commands_Shutdown"), "shutdown.exe", "/s /t 20", Confirm: true, WhenLocked: true),
-        _ => new(NewId(), _localization.GetString("Commands_Restart"), "shutdown.exe", "/r /t 20", Confirm: true, WhenLocked: true),
+        "sleep" => new(NewId(), _localization.GetString("Commands_Sleep"), PcCommands.Sleep, WhenLocked: true, Icon: "moon", Color: 5),
+        "shutdown" => new(NewId(), _localization.GetString("Commands_Shutdown"), "shutdown.exe", "/s /t 20", Confirm: true, WhenLocked: true, Icon: "power", Color: 1),
+        _ => new(NewId(), _localization.GetString("Commands_Restart"), "shutdown.exe", "/r /t 20", Confirm: true, WhenLocked: true, Icon: "power", Color: 2),
     };
 
     /// <summary>
@@ -101,7 +111,16 @@ public sealed partial class PcCommandsViewModel : ObservableObject
 
         foreach (var entry in _settings.Current.PcCommands)
         {
-            var what = entry.Target == PcCommands.Sleep ? _localization.GetString("Commands_SleepDetail") : $"{entry.Target} {entry.Arguments}".TrimEnd();
+            var what = entry.Target switch
+            {
+                PcCommands.Sleep => _localization.GetString("Commands_SleepDetail"),
+                PcCommands.Keys => _localization.Format("Commands_KeysDetail", entry.Arguments),
+                PcCommands.Text => _localization.GetString("Commands_TextDetail"),
+                PcCommands.PlayPause => _localization.GetString("CommandDialog_KindPlay/Content"),
+                PcCommands.Mute => _localization.GetString("CommandDialog_KindMute/Content"),
+                PcCommands.Lock => _localization.GetString("CommandDialog_KindLock/Content"),
+                _ => $"{entry.Target} {entry.Arguments}".TrimEnd(),
+            };
             Items.Add(new PcCommandItem(entry, entry.Confirm ? _localization.Format("Commands_WithConfirm", what) : what));
         }
 

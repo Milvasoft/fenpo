@@ -240,6 +240,26 @@ public sealed record AppSettings
     public bool PcInputEnabled { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether the phone may show this PC's screen. Off until the user allows it.
+    /// </summary>
+    public bool PcScreenOnPhone { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the PC's speakers are quiet while the phone plays the PC's sound.
+    /// </summary>
+    public bool QuietWhileOnPhone { get; init; } = true;
+
+    /// <summary>
+    /// Gets the speakers Fenpo muted for that; turned on again at the next start when Fenpo ended in between.
+    /// </summary>
+    public string? MutedSpeakers { get; init; }
+
+    /// <summary>
+    /// Gets the side of the PC's screen where the mouse goes on to the phone (Android).
+    /// </summary>
+    public Input.PhoneSide PhoneSide { get; init; }
+
+    /// <summary>
     /// Gets the TLS port of the Fenpo control server, kept so paired phones find it again; 0 until first start.
     /// </summary>
     public int ControlPort { get; init; }

@@ -22,6 +22,15 @@ public enum AppPart
 
     /// <summary>The phone's camera on the PC.</summary>
     Camera,
+
+    /// <summary>Sound, screen, mouse and settings the PC and the phone share.</summary>
+    Control,
+
+    /// <summary>Notes to yourself.</summary>
+    Notes,
+
+    /// <summary>What Fenpo did in the last weeks.</summary>
+    Activity,
 }
 
 /// <summary>

@@ -231,6 +231,159 @@
   <data name="Control_Connecting" xml:space="preserve">
     <value>Connecting to the phone… The iPhone needs AssistiveTouch on for the pointer · Ctrl+Alt+I to cancel</value>
   </data>
+  <data name="Control_SoundHeader.Text" xml:space="preserve">
+    <value>Sound</value>
+  </data>
+  <data name="Control_SoundOnPhone.Text" xml:space="preserve">
+    <value>Play the PC's sound on the phone</value>
+  </data>
+  <data name="Control_SoundOnPhoneHint" xml:space="preserve">
+    <value>Hear what the PC plays from the phone or the headphones connected to it.</value>
+  </data>
+  <data name="Control_Quiet.Text" xml:space="preserve">
+    <value>Silence the PC's speakers meanwhile</value>
+  </data>
+  <data name="Control_QuietHint.Text" xml:space="preserve">
+    <value>The PC goes quiet while the phone plays and gets its volume back afterwards.</value>
+  </data>
+  <data name="Control_SoundOnPc.Text" xml:space="preserve">
+    <value>Play the phone's sound on the PC</value>
+  </data>
+  <data name="Control_SoundOnPcHint" xml:space="preserve">
+    <value>Hear the phone's videos and music from the PC's speakers. The phone asks each time; calls are not included.</value>
+  </data>
+  <data name="Control_SoundPlays" xml:space="preserve">
+    <value>Playing now.</value>
+  </data>
+  <data name="Control_SoundWaits" xml:space="preserve">
+    <value>Waiting for the phone. If it asks something, allow it there.</value>
+  </data>
+  <data name="Control_SoundFailed" xml:space="preserve">
+    <value>The sound did not start. Check that both are on the same Wi‑Fi and try again.</value>
+  </data>
+  <data name="Control_NotOnIphone" xml:space="preserve">
+    <value>iPhone does not let apps do this; it works with Android phones.</value>
+  </data>
+  <data name="Control_OldPhoneApp" xml:space="preserve">
+    <value>Fenpo on the phone does not know this yet. Update the app on the phone.</value>
+  </data>
+  <data name="Control_PhoneAway" xml:space="preserve">
+    <value>Shown here once the phone is connected.</value>
+  </data>
+  <data name="Control_ScreenHeader.Text" xml:space="preserve">
+    <value>The PC's screen</value>
+  </data>
+  <data name="Control_Screen.Text" xml:space="preserve">
+    <value>Let the phone look at my screen</value>
+  </data>
+  <data name="Control_ScreenHint.Text" xml:space="preserve">
+    <value>When on, your paired phone sees the screen and uses it by touch. A line stays on top while someone looks. Nothing is shown while the PC is locked.</value>
+  </data>
+  <data name="Control_Watching" xml:space="preserve">
+    <value>{0} is looking at this screen</value>
+  </data>
+  <data name="Control_StopWatching.Content" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Control_PointHeader.Text" xml:space="preserve">
+    <value>Mouse and keyboard</value>
+  </data>
+  <data name="Control_Point.Text" xml:space="preserve">
+    <value>Where is the phone next to the PC?</value>
+  </data>
+  <data name="Control_PointHint" xml:space="preserve">
+    <value>Push the mouse out over that edge and it goes on to the phone, with the keyboard. Ctrl⁠+⁠Alt⁠+⁠Esc brings it back.</value>
+  </data>
+  <data name="Control_Side_None.Content" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Control_Side_Left.Content" xml:space="preserve">
+    <value>On its left</value>
+  </data>
+  <data name="Control_Side_Right.Content" xml:space="preserve">
+    <value>On its right</value>
+  </data>
+  <data name="Control_Go.Content" xml:space="preserve">
+    <value>Go to the phone now</value>
+  </data>
+  <data name="Control_MouseOnPhone" xml:space="preserve">
+    <value>Mouse and keyboard are on the phone · Ctrl+Alt+Esc to get them back</value>
+  </data>
+  <data name="Control_PhoneHeader.Text" xml:space="preserve">
+    <value>The phone's settings</value>
+  </data>
+  <data name="Control_Brightness.Text" xml:space="preserve">
+    <value>Screen brightness</value>
+  </data>
+  <data name="Control_BrightnessPermission" xml:space="preserve">
+    <value>First allow Fenpo on the phone to change system settings.</value>
+  </data>
+  <data name="Control_BrightnessAuto.Text" xml:space="preserve">
+    <value>Let the phone set the brightness</value>
+  </data>
+  <data name="Control_BrightnessAutoHint.Text" xml:space="preserve">
+    <value>By the light around it.</value>
+  </data>
+  <data name="Control_Ring.Text" xml:space="preserve">
+    <value>Ringtone volume</value>
+  </data>
+  <data name="Control_RingHint.Text" xml:space="preserve">
+    <value>Calls and notifications.</value>
+  </data>
+  <data name="Control_Alarm.Text" xml:space="preserve">
+    <value>Alarm volume</value>
+  </data>
+  <data name="Control_AlarmHint.Text" xml:space="preserve">
+    <value>Also counts while the phone is silent.</value>
+  </data>
+  <data name="Control_RingMode.Text" xml:space="preserve">
+    <value>When the phone rings</value>
+  </data>
+  <data name="Control_RingModeHint" xml:space="preserve">
+    <value>Silence it for a meeting without picking it up.</value>
+  </data>
+  <data name="Control_SilentPermission" xml:space="preserve">
+    <value>To silence it, allow Fenpo on the phone to use Do Not Disturb.</value>
+  </data>
+  <data name="Control_RingMode_Sound.Content" xml:space="preserve">
+    <value>Ring</value>
+  </data>
+  <data name="Control_RingMode_Vibrate.Content" xml:space="preserve">
+    <value>Vibrate</value>
+  </data>
+  <data name="Control_RingMode_Silent.Content" xml:space="preserve">
+    <value>Stay silent</value>
+  </data>
+  <data name="Control_SoundOnPhoneToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Play the PC's sound on the phone</value>
+  </data>
+  <data name="Control_QuietToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Silence the PC's speakers</value>
+  </data>
+  <data name="Control_SoundOnPcToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Play the phone's sound on the PC</value>
+  </data>
+  <data name="Control_ScreenToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Let the phone look at my screen</value>
+  </data>
+  <data name="Control_SideBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Where the phone is</value>
+  </data>
+  <data name="Control_BrightnessSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Phone brightness</value>
+  </data>
+  <data name="Control_BrightnessAutoToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Let the phone set the brightness</value>
+  </data>
+  <data name="Control_RingSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Ringtone volume</value>
+  </data>
+  <data name="Control_AlarmSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Alarm volume</value>
+  </data>
+  <data name="Control_RingModeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>When the phone rings</value>
+  </data>
   <data name="Files_AndMore" xml:space="preserve">
     <value>{0} and {1} more</value>
   </data>
@@ -344,6 +497,27 @@
   </data>
   <data name="Files_NothingCopied" xml:space="preserve">
     <value>No files copied. Select files in File Explorer, press Ctrl+C and come back here.</value>
+  </data>
+  <data name="Files_OnHold" xml:space="preserve">
+    <value>Paused, {0} of {1}</value>
+  </data>
+  <data name="Files_First.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Send this first</value>
+  </data>
+  <data name="Files_First.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Send this first</value>
+  </data>
+  <data name="Files_Pause.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="Files_Pause.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="Files_GoOn.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="Files_GoOn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Resume</value>
   </data>
   <data name="FilesTitle.Text" xml:space="preserve">
     <value>Files and photos</value>
@@ -727,6 +901,15 @@
   </data>
   <data name="Nav_Settings.Content" xml:space="preserve">
     <value>Settings</value>
+  </data>
+  <data name="Nav_Control.Content" xml:space="preserve">
+    <value>Control</value>
+  </data>
+  <data name="Nav_Notes.Content" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="Nav_Activity.Content" xml:space="preserve">
+    <value>Activity</value>
   </data>
   <data name="NeedsApp_Connect.Content" xml:space="preserve">
     <value>Connect with Fenpo on the phone</value>
@@ -1881,7 +2064,7 @@
     <value>Add</value>
   </data>
   <data name="Commands_AddOwn.Text" xml:space="preserve">
-    <value>Program, file or link…</value>
+    <value>Your own command…</value>
   </data>
   <data name="Commands_AddSleep.Text" xml:space="preserve">
     <value>Sleep</value>
@@ -1915,6 +2098,12 @@
   </data>
   <data name="Commands_Remove.Content" xml:space="preserve">
     <value>Remove</value>
+  </data>
+  <data name="Commands_KeysDetail" xml:space="preserve">
+    <value>Presses {0}</value>
+  </data>
+  <data name="Commands_TextDetail" xml:space="preserve">
+    <value>Types a saved text</value>
   </data>
   <data name="CommandDialog.Title" xml:space="preserve">
     <value>Command from the phone</value>
@@ -1951,6 +2140,48 @@
   </data>
   <data name="CommandDialog_Failed" xml:space="preserve">
     <value>Windows could not start this. Check the path and the arguments.</value>
+  </data>
+  <data name="CommandDialog_Kind.Header" xml:space="preserve">
+    <value>What should it do?</value>
+  </data>
+  <data name="CommandDialog_KindProgram.Content" xml:space="preserve">
+    <value>Open a program, file or link</value>
+  </data>
+  <data name="CommandDialog_KindKeys.Content" xml:space="preserve">
+    <value>Press a key combination</value>
+  </data>
+  <data name="CommandDialog_KindText.Content" xml:space="preserve">
+    <value>Type a text</value>
+  </data>
+  <data name="CommandDialog_KindPlay.Content" xml:space="preserve">
+    <value>Play or pause</value>
+  </data>
+  <data name="CommandDialog_KindMute.Content" xml:space="preserve">
+    <value>Mute or unmute</value>
+  </data>
+  <data name="CommandDialog_KindLock.Content" xml:space="preserve">
+    <value>Lock the PC</value>
+  </data>
+  <data name="CommandDialog_KindSleep.Content" xml:space="preserve">
+    <value>Put the PC to sleep</value>
+  </data>
+  <data name="CommandDialog_Keys.Header" xml:space="preserve">
+    <value>Keys</value>
+  </data>
+  <data name="CommandDialog_Keys.PlaceholderText" xml:space="preserve">
+    <value>Click here and press the keys</value>
+  </data>
+  <data name="CommandDialog_Typed.Header" xml:space="preserve">
+    <value>Text to type</value>
+  </data>
+  <data name="CommandDialog_Look.Text" xml:space="preserve">
+    <value>Icon and colour on the phone</value>
+  </data>
+  <data name="CommandDialog_Icon.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Icon</value>
+  </data>
+  <data name="CommandDialog_Color.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Colour</value>
   </data>
   <data name="News_Title.Text" xml:space="preserve">
     <value>New in Fenpo</value>
@@ -2272,5 +2503,188 @@
   </data>
   <data name="SettingsLead.Text" xml:space="preserve">
     <value>How Fenpo looks and what it does.</value>
+  </data>
+  <data name="ControlTitle.Text" xml:space="preserve">
+    <value>Control</value>
+  </data>
+  <data name="ControlLead.Text" xml:space="preserve">
+    <value>Move sound, screen and mouse between the PC and the phone, and set the phone's brightness and volume from here.</value>
+  </data>
+  <data name="NotesTitle.Text" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="NotesLead.Text" xml:space="preserve">
+    <value>Write something to yourself; the PC and the phone keep the same list.</value>
+  </data>
+  <data name="Notes_Box.PlaceholderText" xml:space="preserve">
+    <value>Write a note, save with Ctrl+Enter</value>
+  </data>
+  <data name="Notes_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Notes_SaveChange" xml:space="preserve">
+    <value>Save the change</value>
+  </data>
+  <data name="Notes_Cancel.Content" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Notes_Deleted.Text" xml:space="preserve">
+    <value>The note is deleted, on the phone too.</value>
+  </data>
+  <data name="Notes_Undo.Content" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Notes_EmptyNote.Title" xml:space="preserve">
+    <value>No notes yet</value>
+  </data>
+  <data name="Notes_EmptyNote.Text" xml:space="preserve">
+    <value>What you jot down on the phone is here, and what you write here is on the phone.</value>
+  </data>
+  <data name="Notes_Copy.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Notes_Copy.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Notes_Edit.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Notes_Edit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Notes_Delete.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Notes_Delete.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Notes_Box.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="ActivityTitle.Text" xml:space="preserve">
+    <value>Activity</value>
+  </data>
+  <data name="ActivityLead.Text" xml:space="preserve">
+    <value>What happened between the phone and the PC in the last 30 days. Kept encrypted on this PC only; never the text of messages.</value>
+  </data>
+  <data name="Activity_EmptyNote.Title" xml:space="preserve">
+    <value>Nothing happened yet</value>
+  </data>
+  <data name="Activity_EmptyNote.Text" xml:space="preserve">
+    <value>Files sent and received, connections and commands from the phone are listed here.</value>
+  </data>
+  <data name="Activity_Clear.Content" xml:space="preserve">
+    <value>Clear the list</value>
+  </data>
+  <data name="Activity_Today" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="Activity_Connected" xml:space="preserve">
+    <value>Phone connected</value>
+  </data>
+  <data name="Activity_Disconnected" xml:space="preserve">
+    <value>Phone left</value>
+  </data>
+  <data name="Activity_FilesSent" xml:space="preserve">
+    <value>Sent to the phone</value>
+  </data>
+  <data name="Activity_FilesReceived" xml:space="preserve">
+    <value>Received from the phone</value>
+  </data>
+  <data name="Activity_TransferFailed" xml:space="preserve">
+    <value>Transfer did not finish</value>
+  </data>
+  <data name="Activity_CommandRun" xml:space="preserve">
+    <value>Command run from the phone</value>
+  </data>
+  <data name="Activity_PcLocked" xml:space="preserve">
+    <value>PC locked from the phone</value>
+  </data>
+  <data name="Activity_PcScreenShown" xml:space="preserve">
+    <value>The phone looked at this screen</value>
+  </data>
+  <data name="Activity_PhoneScreenShown" xml:space="preserve">
+    <value>The phone's screen was opened</value>
+  </data>
+  <data name="Activity_PcSoundPlayed" xml:space="preserve">
+    <value>The PC's sound played on the phone</value>
+  </data>
+  <data name="Activity_PhoneSoundPlayed" xml:space="preserve">
+    <value>The phone's sound played on the PC</value>
+  </data>
+  <data name="Activity_MouseOnPhone" xml:space="preserve">
+    <value>Mouse and keyboard went to the phone</value>
+  </data>
+  <data name="Activity_SharedByLink" xml:space="preserve">
+    <value>Shared by QR code</value>
+  </data>
+  <data name="Activity_Other" xml:space="preserve">
+    <value>Something else</value>
+  </data>
+  <data name="CommandIcon_terminal" xml:space="preserve">
+    <value>Command</value>
+  </data>
+  <data name="CommandIcon_play" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="CommandIcon_stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="CommandIcon_folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="CommandIcon_globe" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="CommandIcon_music" xml:space="preserve">
+    <value>Music</value>
+  </data>
+  <data name="CommandIcon_volume" xml:space="preserve">
+    <value>Sound</value>
+  </data>
+  <data name="CommandIcon_mic" xml:space="preserve">
+    <value>Microphone</value>
+  </data>
+  <data name="CommandIcon_screen" xml:space="preserve">
+    <value>Screen</value>
+  </data>
+  <data name="CommandIcon_lock" xml:space="preserve">
+    <value>Lock</value>
+  </data>
+  <data name="CommandIcon_moon" xml:space="preserve">
+    <value>Moon</value>
+  </data>
+  <data name="CommandIcon_power" xml:space="preserve">
+    <value>Power</value>
+  </data>
+  <data name="CommandIcon_camera" xml:space="preserve">
+    <value>Camera</value>
+  </data>
+  <data name="CommandIcon_game" xml:space="preserve">
+    <value>Game</value>
+  </data>
+  <data name="CommandIcon_mail" xml:space="preserve">
+    <value>Mail</value>
+  </data>
+  <data name="CommandIcon_chat" xml:space="preserve">
+    <value>Chat</value>
+  </data>
+  <data name="CommandIcon_code" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="CommandIcon_print" xml:space="preserve">
+    <value>Printer</value>
+  </data>
+  <data name="CommandIcon_star" xml:space="preserve">
+    <value>Star</value>
+  </data>
+  <data name="CommandIcon_home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="CommandIcon_light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="CommandIcon_keyboard" xml:space="preserve">
+    <value>Keyboard</value>
   </data>
 </root>

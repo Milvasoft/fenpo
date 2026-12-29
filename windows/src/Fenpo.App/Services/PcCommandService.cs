@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Fenpo.App.Helpers;
 using Fenpo.Core.Commands;
 using Fenpo.Core.Settings;
 using Fenpo.Protocol.V1;
@@ -17,6 +18,11 @@ public sealed class PcCommandService(PhoneChannel channel, ISettingsStore settin
     private readonly ISettingsStore _settings = settings;
     private readonly ILogger<PcCommandService> _logger = logger;
     private IReadOnlyList<PcCommandEntry> _sent = [];
+
+    /// <summary>
+    /// Raised with the name of a command a phone started.
+    /// </summary>
+    public event EventHandler<string>? Ran;
 
     /// <inheritdoc/>
     public Task StartAsync(CancellationToken cancellationToken)
@@ -53,6 +59,21 @@ public sealed class PcCommandService(PhoneChannel channel, ISettingsStore settin
     {
         try
         {
+            switch (command.Target)
+            {
+                case PcCommands.Keys:
+                    return CommandKeys.Read(command.Arguments) is { } keys && Press(keys);
+                case PcCommands.Text:
+                    InputInjector.Type(command.Arguments);
+                    return true;
+                case PcCommands.PlayPause:
+                    return Press(new KeyCombination([], 0xB3)); // VK_MEDIA_PLAY_PAUSE
+                case PcCommands.Mute:
+                    return Press(new KeyCombination([], 0xAD)); // VK_VOLUME_MUTE
+                case PcCommands.Lock:
+                    return NativeMethods.LockWorkStation();
+            }
+
             if (command.Target == PcCommands.Sleep)
             {
                 // The answer to the phone goes out first.
@@ -71,6 +92,24 @@ public sealed class PcCommandService(PhoneChannel channel, ISettingsStore settin
         }
     }
 
+    private static bool Press(KeyCombination keys)
+    {
+        foreach (var held in keys.Modifiers)
+        {
+            InputInjector.Key(held, down: true);
+        }
+
+        InputInjector.Key(keys.Key, down: true);
+        InputInjector.Key(keys.Key, down: false);
+
+        foreach (var held in keys.Modifiers.Reverse())
+        {
+            InputInjector.Key(held, down: false);
+        }
+
+        return true;
+    }
+
     private Envelope List() => new() { PcCommandList = PcCommands.ListFor(_settings.Current.PcCommands) };
 
     private async Task RunAsync(ChannelMessage message)
@@ -81,6 +120,11 @@ public sealed class PcCommandService(PhoneChannel channel, ISettingsStore settin
         if (command is not null && !Start(command))
         {
             outcome = PcCommandOutcome.Failed;
+        }
+
+        if (outcome == PcCommandOutcome.Started && command is not null)
+        {
+            Ran?.Invoke(this, command.Name);
         }
 
         _logger.LogInformation("{Phone} asked for command {Name}: {Outcome}", message.Device.Name, command?.Name ?? id, outcome);

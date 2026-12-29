@@ -118,6 +118,12 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
     public void CopyToPc(ClipboardEntry entry) => _dispatcher?.Post(() => _ = SetPcClipboardAsync(entry.Text, entry.ImagePng));
 
     /// <summary>
+    /// Copies a text as if the user had.
+    /// </summary>
+    /// <param name="text">Text.</param>
+    public void Copy(string text) => _dispatcher?.Post(() => _ = SetPcClipboardAsync(text, null));
+
+    /// <summary>
     /// Puts a one-time code or the like on the PC's clipboard only: not to the phone, not in the list here and not in
     /// the Windows clipboard history.
     /// </summary>

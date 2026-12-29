@@ -136,6 +136,17 @@ public partial class App : Application
                 .AddHostedService(sp => sp.GetRequiredService<FileTransferService>())
                 .AddSingleton<ScreenMirrorService>()
                 .AddHostedService(sp => sp.GetRequiredService<ScreenMirrorService>())
+                .AddSingleton<SoundService>()
+                .AddHostedService(sp => sp.GetRequiredService<SoundService>())
+                .AddSingleton<PcScreenService>()
+                .AddHostedService(sp => sp.GetRequiredService<PcScreenService>())
+                .AddHostedService<PcLoadService>()
+                .AddSingleton<NotesService>()
+                .AddHostedService(sp => sp.GetRequiredService<NotesService>())
+                .AddSingleton<PhoneSettingsService>()
+                .AddHostedService(sp => sp.GetRequiredService<PhoneSettingsService>())
+                .AddSingleton<PhonePointerService>()
+                .AddHostedService(sp => sp.GetRequiredService<PhonePointerService>())
                 .AddSingleton<CameraService>()
                 .AddHostedService(sp => sp.GetRequiredService<CameraService>())
                 .AddSingleton<Fenpo.Bluetooth.Hid.HidPeripheral>()
@@ -160,6 +171,8 @@ public partial class App : Application
                 .AddSingleton<NotificationRouter>()
                 .AddHostedService(sp => sp.GetRequiredService<NotificationRouter>())
                 .AddHostedService<PhoneAlerts>()
+                .AddSingleton(sp => new Fenpo.Core.Activity.ActivityLog(sp.GetRequiredService<PrivateStorage>().Open<List<Fenpo.Core.Activity.ActivityEntry>>("activity"), TimeProvider.System))
+                .AddHostedService<ActivityService>()
                 .AddSingleton<PcCommandService>()
                 .AddHostedService(sp => sp.GetRequiredService<PcCommandService>())
                 .AddSingleton<WakeTargetService>()
@@ -190,6 +203,9 @@ public partial class App : Application
                 .AddTransient<CallsViewModel>()
                 .AddTransient<AppFeatureViewModel>()
                 .AddTransient<ClipboardViewModel>()
+                .AddTransient<ControlViewModel>()
+                .AddTransient<NotesViewModel>()
+                .AddTransient<ActivityViewModel>()
                 .AddTransient<FilesViewModel>()
                 .AddTransient<SharingSettingsViewModel>()
                 .AddTransient<NotificationSettingsViewModel>()
@@ -344,17 +360,11 @@ public partial class App : Application
         GetService<ScreenMirrorService>().StreamOpened += (sender, feed) => dispatcher.Post(() => ShowScreenMirror(askPhone: false));
         var control = GetService<PhoneControlService>();
         var banner = new ControlBannerWindow();
-        control.Changed += (sender, e) => dispatcher.Post(() =>
-        {
-            if (!control.Active)
-            {
-                banner.Hide();
-                return;
-            }
-
-            var localization = GetService<LocalizationService>();
-            banner.ShowText(localization.GetString(control.PhoneConnected ? "Control_Active" : "Control_Connecting"));
-        });
+        var pointer = GetService<PhonePointerService>();
+        var screen = GetService<PcScreenService>();
+        control.Changed += (sender, e) => dispatcher.Post(ShowBanner);
+        pointer.Changed += (sender, e) => dispatcher.Post(ShowBanner);
+        screen.Changed += (sender, e) => dispatcher.Post(ShowBanner);
         AppInstance.GetCurrent().Activated += (sender, e) => dispatcher.Post(() =>
         {
             // A second "fenpo --send ..." (File Explorer's right-click command) arrives here from the new process.
@@ -368,6 +378,25 @@ public partial class App : Application
         });
         GetService<NotificationRouter>().OpenRequested += (sender, page) => dispatcher.Post(() => ShowMainWindow(page));
         GetService<WindowWatchdog>().Watch(dispatcher, WinRT.Interop.WindowNative.GetWindowHandle(_window));
+
+        // Somebody else sees or has what is the user's: said on top of everything for as long as it lasts.
+        void ShowBanner()
+        {
+            var localization = GetService<LocalizationService>();
+            var text = control.Active ? localization.GetString(control.PhoneConnected ? "Control_Active" : "Control_Connecting")
+                : pointer.Active ? localization.GetString("Control_MouseOnPhone")
+                : screen.Viewer is { } viewer ? localization.Format("Control_Watching", viewer)
+                : null;
+
+            if (text is null)
+            {
+                banner.Hide();
+            }
+            else
+            {
+                banner.ShowText(text);
+            }
+        }
 
         // Started again by the watchdog: say so once, and stay in the tray if that is where Fenpo was.
         if (HangRecord.Read(WindowWatchdog.RecordPath) is { } hang && hang.IsNews(DateTimeOffset.Now))

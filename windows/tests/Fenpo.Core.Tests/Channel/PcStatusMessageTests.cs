@@ -14,6 +14,17 @@ public sealed class PcStatusMessageTests
         Assert.Contains(Capability.PhotoBackup, hello.Capabilities);
         Assert.Contains(Capability.PcCommands, hello.Capabilities);
         Assert.Contains(Capability.PhotoAlbums, hello.Capabilities);
+        Assert.Contains(Capability.TransferPause, hello.Capabilities);
+    }
+
+    [Fact]
+    public void ThePcsScreenIsOfferedOnlyWhileTheUserAllowsIt()
+    {
+        var pc = new PcIdentity("pc", "PC", "1.0", "Windows", "");
+        Assert.DoesNotContain(Capability.PcScreen, PcHello.Create(pc).Capabilities);
+
+        pc.ScreenAllowed = true;
+        Assert.Contains(Capability.PcScreen, PcHello.Create(pc).Capabilities);
     }
 
     [Fact]

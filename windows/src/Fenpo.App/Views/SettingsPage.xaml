@@ -563,16 +563,18 @@
                                 <DataTemplate x:DataType="vm:PcCommandItem">
                                     <Grid Padding="0,6" ColumnSpacing="8">
                                         <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <StackPanel VerticalAlignment="Center">
+                                        <controls:IconTile Glyph="{x:Bind Glyph}" Tone="{x:Bind Tone}" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                             <TextBlock Text="{x:Bind Name}" Foreground="{ThemeResource FenpoTextBrush}" />
                                             <TextBlock Text="{x:Bind Detail}" Style="{StaticResource FenpoCaptionTextStyle}" TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
-                                        <Button Grid.Column="1" x:Uid="Commands_Edit" Tag="{x:Bind}" Click="OnEditCommandClick" VerticalAlignment="Center" />
-                                        <Button Grid.Column="2" x:Uid="Commands_Remove" Tag="{x:Bind}" Click="OnRemoveCommandClick" VerticalAlignment="Center" />
+                                        <Button Grid.Column="2" x:Uid="Commands_Edit" Tag="{x:Bind}" Click="OnEditCommandClick" VerticalAlignment="Center" />
+                                        <Button Grid.Column="3" x:Uid="Commands_Remove" Tag="{x:Bind}" Click="OnRemoveCommandClick" VerticalAlignment="Center" />
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>

@@ -21,9 +21,18 @@ public static class EnvelopeFraming
     /// <param name="envelope">Message.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A task that completes when written and flushed.</returns>
-    public static async Task WriteAsync(Stream stream, Envelope envelope, CancellationToken cancellationToken = default)
+    public static Task WriteAsync(Stream stream, Envelope envelope, CancellationToken cancellationToken = default) => WriteFrameAsync(stream, envelope, cancellationToken);
+
+    /// <summary>
+    /// Writes one frame of any kind, e.g. a stream packet on a media connection.
+    /// </summary>
+    /// <param name="stream">Stream.</param>
+    /// <param name="message">Message.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A task.</returns>
+    public static async Task WriteFrameAsync(Stream stream, IMessage message, CancellationToken cancellationToken = default)
     {
-        var body = envelope.ToByteArray();
+        var body = message.ToByteArray();
         var frame = new byte[4 + body.Length];
         BinaryPrimitives.WriteUInt32BigEndian(frame, (uint)body.Length);
         body.CopyTo(frame, 4);

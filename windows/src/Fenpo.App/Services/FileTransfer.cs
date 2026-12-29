@@ -41,6 +41,7 @@ public sealed class FileTransfer
     private ulong _bytesDone;
     private FileTransferState _state = FileTransferState.Waiting;
     private long _lastByteAt = Environment.TickCount64;
+    private TaskCompletionSource? _hold;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="FileTransfer"/> class.
@@ -138,6 +139,71 @@ public sealed class FileTransfer
 
     /// <summary>Gets the cancellation source for the whole transfer.</summary>
     internal CancellationTokenSource Cancellation { get; } = new();
+
+    /// <summary>
+    /// Gets a value indicating whether the user paused it, here or on the phone.
+    /// </summary>
+    public bool OnHold => _hold is not null;
+
+    /// <summary>
+    /// Gets a value indicating whether it can go on where it stopped, so it can be paused.
+    /// </summary>
+    public bool CanResume { get; internal set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the phone does not know yet that it was paused or goes on.
+    /// </summary>
+    internal bool HoldUntold { get; set; }
+
+    /// <summary>
+    /// Pauses it or lets it go on.
+    /// </summary>
+    /// <param name="hold">Paused.</param>
+    /// <returns>False when it already was so or has ended.</returns>
+    internal bool SetHold(bool hold)
+    {
+        TaskCompletionSource? before;
+
+        lock (_lock)
+        {
+            if (hold == OnHold || (hold && HasEnded(_state)))
+            {
+                return false;
+            }
+
+            before = _hold;
+            _hold = hold ? new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously) : null;
+        }
+
+        // The time it stood still does not count.
+        Interlocked.Exchange(ref _lastByteAt, Environment.TickCount64);
+        before?.TrySetResult();
+        Changed?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
+    /// <summary>
+    /// Waits until it may go on.
+    /// </summary>
+    /// <param name="most">Longest wait.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>False when nobody let it go on.</returns>
+    internal async Task<bool> WaitForHoldAsync(TimeSpan most, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            while (_hold is { } hold)
+            {
+                await hold.Task.WaitAsync(most, cancellationToken);
+            }
+
+            return true;
+        }
+        catch (TimeoutException)
+        {
+            return false;
+        }
+    }
 
     /// <summary>
     /// Moves to a new state unless the transfer already ended.
