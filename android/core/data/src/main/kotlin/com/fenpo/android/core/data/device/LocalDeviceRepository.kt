@@ -62,7 +62,10 @@ internal class AndroidLocalDeviceRepository
             return buildSet {
                 if (sms && features.messageSync) add(Capability.CAPABILITY_MESSAGES)
                 if (features.pcNotifications) add(Capability.CAPABILITY_PC_NOTIFICATIONS)
-                if (features.photoLibrary) add(Capability.CAPABILITY_PHOTOS)
+                if (features.photoLibrary) {
+                    add(Capability.CAPABILITY_PHOTOS)
+                    add(Capability.CAPABILITY_PHOTO_ALBUMS)
+                }
             }
         }
 
