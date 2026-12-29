@@ -325,6 +325,8 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G32 | Ayarlar → **Sorun raporu**; bir süre kullandıktan sonra açıp paylaşın | Birkaç saniyede açılır; metinde PC adı, IP, Wi‑Fi adı, dosya adı ya da numara yok (gördüğünüz varsa satırı yazın); `.txt` olarak paylaşılır |
 | G33 | PC sekmesi → **Bağlantıyı kes**; Fenpo'yu kapatıp açın, iPhone'u yeniden başlatın, paylaşım menüsünden dosya gönderin, sonra **Bağlan** | Kesikken PC telefonu bağlı görmez, ana ekran "bağlantıyı kestin" yazar, paylaşım menüsü nedenini söyler; Bağlan'dan sonra Bluetooth da Wi‑Fi da kendiliğinden gelir |
 | G34 | App Store'daki sürümün üstüne bu sürümü kurun; ayrıca silip temiz kurun | Güncellemede ana ekranda bir kez "Fenpo'da yenilikler", **Tamam**'dan sonra bir daha gelmez; temiz kurulumda hiç görünmez |
+| G35 | Fare ve klavye'de **İşaret et**'i basılı tutup iPhone'u sağa, sola, yukarı, aşağı çevirin; yatay, dik ve yan tutarak; sonra öbür elle Sol/Sağ tık | İmleç her tutuşta aynı yöne gider, durunca durur, bırakınca kesilir; aynı anda tıklanır. Hızı az/çok geliyorsa yazın (`AirPointer.pixelsPerRadian`) |
+| G36 | Klavye alanında dikte tuşuyla uzun bir paragraf söyleyin (Türkçe ve İngilizce), arada 5 saniyeden uzun susun | Metin PC'de bir kez ve doğru yazılır; tekrar eden ya da silinen parça varsa yazın |
 
 ## Pano, Fenpo'yu açmadan
 

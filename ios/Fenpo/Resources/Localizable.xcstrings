@@ -7055,6 +7055,57 @@
         }
       }
     },
+    "touchpad.air": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İşaret et"
+          }
+        }
+      }
+    },
+    "touchpad.air.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold it and turn your iPhone to move the pointer."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basılı tutup iPhone’unu çevirerek imleci oynat."
+          }
+        }
+      }
+    },
+    "touchpad.dictation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can also speak: tap the microphone on the keyboard, and what you say is typed on your PC."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konuşarak da yazabilirsin: klavyedeki mikrofona dokun, söylediklerin bilgisayarında yazılsın."
+          }
+        }
+      }
+    },
     "touchpad.hint": {
       "extractionState": "manual",
       "localizations": {

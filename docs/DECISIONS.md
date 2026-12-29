@@ -78,6 +78,7 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 73 | 29 Aralık | Sorun raporu telefonda hazırlanır, kullanıcı tamamını görür ve kendisi paylaşır. Adlar, adresler, bağlantılar, dosya yolları, numaralar ve anahtarlar "<address 1>" gibi işaretlerle değişir; rapor İngilizcedir | Fenpo'nun sunucusu yok. Aynı değer aynı numarayı aldığı için iki satırın aynı bilgisayardan söz ettiği yine görülür |
 | 74 | 29 Aralık | *Bağlantıyı kes* eşleşmeyi bırakmaz; karar App Group'ta durur, yeniden başlatmada ve uzantılarda da geçerlidir, yalnız *Bağlan* ya da yeni eşleşme kaldırır | Fenpo kendiliğinden bağlanıp bilerek verilen kararı bozmamalı; paylaşım menüsünden gönderen de neden gitmediğini görmeli |
 | 75 | 29 Aralık | Yenilikler ana ekranda kapatılabilir bir kart olur, pencere açılmaz; yalnız güncelleyen görür. `WhatsNew.edition` her anlatmaya değer sürümde bir artar, kartın metinleri onunla değişir | Uygulamayı açan kişinin işi bölünmemeli; yeni kuran için hiçbir şey "yeni" değildir |
+| 76 | 29 Aralık | Bilgisayara sesle yazmak için ayrı bir düğme ve konuşma tanıma eklenmez; iPhone klavyesinin dikte tuşu kullanılır, ekran bunu söyler | Aynı işi mikrofon ve konuşma tanıma izni istemeden, kullanıcının dil ayarıyla yapıyor; Fenpo'nun sesi hiç görmemesi gizlilik sözümüze de uyuyor |
 
 ## Açık konular
 

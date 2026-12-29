@@ -18,6 +18,8 @@ struct TouchpadView: View {
     private static let pointsPerNotch: CGFloat = 15
     /// The field keeps this many characters; older ones are already on the PC.
     private static let keptCharacters = 40
+    /// Without a change for this long, nothing is being dictated.
+    private static let dictationPause: Duration = .seconds(5)
 
     var body: some View {
         VStack(spacing: 12) {
@@ -50,6 +52,9 @@ struct TouchpadView: View {
 
             HStack(spacing: 8) {
                 RemoteButton(title: "touchpad.left") { send(.click()) }
+                AirMouseButton { dx, dy in
+                    model.pcInput?.move(dx: dx, dy: dy)
+                }
                 RemoteButton(title: "touchpad.right") { send(.click(.right)) }
             }
             .frame(height: 56)
@@ -85,6 +90,21 @@ struct TouchpadView: View {
                     reset()
                     isTyping = true
                 }
+                .task(id: typed) {
+                    // Emptying the field while iOS dictation still changes it would type the text twice.
+                    try? await Task.sleep(for: Self.dictationPause)
+                    if !Task.isCancelled, typed.count > Self.keptCharacters {
+                        reset()
+                    }
+                }
+            if isTyping {
+                Text("touchpad.dictation")
+                    .font(.footnote)
+                    .foregroundStyle(.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+            }
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 12)
@@ -111,9 +131,6 @@ struct TouchpadView: View {
         }
         for input in TypedTextDiff.inputs(from: old, to: new) {
             send(input)
-        }
-        if new.count > Self.keptCharacters {
-            reset()
         }
     }
 
