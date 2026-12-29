@@ -45,6 +45,8 @@ public sealed class FenpoGattServer(
     private static readonly TimeSpan _advertisingCheck = TimeSpan.FromSeconds(30);
 
     private readonly ConcurrentDictionary<string, Connection> _connections = new();
+    private readonly Lock _openLock = new();
+    private readonly InOrder _writes = new();
     private readonly GattServiceProviderAdvertisingParameters _advertising = new() { IsConnectable = true, IsDiscoverable = true };
     private Timer? _advertisingWatch;
     private GattServiceProvider? _provider;
@@ -346,9 +348,17 @@ public sealed class FenpoGattServer(
         }
     }
 
-    private async void OnWriteRequested(GattLocalCharacteristic sender, GattWriteRequestedEventArgs args)
+    // The chunks of a message come right after each other, each with its own call for its bytes: they are put together in
+    // the order they came, or the first message of a connection is lost.
+    private void OnWriteRequested(GattLocalCharacteristic sender, GattWriteRequestedEventArgs args)
     {
-        using var deferral = args.GetDeferral();
+        var deferral = args.GetDeferral();
+        _ = _writes.Run(() => ReadWriteAsync(args, deferral));
+    }
+
+    private async Task ReadWriteAsync(GattWriteRequestedEventArgs args, Windows.Foundation.Deferral writing)
+    {
+        using var deferral = writing;
 
         try
         {
@@ -415,7 +425,18 @@ public sealed class FenpoGattServer(
         }
     }
 
-    private Connection ConnectionFor(GattSession gattSession) => _connections.GetOrAdd(gattSession.DeviceId.Id, id =>
+    // One connection per phone, also when a write and the subscription come at the same moment.
+    private Connection ConnectionFor(GattSession gattSession)
+    {
+        var id = gattSession.DeviceId.Id;
+
+        lock (_openLock)
+        {
+            return _connections.TryGetValue(id, out var open) ? open : _connections[id] = Open(gattSession, id);
+        }
+    }
+
+    private Connection Open(GattSession gattSession, string id)
     {
         // Chunks fit the largest notification: ATT MTU minus the ATT and chunk headers.
         var payload = BleChunks.PayloadLength(Math.Max(23, (int)gattSession.MaxPduSize));
@@ -458,7 +479,7 @@ public sealed class FenpoGattServer(
         };
         _ = Task.Run(() => SendLoopAsync(connection));
         return connection;
-    });
+    }
 
     // Notifications go out one at a time and in order, to the phone they belong to.
     private async Task SendLoopAsync(Connection connection)
