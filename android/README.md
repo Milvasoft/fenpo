@@ -40,18 +40,19 @@ The second command is exactly what CI runs (`.github/workflows/android.yml`).
 | `core:pairing` | Parser for the `fenpo://pair?...` QR code and the pairing exchange (`PairingRequest` → `PairingResult` → `Hello`) |
 | `core:security` | Phone's TLS identity in the Android Keystore, AES-GCM box for stored secrets |
 | `core:ble` | GATT client (one operation at a time, MTU, bond, Android 12 and 13+ paths) and the encrypted BLE channel |
-| `core:connection` | Companion device association and presence, the `connectedDevice` service and when it starts, the BLE and Wi‑Fi links, connection state |
+| `core:connection` | Companion device association and presence, the `connectedDevice` service and when it starts, the BLE and Wi‑Fi links, connection state, and the features that run beside them: clipboard, transfers, notifications, photos, Quick Settings tiles |
 | `core:data` | Settings (DataStore), app language, device id and name, paired PC, permission checks |
 | `core:designsystem` | `FenpoTheme`, colour roles from the design, icons generated from the design's SVGs, shared components |
 | `core:testing` | `captureScreenVariants`: screenshots in both themes and both languages |
-| `feature:*` | `home` (home and PC tabs), `pairing` (scanner, steps, permissions), `transfers`, `settings` |
+| `core:media` | Video encoding and streaming for the webcam and screen mirroring |
+| `feature:*` | `home` (home and PC tabs, PC commands, the home screen widget), `pairing` (scanner, steps, permissions), `transfers`, `remote` (mouse, keyboard, presenter), `camera`, `mirror`, `settings` |
 
 Convention plugins in `build-logic/` hold the shared Gradle setup; versions live in `gradle/libs.versions.toml`.
 
 Instrumented tests (Keystore and TLS, need a phone or emulator): `./gradlew :core:security:connectedDebugAndroidTest`.
 
-## Not done yet
+## State
 
-Pairing over Wi‑Fi (QR, TLS, `Hello`) and the BLE channel (companion device association, bond, encrypted and fragmented Envelopes, `connectedDevice` service with presence and heartbeat) are in place and were tried on a Galaxy S10+ with Android 12 (docs/ANDROID.md §21). End-to-end pairing with a real PC waits for the Windows side (S5). Quick actions on the home screen and the feature switches in Settings are stored but not wired to anything yet.
+Everything in [docs/ANDROID.md](../docs/ANDROID.md) §22 was tried with a Galaxy S10+ (Android 12) and a real PC. What came in December 2026 (§23: photo backup, resuming transfers, PC commands and wake-up, the widget, notification rules and more) has unit and screenshot tests only; the open device tests are in §21. Some of it needs the matching version of Fenpo on Windows; the phone checks what the PC offers and says so when something is missing.
 
 Debug builds have a second launcher entry, **Fenpo BLE probe**, that drives the BLE classes directly for device tests against `spikes/S4-ble-peripheral`.
