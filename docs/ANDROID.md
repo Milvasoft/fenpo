@@ -371,6 +371,10 @@ Kod, birim testleri ve ekran görüntüleri var; hiçbiri cihazda denenmedi. Win
 | C25 | PC'de bir numarayı ara: adla, adsız, `*100#`, telefon kilitliyken | Tek bildirim çıkar, dokununca çevirici numarayla açılır, kendiliğinden aramaz |
 | C26 | Kamera ışığı: PC'den ve telefondan aç, öne çevir, durdur, telefonu dik ve yatay tut. PC'den 1,7 yakınlaştırma | Işık iki tarafta aynı görünür; önde ve durunca söner. Dik tutunca geniş açının ışığı yoksa düğme kaybolur |
 | C27 | Resimli bildirim: WhatsApp ya da Telegram'da resim, ekran görüntüsü bildirimi; Wi‑Fi'de ve yalnız Bluetooth'ta | Wi‑Fi'de resim PC'de görünür, Bluetooth'ta bildirim resimsiz gelir |
+| C28 | Ayarlar › PC'de görünen klasörler: Belgeler, DCIM, hafıza kartı ve bir bulut klasörü ekle; depolamanın kökünü ve İndirilenler'i seçmeyi dene; telefonu yeniden başlat | Seçilenler PC'de açılır ve yeniden başlatınca kalır; Android kökü ve İndirilenler'i seçtirmez |
+| C29 | "PC değişiklik yapabilsin" açıkken PC'den aynı adlı dosya ekle, eklerken Wi‑Fi'yi kes ve geri aç; bir de telefonda iptal et | Eski dosya durur, yenisi numara alır; kaldığı yerden sürer; iptalde yarım dosya kalmaz |
+| C30 | Kartı çıkar, sonra Android ayarlarından Fenpo'nun klasör erişimini kaldır | Ayar ekranı "Klasör bulunamıyor" der, PC'de klasör görünmez, uygulama çökmez |
+| C31 | PC'ye dosya gönderirken Wi‑Fi'yi kes, telefonda iptal et, bağlan | PC'deki satır bağlanınca "İptal edildi" olur |
 
 ### Sonuçlar (16 Ekim, Galaxy S10+ SM-G975F, Android 12 / API 31, One UI; PC'de S4 PeripheralSpike, MediaTek adaptör)
 
@@ -494,6 +498,8 @@ Yeni izin ve yeni kütüphane yok. Kararlar:
 | Sorun raporu | Log'dan ya da saklanan veriden kopyalanmaz, sadece adı belli durum, sürüm ve sayılardan yazılır; bu yüzden ad, adres, metin içeremez (testli). Kullanıcı önce okur, sonra paylaşır. İngilizce. |
 | Hangi taraf eski | PC komutları ya da fotoğraf yedekleme yoksa PC eski; `Hello`'da bu sürümün bilmediği bir alan ya da yetenek varsa telefon eski. |
 | Havada fare | Jiroskop; parmak yüzeyde basılıyken oynar, bırakınca durur. |
+| Klasörler PC'de | Storage Access Framework (`OpenDocumentTree`), kalıcı izinle; `MANAGE_EXTERNAL_STORAGE` istenmez. PC'ye giden yol, seçilen klasörün kısa özeti ile Android'in belge kimliğidir; her istekte klasörün hâlâ seçili ve izinli olduğuna bakılır, gerisini Android'in kendisi engeller. Değişiklik izni ayrı, başta kapalı. Seçilen klasörün kendisi PC'den silinemez, adı değişmez. PC'nin kendi paylaşılan klasörü seçilemez. Liste 900 KB'de kesilir. Yüklenen dosya bitene kadar `.fenpo-part` ile durur ve listede görünmez; bir günden eski kalıntılar silinir. Okunamayan ya da hâlâ yüklenen klasör boş sayılmaz, hata döner. Gizli dosyalar ve Google Dokümanlar gibi dosyası olmayanlar gitmez, sayıları `left_out` ile bildirilir. |
+| İptal bildirimi | PC uzaktayken yapılan iptal saklanır (yalnız bellekte), PC yeniden bağlanınca gönderilir. |
 | Konuşarak yazma | Telefonun `ACTION_RECOGNIZE_SPEECH` ekranı; Fenpo sesi duymaz, mikrofon izni istemez. |
 | PC'den arama | `DialNumber` yüksek öncelikli bildirim olur, dokununca `ACTION_DIAL`. Fenpo kendisi aramaz, `CALL_PHONE` istemez. Yalnız rakam, `+`, `*`, `#`, en çok 32 karakter. PC ad gönderse de çevrilecek numara bildirimde yazar. Yetenek yalnız telefon özelliği ve çevirici varsa sunulur. |
 | Kamera ışığı | Camera2'de `FLASH_MODE_TORCH`; hep kapalı başlar. Işığı olmayan merceğe geçince söner ve PC'ye söylenir. Yakınlaştırma PC'ye en çok 8 bildirilir. |
