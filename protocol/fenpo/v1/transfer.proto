@@ -17,8 +17,9 @@ message TransferOffer {
   string transfer_id = 1;
   repeated FileInfo files = 2;
   uint64 total_bytes = 3;
-  string destination_path = 4;           // Phone → PC only: a folder in the PC's shared folders (files.proto) instead
-                                         // of the PC's download folder. A name already there gets " (2)" added.
+  string destination_path = 4;           // A folder in the receiver's shared folders (files.proto) instead of its download
+                                         // folder. A name already there gets a number added. PC → phone only with
+                                         // CAPABILITY_PHONE_FOLDERS.
   bool can_resume = 5;                   // The sender offers the same transfer again after an interruption, so the receiver
                                          // keeps what it has (protocol/README.md, Resuming).
   TransferPurpose purpose = 6;
