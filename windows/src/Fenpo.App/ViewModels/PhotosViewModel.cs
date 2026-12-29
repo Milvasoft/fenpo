@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.Protocol.V1;
 using Microsoft.UI.Dispatching;
@@ -83,7 +84,7 @@ public sealed partial class PhotosViewModel : ObservableObject, IDisposable
         _typing = _dispatcher.CreateTimer();
         _typing.Interval = TimeSpan.FromMilliseconds(400);
         _typing.IsRepeating = false;
-        _typing.Tick += (sender, e) => _ = LoadAsync(fresh: true);
+        _typing.OnTick(() => _ = LoadAsync(fresh: true));
         _photos.ThumbnailArrived += OnThumbnailArrived;
         _channel.Changed += OnChannelChanged;
         ((App)App.Current).MainWindowShown += OnMainWindowShown;
@@ -298,7 +299,7 @@ public sealed partial class PhotosViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void OnThumbnailArrived(object? sender, string id) => _dispatcher.TryEnqueue(async () =>
+    private void OnThumbnailArrived(object? sender, string id) => _dispatcher.Post(async () =>
     {
         if (Items.FirstOrDefault(i => i.Id == id) is { } row)
         {
@@ -323,7 +324,7 @@ public sealed partial class PhotosViewModel : ObservableObject, IDisposable
 
     // The phone came or went, or Wi‑Fi did: the list follows. Reading it wakes the phone's Wi‑Fi, so while the window is
     // hidden in the tray it waits until someone looks.
-    private void OnChannelChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(() =>
+    private void OnChannelChanged(object? sender, EventArgs e) => _dispatcher.Post(() =>
     {
         _stale |= _photos.Available != _wasAvailable;
         Follow();

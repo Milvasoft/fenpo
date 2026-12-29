@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Microsoft.UI.Dispatching;
 
@@ -31,7 +32,7 @@ public sealed partial class FilesViewModel : ObservableObject, IDisposable
         _refresh = _dispatcher.CreateTimer();
         _refresh.Interval = TimeSpan.FromMilliseconds(250);
         _refresh.IsRepeating = false;
-        _refresh.Tick += (sender, e) => Refresh();
+        _refresh.OnTick(() => Refresh());
         _transfers.Changed += OnChanged;
         _transfers.SendFinished += OnSendFinished;
         Refresh();
@@ -102,7 +103,7 @@ public sealed partial class FilesViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void OpenFolder() => _transfers.Reveal(null);
 
-    private void OnSendFinished(object? sender, SendFilesResult result) => _dispatcher.TryEnqueue(() => Notice = result switch
+    private void OnSendFinished(object? sender, SendFilesResult result) => _dispatcher.Post(() => Notice = result switch
     {
         SendFilesResult.Started => string.Empty,
         SendFilesResult.NothingToSend => _localization.GetString("Files_NothingToSend"),
@@ -112,7 +113,7 @@ public sealed partial class FilesViewModel : ObservableObject, IDisposable
         _ => _localization.GetString("Files_NotConnected"),
     });
 
-    private void OnChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(() =>
+    private void OnChanged(object? sender, EventArgs e) => _dispatcher.Post(() =>
     {
         if (!_refresh.IsRunning)
         {

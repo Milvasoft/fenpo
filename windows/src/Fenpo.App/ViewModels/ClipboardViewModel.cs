@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml.Media.Imaging;
@@ -44,7 +45,7 @@ public sealed partial class ClipboardViewModel : ObservableObject, IDisposable
     /// <inheritdoc/>
     public void Dispose() => _clipboard.Changed -= OnChanged;
 
-    private void OnChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(Refresh);
+    private void OnChanged(object? sender, EventArgs e) => _dispatcher.Post(Refresh);
 
     private void Refresh()
     {

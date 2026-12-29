@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using Fenpo.App.Helpers;
 using Fenpo.Core.Calls;
 using Fenpo.Core.Notifications;
 using Fenpo.Core.Settings;
@@ -109,7 +110,7 @@ public sealed class CallService(
                     var detail = string.IsNullOrEmpty(notification.Subtitle)
                         ? _localization.GetString("Island_CallOnPhone")
                         : _localization.Format("Island_CallOnPhoneWith", notification.Subtitle);
-                    _dispatcher?.TryEnqueue(() => _island?.ShowCall(caller, detail, notification.PositiveActionLabel is not null));
+                    _dispatcher?.Post(() => _island?.ShowCall(caller, detail, notification.PositiveActionLabel is not null));
                 }
 
                 _ = PausePcMediaAsync();
@@ -137,7 +138,7 @@ public sealed class CallService(
 
         _ringingId = null;
         StopRinging();
-        _dispatcher?.TryEnqueue(() => _island?.Hide());
+        _dispatcher?.Post(() => _island?.Hide());
         _ = ResumePcMediaAsync();
     }
 

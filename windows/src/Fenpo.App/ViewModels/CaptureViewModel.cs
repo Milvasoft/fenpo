@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.Protocol.V1;
 using Microsoft.UI.Dispatching;
@@ -112,7 +113,7 @@ public sealed partial class CaptureViewModel : ObservableObject, IDisposable
         Status = _localization.GetString("Capture_Gone");
     }
 
-    private void OnChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(Refresh);
+    private void OnChanged(object? sender, EventArgs e) => _dispatcher.Post(Refresh);
 
     private void Refresh()
     {

@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.Core.Devices;
 using Microsoft.UI.Dispatching;
@@ -21,7 +22,7 @@ public sealed partial class PhoneCardViewModel : ObservableObject
     {
         _localization = localization;
         var dispatcher = DispatcherQueue.GetForCurrentThread();
-        status.Changed += (_, current) => dispatcher.TryEnqueue(() => Apply(current));
+        status.Changed += (_, current) => dispatcher.Post(() => Apply(current));
         Apply(status.Current);
     }
 

@@ -71,16 +71,16 @@ public sealed partial class CameraPage : Page
 
     private void OnStopClick(object sender, RoutedEventArgs e) => _ = _camera.StopCameraAsync();
 
-    private void OnCameraChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(ApplyState);
+    private void OnCameraChanged(object? sender, EventArgs e) => _dispatcher.Post(ApplyState);
 
-    private void OnStreamOpened(object? sender, MediaFeed feed) => _dispatcher.TryEnqueue(() =>
+    private void OnStreamOpened(object? sender, MediaFeed feed) => _dispatcher.Post(() =>
     {
         _player?.Dispose();
         _player = new LiveH264Player(feed.Packets, feed.Open.Video?.Width ?? 0, feed.Open.Video?.Height ?? 0, _logger, () => _ = _camera.RequestKeyFrameAsync());
         Preview.Show(_player);
     });
 
-    private void OnVirtualCameraChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(ApplyVirtualCamera);
+    private void OnVirtualCameraChanged(object? sender, EventArgs e) => _dispatcher.Post(ApplyVirtualCamera);
 
     private async void OnInstallCameraClick(object sender, RoutedEventArgs e)
     {

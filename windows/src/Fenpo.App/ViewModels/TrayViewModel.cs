@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Media;
@@ -34,7 +35,7 @@ public sealed partial class TrayViewModel : ObservableObject
     public TrayViewModel(IPhoneStatusSource status, IMediaSource media, ISettingsStore settings, LocalizationService localization, PhoneActions actions, HotspotService hotspot)
     {
         _hotspot = hotspot;
-        _hotspot.Changed += (sender, e) => _dispatcher.TryEnqueue(ApplyHotspot);
+        _hotspot.Changed += (sender, e) => _dispatcher.Post(ApplyHotspot);
         ApplyHotspot();
         _actions = actions;
         _status = status;
@@ -42,9 +43,9 @@ public sealed partial class TrayViewModel : ObservableObject
         _settings = settings;
         _localization = localization;
 
-        _status.Changed += (sender, value) => _dispatcher.TryEnqueue(() => ApplyStatus(value));
-        _media.Changed += (sender, value) => _dispatcher.TryEnqueue(() => ApplyMedia(value));
-        _settings.Changed += (sender, value) => _dispatcher.TryEnqueue(() => ApplySettings(value));
+        _status.Changed += (sender, value) => _dispatcher.Post(() => ApplyStatus(value));
+        _media.Changed += (sender, value) => _dispatcher.Post(() => ApplyMedia(value));
+        _settings.Changed += (sender, value) => _dispatcher.Post(() => ApplySettings(value));
 
         ApplyStatus(_status.Current);
         ApplyMedia(_media.Current);

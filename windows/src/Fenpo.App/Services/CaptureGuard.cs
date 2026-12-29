@@ -1,3 +1,4 @@
+using Fenpo.App.Helpers;
 using Fenpo.Core.Settings;
 using Microsoft.UI.Xaml;
 using WinRT.Interop;
@@ -31,7 +32,7 @@ public sealed class CaptureGuard(ISettingsStore settings)
             }
         }
 
-        void OnChanged(object? sender, AppSettings current) => window.DispatcherQueue.TryEnqueue(() => Apply(current));
+        void OnChanged(object? sender, AppSettings current) => window.DispatcherQueue.Post(() => Apply(current));
 
         Apply(_settings.Current);
         _settings.Changed += OnChanged;

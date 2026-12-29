@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Notifications;
@@ -107,7 +108,7 @@ public sealed partial class NotificationsViewModel : ObservableObject, IDisposab
 
     private bool IsRefused(PhoneStatus status) => _status.Active == PhoneKind.Iphone && status.NotificationsRefused;
 
-    private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.TryEnqueue(() => NotificationsRefused = IsRefused(status));
+    private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.Post(() => NotificationsRefused = IsRefused(status));
 
     partial void OnFilterIndexChanged(int value) => Refresh();
 
@@ -154,7 +155,7 @@ public sealed partial class NotificationsViewModel : ObservableObject, IDisposab
         }
     }
 
-    private void OnChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(Refresh);
+    private void OnChanged(object? sender, EventArgs e) => _dispatcher.Post(Refresh);
 
     private void Refresh()
     {

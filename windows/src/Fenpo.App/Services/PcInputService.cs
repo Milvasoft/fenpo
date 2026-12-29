@@ -324,5 +324,5 @@ public sealed partial class PcInputService(PhoneChannel channel, ISettingsStore 
         _logger.LogInformation("Keeping the screen on for the phone: {On}", on);
     }
 
-    private void OnUi(Action action) => _dispatcher?.TryEnqueue(() => action());
+    private void OnUi(Action action) => _dispatcher?.Post(() => action());
 }

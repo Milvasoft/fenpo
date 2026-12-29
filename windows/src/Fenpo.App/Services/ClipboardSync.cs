@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Security.Cryptography;
+using Fenpo.App.Helpers;
 using Fenpo.Core.Settings;
 using Fenpo.Protocol.V1;
 using Google.Protobuf;
@@ -86,7 +87,7 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
     public void AttachUi(DispatcherQueue dispatcher)
     {
         _dispatcher = dispatcher;
-        dispatcher.TryEnqueue(() => Clipboard.ContentChanged += (sender, e) => _ = OnPcClipboardChangedAsync());
+        dispatcher.Post(() => Clipboard.ContentChanged += (sender, e) => _ = OnPcClipboardChangedAsync());
     }
 
     /// <inheritdoc/>
@@ -114,14 +115,14 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
     /// Puts an entry from the list back on the PC's clipboard (without sending it to the phone again).
     /// </summary>
     /// <param name="entry">Entry.</param>
-    public void CopyToPc(ClipboardEntry entry) => _dispatcher?.TryEnqueue(() => _ = SetPcClipboardAsync(entry.Text, entry.ImagePng));
+    public void CopyToPc(ClipboardEntry entry) => _dispatcher?.Post(() => _ = SetPcClipboardAsync(entry.Text, entry.ImagePng));
 
     /// <summary>
     /// Puts a one-time code or the like on the PC's clipboard only: not to the phone, not in the list here and not in
     /// the Windows clipboard history.
     /// </summary>
     /// <param name="text">Text.</param>
-    public void CopyPrivately(string text) => _dispatcher?.TryEnqueue(() => _ = SetPcClipboardAsync(text, null, isPrivate: true));
+    public void CopyPrivately(string text) => _dispatcher?.Post(() => _ = SetPcClipboardAsync(text, null, isPrivate: true));
 
     /// <summary>
     /// Puts a file on the PC's clipboard, a picture also as a picture, without sending it to the phone it came from.
@@ -131,7 +132,7 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
     public async Task<bool> CopyFileAsync(string path)
     {
         var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        return _dispatcher?.TryEnqueue(async () => done.TrySetResult(await SetPcClipboardFileAsync(path))) == true && await done.Task;
+        return _dispatcher?.Post(async () => done.TrySetResult(await SetPcClipboardFileAsync(path))) == true && await done.Task;
     }
 
     private static string Fingerprint(string? text, byte[]? image) => text is not null ? "t:" + text : "i:" + Convert.ToHexString(SHA256.HashData(image ?? []));
@@ -362,7 +363,7 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
         }
 
         _logger.LogInformation("Clipboard {Kind} from {Phone}{Sensitive}", item.ContentCase, message.Device.Name, item.Sensitive ? " (sensitive)" : string.Empty);
-        _dispatcher?.TryEnqueue(() => _ = SetPcClipboardAsync(text, image));
+        _dispatcher?.Post(() => _ = SetPcClipboardAsync(text, image));
 
         // A password or a code goes to the clipboard but not into the list.
         if (!item.Sensitive)
@@ -380,7 +381,7 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
         }
 
         var read = new TaskCompletionSource<(string? Text, byte[]? Image)?>(TaskCreationOptions.RunContinuationsAsynchronously);
-        _dispatcher.TryEnqueue(async () =>
+        _dispatcher.Post(async () =>
         {
             try
             {

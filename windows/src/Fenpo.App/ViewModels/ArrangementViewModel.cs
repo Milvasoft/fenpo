@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.Core.Settings;
 using Microsoft.UI.Dispatching;
@@ -197,7 +198,7 @@ public sealed partial class ArrangementViewModel : ObservableObject, IDisposable
 
     private void SwitchCard(ArrangedRow row) => _settings.Update(s => s with { HomeCards = Arrangement.Show(Arrangement.Of<HomeCard>(s.HomeCards), row.Id, row.IsOn) });
 
-    private void OnSettingsChanged(object? sender, AppSettings current) => _dispatcher.TryEnqueue(() => Apply(_settings.Current));
+    private void OnSettingsChanged(object? sender, AppSettings current) => _dispatcher.Post(() => Apply(_settings.Current));
 
     private void Apply(AppSettings current)
     {

@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.Bluetooth;
 using Fenpo.Core.Devices;
@@ -392,10 +393,10 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void UseOtherPhone() => _status.Use(_status.Active == PhoneKind.Iphone ? PhoneKind.Android : PhoneKind.Iphone);
 
-    private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.TryEnqueue(() => ApplyStatus(status));
+    private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.Post(() => ApplyStatus(status));
 
     // The status source reports only the phone in use; the iPhone may be the other one.
-    private void OnChoicesChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(() => ApplyStatus(_status.Current));
+    private void OnChoicesChanged(object? sender, EventArgs e) => _dispatcher.Post(() => ApplyStatus(_status.Current));
 
     private string Hint(PhoneStatus status) => status.ModelName is { } model
         ? _localization.Format("Settings_DeviceModelState", model, PhoneStatusText.State(status, _localization))
@@ -403,11 +404,11 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     partial void OnPhotoBackupChanged(bool value) => _settings.Update(s => s with { PhotoBackup = value });
 
-    private void OnTransfersChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(ApplyBackup);
+    private void OnTransfersChanged(object? sender, EventArgs e) => _dispatcher.Post(ApplyBackup);
 
     private void ApplyBackup() => BackupDetail = _transfers.BackedUpCount is > 0 and var count ? _localization.Format("Backup_Came", _transfers.BackupFolder, count) : _transfers.BackupFolder;
 
-    private void OnProximityChanged(object? sender, ProximityState state) => _dispatcher.TryEnqueue(ApplyProximity);
+    private void OnProximityChanged(object? sender, ProximityState state) => _dispatcher.Post(ApplyProximity);
 
     private void ApplyProximity()
     {

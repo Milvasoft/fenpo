@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Files;
@@ -331,7 +332,7 @@ public sealed partial class PhoneFoldersViewModel : ObservableObject, IDisposabl
     [RelayCommand]
     private void CancelCopy() => _folders.CancelCopy();
 
-    private void OnCopyingChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(ShowCopying);
+    private void OnCopyingChanged(object? sender, EventArgs e) => _dispatcher.Post(ShowCopying);
 
     private void ShowCopying() => CopyText = _folders.Copying switch
     {
@@ -348,7 +349,7 @@ public sealed partial class PhoneFoldersViewModel : ObservableObject, IDisposabl
         }
         else
         {
-            _dispatcher.TryEnqueue(() => Notice = notice);
+            _dispatcher.Post(() => Notice = notice);
         }
     }
 
@@ -489,7 +490,7 @@ public sealed partial class PhoneFoldersViewModel : ObservableObject, IDisposabl
     }
 
     // Asking for a folder wakes the phone's Wi‑Fi, so while the window is hidden in the tray it waits until someone looks.
-    private void OnChannelChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(() =>
+    private void OnChannelChanged(object? sender, EventArgs e) => _dispatcher.Post(() =>
     {
         if (IsOtherPhone())
         {
@@ -501,7 +502,7 @@ public sealed partial class PhoneFoldersViewModel : ObservableObject, IDisposabl
         Follow();
     });
 
-    private void OnActiveChanged(object? sender, PhoneKind kind) => _dispatcher.TryEnqueue(() =>
+    private void OnActiveChanged(object? sender, PhoneKind kind) => _dispatcher.Post(() =>
     {
         IsAndroid = kind == PhoneKind.Android;
         Clear(string.Empty);
@@ -521,7 +522,7 @@ public sealed partial class PhoneFoldersViewModel : ObservableObject, IDisposabl
     }
 
     // What was sent into the open folder shows up once the phone has it.
-    private void OnTransfersChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(() =>
+    private void OnTransfersChanged(object? sender, EventArgs e) => _dispatcher.Post(() =>
     {
         var arrived = _transfers.Transfers.Where(t => t.Destination.Length > 0 && t.State == FileTransferState.Completed && _uploaded.Add(t.Id)).ToList();
 

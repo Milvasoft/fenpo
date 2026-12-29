@@ -1,3 +1,4 @@
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.App.ViewModels;
 using Microsoft.UI.Xaml;
@@ -20,7 +21,7 @@ public sealed partial class MessagesPage : Page
     {
         ViewModel = App.GetService<MessagesViewModel>();
         InitializeComponent();
-        ViewModel.Bubbles.CollectionChanged += (sender, e) => DispatcherQueue.TryEnqueue(() => ThreadScroller.ChangeView(null, ThreadScroller.ScrollableHeight, null, disableAnimation: true));
+        ViewModel.Bubbles.CollectionChanged += (sender, e) => DispatcherQueue.Post(() => ThreadScroller.ChangeView(null, ThreadScroller.ScrollableHeight, null, disableAnimation: true));
     }
 
     /// <summary>

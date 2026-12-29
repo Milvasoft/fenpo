@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Runtime.InteropServices.WindowsRuntime;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.Bluetooth;
 using Fenpo.Core.Channel;
@@ -85,10 +86,10 @@ public sealed partial class PairingViewModel : ObservableObject, IDisposable
 
         _poll = _dispatcher.CreateTimer();
         _poll.Interval = TimeSpan.FromSeconds(1);
-        _poll.Tick += (sender, e) => Tick();
+        _poll.OnTick(() => Tick());
         _refresh = _dispatcher.CreateTimer();
         _refresh.IsRepeating = false;
-        _refresh.Tick += (sender, e) => _ = DrawCodeAsync();
+        _refresh.OnTick(() => _ = DrawCodeAsync());
 
         _tokens.Rotated += OnTokenRotated;
         _server.Paired += OnPaired;
@@ -370,20 +371,20 @@ public sealed partial class PairingViewModel : ObservableObject, IDisposable
         ApplyPhone();
     }
 
-    private void OnTokenRotated(object? sender, EventArgs e) => _dispatcher.TryEnqueue(() => _ = DrawCodeAsync());
+    private void OnTokenRotated(object? sender, EventArgs e) => _dispatcher.Post(() => _ = DrawCodeAsync());
 
-    private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.TryEnqueue(ApplyPhone);
+    private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.Post(ApplyPhone);
 
-    private void OnChannelChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(ApplyPhone);
+    private void OnChannelChanged(object? sender, EventArgs e) => _dispatcher.Post(ApplyPhone);
 
     // The code carries the PC's addresses.
-    private void OnNetworkChanged(object? sender, IReadOnlyList<System.Net.IPAddress> addresses) => _dispatcher.TryEnqueue(() =>
+    private void OnNetworkChanged(object? sender, IReadOnlyList<System.Net.IPAddress> addresses) => _dispatcher.Post(() =>
     {
         ApplyCode();
         _ = DrawCodeAsync();
     });
 
-    private void OnPairingFailed(object? sender, FailedPairing failure) => _dispatcher.TryEnqueue(() =>
+    private void OnPairingFailed(object? sender, FailedPairing failure) => _dispatcher.Post(() =>
     {
         _approval = null;
         ShowFailure(failure);
@@ -393,7 +394,7 @@ public sealed partial class PairingViewModel : ObservableObject, IDisposable
     // server times out and refuses the phone.
     private void OnApprovalRequested(object? sender, PairingApproval approval)
     {
-        if (!_dispatcher.TryEnqueue(() => Ask(approval)))
+        if (!_dispatcher.Post(() => Ask(approval)))
         {
             approval.Decide(false);
         }
@@ -413,7 +414,7 @@ public sealed partial class PairingViewModel : ObservableObject, IDisposable
         _askedUntil = DateTimeOffset.UtcNow + ControlServer.ApprovalTimeout;
         AskTitle = _localization.Format("PairApprove_Title", approval.DeviceName);
         ApplyCode();
-        _ = approval.Decision.ContinueWith(decision => _dispatcher.TryEnqueue(() => OnDecided(approval)), TaskScheduler.Default);
+        _ = approval.Decision.ContinueWith(decision => _dispatcher.Post(() => OnDecided(approval)), TaskScheduler.Default);
     }
 
     private void OnDecided(PairingApproval approval)
@@ -425,7 +426,7 @@ public sealed partial class PairingViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void OnPaired(object? sender, (PairedAppDevice Device, DevicePlatform Platform) paired) => _dispatcher.TryEnqueue(() =>
+    private void OnPaired(object? sender, (PairedAppDevice Device, DevicePlatform Platform) paired) => _dispatcher.Post(() =>
     {
         ShowFailure(null);
         var kind = paired.Platform == DevicePlatform.Android ? PhoneKind.Android : PhoneKind.Iphone;

@@ -52,7 +52,7 @@ public static class Program
 
         Application.Start(parameters =>
         {
-            SynchronizationContext.SetSynchronizationContext(new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread()));
+            SynchronizationContext.SetSynchronizationContext(new Helpers.WindowThread.Context(DispatcherQueue.GetForCurrentThread()));
             _ = new App();
         });
 

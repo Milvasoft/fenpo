@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using Fenpo.App.Helpers;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Settings;
 using Microsoft.UI.Dispatching;
@@ -78,5 +79,5 @@ public sealed partial class AppFeatureViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.TryEnqueue(() => AppConnected = status.AppConnected);
+    private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.Post(() => AppConnected = status.AppConnected);
 }

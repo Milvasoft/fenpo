@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.Core.Calls;
 using Fenpo.Core.Contacts;
@@ -94,7 +95,7 @@ public sealed partial class CallsViewModel : ObservableObject, IDisposable
         DialNotice = _localization.GetString(await _actions.DialAsync(number, shown) ? "Dial_Sent" : "Dial_NotSent");
     }
 
-    private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.TryEnqueue(() =>
+    private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.Post(() =>
     {
         if (CanDial != _actions.CanDial)
         {
@@ -102,7 +103,7 @@ public sealed partial class CallsViewModel : ObservableObject, IDisposable
         }
     });
 
-    private void OnChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(Apply);
+    private void OnChanged(object? sender, EventArgs e) => _dispatcher.Post(Apply);
 
     private void Apply()
     {

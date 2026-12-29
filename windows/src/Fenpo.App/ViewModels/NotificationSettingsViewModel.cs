@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.Core.Notifications;
 using Fenpo.Core.Settings;
@@ -159,7 +160,7 @@ public sealed partial class NotificationSettingsViewModel : ObservableObject, ID
         PhoneApps = [.. s.PhoneApps.Select(a => a.AppId == item.AppId ? a with { Show = (NotificationShow)item.ShowIndex } : a)],
     });
 
-    private void OnSettingsChanged(object? sender, AppSettings current) => _dispatcher.TryEnqueue(() => Apply(current));
+    private void OnSettingsChanged(object? sender, AppSettings current) => _dispatcher.Post(() => Apply(current));
 
     // Apps come in while the page is open; rows that are there keep their place.
     private void Apply(AppSettings current)

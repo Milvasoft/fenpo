@@ -86,6 +86,8 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W76 | Windows › Erişilebilirlik › Görsel efektler | **Animasyon efektleri**ni kapat, W75’i yinele; sonra karşıtlık temasını aç | Hiçbir şey hareket etmez; karşıtlık temasında bütün yazı ve simgeler okunur | — |
 | W77 | Menünün üstündeki telefon kartı | Telefonu bağla, Bluetooth ve Wi‑Fi’yi kapat; menüyü daralt; karta tıkla | Ad, durum ve pil doğru; dar menüde taşma yok; Telefonum açılır | — |
 | W78 | Ayarlar › Evin dışından bağlan | PC’ye ve telefona Tailscale kur; aynı Wi‑Fi’de bir kez bağlan; telefonun Wi‑Fi’sini kapat | Bir dakika içinde yeniden bağlanır, Telefonum “VPN üzerinden” der; dosya gider; ayar kapanınca bağlantı kesilir | — |
+| W79 | Eşleştirme ve Bluetooth | iPhone’u kodla eşleştir, ekranı açık bırak; telefonun Bluetooth’u kopup gelsin (30 Aralık’ta Fenpo burada kapandı) | Fenpo açık kalır; kayıtta “Work on the window’s thread failed” varsa altındaki yer düzeltilir | — |
+| W80 | Bluetooth kanalı | Fenpo’yu kapatıp aç, telefonda Fenpo açık | Kayıtta “channel opened” bir kez; “out of order” yok | — |
 
 ## Aramalar
 

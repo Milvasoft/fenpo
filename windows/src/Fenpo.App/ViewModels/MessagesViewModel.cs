@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.Core.Contacts;
 using Fenpo.Core.Messages;
@@ -55,12 +56,12 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
         _reload = _dispatcher.CreateTimer();
         _reload.Interval = TimeSpan.FromSeconds(1);
         _reload.IsRepeating = false;
-        _reload.Tick += (sender, e) => _ = LoadAsync();
+        _reload.OnTick(() => _ = LoadAsync());
 
         // The phone is asked rarely while it refuses; with this page open the user may be turning it on right now.
         _retry = _dispatcher.CreateTimer();
         _retry.Interval = TimeSpan.FromSeconds(20);
-        _retry.Tick += (sender, e) => RetryIfSeen();
+        _retry.OnTick(() => RetryIfSeen());
         _retry.Start();
         ((App)App.Current).MainWindowShown += OnMainWindowShown;
 
@@ -256,7 +257,7 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private Task RefreshAsync() => LoadAsync();
 
-    private void OnAvailabilityChanged(object? sender, MessagesAvailability availability) => _dispatcher.TryEnqueue(() =>
+    private void OnAvailabilityChanged(object? sender, MessagesAvailability availability) => _dispatcher.Post(() =>
     {
         ApplyAvailability(availability);
 
@@ -276,9 +277,9 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void OnContactsChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(Rebuild);
+    private void OnContactsChanged(object? sender, EventArgs e) => _dispatcher.Post(Rebuild);
 
-    private void OnMessagesChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(() =>
+    private void OnMessagesChanged(object? sender, EventArgs e) => _dispatcher.Post(() =>
     {
         _reload.Stop();
         _reload.Start();

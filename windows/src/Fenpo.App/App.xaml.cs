@@ -1,15 +1,16 @@
 using System.Security.Cryptography;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.App.ViewModels;
 using Fenpo.Bluetooth;
-using Fenpo.Core.Api;
 using Fenpo.Bluetooth.Ams;
 using Fenpo.Bluetooth.Ancs;
+using Fenpo.Core.Api;
 using Fenpo.Core.Channel;
 using Fenpo.Core.Media;
+using Fenpo.Core.Network;
 using Fenpo.Core.Notifications;
 using Fenpo.Core.Pairing;
-using Fenpo.Core.Network;
 using Fenpo.Core.Settings;
 using Fenpo.Core.Transfers;
 using Fenpo.Transport;
@@ -208,6 +209,7 @@ public partial class App : Application
             WriteCrash(args.Message, args.Exception);
             GetService<ILogger<App>>().LogError(args.Exception, "Unhandled exception: {Message}", args.Message);
         };
+        NoteWindowErrors(GetService<ILogger<App>>());
     }
 
     /// <summary>
@@ -339,10 +341,10 @@ public partial class App : Application
         calls.AttachUi(dispatcher);
         GetService<ClipboardSync>().AttachUi(dispatcher);
         GetService<PcInputService>().AttachUi(dispatcher);
-        GetService<ScreenMirrorService>().StreamOpened += (sender, feed) => dispatcher.TryEnqueue(() => ShowScreenMirror(askPhone: false));
+        GetService<ScreenMirrorService>().StreamOpened += (sender, feed) => dispatcher.Post(() => ShowScreenMirror(askPhone: false));
         var control = GetService<PhoneControlService>();
         var banner = new ControlBannerWindow();
-        control.Changed += (sender, e) => dispatcher.TryEnqueue(() =>
+        control.Changed += (sender, e) => dispatcher.Post(() =>
         {
             if (!control.Active)
             {
@@ -353,7 +355,7 @@ public partial class App : Application
             var localization = GetService<LocalizationService>();
             banner.ShowText(localization.GetString(control.PhoneConnected ? "Control_Active" : "Control_Connecting"));
         });
-        AppInstance.GetCurrent().Activated += (sender, e) => dispatcher.TryEnqueue(() =>
+        AppInstance.GetCurrent().Activated += (sender, e) => dispatcher.Post(() =>
         {
             // A second "fenpo --send ..." (File Explorer's right-click command) arrives here from the new process.
             if (e.Data is Windows.ApplicationModel.Activation.ILaunchActivatedEventArgs launch && SendArguments(NativeMethods.SplitCommandLine(launch.Arguments)) is { Count: > 0 } paths)
@@ -364,7 +366,7 @@ public partial class App : Application
 
             ShowMainWindow();
         });
-        GetService<NotificationRouter>().OpenRequested += (sender, page) => dispatcher.TryEnqueue(() => ShowMainWindow(page));
+        GetService<NotificationRouter>().OpenRequested += (sender, page) => dispatcher.Post(() => ShowMainWindow(page));
         GetService<WindowWatchdog>().Watch(dispatcher, WinRT.Interop.WindowNative.GetWindowHandle(_window));
 
         // Started again by the watchdog: say so once, and stay in the tray if that is where Fenpo was.
@@ -440,6 +442,35 @@ public partial class App : Application
         }
 
         _ = GetService<FileTransferService>().SendAsync(paths);
+    }
+
+    // An error in work queued to the window's thread ends Fenpo without UnhandledException, and Windows' report does not
+    // say where it came from. These two kinds are rare there, so each leaves its place in the log.
+    private static void NoteWindowErrors(ILogger<App> logger)
+    {
+        var thread = Environment.CurrentManagedThreadId;
+        var left = 20;
+        var writing = false;
+
+        AppDomain.CurrentDomain.FirstChanceException += (_, args) =>
+        {
+            if (Environment.CurrentManagedThreadId != thread || writing || left == 0 || args.Exception is not (ObjectDisposedException or System.Runtime.InteropServices.COMException))
+            {
+                return;
+            }
+
+            writing = true;
+            left--;
+
+            try
+            {
+                logger.LogWarning("{Kind} 0x{Code:X8} on the window's thread: {Message}{NewLine}{Stack}", args.Exception.GetType().Name, args.Exception.HResult, args.Exception.Message, Environment.NewLine, Environment.StackTrace);
+            }
+            finally
+            {
+                writing = false;
+            }
+        };
     }
 
     private void WriteCrash(string message, Exception exception) => File.AppendAllText(_crashLog, $"{DateTimeOffset.Now:O} {message}{Environment.NewLine}{exception}{Environment.NewLine}");

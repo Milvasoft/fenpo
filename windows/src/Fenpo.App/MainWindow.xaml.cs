@@ -1,3 +1,4 @@
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.App.ViewModels;
 using Fenpo.App.Views;
@@ -63,7 +64,7 @@ public sealed partial class MainWindow : Window
         AppWindow.Closing += OnClosing;
         Navigation.SelectedItem = Navigation.MenuItems[0];
         Arrange();
-        settings.Changed += (sender, current) => DispatcherQueue.TryEnqueue(Arrange);
+        settings.Changed += (sender, current) => DispatcherQueue.Post(Arrange);
 
         if (!settings.Current.SetupCompleted)
         {
@@ -190,7 +191,7 @@ public sealed partial class MainWindow : Window
 
         var viewModel = App.GetService<PairingViewModel>();
         start(viewModel);
-        viewModel.Closed += (_, _) => DispatcherQueue.TryEnqueue(() =>
+        viewModel.Closed += (_, _) => DispatcherQueue.Post(() =>
         {
             viewModel.Dispose();
             PairingHost.Content = null;

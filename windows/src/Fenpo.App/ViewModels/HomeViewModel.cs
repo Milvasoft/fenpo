@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Media;
@@ -57,7 +58,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
         _transfersRefresh = _dispatcher.CreateTimer();
         _transfersRefresh.Interval = TimeSpan.FromMilliseconds(500);
         _transfersRefresh.IsRepeating = false;
-        _transfersRefresh.Tick += (sender, e) => ApplyTransfers();
+        _transfersRefresh.OnTick(() => ApplyTransfers());
         _transfers.Changed += OnTransfersChanged;
         _status = status;
         _notifications = notifications;
@@ -71,7 +72,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
 
         _clock = _dispatcher.CreateTimer();
         _clock.Interval = TimeSpan.FromSeconds(1);
-        _clock.Tick += (_, _) => Tick();
+        _clock.OnTick(() => Tick());
         _clock.Start();
 
         Arranged = settings.Current;
@@ -282,7 +283,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private Task JoinHotspotAsync() => _hotspot.JoinAsync();
 
-    private void OnHotspotChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(ApplyHotspot);
+    private void OnHotspotChanged(object? sender, EventArgs e) => _dispatcher.Post(ApplyHotspot);
 
     private void ApplyHotspot()
     {
@@ -314,11 +315,11 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private Task PreviousAsync() => _media.SendAsync(MediaCommand.PreviousTrack);
 
-    private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.TryEnqueue(() => ApplyStatus(status));
+    private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.Post(() => ApplyStatus(status));
 
-    private void OnNotificationsChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(ApplyNotifications);
+    private void OnNotificationsChanged(object? sender, EventArgs e) => _dispatcher.Post(ApplyNotifications);
 
-    private void OnTransfersChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(() =>
+    private void OnTransfersChanged(object? sender, EventArgs e) => _dispatcher.Post(() =>
     {
         if (!_transfersRefresh.IsRunning)
         {
@@ -338,7 +339,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
         NoTransfers = RecentTransfers.Count == 0;
     }
 
-    private void OnMediaChanged(object? sender, NowPlaying nowPlaying) => _dispatcher.TryEnqueue(() => ApplyMedia(nowPlaying));
+    private void OnMediaChanged(object? sender, NowPlaying nowPlaying) => _dispatcher.Post(() => ApplyMedia(nowPlaying));
 
     private void ApplyStatus(PhoneStatus status)
     {
@@ -363,7 +364,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
         OtherPhoneText = other.State == PhoneConnectionState.NotPaired ? string.Empty : _localization.Format("Phone_SwitchTo", PhoneStatusText.Name(other, _localization));
     }
 
-    private void OnSettingsChanged(object? sender, AppSettings settings) => _dispatcher.TryEnqueue(() =>
+    private void OnSettingsChanged(object? sender, AppSettings settings) => _dispatcher.Post(() =>
     {
         SetupOpen = settings.PairingLeftAt is not null;
 

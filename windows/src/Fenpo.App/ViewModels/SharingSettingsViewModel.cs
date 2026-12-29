@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.Core.Settings;
 using Fenpo.Transport;
@@ -204,7 +205,7 @@ public sealed partial class SharingSettingsViewModel : ObservableObject, IDispos
         PcNotificationApps = [.. s.PcNotificationApps.Select(a => string.Equals(a.Id, item.Id, StringComparison.OrdinalIgnoreCase) ? a with { Send = item.Send } : a)],
     });
 
-    private void OnSettingsChanged(object? sender, AppSettings current) => _dispatcher.TryEnqueue(() => Apply(current));
+    private void OnSettingsChanged(object? sender, AppSettings current) => _dispatcher.Post(() => Apply(current));
 
     private void Apply(AppSettings current)
     {

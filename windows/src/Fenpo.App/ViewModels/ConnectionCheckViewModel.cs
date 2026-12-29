@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.Core.Network;
 using Microsoft.UI.Dispatching;
@@ -34,7 +35,7 @@ public sealed partial class ConnectionCheckViewModel : ObservableObject, IDispos
         _localization = localization;
         _channel.Ask();
         _poll.Interval = TimeSpan.FromSeconds(3);
-        _poll.Tick += (sender, e) => _ = RefreshAsync(fresh: false);
+        _poll.OnTick(() => _ = RefreshAsync(fresh: false));
         _poll.Start();
         _ = RefreshAsync(fresh: true);
     }
