@@ -19,6 +19,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -92,13 +93,14 @@ fun PcCommandsRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     PcCommandsScreen(
         state = state,
         onBack = onBack,
         onRun = { command ->
             scope.launch {
-                val message = context.getString(viewModel.run(command).message(), command.name)
+                val message = resources.getString(viewModel.run(command).message(), command.name)
                 Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
             }
         },
