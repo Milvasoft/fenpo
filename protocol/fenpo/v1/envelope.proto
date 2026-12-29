@@ -11,6 +11,7 @@ import "fenpo/v1/media.proto";
 import "fenpo/v1/messages.proto";
 import "fenpo/v1/pc_input.proto";
 import "fenpo/v1/camera.proto";
+import "fenpo/v1/capture.proto";
 import "fenpo/v1/screen.proto";
 import "fenpo/v1/video.proto";
 import "fenpo/v1/notification.proto";
@@ -77,6 +78,11 @@ message Envelope {
     MediaStreamOpen media_stream_open = 64;
     RequestKeyFrame request_key_frame = 65;
 
+    // 66-68: a photo or a document for the PC
+    CaptureRequest capture_request = 66;
+    CaptureStatus capture_status = 67;
+    CaptureCancel capture_cancel = 68;
+
     // 70-79: the PC's shared folders on the phone, and the phone's on the PC
     FolderListRequest folder_list_request = 70;
     FolderListing folder_listing = 71;
@@ -130,11 +136,11 @@ message Envelope {
     HotspotStatus hotspot_status = 122;
   }
 
-  // 66-69 camera additions, 78-79 folder additions, 84-89 screen mirror additions, 99 notification additions,
+  // 69 camera additions, 78-79 folder additions, 84-89 screen mirror additions, 99 notification additions,
   // 107-109 message additions, 117-119 photo additions, 123-129 hotspot additions.
   // 130-139 were unlocking the PC with the phone, dropped (DECISIONS #40); never reuse them.
   // Defined in later phases.
-  reserved 66 to 69;
+  reserved 69;
   reserved 78 to 79;
   reserved 84 to 89;
   reserved 99;

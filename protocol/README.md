@@ -16,6 +16,7 @@ Single source of truth for every message exchanged between Fenpo apps. Windows (
 | `fenpo/v1/pc_input.proto` | The phone as the PC's touchpad, keyboard and presentation remote |
 | `fenpo/v1/video.proto` | Media connections: formats, `MediaStreamOpen`, `StreamPacket` |
 | `fenpo/v1/camera.proto` | The phone as a webcam |
+| `fenpo/v1/capture.proto` | A photo or a scanned document the PC asks for |
 | `fenpo/v1/screen.proto` | The phone's screen on the PC, with control (Android) |
 | `fenpo/v1/notification.proto` | Notification mirroring from Android phones |
 | `fenpo/v1/pc_notification.proto` | The PC's notifications on the phone |
@@ -167,6 +168,20 @@ Only Android phones send their notifications over the Fenpo channel (`CAPABILITY
 - Android opens the camera only after a tap on the phone: the phone answers `CameraStatus` `WAITING_FOR_TAP` and shows a "Start camera" notification, then reports `STARTING` with `stream_id`, opens the media connection and reports `STREAMING`.
 - The camera's microphone needs a virtual microphone on the PC, which Windows offers only through an audio driver; until the PC has one it does not ask for audio in `accepted`.
 - `CameraSettingsChange` goes both ways for facing, zoom, microphone and center stage; the phone confirms what it applied with `CameraStatus`. Either side may send `CameraStop`; the phone then reports `STOPPED` and closes the media connection.
+
+## A photo or a document for the PC
+
+- `CAPABILITY_CAPTURE` is the phone's. `CaptureRequest` goes on the best open channel. The phone shows a notification, or
+  its camera when Fenpo is on the screen; it never takes a picture without its user.
+- `CaptureStatus` says where it is: `WAITING_FOR_TAP`, `OPEN`, and `CANCELLED` or `FAILED` when nothing will come. After
+  `OPEN` the PC sees to Wi‑Fi (`WifiWanted`), because the file goes over Wi‑Fi only. A photo is one JPEG, a document one
+  PDF. Either comes as a `TransferOffer` with the request's `transfer_id`, which the PC accepts without asking. The phone
+  waits up to a minute for Wi‑Fi before it reports `FAILED`.
+- While the PC waits, it sends the same request again after each `Hello` of that phone, for a phone that was away or was
+  restarted. The phone knows the request by its `transfer_id`: it repeats its last `CaptureStatus` and does not ask its
+  user twice, and it does not answer at all while the file is on its way.
+- Both sides give up after 10 minutes. A PC that gave up answers a later `WAITING_FOR_TAP` or `OPEN` with `CaptureCancel`
+  and declines the offer.
 
 ## Screen mirroring (Android)
 
