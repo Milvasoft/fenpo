@@ -172,6 +172,13 @@ struct HandshakeTests {
         #expect(hello.osVersion == "iOS 27.0.1")
         #expect(hello.model == "iPhone14,5")
         #expect(hello.protocolVersions == [1])
+        #expect(hello.sessionRole == .app)
+    }
+
+    @Test
+    func extensionsNameThemselves() {
+        let hello = Handshake.makeHello(deviceID: "phone", deviceName: "iPhone", appVersion: "0.1.0", role: .share)
+        #expect(hello.sessionRole == .share)
     }
 
     @Test

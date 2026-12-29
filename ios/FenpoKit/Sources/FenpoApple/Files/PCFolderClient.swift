@@ -32,7 +32,7 @@ public final class PCFolderClient {
     /// Creates a client with its own channel.
     public init() {
         store = PairedPCStore()
-        wifi = WiFiChannel(client: DataChannelClient(store: store))
+        wifi = WiFiChannel(client: DataChannelClient(store: store, role: .files))
         transfers = FileTransferService(wifi: wifi)
         wifi.onEnvelope = { [weak self] envelope in
             self?.handle(envelope)

@@ -112,6 +112,7 @@ public final class LivePairing: PairingProviding {
         request.deviceID = LocalDevice.deviceID
         request.deviceName = UIDevice.current.name
         request.platform = .ios
+        request.highestFailure = PairingFailureReason.highestFailure
         let result = try await answer(to: sequencer.envelope(.pairingRequest(request)), on: connection)
         guard result.accepted else {
             log.info("The PC declined: \(String(describing: result.failure))")

@@ -3448,6 +3448,40 @@
         }
       }
     },
+    "pairing.failure.otherKey.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo on this iPhone was set up again, so the old pairing doesn’t fit any more. In Fenpo on your PC, open Settings › Device, choose Remove pairing for this iPhone, then scan a new code."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu iPhone’daki Fenpo yeniden kurulmuş, eski eşleşme artık tutmuyor. Bilgisayarındaki Fenpo’da Ayarlar › Cihaz’ı aç, bu iPhone için Eşleştirmeyi kaldır’ı seç, sonra yeni bir kod okut."
+          }
+        }
+      }
+    },
+    "pairing.failure.otherKey.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC knows this iPhone from before"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarın bu iPhone’u önceden tanıyor"
+          }
+        }
+      }
+    },
     "pairing.failure.otherPC.message": {
       "extractionState": "manual",
       "localizations": {

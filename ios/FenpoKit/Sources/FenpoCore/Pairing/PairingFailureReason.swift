@@ -30,6 +30,9 @@ public enum PairingFailureReason: Error, Equatable, Hashable, Sendable, CaseIter
     /// Nobody answered the question on the PC.
     case noAnswer
 
+    /// The PC knows this iPhone with another key: its user has to remove the iPhone there first.
+    case otherKey
+
     /// The PC and the iPhone speak different protocol versions.
     case versionMismatch
 
@@ -57,8 +60,12 @@ public enum PairingFailureReason: Error, Equatable, Hashable, Sendable, CaseIter
     /// Anything else.
     case general
 
-    /// Reason for the PC's answer. New values of `PairingFailure` get their reason here; until then
-    /// they are `general`, which leads to scanning a new code.
+    /// The highest `PairingFailure` this build tells apart, announced as `PairingRequest.highest_failure`.
+    /// The PC sends a newer one as `REJECTED_BY_USER`.
+    public static let highestFailure = UInt32(Fenpo_V1_PairingFailure.otherKey.rawValue)
+
+    /// Reason for the PC's answer. A value this build does not know is `general`, which leads to
+    /// scanning a new code. With a new value, `highestFailure` has to grow too.
     /// - Parameter failure: `PairingResult.failure`.
     public init(_ failure: Fenpo_V1_PairingFailure) {
         switch failure {
@@ -68,7 +75,11 @@ public enum PairingFailureReason: Error, Equatable, Hashable, Sendable, CaseIter
             self = .refused
         case .protocolMismatch:
             self = .versionMismatch
-        default:
+        case .noAnswer:
+            self = .noAnswer
+        case .otherKey:
+            self = .otherKey
+        case .unspecified, .UNRECOGNIZED:
             self = .general
         }
     }

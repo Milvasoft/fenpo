@@ -23,6 +23,8 @@ extension PairingFailureReason {
             "pairing.failure.refused.title"
         case .noAnswer:
             "pairing.failure.noAnswer.title"
+        case .otherKey:
+            "pairing.failure.otherKey.title"
         case .versionMismatch:
             "pairing.failure.version.title"
         case .connectionLost:
@@ -65,6 +67,8 @@ extension PairingFailureReason {
             "pairing.failure.refused.message"
         case .noAnswer:
             "pairing.failure.noAnswer.message"
+        case .otherKey:
+            "pairing.failure.otherKey.message"
         case .versionMismatch:
             "pairing.failure.version.message"
         case .connectionLost:

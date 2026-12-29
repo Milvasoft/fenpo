@@ -167,7 +167,7 @@ public final class ScreenBroadcaster: @unchecked Sendable {
 final class ScreenChannel {
     struct Unsupported: Error {}
 
-    private let wifi = WiFiChannel(client: DataChannelClient())
+    private let wifi = WiFiChannel(client: DataChannelClient(role: .broadcast))
     private var sender: MediaSender?
     private var streamID = ""
     private let onStop: (String) -> Void

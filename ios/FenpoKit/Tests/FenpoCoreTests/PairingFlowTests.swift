@@ -9,10 +9,22 @@ struct PairingFailureReasonTests {
         (.tokenInvalid, .codeExpired),
         (.rejectedByUser, .refused),
         (.protocolMismatch, .versionMismatch),
+        (.noAnswer, .noAnswer),
+        (.otherKey, .otherKey),
         (.UNRECOGNIZED(99), .general),
     ] as [(Fenpo_V1_PairingFailure, PairingFailureReason)])
     func pcAnswers(failure: Fenpo_V1_PairingFailure, reason: PairingFailureReason) {
         #expect(PairingFailureReason(failure) == reason)
+    }
+
+    /// The PC sends only failures up to the announced value, so every value up to it needs a reason.
+    @Test
+    func everyAnnouncedFailureHasAReason() {
+        #expect(PairingFailureReason.highestFailure == 6)
+        for value in 1...PairingFailureReason.highestFailure {
+            let failure = Fenpo_V1_PairingFailure(rawValue: Int(value))
+            #expect(failure.map(PairingFailureReason.init(_:)) != .general)
+        }
     }
 
     @Test(arguments: [

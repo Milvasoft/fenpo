@@ -90,13 +90,15 @@ public enum Handshake {
     ///   - osVersion: e.g. "iOS 27.0.1".
     ///   - model: Hardware model identifier, e.g. "iPhone14,5".
     ///   - capabilities: Offered features.
+    ///   - role: Which part of the app opens the session. The PC sends its own messages to the app's.
     public static func makeHello(
         deviceID: String,
         deviceName: String,
         appVersion: String,
         osVersion: String = "",
         model: String = "",
-        capabilities: [Fenpo_V1_Capability] = phoneCapabilities
+        capabilities: [Fenpo_V1_Capability] = phoneCapabilities,
+        role: Fenpo_V1_SessionRole = .app
     ) -> Fenpo_V1_Hello {
         var hello = Fenpo_V1_Hello()
         hello.deviceID = deviceID
@@ -107,6 +109,7 @@ public enum Handshake {
         hello.capabilities = capabilities
         hello.osVersion = osVersion
         hello.model = model
+        hello.sessionRole = role
         return hello
     }
 

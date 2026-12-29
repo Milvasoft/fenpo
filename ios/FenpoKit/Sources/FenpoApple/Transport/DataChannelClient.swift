@@ -6,14 +6,16 @@ import UIKit
 
 extension LocalDevice {
     /// This phone's `Hello`.
+    /// - Parameter role: Which part of the app opens the session.
     @MainActor
-    public static func makeHello() -> Fenpo_V1_Hello {
+    public static func makeHello(role: Fenpo_V1_SessionRole = .app) -> Fenpo_V1_Hello {
         Handshake.makeHello(
             deviceID: deviceID,
             deviceName: UIDevice.current.name,
             appVersion: appVersion,
             osVersion: osVersion,
-            model: model
+            model: model,
+            role: role
         )
     }
 }
@@ -44,11 +46,17 @@ public struct DataChannel: Sendable {
 public struct DataChannelClient: Sendable {
     private let store: PairedPCStore
     private let identityStore: DeviceIdentityStore
+    private let role: Fenpo_V1_SessionRole
 
     /// Creates the client.
-    public init(store: PairedPCStore = PairedPCStore(), identityStore: DeviceIdentityStore = DeviceIdentityStore()) {
+    /// - Parameters:
+    ///   - store: Where the pairing is.
+    ///   - identityStore: Where this phone's certificate is.
+    ///   - role: Which part of the app opens the sessions; every extension names itself.
+    public init(store: PairedPCStore = PairedPCStore(), identityStore: DeviceIdentityStore = DeviceIdentityStore(), role: Fenpo_V1_SessionRole = .app) {
         self.store = store
         self.identityStore = identityStore
+        self.role = role
     }
 
     /// Connects to the paired PC at whichever address answers first and exchanges `Hello`.
@@ -88,7 +96,7 @@ public struct DataChannelClient: Sendable {
     /// Exchanges `Hello` on a connection whose certificate matched.
     @MainActor
     private func greet(on connection: TLSControlConnection, record: PairedPCRecord) async throws -> DataChannel {
-        let hello = LocalDevice.makeHello()
+        let hello = LocalDevice.makeHello(role: role)
         var sequencer = EnvelopeSequencer()
         try await connection.send(sequencer.envelope(.hello(hello)))
         let answer = try await withTimeout(.seconds(5)) {
@@ -144,35 +152,31 @@ public struct DataChannelClient: Sendable {
     /// - Parameter url: Link to open on the PC.
     @MainActor
     public func openOnPC(_ url: URL) async throws {
-        var channel = try await connect()
-        let connection = channel.connection
-        defer {
-            Task {
-                await connection.cancel()
-            }
-        }
-        guard channel.session.supports(.openURL) else {
-            throw FenpoActionError.notConnected
-        }
         var message = Fenpo_V1_OpenUrl()
         message.url = url.absoluteString
-        try await connection.send(channel.sequencer.envelope(.openURL(message)))
+        try await sendOnce(.openURL(message), needing: .openURL)
     }
 
     /// Puts something on the PC's clipboard over a short-lived Wi-Fi connection (share extension).
     /// - Parameter payload: Text, link or image.
+    @MainActor
     public func sendClipboard(_ payload: ClipboardPayload) async throws {
-        var channel = try await connect()
-        let connection = channel.connection
+        try await sendOnce(.clipboard(payload.item()), needing: .clipboard)
+    }
+
+    /// Opens a channel for one message. A large image can take a while: the channel answers the PC's
+    /// pings meanwhile, else the PC would close it.
+    @MainActor
+    private func sendOnce(_ body: Fenpo_V1_Envelope.OneOf_Body, needing capability: Fenpo_V1_Capability) async throws {
+        let wifi = WiFiChannel(client: self)
+        try await wifi.connectIfNeeded()
         defer {
-            Task {
-                await connection.cancel()
-            }
+            wifi.disconnect()
         }
-        guard channel.session.supports(.clipboard) else {
+        guard wifi.session?.supports(capability) == true else {
             throw FenpoActionError.unsupportedByPC
         }
-        try await connection.send(channel.sequencer.envelope(.clipboard(payload.item())))
+        try await wifi.send(body)
     }
 }
 #endif

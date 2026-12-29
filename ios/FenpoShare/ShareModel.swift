@@ -49,7 +49,7 @@ final class ShareModel {
     private(set) var progress: (done: UInt64, total: UInt64)?
 
     private let items: [NSExtensionItem]
-    private let client = DataChannelClient()
+    private let client = DataChannelClient(role: .share)
     private var wifi: WiFiChannel?
     private var transfers: FileTransferService?
     private let log = FenpoLog("Share")
