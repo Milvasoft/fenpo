@@ -3,8 +3,15 @@ package com.fenpo.android.feature.home
 import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -29,6 +36,7 @@ import androidx.lifecycle.viewModelScope
 import com.fenpo.android.core.connection.ConnectionStatus
 import com.fenpo.android.core.connection.PcMessenger
 import com.fenpo.android.core.connection.commands.PcCommands
+import com.fenpo.android.core.designsystem.component.ColorTile
 import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.FenpoListRow
 import com.fenpo.android.core.designsystem.component.FenpoSubTopBar
@@ -179,23 +187,41 @@ fun PcCommandsScreen(
     }
 }
 
+/** The PC's commands as a board, in the order they have there. */
 @Composable
 private fun Commands(
     commands: List<PcCommand>,
     onClick: (PcCommand) -> Unit,
 ) {
-    FenpoCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-        commands.forEachIndexed { index, command ->
-            if (index > 0) RowDivider()
-            FenpoListRow(
-                title = command.name,
-                supporting = if (command.confirm) stringResource(R.string.commands_asks) else null,
-                leading = { IconTile(FenpoIcons.Play) },
-                modifier = Modifier.clickable { onClick(command) },
-            )
+    BoxWithConstraints(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        val columns = ((maxWidth + GAP) / (NARROWEST + GAP)).toInt().coerceAtLeast(1)
+        Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
+            commands.chunked(columns).forEach { row ->
+                Row(
+                    modifier = Modifier.height(IntrinsicSize.Max),
+                    horizontalArrangement = Arrangement.spacedBy(GAP),
+                ) {
+                    row.forEach { command ->
+                        ColorTile(
+                            icon = command.iconRes(),
+                            label = command.name,
+                            tone = command.tone(),
+                            onClick = { onClick(command) },
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                            detail = if (command.confirm) stringResource(R.string.commands_asks) else null,
+                        )
+                    }
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
         }
     }
 }
+
+private val GAP = 12.dp
+
+/** Three next to each other on a phone. */
+private val NARROWEST = 104.dp
 
 @Composable
 private fun Note(

@@ -409,6 +409,7 @@ Kod, birim testleri ve ekran görüntüleri var; hiçbiri cihazda denenmedi. Win
 | C63 | Ayarlar > PC’den parlaklık ve ses: iki izni de ver; PC’den parlaklığı, zil ve alarm sesini, zil modunu değiştir; sonra telefondan değiştir | İki yönde de bir saniye içinde aynı olur; parlaklık çubuğu iki cihazda aynı yerdedir. Sessiz, bazı telefonlarda Rahatsız Etmeyin’i de açar |
 | C64 | İki izni geri al, PC’den parlaklığı ve sessizi dene | Telefonda bir şey değişmez, PC izin gerektiğini söyler; sesler çalışır |
 | C65 | PC sekmesini aç, sona in; PC’de Görev Yöneticisi ile karşılaştır; sonra başka sekmeye geç | Sayılar yakındır ve 2 saniyede bir yenilenir; sekmeden çıkınca PC ölçmeyi bırakır |
+| C66 | PC’de komutlara simge ve renk ver, sırasını değiştir; telefonda PC > Komutlar | Pano aynı sıra, simge ve renkte; “önce sor” işaretli komut dokununca sorar |
 
 ### Sonuçlar (16 Ekim, Galaxy S10+ SM-G975F, Android 12 / API 31, One UI; PC'de S4 PeripheralSpike, MediaTek adaptör)
 
@@ -553,5 +554,6 @@ Yeni kütüphane yok. Kararlar:
 | Aktarımı duraklatma | İki yönde, iki cihazdan da; listede, aktarımın kendi sayfasında ve bildirimde. Veri bağlantısı kapanır, gelen kısım durur, 10 dakika ve 1 saatlik süreler işlemez; bir gün sonunda iptal sayılır. PC uzaktayken duraklatılırsa PC dönünce söylenir. Duraklatılmışken gelen teklif alınmaz, PC’ye duraklatıldığı yeniden bildirilir. Yalnız kaldığı yerden sürebilen aktarımlarda ve PC bunu biliyorsa görünür. Fenpo telefonda kapanırsa aktarım eskisi gibi biter. |
 | PC’den parlaklık, zil ve alarm sesi, zil modu | Sesler ve titreşim izin istemez. Parlaklık için “sistem ayarlarını değiştirme”, sessiz için “Rahatsız Etmeyin” erişimi gerekir; ikisi de isteğe bağlıdır, Ayarlar > PC’den parlaklık ve ses sayfasında verilir ve eksik izin sayılmaz. İzin yoksa PC bunu görür. Parlaklık yüzdesi Android’in kendi çubuğundaki yerdir (HLG eğrisi), ham değer değil. Yalnız `CAPABILITY_NOTES` sunan PC’ye gönderilir: PC’nin bu iş için ayrı bir yeteneği yok |
 | PC’nin durumu (işlemci, bellek, sürücüler, pil) | PC sekmesinin sonunda, yalnız sekme ekrandayken; sekmeden çıkınca ya da ekran kapanınca PC’ye “dur” denir. 8 saniye haber gelmezse kart kaybolur, eski sayı gösterilmez. GB 1024 tabanlı: Windows’un Dosya Gezgini ile aynı sayı görünsün |
+| PC komutları bir pano | Liste yerine renkli düğmeler, bir telefonda yan yana üç; sıra, simge ve renk PC’den. PC renk seçmediyse komutun kimliğinden hesaplanır, böylece liste değişince renk değişmez. Bilinmeyen simge yerine “oynat” |
 
 Erişilebilirlik açıklaması ilk açılışta kaldı: Play'in güncel kuralı doğrulanamadı.

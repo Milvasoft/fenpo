@@ -45,7 +45,7 @@ class PcCommands
             try {
                 messenger.incoming.collect { envelope ->
                     when (val body = envelope.body) {
-                        is Envelope.Body.PcCommandList -> _commands.value = body.value.commands
+                        is Envelope.Body.PcCommandList -> _commands.value = shown(body.value.commands)
                         is Envelope.Body.PcCommandResult -> waiting.remove(body.value.id)?.complete(body.value)
                         else -> Unit
                     }
@@ -55,6 +55,14 @@ class PcCommands
                 _commands.value = emptyList()
             }
         }
+
+        /** Within what fits a screen; the PC allows 20 commands with 40 letters. */
+        private fun shown(commands: List<PcCommand>) =
+            commands
+                .filter { it.id.isNotEmpty() && it.name.isNotBlank() }
+                .distinctBy { it.id }
+                .take(MOST)
+                .map { it.copy(name = it.name.trim().take(LONGEST_NAME)) }
 
         /**
          * Runs the command with [id] on the PC.
@@ -77,6 +85,8 @@ class PcCommands
 
         private companion object {
             const val TAG = "FenpoCommands"
+            const val MOST = 100
+            const val LONGEST_NAME = 80
             val ANSWER_TIMEOUT = 15.seconds
         }
     }

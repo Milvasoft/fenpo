@@ -157,13 +157,23 @@ class HomeScreenshotTest {
             )
         }
 
-    private val shutDown = PcCommand(id = "2", name = "Bilgisayarı kapat", confirm = true)
+    private val shutDown = PcCommand(id = "2", name = "Bilgisayarı kapat", confirm = true, icon = "power", color = 1)
 
     @Test
     fun commands() =
         captureScreenVariants("commands") {
             val list =
-                listOf(PcCommand(id = "1", name = "Yedekle"), shutDown, PcCommand(id = "3", name = "Işıkları aç"))
+                listOf(
+                    PcCommand(id = "1", name = "Yedekle"),
+                    shutDown,
+                    PcCommand(id = "3", name = "Işıkları aç", icon = "light", color = 8),
+                    PcCommand(id = "4", name = "Çalışma müziği", icon = "music", color = 6),
+                    PcCommand(id = "5", name = "Proje klasörü", icon = "folder", color = 4),
+                    PcCommand(id = "6", name = "Toplantı için mikrofonu kapat ve başlat", icon = "mic", color = 2),
+                    PcCommand(id = "7", name = "Derle", icon = "code", color = 5),
+                    PcCommand(id = "8", name = "Oyun modu", icon = "game", color = 3),
+                    PcCommand(id = "9", name = "Uyku", icon = "moon", color = 7),
+                )
             PcCommandsScreen(state = PcCommandsUiState.Ready(list), onBack = {}, onRun = {})
         }
 

@@ -83,7 +83,7 @@
     <string name="permissions_reminder_skip">Şimdi değil</string>
     <string name="commands_title">Komutlar</string>
     <string name="commands_summary">PC’de hazırladığın komutları çalıştır</string>
-    <string name="commands_asks">Çalıştırmadan önce sorar</string>
+    <string name="commands_asks">Önce sorar</string>
     <string name="commands_run">Çalıştır</string>
     <string name="commands_cancel">Vazgeç</string>
     <string name="commands_confirm_title">“%1$s” çalıştırılsın mı?</string>

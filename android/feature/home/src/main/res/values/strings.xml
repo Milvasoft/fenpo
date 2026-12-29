@@ -84,7 +84,7 @@
     <string name="permissions_reminder_skip">Not now</string>
     <string name="commands_title">Commands</string>
     <string name="commands_summary">Run what you set up on your PC</string>
-    <string name="commands_asks">Asks before it runs</string>
+    <string name="commands_asks">Asks first</string>
     <string name="commands_run">Run</string>
     <string name="commands_cancel">Cancel</string>
     <string name="commands_confirm_title">Run “%1$s”?</string>
