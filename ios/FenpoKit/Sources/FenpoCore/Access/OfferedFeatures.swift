@@ -5,6 +5,7 @@ public enum OfferedFeatures {
     private static let needs: [(feature: Feature, capability: Fenpo_V1_Capability, needsWiFi: Bool)] = [
         (.pcSound, .pcSound, true),
         (.pcScreen, .pcScreen, true),
+        (.notes, .notes, true),
     ]
 
     /// Finds them.

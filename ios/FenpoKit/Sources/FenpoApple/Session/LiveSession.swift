@@ -189,6 +189,7 @@ public final class FenpoServices {
     public let photoBackup: PhotoBackup
     public let pcSound: PcSoundService
     public let pcScreen: PcScreenService
+    public let notes: NotesService
     public let browser = PCBrowser()
 
     /// Called whenever the channel state, the PC's status or a transfer changes.
@@ -249,6 +250,7 @@ public final class FenpoServices {
         photoBackup = PhotoBackup(wifi: wifi, transfers: transfers, store: pairedStore)
         pcSound = PcSoundService(wifi: wifi)
         pcScreen = PcScreenService(wifi: wifi)
+        notes = NotesService(wifi: wifi)
 
         central.onEnvelope = { [weak self] envelope in
             self?.route(envelope, from: .bluetooth)
@@ -387,6 +389,9 @@ public final class FenpoServices {
         }
         ringer.isSpeakerInUse = { [weak self] in
             self?.pcSound.isOn == true
+        }
+        notes.onChange = { [weak self] in
+            self?.onChange?()
         }
         pcScreen.onChange = { [weak self] in
             self?.onChange?()
@@ -656,6 +661,7 @@ public final class FenpoServices {
         case .wifi:
             photoBackup.connected()
             pcScreen.connected()
+            notes.connected()
         case .bluetooth:
             backUpPhotosInBackground()
         }
@@ -808,6 +814,9 @@ public final class FenpoServices {
             return
         }
         if pcScreen.handle(envelope) {
+            return
+        }
+        if notes.handle(envelope) {
             return
         }
         if photos.handle(envelope, from: channel) {

@@ -94,6 +94,7 @@ public enum Handshake {
         .capture,
         .pcSound,
         .pcScreen,
+        .notes,
     ]
 
     /// Builds this device's `Hello`.

@@ -16,6 +16,7 @@ final class AppModel {
         case touchpad
         case presenter
         case commands
+        case notes
     }
 
     /// Tabs of the root tab bar.
@@ -71,6 +72,8 @@ final class AppModel {
     private let photoBackup: PhotoBackup?
     private let pcSound: PcSoundService?
 
+    private let notesService: NotesService?
+
     /// The PC's screen; `nil` in previews.
     let pcScreen: PcScreenService?
 
@@ -111,6 +114,9 @@ final class AppModel {
 
     /// Where the PC's sound on this iPhone stands.
     private(set) var pcSoundPhase = PcSoundSession.Phase.off
+
+    /// The user's notes to themselves, the last changed first.
+    private(set) var notes: [Note] = []
 
     /// The PC's screen as it stands.
     var pcScreenState = PcScreenService.State()
@@ -176,6 +182,7 @@ final class AppModel {
     ///   - photoBackup: Photo backup to the PC; `nil` in previews.
     ///   - pcSound: The PC's sound; `nil` in previews.
     ///   - pcScreen: The PC's screen; `nil` in previews.
+    ///   - notes: Notes to yourself; `nil` in previews, which have samples.
     ///   - watchesClipboard: Offers or sends a new clipboard when Fenpo comes to the front; off in
     ///     previews and screenshot scenes.
     init(
@@ -193,6 +200,7 @@ final class AppModel {
         photoBackup: PhotoBackup? = nil,
         pcSound: PcSoundService? = nil,
         pcScreen: PcScreenService? = nil,
+        notes: NotesService? = nil,
         watchesClipboard: Bool = false
     ) {
         self.session = session
@@ -209,6 +217,8 @@ final class AppModel {
         self.photoBackup = photoBackup
         self.pcSound = pcSound
         self.pcScreen = pcScreen
+        notesService = notes
+        self.notes = notes?.items ?? SampleSession.notes()
         self.watchesClipboard = watchesClipboard
         capture?.onGivenUp = { [weak self] in
             self?.show(Toast(message: "capture.givenUp", isError: false))
@@ -340,6 +350,9 @@ final class AppModel {
         if let pcSound, pcSoundPhase != pcSound.phase {
             pcSoundPhase = pcSound.phase
         }
+        if let notesService, notes != notesService.items {
+            notes = notesService.items
+        }
         if let pcScreen, pcScreenState != pcScreen.state {
             pcScreenState = pcScreen.state
         }
@@ -434,6 +447,27 @@ final class AppModel {
                 show(Toast(message: "action.error.generic", isError: true))
             }
         }
+    }
+
+    /// Writes a note or changes one, here and on the PC; an empty text deletes it.
+    /// - Returns: Whether it was kept.
+    @discardableResult
+    func writeNote(_ id: String?, _ text: String) -> Bool {
+        guard let notesService else {
+            return true
+        }
+        let isKept = notesService.write(id, text)
+        notes = notesService.items
+        if !isKept {
+            show(Toast(message: "notes.notKept", isError: true))
+        }
+        return isKept
+    }
+
+    /// Copies a note on this iPhone.
+    func copyNote(_ note: Note) {
+        UIPasteboard.general.string = note.text
+        show(Toast(message: "notes.copied", isError: false))
     }
 
     /// Turns the PC's sound on this iPhone on or off.

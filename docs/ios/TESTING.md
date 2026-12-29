@@ -355,6 +355,10 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G62 | İki monitörlü PC’de monitör düğmesinden ötekini seçin | 2 saniyede öteki monitör gelir, dokunmalar o monitöre gider |
 | G63 | Ekran açıkken: PC’yi kilitleyin; ayarı PC’den kapatın; Wi‑Fi’ı 10 saniye kapatıp açın; Fenpo’dan çıkıp dönün | İlk ikisinde ne olduğu ve ne yapılacağı yazar, Yeniden dene çalışır. Wi‑Fi gelince ve Fenpo’ya dönünce ekran kendiliğinden yeniden açılır |
 | G64 | PC’de 5 dakika hiçbir şey oynatmadan ekranı açık bırakın, sonra video oynatın | iPhone uykuya geçmez, resim donuk kalmaz, videoda akıcıdır; bozuk kareler kalmaz |
+| G65 | PC sekmesi › **Notlar**: bir not yaz, PC’de Fenpo › Notlar’a bak; PC’de değiştir, sil, yeni not yaz | Her değişiklik birkaç saniyede öteki yanda görünür, son değişen en üsttedir |
+| G66 | Wi‑Fi’ı kapatıp iPhone’da bir notu, PC’de aynı notu değiştirin; birini silin; Wi‑Fi’ı açın | Son değişiklik iki yanda da kalır, silinen iki yandan da gider |
+| G67 | Notu kopyalayın; silip **Geri al**’a dokunun; çok uzun bir yazı yapıştırın (4.000 karakterden fazla) | Kopya panoda olur. Geri alınan not PC’de de döner. Uzun yazıda uyarı çıkar, kaydetme kapalıdır |
+| G68 | Eşleştirmeyi kaldırıp yeniden eşleştirin; bir de iPhone’u yeniden başlatıp kilidi açmadan PC’yi yaklaştırın, sonra açın | Notlar yerindedir, hiçbiri kaybolmaz |
 
 ## Pano, Fenpo'yu açmadan
 

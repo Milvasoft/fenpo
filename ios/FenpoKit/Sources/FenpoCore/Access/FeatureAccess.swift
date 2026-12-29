@@ -14,6 +14,7 @@ public enum Feature: String, CaseIterable, Sendable {
     case pcMedia
     case pcSound
     case pcScreen
+    case notes
     case hotspot
     case focusSync
 }

@@ -41,6 +41,19 @@ public actor SampleSession: SessionProviding {
         current = .unpaired
     }
 
+    /// Notes for previews and screenshots.
+    /// - Parameters:
+    ///   - now: Reference time.
+    ///   - turkish: Turkish demo content; by default from the preferred language.
+    public static func notes(now: Date = .now, turkish: Bool = Locale.preferredLanguages.first?.hasPrefix("tr") ?? false) -> [Note] {
+        let texts = turkish ? ["Yarın 10.00 toplantı, sunumu yanına al", "Süt, ekmek, limon"] : ["Meeting tomorrow at 10, bring the slides", "Milk, bread, lemons"]
+        let time = Int64(now.timeIntervalSince1970 * 1_000)
+        return texts.enumerated().map { index, text in
+            let written = time - Int64(index + 1) * 3_600_000
+            return Note(id: "sample-\(index)", text: text, createdMs: written, editedMs: written, writtenOn: index == 0 ? "PC" : "iPhone")
+        }
+    }
+
     /// The paired state from the design, with demo content in the app's language: no real names,
     /// people, songs or other apps' trademarks, since the App Store screenshots show it.
     /// - Parameters:
@@ -84,7 +97,7 @@ public actor SampleSession: SessionProviding {
                 PCCommand(id: "2", name: demo.commands[1], asksFirst: true),
             ],
             runsCommands: true,
-            offered: [.pcSound, .pcScreen]
+            offered: [.pcSound, .pcScreen, .notes]
         )
     }
 

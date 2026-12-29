@@ -48,6 +48,8 @@ struct PCView: View {
 
                             pcOnPhone
 
+                            notes
+
                             SectionCaption(title: "pc.section.remote")
                                 .fenpoAppear(2)
                             CardRows {
@@ -148,6 +150,8 @@ struct PCView: View {
                     PresenterView()
                 case .commands:
                     PCCommandsView()
+                case .notes:
+                    NotesView()
                 }
             }
         }
@@ -189,6 +193,22 @@ extension PCView {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fenpoAppear(2)
             }
+        }
+    }
+
+    /// Also without a PC that keeps notes, once there are some: they are the user's.
+    @ViewBuilder
+    private var notes: some View {
+        if model.snapshot.offered.contains(.notes) || !model.notes.isEmpty {
+            SectionCaption(title: "pc.section.shared")
+                .fenpoAppear(2)
+            CardRows {
+                NavigationLink(value: AppModel.PCScreen.notes) {
+                    LinkRow(icon: .symbol("note.text"), color: .leaf, title: "notes.title")
+                }
+                .buttonStyle(.fenpoRow)
+            }
+            .fenpoAppear(2)
         }
     }
 
