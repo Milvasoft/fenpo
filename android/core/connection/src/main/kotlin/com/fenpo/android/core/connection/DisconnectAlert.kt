@@ -1,10 +1,13 @@
 package com.fenpo.android.core.connection
 
 import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
-import android.os.Handler
-import android.os.Looper
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.SystemClock
+import androidx.core.content.ContextCompat
 import com.fenpo.android.core.data.pc.PairedPcRepository
 import com.fenpo.android.core.data.settings.SettingsRepository
 import dagger.Binds
@@ -58,24 +61,48 @@ internal class DisconnectAlert
             }
         }
 
-        /** An alarm, because a plain delay stands still while the phone sleeps. */
+        /**
+         * An alarm, because a plain delay stands still while the phone sleeps, and one that may ring in
+         * Doze: a phone lying still would otherwise tell hours later. Android may move it by some minutes.
+         */
         private suspend fun sleep(minutes: Int) =
             suspendCancellableCoroutine { waiting ->
                 val alarms = context.getSystemService(AlarmManager::class.java)
-                val listener = AlarmManager.OnAlarmListener { if (waiting.isActive) waiting.resume(Unit) }
-                alarms.setWindow(
-                    AlarmManager.ELAPSED_REALTIME_WAKEUP,
-                    SystemClock.elapsedRealtime() + minutes * MINUTE_MS,
-                    MINUTE_MS,
-                    "fenpo:away",
-                    listener,
-                    Handler(Looper.getMainLooper()),
+                val receiver =
+                    object : BroadcastReceiver() {
+                        override fun onReceive(
+                            context: Context,
+                            intent: Intent,
+                        ) {
+                            this@DisconnectAlert.context.unregisterReceiver(this)
+                            if (waiting.isActive) waiting.resume(Unit)
+                        }
+                    }
+                ContextCompat.registerReceiver(
+                    context,
+                    receiver,
+                    IntentFilter(ACTION_AWAY),
+                    ContextCompat.RECEIVER_NOT_EXPORTED,
                 )
-                waiting.invokeOnCancellation { alarms.cancel(listener) }
+                val alarm =
+                    PendingIntent.getBroadcast(
+                        context,
+                        0,
+                        Intent(ACTION_AWAY).setPackage(context.packageName),
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                    )
+                val at = SystemClock.elapsedRealtime() + minutes * MINUTE_MS
+                alarms.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, alarm)
+                waiting.invokeOnCancellation {
+                    alarms.cancel(alarm)
+                    // Already gone when the alarm rang at this moment.
+                    runCatching { context.unregisterReceiver(receiver) }
+                }
             }
 
         private companion object {
             const val MINUTE_MS = 60_000L
+            const val ACTION_AWAY = "com.fenpo.android.action.PC_AWAY"
         }
     }
 

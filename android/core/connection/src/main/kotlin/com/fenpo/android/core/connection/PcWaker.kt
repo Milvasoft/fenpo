@@ -44,14 +44,15 @@ class PcWaker
                     DatagramSocket().use { socket ->
                         if (!localNetwork.bind(socket)) return@withContext false
                         socket.broadcast = true
-                        val sent = targets.flatMap(WakePacket::datagrams)
+                        val packets = targets.flatMap(WakePacket::datagrams)
+                        var sent = false
                         repeat(REPEATS) { round ->
                             // Wi-Fi does not repeat a lost broadcast.
                             if (round > 0) delay(PAUSE)
-                            sent.forEach(socket::send)
+                            if (WakePacket.sendAll(packets, socket::send)) sent = true
                         }
-                        Log.i(TAG, "Wake signal sent to ${targets.size} adapter(s)")
-                        sent.isNotEmpty()
+                        Log.i(TAG, "Wake signal for ${targets.size} adapter(s) ${if (sent) "sent" else "not sent"}")
+                        sent
                     }
                 } catch (e: CancellationException) {
                     throw e
@@ -88,6 +89,16 @@ internal object WakePacket {
             .filter { it.isNotEmpty() }
             .map { DatagramPacket(packet, packet.size, InetAddress.getByName(it), PORT) }
     }
+
+    /**
+     * Sends all [packets]; an address without a route must not keep the others back.
+     *
+     * @return whether at least one went out.
+     */
+    fun sendAll(
+        packets: List<DatagramPacket>,
+        send: (DatagramPacket) -> Unit,
+    ): Boolean = packets.count { runCatching { send(it) }.isSuccess } > 0
 
     /** What to keep of the PC's list: only whole adapter addresses and plain IPv4 addresses. */
     fun valid(targets: List<WakeTarget>): List<WakeAddress> =

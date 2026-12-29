@@ -1,13 +1,16 @@
 package com.fenpo.android.core.connection
 
+import android.app.AlarmManager
 import android.app.NotificationManager
 import android.content.Context
+import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fenpo.android.core.data.pc.PairedPc
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -15,6 +18,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 
 @RunWith(AndroidJUnit4::class)
@@ -56,6 +60,32 @@ class DisconnectAlertTest {
             wifi(LinkState.CONNECTING)
             wifi(LinkState.CONNECTED)
             assertEquals(0, manager.size())
+        }
+
+    @Test
+    fun theAlarmRingsAlsoWhileThePhoneLiesStill() =
+        runTest(UnconfinedTestDispatcher()) {
+            val pcs = FakePairedPc().apply { pairedPc.value = PairedPc(id = "pc", name = "BUGRA-PC") }
+            settings.update { it.copy(disconnectAlertMinutes = 5) }
+            backgroundScope.launch { DisconnectAlert(context, status, settings, pcs).run() }
+            wifi(LinkState.CONNECTED)
+            wifi(LinkState.OFF)
+            val alarms = shadowOf(context.getSystemService(AlarmManager::class.java))
+            val alarm = alarms.scheduledAlarms.single()
+            assertTrue(alarm.isAllowWhileIdle)
+
+            // Back before it rings.
+            wifi(LinkState.CONNECTED)
+            assertEquals(0, alarms.scheduledAlarms.size)
+
+            wifi(LinkState.OFF)
+            alarms.scheduledAlarms
+                .single()
+                .operation!!
+                .send()
+            shadowOf(Looper.getMainLooper()).idle()
+            runCurrent()
+            assertEquals(1, manager.size())
         }
 
     @Test
