@@ -21,7 +21,7 @@ To do what you ask of it, Fenpo moves data directly between your phone and the P
 and your local network (Wi‑Fi). Depending on the features you turn on, this can include notifications, messages,
 call information, contacts' names, clipboard contents, files and photos you send, your phone's camera and screen
 while you use them on the PC, media playback information, battery level, whether a Focus is on, the PC's
-notifications and shared folders you choose to see on the phone, and the Personal Hotspot name and password if you
+notifications and shared folders you choose to see on the phone, the folders of an Android phone you choose to see on the PC, and the Personal Hotspot name and password if you
 enter them so the PC can join it (stored encrypted on the phone). This data:
 
 - goes only to the device you paired, never to us or anyone else;
@@ -89,7 +89,7 @@ Fenpo, istediğin işleri yapmak için verileri telefonunla eşleştirdiğin bil
 yerel ağ (Wi‑Fi) üzerinden taşır. Açtığın özelliklere göre bunlar bildirimler, mesajlar, arama bilgileri, kişi
 adları, pano içeriği, gönderdiğin dosya ve fotoğraflar, bilgisayarda kullandığın sürece telefonunun kamerası ve
 ekranı, çalan medya bilgisi, pil düzeyi, odağın açık olup olmadığı, telefonda görmeyi seçtiğin bilgisayar bildirimleri
-ve paylaşılan klasörler, ve bilgisayarın katılabilmesi için girersen Kişisel Erişim Noktası'nın adı ve parolası
+ve paylaşılan klasörler, bilgisayarda görmeyi seçtiğin Android telefon klasörleri, ve bilgisayarın katılabilmesi için girersen Kişisel Erişim Noktası'nın adı ve parolası
 (telefonda şifreli saklanır) olabilir. Bu veriler:
 
 - yalnızca eşleştirdiğin cihaza gider, bize ya da başkasına asla gitmez;

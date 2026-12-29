@@ -86,6 +86,7 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 63 | 29 Aralık | PC'den arama: numara telefona gider, telefon bildirimle sorar ve dokununca çeviriciyi açar; aramayı kendisi başlatmaz | iOS'ta başka yol yok, Android'de arama izni istemek gerekmesin; yanlış numara kullanıcı görmeden aranmasın |
 | 64 | 29 Aralık | Kamera açıkken PC'den yakınlaştırma ve ışık; ikisi de her başlangıçta kapalı gelir, ayarlarda saklanmaz | Işığın beklenmedik anda yanmaması için; yakınlaştırma çekilen sahneye bağlı |
 | 65 | 29 Aralık | Android bildirimindeki resim PC'de de görünür; dosyası Fenpo her açıldığında silinir | Windows bildirimi resmi yalnız dosyadan gösterir, kişisel resimler birikmesin |
+| 66 | 29 Aralık | Android telefonun klasörleri PC'de açılır: yalnız telefonda seçilen klasörler, değişiklik izni ayrı ve başta kapalı. iPhone kullanılırken Dosyalar sayfasındaki bölüm hiç görünmez (#36'ya istisna) | Depolamanın tamamına erişim izni istenmesin, PC telefonda istenmeden bir şey silmesin; iPhone'da bu hiçbir zaman çalışmayacağı için bekleyen bir özellik gibi görünmesin |
 
 ## Açık konular
 

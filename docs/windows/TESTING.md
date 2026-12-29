@@ -69,6 +69,10 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W59 | Kamera | Önizlemeyi başlat, yakınlaştırmayı yavaşça sona kadar çek, ışığı aç, ön kameraya geç | Görüntü sıçramadan yakınlaşır, ışık yanar; ön kamerada ışık söner ve yakınlaştırma 1× olur | — |
 | W60 | Bildirimler, Android | WhatsApp'tan fotoğraf al (Wi‑Fi bağlıyken) | Fotoğraf Windows bildiriminde ve Bildirimler sayfasında görünür; "metni gizle" açık uygulamada Windows bildirimi resmi göstermez | — |
 | W61 | Tepsi paneli | Telefonda müzik çalarken ses düğmelerine bas (iPhone ve Android) | Telefonun medya sesi azalır ve artar | — |
+| W62 | Dosyalar, Android | Telefonda Ayarlar › PC'de görünen klasörler'den bir klasör ekle; PC'de aç, bir alt klasöre gir, yoldan geri dön, resimli bir klasörü kaydır | Yalnız seçilen klasör görünür; içindekiler doğru, resimlerin küçük görüntüsü gelir, binlerce dosyada sayfa takılmaz | — |
+| W63 | Dosyalar, Android | Bir dosyayı çift tıkla; birkaç dosyayı ve içinde klasör olan bir klasörü **PC'ye kopyala**; bir klasörü masaüstüne sürükle; büyük bir klasörün kopyasını ortada iptal et | Dosya açılır; klasör yapısı aynen gelir; iptalden sonra yarım dosya kalmaz | — |
+| W64 | Dosyalar, Android | Telefonda "PC değişiklik yapabilsin" kapalıyken bak; açıp yeni klasör yap, dosya bırak, ad değiştir, sil | Kapalıyken ekleme ve silme görünmez; açıkken hepsi telefonda da olur, silmeden önce sorulur | — |
+| W65 | Dosyalar | Etkin telefonu iPhone ile Android arasında değiştir | Klasör bölümü yalnız Android'de görünür | — |
 
 ## Aramalar
 
