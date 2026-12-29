@@ -62,6 +62,14 @@ public interface IBleCounters
     /// </summary>
     /// <param name="deviceId">Phone id.</param>
     void Reset(string deviceId);
+
+    /// <summary>
+    /// Gets a value indicating whether a phone's counters are lost: nothing more can be sent or accepted with its key, and
+    /// the phone has to pair again.
+    /// </summary>
+    /// <param name="deviceId">Phone id.</param>
+    /// <returns>True when it has to pair again.</returns>
+    bool IsLost(string deviceId) => false;
 }
 
 /// <summary>

@@ -88,6 +88,7 @@ public sealed class LocalSendBridge(
 
             // Its own certificate: LocalSend apps do not pin it, and the paired phones' one stays apart.
             _certificate ??= PcCertificate.LoadOrCreate(Path.Combine(ApplicationData.Current.LocalFolder.Path, "localsend-certificate.pfx"), Environment.MachineName);
+            _certificate.Keep();
             _server.Start(Environment.MachineName, _certificate.Certificate);
         }
         finally

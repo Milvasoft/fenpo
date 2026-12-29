@@ -68,6 +68,11 @@ public sealed class BleChannelSession(IPairedAppDevices devices, IBleCounters co
             return "no paired phone's key opens the message";
         }
 
+        if (_counters.IsLost(opened.Device.DeviceId))
+        {
+            return "the phone's counters are lost; it has to pair again";
+        }
+
         if (!_counters.TryAcceptReceived(opened.Device.DeviceId, opened.Counter))
         {
             return "replayed or old counter";
@@ -96,7 +101,7 @@ public sealed class BleChannelSession(IPairedAppDevices devices, IBleCounters co
     /// <returns>False when no phone is bound yet.</returns>
     public bool Send(Envelope envelope)
     {
-        if (_device is not { } device)
+        if (_device is not { } device || _counters.IsLost(device.DeviceId))
         {
             return false;
         }

@@ -267,6 +267,12 @@ public sealed class FenpoGattServer(
             // Larger than a sealed BLE message: it has to wait for Wi-Fi.
             return false;
         }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            // Without a counter nothing can be sealed (the disk is full, the counters are lost): Wi-Fi may still work.
+            _logger.LogWarning("Nothing can be sent over the Fenpo BLE channel: {Reason}", exception.Message);
+            return false;
+        }
     }
 
     /// <summary>
@@ -364,6 +370,12 @@ public sealed class FenpoGattServer(
         catch (Exception exception) when (exception is System.Runtime.InteropServices.COMException or ObjectDisposedException)
         {
             _logger.LogDebug(exception, "Fenpo rx write abandoned");
+        }
+        catch (Exception exception)
+        {
+            // An exception leaving an event handler would end Fenpo. The phone opens a new connection and says Hello.
+            _logger.LogError(exception, "A message on the Fenpo BLE channel failed; closing the connection");
+            Close(args.Session.DeviceId.Id);
         }
     }
 

@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Fenpo.App.Services;
 using Fenpo.App.ViewModels;
 using Fenpo.Bluetooth;
@@ -27,6 +28,7 @@ namespace Fenpo.App;
 /// </summary>
 public partial class App : Application
 {
+    private static readonly byte[] _keyEntropy = "fenpo-ble-channel-key"u8.ToArray();
     private readonly IHost _host;
     private readonly string _crashLog;
     private MainWindow? _window;
@@ -108,9 +110,17 @@ public partial class App : Application
                 .AddSingleton<NotificationStore>()
                 .AddSingleton<AppIconService>()
                 .AddSingleton<MessageContacts>()
-                .AddSingleton<PairedAppDeviceStore>()
-                .AddSingleton<IPairedAppDevices>(sp => sp.GetRequiredService<PairedAppDeviceStore>())
-                .AddSingleton<IBleCounters, BleCounterStore>()
+                .AddSingleton(settings)
+                .AddSingleton(sp => new JsonPairedAppDevices(
+                    Path.Combine(localFolder, "paired-apps.json"),
+                    key => ProtectedData.Protect(key, _keyEntropy, DataProtectionScope.CurrentUser),
+                    key => ProtectedData.Unprotect(key, _keyEntropy, DataProtectionScope.CurrentUser),
+                    sp.GetRequiredService<ILogger<JsonPairedAppDevices>>()))
+                .AddSingleton<IPairedAppDevices>(sp => sp.GetRequiredService<JsonPairedAppDevices>())
+                .AddSingleton<IBleCounters>(sp => new JsonBleCounters(
+                    Path.Combine(localFolder, "ble-counters.json"),
+                    () => sp.GetRequiredService<IPairedAppDevices>().All.Count > 0,
+                    sp.GetRequiredService<ILogger<JsonBleCounters>>()))
                 .AddSingleton(sp => PcCertificate.LoadOrCreate(Path.Combine(localFolder, "pc-certificate.pfx"), Environment.MachineName))
                 .AddSingleton(new PairingTokens())
                 .AddSingleton<FileTransferService>()
