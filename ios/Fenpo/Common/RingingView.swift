@@ -5,6 +5,7 @@ struct RingingView: View {
     let pcName: String?
     let stop: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isPulsing = false
 
     private var message: Text {
@@ -46,8 +47,13 @@ struct RingingView: View {
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.canvas)
+        .background {
+            FenpoBackdrop()
+        }
         .onAppear {
+            guard !reduceMotion else {
+                return
+            }
             withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) {
                 isPulsing = true
             }

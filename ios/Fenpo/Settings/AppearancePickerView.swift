@@ -27,7 +27,7 @@ struct AppearancePickerView: View {
                         .frame(minHeight: 50)
                         .contentShape(.rect)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.fenpoRow)
                     .accessibilityAddTraits(appearance.preference == option ? .isSelected : [])
                 }
             }

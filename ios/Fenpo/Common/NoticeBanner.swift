@@ -75,7 +75,7 @@ struct NoticeBanner: View {
             .frame(minHeight: 44)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.fenpoPress)
         .disabled(isBusy)
     }
 }

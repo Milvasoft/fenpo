@@ -29,7 +29,7 @@ struct ClipboardOfferCard: View {
                         .frame(width: 28, height: 28)
                         .contentShape(.rect)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.fenpoPress)
                 .accessibilityLabel(Text("home.clipboardOffer.dismiss"))
             }
             PasteButton(supportedContentTypes: PhoneClipboard.pasteTypes, payloadAction: send)

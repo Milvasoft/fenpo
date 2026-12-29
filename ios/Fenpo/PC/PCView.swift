@@ -16,6 +16,7 @@ struct PCView: View {
                     ScrollView {
                         VStack(spacing: 0) {
                             PCCard(pc: pc, isConnected: model.snapshot.isConnected, proximity: model.snapshot.proximity, links: model.snapshot.links, isLooking: model.snapshot.isLookingForPC)
+                                .fenpoAppear(0)
                             versionNotice(pcName: pc.name)
 
                             if let media = model.snapshot.pcMedia, FeatureAccess.isAvailable(.pcMedia) {
@@ -26,32 +27,36 @@ struct PCView: View {
                             }
 
                             SectionCaption(title: "pc.section.links")
+                                .fenpoAppear(1)
                             CardRows {
                                 StatusRow(icon: .bluetooth, color: .blue, title: "link.bluetooth", isUp: model.snapshot.links.bluetooth)
                                 StatusRow(icon: .wifi, color: .green, title: "link.wifi", isUp: model.snapshot.links.wifi)
                                 StatusRow(icon: .usb, color: .slate, title: "link.usb", isUp: model.snapshot.links.usb)
                             }
+                            .fenpoAppear(1)
 
                             SectionCaption(title: "pc.section.remote")
+                                .fenpoAppear(2)
                             CardRows {
                                 NavigationLink(value: AppModel.PCScreen.touchpad) {
                                     LinkRow(icon: .symbol("rectangle.and.hand.point.up.left"), color: .dusk, title: "remote.touchpad")
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.fenpoRow)
                                 .disabled(!FeatureAccess.isAvailable(.remoteControl))
                                 NavigationLink(value: AppModel.PCScreen.presenter) {
                                     LinkRow(icon: .symbol("play.rectangle"), color: .bloom, title: "remote.presenter")
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.fenpoRow)
                                 .disabled(!FeatureAccess.isAvailable(.remoteControl))
                                 NavigationLink(value: AppModel.PCScreen.commands) {
                                     LinkRow(icon: .symbol("terminal"), color: .ink, title: "remote.commands")
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.fenpoRow)
                                 .disabled(!FeatureAccess.isAvailable(.pcCommands))
                                 BroadcastPickerRow()
                                     .disabled(!FeatureAccess.isAvailable(.screenMirror))
                             }
+                            .fenpoAppear(2)
                             Text("remote.screen.hint")
                                 .font(.footnote)
                                 .foregroundStyle(.textSecondary)
@@ -60,6 +65,7 @@ struct PCView: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
 
                             SectionCaption(title: "pc.section.actions")
+                                .fenpoAppear(3)
                             CardRows {
                                 ActionRow(icon: .lock, color: .ink, title: "pc.lock") {
                                     Task { await model.lockPC() }
@@ -79,9 +85,12 @@ struct PCView: View {
                                     isConfirmingUnpair = true
                                 }
                             }
+                            .fenpoAppear(3)
                         }
                         .padding(.horizontal, 16)
                         .padding(.bottom, 24)
+                        .fenpoAnimation(value: model.snapshot.pcMedia == nil)
+                        .fenpoAnimation(value: model.snapshot.connectionProblem)
                     }
                     .confirmationDialog("pc.disconnect.confirm.title \(pc.name)", isPresented: $isConfirmingDisconnect, titleVisibility: .visible) {
                         Button("pc.disconnect") {
@@ -191,7 +200,7 @@ struct ActionRow: View {
             }
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.fenpoRow)
     }
 }
 

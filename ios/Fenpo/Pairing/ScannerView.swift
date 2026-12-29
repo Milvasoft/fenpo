@@ -159,7 +159,7 @@ struct GlassCircleButton: View {
                 .contentShape(.circle)
                 .opacity(isEnabled ? 1 : 0.4)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.fenpoPress)
         .accessibilityLabel(label)
     }
 }

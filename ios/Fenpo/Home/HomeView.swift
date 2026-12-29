@@ -19,6 +19,7 @@ struct HomeView: View {
                 VStack(spacing: 0) {
                     if let pc = model.snapshot.pc {
                         PCCard(pc: pc, isConnected: model.snapshot.isConnected, proximity: model.snapshot.proximity, links: model.snapshot.links, isLooking: model.snapshot.isLookingForPC)
+                            .fenpoAppear(0)
                         if model.snapshot.pairingRemovedOnPC {
                             NoticeBanner(title: "home.pairingRemoved.title", message: Text("home.pairingRemoved.message \(pc.name)"), actionTitle: "home.addPC.button") {
                                 model.pairingEntry = .scan
@@ -52,10 +53,12 @@ struct HomeView: View {
                                 if !actions.shown.isEmpty {
                                     quickActions
                                         .padding(.top, 12)
+                                        .fenpoAppear(order(of: section))
                                 }
                             case .recentTransfers:
                                 if !model.snapshot.transfers.isEmpty {
                                     recentTransfers
+                                        .fenpoAppear(order(of: section))
                                 }
                             }
                         }
@@ -63,12 +66,19 @@ struct HomeView: View {
                         WelcomeCard {
                             model.pairingEntry = .scan
                         }
+                        .fenpoAppear(0)
                         InstallOnPCCard()
                             .padding(.top, 12)
+                            .fenpoAppear(1)
                     }
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
+                // Notices and offers come and go with the connection.
+                .fenpoAnimation(value: model.snapshot.connectionProblem)
+                .fenpoAnimation(value: model.snapshot.bluetoothProblem)
+                .fenpoAnimation(value: model.clipboardOffer)
+                .fenpoAnimation(value: model.isWhatsNewDue)
             }
             .fenpoScreenBackground()
             .navigationDestination(for: TransferRoute.self) { route in
@@ -83,6 +93,11 @@ struct HomeView: View {
                 await model.refresh()
             }
         }
+    }
+
+    /// The place of a card when the screen comes in; the PC is the first.
+    private func order(of section: HomeSection) -> Int {
+        (sections.shown.firstIndex(of: section) ?? 0) + 1
     }
 
     /// Why the PC is not connected, with the way forward.
@@ -157,7 +172,7 @@ struct HomeView: View {
                         TransferRow(record: record)
                             .contentShape(.rect)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.fenpoRow)
                 }
             }
         }
@@ -253,7 +268,7 @@ struct InstallOnPCCard: View {
                     .frame(minHeight: 44)
                     .contentShape(.rect)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.fenpoPress)
         }
         .padding(.horizontal, 18)
         .padding(.top, 16)

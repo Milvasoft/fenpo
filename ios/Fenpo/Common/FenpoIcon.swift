@@ -73,6 +73,14 @@ struct IconBadge: View {
             .font(.system(size: size * 0.55, weight: .medium))
             .foregroundStyle(.onAccent)
             .frame(width: size, height: size)
-            .background(color, in: .rect(cornerRadius: cornerRadius, style: .continuous))
+            .background {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .fill(color)
+                    .overlay {
+                        // Lighter where the light comes from; the icon in the middle keeps its contrast.
+                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                            .fill(LinearGradient(colors: [.white.opacity(0.3), .white.opacity(0)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    }
+            }
     }
 }

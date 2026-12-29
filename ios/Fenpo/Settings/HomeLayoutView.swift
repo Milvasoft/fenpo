@@ -48,6 +48,8 @@ private struct ArrangedRows<Item: Arrangeable>: View {
     @Binding var arrangement: Arrangement<Item>
     let look: (Item) -> ArrangedLook
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         CardRows {
             ForEach(arrangement.entries, id: \.item) { entry in
@@ -66,7 +68,9 @@ private struct ArrangedRows<Item: Arrangeable>: View {
 
     private func moveButton(_ item: Item, up: Bool, title: LocalizedStringKey) -> some View {
         Button {
-            arrangement.move(item, up: up)
+            withAnimation(reduceMotion ? nil : .spring(duration: 0.4, bounce: 0.2)) {
+                arrangement.move(item, up: up)
+            }
         } label: {
             Image(systemName: up ? "chevron.up" : "chevron.down")
                 .font(.footnote.weight(.semibold))
@@ -74,7 +78,7 @@ private struct ArrangedRows<Item: Arrangeable>: View {
                 .frame(width: 40, height: 44)
                 .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.fenpoPress)
         .disabled(!arrangement.canMove(item, up: up))
         .opacity(arrangement.canMove(item, up: up) ? 1 : 0.3)
         .accessibilityLabel(up ? Text("homeLayout.up \(Text(title))") : Text("homeLayout.down \(Text(title))"))
@@ -84,7 +88,9 @@ private struct ArrangedRows<Item: Arrangeable>: View {
         Binding {
             entry.isShown
         } set: { isShown in
-            arrangement.setShown(entry.item, isShown)
+            withAnimation(reduceMotion ? nil : .smooth(duration: 0.35)) {
+                arrangement.setShown(entry.item, isShown)
+            }
         }
     }
 }

@@ -22,10 +22,18 @@ private struct TabHeader<Trailing: View>: ViewModifier {
     let title: LocalizedStringKey
     let trailing: Trailing
 
+    /// Content is under the title: only then the title has a background, so the page's gradient has no seam.
+    @State private var isScrolled = false
+
     func body(content: Content) -> some View {
         content
             .navigationTitle(title)
             .toolbar(.hidden, for: .navigationBar)
+            .onScrollGeometryChange(for: Bool.self) { geometry in
+                geometry.contentOffset.y + geometry.contentInsets.top > 2
+            } action: { _, isUnder in
+                isScrolled = isUnder
+            }
             .safeAreaInset(edge: .top, spacing: 0) {
                 HStack(alignment: .center, spacing: 12) {
                     Text(title)
@@ -41,7 +49,13 @@ private struct TabHeader<Trailing: View>: ViewModifier {
                 .padding(.horizontal, 16)
                 .padding(.top, 4)
                 .padding(.bottom, 6)
-                .background(.canvas)
+                .background {
+                    Rectangle()
+                        .fill(.bar)
+                        .ignoresSafeArea(edges: .top)
+                        .opacity(isScrolled ? 1 : 0)
+                        .animation(.easeOut(duration: 0.2), value: isScrolled)
+                }
             }
     }
 }

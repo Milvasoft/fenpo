@@ -57,13 +57,15 @@ struct TransfersView: View {
                                             TransferRow(record: record)
                                                 .contentShape(.rect)
                                         }
-                                        .buttonStyle(.plain)
+                                        .buttonStyle(.fenpoRow)
                                     }
                                 }
                             }
                         }
                         .padding(.horizontal, 16)
                         .padding(.bottom, 24)
+                        .fenpoAnimation(value: model.snapshot.activeTransfers.map(\.id))
+                        .fenpoAppear(0)
                     }
                     .refreshable {
                         await model.refresh()
@@ -108,7 +110,7 @@ struct ActiveTransferRow: View {
                     .frame(width: 44, height: 44)
                     .contentShape(.rect)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.fenpoPress)
             .accessibilityLabel("transfer.cancel")
         }
         .padding(.leading, 16)
@@ -132,6 +134,7 @@ struct ActiveTransferRow: View {
                     .truncationMode(.middle)
                 ProgressView(value: transfer.fraction)
                     .tint(.bloom)
+                    .fenpoAnimation(value: transfer.fraction)
                 Text("transfer.progress \(sizeText(transfer.bytesDone)) \(sizeText(transfer.totalBytes))")
                     .font(.caption)
                     .foregroundStyle(.textSecondary)

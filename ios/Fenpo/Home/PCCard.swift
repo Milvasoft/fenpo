@@ -42,6 +42,8 @@ struct PCCard: View {
         }
         .fenpoCard()
         .clipShape(.rect(cornerRadius: 26, style: .continuous))
+        .fenpoAnimation(value: isConnected)
+        .fenpoAnimation(value: links)
         .accessibilityElement(children: .combine)
     }
 

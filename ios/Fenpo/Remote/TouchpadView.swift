@@ -273,7 +273,7 @@ struct RemoteButton: View {
             .background(isProminent ? Color.bloom : Color.card, in: .rect(cornerRadius: 22, style: .continuous))
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.fenpoPress)
     }
 }
 
@@ -305,7 +305,7 @@ private struct KeyButton: View {
             .frame(minWidth: 48, minHeight: 40)
             .fenpoCard(cornerRadius: 14)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.fenpoPress)
     }
 }
 

@@ -81,7 +81,7 @@ struct CameraModeView: View {
                             .frame(width: 40, height: 40)
                             .background(state.zoom == preset ? Color.onAccent.opacity(0.9) : Color.textPrimary.opacity(0.12), in: .circle)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.fenpoPress)
                     .accessibilityAddTraits(state.zoom == preset ? .isSelected : [])
                 }
             }
@@ -102,7 +102,7 @@ struct CameraModeView: View {
             .foregroundStyle(.textPrimary)
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(Color.textPrimary.opacity(0.12), in: .capsule)
-            .buttonStyle(.plain)
+            .buttonStyle(.fenpoPress)
         }
         .padding(14)
         .fenpoGlass(in: .rect(cornerRadius: 34, style: .continuous))
@@ -151,7 +151,7 @@ private struct OptionButton: View {
                 .background(isOn ? Color.bloom : Color.textPrimary.opacity(0.12), in: .capsule)
                 .opacity(isEnabled ? 1 : 0.45)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.fenpoPress)
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }

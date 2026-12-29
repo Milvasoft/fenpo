@@ -1,15 +1,23 @@
 import SwiftUI
 
 extension View {
-    /// White (dark: graphite) card with the design's large corner radius.
+    /// White (dark: graphite) card with the design's large corner radius and a hairline around it.
     func fenpoCard(cornerRadius: CGFloat = 26) -> some View {
         background(.card, in: .rect(cornerRadius: cornerRadius, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(Color.textPrimary.opacity(0.08), lineWidth: 1)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
     }
 
     /// Screen background used behind every list and card.
     func fenpoScreenBackground() -> some View {
         frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .background(.canvas)
+            .background {
+                FenpoBackdrop()
+            }
     }
 
     /// Liquid Glass on iOS 26, a thin material before that.
@@ -24,6 +32,15 @@ extension View {
         } else {
             background(.ultraThinMaterial, in: shape)
         }
+    }
+}
+
+/// The page behind every screen: a soft gradient from corner to corner.
+struct FenpoBackdrop: View {
+    var body: some View {
+        LinearGradient(colors: [.backdropStart, .backdropMiddle, .backdropEnd], startPoint: .topLeading, endPoint: .bottomTrailing)
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
     }
 }
 
@@ -50,7 +67,8 @@ struct CardRows<Content: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             Group(subviews: content) { subviews in
-                ForEach(Array(subviews.enumerated()), id: \.offset) { index, subview in
+                // By the row itself, not its place: a row that moves glides there.
+                ForEach(Array(subviews.enumerated()), id: \.element.id) { index, subview in
                     if index > 0 {
                         Rectangle()
                             .fill(.hairline)
@@ -82,6 +100,7 @@ struct SecondaryPillButtonStyle: ButtonStyle {
 /// Full width capsule button in the brand color.
 struct PrimaryPillButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -90,5 +109,7 @@ struct PrimaryPillButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(.bloom, in: .capsule)
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
+            .animation(reduceMotion ? nil : .spring(duration: 0.3, bounce: 0.35), value: configuration.isPressed)
     }
 }

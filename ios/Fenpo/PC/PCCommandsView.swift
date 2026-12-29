@@ -91,7 +91,7 @@ struct PCCommandsView: View {
             .frame(minHeight: 50)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.fenpoRow)
         .disabled(model.runningCommand != nil)
     }
 

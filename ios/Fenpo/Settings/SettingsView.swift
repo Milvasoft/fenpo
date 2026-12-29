@@ -49,7 +49,7 @@ struct SettingsView: View {
                             }
                             .contentShape(.rect)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.fenpoRow)
 
                         DisclosureRow(icon: .globe, color: .blue, title: "settings.language", value: Text(verbatim: currentLanguageName)) {
                             openAppSettings()
@@ -63,11 +63,13 @@ struct SettingsView: View {
                             }
                             .contentShape(.rect)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.fenpoRow)
                     }
+                    .fenpoAppear(0)
                     .padding(.top, 8)
 
                     SectionCaption(title: "settings.section.features")
+                        .fenpoAppear(1)
                     CardRows {
                         ToggleRow(icon: .clipboard, color: .bloom, title: "settings.clipboardSharing", isOn: $clipboardSharing)
                         SettingsRowLayout(icon: .symbol("arrow.up.doc"), color: .bloom, title: "settings.clipboardOnOpen") {
@@ -92,7 +94,7 @@ struct SettingsView: View {
                             }
                             .contentShape(.rect)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.fenpoRow)
                         ToggleRow(icon: .moon, color: .orange, title: "settings.focus", isOn: $focusSync)
                             .onChange(of: focusSync) {
                                 Task { await model.focusSyncChanged() }
@@ -108,7 +110,7 @@ struct SettingsView: View {
                             }
                             .contentShape(.rect)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.fenpoRow)
                         ToggleRow(icon: .photo, color: .dusk, title: "settings.screenshots", isOn: $sendsScreenshots)
                             .onChange(of: sendsScreenshots) { _, isOn in
                                 model.screenshots?.setEnabled(isOn)
@@ -123,7 +125,7 @@ struct SettingsView: View {
                             }
                             .contentShape(.rect)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.fenpoRow)
                         ToggleRow(icon: .symbol("square.and.arrow.down"), color: .green, title: "settings.savePhotos", isOn: $savesPhotos)
                             .onChange(of: savesPhotos) { _, isOn in
                                 guard isOn else {
@@ -132,6 +134,7 @@ struct SettingsView: View {
                                 Task { savesPhotos = await model.allowSavingPhotos() }
                             }
                     }
+                    .fenpoAppear(1)
                     if clipboardSharing, let hint = clipboardOnOpen.hint {
                         Text(hint)
                             .font(.footnote)
@@ -148,6 +151,7 @@ struct SettingsView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
 
                     SectionCaption(title: "settings.section.permissions")
+                        .fenpoAppear(2)
                     CardRows {
                         permissionRow(icon: .bluetooth, color: .blue, title: "settings.permission.bluetooth", state: model.permissions.bluetooth)
                         permissionRow(icon: .wifi, color: .green, title: "settings.permission.localNetwork", state: model.permissions.localNetwork)
@@ -160,6 +164,7 @@ struct SettingsView: View {
                             permissionRow(icon: .photo, color: .dusk, title: "settings.permission.photos", state: model.permissions.photos)
                         }
                     }
+                    .fenpoAppear(2)
                     Text("settings.permission.paste.note")
                         .font(.footnote)
                         .foregroundStyle(.textSecondary)
@@ -168,6 +173,7 @@ struct SettingsView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
 
                     SectionCaption(title: "settings.section.help")
+                        .fenpoAppear(3)
                     CardRows {
                         NavigationLink {
                             DiagnosticReportView()
@@ -177,8 +183,9 @@ struct SettingsView: View {
                             }
                             .contentShape(.rect)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.fenpoRow)
                     }
+                    .fenpoAppear(3)
 
                     #if DEBUG
                     if isDeveloperUnlocked {
@@ -189,6 +196,7 @@ struct SettingsView: View {
                             }
                         }
                     }
+                    .fenpoAppear(4)
                     #endif
 
                     versionFooter

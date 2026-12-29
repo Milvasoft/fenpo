@@ -64,7 +64,7 @@ struct DeveloperView: View {
                         }
                         .contentShape(.rect)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.fenpoRow)
                 }
             }
             .padding(.horizontal, 16)

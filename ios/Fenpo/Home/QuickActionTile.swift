@@ -29,6 +29,6 @@ struct QuickActionTile: View {
             .fenpoCard(cornerRadius: 22)
             .opacity(isEnabled ? 1 : 0.5)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.fenpoPress)
     }
 }
