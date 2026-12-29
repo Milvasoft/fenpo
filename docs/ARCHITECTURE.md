@@ -114,6 +114,15 @@ Uygulama ile uzantılar App Group (`group.com.fenpo`) ve paylaşılan anahtar zi
 - Ses çalarken Fenpo `audio` arka plan moduyla çalışır; ekran arka planda kapanır, dönünce yeniden açılır.
 - Yalnız bağlı PC'nin sunduğu özellikler görünür (`OfferedFeatures`); PC oturum içinde yeniden `Hello` gönderince liste yenilenir.
 
+### Birden fazla PC
+
+- `PairedPCStore` eşlenen PC'lerin listesini App Group'ta tutar (`PairedPCList`, `FenpoCore`); ilk sıradaki etkin olandır ve `load()` onu verir. Uygulama, uzantılar, widget'lar ve intent'ler yalnız bunu okur, bu yüzden hepsi aynı PC'ye gider. Bluetooth anahtarı ve sayaçları anahtar zincirinde PC'nin kimliğiyle durur.
+- Etkin PC'nin kaydı eski tek kayıt anahtarında da durur: önceki sürümün eşleşmesi taşınmadan okunur, liste bozulursa o geçerlidir.
+- `FenpoServices` PC değiştirirken önce kamerayı, sesi, ekranı ve aktarımları bitirir, sonra BLE ve Wi-Fi bağlantısını kapatır, en son yeni PC'ye bağlanır. PC'ye yalnız telefonun gittiği görünür; protokolde bunun için bir mesaj yoktur.
+- Beklerken PC değişebilen her iş başladığı andaki PC'nin kimliğini taşır ve başkası etkinse gönderilmez (`FenpoActionError.pcChanged`). Başka süreçteki uzantılar istemcilerini tek PC'ye bağlar (`DataChannelClient.accepts`).
+- Her PC'nin Dosyalar'daki yeri ayrıdır (`PairedPCRecord.filesDomain`); etkin olmayanınki kaldırılır.
+- ANCS ve Bluetooth eşleşmesi iOS ile her PC arasındadır, etkin PC'ye bağlı değildir.
+
 ### Pano gerçeği
 
 - **iPhone → PC:** iOS arka planda panoyu okutmuyor (Apple DTS'nin açık açıklaması). Çözüm App Intent: "Panoyu PC'ye gönder". Fenpo bunu hazır bir Kısayol olarak sunuyor; kullanıcı arkaya iki dokunmaya, Eylem Düğmesi'ne veya Denetim Merkezi'ne bağlıyor. Uygulama ön plandayken `UIPasteControl` sormadan yapıştırıyor.

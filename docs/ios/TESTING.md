@@ -370,6 +370,19 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G77 | Komut düğmelerine basın; onay isteyen bir komutu deneyin; Wi‑Fi ve Bluetooth kapalıyken bakın | Basılan düğmede dönen işaret çıkar, komut bir kez başlar; onaylı komut önce sorar; bağlı değilken düğmeler soluktur ve çalışmaz |
 | G78 | 1.0 kurulu iPhone’u bu sürüme güncelleyip açın; bir de yeni kurun | Güncellemede Ana sayfada yenilikler kartı bir kez çıkar (ekran, ses, notlar, duraklatma, komut düğmeleri), **Tamam** deyince gelmez; yeni kurulumda hiç çıkmaz |
 | G79 | Eski bir Windows Fenpo’suna bağlanın | Ses, ekran, not ve durum satırları görünmez, PC sekmesinde güncelleme notu çıkar; eskiden çalışan her şey çalışır |
+| G80 | **Önceki sürümden güncelleme.** Eşleşmiş bir iPhone'da Fenpo'yu bu sürüme güncelle, aç | PC yeniden eşleştirme istemeden bağlanır (Wi-Fi ve Bluetooth). Fotoğraf yedekleme ve komutlar olduğu gibi durur, Dosyalar'daki yer değişmez. Ana Sayfa aynı görünür; Ayarlar › Bilgisayarlar'da yalnız "Bilgisayar ekle" vardır |
+| G81 | **İkinci PC.** Ayarlar › Bilgisayarlar › Bilgisayar ekle, ikinci PC'nin kodunu okut, Bluetooth adımını bitir | İkinci PC bağlanır, birincisi "bağlı değil" der. Ana Sayfa'da adın yanında ok çıkar; menüde iki PC ve "Bilgisayar ekle" durur. Ayarlar ikisini listeler, kullanılan işaretlidir |
+| G82 | **PC değiştir.** Menüden birinci PC'yi seç, sonra ikinciye dön; Wi-Fi kapalıyken de dene | Birkaç saniye içinde seçilen PC'ye Bluetooth ve Wi-Fi'dan bağlanır, öbürü telefonun gittiğini görür. Kod yeniden sorulmaz. Pil, çalan şarkı ve komutlar seçilen PC'nindir |
+| G83 | **Aktarım sürerken değiştir.** Büyük bir dosya gönderirken öbür PC'yi seç | Fenpo sorar. "Durdur ve geç" ile aktarım ilk PC'de iptal görünür, ikincisine hiçbir şey gitmez. Vazgeçince aktarım sürer |
+| G84 | **Duraklatılmış aktarım.** A PC'sinden gelen bir aktarımı duraklat, B'ye geç, sonra A'ya dön ve sürdür | B'deyken aktarım listede yoktur, soru da çıkmaz. A'ya dönünce duraklatılmış olarak geri gelir ve kaldığı yerden sürer |
+| G85 | **Ses, ekran ve kamera.** PC'nin sesi çalarken, PC'nin ekranı açıkken, iPhone web kamerasıyken ve iPhone ekranı PC'de gösterilirken öbür PC'ye geç | Hepsi biter: ses susar, ekran sayfası kapanır, kamera durur, ekran yayını birkaç saniye içinde "başka bir bilgisayar kullanıyor" diyerek sonlanır. Yeni PC'de kendiliğinden başlamazlar |
+| G86 | **Dosyalar uygulaması.** Dosyalar'da A PC'sinin bir klasörünü aç, Fenpo'da B'ye geç | A'nın yeri kaybolur, B'ninki kendi adıyla gelir ve yalnız B'nin klasörlerini gösterir. A'ya dönünce tersi olur |
+| G87 | **Paylaş sayfası, widget ve Kısayollar.** B etkinken Fotoğraflar'dan paylaş, widget'a bak, A'nın bir komutunu çalıştıran kısayolu çalıştır | Paylaş sayfası ve widget B'nin adını yazar, dosya B'ye gider. A'nın komutu çalışmaz; başka bir bilgisayar için olduğunu söyler |
+| G88 | **Fotoğraf yedekleme.** A için aç, B'ye geç, fotoğraf çek, A'ya dön | B'de anahtar kapalıdır ve fotoğraf B'ye gitmez. A'ya dönünce yeni fotoğraf A'ya yedeklenir |
+| G89 | **Notlar.** A'ya bağlıyken bir not yaz, B'ye geç | Not B'de de görünür; B'de yazılan not A'ya dönünce orada da görünür |
+| G90 | **Eşleştirmeyi kaldır.** İki PC eşliyken etkin olanı kaldır; yeniden ekleyip bu kez etkin olmayanı kaldır | İlkinde Fenpo öbür PC ile sürer. İkincisinde bağlantı hiç kesilmez. Kaldırılan PC'nin Bluetooth aygıtı iOS Ayarları'ndan da gider, öbürününki kalır |
+| G91 | **Aynı PC'yi yeniden eşleştir.** İki PC varken etkin olmayanın kodunu yeniden okut | Listede bir kez durur ve etkin olur; Bluetooth seçicisi açılmadan eski aygıtla bağlanır |
+| G92 | **Bildirimler.** İki PC de Bluetooth ile eşli ve açıkken, B etkinken iPhone'a bir mesaj gelsin | B bildirimi gösterir. A da Bluetooth eşleşmesi sürdüğü için gösterebilir; ne olduğunu not et (DECISIONS #92, ANCS etkin PC'ye bağlı değildir) |
 
 ## Pano, Fenpo'yu açmadan
 

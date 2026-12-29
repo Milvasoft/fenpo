@@ -141,13 +141,14 @@ metinlerinde başka bir uygulama mağazasının adı geçmez.
 | Bilgisayarı kumanda et | • Bilgisayarda çalan sesi iPhone'undan dinle, telefon kilitliyken de. | • Listen to your PC's sound on your iPhone, also while it's locked. |
 | Bilgisayarı kumanda et | • Kendi komutlarını renkli düğmelerle çalıştır; işlemci, bellek ve diskin durumuna bak. | • Run your own commands from coloured buttons, and see how busy processor, memory and drives are. |
 | Dosya ve fotoğraf | • Aktarımı duraklat, sonra kaldığı yerden sürdür. | • Pause a transfer and continue where it stopped. |
+| Bilgisayarı kumanda et | • Birden fazla bilgisayar eşleştir, birinden öbürüne dokunarak geç. | • Pair more than one PC and change between them with a tap. |
 | Yeni bölüm: Notlar | • Kendine not yaz; iPhone'unda ve bilgisayarında aynı liste durur. | • Write notes to yourself; your iPhone and your PC keep the same list. |
 
 **Bu sürümdeki yenilikler:**
-> Bilgisayarının ekranı ve sesi artık iPhone'unda. İki cihazda aynı duran notlar, duraklatılıp sürdürülen aktarımlar, renkli komut düğmeleri ve bilgisayarının durumu da bu sürümde.
+> Bilgisayarının ekranı ve sesi artık iPhone'unda. İki cihazda aynı duran notlar, duraklatılıp sürdürülen aktarımlar, renkli komut düğmeleri, bilgisayarının durumu ve birden fazla bilgisayar da bu sürümde.
 
 **What's new:**
-> Your PC's screen and sound are now on your iPhone. Also new: notes that stay the same on both, transfers you can pause, coloured command buttons, and how your PC is doing.
+> Your PC's screen and sound are now on your iPhone. Also new: notes that stay the same on both, transfers you can pause, coloured command buttons, how your PC is doing, and more than one PC.
 
 Gizlilik sayfasının "Cihazlarının arasında kalanlar" listesine eklenecek: bilgisayarın ekranı ve sesi (saklanmaz), kendine
 yazdığın notlar (iki cihazda durur, eşleştirme kaldırılınca silinmez, Fenpo'yu kaldırınca iPhone'dan silinir). Yeni izin
