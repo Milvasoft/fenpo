@@ -2,11 +2,17 @@ package com.fenpo.android.feature.home
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fenpo.android.core.connection.VersionGap
+import com.fenpo.android.core.data.settings.HomeLayout
+import com.fenpo.android.core.data.settings.HomeSection
+import com.fenpo.android.core.data.settings.QuickAction
+import com.fenpo.android.core.data.settings.move
+import com.fenpo.android.core.data.settings.show
 import com.fenpo.android.core.testing.captureScreenVariants
 import com.fenpo.protocol.v1.MediaState
 import com.fenpo.protocol.v1.PcCommand
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Duration
 import java.time.Instant
@@ -49,6 +55,50 @@ class HomeScreenshotTest {
     fun homePaired() =
         captureScreenVariants("home_paired") {
             HomeScreen(state = paired, onPair = {}, onOpenNotificationSettings = {})
+        }
+
+    /** Transfers first, a shortcut and the notification row hidden. */
+    private val arranged =
+        HomeLayout(
+            sections =
+                HomeLayout()
+                    .sections
+                    .move(HomeSection.RECENT_TRANSFERS, up = true)
+                    .move(HomeSection.RECENT_TRANSFERS, up = true)
+                    .show(HomeSection.NOTIFICATIONS, false),
+            actions =
+                HomeLayout()
+                    .actions
+                    .move(
+                        QuickAction.CAMERA,
+                        up = true,
+                    ).show(QuickAction.PASTE_FROM_PC, false),
+        )
+
+    @Test
+    fun homeArranged() =
+        captureScreenVariants("home_arranged") {
+            HomeScreen(state = paired.copy(layout = arranged), onPair = {}, onOpenNotificationSettings = {})
+        }
+
+    @Test
+    fun homeLayout() =
+        captureScreenVariants("home_layout") {
+            HomeLayoutScreen(layout = arranged, onBack = {}, onChange = {})
+        }
+
+    @Test
+    @Config(qualifiers = "w320dp", fontScale = 1.3f)
+    fun homeLayoutSmall() =
+        captureScreenVariants("home_layout_small") {
+            HomeLayoutScreen(layout = arranged, onBack = {}, onChange = {})
+        }
+
+    @Test
+    fun homeLayoutWithoutShortcuts() =
+        captureScreenVariants("home_layout_no_shortcuts") {
+            val layout = HomeLayout().run { copy(sections = sections.show(HomeSection.QUICK_ACTIONS, false)) }
+            HomeLayoutScreen(layout = layout, onBack = {}, onChange = {})
         }
 
     @Test

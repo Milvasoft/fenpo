@@ -2,6 +2,7 @@ package com.fenpo.android.feature.home
 
 import com.fenpo.android.core.connection.ConnectionProblem
 import com.fenpo.android.core.connection.VersionGap
+import com.fenpo.android.core.data.settings.HomeLayout
 import java.time.Instant
 
 /**
@@ -16,6 +17,7 @@ import java.time.Instant
  * @property transfers Most recent transfers, newest first.
  * @property missingPermissions Permissions to remind of: missing and not skipped by the user.
  * @property hasNews An update brought something the user has not seen yet.
+ * @property layout The user's order of what is under the PC card, and what they hid.
  * @property now Reference time for relative times ("2 min ago"); injected so screenshots are stable.
  */
 data class HomeUiState(
@@ -27,6 +29,7 @@ data class HomeUiState(
     val transfers: List<TransferItem> = emptyList(),
     val missingPermissions: Int = 0,
     val hasNews: Boolean = false,
+    val layout: HomeLayout = HomeLayout(),
     val now: Instant = Instant.EPOCH,
 )
 

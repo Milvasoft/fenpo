@@ -13,6 +13,9 @@
     <string name="cancel">İptal</string>
     <string name="apply">Uygula</string>
 
+    <string name="home_layout_row">Ana ekran</string>
+    <string name="home_layout_summary">Kartları ve kısayolları sırala, istemediklerini gizle</string>
+
     <string name="section_features">Özellikler</string>
     <string name="feature_notifications">Bildirimleri PC’ye gönder</string>
     <string name="feature_messages">Mesajları eşitle</string>

@@ -38,6 +38,8 @@ import com.fenpo.android.R
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import com.fenpo.android.feature.camera.CameraActivity
 import com.fenpo.android.feature.home.HomeKey
+import com.fenpo.android.feature.home.HomeLayoutKey
+import com.fenpo.android.feature.home.HomeLayoutRoute
 import com.fenpo.android.feature.home.HomeRoute
 import com.fenpo.android.feature.home.PcCommandsKey
 import com.fenpo.android.feature.home.PcCommandsRoute
@@ -181,6 +183,7 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                             SettingsRoute(
                                 onOpenPermissions = { backStack.add(PermissionsKey) },
                                 onOpenNotificationApps = { backStack.add(NotificationAppsKey) },
+                                onOpenHomeLayout = { backStack.add(HomeLayoutKey) },
                                 onOpenHotspot = { backStack.add(HotspotKey) },
                                 onOpenPhotoBackup = { backStack.add(PhotoBackupKey) },
                                 onOpenPhoneFolders = { backStack.add(PhoneFoldersKey) },
@@ -194,6 +197,7 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                             )
                         }
                     }
+                    entry<HomeLayoutKey> { Inset(bottom = true) { HomeLayoutRoute(onBack = pop) } }
                     entry<NotificationAppsKey> { Inset(bottom = true) { NotificationAppsRoute(onBack = pop) } }
                     entry<PhoneFoldersKey> { Inset(bottom = true) { PhoneFoldersRoute(onBack = pop) } }
                     entry<PhotoBackupKey> { Inset(bottom = true) { PhotoBackupRoute(onBack = pop) } }

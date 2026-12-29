@@ -5,6 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -47,6 +48,8 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fenpo.android.core.connection.clipboard.ClipboardSendActivity
 import com.fenpo.android.core.connection.transfer.SendResult
+import com.fenpo.android.core.data.settings.HomeSection
+import com.fenpo.android.core.data.settings.QuickAction
 import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.FenpoListRow
 import com.fenpo.android.core.designsystem.component.FenpoRootTopBar
@@ -138,8 +141,8 @@ fun HomeRoute(
 }
 
 /**
- * Home screen (design: "Ana ekran"): the PC card, four quick actions, the notification mirroring
- * row and recent transfers. Quick actions are wired to the connection in phase C.
+ * Home screen (design: "Ana ekran"): the PC card, then the quick actions, the notification
+ * mirroring row and recent transfers in the order the user gave them (Settings > Home screen).
  */
 @Composable
 fun HomeScreen(
@@ -201,19 +204,32 @@ fun HomeScreen(
             } else {
                 NotPairedCard(onPair = onPair)
             }
-            QuickActions(state = state, onQuickAction = onQuickAction)
-            if (state.mirroring != null) {
-                MirroringRow(summary = state.mirroring, now = state.now, onClick = onOpenNotificationSettings)
-            }
         }
-        if (state.transfers.isNotEmpty()) {
-            SectionLabel(stringResource(R.string.recent_transfers))
-            FenpoCard(modifier = Modifier.padding(horizontal = 16.dp)) {
-                state.transfers.forEachIndexed { index, item ->
-                    if (index > 0) RowDivider()
-                    TransferRow(item = item, state = state, onOpen = onOpenTransfer)
+        var afterTransfers = false
+        state.layout.shownSections.forEach { section ->
+            // The transfers have a heading; what comes after them stands apart, so it does not look like one of them.
+            val place = Modifier.padding(start = 16.dp, end = 16.dp, top = if (afterTransfers) 22.dp else 8.dp)
+            when (section) {
+                HomeSection.QUICK_ACTIONS -> {
+                    QuickActions(state = state, onQuickAction = onQuickAction, modifier = place)
+                }
+
+                HomeSection.NOTIFICATIONS -> {
+                    if (state.mirroring != null) {
+                        MirroringRow(
+                            summary = state.mirroring,
+                            now = state.now,
+                            onClick = onOpenNotificationSettings,
+                            modifier = place,
+                        )
+                    }
+                }
+
+                HomeSection.RECENT_TRANSFERS -> {
+                    if (state.transfers.isNotEmpty()) RecentTransfers(state = state, onOpen = onOpenTransfer)
                 }
             }
+            afterTransfers = section == HomeSection.RECENT_TRANSFERS && state.transfers.isNotEmpty()
         }
         Spacer(Modifier.height(16.dp))
     }
@@ -242,72 +258,89 @@ private fun ReminderCard(
     }
 }
 
-/** The four quick actions on the home screen. */
-enum class QuickAction { SEND_CLIPBOARD, PASTE_FROM_PC, SEND_PHOTOS, CAMERA }
-
+/** Two in a row, in the user's order; a last one alone takes the whole row. */
 @Composable
 private fun QuickActions(
     state: HomeUiState,
     onQuickAction: (QuickAction) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
-    val extended = FenpoTheme.extendedColors
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(modifier = Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            QuickActionTile(
-                icon = FenpoIcons.Clipboard,
-                iconColors = colors.primary to colors.onPrimary,
-                title = stringResource(R.string.action_send_clipboard),
-                summary =
-                    state.phoneClipboardPreview?.let { "“$it…”" }
-                        ?: stringResource(R.string.action_send_clipboard_empty),
-                onClick = { onQuickAction(QuickAction.SEND_CLIPBOARD) },
-                modifier = Modifier.weight(1f),
-            )
-            QuickActionTile(
-                icon = FenpoIcons.Paste,
-                iconColors = colors.tertiary to colors.onTertiary,
-                title = stringResource(R.string.action_paste_from_pc),
-                summary = state.pcClipboardPreview ?: stringResource(R.string.action_paste_from_pc_empty),
-                onClick = { onQuickAction(QuickAction.PASTE_FROM_PC) },
-                modifier = Modifier.weight(1f),
-            )
-        }
-        Row(modifier = Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            QuickActionTile(
-                icon = FenpoIcons.Photo,
-                iconColors = extended.success to extended.onSuccess,
-                title = stringResource(R.string.action_send_photos),
-                summary =
-                    if (state.recentPhotoCount > 0) {
-                        pluralStringResource(
-                            R.plurals.action_send_photos_ready,
-                            state.recentPhotoCount,
-                            state.recentPhotoCount,
-                        )
-                    } else {
-                        stringResource(R.string.action_send_photos_empty)
-                    },
-                onClick = { onQuickAction(QuickAction.SEND_PHOTOS) },
-                modifier = Modifier.weight(1f),
-            )
-            QuickActionTile(
-                icon = FenpoIcons.Camera,
-                iconColors = colors.inverseSurface to colors.inverseOnSurface,
-                title = stringResource(R.string.action_camera),
-                summary = stringResource(R.string.action_camera_summary),
-                onClick = { onQuickAction(QuickAction.CAMERA) },
-                modifier = Modifier.weight(1f),
-            )
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        state.layout.shownActions.chunked(2).forEach { row ->
+            Row(modifier = Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { action ->
+                    QuickActionTile(
+                        action = action,
+                        summary = state.summaryOf(action),
+                        onClick = { onQuickAction(action) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
+private fun HomeUiState.summaryOf(action: QuickAction): String =
+    when (action) {
+        QuickAction.SEND_CLIPBOARD -> {
+            phoneClipboardPreview?.let { "“$it…”" } ?: stringResource(R.string.action_send_clipboard_empty)
+        }
+
+        QuickAction.PASTE_FROM_PC -> {
+            pcClipboardPreview ?: stringResource(R.string.action_paste_from_pc_empty)
+        }
+
+        QuickAction.SEND_PHOTOS -> {
+            if (recentPhotoCount > 0) {
+                pluralStringResource(R.plurals.action_send_photos_ready, recentPhotoCount, recentPhotoCount)
+            } else {
+                stringResource(R.string.action_send_photos_empty)
+            }
+        }
+
+        QuickAction.CAMERA -> {
+            stringResource(R.string.action_camera_summary)
+        }
+    }
+
+@get:DrawableRes
+internal val QuickAction.icon: Int
+    get() =
+        when (this) {
+            QuickAction.SEND_CLIPBOARD -> FenpoIcons.Clipboard
+            QuickAction.PASTE_FROM_PC -> FenpoIcons.Paste
+            QuickAction.SEND_PHOTOS -> FenpoIcons.Photo
+            QuickAction.CAMERA -> FenpoIcons.Camera
+        }
+
+@get:StringRes
+internal val QuickAction.title: Int
+    get() =
+        when (this) {
+            QuickAction.SEND_CLIPBOARD -> R.string.action_send_clipboard
+            QuickAction.PASTE_FROM_PC -> R.string.action_paste_from_pc
+            QuickAction.SEND_PHOTOS -> R.string.action_send_photos
+            QuickAction.CAMERA -> R.string.action_camera
+        }
+
+/** Background and icon colour of an action's tile. */
+@Composable
+private fun QuickAction.colors(): Pair<Color, Color> {
+    val colors = MaterialTheme.colorScheme
+    val extended = FenpoTheme.extendedColors
+    return when (this) {
+        QuickAction.SEND_CLIPBOARD -> colors.primary to colors.onPrimary
+        QuickAction.PASTE_FROM_PC -> colors.tertiary to colors.onTertiary
+        QuickAction.SEND_PHOTOS -> extended.success to extended.onSuccess
+        QuickAction.CAMERA -> colors.inverseSurface to colors.inverseOnSurface
+    }
+}
+
+@Composable
 private fun QuickActionTile(
-    @DrawableRes icon: Int,
-    iconColors: Pair<Color, Color>,
-    title: String,
+    action: QuickAction,
     summary: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -323,9 +356,10 @@ private fun QuickActionTile(
         color = FenpoTheme.extendedColors.card,
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            IconTile(icon = icon, containerColor = iconColors.first, contentColor = iconColors.second)
+            val (container, content) = action.colors()
+            IconTile(icon = action.icon, containerColor = container, contentColor = content)
             Column {
-                Text(text = title, style = MaterialTheme.typography.titleMedium)
+                Text(text = stringResource(action.title), style = MaterialTheme.typography.titleMedium)
                 Text(
                     text = summary,
                     style = MaterialTheme.typography.bodySmall,
@@ -343,6 +377,7 @@ private fun MirroringRow(
     summary: MirroringSummary,
     now: Instant,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val apps = pluralStringResource(R.plurals.mirroring_apps, summary.appCount, summary.appCount)
     val text =
@@ -351,7 +386,7 @@ private fun MirroringRow(
         } else {
             apps
         }
-    FenpoCard(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).clickable(onClick = onClick)) {
+    FenpoCard(modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).clickable(onClick = onClick)) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -378,6 +413,20 @@ private fun MirroringRow(
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+@Composable
+private fun RecentTransfers(
+    state: HomeUiState,
+    onOpen: (String) -> Unit,
+) {
+    SectionLabel(stringResource(R.string.recent_transfers))
+    FenpoCard(modifier = Modifier.padding(horizontal = 16.dp)) {
+        state.transfers.forEachIndexed { index, item ->
+            if (index > 0) RowDivider()
+            TransferRow(item = item, state = state, onOpen = onOpen)
         }
     }
 }

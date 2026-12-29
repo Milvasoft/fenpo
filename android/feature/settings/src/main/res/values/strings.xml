@@ -15,6 +15,9 @@
     <string name="cancel">Cancel</string>
     <string name="apply">Apply</string>
 
+    <string name="home_layout_row">Home screen</string>
+    <string name="home_layout_summary">Put cards and shortcuts in your order, hide the rest</string>
+
     <string name="section_features">Features</string>
     <string name="feature_notifications">Send notifications to PC</string>
     <string name="feature_messages">Sync messages</string>

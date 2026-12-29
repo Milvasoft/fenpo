@@ -35,6 +35,9 @@ interface SettingsRepository {
 
     /** Stores when to tell that the PC is gone; 0 turns it off. */
     suspend fun setDisconnectAlert(minutes: Int)
+
+    /** Changes the home screen's layout; [change] gets the stored one, so quick taps do not undo each other. */
+    suspend fun changeHomeLayout(change: (HomeLayout) -> HomeLayout)
 }
 
 /** [SettingsRepository] backed by Preferences DataStore. */
@@ -73,6 +76,7 @@ internal class DataStoreSettingsRepository
                             .toSet(),
                     connectionPaused = prefs[Keys.CONNECTION_PAUSED] ?: false,
                     disconnectAlertMinutes = prefs[Keys.DISCONNECT_ALERT] ?: 0,
+                    homeLayout = prefs.homeLayout(),
                 )
             }
 
@@ -99,7 +103,23 @@ internal class DataStoreSettingsRepository
             dataStore.edit { it[Keys.DISCONNECT_ALERT] = minutes }
         }
 
+        override suspend fun changeHomeLayout(change: (HomeLayout) -> HomeLayout) {
+            dataStore.edit {
+                val layout = change(it.homeLayout())
+                it[Keys.HOME_SECTIONS] = layout.sections.stored()
+                it[Keys.HOME_ACTIONS] = layout.actions.stored()
+            }
+        }
+
+        private fun Preferences.homeLayout() =
+            HomeLayout(
+                sections = arranged(HomeSection.entries, this[Keys.HOME_SECTIONS]),
+                actions = arranged(QuickAction.entries, this[Keys.HOME_ACTIONS]),
+            )
+
         private object Keys {
+            val HOME_SECTIONS = stringPreferencesKey("home_sections")
+            val HOME_ACTIONS = stringPreferencesKey("home_actions")
             val DISCONNECT_ALERT = intPreferencesKey("disconnect_alert_minutes")
             val CONNECTION_PAUSED = booleanPreferencesKey("connection_paused")
             val SKIPPED_PERMISSIONS = stringSetPreferencesKey("skipped_permissions")

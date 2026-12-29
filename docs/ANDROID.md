@@ -382,6 +382,8 @@ Kod, birim testleri ve ekran görüntüleri var; hiçbiri cihazda denenmedi. Win
 | C36 | Üç sayfa çekince ana ekrana dön, Son uygulamalar'dan geri gel; bildirimi yana kaydır; bildirim kanalını kapatıp PC'den iste | Sayfalar durur; kaydırınca PC'de istek biter; kanal kapalıyken PC "gelmedi" der |
 | C37 | Kamera açıkken ana ekrana dön, PC'den vazgeç ve yeniden iste, yeni bildirime dokun | İlk kamera kapanır, yeni istek kendi kamerasıyla açılır |
 | C38 | Kamera izni sorulurken telefonu çevir | İzin bir kez sorulur, istek düşmez |
+| C39 | Ayarlar › Ana ekran'da kartların ve kısayolların sırasını değiştir, birkaçını gizle, uygulamayı kapatıp aç | Ana ekran seçtiğin gibi görünür ve öyle kalır; gizlenen kısayolun özelliği (paylaş menüsü, hızlı ayarlar) çalışır |
+| C40 | TalkBack açıkken aynı ekranda bir satırı aşağı taşı ve gizle; yazı boyutunu en büyük yap | Düğmeler satırın adını söyler; satırlar üst üste binmez |
 
 ### Sonuçlar (16 Ekim, Galaxy S10+ SM-G975F, Android 12 / API 31, One UI; PC'de S4 PeripheralSpike, MediaTek adaptör)
 
@@ -512,5 +514,6 @@ Yeni izin ve yeni kütüphane yok. Kararlar:
 | Kamera ışığı | Camera2'de `FLASH_MODE_TORCH`; hep kapalı başlar. Işığı olmayan merceğe geçince söner ve PC'ye söylenir. Yakınlaştırma PC'ye en çok 8 bildirilir. |
 | Yenilikler | `NEWS_EDITION` artınca bir kez ana ekranda. Yeni kurulumda çıkmaz. |
 | PC için fotoğraf ve belge | Fotoğrafı telefonun kendi kamera uygulaması çeker (`ACTION_IMAGE_CAPTURE`), dosyayı yalnız Fenpo'nun klasörüne yazabilir. Kâğıdın köşeleri, düzleştirme, beyazlatma ve PDF Fenpo'nun kendi kodudur: ML Kit tarayıcısı Google hizmetleri ve yeni kütüphane isterdi. Köşe bulunamazsa kullanıcı sürükler. Çekilenler gönderilince, vazgeçilince ya da yeni istekte silinir. Bildirim izni yoksa ve Fenpo önde değilse PC'ye `FAILED` gider. |
+| Ana ekran düzeni | Ayarlar › Ana ekran. Kısayollar, bildirim satırı ve son aktarılanlar sıralanır ve gizlenir, dört kısayol da ayrı ayrı. PC kartı ve hatırlatmalar hep üstte. Yalnız görünüşü değiştirir, özelliği kapatmaz. Tek kalan kısayol satırı doldurur. Sonraki sürümde eklenen kart, kullanıcının sırasını bozmadan komşusunun yanına gelir. |
 
 Erişilebilirlik açıklaması ilk açılışta kaldı: Play'in güncel kuralı doğrulanamadı.

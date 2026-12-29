@@ -27,6 +27,14 @@
     <string name="action_camera">Use as webcam</string>
     <string name="action_camera_summary">Webcam on your PC</string>
 
+    <string name="home_layout_title">Home screen</string>
+    <string name="home_layout_cards">Cards</string>
+    <string name="home_layout_actions">Shortcuts</string>
+    <string name="home_layout_notifications">Notifications</string>
+    <string name="home_layout_up">Move %1$s up</string>
+    <string name="home_layout_down">Move %1$s down</string>
+    <string name="home_layout_note">Your PC’s card and what waits for you always come first. Something you hide keeps working; it only leaves the home screen.</string>
+
     <string name="mirroring_title">Notifications go to your PC</string>
     <plurals name="mirroring_apps">
         <item quantity="one">%1$d app</item>

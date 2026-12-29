@@ -117,7 +117,10 @@ class HomeViewModel
                     now = Instant.now(),
                 )
             }.combine(settingsRepository.settings) { state, settings ->
-                state.copy(pc = state.pc?.copy(paused = settings.connectionPaused))
+                state.copy(
+                    pc = state.pc?.copy(paused = settings.connectionPaused),
+                    layout = settings.homeLayout,
+                )
             }.combine(mirroring) { state, summary -> state.copy(mirroring = summary) }
                 .combine(missingPermissions) { state, missing -> state.copy(missingPermissions = missing) }
                 .combine(installRecord.hasNews) { state, news -> state.copy(hasNews = news) }

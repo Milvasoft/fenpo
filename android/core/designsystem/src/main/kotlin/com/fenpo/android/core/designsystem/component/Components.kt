@@ -69,6 +69,7 @@ fun SectionLabel(
 fun FenpoListRow(
     title: String,
     modifier: Modifier = Modifier,
+    titleLines: Int = 1,
     supporting: String? = null,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
@@ -87,7 +88,7 @@ fun FenpoListRow(
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
-                maxLines = 1,
+                maxLines = titleLines,
                 overflow = TextOverflow.Ellipsis,
             )
             if (supporting != null) {

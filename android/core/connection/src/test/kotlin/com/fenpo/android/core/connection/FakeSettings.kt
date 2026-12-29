@@ -2,6 +2,7 @@ package com.fenpo.android.core.connection
 
 import com.fenpo.android.core.data.permissions.AppPermission
 import com.fenpo.android.core.data.settings.Feature
+import com.fenpo.android.core.data.settings.HomeLayout
 import com.fenpo.android.core.data.settings.SettingsRepository
 import com.fenpo.android.core.data.settings.ThemeMode
 import com.fenpo.android.core.data.settings.UserSettings
@@ -29,4 +30,7 @@ class FakeSettings : SettingsRepository {
     override suspend fun setConnectionPaused(paused: Boolean) = update { it.copy(connectionPaused = paused) }
 
     override suspend fun setDisconnectAlert(minutes: Int) = update { it.copy(disconnectAlertMinutes = minutes) }
+
+    override suspend fun changeHomeLayout(change: (HomeLayout) -> HomeLayout) =
+        update { it.copy(homeLayout = change(it.homeLayout)) }
 }

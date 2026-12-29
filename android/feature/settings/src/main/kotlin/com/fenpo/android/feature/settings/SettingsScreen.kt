@@ -60,6 +60,7 @@ fun SettingsRoute(
     onOpenPermissions: () -> Unit,
     onOpenNotificationApps: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenHomeLayout: () -> Unit = {},
     onOpenHotspot: () -> Unit = {},
     onOpenPcControl: () -> Unit = {},
     onOpenPhotoBackup: () -> Unit = {},
@@ -130,6 +131,7 @@ fun SettingsRoute(
                 }
             }
         },
+        onOpenHomeLayout = onOpenHomeLayout,
         onOpenHotspot = onOpenHotspot,
         onOpenPcControl = onOpenPcControl,
         onOpenPhotoBackup = onOpenPhotoBackup,
@@ -161,6 +163,7 @@ fun SettingsScreen(
     onOpenPermissions: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenNotificationApps: () -> Unit = {},
+    onOpenHomeLayout: () -> Unit = {},
     onOpenHotspot: () -> Unit = {},
     onOpenPcControl: () -> Unit = {},
     onOpenPhotoBackup: () -> Unit = {},
@@ -200,6 +203,12 @@ fun SettingsScreen(
             supporting = languageLabel(state.language, systemLanguageName),
             leading = { LeadingIcon(FenpoIcons.Globe) },
             modifier = Modifier.clickable { languageDialog = true },
+        )
+        FenpoListRow(
+            title = stringResource(R.string.home_layout_row),
+            supporting = stringResource(R.string.home_layout_summary),
+            leading = { LeadingIcon(FenpoIcons.House) },
+            modifier = Modifier.clickable(onClick = onOpenHomeLayout),
         )
 
         SectionLabel(stringResource(R.string.section_features))

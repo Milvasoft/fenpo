@@ -26,6 +26,14 @@
     <string name="action_camera">Kamera ol</string>
     <string name="action_camera_summary">PC’de web kamerası</string>
 
+    <string name="home_layout_title">Ana ekran</string>
+    <string name="home_layout_cards">Kartlar</string>
+    <string name="home_layout_actions">Kısayollar</string>
+    <string name="home_layout_notifications">Bildirimler</string>
+    <string name="home_layout_up">%1$s: yukarı taşı</string>
+    <string name="home_layout_down">%1$s: aşağı taşı</string>
+    <string name="home_layout_note">Bilgisayarının kartı ve seni bekleyen uyarılar hep en üstte kalır. Gizlediğin bir şey çalışmaya devam eder, yalnızca ana ekranda görünmez.</string>
+
     <string name="mirroring_title">Bildirimler PC’ye gidiyor</string>
     <plurals name="mirroring_apps">
         <item quantity="one">%1$d uygulama</item>

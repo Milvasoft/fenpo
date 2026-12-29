@@ -26,4 +26,30 @@ class DataStoreSettingsRepositoryTest {
             assertEquals(ThemeMode.DARK, settings.themeMode)
             assertEquals(FeatureSettings(screenshotSharing = true, messageSync = false), settings.features)
         }
+
+    @Test
+    fun keepsTheHomeLayout() =
+        runTest {
+            val repository = DataStoreSettingsRepository(InMemoryPreferences())
+
+            repository.changeHomeLayout {
+                it.copy(
+                    sections = it.sections.move(HomeSection.RECENT_TRANSFERS, up = true),
+                )
+            }
+            repository.changeHomeLayout {
+                it.copy(
+                    sections = it.sections.move(HomeSection.RECENT_TRANSFERS, up = true),
+                )
+            }
+            repository.changeHomeLayout { it.copy(actions = it.actions.show(QuickAction.CAMERA, false)) }
+
+            val layout = repository.settings.first().homeLayout
+            assertEquals(
+                listOf(HomeSection.RECENT_TRANSFERS, HomeSection.QUICK_ACTIONS, HomeSection.NOTIFICATIONS),
+                layout.shownSections,
+            )
+            assertEquals(QuickAction.entries - QuickAction.CAMERA, layout.shownActions)
+            assertEquals(QuickAction.entries, layout.actions.map { it.item })
+        }
 }
