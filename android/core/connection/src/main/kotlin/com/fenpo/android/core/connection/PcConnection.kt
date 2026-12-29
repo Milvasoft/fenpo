@@ -21,6 +21,7 @@ import com.fenpo.android.core.data.pc.PairedPcRepository
 import com.fenpo.android.core.data.settings.SettingsRepository
 import com.fenpo.android.core.security.IdentityProvider
 import com.fenpo.android.core.transport.ble.BleChannelCrypto
+import com.fenpo.android.core.transport.session.LocalDevice
 import com.fenpo.android.core.transport.tls.TlsConnector
 import com.fenpo.protocol.v1.Capability
 import com.fenpo.protocol.v1.Envelope
@@ -167,8 +168,6 @@ class PcConnection
             supervisorScope {
                 Log.i(TAG, "Starting the links to ${pc.name}")
                 PcShareShortcut.publish(context, pc.name)
-                val local = localDeviceRepository.localDevice()
-                val hello = local.hello()
                 launch { reportPhoneState() }
                 launch { clipboardSync.run() }
                 launch { ringPlayer.run(ConnectionService.stopRingIntent(context)) }
@@ -181,21 +180,36 @@ class PcConnection
                 launch { reportMedia() }
                 launch { rememberWakeAddresses(pc) }
 
-                val wifi =
-                    WifiLink(
-                        context,
-                        pc,
-                        TlsConnector(identityProvider.identity(local.id)),
-                        hello,
-                        status,
-                        wifiPace,
-                        pairedPcRepository,
-                        onOther = messenger::deliver,
-                    ) { onSession(LinkPath.WIFI, it) }
-                launch { wifi.run() }
-                launch { runBluetooth(pc, hello, wifi) }
+                launch {
+                    // A switch in Settings can change what the phone offers, and only a new Hello tells the PC.
+                    combine(settingsRepository.settings, hurries) { _, _ -> localDeviceRepository.localDevice() }
+                        .distinctUntilChanged()
+                        .collectLatest { runPaths(pc, it) }
+                }
                 Unit
             }
+
+        /** The two paths, with [local] as what the phone says about itself. */
+        private suspend fun runPaths(
+            pc: PairedPc,
+            local: LocalDevice,
+        ) = supervisorScope {
+            val hello = local.hello()
+            val wifi =
+                WifiLink(
+                    context,
+                    pc,
+                    TlsConnector(identityProvider.identity(local.id)),
+                    hello,
+                    status,
+                    wifiPace,
+                    pairedPcRepository,
+                    onOther = messenger::deliver,
+                ) { onSession(LinkPath.WIFI, it) }
+            launch { wifi.run() }
+            launch { runBluetooth(pc, hello, wifi) }
+            Unit
+        }
 
         /** Keeps how the PC can be woken, for when it sleeps; its last word counts. */
         private suspend fun rememberWakeAddresses(pc: PairedPc) {
