@@ -130,6 +130,7 @@ internal class AndroidLocalDeviceRepository
                     Capability.CAPABILITY_PC_COMMANDS,
                     Capability.CAPABILITY_PC_SOUND,
                     Capability.CAPABILITY_PHONE_SOUND,
+                    Capability.CAPABILITY_NOTES,
                 )
         }
     }

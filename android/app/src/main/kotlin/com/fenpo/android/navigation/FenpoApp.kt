@@ -66,6 +66,8 @@ import com.fenpo.android.feature.home.PcKey
 import com.fenpo.android.feature.home.PcRoute
 import com.fenpo.android.feature.mirror.ControlDisclosureDialog
 import com.fenpo.android.feature.mirror.MirrorControlDisclosureActivity
+import com.fenpo.android.feature.notes.NotesKey
+import com.fenpo.android.feature.notes.NotesRoute
 import com.fenpo.android.feature.pairing.PairingStepsKey
 import com.fenpo.android.feature.pairing.PairingStepsRoute
 import com.fenpo.android.feature.pairing.PermissionsKey
@@ -200,10 +202,12 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                                 onOpenPresenter = { backStack.add(PresenterKey) },
                                 onOpenPermissions = { backStack.add(PermissionsKey) },
                                 onOpenCommands = { backStack.add(PcCommandsKey) },
+                                onOpenNotes = { backStack.add(NotesKey) },
                             )
                         }
                     }
                     entry<PcCommandsKey> { Inset { PcCommandsRoute(onBack = pop) } }
+                    entry<NotesKey> { Inset { NotesRoute(onBack = pop) } }
                     entry<TouchpadKey> { Inset { TouchpadRoute(onBack = pop) } }
                     entry<PresenterKey> { Inset { PresenterRoute(onBack = pop) } }
                     entry<SettingsKey>(metadata = TAB) {

@@ -204,6 +204,7 @@ class HomeScreenshotTest {
                             ),
                         sound = PcSoundState.PLAYING,
                         screen = true,
+                        notes = true,
                     ),
             )
         }

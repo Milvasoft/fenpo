@@ -14,7 +14,9 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.withTimeoutOrNull
@@ -60,6 +62,17 @@ class PcMessenger
 
         /** Follows [wifiOpen]. */
         val wifi: Flow<Boolean> = sessions.map { LinkPath.WIFI in it }.distinctUntilChanged()
+
+        /**
+         * A value for each new Wi-Fi session with a PC that offers [capability], and when it starts to: the
+         * moment for what a feature owes "after Hello".
+         */
+        fun wifiSessions(capability: Capability): Flow<Unit> =
+            combine(sessions, _capabilities) { open, offered ->
+                open[LinkPath.WIFI].takeIf { capability in offered }
+            }.distinctUntilChanged { before, now -> before === now }
+                .filterNotNull()
+                .map { }
 
         /**
          * Sends [body] on the best open path, if the PC offers [capability].

@@ -126,4 +126,6 @@
     <string name="pc_sound_failed">The PC sent no sound. Try again.</string>
     <string name="pc_screen">The PC’s screen here</string>
     <string name="pc_screen_summary">See your PC and use it by touch</string>
+    <string name="pc_notes">Notes</string>
+    <string name="pc_notes_summary">Your notes to yourself, on both devices</string>
 </resources>

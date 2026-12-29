@@ -64,6 +64,7 @@ fun PcRoute(
     onOpenPresenter: () -> Unit = {},
     onOpenPermissions: () -> Unit = {},
     onOpenCommands: () -> Unit = {},
+    onOpenNotes: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
     pcViewModel: PcViewModel = hiltViewModel(),
 ) {
@@ -108,6 +109,7 @@ fun PcRoute(
             }
         },
         onOpenCommands = onOpenCommands,
+        onOpenNotes = onOpenNotes,
         onDisconnect = viewModel::disconnect,
         modifier = modifier,
     )
@@ -137,6 +139,7 @@ fun PcScreen(
     onConnect: () -> Unit = {},
     onWake: () -> Unit = {},
     onOpenCommands: () -> Unit = {},
+    onOpenNotes: () -> Unit = {},
     onDisconnect: () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -229,6 +232,10 @@ fun PcScreen(
             ActionRow(FenpoIcons.Next, R.string.pc_presenter, R.string.pc_presenter_summary, onClick = onOpenPresenter)
             RowDivider()
             ActionRow(FenpoIcons.Play, R.string.commands_title, R.string.commands_summary, onClick = onOpenCommands)
+            if (tab.notes) {
+                RowDivider()
+                ActionRow(FenpoIcons.Note, R.string.pc_notes, R.string.pc_notes_summary, onClick = onOpenNotes)
+            }
             if (pc.connected) {
                 RowDivider()
                 ActionRow(

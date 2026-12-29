@@ -56,6 +56,7 @@ dependencies {
     implementation(project(":feature:camera"))
     implementation(project(":feature:mirror"))
     implementation(project(":feature:remote"))
+    implementation(project(":feature:notes"))
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.appcompat)

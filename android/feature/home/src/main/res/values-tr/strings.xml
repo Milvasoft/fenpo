@@ -124,4 +124,6 @@
     <string name="pc_sound_failed">PC ses göndermedi. Yeniden dene.</string>
     <string name="pc_screen">PC’nin ekranı burada</string>
     <string name="pc_screen_summary">PC’ni gör, dokunarak kullan</string>
+    <string name="pc_notes">Notlar</string>
+    <string name="pc_notes_summary">Kendine notların, iki cihazda da</string>
 </resources>
