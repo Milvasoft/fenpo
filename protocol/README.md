@@ -8,6 +8,7 @@ Single source of truth for every message exchanged between Fenpo apps. Windows (
 | `fenpo/v1/hello.proto` | `Hello` (with the session's role), `Ping`, `Pong`, `Error` |
 | `fenpo/v1/pairing.proto` | QR format, `PairingRequest`, `PairingResult` |
 | `fenpo/v1/content.proto` | Clipboard, open URL |
+| `fenpo/v1/pc_command.proto` | Commands the PC's user defined, run from the phone |
 | `fenpo/v1/transfer.proto` | File transfer negotiation and progress |
 | `fenpo/v1/device.proto` | Device state, PC status, ring, lock |
 | `fenpo/v1/media.proto` | Now playing and media control |
@@ -108,6 +109,30 @@ A phone in the background often keeps only the BLE channel (iOS suspends the app
   timeout). Closing a TLS socket that still holds unread bytes, such as TLS 1.3 session tickets, sends a TCP reset,
   which can throw away the last bytes still on their way to the PC. The PC closes after its last byte or its report.
 
+### Resuming
+
+- A sender that can continue sets `TransferOffer.can_resume`. When the data connection of such a transfer breaks, neither
+  side reports `FAILED`: the receiver keeps the bytes it wrote and the sender offers the transfer again, with the same
+  `transfer_id` and the same files, once the two are connected over Wi‑Fi.
+- The receiver answers with `resume_from`, the number of bytes it already has counted over all files in offer order. The
+  phone repeats it as `TransferStreamHeader.offset`, and the stream carries only the bytes after it. `resume_from` 0 is a
+  start from the beginning, which is also what a receiver answers that kept nothing.
+- The sender offers the same id only while the files are unchanged (size and time of last change); otherwise it is a new
+  transfer. A given `sha256` is checked over the whole file, the part from before the interruption included.
+- The sender gives up after 10 minutes without a new byte. The receiver throws away what it kept after an hour, on
+  `TransferCancel`, and when the files of a repeated offer differ from the first.
+- An app from before this field does not set it and is not offered a transfer twice; a receiver from before it answers
+  without `resume_from`, so the sender starts again from the beginning.
+
+### Photo backup
+
+- `CAPABILITY_PHOTO_BACKUP` is the PC's; the switch is on the phone. The phone offers one new item at a time with purpose
+  `PHOTO_BACKUP` and `taken_at`, only over Wi‑Fi. The PC saves it under its backup folder by year and month and accepts
+  without asking.
+- When a file with the same name and size is already there, the PC answers `accepted` with `already_have` and the phone
+  goes on to the next item. A PC that turned the backup off answers `accepted` false, and the phone waits for the next
+  connection.
+
 ## Notification mirroring (Android)
 
 Only Android phones send their notifications over the Fenpo channel (`CAPABILITY_NOTIFICATION_MIRROR`); the iPhone's come through ANCS.
@@ -199,6 +224,21 @@ Only Android phones send their notifications over the Fenpo channel (`CAPABILITY
   (`DENIED` has no items; the PC tells its user to allow photo access on the phone).
 - `PhotoThumbnailRequest` (at most 60 ids) → one `PhotoThumbnail` per id. `PhotoFetch` with the PC's `transfer_id` →
   the phone offers the originals in one `TransferOffer` with that id and the PC accepts it without asking.
+- `CAPABILITY_PHOTO_ALBUMS`: `PhotoAlbumsRequest` → `PhotoAlbums`, and the `album_id`, `kind` and `query` of
+  `PhotoListRequest`. The PC sends those only to a phone that offers it; an older phone would answer with the whole library.
+
+## PC commands
+
+- `CAPABILITY_PC_COMMANDS`. The PC sends `PcCommandList` after `Hello` and on every change, on the best open channel. The
+  phone knows ids and names only; what a command does stays on the PC and is defined there.
+- `RunPcCommand` → `PcCommandResult` with the same `reply_to`. `STARTED` says that Windows started it, not that it ended.
+
+## Waking the PC
+
+- `PcStatus.wake_targets` lists the network adapters that Windows lets wake the PC. The phone stores the last list with the
+  pairing and, when the PC is not reachable, sends the magic packet over UDP port 9 to `broadcast` and to `address`.
+- iOS needs a special right for broadcasts, so an iPhone without it sends to `address` only, which works while the
+  router still knows the PC.
 
 ## Hotspot
 

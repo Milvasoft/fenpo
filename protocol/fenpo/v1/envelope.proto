@@ -18,6 +18,7 @@ import "fenpo/v1/pc_notification.proto";
 import "fenpo/v1/files.proto";
 import "fenpo/v1/photos.proto";
 import "fenpo/v1/hotspot.proto";
+import "fenpo/v1/pc_command.proto";
 
 option csharp_namespace = "Fenpo.Protocol.V1";
 option java_package = "com.fenpo.protocol.v1";
@@ -58,6 +59,9 @@ message Envelope {
     LockPc lock_pc = 41;
     MediaCommand media_command = 42;
     PcInput pc_input = 43;
+    PcCommandList pc_command_list = 44;
+    RunPcCommand run_pc_command = 45;
+    PcCommandResult pc_command_result = 46;
 
     // 50-59: device state
     DeviceState device_state = 50;
@@ -116,6 +120,8 @@ message Envelope {
     PhotoThumbnailRequest photo_thumbnail_request = 112;
     PhotoThumbnail photo_thumbnail = 113;
     PhotoFetch photo_fetch = 114;
+    PhotoAlbumsRequest photo_albums_request = 115;
+    PhotoAlbums photo_albums = 116;
 
     // 120-129: the phone's hotspot
     HotspotInfo hotspot_info = 120;
@@ -124,7 +130,7 @@ message Envelope {
   }
 
   // 66-69 camera additions, 78-79 folder additions, 84-89 screen mirror additions, 99 notification additions,
-  // 107-109 message additions, 115-119 photo additions, 123-129 hotspot additions.
+  // 107-109 message additions, 117-119 photo additions, 123-129 hotspot additions.
   // 130-139 were unlocking the PC with the phone, dropped (DECISIONS #40); never reuse them.
   // Defined in later phases.
   reserved 66 to 69;
@@ -132,7 +138,7 @@ message Envelope {
   reserved 84 to 89;
   reserved 99;
   reserved 107 to 109;
-  reserved 115 to 119;
+  reserved 117 to 119;
   reserved 123 to 129;
   reserved 130 to 139;
 }
