@@ -85,6 +85,7 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W75 | Bütün sayfalar | Menüden sayfa sayfa gez, bir kartın üstüne gel, bir düğmeye bas; Ayarlar’da bir şey ara ve seç | Kartlar takılmadan sırayla gelir, düğme küçülüp döner, aranan satır kısa süre parlar | — |
 | W76 | Windows › Erişilebilirlik › Görsel efektler | **Animasyon efektleri**ni kapat, W75’i yinele; sonra karşıtlık temasını aç | Hiçbir şey hareket etmez; karşıtlık temasında bütün yazı ve simgeler okunur | — |
 | W77 | Menünün üstündeki telefon kartı | Telefonu bağla, Bluetooth ve Wi‑Fi’yi kapat; menüyü daralt; karta tıkla | Ad, durum ve pil doğru; dar menüde taşma yok; Telefonum açılır | — |
+| W78 | Ayarlar › Evin dışından bağlan | PC’ye ve telefona Tailscale kur; aynı Wi‑Fi’de bir kez bağlan; telefonun Wi‑Fi’sini kapat | Bir dakika içinde yeniden bağlanır, Telefonum “VPN üzerinden” der; dosya gider; ayar kapanınca bağlantı kesilir | — |
 
 ## Aramalar
 
