@@ -22,6 +22,40 @@ struct PCCommandTests {
         ])
     }
 
+    @Test
+    func knowsTheLookTheUserPicked() {
+        var folder = command("a", "Open")
+        folder.icon = "folder"
+        folder.color = 4
+        var odd = command("b", "Odd")
+        odd.icon = "../../x"
+        odd.color = 99
+        var list = Fenpo_V1_PcCommandList()
+        list.commands = [folder, odd]
+        #expect(PCCommand.list(from: list) == [
+            PCCommand(id: "a", name: "Open", asksFirst: false, icon: .folder, color: .blue),
+            PCCommand(id: "b", name: "Odd", asksFirst: false),
+        ])
+        #expect(PCCommandIcon.allCases.count == 22)
+        #expect(PCCommandColor.amber.rawValue == 8)
+
+        list.commands = (0..<1_000).map { command("\($0)", String(repeating: "x", count: 500)) }
+        #expect(PCCommand.list(from: list).count == PCCommand.maxCount)
+        #expect(PCCommand.list(from: list).first?.name.count == PCCommand.maxNameLength)
+    }
+
+    /// What earlier versions kept has no look; a later one may know more of them.
+    @Test
+    func readsWhatOtherVersionsKept() throws {
+        let kept = #"[{"id":"a","name":"Open","asksFirst":true},{"id":"b","name":"New","asksFirst":false,"icon":"rocket","color":77}]"#
+        #expect(try JSONDecoder().decode([PCCommand].self, from: Data(kept.utf8)) == [
+            PCCommand(id: "a", name: "Open", asksFirst: true),
+            PCCommand(id: "b", name: "New", asksFirst: false),
+        ])
+        let mine = PCCommand(id: "c", name: "x", asksFirst: false, icon: .moon, color: .amber)
+        #expect(try JSONDecoder().decode(PCCommand.self, from: JSONEncoder().encode(mine)) == mine)
+    }
+
     @Test(arguments: [
         (.started, nil),
         (.unknown, .commandGone),

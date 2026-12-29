@@ -110,8 +110,8 @@ public actor SampleSession: SessionProviding {
                 canNext: true
             ),
             commands: [
-                PCCommand(id: "1", name: demo.commands[0], asksFirst: false),
-                PCCommand(id: "2", name: demo.commands[1], asksFirst: true),
+                PCCommand(id: "1", name: demo.commands[0], asksFirst: false, icon: .folder, color: .blue),
+                PCCommand(id: "2", name: demo.commands[1], asksFirst: true, icon: .power, color: .pink),
             ],
             runsCommands: true,
             offered: [.pcSound, .pcScreen, .notes, .pcLoad]

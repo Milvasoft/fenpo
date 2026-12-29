@@ -366,6 +366,8 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G73 | Büyük aktarımı duraklatıp iPhone’u kilitleyin; bir de Paylaş’tan gönderirken PC’de duraklatın | Canlı etkinlikte ve paylaşım penceresinde duraklatıldığı yazar; Fenpo arka planda pil harcamaz |
 | G74 | PC sekmesinde **Bilgisayarın durumu** kartına bakın, PC’de ağır bir iş başlatın (Görev Yöneticisi ile karşılaştırın) | 2–3 saniyede sayılar gelir ve değişir; işlemci, bellek ve disklerdeki boş yer yaklaşık aynıdır |
 | G75 | Kart görünürken başka sekmeye geçin, telefonu kilitleyin, 1 dakika sonra dönün; bir de Wi‑Fi kapalıyken yalnız Bluetooth ile bakın | PC kart görünmezken bir şey göndermez (PC günlüğü), dönünce yeni sayılar gelir; Bluetooth’ta da gelir |
+| G76 | PC’de Fenpo › Komutlar’da birkaç komuta simge ve renk seçip iPhone’da PC sekmesi › **Komutlar**’a bakın; açık ve koyu görünümde, büyük yazıyla da | Komutlar düğme olarak yan yana durur, simge ve renk PC’dekine benzer, seçilmemiş olan sade renktedir; uzun ad üç satıra kadar sığar |
+| G77 | Komut düğmelerine basın; onay isteyen bir komutu deneyin; Wi‑Fi ve Bluetooth kapalıyken bakın | Basılan düğmede dönen işaret çıkar, komut bir kez başlar; onaylı komut önce sorar; bağlı değilken düğmeler soluktur ve çalışmaz |
 
 ## Pano, Fenpo'yu açmadan
 

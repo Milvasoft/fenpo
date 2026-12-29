@@ -1,6 +1,18 @@
 import FenpoProtocol
 import Foundation
 
+/// The pictures a command can have (protocol/README.md); Windows offers the same ones.
+public enum PCCommandIcon: String, Codable, CaseIterable, Sendable {
+    case terminal, play, stop, folder, globe, music, volume, mic, screen, lock, moon, power
+    case camera, game, mail, chat, code, print, star, home, light, keyboard
+}
+
+/// The colours a command can have, by their number in the protocol.
+public enum PCCommandColor: UInt32, Codable, CaseIterable, Sendable {
+    case pink = 1
+    case orange, green, blue, indigo, violet, slate, amber
+}
+
 /// A command the PC's user defined in Fenpo on Windows. The iPhone knows its name only; what it does
 /// stays on the PC.
 public struct PCCommand: Codable, Equatable, Hashable, Identifiable, Sendable {
@@ -13,23 +25,47 @@ public struct PCCommand: Codable, Equatable, Hashable, Identifiable, Sendable {
     /// The user wants to be asked first.
     public let asksFirst: Bool
 
+    /// Its picture; `nil` for the plain one, also when this version does not know the PC's.
+    public let icon: PCCommandIcon?
+
+    /// Its colour; `nil` for the plain one.
+    public let color: PCCommandColor?
+
+    /// Most commands kept.
+    public static let maxCount = 200
+
+    /// Longest name kept.
+    public static let maxNameLength = 200
+
     /// Creates a command.
-    public init(id: String, name: String, asksFirst: Bool) {
+    public init(id: String, name: String, asksFirst: Bool, icon: PCCommandIcon? = nil, color: PCCommandColor? = nil) {
         self.id = id
         self.name = name
         self.asksFirst = asksFirst
+        self.icon = icon
+        self.color = color
+    }
+
+    /// Reads what an earlier or a later version kept: a look it does not know is the plain one.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        asksFirst = try container.decode(Bool.self, forKey: .asksFirst)
+        icon = try? container.decodeIfPresent(PCCommandIcon.self, forKey: .icon)
+        color = try? container.decodeIfPresent(PCCommandColor.self, forKey: .color)
     }
 
     /// Reads the PC's list. Entries nobody could tell apart or run are left out.
     /// - Parameter list: Message from the PC.
     public static func list(from list: Fenpo_V1_PcCommandList) -> [PCCommand] {
         var ids: Set<String> = []
-        return list.commands.compactMap { command in
-            let name = command.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return list.commands.prefix(maxCount).compactMap { command in
+            let name = String(command.name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxNameLength))
             guard !command.id.isEmpty, !name.isEmpty, ids.insert(command.id).inserted else {
                 return nil
             }
-            return PCCommand(id: command.id, name: name, asksFirst: command.confirm)
+            return PCCommand(id: command.id, name: name, asksFirst: command.confirm, icon: PCCommandIcon(rawValue: command.icon), color: PCCommandColor(rawValue: command.color))
         }
     }
 
