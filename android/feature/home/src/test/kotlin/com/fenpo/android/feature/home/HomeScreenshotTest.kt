@@ -3,6 +3,7 @@ package com.fenpo.android.feature.home
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fenpo.android.core.testing.captureScreenVariants
 import com.fenpo.protocol.v1.MediaState
+import com.fenpo.protocol.v1.PcCommand
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
@@ -47,6 +48,35 @@ class HomeScreenshotTest {
     fun homePaired() =
         captureScreenVariants("home_paired") {
             HomeScreen(state = paired, onPair = {}, onOpenNotificationSettings = {})
+        }
+
+    private val shutDown = PcCommand(id = "2", name = "Bilgisayarı kapat", confirm = true)
+
+    @Test
+    fun commands() =
+        captureScreenVariants("commands") {
+            val list =
+                listOf(PcCommand(id = "1", name = "Yedekle"), shutDown, PcCommand(id = "3", name = "Işıkları aç"))
+            PcCommandsScreen(state = PcCommandsUiState.Ready(list), onBack = {}, onRun = {})
+        }
+
+    @Test
+    fun commandThatAsks() =
+        captureScreenVariants("commands_confirm") {
+            val state = PcCommandsUiState.Ready(listOf(shutDown))
+            PcCommandsScreen(state = state, onBack = {}, onRun = {}, asked = shutDown)
+        }
+
+    @Test
+    fun commandsNone() =
+        captureScreenVariants("commands_empty") {
+            PcCommandsScreen(state = PcCommandsUiState.Ready(emptyList()), onBack = {}, onRun = {})
+        }
+
+    @Test
+    fun commandsOnAnOldPc() =
+        captureScreenVariants("commands_pc_too_old") {
+            PcCommandsScreen(state = PcCommandsUiState.PcTooOld, onBack = {}, onRun = {})
         }
 
     @Test
@@ -94,6 +124,7 @@ class HomeScreenshotTest {
                                 bluetooth = false,
                                 wifi = false,
                                 searching = true,
+                                canWake = true,
                             ),
                         missingPermissions = 2,
                         now = now,

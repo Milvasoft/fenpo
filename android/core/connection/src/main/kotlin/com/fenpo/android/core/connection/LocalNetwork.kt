@@ -6,6 +6,7 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import com.fenpo.android.core.transport.Endpoint
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.net.DatagramSocket
 import javax.inject.Inject
 import javax.net.SocketFactory
 
@@ -26,6 +27,13 @@ class LocalNetwork
 
         /** Makes sockets on the local network; the system's default ones when there is none (the phone's own hotspot). */
         fun socketFactory(): SocketFactory = current()?.socketFactory ?: SocketFactory.getDefault()
+
+        /**
+         * Makes [socket] use the local network.
+         *
+         * @return `false` when the phone is on none.
+         */
+        fun bind(socket: DatagramSocket): Boolean = current()?.bindSocket(socket) != null
 
         /** [endpoints] with the ones on the phone's own subnet first: the others of a PC only cost time. */
         fun order(endpoints: List<Endpoint>): List<Endpoint> {

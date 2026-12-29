@@ -1,5 +1,6 @@
 package com.fenpo.android.feature.home
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -41,6 +43,7 @@ internal fun PcCard(
     onPair: () -> Unit = {},
     onOpenPermissions: () -> Unit = {},
     onConnect: () -> Unit = {},
+    onWake: () -> Unit = {},
 ) {
     val glow = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
     FenpoCard(modifier = modifier.fillMaxWidth()) {
@@ -89,16 +92,21 @@ internal fun PcCard(
                 }
             }
             if (pc.problem != null) Problem(pc.problem, pc.name, onPair, onOpenPermissions)
-            if (!pc.connected && pc.problem !in NEEDS_PAIRING) Away(pc, onConnect)
+            if (!pc.connected && pc.problem !in NEEDS_PAIRING) Away(pc, onConnect, onWake)
         }
     }
 }
 
-/** The usual reasons for a PC that is just not there, and "Connect now". */
+/** What to tell after the wake signal was [sent] or could not be. */
+@StringRes
+internal fun wakeMessage(sent: Boolean): Int = if (sent) R.string.away_wake_sent else R.string.away_wake_failed
+
+/** The usual reasons for a PC that is just not there, "Connect now" and the way to wake it. */
 @Composable
 private fun Away(
     pc: PcCardState,
     onConnect: () -> Unit,
+    onWake: () -> Unit,
 ) {
     Column(modifier = Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (pc.problem == null) {
@@ -107,7 +115,10 @@ private fun Away(
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        FilledTonalButton(onClick = onConnect) { Text(stringResource(R.string.away_connect)) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilledTonalButton(onClick = onConnect) { Text(stringResource(R.string.away_connect)) }
+            if (pc.canWake) OutlinedButton(onClick = onWake) { Text(stringResource(R.string.away_wake)) }
+        }
     }
 }
 

@@ -10,3 +10,7 @@ data object HomeKey : NavKey
 /** Navigation key of the PC tab. */
 @Serializable
 data object PcKey : NavKey
+
+/** Navigation key of PC > Commands. */
+@Serializable
+data object PcCommandsKey : NavKey

@@ -73,4 +73,22 @@
         <item quantity="other">%1$d izin hâlâ kapalı. Bazı özellikler bu izinler olmadan çalışmaz.</item>
     </plurals>
     <string name="permissions_reminder_skip">Şimdi değil</string>
+    <string name="commands_title">Komutlar</string>
+    <string name="commands_summary">PC’de hazırladığın komutları çalıştır</string>
+    <string name="commands_asks">Çalıştırmadan önce sorar</string>
+    <string name="commands_run">Çalıştır</string>
+    <string name="commands_cancel">Vazgeç</string>
+    <string name="commands_confirm_title">“%1$s” çalıştırılsın mı?</string>
+    <string name="commands_confirm_text">Bilgisayarında hemen başlar.</string>
+    <string name="commands_started">“%1$s” PC’de başladı</string>
+    <string name="commands_unknown">“%1$s” artık PC’de yok</string>
+    <string name="commands_locked">PC kilitli. “%1$s” için kilidini aç.</string>
+    <string name="commands_failed">Windows “%1$s” komutunu başlatamadı</string>
+    <string name="commands_no_answer">PC yanıt vermedi</string>
+    <string name="commands_empty">Henüz komut yok. Windows’taki Fenpo’da bir program, betik ya da kapatma için komut oluştur; burada görünür ve tek dokunuşla çalışır. Bu telefon yalnızca adını görür.</string>
+    <string name="commands_not_connected">Windows’taki Fenpo’da oluşturduğun komutlar, PC bağlıyken burada görünür.</string>
+    <string name="commands_pc_too_old">PC’deki Fenpo eski bir sürüm, komut özelliği yok. PC’deki Fenpo’yu güncelle.</string>
+    <string name="away_wake">PC’yi uyandır</string>
+    <string name="away_wake_sent">Uyandırma sinyali gönderildi. PC’nin açılması bir dakikayı bulabilir.</string>
+    <string name="away_wake_failed">Uyandırma sinyali gönderilemedi. PC’nin Wi‑Fi’ına bağlanıp yeniden dene.</string>
 </resources>

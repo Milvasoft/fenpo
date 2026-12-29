@@ -41,6 +41,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -178,6 +179,7 @@ class PcConnection
                 launch { mediaBridge.run() }
                 features.forEach { feature -> launch { feature.run() } }
                 launch { reportMedia() }
+                launch { rememberWakeAddresses(pc) }
 
                 val wifi =
                     WifiLink(
@@ -194,6 +196,14 @@ class PcConnection
                 launch { runBluetooth(pc, hello, wifi) }
                 Unit
             }
+
+        /** Keeps how the PC can be woken, for when it sleeps; its last word counts. */
+        private suspend fun rememberWakeAddresses(pc: PairedPc) {
+            status.snapshot
+                .mapNotNull { it.pcStatus?.wake_targets }
+                .distinctUntilChanged()
+                .collect { pairedPcRepository.saveWakeAddresses(pc.pairing, WakePacket.valid(it)) }
+        }
 
         /** Runs the BLE link once pairing stored the PC's Bluetooth address, and again when that changes. */
         private suspend fun runBluetooth(

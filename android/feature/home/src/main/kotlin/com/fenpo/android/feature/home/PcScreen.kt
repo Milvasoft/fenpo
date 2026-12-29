@@ -50,6 +50,7 @@ fun PcRoute(
     onOpenTouchpad: () -> Unit = {},
     onOpenPresenter: () -> Unit = {},
     onOpenPermissions: () -> Unit = {},
+    onOpenCommands: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
     pcViewModel: PcViewModel = hiltViewModel(),
 ) {
@@ -85,6 +86,12 @@ fun PcRoute(
         onOpenPresenter = onOpenPresenter,
         onOpenPermissions = onOpenPermissions,
         onConnect = viewModel::connectNow,
+        onWake = {
+            scope.launch {
+                Toast.makeText(context, wakeMessage(viewModel.wake()), Toast.LENGTH_LONG).show()
+            }
+        },
+        onOpenCommands = onOpenCommands,
         modifier = modifier,
     )
 }
@@ -108,12 +115,20 @@ fun PcScreen(
     onOpenPresenter: () -> Unit = {},
     onOpenPermissions: () -> Unit = {},
     onConnect: () -> Unit = {},
+    onWake: () -> Unit = {},
+    onOpenCommands: () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         FenpoRootTopBar(title = stringResource(R.string.pc_title))
         Column(modifier = Modifier.padding(horizontal = 16.dp)) {
             if (pc != null) {
-                PcCard(pc, onPair = onPair, onOpenPermissions = onOpenPermissions, onConnect = onConnect)
+                PcCard(
+                    pc,
+                    onPair = onPair,
+                    onOpenPermissions = onOpenPermissions,
+                    onConnect = onConnect,
+                    onWake = onWake,
+                )
             } else {
                 NotPairedCard(onPair = onPair)
             }
@@ -151,6 +166,8 @@ fun PcScreen(
             ActionRow(FenpoIcons.Pc, R.string.pc_touchpad, R.string.pc_touchpad_summary, onClick = onOpenTouchpad)
             RowDivider()
             ActionRow(FenpoIcons.Next, R.string.pc_presenter, R.string.pc_presenter_summary, onClick = onOpenPresenter)
+            RowDivider()
+            ActionRow(FenpoIcons.Play, R.string.commands_title, R.string.commands_summary, onClick = onOpenCommands)
         }
         Spacer(Modifier.height(16.dp))
     }

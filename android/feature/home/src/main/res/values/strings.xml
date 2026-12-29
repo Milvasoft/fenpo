@@ -74,4 +74,22 @@
         <item quantity="other">%1$d permissions are still off. Some features do not work without them.</item>
     </plurals>
     <string name="permissions_reminder_skip">Not now</string>
+    <string name="commands_title">Commands</string>
+    <string name="commands_summary">Run what you set up on your PC</string>
+    <string name="commands_asks">Asks before it runs</string>
+    <string name="commands_run">Run</string>
+    <string name="commands_cancel">Cancel</string>
+    <string name="commands_confirm_title">Run “%1$s”?</string>
+    <string name="commands_confirm_text">It starts on your PC right away.</string>
+    <string name="commands_started">“%1$s” started on the PC</string>
+    <string name="commands_unknown">“%1$s” is no longer on the PC</string>
+    <string name="commands_locked">The PC is locked. Unlock it to run “%1$s”.</string>
+    <string name="commands_failed">Windows could not start “%1$s”</string>
+    <string name="commands_no_answer">The PC did not answer</string>
+    <string name="commands_empty">No commands yet. In Fenpo on Windows, make a command for a program, a script or a shutdown; it shows up here and one tap runs it. This phone sees only its name.</string>
+    <string name="commands_not_connected">Commands you make in Fenpo on Windows show up here while the PC is connected.</string>
+    <string name="commands_pc_too_old">Fenpo on your PC is an older version without commands. Update it on the PC.</string>
+    <string name="away_wake">Wake the PC</string>
+    <string name="away_wake_sent">Wake signal sent. The PC may need up to a minute.</string>
+    <string name="away_wake_failed">The wake signal could not be sent. Join the PC’s Wi‑Fi and try again.</string>
 </resources>

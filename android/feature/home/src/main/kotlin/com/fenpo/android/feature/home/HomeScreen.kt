@@ -102,6 +102,11 @@ fun HomeRoute(
         onOpenTransfer = onOpenTransfer,
         onOpenPermissions = onOpenPermissions,
         onConnect = viewModel::connectNow,
+        onWake = {
+            scope.launch {
+                Toast.makeText(context, wakeMessage(viewModel.wake()), Toast.LENGTH_LONG).show()
+            }
+        },
         onSkipPermissions = viewModel::skipMissingPermissions,
         onQuickAction = { action ->
             when (action) {
@@ -143,6 +148,7 @@ fun HomeScreen(
     onOpenTransfer: (String) -> Unit = {},
     onOpenPermissions: () -> Unit = {},
     onConnect: () -> Unit = {},
+    onWake: () -> Unit = {},
     onSkipPermissions: () -> Unit = {},
 ) {
     Column(
@@ -158,7 +164,13 @@ fun HomeScreen(
         }
         Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (state.pc != null) {
-                PcCard(state.pc, onPair = onPair, onOpenPermissions = onOpenPermissions, onConnect = onConnect)
+                PcCard(
+                    state.pc,
+                    onPair = onPair,
+                    onOpenPermissions = onOpenPermissions,
+                    onConnect = onConnect,
+                    onWake = onWake,
+                )
                 if (state.missingPermissions > 0) {
                     MissingPermissions(state.missingPermissions, onOpenPermissions, onSkipPermissions)
                 }

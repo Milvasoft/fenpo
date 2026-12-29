@@ -7,6 +7,7 @@ import com.fenpo.android.core.connection.ConnectionStarter
 import com.fenpo.android.core.connection.ConnectionStatus
 import com.fenpo.android.core.connection.LinkState
 import com.fenpo.android.core.connection.LocalNetwork
+import com.fenpo.android.core.connection.PcWaker
 import com.fenpo.android.core.connection.clipboard.ClipboardSync
 import com.fenpo.android.core.connection.notifications.NotificationMirror
 import com.fenpo.android.core.connection.transfer.SendResult
@@ -49,6 +50,7 @@ class HomeViewModel
         private val permissionChecker: PermissionChecker,
         private val connectionStarter: ConnectionStarter,
         private val localNetwork: LocalNetwork,
+        private val pcWaker: PcWaker,
     ) : ViewModel() {
         private val granted = MutableStateFlow(readPermissions())
 
@@ -95,6 +97,7 @@ class HomeViewModel
                                     connection.bluetooth == LinkState.CONNECTING ||
                                         connection.wifi == LinkState.CONNECTING,
                                 phoneOnWifi = connection.wifi == LinkState.CONNECTED || localNetwork.available,
+                                canWake = it.wakeAddresses.isNotEmpty() && localNetwork.available,
                             )
                         },
                     phoneClipboardPreview = toPc,
@@ -117,6 +120,9 @@ class HomeViewModel
 
         /** "Connect now": both paths try at once instead of after their wait. */
         fun connectNow() = connectionStarter.connectNow()
+
+        /** Sends the wake signal and looks for the PC at once; `false` when it could not be sent. */
+        suspend fun wake(): Boolean = pcWaker.wake().also { if (it) connectionStarter.connectNow() }
 
         /** The user does not want to be reminded of what is missing now. */
         fun skipMissingPermissions() {

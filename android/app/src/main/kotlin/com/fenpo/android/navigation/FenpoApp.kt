@@ -39,6 +39,8 @@ import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import com.fenpo.android.feature.camera.CameraActivity
 import com.fenpo.android.feature.home.HomeKey
 import com.fenpo.android.feature.home.HomeRoute
+import com.fenpo.android.feature.home.PcCommandsKey
+import com.fenpo.android.feature.home.PcCommandsRoute
 import com.fenpo.android.feature.home.PcKey
 import com.fenpo.android.feature.home.PcRoute
 import com.fenpo.android.feature.mirror.ControlDisclosureDialog
@@ -158,9 +160,11 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                                 onOpenTouchpad = { backStack.add(TouchpadKey) },
                                 onOpenPresenter = { backStack.add(PresenterKey) },
                                 onOpenPermissions = { backStack.add(PermissionsKey) },
+                                onOpenCommands = { backStack.add(PcCommandsKey) },
                             )
                         }
                     }
+                    entry<PcCommandsKey> { Inset(bottom = true) { PcCommandsRoute(onBack = pop) } }
                     entry<TouchpadKey> { Inset(bottom = true) { TouchpadRoute(onBack = pop) } }
                     entry<PresenterKey> { Inset(bottom = true) { PresenterRoute(onBack = pop) } }
                     entry<SettingsKey> {

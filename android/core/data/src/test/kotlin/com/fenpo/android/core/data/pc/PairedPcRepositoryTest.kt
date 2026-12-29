@@ -59,6 +59,23 @@ class PairedPcRepositoryTest {
         }
 
     @Test
+    fun remembersHowToWakeThePcUntilItIsPairedAgain() =
+        runTest {
+            val pairing = pair(1)
+            val cable = WakeAddress("0a1b2c3d4e5f", "192.168.1.20", "192.168.1.255")
+            val wifi = WakeAddress("0a1b2c3d4e60", "", "10.0.0.255")
+            repository.saveWakeAddresses(pairing, listOf(cable, wifi))
+            assertEquals(listOf(cable, wifi), repository.pairedPc.first()?.wakeAddresses)
+
+            repository.saveWakeAddresses(pairing, emptyList())
+            assertEquals(emptyList(), repository.pairedPc.first()?.wakeAddresses)
+
+            repository.saveWakeAddresses(pairing, listOf(cable))
+            pair(2)
+            assertEquals(emptyList(), repository.pairedPc.first()?.wakeAddresses)
+        }
+
+    @Test
     fun countersNeverGoBack() =
         runTest {
             val pairing = pair(1)
