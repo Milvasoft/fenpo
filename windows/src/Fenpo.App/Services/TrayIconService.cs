@@ -52,7 +52,7 @@ public sealed class TrayIconService(TrayViewModel viewModel, LocalizationService
         _apart = Faded(file);
         _icon = new TaskbarIcon
         {
-            Icon = _viewModel.IsConnected ? _connected : _apart,
+            Icon = Current(),
             ToolTipText = _viewModel.ToolTip,
             NoLeftClickDelay = true,
             LeftClickCommand = new RelayCommand(() => PanelRequested?.Invoke(this, EventArgs.Empty)),
@@ -84,6 +84,10 @@ public sealed class TrayIconService(TrayViewModel viewModel, LocalizationService
         _icon?.Dispose();
         _icon = null;
     }
+
+    // A copy each time: the control disposes the icon it had when it gets another one, so the second time the phone
+    // connected there was nothing left to show, and Fenpo closed (30 December).
+    private System.Drawing.Icon? Current() => (_viewModel.IsConnected ? _connected : _apart)?.Clone() as System.Drawing.Icon;
 
     // The same icon at 40 % while no phone is connected: readable on a light and on a dark taskbar, and not by colour
     // alone (the tooltip says it too).
@@ -128,7 +132,7 @@ public sealed class TrayIconService(TrayViewModel viewModel, LocalizationService
 
         if (e.PropertyName == nameof(TrayViewModel.IsConnected) && _icon is not null)
         {
-            _icon.Icon = _viewModel.IsConnected ? _connected : _apart;
+            _icon.Icon = Current();
         }
     }
 }
