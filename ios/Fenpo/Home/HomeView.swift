@@ -39,7 +39,7 @@ struct HomeView: View {
                         quickActions
                             .padding(.top, 12)
                         if model.isWhatsNewDue {
-                            WhatsNewCard(close: model.closeWhatsNew)
+                            WhatsNewCard { model.closeWhatsNew() }
                                 .padding(.top, 12)
                         }
                         if !model.snapshot.transfers.isEmpty {
