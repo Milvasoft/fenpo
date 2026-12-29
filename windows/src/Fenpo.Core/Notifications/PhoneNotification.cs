@@ -25,6 +25,16 @@ public enum NotificationFlags
     /// Already on the phone when the connection started; never shown as a new toast.
     /// </summary>
     PreExisting = 4,
+
+    /// <summary>
+    /// The phone asks the PC not to pop it up (Android; ANCS has only <see cref="Silent"/>, which still pops up).
+    /// </summary>
+    Quiet = 8,
+
+    /// <summary>
+    /// An update that brought a new message; it pops up like a new notification.
+    /// </summary>
+    NewMessage = 16,
 }
 
 /// <summary>

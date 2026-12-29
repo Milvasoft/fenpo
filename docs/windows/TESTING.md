@@ -59,6 +59,8 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W49 | Bildirimler (Android) | Telefonun bağlantısını kes, bildirimden yanıt yaz | "Yanıtın gönderilemedi" bildirimi metni saklar, **Yeniden gönder** bağlanınca çalışır | — |
 | W50 | Arama kutusu | Ctrl+K'ye bas; bir kişinin adını, bir mesajdan bir sözcüğü, bir ayarın adını yaz | Liste kutunun altında açılır; kişi sohbetini, ayar kendi satırını açar; sohbeti olmayan kişide yeni mesaj penceresi numarayla gelir | — |
 | W51 | Ana sayfa | Eski sürümün üzerine kur | "Fenpo'da yenilikler" kartı çıkar, **Tamam** deyince bir daha çıkmaz; ilk kurulumda hiç çıkmaz | — |
+| W52 | Windows bildirimi, Android | Aynı kişiden art arda üç WhatsApp mesajı al, sonra bildirimden yanıtla | Her mesaj bildirim gösterir, öncekinin yerini alır; yanıt gider ve kendi yanıtın bildirim olarak çıkmaz | — |
+| W53 | Gelen arama, Android | Telefon çalarken PC'den aç ya da reddet; bir de telefondan kapat | Düğmeler çalışır, arama kartı her durumda kapanır | — |
 
 ## Aramalar
 

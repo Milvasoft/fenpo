@@ -20,6 +20,10 @@ public sealed class NotificationStore
 {
     private readonly Lock _lock = new();
     private readonly List<StoredNotification> _items = [];
+
+    // The id follows the content. A Windows notification or a ringing call that still has an earlier one finds the
+    // notification here: earlier id -> id now.
+    private readonly Dictionary<string, string> _renamed = [];
     private string? _activeSource;
 
     /// <summary>
@@ -118,7 +122,7 @@ public sealed class NotificationStore
             }
         }
 
-        if (isNew && !notification.Flags.HasFlag(NotificationFlags.PreExisting) && IsShown(stored))
+        if (isNew && (notification.Flags & (NotificationFlags.PreExisting | NotificationFlags.Quiet)) == 0 && IsShown(stored))
         {
             Arrived?.Invoke(this, stored);
         }
@@ -127,15 +131,41 @@ public sealed class NotificationStore
     }
 
     /// <summary>
-    /// Updates a notification whose content changed.
+    /// Updates a notification whose content changed. One with a new message arrives again, in place of the earlier.
     /// </summary>
     /// <param name="notification">Notification from the source.</param>
     public void Modify(PhoneNotification notification)
     {
+        var stored = new StoredNotification(Fingerprint(notification), notification.Key, notification, SourceOf(notification.Key));
+        IReadOnlyList<string> earlier = [];
+
         lock (_lock)
         {
+            var before = _items.FirstOrDefault(i => i.Key == notification.Key)?.Id;
             _items.RemoveAll(i => i.Key == notification.Key);
-            _items.Add(new StoredNotification(Fingerprint(notification), notification.Key, notification, SourceOf(notification.Key)));
+            _items.Add(stored);
+
+            if (before is not null && before != stored.Id)
+            {
+                earlier = IdsOf(before);
+
+                foreach (var id in earlier)
+                {
+                    _renamed[id] = stored.Id;
+                }
+
+                _renamed.Remove(stored.Id);
+            }
+        }
+
+        if (notification.Flags.HasFlag(NotificationFlags.NewMessage) && IsShown(stored))
+        {
+            foreach (var id in earlier.Where(i => i != stored.Id))
+            {
+                Dismissed?.Invoke(this, id);
+            }
+
+            Arrived?.Invoke(this, stored);
         }
 
         Changed?.Invoke(this, EventArgs.Empty);
@@ -147,17 +177,25 @@ public sealed class NotificationStore
     /// <param name="key">Source key.</param>
     public void Remove(string key)
     {
-        string? id;
+        IReadOnlyList<string> ids = [];
 
         lock (_lock)
         {
-            id = _items.FirstOrDefault(i => i.Key == key)?.Id;
-            _items.RemoveAll(i => i.Key == key);
+            if (_items.FirstOrDefault(i => i.Key == key)?.Id is { } id)
+            {
+                ids = IdsOf(id);
+                _items.RemoveAll(i => i.Key == key);
+                ForgetEarlier(id);
+            }
         }
 
-        if (id is not null)
+        foreach (var id in ids)
         {
             Dismissed?.Invoke(this, id);
+        }
+
+        if (ids.Count > 0)
+        {
             Changed?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -191,6 +229,11 @@ public sealed class NotificationStore
 
         lock (_lock)
         {
+            foreach (var item in _items.Where(i => i.Key is null))
+            {
+                ForgetEarlier(item.Id);
+            }
+
             removed = _items.RemoveAll(i => i.Key is null);
         }
 
@@ -214,7 +257,19 @@ public sealed class NotificationStore
     {
         lock (_lock)
         {
-            return _items.FirstOrDefault(i => i.Id == id)?.Key;
+            var now = _renamed.GetValueOrDefault(id, id);
+            return _items.FirstOrDefault(i => i.Id == now)?.Key;
+        }
+    }
+
+    // The id and the ones it had before.
+    private List<string> IdsOf(string id) => [id, .. _renamed.Where(r => r.Value == id).Select(r => r.Key)];
+
+    private void ForgetEarlier(string id)
+    {
+        foreach (var earlier in _renamed.Where(r => r.Value == id).Select(r => r.Key).ToList())
+        {
+            _renamed.Remove(earlier);
         }
     }
 }

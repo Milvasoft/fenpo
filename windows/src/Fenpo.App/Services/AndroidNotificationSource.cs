@@ -183,6 +183,7 @@ public sealed class AndroidNotificationSource(PhoneChannel channel, AppIconServi
             return;
         }
 
+        var newMessage = decision == MirrorDecision.Modify && MirroredMessages.HasNew(_current.GetValueOrDefault(wire.Key), wire);
         _current[wire.Key] = wire;
         await EnsureIconAsync(wire.AppId);
         var notification = ToNotification(wire);
@@ -194,7 +195,7 @@ public sealed class AndroidNotificationSource(PhoneChannel channel, AppIconServi
         }
         else
         {
-            Modified?.Invoke(this, notification);
+            Modified?.Invoke(this, newMessage ? notification with { Flags = notification.Flags | NotificationFlags.NewMessage } : notification);
         }
     }
 
@@ -254,7 +255,7 @@ public sealed class AndroidNotificationSource(PhoneChannel channel, AppIconServi
 
         if (wire.Silent)
         {
-            flags |= NotificationFlags.Silent;
+            flags |= NotificationFlags.Silent | NotificationFlags.Quiet;
         }
 
         if (wire.PreExisting)

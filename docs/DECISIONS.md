@@ -79,6 +79,7 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 56 | 29 Aralık | Uyandırılabilen bağdaştırıcılar `powercfg -devicequery wake_armed` ile okunur; Fenpo bu Windows ayarını değiştirmez | Değiştirmek yönetici izni ister ve kullanıcının güç ayarıdır |
 | 57 | 29 Aralık | Kenar çubuğundaki arama sayfa, işlem, ayar, kişi, mesaj, bildirim, arama, dosya ve pano geçmişini bulur (Ctrl+K). Yalnızca bilgisayarda aranır, hiçbir yere gönderilmez, aranan sözcük saklanmaz | Kutu tasarımda vardı ama bir şey yapmıyordu |
 | 58 | 29 Aralık | Bir güncellemenin getirdikleri ana sayfada bir kartla bir kere söylenir; yeni kuran görmez. Metinleri değişince `WhatsNew.Edition` bir artırılır | Yeni özellikler fark edilmiyordu |
+| 59 | 29 Aralık | Android'de aynı sohbete gelen yeni mesaj PC'de yeniden bildirim gösterir ve öncekinin yerini alır; kullanıcının kendi yanıtı ve telefonun `silent` dediği güncelleme göstermez | Android sohbet başına tek bildirim tutup günceller; PC yalnızca ilk mesajı gösteriyordu |
 
 ## Açık konular
 
