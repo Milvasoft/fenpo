@@ -67,6 +67,13 @@ public sealed class CallService(
         Log.Changed += (sender, e) => SaveLog();
         _notifications.Arrived += (sender, stored) => OnArrived(stored);
         _notifications.Dismissed += (sender, id) => OnDismissed(id);
+        _settings.Changed += (sender, current) =>
+        {
+            if (_ringingId is { } ringing && !current.IsOn(AppPart.Calls))
+            {
+                OnDismissed(ringing);
+            }
+        };
         return Task.CompletedTask;
     }
 
@@ -77,6 +84,11 @@ public sealed class CallService(
     {
         var notification = stored.Notification;
         var caller = string.IsNullOrEmpty(notification.Title) ? notification.Message : notification.Title;
+
+        if (!_settings.Current.IsOn(AppPart.Calls))
+        {
+            return;
+        }
 
         switch (notification.Category)
         {

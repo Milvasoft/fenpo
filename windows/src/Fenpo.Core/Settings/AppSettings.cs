@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Fenpo.Core.Commands;
 using Fenpo.Core.Devices;
 
@@ -268,6 +269,42 @@ public sealed record AppSettings
     /// Gets the last news the user closed (<see cref="WhatsNew.Edition"/>).
     /// </summary>
     public int NewsSeen { get; init; }
+
+    /// <summary>
+    /// Gets the parts of the menu in the user's order and which are off; empty until the user arranges them. Read it
+    /// through <see cref="Arrangement"/>.
+    /// </summary>
+    public IReadOnlyList<ArrangedItem> MenuParts { get; init; } = [];
+
+    /// <summary>
+    /// Gets the cards of the home page in the user's order and which are hidden; empty until the user arranges them.
+    /// </summary>
+    public IReadOnlyList<ArrangedItem> HomeCards { get; init; } = [];
+
+    /// <summary>
+    /// Gets a value indicating whether the clipboard is shared: its switch and its part are on.
+    /// </summary>
+    [JsonIgnore]
+    public bool ClipboardShared => ShareClipboard && IsOn(AppPart.Clipboard);
+
+    /// <summary>
+    /// Gets a value indicating whether LocalSend apps see this PC: its switch and the files are on.
+    /// </summary>
+    [JsonIgnore]
+    public bool LocalSendOn => LocalSendVisible && IsOn(AppPart.Files);
+
+    /// <summary>
+    /// Gets a value indicating whether the PC takes the phone's photo backup: its switch and the files are on.
+    /// </summary>
+    [JsonIgnore]
+    public bool TakesPhotoBackup => PhotoBackup && IsOn(AppPart.Files);
+
+    /// <summary>
+    /// Whether a part of Fenpo works. One that is off has no place in the menu and does nothing.
+    /// </summary>
+    /// <param name="part">Part.</param>
+    /// <returns>True unless the user turned it off.</returns>
+    public bool IsOn(AppPart part) => MenuParts.All(i => i.Shown || i.Id != part.ToString());
 }
 
 /// <summary>

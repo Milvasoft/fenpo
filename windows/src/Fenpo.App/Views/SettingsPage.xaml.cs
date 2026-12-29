@@ -22,6 +22,7 @@ public sealed partial class SettingsPage : Page
         Rules = App.GetService<NotificationSettingsViewModel>();
         Commands = App.GetService<PcCommandsViewModel>();
         Sharing = App.GetService<SharingSettingsViewModel>();
+        Layout = App.GetService<ArrangementViewModel>();
         InitializeComponent();
 
         RadioButton[] themes = [ThemeSystem, ThemeLight, ThemeDark];
@@ -93,6 +94,11 @@ public sealed partial class SettingsPage : Page
     public SharingSettingsViewModel Sharing { get; }
 
     /// <summary>
+    /// Gets the order of the menu and the home page's cards, and what is off.
+    /// </summary>
+    public ArrangementViewModel Layout { get; }
+
+    /// <summary>
     /// Gets what the phone may start.
     /// </summary>
     public PcCommandsViewModel Commands { get; }
@@ -109,6 +115,53 @@ public sealed partial class SettingsPage : Page
         ViewModel.Dispose();
         Sharing.Dispose();
         Rules.Dispose();
+        Layout.Dispose();
+    }
+
+    private void OnMoveUpClick(object sender, RoutedEventArgs e) => Move((Button)sender, up: true);
+
+    private void OnMoveDownClick(object sender, RoutedEventArgs e) => Move((Button)sender, up: false);
+
+    // The row is made anew at its new place; the focus follows it, so the keyboard can move it on.
+    private void Move(Button button, bool up)
+    {
+        var row = (ArrangedRow)button.Tag;
+        var list = Parent(button);
+        Layout.Move(row, up);
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            if (list?.ContainerFromItem(row) is { } place && Buttons(place).ToList() is [var upper, var lower])
+            {
+                var again = up ? upper : lower;
+                (again.IsEnabled ? again : up ? lower : upper).Focus(FocusState.Programmatic);
+            }
+        });
+
+        static ItemsControl? Parent(DependencyObject child)
+        {
+            for (var parent = VisualTreeHelper.GetParent(child); parent is not null; parent = VisualTreeHelper.GetParent(parent))
+            {
+                if (parent is ItemsControl items)
+                {
+                    return items;
+                }
+            }
+
+            return null;
+        }
+
+        static IEnumerable<Button> Buttons(DependencyObject root)
+        {
+            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+            {
+                var child = VisualTreeHelper.GetChild(root, i);
+
+                foreach (var found in child is Button hit ? [hit] : Buttons(child))
+                {
+                    yield return found;
+                }
+            }
+        }
     }
 
     private void OnPairClick(object sender, RoutedEventArgs e) => App.GetService<MainWindow>().ShowPairing();

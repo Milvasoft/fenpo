@@ -6,6 +6,33 @@
     xmlns:helpers="using:Fenpo.App.Helpers"
     xmlns:vm="using:Fenpo.App.ViewModels">
 
+    <Page.Resources>
+        <!-- A menu entry or a card: its place and whether it is on. -->
+        <DataTemplate x:Key="ArrangedRowTemplate" x:DataType="vm:ArrangedRow">
+            <Grid Padding="0,4" ColumnSpacing="4">
+                <Grid.Resources>
+                    <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="Transparent" />
+                </Grid.Resources>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Foreground="{ThemeResource FenpoTextSecondaryBrush}" />
+                <TextBlock Grid.Column="1" Text="{x:Bind Name}" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource FenpoTextBrush}" />
+                <Button Grid.Column="2" Tag="{x:Bind}" Click="OnMoveUpClick" IsEnabled="{x:Bind CanMoveUp, Mode=OneWay}" AutomationProperties.Name="{x:Bind UpName}" ToolTipService.ToolTip="{x:Bind UpName}" Padding="8" Background="Transparent" BorderThickness="0">
+                    <FontIcon Glyph="&#xE70E;" FontSize="12" />
+                </Button>
+                <Button Grid.Column="3" Tag="{x:Bind}" Click="OnMoveDownClick" IsEnabled="{x:Bind CanMoveDown, Mode=OneWay}" AutomationProperties.Name="{x:Bind DownName}" ToolTipService.ToolTip="{x:Bind DownName}" Padding="8" Background="Transparent" BorderThickness="0">
+                    <FontIcon Glyph="&#xE70D;" FontSize="12" />
+                </Button>
+                <ToggleSwitch Grid.Column="4" Margin="8,0,0,0" IsOn="{x:Bind IsOn, Mode=TwoWay}" IsEnabled="{x:Bind CanSwitch, Mode=OneWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{x:Bind Name}" />
+            </Grid>
+        </DataTemplate>
+    </Page.Resources>
+
     <ScrollViewer>
         <StackPanel Padding="32,28" Spacing="16" MaxWidth="900" HorizontalAlignment="Stretch">
             <TextBlock x:Uid="SettingsTitle" Style="{StaticResource FenpoPageTitleStyle}" Margin="0,0,0,4" />
@@ -76,6 +103,52 @@
                                 <ComboBoxItem Content="English" />
                             </ComboBox>
                         </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE700;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Layout_Menu" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Uid="Layout_MenuHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <DropDownButton Grid.Column="2" x:Uid="Layout_MenuEdit" VerticalAlignment="Center">
+                                <DropDownButton.Flyout>
+                                    <Flyout Placement="BottomEdgeAlignedRight">
+                                        <StackPanel Width="400" Spacing="8">
+                                            <TextBlock x:Uid="Layout_MenuNote" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                                            <ItemsControl ItemsSource="{x:Bind Layout.Parts}" ItemTemplate="{StaticResource ArrangedRowTemplate}" IsTabStop="False" />
+                                        </StackPanel>
+                                    </Flyout>
+                                </DropDownButton.Flyout>
+                            </DropDownButton>
+                        </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE80F;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Layout_Cards" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Uid="Layout_CardsHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <DropDownButton Grid.Column="2" x:Uid="Layout_CardsEdit" VerticalAlignment="Center">
+                                <DropDownButton.Flyout>
+                                    <Flyout Placement="BottomEdgeAlignedRight">
+                                        <StackPanel Width="400" Spacing="8">
+                                            <TextBlock x:Uid="Layout_CardsNote" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                                            <ItemsControl ItemsSource="{x:Bind Layout.Cards}" ItemTemplate="{StaticResource ArrangedRowTemplate}" IsTabStop="False" />
+                                        </StackPanel>
+                                    </Flyout>
+                                </DropDownButton.Flyout>
+                            </DropDownButton>
+                        </Grid>
                     </StackPanel>
                 </Border>
             </StackPanel>
@@ -83,6 +156,7 @@
             <!-- Features -->
             <StackPanel>
                 <TextBlock x:Uid="Settings_FeaturesHeader" Style="{StaticResource FenpoSectionHeaderStyle}" />
+                <TextBlock x:Uid="Layout_SomeOff" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="{x:Bind Layout.SomeOff, Mode=OneWay}" />
                 <Border Style="{StaticResource FenpoCardStyle}">
                     <StackPanel>
                         <Grid Style="{StaticResource FenpoSettingRowStyle}">
@@ -110,7 +184,7 @@
                                 <TextBlock x:Uid="Settings_Notifications" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Settings_NotificationsHint" Style="{StaticResource FenpoCaptionTextStyle}" />
                             </StackPanel>
-                            <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.ShowNotifications, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Settings_NotificationsToggle" />
+                            <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.ShowNotifications, Mode=TwoWay}" IsEnabled="{x:Bind Layout.NotificationsOn, Mode=OneWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Settings_NotificationsToggle" />
                         </Grid>
                         <Border Style="{StaticResource FenpoRowDividerStyle}" />
                         <Grid Style="{StaticResource FenpoSettingRowStyle}">
@@ -124,7 +198,7 @@
                                 <TextBlock x:Uid="Settings_Calls" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Settings_CallsHint" Style="{StaticResource FenpoCaptionTextStyle}" />
                             </StackPanel>
-                            <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.ShowIncomingCalls, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Settings_CallsToggle" />
+                            <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.ShowIncomingCalls, Mode=TwoWay}" IsEnabled="{x:Bind Layout.CallsOn, Mode=OneWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Settings_CallsToggle" />
                         </Grid>
                         <Border Style="{StaticResource FenpoRowDividerStyle}" />
                         <Grid Style="{StaticResource FenpoSettingRowStyle}">
@@ -138,7 +212,7 @@
                                 <TextBlock x:Uid="Settings_CallRing" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Settings_CallRingHint" Style="{StaticResource FenpoCaptionTextStyle}" />
                             </StackPanel>
-                            <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.RingForCalls, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Settings_CallRingToggle" />
+                            <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.RingForCalls, Mode=TwoWay}" IsEnabled="{x:Bind Layout.CallsOn, Mode=OneWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Settings_CallRingToggle" />
                         </Grid>
                         <Border Style="{StaticResource FenpoRowDividerStyle}" />
                         <Grid Style="{StaticResource FenpoSettingRowStyle}">
@@ -151,7 +225,7 @@
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Settings_Clipboard" Style="{StaticResource FenpoRowLabelStyle}" />
                             </StackPanel>
-                            <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.ShareClipboard, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Settings_ClipboardToggle" />
+                            <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.ShareClipboard, Mode=TwoWay}" IsEnabled="{x:Bind Layout.ClipboardOn, Mode=OneWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Settings_ClipboardToggle" />
                         </Grid>
                         <Border Style="{StaticResource FenpoRowDividerStyle}" />
                         <Grid Style="{StaticResource FenpoSettingRowStyle}">
@@ -217,7 +291,7 @@
                                 <TextBlock x:Uid="Rules_Apps" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Rules_AppsHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <DropDownButton Grid.Column="2" x:Uid="Rules_PickApps" VerticalAlignment="Center">
+                            <DropDownButton Grid.Column="2" x:Uid="Rules_PickApps" IsEnabled="{x:Bind Layout.NotificationsOn, Mode=OneWay}" VerticalAlignment="Center">
                                 <DropDownButton.Flyout>
                                     <Flyout Placement="BottomEdgeAlignedRight">
                                         <StackPanel Width="400" Spacing="8">
@@ -257,7 +331,7 @@
                                 <TextBlock x:Uid="Rules_HideText" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Rules_HideTextHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <ToggleSwitch Grid.Column="3" IsOn="{x:Bind Rules.HideText, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Rules_HideTextToggle" />
+                            <ToggleSwitch Grid.Column="3" IsOn="{x:Bind Rules.HideText, Mode=TwoWay}" IsEnabled="{x:Bind Layout.NotificationsOn, Mode=OneWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Rules_HideTextToggle" />
                         </Grid>
                         <Border Style="{StaticResource FenpoRowDividerStyle}" />
                         <Grid Style="{StaticResource FenpoSettingRowStyle}">
@@ -273,11 +347,11 @@
                                 <TextBlock x:Uid="Rules_QuietHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
                             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" Margin="0,0,12,0" VerticalAlignment="Center" Visibility="{x:Bind Rules.QuietHours, Mode=OneWay}">
-                                <TimePicker x:Uid="Rules_QuietFrom" MinWidth="0" ClockIdentifier="{x:Bind Rules.Clock}" Time="{x:Bind Rules.QuietFrom, Mode=TwoWay}" />
+                                <TimePicker x:Uid="Rules_QuietFrom" IsEnabled="{x:Bind Layout.NotificationsOn, Mode=OneWay}" MinWidth="0" ClockIdentifier="{x:Bind Rules.Clock}" Time="{x:Bind Rules.QuietFrom, Mode=TwoWay}" />
                                 <TextBlock Text="–" VerticalAlignment="Center" Foreground="{ThemeResource FenpoTextSecondaryBrush}" />
-                                <TimePicker x:Uid="Rules_QuietTo" MinWidth="0" ClockIdentifier="{x:Bind Rules.Clock}" Time="{x:Bind Rules.QuietTo, Mode=TwoWay}" />
+                                <TimePicker x:Uid="Rules_QuietTo" IsEnabled="{x:Bind Layout.NotificationsOn, Mode=OneWay}" MinWidth="0" ClockIdentifier="{x:Bind Rules.Clock}" Time="{x:Bind Rules.QuietTo, Mode=TwoWay}" />
                             </StackPanel>
-                            <ToggleSwitch Grid.Column="3" IsOn="{x:Bind Rules.QuietHours, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Rules_QuietToggle" />
+                            <ToggleSwitch Grid.Column="3" IsOn="{x:Bind Rules.QuietHours, Mode=TwoWay}" IsEnabled="{x:Bind Layout.NotificationsOn, Mode=OneWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Rules_QuietToggle" />
                         </Grid>
                         <Border Style="{StaticResource FenpoRowDividerStyle}" />
                         <Grid Style="{StaticResource FenpoSettingRowStyle}">
@@ -292,7 +366,7 @@
                                 <TextBlock x:Uid="Rules_Codes" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Rules_CodesHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <ToggleSwitch Grid.Column="3" IsOn="{x:Bind Rules.CopyCodes, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Rules_CodesToggle" />
+                            <ToggleSwitch Grid.Column="3" IsOn="{x:Bind Rules.CopyCodes, Mode=TwoWay}" IsEnabled="{x:Bind Layout.NotificationsOn, Mode=OneWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Rules_CodesToggle" />
                         </Grid>
                         <Border Style="{StaticResource FenpoRowDividerStyle}" />
                         <Grid Style="{StaticResource FenpoSettingRowStyle}">
@@ -379,7 +453,7 @@
                                 <TextBlock x:Uid="Sharing_Folders" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Sharing_FoldersHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <Button Grid.Column="2" x:Uid="Sharing_AddFolder" VerticalAlignment="Center" Click="OnAddSharedFolderClick" />
+                            <Button Grid.Column="2" x:Uid="Sharing_AddFolder" IsEnabled="{x:Bind Layout.FilesOn, Mode=OneWay}" VerticalAlignment="Center" Click="OnAddSharedFolderClick" />
                         </Grid>
                         <TextBlock x:Uid="Sharing_NoFolders" Style="{StaticResource FenpoCaptionTextStyle}" Margin="56,0,16,12" Visibility="{x:Bind Sharing.NoFolders, Mode=OneWay}" />
                         <ItemsControl ItemsSource="{x:Bind Sharing.Folders}" Margin="56,0,16,8" IsTabStop="False">
@@ -411,7 +485,7 @@
                                 <TextBlock x:Uid="Sharing_LocalSend" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Sharing_LocalSendHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <ToggleSwitch Grid.Column="2" IsOn="{x:Bind Sharing.LocalSendVisible, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Sharing_LocalSendToggle" />
+                            <ToggleSwitch Grid.Column="2" IsOn="{x:Bind Sharing.LocalSendVisible, Mode=TwoWay}" IsEnabled="{x:Bind Layout.FilesOn, Mode=OneWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Sharing_LocalSendToggle" />
                         </Grid>
                     </StackPanel>
                 </Border>
@@ -435,8 +509,8 @@
                                 <TextBlock x:Uid="Backup_TakeHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
                                 <TextBlock Text="{x:Bind ViewModel.BackupDetail, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
-                            <Button Grid.Column="2" x:Uid="Backup_Change" Margin="0,0,12,0" VerticalAlignment="Center" Click="OnChangeBackupFolderClick" />
-                            <ToggleSwitch Grid.Column="3" IsOn="{x:Bind ViewModel.PhotoBackup, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Backup_TakeToggle" />
+                            <Button Grid.Column="2" x:Uid="Backup_Change" IsEnabled="{x:Bind Layout.FilesOn, Mode=OneWay}" Margin="0,0,12,0" VerticalAlignment="Center" Click="OnChangeBackupFolderClick" />
+                            <ToggleSwitch Grid.Column="3" IsOn="{x:Bind ViewModel.PhotoBackup, Mode=TwoWay}" IsEnabled="{x:Bind Layout.FilesOn, Mode=OneWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Backup_TakeToggle" />
                         </Grid>
                         <Border Style="{StaticResource FenpoRowDividerStyle}" />
                         <Grid Style="{StaticResource FenpoSettingRowStyle}">
@@ -643,7 +717,7 @@
                                 <TextBlock x:Uid="Settings_IncomingFiles" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.IncomingFolder, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
-                            <Button Grid.Column="2" x:Uid="Settings_ChangeFolder" VerticalAlignment="Center" Click="OnChangeFolderClick" />
+                            <Button Grid.Column="2" x:Uid="Settings_ChangeFolder" IsEnabled="{x:Bind Layout.FilesOn, Mode=OneWay}" VerticalAlignment="Center" Click="OnChangeFolderClick" />
                         </Grid>
                     </StackPanel>
                 </Border>

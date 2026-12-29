@@ -1,3 +1,4 @@
+using Fenpo.Core.Settings;
 using Fenpo.Protocol.V1;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -47,7 +48,7 @@ public sealed record CaptureResult(CaptureKind Kind, CaptureEnd End, string? Pat
 /// Photos and scanned documents the PC's user asks the phone for (capture.proto, CAPABILITY_CAPTURE), one at a time. The
 /// file comes as a transfer the PC accepts without asking and goes to the incoming folder.
 /// </summary>
-public sealed class PhoneCaptureService(PhoneChannel channel, FileTransferService transfers, CameraService camera, LocalizationService localization, ILogger<PhoneCaptureService> logger) : IHostedService
+public sealed class PhoneCaptureService(PhoneChannel channel, FileTransferService transfers, CameraService camera, ISettingsStore settings, LocalizationService localization, ILogger<PhoneCaptureService> logger) : IHostedService
 {
     // protocol/README.md, "A photo or a document for the PC".
     private static readonly TimeSpan _openWithin = TimeSpan.FromMinutes(10);
@@ -57,6 +58,7 @@ public sealed class PhoneCaptureService(PhoneChannel channel, FileTransferServic
     private readonly PhoneChannel _channel = channel;
     private readonly FileTransferService _transfers = transfers;
     private readonly CameraService _camera = camera;
+    private readonly ISettingsStore _settings = settings;
     private readonly LocalizationService _localization = localization;
     private readonly ILogger<PhoneCaptureService> _logger = logger;
     private readonly Lock _state = new();
@@ -70,7 +72,7 @@ public sealed class PhoneCaptureService(PhoneChannel channel, FileTransferServic
     /// <summary>
     /// Gets a value indicating whether the phone in use can take something for the PC now.
     /// </summary>
-    public bool Available => _channel.IsConnected && _channel.Supports(Capability.Capture);
+    public bool Available => _channel.IsConnected && _channel.Supports(Capability.Capture) && _settings.Current.IsOn(AppPart.Files);
 
     /// <summary>
     /// Gets a value indicating whether the phone's camera is in use as a webcam; a photo would break its picture.
@@ -182,7 +184,8 @@ public sealed class PhoneCaptureService(PhoneChannel channel, FileTransferServic
         }
         catch (TransferCancelledException)
         {
-            end = CaptureEnd.Refused;
+            // Files turned off on the PC end it too, and then the phone has to hear of it.
+            end = _settings.Current.IsOn(AppPart.Files) ? CaptureEnd.Refused : CaptureEnd.Stopped;
         }
         catch (TimeoutException)
         {

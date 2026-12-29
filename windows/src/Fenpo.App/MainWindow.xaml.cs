@@ -30,6 +30,7 @@ public sealed partial class MainWindow : Window
     };
 
     private readonly SearchService _search;
+    private readonly ISettingsStore _settings;
     private bool _exiting;
 
     /// <summary>
@@ -41,6 +42,7 @@ public sealed partial class MainWindow : Window
     public MainWindow(ThemeService themeService, ISettingsStore settings, SearchService search)
     {
         _search = search;
+        _settings = settings;
         InitializeComponent();
 
         ExtendsContentIntoTitleBar = true;
@@ -52,6 +54,8 @@ public sealed partial class MainWindow : Window
         themeService.Register(this);
         AppWindow.Closing += OnClosing;
         Navigation.SelectedItem = Navigation.MenuItems[0];
+        Arrange();
+        settings.Changed += (sender, current) => DispatcherQueue.TryEnqueue(Arrange);
 
         if (!settings.Current.SetupCompleted)
         {
@@ -123,11 +127,43 @@ public sealed partial class MainWindow : Window
             return;
         }
 
+        // A part that is off has no page; its switch is what helps now.
+        if (Enum.TryParse<AppPart>(tag, out var part) && !_settings.Current.IsOn(part))
+        {
+            Navigate("Settings");
+            (ContentFrame.Content as SettingsPage)?.Reveal(App.GetService<LocalizationService>().GetString("Layout_Menu/Text"));
+            return;
+        }
+
         var item = Navigation.MenuItems.Concat(Navigation.FooterMenuItems).OfType<NavigationViewItem>().FirstOrDefault(i => (string)i.Tag == tag);
 
         if (item is not null)
         {
             Navigation.SelectedItem = item;
+        }
+    }
+
+    // The menu in the user's order; "My phone" stays first. Only entries that are out of place move.
+    private void Arrange()
+    {
+        var parts = Arrangement.Of<AppPart>(_settings.Current.MenuParts);
+        var selected = Navigation.SelectedItem;
+
+        for (var i = 0; i < parts.Count; i++)
+        {
+            var item = Navigation.MenuItems.OfType<NavigationViewItem>().First(m => (string)m.Tag == parts[i].Id);
+            item.Visibility = parts[i].Shown ? Visibility.Visible : Visibility.Collapsed;
+
+            if (!ReferenceEquals(Navigation.MenuItems[i + 1], item))
+            {
+                Navigation.MenuItems.Remove(item);
+                Navigation.MenuItems.Insert(i + 1, item);
+            }
+        }
+
+        if (!ReferenceEquals(Navigation.SelectedItem, selected))
+        {
+            Navigation.SelectedItem = selected;
         }
     }
 

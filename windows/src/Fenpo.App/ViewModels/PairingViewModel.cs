@@ -553,7 +553,7 @@ public sealed partial class PairingViewModel : ObservableObject, IDisposable
         ResultText = _localization.GetString(!_linked ? "PairResult_Waiting" : confirm ? $"PairResult_Confirm{kind}" : "PairResult_Ready");
         ShowsAudioNotice = kind == PhoneKind.Android && steps.Bluetooth == PairingStepState.Done && _pairedHere;
         CanTest = _status.Active == kind && _actions.CanRing;
-        var rows = PhoneFeatures.Of(kind, status, _channel.Offered(kind), _bluetooth.ChannelState).Select(f => FeatureRowViewModel.Of(kind, f.Feature, f.State, _localization)).ToList();
+        var rows = PhoneFeatures.Of(kind, status, _channel.Offered(kind), _bluetooth.ChannelState).Where(f => PhoneFeatures.PartOf(f.Feature) is not { } part || _settings.Current.IsOn(part)).Select(f => FeatureRowViewModel.Of(kind, f.Feature, f.State, _localization)).ToList();
 
         if (!rows.SequenceEqual(Features))
         {

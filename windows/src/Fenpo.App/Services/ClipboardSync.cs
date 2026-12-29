@@ -241,7 +241,7 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
             // The last copy counts, also when it is one that must not be sent.
             _waiting = null;
 
-            if (!_settings.Current.ShareClipboard || (_channel.IsConnected && !_channel.Supports(Capability.Clipboard)))
+            if (!_settings.Current.ClipboardShared || (_channel.IsConnected && !_channel.Supports(Capability.Clipboard)))
             {
                 return;
             }
@@ -295,7 +295,7 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
         _waiting = null;
         var generation = _changeGeneration;
 
-        if (!_settings.Current.ShareClipboard || DateTimeOffset.Now - waiting.At > _waitsFor)
+        if (!_settings.Current.ClipboardShared || DateTimeOffset.Now - waiting.At > _waitsFor)
         {
             return;
         }
@@ -341,7 +341,7 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
 
     private async Task OnPhoneItemAsync(ChannelMessage message)
     {
-        if (!_settings.Current.ShareClipboard)
+        if (!_settings.Current.ClipboardShared)
         {
             await _channel.ReplyAsync(message, new Envelope { Error = new Error { Code = ErrorCode.Declined, Message = "Clipboard sharing is off on the PC" } });
             return;
@@ -373,7 +373,7 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
 
     private async Task OnPhoneRequestAsync(ChannelMessage message)
     {
-        if (!_settings.Current.ShareClipboard || _dispatcher is null)
+        if (!_settings.Current.ClipboardShared || _dispatcher is null)
         {
             await _channel.ReplyAsync(message, new Envelope { Error = new Error { Code = ErrorCode.Declined, Message = "Clipboard sharing is off on the PC" } });
             return;

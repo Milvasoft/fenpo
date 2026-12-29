@@ -170,6 +170,7 @@ public partial class App : Application
                     return wake;
                 })
                 .AddSingleton<CaptureGuard>()
+                .AddSingleton<WindowWatchdog>()
                 .AddHostedService<MediaBridge>()
                 .AddSingleton<Fenpo.Core.Api.IApiPhone, ApiPhone>()
                 .AddHostedService<LocalApiServer>()
@@ -196,6 +197,7 @@ public partial class App : Application
                 .AddTransient<CaptureViewModel>()
                 .AddTransient<PairingViewModel>()
                 .AddTransient<ConnectionCheckViewModel>()
+                .AddTransient<ArrangementViewModel>()
                 .AddTransient<SettingsViewModel>())
             .Build();
 
@@ -304,6 +306,7 @@ public partial class App : Application
     /// <returns>A task that completes when the services stopped.</returns>
     public async Task QuitAsync()
     {
+        GetService<WindowWatchdog>().Dispose();
         _trayIcon?.Dispose();
         await _host.StopAsync(TimeSpan.FromSeconds(3));
         _trayWindow?.Close();
@@ -361,6 +364,19 @@ public partial class App : Application
             ShowMainWindow();
         });
         GetService<NotificationRouter>().OpenRequested += (sender, page) => dispatcher.TryEnqueue(() => ShowMainWindow(page));
+        GetService<WindowWatchdog>().Watch(dispatcher, WinRT.Interop.WindowNative.GetWindowHandle(_window));
+
+        // Started again by the watchdog: say so once, and stay in the tray if that is where Fenpo was.
+        if (HangRecord.Read(WindowWatchdog.RecordPath) is { } hang && hang.IsNews(DateTimeOffset.Now))
+        {
+            (hang with { Said = true }).Write(WindowWatchdog.RecordPath);
+            GetService<WindowWatchdog>().SayRestarted(GetService<LocalizationService>());
+
+            if (!hang.WasOpen)
+            {
+                return;
+            }
+        }
 
         // Started with Windows: stay in the tray. Started by a notification click: the router opens the right page.
         var kind = AppInstance.GetCurrent().GetActivatedEventArgs().Kind;
@@ -415,6 +431,13 @@ public partial class App : Application
     private void SendFromExplorer(IReadOnlyList<string> paths)
     {
         ShowMainWindow("Files");
+
+        // Files are off: the settings opened at their switch instead.
+        if (!GetService<ISettingsStore>().Current.IsOn(AppPart.Files))
+        {
+            return;
+        }
+
         _ = GetService<FileTransferService>().SendAsync(paths);
     }
 

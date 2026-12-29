@@ -34,6 +34,14 @@ public static class NotificationRules
     private const int _maxApps = 200;
 
     /// <summary>
+    /// Whether the user wants a kind of notification at all: calls come as notifications too, and belong to the calls.
+    /// </summary>
+    /// <param name="settings">Settings.</param>
+    /// <param name="category">Kind.</param>
+    /// <returns>False when its feature is off.</returns>
+    public static bool IsWanted(AppSettings settings, NotificationCategory category) => settings.IsOn(category is NotificationCategory.IncomingCall or NotificationCategory.MissedCall ? AppPart.Calls : AppPart.Notifications);
+
+    /// <summary>
     /// Decides how a notification appears.
     /// </summary>
     /// <param name="settings">The user's choices.</param>

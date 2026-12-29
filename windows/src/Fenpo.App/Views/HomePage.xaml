@@ -188,7 +188,7 @@
                             </controls:WrapPanel>
 
                             <!-- These need the iPhone app (DECISIONS #36): visible, with what they need. -->
-                            <Grid ColumnSpacing="8" MinHeight="84">
+                            <Grid x:Name="ActionsGrid" ColumnSpacing="8" MinHeight="84">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition />
                                     <ColumnDefinition />
@@ -212,13 +212,13 @@
                                         <TextBlock Text="{x:Bind ViewModel.HotspotText, Mode=OneWay}" FontSize="13" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Button>
-                                <Button Grid.Column="2" Style="{StaticResource ActionButtonStyle}" IsEnabled="{x:Bind ViewModel.CanSendFiles, Mode=OneWay}" Click="OnSendFileClick" x:Uid="Action_SendFile">
+                                <Button Grid.Column="2" Style="{StaticResource ActionButtonStyle}" IsEnabled="{x:Bind ViewModel.CanSendFiles, Mode=OneWay}" Click="OnSendFileClick" x:Uid="Action_SendFile" x:Name="SendFileAction">
                                     <StackPanel Spacing="18">
                                         <FontIcon Glyph="&#xE724;" FontSize="20" Foreground="{ThemeResource FenpoAccentBrush}" HorizontalAlignment="Left" />
                                         <TextBlock x:Uid="Action_SendFileText" FontSize="13" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Button>
-                                <Button Grid.Column="3" Style="{StaticResource ActionButtonStyle}" IsEnabled="{x:Bind ViewModel.AppConnected, Mode=OneWay}" Click="OnCameraClick" x:Uid="Action_Camera">
+                                <Button Grid.Column="3" Style="{StaticResource ActionButtonStyle}" IsEnabled="{x:Bind ViewModel.AppConnected, Mode=OneWay}" Click="OnCameraClick" x:Uid="Action_Camera" x:Name="CameraAction">
                                     <StackPanel Spacing="18">
                                         <FontIcon Glyph="&#xE722;" FontSize="20" Foreground="{ThemeResource FenpoAccentBrush}" HorizontalAlignment="Left" />
                                         <TextBlock x:Uid="Action_CameraText" FontSize="13" TextWrapping="Wrap" />
@@ -236,14 +236,16 @@
                 </Grid>
             </Border>
 
-            <Grid ColumnSpacing="16">
+            <!-- The cards in their default places; the page puts them where the user wants them. -->
+            <Grid x:Name="CardsGrid" ColumnSpacing="16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="1.2*" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
+                <StackPanel x:Name="FirstCards">
                 <!-- Recent notifications -->
-                <Border Style="{StaticResource FenpoCardStyle}" VerticalAlignment="Top">
+                <Border x:Name="NotificationsCard" Style="{StaticResource FenpoCardStyle}">
                     <StackPanel Padding="0,0,0,6">
                         <Grid Padding="16,14,16,8">
                             <TextBlock x:Uid="Home_RecentNotifications" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />
@@ -253,10 +255,11 @@
                         <TextBlock x:Uid="Home_NoNotifications" Style="{StaticResource FenpoCaptionTextStyle}" Margin="16,4,16,12" Visibility="{x:Bind helpers:BindHelpers.CollapsedWhen(ViewModel.HasNotifications), Mode=OneWay}" />
                     </StackPanel>
                 </Border>
+                </StackPanel>
 
-                <StackPanel Grid.Column="1" Spacing="16">
+                <StackPanel x:Name="OtherCards" Grid.Column="1" Spacing="16">
                     <!-- Now playing -->
-                    <Border Style="{StaticResource FenpoCardStyle}" Padding="16">
+                    <Border x:Name="MediaCard" Style="{StaticResource FenpoCardStyle}" Padding="16">
                         <Grid ColumnSpacing="14">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="72" />
@@ -299,7 +302,7 @@
                     </Border>
 
                     <!-- Recent transfers -->
-                    <Border Style="{StaticResource FenpoCardStyle}">
+                    <Border x:Name="TransfersCard" Style="{StaticResource FenpoCardStyle}">
                         <StackPanel>
                             <Grid Padding="16,14,16,8">
                                 <TextBlock x:Uid="Home_RecentTransfers" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />

@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Fenpo.Core.Contacts;
 using Fenpo.Core.Messages;
 using Fenpo.Core.Notifications;
@@ -56,7 +57,7 @@ public sealed class SearchService(
     // Row labels of the settings page (x:Uid); the page scrolls to the row with the same label.
     private static readonly string[] _settings =
     [
-        "Settings_Theme", "Settings_Language", "Settings_Startup", "Settings_Notifications", "Settings_Calls", "Settings_CallRing", "Settings_Clipboard", "Settings_Media",
+        "Settings_Theme", "Settings_Language", "Layout_Menu", "Layout_Cards", "Settings_Startup", "Settings_Notifications", "Settings_Calls", "Settings_CallRing", "Settings_Clipboard", "Settings_Media",
         "Settings_PcInput", "Settings_HideCapture", "Rules_Apps", "Rules_HideText", "Rules_Quiet", "Rules_Codes", "Rules_Battery", "Rules_Away", "Sharing_PcNotifications",
         "Sharing_Folders", "Sharing_LocalSend", "Backup_Take", "Commands_Own", "Settings_ProximityLock", "Settings_Focus", "Settings_IncomingFiles",
     ];
@@ -119,7 +120,10 @@ public sealed class SearchService(
 
     private IEnumerable<SearchItem> All()
     {
-        foreach (var place in _places ??= Places())
+        var current = settings.Current;
+
+        // Nothing of a part that is off is found.
+        foreach (var place in (_places ??= Places()).Where(p => p.Group is not (SearchGroup.Page or SearchGroup.Action) || IsOn(current, p.Target)))
         {
             yield return place;
         }
@@ -137,7 +141,7 @@ public sealed class SearchService(
 
         var known = new HashSet<string>();
 
-        foreach (var conversation in _conversations)
+        foreach (var conversation in current.IsOn(AppPart.Messages) ? _conversations : [])
         {
             var number = PhoneNumbers.Normalize(conversation.Address);
             known.Add(number);
@@ -149,7 +153,7 @@ public sealed class SearchService(
             }
         }
 
-        foreach (var (number, name) in phoneBook.NamesByNumber)
+        foreach (var (number, name) in current.IsOn(AppPart.Messages) ? phoneBook.NamesByNumber : ReadOnlyDictionary<string, string>.Empty)
         {
             if (!known.Contains(number))
             {
@@ -157,12 +161,12 @@ public sealed class SearchService(
             }
         }
 
-        foreach (var notification in notifications.Items.Select(i => i.Notification))
+        foreach (var notification in current.IsOn(AppPart.Notifications) ? notifications.Items.Select(i => i.Notification) : [])
         {
             yield return new SearchItem(SearchGroup.Notification, notification.Title.Length > 0 ? notification.Title : notification.AppName, OneLine($"{notification.AppName} · {notification.Message}"), At: notification.Date ?? notification.ReceivedAt);
         }
 
-        if (settings.Current.KeepNotificationHistory)
+        if (current.KeepNotificationHistory && current.IsOn(AppPart.Notifications))
         {
             var listed = notifications.Items.Select(i => (i.Notification.Title, i.Notification.Message)).ToHashSet();
 
@@ -172,12 +176,12 @@ public sealed class SearchService(
             }
         }
 
-        foreach (var call in calls.Log.Entries)
+        foreach (var call in current.IsOn(AppPart.Calls) ? calls.Log.Entries : [])
         {
             yield return new SearchItem(SearchGroup.Call, call.Name, At: call.Time);
         }
 
-        foreach (var transfer in transfers.Transfers)
+        foreach (var transfer in current.IsOn(AppPart.Files) ? transfers.Transfers : [])
         {
             foreach (var file in transfer.Files)
             {
@@ -185,11 +189,13 @@ public sealed class SearchService(
             }
         }
 
-        foreach (var entry in clipboard.History.Where(e => e.Text is not null))
+        foreach (var entry in current.IsOn(AppPart.Clipboard) ? clipboard.History.Where(e => e.Text is not null) : [])
         {
             yield return new SearchItem(SearchGroup.Clipboard, OneLine(entry.Text!), At: entry.At);
         }
     }
+
+    private static bool IsOn(AppSettings current, string target) => target == SendFile ? current.IsOn(AppPart.Files) : !Enum.TryParse<AppPart>(target, out var part) || current.IsOn(part);
 
     // A missing hint is an empty second line, not the key.
     private string Text(string key) => localization.GetString(key) is { } text && text != key ? text : string.Empty;

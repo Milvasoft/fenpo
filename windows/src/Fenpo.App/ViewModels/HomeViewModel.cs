@@ -74,6 +74,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
         _clock.Tick += (_, _) => Tick();
         _clock.Start();
 
+        Arranged = settings.Current;
         NewsOpen = WhatsNew.IsDue(settings.Current);
         ApplyStatus(_status.Current);
         ApplyHotspot();
@@ -88,6 +89,10 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
 
     /// <summary>Gets the three newest file transfers.</summary>
     public ObservableCollection<TransferRowViewModel> RecentTransfers { get; } = [];
+
+    /// <summary>Gets or sets the settings the cards and buttons were last arranged by.</summary>
+    [ObservableProperty]
+    public partial AppSettings Arranged { get; set; }
 
     /// <summary>Gets or sets a value indicating whether there are no transfers yet.</summary>
     [ObservableProperty]
@@ -351,14 +356,24 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
         UsbText = _localization.GetString(status.UsbConnected ? "Chip_UsbOn" : "Chip_UsbOff");
         AppConnected = status.AppConnected;
         CanSendFiles = status.AppConnected || status.HasAppPhone;
-        NotificationsRefused = _status.Active == PhoneKind.Iphone && status.NotificationsRefused;
+        NotificationsRefused = _status.Active == PhoneKind.Iphone && status.NotificationsRefused && _settings.Current.IsOn(AppPart.Notifications);
         CanRing = _actions.CanRing;
         CanMirror = _mirror.CanMirror;
         var other = _status.StatusOf(_status.Active == PhoneKind.Iphone ? PhoneKind.Android : PhoneKind.Iphone);
         OtherPhoneText = other.State == PhoneConnectionState.NotPaired ? string.Empty : _localization.Format("Phone_SwitchTo", PhoneStatusText.Name(other, _localization));
     }
 
-    private void OnSettingsChanged(object? sender, AppSettings settings) => _dispatcher.TryEnqueue(() => SetupOpen = settings.PairingLeftAt is not null);
+    private void OnSettingsChanged(object? sender, AppSettings settings) => _dispatcher.TryEnqueue(() =>
+    {
+        SetupOpen = settings.PairingLeftAt is not null;
+
+        if (!ReferenceEquals(settings.MenuParts, Arranged.MenuParts) || !ReferenceEquals(settings.HomeCards, Arranged.HomeCards))
+        {
+            Arranged = settings;
+            ApplyNotifications();
+            ApplyStatus(_status.Current);
+        }
+    });
 
     // Connected in the meantime, there is nothing left to finish.
     private void ApplySetup()
@@ -390,7 +405,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
 
     private void ApplyNotifications()
     {
-        var items = _notifications.Items;
+        var items = _settings.Current.IsOn(AppPart.Notifications) ? _notifications.Items : [];
         RecentNotifications.Clear();
 
         foreach (var item in items.Take(3))

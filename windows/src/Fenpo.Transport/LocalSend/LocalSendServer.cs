@@ -31,6 +31,7 @@ public sealed class LocalSendServer(ILogger<LocalSendServer> logger) : IAsyncDis
 
     private readonly ILogger<LocalSendServer> _logger = logger;
     private readonly ConcurrentDictionary<string, Session> _sessions = new();
+    private int _uploads;
     private readonly ConcurrentDictionary<IPAddress, DateTimeOffset> _lastAnswer = new();
     private readonly TimeSpan _answerInterval = TimeSpan.FromSeconds(5);
     private CancellationTokenSource? _running;
@@ -58,6 +59,11 @@ public sealed class LocalSendServer(ILogger<LocalSendServer> logger) : IAsyncDis
     /// Gets a value indicating whether the server runs.
     /// </summary>
     public bool IsRunning => _running is not null;
+
+    /// <summary>
+    /// Gets a value indicating whether a file is on its way to this PC.
+    /// </summary>
+    public bool IsReceiving => Volatile.Read(ref _uploads) > 0;
 
     /// <summary>
     /// Starts answering LocalSend apps as <paramref name="alias"/>.
@@ -440,6 +446,8 @@ public sealed class LocalSendServer(ILogger<LocalSendServer> logger) : IAsyncDis
         var target = UniquePath(folder, string.IsNullOrWhiteSpace(name) ? "LocalSend" : name);
         var partial = target + ".fenpo-part";
 
+        Interlocked.Increment(ref _uploads);
+
         try
         {
             await using (var output = File.Create(partial))
@@ -455,6 +463,10 @@ public sealed class LocalSendServer(ILogger<LocalSendServer> logger) : IAsyncDis
         {
             File.Delete(partial);
             throw;
+        }
+        finally
+        {
+            Interlocked.Decrement(ref _uploads);
         }
 
         session.Saved[fileId] = target;

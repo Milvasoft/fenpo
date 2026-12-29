@@ -112,6 +112,7 @@ public sealed class ConnectionCheckService(
             OtherPort = preferred != 0 && preferred != _server.Port,
             Bluetooth = _bluetooth.ChannelState,
             PhoneLinkRunning = phoneLink,
+            MessagesUsed = _settings.Current.IsOn(AppPart.Messages),
             Kind = looked,
             Phone = _status.StatusOf(looked),
             HasApp = devices.Count > 0,
@@ -204,9 +205,10 @@ public sealed class ConnectionCheckService(
     {
         try
         {
-            var command = FirewallRepair.Command(Environment.ProcessPath ?? string.Empty, _server.Port, _settings.Current.LocalSendVisible ? LocalSendServer.DefaultPort : null);
+            var command = FirewallRepair.Command(Environment.ProcessPath ?? string.Empty, _server.Port, _settings.Current.LocalSendOn ? LocalSendServer.DefaultPort : null);
             var shell = Path.Combine(Environment.SystemDirectory, "cmd.exe");
-            using var process = Process.Start(new ProcessStartInfo(shell, $"/d /c {command}") { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden });
+            // Not on the window's thread, which would stand still while Windows asks.
+            using var process = await Task.Run(() => Process.Start(new ProcessStartInfo(shell, $"/d /c {command}") { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden }));
 
             if (process is null)
             {

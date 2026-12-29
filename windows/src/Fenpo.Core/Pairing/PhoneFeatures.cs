@@ -1,4 +1,5 @@
 using Fenpo.Core.Devices;
+using Fenpo.Core.Settings;
 using Fenpo.Protocol.V1;
 
 namespace Fenpo.Core.Pairing;
@@ -59,6 +60,22 @@ public enum FeatureState
 /// </summary>
 public static class PhoneFeatures
 {
+    /// <summary>
+    /// Gets the part of Fenpo a feature belongs to; it is of no use while that is off.
+    /// </summary>
+    /// <param name="feature">Feature.</param>
+    /// <returns>The part, or null for a feature without one.</returns>
+    public static AppPart? PartOf(PhoneFeature feature) => feature switch
+    {
+        PhoneFeature.Notifications => AppPart.Notifications,
+        PhoneFeature.Messages => AppPart.Messages,
+        PhoneFeature.Calls => AppPart.Calls,
+        PhoneFeature.Files or PhoneFeature.Photos => AppPart.Files,
+        PhoneFeature.Clipboard => AppPart.Clipboard,
+        PhoneFeature.Camera => AppPart.Camera,
+        _ => null,
+    };
+
     /// <summary>
     /// Gets every feature with its state, in the order they are shown.
     /// </summary>

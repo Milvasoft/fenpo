@@ -82,7 +82,7 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
     /// <summary>
     /// Gets a value indicating whether the phone in use has a camera Fenpo can use.
     /// </summary>
-    public bool CanUseCamera => _channel.IsConnected && _channel.Supports(Capability.Camera);
+    public bool CanUseCamera => _channel.IsConnected && _channel.Supports(Capability.Camera) && _settings.Current.IsOn(AppPart.Camera);
 
     /// <inheritdoc/>
     public Task StartAsync(CancellationToken cancellationToken)

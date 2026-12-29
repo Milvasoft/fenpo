@@ -57,13 +57,13 @@
                     <RowDefinition />
                     <RowDefinition />
                 </Grid.RowDefinitions>
-                <ToggleButton Style="{StaticResource QuickToggleStyle}" IsChecked="{x:Bind ViewModel.ShowNotifications, Mode=TwoWay}">
+                <ToggleButton Style="{StaticResource QuickToggleStyle}" IsEnabled="{x:Bind ViewModel.NotificationsOn, Mode=OneWay}" IsChecked="{x:Bind ViewModel.ShowNotifications, Mode=TwoWay}">
                     <StackPanel Spacing="6">
                         <FontIcon Glyph="&#xEA8F;" FontSize="16" />
                         <TextBlock x:Uid="Tray_Notifications" HorizontalAlignment="Center" />
                     </StackPanel>
                 </ToggleButton>
-                <ToggleButton Grid.Column="1" Style="{StaticResource QuickToggleStyle}" IsChecked="{x:Bind ViewModel.ShareClipboard, Mode=TwoWay}">
+                <ToggleButton Grid.Column="1" Style="{StaticResource QuickToggleStyle}" IsEnabled="{x:Bind ViewModel.ClipboardOn, Mode=OneWay}" IsChecked="{x:Bind ViewModel.ShareClipboard, Mode=TwoWay}">
                     <StackPanel Spacing="6">
                         <FontIcon Glyph="&#xE77F;" FontSize="16" />
                         <TextBlock x:Uid="Tray_Clipboard" HorizontalAlignment="Center" />

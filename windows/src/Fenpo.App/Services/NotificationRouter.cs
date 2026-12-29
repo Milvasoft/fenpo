@@ -40,6 +40,7 @@ public sealed class NotificationRouter(
     private readonly NotificationHistory _history = history;
     private readonly ILogger<NotificationRouter> _logger = logger;
     private CancellationTokenSource? _dropDetached;
+    private bool _on = settings.Current.IsOn(AppPart.Notifications);
 
     /// <summary>
     /// Raised from a background thread when a click on a Windows notification should open a Fenpo page.
@@ -62,11 +63,12 @@ public sealed class NotificationRouter(
             _logger.LogWarning("The notification history could not be deleted; the next start tries again");
         }
 
-        _source.Added += (_, notification) => _store.Add(notification);
-        _source.Modified += (_, notification) => _store.Modify(notification);
+        _source.Added += (_, notification) => Take(notification, _store.Add);
+        _source.Modified += (_, notification) => Take(notification, _store.Modify);
         _source.Removed += (_, key) => _store.Remove(key);
         _source.Reset += (_, keyPrefix) => OnReset(keyPrefix);
         _store.Received += (sender, notification) => Keep(notification);
+        _settings.Changed += OnSettingsChanged;
         _store.Arrived += (sender, stored) => _ = ShowAsync(stored);
         _store.Dismissed += (sender, id) => _ = AppNotificationManager.Default.RemoveByTagAndGroupAsync(id, _group).AsTask();
 
@@ -88,6 +90,7 @@ public sealed class NotificationRouter(
     /// <inheritdoc/>
     public Task StopAsync(CancellationToken cancellationToken)
     {
+        _settings.Changed -= OnSettingsChanged;
         AppNotificationManager.Default.Unregister();
         DeletePictures();
         return Task.CompletedTask;
@@ -110,6 +113,32 @@ public sealed class NotificationRouter(
         return await _source.PerformActionAsync(key, positive);
     }
 
+    // What the user turned off is not kept, not even in memory.
+    private void Take(PhoneNotification notification, Action<PhoneNotification> keep)
+    {
+        if (NotificationRules.IsWanted(_settings.Current, notification.Category))
+        {
+            keep(notification);
+        }
+        else
+        {
+            _store.Remove(notification.Key);
+        }
+    }
+
+    // Off takes what is in Windows' notification list along; the calls, which come the same way, go on.
+    private void OnSettingsChanged(object? sender, AppSettings current)
+    {
+        var on = current.IsOn(AppPart.Notifications);
+
+        if (_on && !on)
+        {
+            _ = AppNotificationManager.Default.RemoveByGroupAsync(_group).AsTask();
+        }
+
+        _on = on;
+    }
+
     // Pictures from messages are kept only as long as Fenpo runs.
     private void DeletePictures()
     {
@@ -125,7 +154,7 @@ public sealed class NotificationRouter(
 
     private void Keep(PhoneNotification notification)
     {
-        if (!_settings.Current.KeepNotificationHistory)
+        if (!_settings.Current.IsOn(AppPart.Notifications) || !_settings.Current.KeepNotificationHistory)
         {
             return;
         }
@@ -155,7 +184,7 @@ public sealed class NotificationRouter(
     {
         var notification = stored.Notification;
 
-        if (notification.Category == NotificationCategory.IncomingCall)
+        if (notification.Category == NotificationCategory.IncomingCall || !_settings.Current.IsOn(AppPart.Notifications))
         {
             return;
         }

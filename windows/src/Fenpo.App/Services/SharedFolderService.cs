@@ -38,15 +38,15 @@ public sealed class SharedFolderService(PhoneChannel channel, FileTransferServic
     /// <inheritdoc/>
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        _shared = _settings.Current.SharedFolders;
+        _shared = Shared(_settings.Current);
         _transfers.ResolveDestination = WritableFolder;
         _channel.MessageReceived += (sender, message) => _ = OnMessageAsync(message);
         _channel.HelloReceived += (sender, hello) => StopWatching();
         _settings.Changed += (sender, current) =>
         {
-            if (!ReferenceEquals(current.SharedFolders, _shared))
+            if (!Shared(current).SequenceEqual(_shared))
             {
-                _shared = current.SharedFolders;
+                _shared = Shared(current);
                 StopWatching();
                 _ = NotifyChangedAsync(string.Empty);
             }
@@ -68,6 +68,9 @@ public sealed class SharedFolderService(PhoneChannel channel, FileTransferServic
     /// <param name="root">The shared folder it is in.</param>
     /// <returns>The full path, whether or not it exists.</returns>
     public string? Resolve(string path, out SharedFolder? root) => SharedPaths.Resolve(_shared, path, SharedPaths.IsLink, out root);
+
+    // Nothing is shared while files are off.
+    private static IReadOnlyList<SharedFolder> Shared(AppSettings settings) => settings.IsOn(AppPart.Files) ? settings.SharedFolders : [];
 
     // An upload's destination: an existing folder inside a shared folder the phone may write to.
     private string? WritableFolder(string path) => Resolve(path, out var root) is { } full && root is { ReadOnly: false } && Directory.Exists(full) ? full : null;

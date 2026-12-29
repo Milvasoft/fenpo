@@ -37,6 +37,7 @@ public sealed class BluetoothHostedService(
     private readonly AmsClient _ams = ams;
     private readonly MapMessageSource _messages = messages;
     private readonly PhonebookSource _contacts = contacts;
+    private volatile bool _namesWanted = true;
     private readonly FenpoGattServer _channel = channel;
     private readonly PhoneStatusTracker _status = status;
     private readonly ISettingsStore _settings = settings;
@@ -174,6 +175,9 @@ public sealed class BluetoothHostedService(
         _exclusions.CleanAfterUpdate();
         _ancs.Attach();
         _ams.Attach();
+        _messages.TurnOn(_settings.Current.IsOn(AppPart.Messages));
+        _namesWanted = NeedsNames(_settings.Current);
+        _settings.Changed += (sender, current) => OnSettingsChanged(current);
         _messages.Attach();
         _contacts.Attach();
 
@@ -205,6 +209,21 @@ public sealed class BluetoothHostedService(
             _radio.Dispose();
             _pairings.Dispose();
             await supervising;
+        }
+    }
+
+    // Only messages and calls show names from the phone book.
+    private static bool NeedsNames(AppSettings settings) => settings.IsOn(AppPart.Messages) || settings.IsOn(AppPart.Calls);
+
+    private void OnSettingsChanged(AppSettings current)
+    {
+        _messages.TurnOn(current.IsOn(AppPart.Messages));
+        var wanted = NeedsNames(current);
+
+        if (wanted != _namesWanted)
+        {
+            _namesWanted = wanted;
+            _ = UseMessagesOfAsync(_status.Active);
         }
     }
 
@@ -315,7 +334,7 @@ public sealed class BluetoothHostedService(
             if (kind == PhoneKind.Iphone)
             {
                 _messages.UsePhone(Phone?.ClassicDeviceId);
-                _contacts.UsePhone(Phone?.ClassicDeviceId);
+                _contacts.UsePhone(_namesWanted ? Phone?.ClassicDeviceId : null);
                 return;
             }
 

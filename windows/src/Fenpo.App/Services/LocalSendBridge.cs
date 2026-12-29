@@ -45,8 +45,8 @@ public sealed class LocalSendBridge(
         _server.Folder = () => _transfers.IncomingFolder;
         _server.Received += (sender, e) => ShowReceived(e.Offer, e.Saved);
         _router.LocalSendAnswered += (sender, e) => Answer(e.Session, e.Accept);
-        _settings.Changed += (sender, current) => _ = ApplyAsync(current.LocalSendVisible);
-        await ApplyAsync(_settings.Current.LocalSendVisible);
+        _settings.Changed += (sender, current) => _ = ApplyAsync(current.LocalSendOn);
+        await ApplyAsync(_settings.Current.LocalSendOn);
     }
 
     /// <inheritdoc/>

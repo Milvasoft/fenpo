@@ -242,6 +242,9 @@ public sealed record ConnectionFacts
     /// <summary>Gets what the firewall does.</summary>
     public FirewallAccess Firewall { get; init; }
 
+    /// <summary>Gets a value indicating whether the user has messages turned on in Fenpo.</summary>
+    public bool MessagesUsed { get; init; } = true;
+
     /// <summary>Gets a value indicating whether Fenpo listens on another port than phones and rules know.</summary>
     public bool OtherPort { get; init; }
 
@@ -322,7 +325,12 @@ public static class ConnectionCheck
         }
 
         lines.Add(Notifications(facts));
-        lines.Add(facts.Phone.MessagesAvailable ? new(CheckSubject.Messages, CheckState.Good, CheckResult.MessagesGood) : new(CheckSubject.Messages, CheckState.Neutral, CheckResult.MessagesOff));
+
+        if (facts.MessagesUsed)
+        {
+            lines.Add(facts.Phone.MessagesAvailable ? new(CheckSubject.Messages, CheckState.Good, CheckResult.MessagesGood) : new(CheckSubject.Messages, CheckState.Neutral, CheckResult.MessagesOff));
+        }
+
         return [.. lines.Select(l => l.State != CheckState.Good && facts.LastGood.TryGetValue(l.Subject, out var at) ? l with { LastGood = at } : l)];
     }
 

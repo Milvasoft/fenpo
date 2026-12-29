@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Media;
 using Fenpo.Core.Notifications;
+using Fenpo.Core.Settings;
 using Fenpo.Sdk;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -20,6 +21,7 @@ public sealed class LocalApiServer(
     IMediaSource media,
     NotificationStore notifications,
     IApiPhone phone,
+    ISettingsStore settings,
     ILogger<LocalApiServer> logger) : IHostedService, IAsyncDisposable
 {
     private const int _maxNotifications = 100;
@@ -28,6 +30,7 @@ public sealed class LocalApiServer(
     private readonly IMediaSource _media = media;
     private readonly NotificationStore _notifications = notifications;
     private readonly IApiPhone _phone = phone;
+    private readonly ISettingsStore _settings = settings;
     private readonly ILogger<LocalApiServer> _logger = logger;
     private readonly Lock _clientsLock = new();
     private readonly List<ApiConnection> _clients = [];
@@ -147,7 +150,7 @@ public sealed class LocalApiServer(
                     throw new ApiError(FenpoErrorCodes.InvalidParams, "limit must be at least 1");
                 }
 
-                return Serialize(_notifications.Items.Take(Math.Min(limit, _maxNotifications)).Select(ToInfo).ToList());
+                return Serialize(_notifications.Items.Where(i => NotificationRules.IsWanted(_settings.Current, i.Notification.Category)).Take(Math.Min(limit, _maxNotifications)).Select(ToInfo).ToList());
             case FenpoApi.ClipboardSendToPhone:
                 return Check(await _phone.SendTextAsync(Text(parameters, "text") ?? throw new ApiError(FenpoErrorCodes.InvalidParams, "text is required")));
             case FenpoApi.NotifyPhone:
@@ -257,6 +260,11 @@ public sealed class LocalApiServer(
 
     private void OnNotificationArrived(object? sender, StoredNotification stored)
     {
+        if (!NotificationRules.IsWanted(_settings.Current, stored.Notification.Category))
+        {
+            return;
+        }
+
         Broadcast(FenpoApi.NotificationAdded, ToInfo(stored));
 
         if (stored.Notification.Category == NotificationCategory.IncomingCall)

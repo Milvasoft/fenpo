@@ -1,4 +1,6 @@
+using System.ComponentModel;
 using Fenpo.App.ViewModels;
+using Fenpo.Core.Settings;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
@@ -17,6 +19,8 @@ public sealed partial class HomePage : Page
     {
         ViewModel = App.GetService<HomeViewModel>();
         InitializeComponent();
+        Arrange();
+        ViewModel.PropertyChanged += OnViewModelChanged;
     }
 
     /// <summary>
@@ -28,7 +32,47 @@ public sealed partial class HomePage : Page
     protected override void OnNavigatedFrom(NavigationEventArgs e)
     {
         base.OnNavigatedFrom(e);
+        ViewModel.PropertyChanged -= OnViewModelChanged;
         ViewModel.Dispose();
+    }
+
+    private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(HomeViewModel.Arranged))
+        {
+            Arrange();
+        }
+    }
+
+    // The user's first card is the wide one on the left, the others stand on the right; a card alone gets the width.
+    private void Arrange()
+    {
+        var cards = Arrangement.Cards(ViewModel.Arranged).Select(card => card switch
+        {
+            HomeCard.Notifications => NotificationsCard,
+            HomeCard.Media => MediaCard,
+            _ => TransfersCard,
+        }).ToList();
+        FirstCards.Children.Clear();
+        OtherCards.Children.Clear();
+
+        for (var i = 0; i < cards.Count; i++)
+        {
+            (i == 0 ? FirstCards : OtherCards).Children.Add(cards[i]);
+        }
+
+        Grid.SetColumnSpan(FirstCards, cards.Count > 1 ? 1 : 2);
+
+        SendFileAction.Visibility = ViewModel.Arranged.IsOn(AppPart.Files) ? Visibility.Visible : Visibility.Collapsed;
+        CameraAction.Visibility = ViewModel.Arranged.IsOn(AppPart.Camera) ? Visibility.Visible : Visibility.Collapsed;
+        var actions = ActionsGrid.Children.OfType<Button>().Where(b => b.Visibility == Visibility.Visible).ToList();
+        ActionsGrid.ColumnDefinitions.Clear();
+
+        for (var i = 0; i < actions.Count; i++)
+        {
+            ActionsGrid.ColumnDefinitions.Add(new ColumnDefinition());
+            Grid.SetColumn(actions[i], i);
+        }
     }
 
     private void OnSeeAllClick(object sender, RoutedEventArgs e) => App.GetService<MainWindow>().Navigate("Notifications");

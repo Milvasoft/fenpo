@@ -82,6 +82,7 @@ public sealed class FileTransferService(
     private readonly SemaphoreSlim _sendingWaiting = new(1, 1);
     private readonly Lock _lock = new();
     private int _backedUp;
+    private bool _on = settings.Current.IsOn(AppPart.Files);
     private readonly List<FileTransfer> _transfers = [];
 
     /// <summary>
@@ -104,6 +105,12 @@ public sealed class FileTransferService(
     }
 
     /// <summary>
+    /// Gets a value indicating whether files are on their way in either direction, also those that show nowhere. Takes
+    /// no lock.
+    /// </summary>
+    public bool IsMoving => _active.Any(t => t.Value.State is FileTransferState.Waiting or FileTransferState.InProgress);
+
+    /// <summary>
     /// Gets the folder received files go to.
     /// </summary>
     public string IncomingFolder => _settings.Current.IncomingFolder ?? SettingsViewModel.DefaultIncomingFolder;
@@ -123,6 +130,7 @@ public sealed class FileTransferService(
     {
         _channel.MessageReceived += (sender, message) => _ = OnMessageAsync(message);
         _channel.HelloReceived += (sender, hello) => _ = SendWaitingAsync();
+        _settings.Changed += OnSettingsChanged;
         _server.UseTransfers(this);
 
         foreach (var entry in _waiting.All)
@@ -136,6 +144,8 @@ public sealed class FileTransferService(
     /// <inheritdoc/>
     public Task StopAsync(CancellationToken cancellationToken)
     {
+        _settings.Changed -= OnSettingsChanged;
+
         foreach (var transfer in _active.Values.Concat(_kept.Values).Distinct())
         {
             Abandon(transfer);
@@ -288,6 +298,44 @@ public sealed class FileTransferService(
         return SendFilesResult.Started;
     }
 
+    // Off ends what is running; what waits for the phone stays and goes out once files are on again.
+    private void OnSettingsChanged(object? sender, AppSettings current)
+    {
+        var on = current.IsOn(AppPart.Files);
+
+        if (on == _on)
+        {
+            return;
+        }
+
+        _on = on;
+
+        if (on)
+        {
+            _ = SendWaitingAsync();
+            return;
+        }
+
+        foreach (var transfer in _active.Values.Where(t => t.State != FileTransferState.Queued))
+        {
+            if (transfer.Backup)
+            {
+                // Not cancelled for the phone: it offers the photo again, is declined and keeps it for later.
+                Abandon(transfer);
+            }
+            else
+            {
+                _ = CancelAsync(transfer);
+            }
+        }
+
+        // Asked for and not offered yet; for whoever waits it is as if the phone had said no.
+        foreach (var expected in _expected.Values)
+        {
+            expected.Done.TrySetException(new TransferCancelledException());
+        }
+    }
+
     private static TransferFile Describe(string path) => new()
     {
         FileId = Guid.NewGuid().ToString(),
@@ -307,7 +355,7 @@ public sealed class FileTransferService(
         {
             foreach (var entry in _waiting.All)
             {
-                if (!_channel.Supports(Capability.FileTransfer) || !await _channel.EnsureWifiAsync("waiting files") || _waiting.Take(entry.Id) is null)
+                if (!_settings.Current.IsOn(AppPart.Files) || !_channel.Supports(Capability.FileTransfer) || !await _channel.EnsureWifiAsync("waiting files") || _waiting.Take(entry.Id) is null)
                 {
                     continue;
                 }
@@ -669,7 +717,8 @@ public sealed class FileTransferService(
             : !_channel.IsOnWifi(message.Device.DeviceId) ? "no Wi-Fi"
             : !ours && _active.ContainsKey(offer.TransferId) ? "already running"
             : _unwanted.ContainsKey(offer.TransferId) ? "no longer wanted"
-            : backup && (!_settings.Current.PhotoBackup || offer.Files.Count != 1) ? "photo backup is off"
+            : !_settings.Current.IsOn(AppPart.Files) && !_expected.ContainsKey(offer.TransferId) ? "files are off"
+            : backup && (!_settings.Current.TakesPhotoBackup || offer.Files.Count != 1) ? "photo backup is off"
             : null;
 
         if (refused is not null)

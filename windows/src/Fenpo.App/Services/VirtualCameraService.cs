@@ -35,6 +35,7 @@ public sealed partial class VirtualCameraService(CameraService camera, ISettings
     private unsafe byte* _memory;
     private byte[] _config = [];
     private bool _startedForApp;
+    private bool _offered;
 
     /// <summary>
     /// Raised from any thread when installed or in use changed.
@@ -140,7 +141,7 @@ public sealed partial class VirtualCameraService(CameraService camera, ISettings
         _logger.LogInformation("Fenpo Kamera installed: {Installed}", IsInstalled);
         Changed?.Invoke(this, EventArgs.Empty);
 
-        if (IsInstalled)
+        if (IsInstalled && _settings.Current.IsOn(AppPart.Camera))
         {
             await Task.Run(CreateCamera);
         }
@@ -222,16 +223,17 @@ public sealed partial class VirtualCameraService(CameraService camera, ISettings
             return;
         }
 
-        if (IsInstalled)
-        {
-            CreateCamera();
-        }
-
         while (!cancellationToken.IsCancellationRequested)
         {
             try
             {
-                Follow();
+                Offer(_settings.Current.IsOn(AppPart.Camera));
+
+                if (_offered)
+                {
+                    Follow();
+                }
+
                 await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
             }
             catch (OperationCanceledException)
@@ -244,6 +246,33 @@ public sealed partial class VirtualCameraService(CameraService camera, ISettings
                 await Task.Delay(TimeSpan.FromSeconds(5), cancellationToken);
             }
         }
+    }
+
+    // While the camera is off in Fenpo, no app sees Fenpo Kamera.
+    private void Offer(bool on)
+    {
+        if (on == _offered)
+        {
+            return;
+        }
+
+        _offered = on;
+
+        if (on)
+        {
+            if (IsInstalled)
+            {
+                CreateCamera();
+            }
+
+            return;
+        }
+
+        RemoveCamera();
+        _startedForApp = false;
+        InUse = false;
+        _ = _camera.StopCameraAsync();
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     // The media source creates the shared memory when an app opens the camera; from then on it says whether it is in
@@ -378,7 +407,8 @@ public sealed partial class VirtualCameraService(CameraService camera, ISettings
     {
         try
         {
-            using var process = Process.Start(new ProcessStartInfo("cmd.exe", $"/c {command}") { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden });
+            // Not on the window's thread, which would stand still while Windows asks.
+            using var process = await Task.Run(() => Process.Start(new ProcessStartInfo("cmd.exe", $"/c {command}") { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden }));
 
             if (process is null)
             {

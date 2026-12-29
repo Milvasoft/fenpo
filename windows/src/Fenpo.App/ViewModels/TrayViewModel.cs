@@ -79,6 +79,14 @@ public sealed partial class TrayViewModel : ObservableObject
     [ObservableProperty]
     public partial bool ShowNotifications { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether notifications are on in Fenpo, so the toggle has a meaning.</summary>
+    [ObservableProperty]
+    public partial bool NotificationsOn { get; set; } = true;
+
+    /// <summary>Gets or sets a value indicating whether the clipboard is on in Fenpo.</summary>
+    [ObservableProperty]
+    public partial bool ClipboardOn { get; set; } = true;
+
     /// <summary>Gets or sets a value indicating whether the clipboard is shared.</summary>
     [ObservableProperty]
     public partial bool ShareClipboard { get; set; }
@@ -194,8 +202,10 @@ public sealed partial class TrayViewModel : ObservableObject
     private void ApplySettings(AppSettings settings)
     {
         _applyingSettings = true;
-        ShowNotifications = settings.ShowNotifications;
-        ShareClipboard = settings.ShareClipboard;
+        NotificationsOn = settings.IsOn(AppPart.Notifications);
+        ClipboardOn = settings.IsOn(AppPart.Clipboard);
+        ShowNotifications = settings.ShowNotifications && NotificationsOn;
+        ShareClipboard = settings.ClipboardShared;
         ProximityLock = settings.ProximityLock;
         FocusSync = settings.FocusSync;
         _applyingSettings = false;

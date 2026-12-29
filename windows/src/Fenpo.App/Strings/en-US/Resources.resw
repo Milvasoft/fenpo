@@ -2177,4 +2177,52 @@
   <data name="Capture_CameraBusy" xml:space="preserve">
     <value>The phone is a webcam right now. Turn that off first.</value>
   </data>
+  <data name="Layout_Menu.Text" xml:space="preserve">
+    <value>Menu and features</value>
+  </data>
+  <data name="Layout_MenuHint.Text" xml:space="preserve">
+    <value>Put them in your order and turn off what you do not use</value>
+  </data>
+  <data name="Layout_MenuEdit.Content" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Layout_MenuEdit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Edit the menu and features</value>
+  </data>
+  <data name="Layout_MenuNote.Text" xml:space="preserve">
+    <value>A feature you turn off leaves the menu and stops: nothing of it is sent to or taken from the phone. Its settings are still there when you turn it on again.</value>
+  </data>
+  <data name="Layout_Cards.Text" xml:space="preserve">
+    <value>Home page cards</value>
+  </data>
+  <data name="Layout_CardsHint.Text" xml:space="preserve">
+    <value>Which ones show on “My phone”, and in what order</value>
+  </data>
+  <data name="Layout_CardsEdit.Content" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Layout_CardsEdit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Edit the home page cards</value>
+  </data>
+  <data name="Layout_CardsNote.Text" xml:space="preserve">
+    <value>The phone's card always comes first. The first card here is on the left, the others are on the right.</value>
+  </data>
+  <data name="Layout_Media" xml:space="preserve">
+    <value>Now playing</value>
+  </data>
+  <data name="Layout_Up" xml:space="preserve">
+    <value>Move {0} up</value>
+  </data>
+  <data name="Layout_Down" xml:space="preserve">
+    <value>Move {0} down</value>
+  </data>
+  <data name="Layout_SomeOff.Text" xml:space="preserve">
+    <value>Dimmed settings belong to features you turned off. You can turn them on under “Menu and features”.</value>
+  </data>
+  <data name="Hang_Title" xml:space="preserve">
+    <value>Fenpo restarted itself</value>
+  </data>
+  <data name="Hang_Text" xml:space="preserve">
+    <value>Its window had stopped responding for a while. Your phone reconnects by itself.</value>
+  </data>
 </root>

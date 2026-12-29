@@ -2177,4 +2177,52 @@
   <data name="Capture_CameraBusy" xml:space="preserve">
     <value>Telefon şu an web kamerası. Önce onu kapat.</value>
   </data>
+  <data name="Layout_Menu.Text" xml:space="preserve">
+    <value>Menü ve özellikler</value>
+  </data>
+  <data name="Layout_MenuHint.Text" xml:space="preserve">
+    <value>Sırala, kullanmadığın özelliği tamamen kapat</value>
+  </data>
+  <data name="Layout_MenuEdit.Content" xml:space="preserve">
+    <value>Düzenle</value>
+  </data>
+  <data name="Layout_MenuEdit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Menüyü ve özellikleri düzenle</value>
+  </data>
+  <data name="Layout_MenuNote.Text" xml:space="preserve">
+    <value>Kapattığın özellik menüden kalkar ve çalışmaz: telefonla o konuda bir şey alınıp gönderilmez. Yeniden açınca ayarları olduğu gibi durur.</value>
+  </data>
+  <data name="Layout_Cards.Text" xml:space="preserve">
+    <value>Ana sayfa kartları</value>
+  </data>
+  <data name="Layout_CardsHint.Text" xml:space="preserve">
+    <value>“Telefonum” sayfasında hangileri görünsün, hangi sırayla</value>
+  </data>
+  <data name="Layout_CardsEdit.Content" xml:space="preserve">
+    <value>Düzenle</value>
+  </data>
+  <data name="Layout_CardsEdit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Ana sayfa kartlarını düzenle</value>
+  </data>
+  <data name="Layout_CardsNote.Text" xml:space="preserve">
+    <value>Telefonun kartı hep en üsttedir. İlk kart solda, ötekiler sağda durur.</value>
+  </data>
+  <data name="Layout_Media" xml:space="preserve">
+    <value>Çalan müzik</value>
+  </data>
+  <data name="Layout_Up" xml:space="preserve">
+    <value>{0}: yukarı taşı</value>
+  </data>
+  <data name="Layout_Down" xml:space="preserve">
+    <value>{0}: aşağı taşı</value>
+  </data>
+  <data name="Layout_SomeOff.Text" xml:space="preserve">
+    <value>Soluk ayarlar kapattığın özelliklere ait. “Menü ve özellikler” bölümünden açabilirsin.</value>
+  </data>
+  <data name="Hang_Title" xml:space="preserve">
+    <value>Fenpo kendini yeniden başlattı</value>
+  </data>
+  <data name="Hang_Text" xml:space="preserve">
+    <value>Penceresi uzun süre yanıt vermedi. Telefonun kendiliğinden yeniden bağlanır.</value>
+  </data>
 </root>
