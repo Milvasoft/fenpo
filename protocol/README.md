@@ -179,9 +179,13 @@ Only Android phones send their notifications over the Fenpo channel (`CAPABILITY
   waits up to a minute for Wi‑Fi before it reports `FAILED`.
 - While the PC waits, it sends the same request again after each `Hello` of that phone, for a phone that was away or was
   restarted. The phone knows the request by its `transfer_id`: it repeats its last `CaptureStatus` and does not ask its
-  user twice, and it does not answer at all while the file is on its way.
-- Both sides give up after 10 minutes. A PC that gave up answers a later `WAITING_FOR_TAP` or `OPEN` with `CaptureCancel`
-  and declines the offer.
+  user twice, and it does not answer at all while the file is on its way. A phone whose request waits or whose camera is
+  open also repeats its state after each `Hello`: a PC that gave up meanwhile answers with `CaptureCancel`.
+- Both sides give up when no camera was opened within 10 minutes, and the PC an hour after it asked, so a long document is
+  not cut off. A PC that gave up answers a later `WAITING_FOR_TAP` or `OPEN` with `CaptureCancel` and declines the offer.
+- An answer other than one JPEG or one PDF is not opened or announced. A transfer that stands still for 10 minutes ends
+  the request on the PC.
+- A phone that may not show notifications reports `FAILED`, unless Fenpo is on its screen.
 
 ## Screen mirroring (Android)
 
