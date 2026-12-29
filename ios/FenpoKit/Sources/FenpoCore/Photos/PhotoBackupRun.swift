@@ -12,10 +12,17 @@ public struct PhotoBackupRun: Sendable {
     /// Starts a run.
     public init() {}
 
-    /// The next item to send in this run.
-    /// - Parameter items: What still has to go, oldest first.
-    public func next(in items: [PhotoBackupState.Item]) -> PhotoBackupState.Item? {
-        items.first { !skipped.contains($0.id) }
+    /// The next item to send in this run. The last try before the run ends goes to an item that never failed,
+    /// if there is one: a few old items that cannot be sent at all would otherwise end every run.
+    /// - Parameters:
+    ///   - items: What still has to go, oldest first.
+    ///   - doubtful: Items that failed in this run or an earlier one.
+    public func next(in items: [PhotoBackupState.Item], doubtful: Set<String> = []) -> PhotoBackupState.Item? {
+        let left = items.filter { !skipped.contains($0.id) }
+        if failed.count == Self.maximumFailures - 1, let fresh = left.first(where: { !doubtful.contains($0.id) }) {
+            return fresh
+        }
+        return left.first
     }
 
     /// An item did not go.

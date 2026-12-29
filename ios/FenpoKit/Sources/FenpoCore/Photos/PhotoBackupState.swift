@@ -41,6 +41,9 @@ public struct PhotoBackupState: Codable, Equatable, Sendable {
     private var done: [String: Date] = [:]
     private var attempts: [String: Int] = [:]
 
+    /// Items that failed without it being clear whose fault it was. Optional, so a stored state without it can be read.
+    private var doubts: Set<String>?
+
     /// Starts a backup.
     /// - Parameter from: The moment it was turned on.
     public init(from: Date) {
@@ -54,6 +57,18 @@ public struct PhotoBackupState: Codable, Equatable, Sendable {
         from = max(from, date)
         done = done.filter { $0.value >= from }
         attempts = [:]
+        doubts = nil
+    }
+
+    /// Items that failed before; they must not take every try of a run (`PhotoBackupRun.next`).
+    public var doubtful: Set<String> {
+        doubts ?? []
+    }
+
+    /// An item failed, but maybe only because the PC cannot save anything now.
+    /// - Parameter item: The item.
+    public mutating func doubt(_ item: Item) {
+        doubts = doubtful.union([item.id])
     }
 
     /// The items that still have to go to the PC, oldest first.
@@ -88,6 +103,7 @@ public struct PhotoBackupState: Codable, Equatable, Sendable {
 
     private mutating func finish(_ item: Item) {
         attempts[item.id] = nil
+        doubts?.remove(item.id)
         done[item.id] = item.takenAt
     }
 

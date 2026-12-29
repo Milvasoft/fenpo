@@ -211,11 +211,14 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
                 log.info("Up to date")
                 return
             }
-            guard let item = run.next(in: items) else {
+            guard let item = run.next(in: items, doubtful: state?.doubtful ?? []) else {
                 return
             }
             onChange?()
             switch await send(item) {
+            case .alreadyThere:
+                // The PC wrote nothing for it, so it does not show that the PC can.
+                break
             case .saved:
                 for other in run.saved() {
                     update { $0.failed(other) }
@@ -223,6 +226,7 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
             case .gone:
                 break
             case .failed:
+                update { $0.doubt(item) }
                 guard run.failed(item) else {
                     log.error("Several items in a row were not saved; stopped until the next try")
                     return
@@ -237,6 +241,9 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
     private enum Outcome {
         /// The PC has it.
         case saved
+
+        /// The PC had it before.
+        case alreadyThere
 
         /// It was deleted since the list was made; the next list does not have it.
         case gone
@@ -267,7 +274,7 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
             let result = try await transfers.sendForBackup(file)
             update { $0.saved(item, at: Date()) }
             log.info("Item \(result == .sent ? "saved" : "was there already"), \(file.size) bytes")
-            return .saved
+            return result == .sent ? .saved : .alreadyThere
         } catch FenpoActionError.declinedByPC {
             log.info("The PC's backup is off")
             isDeclined = true
