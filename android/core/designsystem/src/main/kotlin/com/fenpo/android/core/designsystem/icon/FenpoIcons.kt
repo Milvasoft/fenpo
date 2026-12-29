@@ -125,4 +125,6 @@ object FenpoIcons {
     @DrawableRes val Share = R.drawable.ic_share
 
     @DrawableRes val Cursor = R.drawable.ic_cursor
+
+    @DrawableRes val Sun = R.drawable.ic_sun
 }

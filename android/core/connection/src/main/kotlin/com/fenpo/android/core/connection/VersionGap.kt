@@ -24,7 +24,7 @@ private val PC_FEATURES = setOf(Capability.CAPABILITY_PC_COMMANDS, Capability.CA
  * What a PC that answers the requests of the end of 2026 offers, for those that have no capability of
  * their own on the PC's side: its sound on the phone is the phone's capability.
  */
-val PC_ANSWERS_SOUND = Capability.CAPABILITY_NOTES
+val PC_KNOWS_THE_NEW = Capability.CAPABILITY_NOTES
 
 /** Compares the PC's [Hello] with this version. */
 fun Hello.versionGap(): VersionGap =

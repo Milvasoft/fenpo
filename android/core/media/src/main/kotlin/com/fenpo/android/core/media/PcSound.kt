@@ -3,7 +3,7 @@ package com.fenpo.android.core.media
 import android.app.ForegroundServiceStartNotAllowedException
 import android.content.Context
 import android.util.Log
-import com.fenpo.android.core.connection.PC_ANSWERS_SOUND
+import com.fenpo.android.core.connection.PC_KNOWS_THE_NEW
 import com.fenpo.android.core.connection.PcFeature
 import com.fenpo.android.core.connection.PcMessenger
 import com.fenpo.protocol.v1.Envelope
@@ -47,7 +47,7 @@ class PcSound
 
         /** Whether the PC can be asked for its sound now; it needs the Wi-Fi path. */
         val available: Flow<Boolean> =
-            combine(messenger.capabilities, messenger.wifi) { offered, wifi -> wifi && PC_ANSWERS_SOUND in offered }
+            combine(messenger.capabilities, messenger.wifi) { offered, wifi -> wifi && PC_KNOWS_THE_NEW in offered }
 
         override suspend fun run() {
             messenger.incoming.collect { envelope ->
@@ -80,13 +80,13 @@ class PcSound
 
         /** Asks the PC for the id of a new stream; `null` when it does not want to. */
         internal suspend fun ask(): String? {
-            val answer = messenger.request(Envelope.Body.PcSoundRequest(PcSoundRequest(on = true)), PC_ANSWERS_SOUND)
+            val answer = messenger.request(Envelope.Body.PcSoundRequest(PcSoundRequest(on = true)), PC_KNOWS_THE_NEW)
             val sound = (answer?.body as? Envelope.Body.PcSound)?.value
             return sound?.takeIf { it.on }?.stream_id?.takeIf(::isStreamId)
         }
 
         internal suspend fun tellStopped() {
-            messenger.send(Envelope.Body.PcSoundRequest(PcSoundRequest(on = false)), PC_ANSWERS_SOUND)
+            messenger.send(Envelope.Body.PcSoundRequest(PcSoundRequest(on = false)), PC_KNOWS_THE_NEW)
         }
 
         internal fun set(state: PcSoundState) {

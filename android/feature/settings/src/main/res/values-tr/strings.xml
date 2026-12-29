@@ -164,4 +164,17 @@
     <string name="ways_hotspot_text">Hotspot’u aç ve PC’yi ona bağla. Fenpo PC’yi kendisi bulur.</string>
     <string name="ways_data_note">USB ile paylaşımda ve hotspot’ta PC de internete bu telefondan çıkar ve mobil verini kullanabilir. Fenpo’nun ikisi arasında gönderdikleri kullanmaz.</string>
     <string name="photo_backup_wait_wifi">Wi‑Fi bekleniyor. Mobil veride VPN’inden bağlısın, fotoğraflar veri paketini bitirirdi.</string>
+    <string name="from_pc_title">PC’den parlaklık ve ses</string>
+    <string name="from_pc_summary">Zil ve alarm sesi, parlaklık, sessiz</string>
+    <string name="from_pc_ready">Hemen çalışır</string>
+    <string name="from_pc_volumes">Sesler ve titreşim</string>
+    <string name="from_pc_volumes_text">Zil ve alarm sesini PC’nden değiştir.</string>
+    <string name="from_pc_permission">İzin verirsen</string>
+    <string name="from_pc_brightness">Parlaklık</string>
+    <string name="from_pc_brightness_text">Android, Fenpo’nun sistem ayarlarını değiştirmesi için iznini ister.</string>
+    <string name="from_pc_silence">Sessiz</string>
+    <string name="from_pc_silence_text">Android, Rahatsız Etmeyin için iznini ister.</string>
+    <string name="from_pc_allow">İzin ver</string>
+    <string name="from_pc_allowed">İzin verildi</string>
+    <string name="from_pc_note">Fenpo bu izinleri yalnız sen PC’nden bir şey değiştirince kullanır.</string>
 </resources>

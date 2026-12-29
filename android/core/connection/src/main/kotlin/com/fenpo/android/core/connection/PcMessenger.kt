@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.withTimeoutOrNull
@@ -73,6 +74,19 @@ class PcMessenger
             }.distinctUntilChanged { before, now -> before === now }
                 .filterNotNull()
                 .map { }
+
+        /** The same on every path: a value for each new session with a PC that offers [capability]. */
+        fun newSessions(capability: Capability): Flow<Unit> =
+            flow {
+                var before = emptySet<PcSession>()
+                combine(sessions, _capabilities) { open, offered ->
+                    if (capability in offered) open.values.toSet() else emptySet()
+                }.collect { now ->
+                    val new = (now - before).isNotEmpty()
+                    before = now
+                    if (new) emit(Unit)
+                }
+            }
 
         /**
          * Sends [body] on the best open path, if the PC offers [capability].

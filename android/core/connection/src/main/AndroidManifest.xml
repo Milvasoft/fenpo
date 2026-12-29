@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Companion device association and presence (docs/ANDROID.md §1). -->
     <uses-feature
@@ -44,6 +45,12 @@
             <data android:scheme="tel" />
         </intent>
     </queries>
+
+    <!-- Brightness and silence from the PC; the user allows both in Android's settings, or not. -->
+    <uses-permission
+        android:name="android.permission.WRITE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 
     <application>
         <service

@@ -166,4 +166,17 @@
     <string name="ways_hotspot_text">Turn on the hotspot and connect the PC to it. Fenpo finds the PC by itself.</string>
     <string name="ways_data_note">With USB tethering or the hotspot the PC goes online through this phone too and can use your mobile data. What Fenpo sends between the two does not.</string>
     <string name="photo_backup_wait_wifi">Waiting for Wi‑Fi. You are connected over your VPN on mobile data, and photos would use it up.</string>
+    <string name="from_pc_title">Brightness and sound from the PC</string>
+    <string name="from_pc_summary">Ring and alarm volume, brightness, silent</string>
+    <string name="from_pc_ready">Works right away</string>
+    <string name="from_pc_volumes">Volumes and vibrate</string>
+    <string name="from_pc_volumes_text">Change the ring and alarm volume on your PC.</string>
+    <string name="from_pc_permission">If you allow it</string>
+    <string name="from_pc_brightness">Brightness</string>
+    <string name="from_pc_brightness_text">Android asks you to let Fenpo change system settings.</string>
+    <string name="from_pc_silence">Silent</string>
+    <string name="from_pc_silence_text">Android asks you to give Fenpo Do Not Disturb access.</string>
+    <string name="from_pc_allow">Allow</string>
+    <string name="from_pc_allowed">Allowed</string>
+    <string name="from_pc_note">Fenpo uses these permissions only when you change something on your PC.</string>
 </resources>

@@ -173,6 +173,18 @@ class SettingsScreenshotTest {
         captureScreenVariants("settings_ways") { ConnectionWaysScreen(overVpn = true, onBack = {}, onOverVpn = {}) }
 
     @Test
+    fun fromPc() =
+        captureScreenVariants("settings_from_pc") {
+            FromPcScreen(
+                brightnessAllowed = true,
+                silenceAllowed = false,
+                onBack = {},
+                onBrightness = {},
+                onSilence = {},
+            )
+        }
+
+    @Test
     fun whatsNew() = captureScreenVariants("settings_news") { WhatsNewScreen(onBack = {}) }
 
     @Test
