@@ -78,6 +78,10 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W68 | Dosyalar › Telefonla çek | Telefonda vazgeç; PC'de vazgeç; istedikten sonra Wi‑Fi'yi kapatıp aç; kamera izni kapalıyken dene | Her durumda satır ne olduğunu söyler, telefonda kamera kapanır, eski istek yeniden açılmaz | — |
 | W69 | Dosyalar › Telefonla çek | Telefon web kamerasıyken bak | Düğmeler kapalıdır, nedeni yazar | — |
 | W70 | Dosyalar › Telefonla çek | Dik çekilen fotoğrafı **Kopyala**, Paint'e ve Word'e yapıştır | İkisinde de dik durur | — |
+| W71 | Ayarlar › Menü ve özellikler | Sırayı değiştir, **Mesajlar**'ı kapat; telefona SMS gelsin; aç, bir SMS daha gelsin | Kapalıyken menüde, ana sayfada ve aramada yok, bildirim çıkmaz; açınca Fenpo'yu yeniden başlatmadan eski ve yeni mesajlar görünür | — |
+| W72 | Ayarlar › Menü ve özellikler | **Dosyalar**, **Pano**, **Aramalar** ve **Kamera**'yı sırayla kapat; her birinde telefondan dosya gönder, kopyala, telefonu çaldır, kamerayı aç. **Dosyalar**'ı bir aktarım ve bir fotoğraf yedeklemesi sürerken, **Aramalar**'ı telefon çalarken de kapat | PC hiçbirini almaz; telefon dosyada reddedildiğini söyler; süren aktarım durur, zil ve ada kapanır; açınca hepsi yeniden çalışır, yarım kalan fotoğraf sonraki bağlantıda yedeklenir | — |
+| W73 | Ayarlar › Ana sayfa kartları | Kartları sırala, birini gizle; Fenpo'yu kapatıp aç | İlk kart solda, ötekiler sağda; tek kart kalınca bütün genişliği kaplar; sıra kalıcıdır | — |
+| W74 | Donma izleyicisi | Fenpo açıkken PC'yi uykuya al ve uyandır; oturumu kilitle; bir dosya seçme penceresini ve Fenpo Kamera kurulumundaki yönetici onayını 2'şer dakika açık bırak; pencereyi başlığından tutup 1 dakika bırakma | Fenpo yeniden başlamaz, kayda donma notu düşmez | — |
 
 ## Aramalar
 
