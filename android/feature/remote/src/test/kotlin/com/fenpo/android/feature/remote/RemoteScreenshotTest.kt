@@ -16,6 +16,19 @@ class RemoteScreenshotTest {
         }
 
     @Test
+    fun touchpadInTheAir() =
+        captureScreenVariants("touchpad_air") {
+            TouchpadScreen(
+                availability = RemoteAvailability.AVAILABLE,
+                onBack = {},
+                onText = {},
+                onKey = {},
+                hasAirMouse = true,
+                startInAir = true,
+            )
+        }
+
+    @Test
     fun touchpadWithoutPc() =
         captureScreenVariants("touchpad_not_connected") {
             TouchpadScreen(

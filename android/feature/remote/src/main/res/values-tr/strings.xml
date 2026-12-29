@@ -21,4 +21,8 @@
     <string name="presenter_end">Bitir</string>
     <string name="presenter_black">Siyah ekran</string>
     <string name="presenter_laser_hint">PC’de lazer işaretçi için basılı tut ve kaydır</string>
+    <string name="touchpad_air">Havada fare</string>
+    <string name="touchpad_air_hint">Parmağını burada tut ve imleci oynatmak için telefonu çevir. Tıklamak için dokun.</string>
+    <string name="touchpad_dictate">Yazmak yerine konuş</string>
+    <string name="touchpad_no_dictation">Bu telefonda sesle yazma yok. Klavyendeki mikrofonu deneyebilirsin.</string>
 </resources>

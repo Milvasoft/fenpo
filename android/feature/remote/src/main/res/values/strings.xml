@@ -21,4 +21,8 @@
     <string name="presenter_end">End</string>
     <string name="presenter_black">Black screen</string>
     <string name="presenter_laser_hint">Hold and move for a laser pointer on the PC</string>
+    <string name="touchpad_air">Air mouse</string>
+    <string name="touchpad_air_hint">Hold a finger here and turn the phone to move the pointer. Tap to click.</string>
+    <string name="touchpad_dictate">Speak instead of typing</string>
+    <string name="touchpad_no_dictation">This phone has no speech input. The microphone on your keyboard may work.</string>
 </resources>
