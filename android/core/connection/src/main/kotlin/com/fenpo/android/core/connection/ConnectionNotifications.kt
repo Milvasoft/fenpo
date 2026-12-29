@@ -13,7 +13,7 @@ import com.fenpo.android.core.designsystem.R as DesignR
 /** The connection's notifications: the persistent one of [ConnectionService] and "pair again". */
 internal object ConnectionNotifications {
     const val PERSISTENT_ID = 1
-    private const val REPAIR_ID = 7
+    private const val REPAIR_ID = 10
     private const val AWAY_ID = 8
     private const val CHANNEL_ID = "connection"
     private const val AWAY_CHANNEL_ID = "away"
