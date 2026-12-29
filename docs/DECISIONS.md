@@ -77,6 +77,7 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 72 | 29 Aralık | Hızlı işlem widget'ında yalnızca *Panoyu al* Fenpo'yu açmadan çalışır; panoyu göndermek ve seçiciler uygulamayı açar. Widget sürecinde çalışan bir düğme kısa bir Wi‑Fi bağlantısı kurar, Bluetooth'a dokunmaz; yalnız Bluetooth varken ulaşamadığını söyler | iOS panoyu yalnızca öndeki uygulamaya okutur, seçiciyi widget açamaz. Bluetooth kanalının sayaçları iki süreçten birden kullanılırsa aynı nonce iki kez geçer |
 | 73 | 29 Aralık | Sorun raporu telefonda hazırlanır, kullanıcı tamamını görür ve kendisi paylaşır. Adlar, adresler, bağlantılar, dosya yolları, numaralar ve anahtarlar "<address 1>" gibi işaretlerle değişir; rapor İngilizcedir | Fenpo'nun sunucusu yok. Aynı değer aynı numarayı aldığı için iki satırın aynı bilgisayardan söz ettiği yine görülür |
 | 74 | 29 Aralık | *Bağlantıyı kes* eşleşmeyi bırakmaz; karar App Group'ta durur, yeniden başlatmada ve uzantılarda da geçerlidir, yalnız *Bağlan* ya da yeni eşleşme kaldırır | Fenpo kendiliğinden bağlanıp bilerek verilen kararı bozmamalı; paylaşım menüsünden gönderen de neden gitmediğini görmeli |
+| 75 | 29 Aralık | Yenilikler ana ekranda kapatılabilir bir kart olur, pencere açılmaz; yalnız güncelleyen görür. `WhatsNew.edition` her anlatmaya değer sürümde bir artar, kartın metinleri onunla değişir | Uygulamayı açan kişinin işi bölünmemeli; yeni kuran için hiçbir şey "yeni" değildir |
 
 ## Açık konular
 

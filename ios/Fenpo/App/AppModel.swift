@@ -79,6 +79,15 @@ final class AppModel {
     /// Permissions shown in Settings.
     var permissions: PermissionsSnapshot = .sample
 
+    /// The card about the last update is due; only the real app shows it.
+    private(set) var isWhatsNewDue = false
+
+    /// The user closed the card about the last update.
+    func closeWhatsNew() {
+        WhatsNew().markSeen()
+        isWhatsNewDue = false
+    }
+
     /// Makes the facts of the diagnostic report; set by the app, `nil` in previews.
     var makeReport: (@MainActor (PermissionsSnapshot) async -> DiagnosticReport)?
 
@@ -202,6 +211,7 @@ final class AppModel {
         if !isRinging {
             ringer?.stop()
         }
+        isWhatsNewDue = WhatsNew().isDue(firstVersion: InstallRecord.firstVersion, currentVersion: LocalDevice.appVersion)
         if snapshot.pc != nil {
             await ringer?.requestPermissionIfNeeded()
         }

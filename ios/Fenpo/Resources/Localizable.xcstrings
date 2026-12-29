@@ -7923,6 +7923,108 @@
           }
         }
       }
+    },
+    "whatsNew.close": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Got it"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamam"
+          }
+        }
+      }
+    },
+    "whatsNew.commands": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start your own commands on your PC, from the PC tab or Shortcuts."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC sekmesinden ya da Kestirmeler’den bilgisayarında kendi komutlarını çalıştır."
+          }
+        }
+      }
+    },
+    "whatsNew.photoBackup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New photos go to your PC by themselves. Turn it on in Settings › Photo backup."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni çektiğin fotoğraflar bilgisayarına kendiliğinden gider. Ayarlar › Fotoğraf yedekleme’den açabilirsin."
+          }
+        }
+      }
+    },
+    "whatsNew.resume": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When the connection breaks, a transfer goes on where it stopped."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantı kopsa da aktarım kaldığı yerden sürer."
+          }
+        }
+      }
+    },
+    "whatsNew.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New in Fenpo"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo’da yenilikler"
+          }
+        }
+      }
+    },
+    "whatsNew.widget": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add the Quick actions widget to your Home Screen for the clipboard, photos and files."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pano, fotoğraf ve dosyalar için ana ekranına Hızlı işlemler widget’ını ekle."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

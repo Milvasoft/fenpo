@@ -324,6 +324,7 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G31 | Denetim Merkezi'nden **PC'yi kilitle**, Fenpo kapalıyken | PC kilitlenir (önceden "uygulamayı aç" hatası verebiliyordu) |
 | G32 | Ayarlar → **Sorun raporu**; bir süre kullandıktan sonra açıp paylaşın | Birkaç saniyede açılır; metinde PC adı, IP, Wi‑Fi adı, dosya adı ya da numara yok (gördüğünüz varsa satırı yazın); `.txt` olarak paylaşılır |
 | G33 | PC sekmesi → **Bağlantıyı kes**; Fenpo'yu kapatıp açın, iPhone'u yeniden başlatın, paylaşım menüsünden dosya gönderin, sonra **Bağlan** | Kesikken PC telefonu bağlı görmez, ana ekran "bağlantıyı kestin" yazar, paylaşım menüsü nedenini söyler; Bağlan'dan sonra Bluetooth da Wi‑Fi da kendiliğinden gelir |
+| G34 | App Store'daki sürümün üstüne bu sürümü kurun; ayrıca silip temiz kurun | Güncellemede ana ekranda bir kez "Fenpo'da yenilikler", **Tamam**'dan sonra bir daha gelmez; temiz kurulumda hiç görünmez |
 
 ## Pano, Fenpo'yu açmadan
 

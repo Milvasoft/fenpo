@@ -1,0 +1,49 @@
+import FenpoCore
+import SwiftUI
+
+/// What the last update brought, on Home until the user closes it.
+struct WhatsNewCard: View {
+    let close: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("whatsNew.title")
+                .font(.headline)
+                .foregroundStyle(.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 12) {
+                item("photo.badge.arrow.down", "whatsNew.photoBackup")
+                item("terminal", "whatsNew.commands")
+                item("square.grid.2x2", "whatsNew.widget")
+                item("arrow.clockwise", "whatsNew.resume")
+            }
+            Button("whatsNew.close", action: close)
+                .buttonStyle(SecondaryPillButtonStyle())
+        }
+        .padding([.horizontal, .top], 18)
+        .padding(.bottom, 6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fenpoCard()
+    }
+
+    private func item(_ systemImage: String, _ text: LocalizedStringKey) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Image(systemName: systemImage)
+                .foregroundStyle(.accent)
+                .frame(width: 24)
+                .accessibilityHidden(true)
+            Text(text)
+                .font(.subheadline)
+                .foregroundStyle(.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+#Preview("Light · Türkçe") {
+    WhatsNewCard {}.padding().preview(.light, "tr")
+}
+
+#Preview("Dark · English") {
+    WhatsNewCard {}.padding().preview(.dark, "en")
+}
