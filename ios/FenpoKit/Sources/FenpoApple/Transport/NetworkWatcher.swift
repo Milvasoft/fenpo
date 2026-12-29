@@ -2,12 +2,15 @@
 import Foundation
 import Network
 
-/// Tells when the iPhone's network changed: another Wi-Fi, Wi-Fi back on, a VPN. Runs only while
-/// Fenpo is in front.
+/// Tells when the iPhone's network changed: another Wi-Fi, Wi-Fi back on, a VPN. Tells it
+/// only while Fenpo is in front; whether there is Wi-Fi stays right in the background too.
 @MainActor
 final class NetworkWatcher {
     /// Called after a change, not for the state at the start.
     var onChange: (() -> Void)?
+
+    /// Called when the iPhone got a Wi-Fi network, also in the background.
+    var onWiFi: (() -> Void)?
 
     /// The iPhone has a Wi-Fi network; `nil` until iOS said so.
     private(set) var hasWiFi: Bool?
@@ -41,15 +44,26 @@ final class NetworkWatcher {
         self.monitor = monitor
         monitor.start(queue: .main)
 
+        watchWiFi()
+    }
+
+    /// Goes on in the background: a photo backup that starts there needs to know it.
+    private func watchWiFi() {
+        guard wifiMonitor == nil else {
+            return
+        }
         // The general path leaves Wi-Fi out when mobile data is the better way to the internet.
         let wifiMonitor = NWPathMonitor(requiredInterfaceType: .wifi)
         wifiMonitor.pathUpdateHandler = { [weak self] path in
             let hasWiFi = path.status == .satisfied
             MainActor.assumeIsolated {
-                guard let self, self.wifiMonitor != nil, self.generation == current else {
+                guard let self, self.hasWiFi != hasWiFi else {
                     return
                 }
                 self.hasWiFi = hasWiFi
+                if hasWiFi {
+                    self.onWiFi?()
+                }
             }
         }
         self.wifiMonitor = wifiMonitor
@@ -60,8 +74,6 @@ final class NetworkWatcher {
     func stop() {
         monitor?.cancel()
         monitor = nil
-        wifiMonitor?.cancel()
-        wifiMonitor = nil
     }
 
     private func changed(to state: String) {

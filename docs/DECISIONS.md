@@ -79,6 +79,8 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 74 | 29 Aralık | *Bağlantıyı kes* eşleşmeyi bırakmaz; karar App Group'ta durur, yeniden başlatmada ve uzantılarda da geçerlidir, yalnız *Bağlan* ya da yeni eşleşme kaldırır | Fenpo kendiliğinden bağlanıp bilerek verilen kararı bozmamalı; paylaşım menüsünden gönderen de neden gitmediğini görmeli |
 | 75 | 29 Aralık | Yenilikler ana ekranda kapatılabilir bir kart olur, pencere açılmaz; yalnız güncelleyen görür. `WhatsNew.edition` her anlatmaya değer sürümde bir artar, kartın metinleri onunla değişir | Uygulamayı açan kişinin işi bölünmemeli; yeni kuran için hiçbir şey "yeni" değildir |
 | 76 | 29 Aralık | Bilgisayara sesle yazmak için ayrı bir düğme ve konuşma tanıma eklenmez; iPhone klavyesinin dikte tuşu kullanılır, ekran bunu söyler | Aynı işi mikrofon ve konuşma tanıma izni istemeden, kullanıcının dil ayarıyla yapıyor; Fenpo'nun sesi hiç görmemesi gizlilik sözümüze de uyuyor |
+| 77 | 29 Aralık | Yedeklenemeyen fotoğraf ancak arkasından başka bir fotoğraf gidebildiyse başarısız sayılır; art arda üç hata olursa yedekleme sonraki bağlantıya kadar durur ve hiçbirini saymaz | Bilgisayarın diski doluyken bütün yeni fotoğraflar beşer denemeden sonra kalıcı olarak atlanıyordu |
+| 78 | 29 Aralık | Telefonda iptal edilen aktarımı iPhone bir saat hatırlar ve PC yeniden teklif ederse reddeder; bağlantı kesilirken iptaller en çok bir saniye beklenip gönderilir | Bağlantı yokken iptal edilen dosya, bağlantı gelince kendiliğinden yeniden iniyordu |
 
 ## Açık konular
 

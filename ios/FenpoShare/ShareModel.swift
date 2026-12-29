@@ -203,12 +203,14 @@ final class ShareModel {
             let files = try outgoing.map(OutgoingFile.init(sharedFileAt:))
             try await transfers.send(files)
         }
+        await transfers.cancelsSent()
         wifi.disconnect()
     }
 
     /// The user closes the sheet: tells the PC that the rest of the files does not come.
-    func close() {
+    func close() async {
         transfers?.cancelAll()
+        await transfers?.cancelsSent()
     }
 
     private func run(_ job: @MainActor () async throws -> Void) async {

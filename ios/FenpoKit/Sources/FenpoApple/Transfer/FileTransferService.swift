@@ -35,6 +35,8 @@ public final class FileTransferService {
     private let store: TransferStore
     private let partials: PartialTransferStore
     private var cancelled: Set<String> = []
+    /// Cancellations on their way to the PC.
+    private var telling = 0
     private var outgoing: [String: Outgoing] = [:]
     private var incoming: [String: Incoming] = [:]
     /// Interrupted transfers from the PC: each ends by itself when the PC does not go on with it.
@@ -132,6 +134,14 @@ public final class FileTransferService {
         }
     }
 
+    /// Waits until the PC was told of what was cancelled, but not long: before the channel closes.
+    public func cancelsSent() async {
+        let limit = ContinuousClock.now + .seconds(1)
+        while telling > 0, ContinuousClock.now < limit, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+    }
+
     /// Runs a transfer to its end, over as many connections as it takes.
     private func deliver(_ job: Outgoing) async throws -> BackupResult {
         let id = job.offer.transferID
@@ -158,6 +168,10 @@ public final class FileTransferService {
                 }
                 // Before the PC said yes there is nothing to go on with.
                 guard job.wasAccepted, Self.isInterruption(error) else {
+                    if job.wasAccepted, job.verdict == nil {
+                        // A file that cannot be read any more, for example; the PC would wait for the rest.
+                        tellCancelled(id)
+                    }
                     throw error
                 }
                 log.info("Sending was interrupted at \(job.bytesDone) bytes: \(String(describing: error))")
@@ -176,7 +190,8 @@ public final class FileTransferService {
     /// Connects to the PC again, for as long as the transfer may wait.
     private func reconnect(for job: Outgoing) async throws {
         while true {
-            try await Task.sleep(for: job.schedule.next())
+            await job.pause(for: job.schedule.next())
+            try Task.checkCancellation()
             guard !cancelled.contains(job.offer.transferID) else {
                 throw FenpoActionError.cancelled
             }
@@ -187,7 +202,14 @@ public final class FileTransferService {
             }
             do {
                 try await wifi.connectIfNeeded()
+                guard !cancelled.contains(job.offer.transferID) else {
+                    // It could not be told before.
+                    tellCancelled(job.offer.transferID)
+                    throw FenpoActionError.cancelled
+                }
                 return
+            } catch FenpoActionError.cancelled {
+                throw FenpoActionError.cancelled
             } catch {
                 guard !wifi.isForgottenByPC else {
                     throw error
@@ -338,8 +360,10 @@ public final class FileTransferService {
     private func tellCancelled(_ transferID: String) {
         var cancel = Fenpo_V1_TransferCancel()
         cancel.transferID = transferID
+        telling += 1
         Task {
             _ = try? await wifi.send(.transferCancel(cancel))
+            telling -= 1
         }
     }
 
@@ -422,7 +446,7 @@ public final class FileTransferService {
             cancelled.insert(id)
             job.stop()
         } else {
-            partials.discard(id)
+            partials.cancel(id)
             if let transfer = active[id] {
                 givingUp.removeValue(forKey: id)?.cancel()
                 active[id] = nil
@@ -457,6 +481,13 @@ public final class FileTransferService {
         let files = offer.files
         log.info("PC offers \(files.count) file(s), \(offer.totalBytes) bytes")
         givingUp.removeValue(forKey: id)?.cancel()
+        guard !partials.isCancelled(id) else {
+            log.info("It was cancelled here before")
+            var accept = Fenpo_V1_TransferAccept()
+            accept.transferID = id
+            _ = try? await wifi.send(.transferAccept(accept))
+            return
+        }
         active[id] = ActiveTransfer(id: id, firstFileName: files[0].name, fileCount: files.count, direction: .fromPC, totalBytes: offer.totalBytes)
         requested[id]?.offered = true
         // A file the phone asked for goes where the asker wants it, and only that one file.
@@ -468,8 +499,10 @@ public final class FileTransferService {
             return
         }
 
+        var hadArrived = false
         do {
             let partial = try partials.open(offer)
+            hadArrived = partial.isFinished
             let stream = try await accept(offer, partial: partial, job: job)
             defer {
                 Task {
@@ -491,6 +524,11 @@ public final class FileTransferService {
             }
             await stream.drain(timeout: .seconds(5))
         } catch {
+            guard !hadArrived else {
+                // The files are in their place; only the PC may still not know.
+                active[id] = nil
+                return
+            }
             await failed(offer, job: job, error: error)
         }
     }
@@ -655,7 +693,11 @@ public final class FileTransferService {
         }
         let bytes = active[id]?.bytesDone ?? 0
         active[id] = nil
-        partials.discard(id)
+        if isCancelled {
+            partials.cancel(id)
+        } else {
+            partials.discard(id)
+        }
         if requested[id] != nil {
             // The Files app asks again by itself, with a new id.
             finishRequested(id, error: FenpoActionError.transferFailed)
@@ -709,6 +751,7 @@ private final class Outgoing {
     /// What the current attempt waits for and writes to.
     var wait: Task<Fenpo_V1_Envelope, any Error>?
     var stream: TLSControlConnection?
+    private var pausing: Task<Void, Never>?
 
     private(set) var bytesDone: UInt64 = 0
     private let fingerprints: [FileFingerprint]
@@ -732,8 +775,22 @@ private final class Outgoing {
         window.moved(to: bytes, at: .now)
     }
 
+    /// Waits before the next connection, unless the transfer is stopped.
+    func pause(for duration: Duration) async {
+        let pause = Task {
+            _ = try? await Task.sleep(for: duration)
+        }
+        pausing = pause
+        await withTaskCancellationHandler {
+            await pause.value
+        } onCancel: {
+            pause.cancel()
+        }
+    }
+
     func stop() {
         wait?.cancel()
+        pausing?.cancel()
         if let stream {
             Task {
                 await stream.cancel()

@@ -125,6 +125,21 @@ struct PartialTransferStoreTests {
         #expect(try store.open(offer()).resumeFrom == 0)
     }
 
+    /// The PC repeats an offer when it did not hear that the user cancelled.
+    @Test
+    func aCancelledTransferStaysCancelledForAnHour() throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = PartialTransferStore(folder: folder)
+        try append([1, 2], to: try store.open(offer()).files[0])
+        #expect(!store.isCancelled("7F3A"))
+
+        store.cancel("7F3A")
+        #expect(PartialTransferStore(folder: folder).isCancelled("7F3A"))
+        #expect(!store.isCancelled("other"))
+        #expect(!store.isCancelled("7F3A", now: Date().addingTimeInterval(3_700)))
+        #expect(try store.open(offer()).resumeFrom == 0)
+    }
+
     @Test
     func idsStayInsideTheFolder() throws {
         defer { try? FileManager.default.removeItem(at: folder) }

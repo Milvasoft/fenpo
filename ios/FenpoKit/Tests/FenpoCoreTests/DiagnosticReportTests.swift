@@ -47,6 +47,15 @@ struct LogRedactorTests {
     }
 
     @Test
+    func takesOutWhatSystemErrorsSay() {
+        let error = #"Sending failed: Error Domain=NSCocoaErrorDomain Code=260 "The file “Contract.pdf” couldn’t be opened." UserInfo={NSFilePath=/x}"#
+        let result = redacted(error)
+        #expect(result.contains("NSCocoaErrorDomain Code=260"))
+        #expect(!result.contains("Contract"))
+        #expect(!redacted("“Sözleşme.pdf” dosyası açılamadı").contains("Sözleşme"))
+    }
+
+    @Test
     func takesOutMarkedNames() {
         let text = "Found \(LogRedactor.mark("Old » PC")) and \(LogRedactor.mark("Office")), Office, \(LogRedactor.mark(nil))"
         #expect(redacted(text, names: ["Office"]) == "Found <name 1> and <name 2>, <name 2>, <name 3>")

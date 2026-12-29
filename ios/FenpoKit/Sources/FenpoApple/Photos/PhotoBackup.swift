@@ -117,6 +117,11 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
         isEnabled && Self.hasAccess && !pending().isEmpty
     }
 
+    /// An item is being read or sent.
+    var isRunning: Bool {
+        task != nil
+    }
+
     /// Sends what is new, if the PC is there.
     public func check() {
         guard isEnabled, Self.hasAccess else {
@@ -194,10 +199,11 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
 
     /// Sends one item after the other until none is left, the PC says no or the connection ends.
     private func run() async {
+        var run = PhotoBackupRun()
         while isEnabled, canSend {
             let items = pending()
             pendingCount = items.count
-            guard let item = items.first else {
+            guard !items.isEmpty else {
                 if var state {
                     state.tidy()
                     save(state)
@@ -205,16 +211,45 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
                 log.info("Up to date")
                 return
             }
+            guard let item = run.next(in: items) else {
+                return
+            }
             onChange?()
-            guard await send(item) else {
+            switch await send(item) {
+            case .saved:
+                for other in run.saved() {
+                    update { $0.failed(other) }
+                }
+            case .gone:
+                break
+            case .failed:
+                guard run.failed(item) else {
+                    log.error("Several items in a row were not saved; stopped until the next try")
+                    return
+                }
+            case .stopped:
                 return
             }
         }
     }
 
+    /// What became of one item.
+    private enum Outcome {
+        /// The PC has it.
+        case saved
+
+        /// It was deleted since the list was made; the next list does not have it.
+        case gone
+
+        /// It did not go although the PC is there.
+        case failed
+
+        /// Nothing can go now.
+        case stopped
+    }
+
     /// Sends one item.
-    /// - Returns: The next one can go.
-    private func send(_ item: PhotoBackupState.Item) async -> Bool {
+    private func send(_ item: PhotoBackupState.Item) async -> Outcome {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("photo-backup", isDirectory: true)
         defer {
             try? FileManager.default.removeItem(at: folder)
@@ -223,8 +258,7 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
             try? FileManager.default.removeItem(at: folder)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [item.id], options: nil).firstObject else {
-                // Deleted since the list was made; the next list does not have it.
-                return true
+                return .gone
             }
             var taken: Set<String> = []
             guard let file = try await PhotoFiles.export(asset, to: folder, taken: &taken) else {
@@ -233,23 +267,20 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
             let result = try await transfers.sendForBackup(file)
             update { $0.saved(item, at: Date()) }
             log.info("Item \(result == .sent ? "saved" : "was there already"), \(file.size) bytes")
-            return true
+            return .saved
         } catch FenpoActionError.declinedByPC {
             log.info("The PC's backup is off")
             isDeclined = true
-            return false
+            return .stopped
         } catch FenpoActionError.cancelled {
             log.info("Stopped until the next connection")
             isDeclined = true
-            return false
+            return .stopped
         } catch FenpoActionError.notConnected {
-            return false
+            return .stopped
         } catch {
             log.error("Item not saved: \(String(describing: error))")
-            if wifi.state == .connected {
-                update { $0.failed(item) }
-            }
-            return true
+            return wifi.state == .connected ? .failed : .stopped
         }
     }
 

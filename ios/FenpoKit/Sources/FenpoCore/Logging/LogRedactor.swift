@@ -21,7 +21,10 @@ public struct LogRedactor {
     public init(names: [String]) {
         var rules: [(String, String)] = [
             ("name", "«[^»]*»"),
+            // What a system error says in words can name a file or a device.
+            ("details", #"(?<=Code=-?\d{1,10} )".*""#),
             ("details", #"UserInfo=.*"#),
+            ("details", "“[^”]*”"),
             ("link", #"\b(?!file:)[a-z][a-z0-9+.-]*://\S+"#),
             ("file", #"(file://\S+|(?<![\w/])/(private|var|Users|System|Library|Applications)/.*)"#),
             ("e-mail", #"[\w.+-]+@[\w-]+(\.[\w-]+)+"#),

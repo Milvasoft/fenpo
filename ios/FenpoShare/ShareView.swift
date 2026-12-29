@@ -112,8 +112,10 @@ struct ShareView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("share.close") {
-                        model.close()
-                        close()
+                        Task {
+                            await model.close()
+                            close()
+                        }
                     }
                 }
             }

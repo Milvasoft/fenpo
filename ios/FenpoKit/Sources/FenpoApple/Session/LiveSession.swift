@@ -134,6 +134,7 @@ public final class LiveSession: SessionProviding {
     private func removePairing() async throws {
         let identifier = store.load()?.bluetoothIdentifier
         transfers.cancelAll()
+        await transfers.cancelsSent()
         central.disconnect()
         wifi.pairingChanged()
         try store.remove()
@@ -311,6 +312,9 @@ public final class FenpoServices {
         }
         photoBackup.onChange = { [weak self] in
             self?.onChange?()
+        }
+        network.onWiFi = { [weak self] in
+            self?.photoBackup.check()
         }
         network.onChange = { [weak self] in
             guard let self else {
@@ -506,9 +510,16 @@ public final class FenpoServices {
             camera.stopFromPhone(reason: "Disconnected on the iPhone")
         }
         stopReconnecting()
-        central.disconnect()
-        wifi.disconnect()
-        publishStatus()
+        Task {
+            await transfers.cancelsSent()
+            // Connected again in that moment: nothing to close.
+            guard ConnectionPause().isOn else {
+                return
+            }
+            central.disconnect()
+            wifi.disconnect()
+            publishStatus()
+        }
     }
 
     /// Tries to open the Wi-Fi channel until it is up or Fenpo leaves the front.
@@ -700,7 +711,7 @@ public final class FenpoServices {
                     endWifiTask()
                     return
                 }
-                if !transfers.active.isEmpty {
+                if !transfers.active.isEmpty || photoBackup.isRunning {
                     lastWifiActivity = .now
                     continue
                 }

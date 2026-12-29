@@ -84,6 +84,9 @@ public struct PartialTransferStore: Sendable {
 
         var files: [File]
         var isFinished = false
+
+        /// The user does not want it; missing in what an earlier version wrote.
+        var isCancelled: Bool?
     }
 
     private let folder: URL
@@ -108,7 +111,7 @@ public struct PartialTransferStore: Sendable {
         let sizes = offer.files.map(\.size)
         let files = sizes.indices.map { place.appendingPathComponent("\($0)") }
 
-        if offer.canResume, let kept = read(place), kept.files == description.files {
+        if offer.canResume, let kept = read(place), kept.isCancelled != true, kept.files == description.files {
             if kept.isFinished {
                 return PartialTransfer(id: offer.transferID, files: files, resumeFrom: sizes.reduce(0, +), isFinished: true)
             }
@@ -149,6 +152,25 @@ public struct PartialTransferStore: Sendable {
     /// - Parameter transferID: Transfer id from the offer.
     public func discard(_ transferID: String) {
         try? FileManager.default.removeItem(at: place(of: transferID))
+    }
+
+    /// Throws away what was kept because the user cancelled, and remembers that for a while: the PC may
+    /// not have heard of it and offer the transfer once more.
+    /// - Parameter transferID: Transfer id from the offer.
+    public func cancel(_ transferID: String) {
+        let place = place(of: transferID)
+        try? FileManager.default.removeItem(at: place)
+        try? FileManager.default.createDirectory(at: place, withIntermediateDirectories: true)
+        try? write(Description(files: [], isCancelled: true), to: place)
+    }
+
+    /// The user cancelled this transfer a short while ago.
+    /// - Parameters:
+    ///   - transferID: Transfer id from the offer.
+    ///   - now: Current time.
+    public func isCancelled(_ transferID: String, now: Date = Date()) -> Bool {
+        removeExpired(now: now)
+        return read(place(of: transferID))?.isCancelled == true
     }
 
     /// Throws away what nobody continued in time.

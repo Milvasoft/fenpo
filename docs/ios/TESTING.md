@@ -327,6 +327,8 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G34 | App Store'daki sürümün üstüne bu sürümü kurun; ayrıca silip temiz kurun | Güncellemede ana ekranda bir kez "Fenpo'da yenilikler", **Tamam**'dan sonra bir daha gelmez; temiz kurulumda hiç görünmez |
 | G35 | Fare ve klavye'de **İşaret et**'i basılı tutup iPhone'u sağa, sola, yukarı, aşağı çevirin; yatay, dik ve yan tutarak; sonra öbür elle Sol/Sağ tık | İmleç her tutuşta aynı yöne gider, durunca durur, bırakınca kesilir; aynı anda tıklanır. Hızı az/çok geliyorsa yazın (`AirPointer.pixelsPerRadian`) |
 | G36 | Klavye alanında dikte tuşuyla uzun bir paragraf söyleyin (Türkçe ve İngilizce), arada 5 saniyeden uzun susun | Metin PC'de bir kez ve doğru yazılır; tekrar eden ya da silinen parça varsa yazın |
+| G37 | PC'den büyük bir dosya gönderin, yarısında PC'nin Wi‑Fi'ını kapatın, telefonda aktarımı iptal edin, Wi‑Fi'ı açın | Dosya yeniden inmeye başlamaz; PC'de aktarım bitmiş görünür |
+| G38 | Fotoğraf yedekleme açıkken PC'de yedek klasörünü çıkarılmış bir USB belleğe ayarlayın, 5 fotoğraf çekin, sonra belleği takıp yeniden bağlanın | Bellek yokken fotoğraflar "bekliyor" kalır, takılınca hepsi gelir |
 
 ## Pano, Fenpo'yu açmadan
 
