@@ -38,6 +38,7 @@ message FolderListing {
   repeated FolderEntry entries = 2;      // From the phone: folders first, then by name.
   bool truncated = 3;                    // There are more entries than fit into one message.
   bool read_only = 4;                    // Nothing may be created in or uploaded into this folder. Phone only.
+  uint32 left_out = 5;                  // Entries the PC cannot get: hidden ones, documents without a file. Phone only.
 }
 
 message FolderEntry {

@@ -229,6 +229,8 @@ Only Android phones send their notifications over the Fenpo channel (`CAPABILITY
 - `FileFetch` with the PC's `transfer_id`, for one file or several (`more_paths`) → one `TransferOffer` with that id,
   accepted without asking. A `TransferOffer` from
   the PC with `destination_path` goes into that folder instead of `Download/Fenpo`.
+- An upload is not listed until it is whole. A folder the phone cannot read is answered with `Error`, never as an empty
+  one. `FolderListing.left_out` counts what a copy of the folder will not have; the PC tells its user.
 - `FILE_CHANGE_KIND_DELETE` cannot be undone on Android, so the PC asks its user first.
 
 ## Photo library from the PC
