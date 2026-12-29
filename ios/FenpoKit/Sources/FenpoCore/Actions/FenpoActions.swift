@@ -37,6 +37,10 @@ public protocol FenpoActions: Sendable {
     /// - Parameter command: Next or previous slide.
     func presenter(_ command: PresenterCommand) async throws
 
+    /// Runs a command the PC's user defined.
+    /// - Parameter id: The command's id from the PC's list.
+    func runCommand(_ id: String) async throws
+
     /// Asks the PC for an answer on every path, to show that the connection works.
     /// - Returns: The paths the PC answered on, at least one.
     func testConnection() async throws -> ChannelLinks
@@ -86,6 +90,15 @@ public enum FenpoActionError: Error, Equatable, Sendable {
 
     /// The user stopped it, here or on the PC.
     case cancelled
+
+    /// The PC has no such command any more.
+    case commandGone
+
+    /// Windows could not start the command.
+    case commandFailed
+
+    /// The PC is locked, and the command may not run then.
+    case pcLocked
 
     /// Clipboard sharing is off in Fenpo's Settings.
     case sharingOff

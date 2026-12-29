@@ -55,12 +55,50 @@ public final class LiveFenpoActions: FenpoActions {
         try await performPresenter(command)
     }
 
+    public nonisolated func runCommand(_ id: String) async throws {
+        try await performRunCommand(id)
+    }
+
     public nonisolated func testConnection() async throws -> ChannelLinks {
         try await performTestConnection()
     }
 
     public nonisolated func pcMedia(_ command: PCMediaCommand) async throws {
         try await performPCMedia(command)
+    }
+
+    private func performRunCommand(_ id: String) async throws {
+        guard store.load() != nil else {
+            throw FenpoActionError.notPaired
+        }
+        var run = Fenpo_V1_RunPcCommand()
+        run.id = id
+        let body = Fenpo_V1_Envelope.OneOf_Body.runPcCommand(run)
+        let reply: Fenpo_V1_Envelope
+        do {
+            if await bluetoothReady(), let session = central.session {
+                guard session.supports(.pcCommands) else {
+                    throw FenpoActionError.unsupportedByPC
+                }
+                let central = central
+                reply = try await withTimeout(.seconds(10)) {
+                    try await central.request(body)
+                }
+            } else {
+                try await connectWiFi()
+                guard wifi.session?.supports(.pcCommands) == true else {
+                    throw FenpoActionError.unsupportedByPC
+                }
+                reply = try await wifi.request(body, timeout: .seconds(10))
+            }
+        } catch let error as FenpoActionError {
+            throw error
+        } catch {
+            log.error("No answer to a command: \(String(describing: error))")
+            throw FenpoActionError.notConnected
+        }
+        try PCCommand.check(reply)
+        log.info("The PC started a command")
     }
 
     private func performTestConnection() async throws -> ChannelLinks {

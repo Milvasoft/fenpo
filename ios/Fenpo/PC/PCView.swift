@@ -15,6 +15,7 @@ struct PCView: View {
                     ScrollView {
                         VStack(spacing: 0) {
                             PCCard(pc: pc, isConnected: model.snapshot.isConnected, proximity: model.snapshot.proximity, links: model.snapshot.links, isLooking: model.snapshot.isLookingForPC)
+                            versionNotice(pcName: pc.name)
 
                             if let media = model.snapshot.pcMedia, FeatureAccess.isAvailable(.pcMedia) {
                                 SectionCaption(title: "pc.section.nowPlaying")
@@ -42,6 +43,11 @@ struct PCView: View {
                                 }
                                 .buttonStyle(.plain)
                                 .disabled(!FeatureAccess.isAvailable(.remoteControl))
+                                NavigationLink(value: AppModel.PCScreen.commands) {
+                                    LinkRow(icon: .symbol("terminal"), color: .ink, title: "remote.commands")
+                                }
+                                .buttonStyle(.plain)
+                                .disabled(!FeatureAccess.isAvailable(.pcCommands))
                                 BroadcastPickerRow()
                                     .disabled(!FeatureAccess.isAvailable(.screenMirror))
                             }
@@ -96,8 +102,27 @@ struct PCView: View {
                     TouchpadView()
                 case .presenter:
                     PresenterView()
+                case .commands:
+                    PCCommandsView()
                 }
             }
+        }
+    }
+}
+
+extension PCView {
+    /// Says on which side an update brings features the other one has.
+    @ViewBuilder
+    private func versionNotice(pcName: String) -> some View {
+        switch model.snapshot.versionGap {
+        case .pcIsOlder:
+            NoticeBanner(title: "pc.versionGap.pc.title", message: Text("pc.versionGap.pc.message \(pcName)"))
+                .padding(.top, 12)
+        case .phoneIsOlder:
+            NoticeBanner(title: "pc.versionGap.phone.title", message: Text("pc.versionGap.phone.message"))
+                .padding(.top, 12)
+        case nil:
+            EmptyView()
         }
     }
 }

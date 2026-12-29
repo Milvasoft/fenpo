@@ -1,6 +1,57 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "action.error.cancelled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The transfer was stopped."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktarım durduruldu."
+          }
+        }
+      }
+    },
+    "action.error.commandFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows couldn’t start this command. Check it in Fenpo on your PC."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows bu komutu başlatamadı. Bilgisayarındaki Fenpo’da komutu kontrol et."
+          }
+        }
+      }
+    },
+    "action.error.commandGone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC no longer has this command."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu komut bilgisayarında artık yok."
+          }
+        }
+      }
+    },
     "action.error.declinedByPC": {
       "extractionState": "manual",
       "localizations": {
@@ -82,6 +133,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC’nin panosunda metin yok."
+          }
+        }
+      }
+    },
+    "action.error.pcLocked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC is locked, and this command isn’t allowed then. Unlock it first."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarın kilitli ve bu komut kilitliyken çalışmıyor. Önce kilidini aç."
           }
         }
       }
@@ -269,6 +337,125 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kopyaladığını bilgisayara gönderir."
+          }
+        }
+      }
+    },
+    "intent.command.confirm %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run “%@” on your PC?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” bilgisayarında çalıştırılsın mı?"
+          }
+        }
+      }
+    },
+    "intent.command.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs a command you set up in Fenpo on your PC."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarındaki Fenpo’da tanımladığın bir komutu çalıştırır."
+          }
+        }
+      }
+    },
+    "intent.command.done %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC started “%@”."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarın “%@” komutunu başlattı."
+          }
+        }
+      }
+    },
+    "intent.command.parameter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Command"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komut"
+          }
+        }
+      }
+    },
+    "intent.command.summary ${command}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run ${command} on the PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’de ${command} komutunu çalıştır"
+          }
+        }
+      }
+    },
+    "intent.command.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run a command on the PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’de komut çalıştır"
+          }
+        }
+      }
+    },
+    "intent.command.type": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Command"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komut"
           }
         }
       }

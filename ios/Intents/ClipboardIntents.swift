@@ -109,6 +109,12 @@ extension FenpoActionError: @retroactive CustomLocalizedStringResourceConvertibl
             "action.error.transferFailed"
         case .cancelled:
             "action.error.cancelled"
+        case .commandGone:
+            "action.error.commandGone"
+        case .commandFailed:
+            "action.error.commandFailed"
+        case .pcLocked:
+            "action.error.pcLocked"
         case .sharingOff:
             "action.error.sharingOff"
         }

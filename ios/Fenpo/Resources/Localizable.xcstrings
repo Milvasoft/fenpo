@@ -18,6 +18,40 @@
         }
       }
     },
+    "action.error.commandFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows couldn’t start this command. Check it in Fenpo on your PC."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows bu komutu başlatamadı. Bilgisayarındaki Fenpo’da komutu kontrol et."
+          }
+        }
+      }
+    },
+    "action.error.commandGone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC no longer has this command."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu komut bilgisayarında artık yok."
+          }
+        }
+      }
+    },
     "action.error.declinedByPC": {
       "extractionState": "manual",
       "localizations": {
@@ -116,6 +150,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC’nin panosunda metin yok."
+          }
+        }
+      }
+    },
+    "action.error.pcLocked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC is locked, and this command isn’t allowed then. Unlock it first."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarın kilitli ve bu komut kilitliyken çalışmıyor. Önce kilidini aç."
           }
         }
       }
@@ -711,6 +762,176 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kamerayı kapat"
+          }
+        }
+      }
+    },
+    "commands.confirm.message %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It runs on %@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ üzerinde çalışır."
+          }
+        }
+      }
+    },
+    "commands.confirm.run": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çalıştır"
+          }
+        }
+      }
+    },
+    "commands.confirm.title %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run “%@”?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” çalıştırılsın mı?"
+          }
+        }
+      }
+    },
+    "commands.disconnected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC isn’t connected."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarın bağlı değil."
+          }
+        }
+      }
+    },
+    "commands.empty.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Fenpo on your PC, add what you’d like to start from here, such as opening your work apps or shutting down. It then appears on this screen and in Shortcuts."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buradan başlatmak istediğin şeyleri, örneğin çalışma programlarını açmayı ya da bilgisayarı kapatmayı, bilgisayarındaki Fenpo’da ekle. Eklediklerin bu ekranda ve Kestirmeler’de görünür."
+          }
+        }
+      }
+    },
+    "commands.empty.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No commands yet"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz komut yok"
+          }
+        }
+      }
+    },
+    "commands.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo tells you when your PC has started a command, not when it’s finished. You can also run commands from Shortcuts."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo, komutun başladığını söyler, bittiğini değil. Komutları Kestirmeler’den de çalıştırabilirsin."
+          }
+        }
+      }
+    },
+    "commands.toast.started %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC started “%@”."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarın “%@” komutunu başlattı."
+          }
+        }
+      }
+    },
+    "commands.unsupported.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update Fenpo on your PC, then add your commands there."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarında Fenpo’yu güncelle, sonra komutlarını orada ekle."
+          }
+        }
+      }
+    },
+    "commands.unsupported.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo on your PC is too old for this"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarındaki Fenpo bunun için eski"
           }
         }
       }
@@ -2339,6 +2560,125 @@
           "stringUnit": {
             "state": "translated",
             "value": "İkisini de Ayarlar › Kişisel Erişim Noktası’nda bulursun. Ad, iPhone’unun adıdır."
+          }
+        }
+      }
+    },
+    "intent.command.confirm %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run “%@” on your PC?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” bilgisayarında çalıştırılsın mı?"
+          }
+        }
+      }
+    },
+    "intent.command.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs a command you set up in Fenpo on your PC."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarındaki Fenpo’da tanımladığın bir komutu çalıştırır."
+          }
+        }
+      }
+    },
+    "intent.command.done %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC started “%@”."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarın “%@” komutunu başlattı."
+          }
+        }
+      }
+    },
+    "intent.command.parameter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Command"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komut"
+          }
+        }
+      }
+    },
+    "intent.command.summary ${command}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run ${command} on the PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’de ${command} komutunu çalıştır"
+          }
+        }
+      }
+    },
+    "intent.command.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run a command on the PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’de komut çalıştır"
+          }
+        }
+      }
+    },
+    "intent.command.type": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Command"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komut"
           }
         }
       }
@@ -4791,6 +5131,74 @@
         }
       }
     },
+    "pc.versionGap.pc.message %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything it knows keeps working. Update Fenpo on %@ for photo backup and commands."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildiği her şey çalışmaya devam eder. Fotoğraf yedekleme ve komutlar için %@ üzerinde Fenpo’yu güncelle."
+          }
+        }
+      }
+    },
+    "pc.versionGap.pc.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo on your PC is older than this app"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarındaki Fenpo bu uygulamadan eski"
+          }
+        }
+      }
+    },
+    "pc.versionGap.phone.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything it knows keeps working. Update Fenpo in the App Store for what’s new."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildiği her şey çalışmaya devam eder. Yenilikler için App Store’dan Fenpo’yu güncelle."
+          }
+        }
+      }
+    },
+    "pc.versionGap.phone.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This app is older than Fenpo on your PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu uygulama bilgisayarındaki Fenpo’dan eski"
+          }
+        }
+      }
+    },
     "permission.allowed": {
       "extractionState": "manual",
       "localizations": {
@@ -5368,6 +5776,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Başlat"
+          }
+        }
+      }
+    },
+    "remote.commands": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commands"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komutlar"
           }
         }
       }

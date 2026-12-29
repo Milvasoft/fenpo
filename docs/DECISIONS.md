@@ -72,6 +72,7 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 67 | 29 Aralık | iPhone, bilgisayara ulaşamayınca ana ekranda nedenini ve **Şimdi bağlan**'ı gösterir. Bluetooth çalışıyorken yalnızca eksik yerel ağ izni söylenir | "Bağlı değil" tek başına ne yapılacağını söylemiyordu; Bluetooth varken Wi‑Fi'ın olmaması ise çoğu zaman normaldir |
 | 68 | 29 Aralık | Kurulumun sonundaki ekran kendiliğinden kapanmaz, neyin çalıştığını ve neyin sonraya kaldığını yazar. Bağlantı denemesi `Ping` ile yapılır | Panoya deneme metni göndermek kullanıcının panosunu silerdi; `Ping`'i bugün yayında olan Windows sürümü de yanıtlıyor |
 | 69 | 29 Aralık | iPhone'da fotoğraf yedekleme kapalı gelir, açıldığı andan sonra çekilenleri gönderir ve açıldığı bilgisayara bağlıdır: başka bir bilgisayarla eşleşince kapanır. Yeni arka plan modu eklenmez; Fenpo çalıştığında ya da Bluetooth uyandırdığında ilerler ve ekran bunu açıkça yazar | Fotoğraflar kullanıcı istemeden başka bir bilgisayara gitmemeli; iOS arka planda ne zaman çalışılacağını uygulamaya bırakmıyor |
+| 70 | 29 Aralık | PC komutları iPhone'da adlarıyla App Group'ta durur, Kestirmeler'den de seçilir. Çalıştırmak kilidi açık bir iPhone ister; PC'de "önce sor" seçiliyse Kestirmeler de sorar | Kilitli bir telefon bulan kişi bilgisayarda bir şey başlatamamalı; listeyi seçmek için PC'nin o an bağlı olması gerekmemeli |
 
 ## Açık konular
 

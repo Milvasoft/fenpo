@@ -15,6 +15,7 @@ final class AppModel {
     enum PCScreen: Hashable {
         case touchpad
         case presenter
+        case commands
     }
 
     /// Tabs of the root tab bar.
@@ -80,6 +81,9 @@ final class AppModel {
 
     /// The photo backup, as Settings shows it.
     private(set) var photoBackupStatus = PhotoBackupStatus(phase: .off)
+
+    /// The command the PC was asked to run and has not answered yet.
+    private(set) var runningCommand: String?
 
     /// An attempt the user asked for is running.
     private(set) var isConnecting = false
@@ -317,6 +321,18 @@ final class AppModel {
                 show(Toast(message: "action.error.generic", isError: true))
             }
         }
+    }
+
+    /// Runs a command the PC's user defined.
+    func runCommand(_ command: PCCommand) async {
+        guard runningCommand == nil else {
+            return
+        }
+        runningCommand = command.id
+        await run(success: "commands.toast.started \(command.name)") {
+            try await actions.runCommand(command.id)
+        }
+        runningCommand = nil
     }
 
     /// Tries to reach the PC now, because the user asked for it.

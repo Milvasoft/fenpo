@@ -309,6 +309,10 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G16 | PC'de yedeklemeyi kapatın, bir fotoğraf çekin | "Ara verildi"; PC'de açıp yeniden bağlanınca gider |
 | G17 | Aynı PC'den eşleşmeyi kaldırıp yeniden eşleşin | Yedekleme kapalı gelir |
 | G18 | iPhone mobil verideyken VPN ile PC'ye ulaşılıyorsa bir fotoğraf çekin | Yedekleme beklemede kalır, mobil veri kullanılmaz |
+| G19 | Windows'ta iki komut ekleyin, birinde "önce sor" açık. iPhone'da PC sekmesi → **Komutlar** | İkisi görünür (Fenpo'yu yeniden açmadan); biri hemen çalışır, öbürü önce sorar; PC başlatınca bildirim yazısı |
+| G20 | Komutu PC'de silip iPhone'da eski listeden çalıştırın (Bluetooth kapalıyken deneyin); PC kilitliyken de deneyin | "Bu komut bilgisayarında artık yok"; "Bilgisayarın kilitli…" |
+| G21 | Kestirmeler'de **PC'de komut çalıştır** ile bir komut seçin; Fenpo kapalıyken ve iPhone kilitliyken çalıştırın | Seçicide PC'nin komutları; kilitliyken önce kilit açılması istenir, "önce sor" olan sorar. Kayıttaki `[Intents]` satırını yazın |
+| G22 | Eski Windows sürümüyle bağlanıp PC sekmesine ve **Komutlar**'a bakın | "Bilgisayarındaki Fenpo bu uygulamadan eski"; geri kalan her şey çalışır |
 
 ## Pano, Fenpo'yu açmadan
 

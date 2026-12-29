@@ -42,6 +42,15 @@ public struct SessionSnapshot: Equatable, Sendable {
     /// Why the PC is not reachable; `nil` while it is, or while Fenpo is still looking for it.
     public var connectionProblem: ConnectionProblem?
 
+    /// Commands the PC's user defined, as the PC last sent them.
+    public var commands: [PCCommand]
+
+    /// The connected PC runs commands; `nil` while no PC is connected.
+    public var runsCommands: Bool?
+
+    /// One side runs an older Fenpo; `nil` when not, or while no PC is connected.
+    public var versionGap: VersionGap?
+
     /// Creates a snapshot.
     public init(
         pc: PairedPC?,
@@ -56,7 +65,10 @@ public struct SessionSnapshot: Equatable, Sendable {
         pcMedia: PCMedia? = nil,
         bluetoothProblem: BluetoothProblem? = nil,
         pairingRemovedOnPC: Bool = false,
-        connectionProblem: ConnectionProblem? = nil
+        connectionProblem: ConnectionProblem? = nil,
+        commands: [PCCommand] = [],
+        runsCommands: Bool? = nil,
+        versionGap: VersionGap? = nil
     ) {
         self.pc = pc
         self.links = links
@@ -71,6 +83,9 @@ public struct SessionSnapshot: Equatable, Sendable {
         self.bluetoothProblem = bluetoothProblem
         self.pairingRemovedOnPC = pairingRemovedOnPC
         self.connectionProblem = connectionProblem
+        self.commands = commands
+        self.runsCommands = runsCommands
+        self.versionGap = versionGap
     }
 
     /// State before any pairing.

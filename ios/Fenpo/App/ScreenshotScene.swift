@@ -27,6 +27,11 @@ enum ScreenshotScene: String {
     case camera
     case touchpad
     case presenter
+    case commands
+    /// The commands screen before any were added on the PC.
+    case commandsEmpty = "commands-empty"
+    /// The PC tab with a PC that lacks new features.
+    case pcOlder = "pc-older"
     case transferDetail = "transfer-detail"
     case cameraReady = "camera-ready"
     /// The App Store preview: the screens one after the other, recorded from the simulator.
@@ -65,6 +70,11 @@ enum ScreenshotScene: String {
         case .presenter:
             model.selectedTab = .pc
             model.pcPath = [.presenter]
+        case .commands, .commandsEmpty:
+            model.selectedTab = .pc
+            model.pcPath = [.commands]
+        case .pcOlder:
+            model.selectedTab = .pc
         case .cameraReady:
             model.isCameraReadyPresented = true
         case .demo:
@@ -92,6 +102,16 @@ enum ScreenshotScene: String {
             var snapshot = SampleSession.pairedSnapshot()
             snapshot.links = .none
             snapshot.pairingRemovedOnPC = true
+            return SampleSession(snapshot: snapshot)
+        case .commandsEmpty:
+            var snapshot = SampleSession.pairedSnapshot()
+            snapshot.commands = []
+            return SampleSession(snapshot: snapshot)
+        case .pcOlder:
+            var snapshot = SampleSession.pairedSnapshot()
+            snapshot.commands = []
+            snapshot.runsCommands = false
+            snapshot.versionGap = .pcIsOlder
             return SampleSession(snapshot: snapshot)
         case .homeUnreachable:
             var snapshot = SampleSession.pairedSnapshot()

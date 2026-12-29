@@ -9,6 +9,7 @@ public enum Feature: String, CaseIterable, Sendable {
     case camera
     case screenMirror
     case remoteControl
+    case pcCommands
     case pcNotifications
     case pcMedia
     case hotspot

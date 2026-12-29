@@ -73,7 +73,12 @@ public actor SampleSession: SessionProviding {
                 volumePercent: 60,
                 canPrevious: true,
                 canNext: true
-            )
+            ),
+            commands: [
+                PCCommand(id: "1", name: demo.commands[0], asksFirst: false),
+                PCCommand(id: "2", name: demo.commands[1], asksFirst: true),
+            ],
+            runsCommands: true
         )
     }
 
@@ -88,6 +93,7 @@ public actor SampleSession: SessionProviding {
         let player: String
         let song: String
         let artist: String
+        let commands: [String]
 
         static let turkish = Demo(
             pcName: "Ofis PC",
@@ -98,7 +104,8 @@ public actor SampleSession: SessionProviding {
             documentsFolder: "Belgeler",
             player: "Radyo",
             song: "Sabah Yolu",
-            artist: "Fenerler"
+            artist: "Fenerler",
+            commands: ["Çalışma programlarını aç", "Bilgisayarı kapat"]
         )
 
         static let english = Demo(
@@ -110,7 +117,8 @@ public actor SampleSession: SessionProviding {
             documentsFolder: "Documents",
             player: "Radio",
             song: "Morning Drive",
-            artist: "The Lanterns"
+            artist: "The Lanterns",
+            commands: ["Open my work apps", "Shut down the PC"]
         )
     }
 }

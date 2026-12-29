@@ -40,6 +40,12 @@ public struct NegotiatedSession: Equatable, Sendable {
     /// The other side's platform.
     public let peerPlatform: Fenpo_V1_DevicePlatform
 
+    /// Everything the other side offers, also what this app does not know.
+    public let peerCapabilities: Set<Fenpo_V1_Capability>
+
+    /// The other side's version of Fenpo.
+    public let peerAppVersion: String
+
     /// The feature is on for this connection.
     /// - Parameter capability: Feature to check.
     public func supports(_ capability: Fenpo_V1_Capability) -> Bool {
@@ -82,6 +88,7 @@ public enum Handshake {
         .fileProvider,
         .screenMirror,
         .media,
+        .pcCommands,
     ]
 
     /// Builds this device's `Hello`.
@@ -147,7 +154,9 @@ public enum Handshake {
             capabilities: capabilities,
             peerDeviceID: remote.deviceID,
             peerName: remote.deviceName,
-            peerPlatform: remote.platform
+            peerPlatform: remote.platform,
+            peerCapabilities: Set(remote.capabilities),
+            peerAppVersion: remote.appVersion
         )
     }
 

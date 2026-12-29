@@ -71,6 +71,7 @@ public final class LiveSession: SessionProviding {
             return .unpaired
         }
         let links = ChannelLinks(bluetooth: central.state == .ready && central.problem == nil, wifi: wifi.state == .connected, usb: false)
+        let negotiated = links.wifi ? wifi.session : links.bluetooth ? central.session : nil
         return SessionSnapshot(
             pc: PairedPC(id: record.pcID, name: record.name, systemName: "Windows"),
             links: links,
@@ -89,7 +90,10 @@ public final class LiveSession: SessionProviding {
                 failures: wifi.lastFailures,
                 hasWiFi: hasWiFi(),
                 isBluetoothOff: central.state == .bluetoothOff || central.state == .unauthorized
-            )
+            ),
+            commands: PCCommandStore().load(for: record.pcID),
+            runsCommands: negotiated.map { $0.supports(.pcCommands) },
+            versionGap: negotiated.flatMap { VersionGap.find(in: $0) }
         )
     }
 
@@ -279,6 +283,7 @@ public final class FenpoServices {
         }
         session.onUnpaired = { [weak self] in
             self?.photoBackup.pairingRemoved()
+            PCCommandStore().remove()
         }
         photoBackup.hasWiFi = { [weak self] in
             self?.network.hasWiFi
@@ -714,6 +719,15 @@ public final class FenpoServices {
             openFromPC(message.url)
         case .mediaState(let state):
             apply(state)
+        case .pcCommandList(let list):
+            guard let pcID = pairedStore.load()?.pcID else {
+                return
+            }
+            let commands = PCCommand.list(from: list)
+            if PCCommandStore().save(commands, for: pcID) {
+                log.info("The PC offers \(commands.count) command(s)")
+                onChange?()
+            }
         case .wifiWanted(let wanted):
             wifiWanted(wanted)
         case .pcNotification(let notification):
