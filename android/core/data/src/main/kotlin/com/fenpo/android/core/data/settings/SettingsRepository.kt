@@ -28,6 +28,9 @@ interface SettingsRepository {
 
     /** Stores what is missing when the user skips the Permissions screen, replacing the last time. */
     suspend fun setSkippedPermissions(permissions: Set<AppPermission>)
+
+    /** Remembers that the user disconnected, or connected again. */
+    suspend fun setConnectionPaused(paused: Boolean)
 }
 
 /** [SettingsRepository] backed by Preferences DataStore. */
@@ -64,6 +67,7 @@ internal class DataStoreSettingsRepository
                             .orEmpty()
                             .let { stored -> AppPermission.entries.filter { it.name in stored } }
                             .toSet(),
+                    connectionPaused = prefs[Keys.CONNECTION_PAUSED] ?: false,
                 )
             }
 
@@ -82,7 +86,12 @@ internal class DataStoreSettingsRepository
             dataStore.edit { it[Keys.SKIPPED_PERMISSIONS] = permissions.map { p -> p.name }.toSet() }
         }
 
+        override suspend fun setConnectionPaused(paused: Boolean) {
+            dataStore.edit { it[Keys.CONNECTION_PAUSED] = paused }
+        }
+
         private object Keys {
+            val CONNECTION_PAUSED = booleanPreferencesKey("connection_paused")
             val SKIPPED_PERMISSIONS = stringSetPreferencesKey("skipped_permissions")
             val THEME_MODE = stringPreferencesKey("theme_mode")
 

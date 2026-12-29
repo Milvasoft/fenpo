@@ -50,6 +50,28 @@ class HomeScreenshotTest {
             HomeScreen(state = paired, onPair = {}, onOpenNotificationSettings = {})
         }
 
+    @Test
+    fun homePaused() =
+        captureScreenVariants("home_disconnected") {
+            HomeScreen(
+                state =
+                    HomeUiState(
+                        pc =
+                            PcCardState(
+                                name = "BUGRA-PC",
+                                osLabel = null,
+                                connected = false,
+                                bluetooth = false,
+                                wifi = false,
+                                paused = true,
+                            ),
+                        now = now,
+                    ),
+                onPair = {},
+                onOpenNotificationSettings = {},
+            )
+        }
+
     private val shutDown = PcCommand(id = "2", name = "Bilgisayarı kapat", confirm = true)
 
     @Test

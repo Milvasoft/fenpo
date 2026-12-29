@@ -64,6 +64,22 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <!-- Straight to the file picker, for the tile and the widget. -->
+        <activity
+            android:name=".transfer.SendFileActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Opens the last file from the PC, for the widget. -->
+        <activity
+            android:name=".transfer.LastFileActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <service
             android:name=".tile.ClipboardTileService"
             android:exported="true"
@@ -80,6 +96,28 @@
             android:exported="true"
             android:icon="@drawable/ic_lock"
             android:label="@string/tile_lock_pc"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".tile.SendFileTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_send"
+            android:label="@string/tile_send_file"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".tile.ConnectTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_pc"
+            android:label="@string/tile_connect"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />

@@ -2,8 +2,14 @@ package com.fenpo.android.core.connection
 
 /** Something that may start, hurry or stop the connection. */
 internal enum class ConnectionEvent {
-    /** A Fenpo screen came to the front, or the user asked for a connection. */
+    /** A Fenpo screen came to the front. */
     APP_OPENED,
+
+    /** The user asked for a connection. */
+    CONNECT_ASKED,
+
+    /** The user disconnected. */
+    PAUSED,
 
     /** The last Fenpo screen went away. */
     APP_CLOSED,
@@ -22,6 +28,7 @@ internal enum class ConnectionEvent {
 /**
  * What [ConnectionPolicy] decides on.
  *
+ * @property paused The user disconnected on purpose.
  * @property nearbyAllowed The "Nearby devices" permission, which the foreground service needs.
  * @property linksRunning [PcConnection] runs, in the service or only while the app is open.
  */
@@ -32,6 +39,7 @@ internal data class ConnectionFacts(
     val serviceRunning: Boolean,
     val linksRunning: Boolean,
     val bluetoothConnected: Boolean,
+    val paused: Boolean = false,
 )
 
 internal enum class ConnectionDecision {
@@ -49,16 +57,19 @@ internal enum class ConnectionDecision {
 
 /**
  * When the connection starts and stops (docs/ANDROID.md §2): it starts at every opportunity while a
- * PC is paired and stops only when the PC is forgotten or its association removed. "Disappeared" is
- * a hint about Bluetooth only; the PC is often still there on Wi-Fi.
+ * PC is paired and stops only when the PC is forgotten, its association removed or the user
+ * disconnects; then nothing but the user starts it again. "Disappeared" is a hint about
+ * Bluetooth only; the PC is often still there on Wi-Fi.
  */
 internal object ConnectionPolicy {
+    private val ENDS = setOf(ConnectionEvent.ASSOCIATION_REMOVED, ConnectionEvent.PAUSED)
+
     fun decide(
         event: ConnectionEvent,
         facts: ConnectionFacts,
     ): ConnectionDecision =
         when {
-            !facts.paired || event == ConnectionEvent.ASSOCIATION_REMOVED -> {
+            !facts.paired || facts.paused || event in ENDS -> {
                 if (facts.serviceRunning || facts.linksRunning) ConnectionDecision.STOP else ConnectionDecision.NOTHING
             }
 

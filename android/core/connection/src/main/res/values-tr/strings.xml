@@ -62,4 +62,14 @@
     <string name="connection_no_answer">PC’deki Fenpo yanıt vermiyor</string>
     <string name="transfer_waiting">PC bekleniyor, kendiliğinden sürecek</string>
     <string name="clipboard_held">PC bağlı değil. 5 dakika içinde bağlanırsa pano gönderilir.</string>
+    <string name="tile_send_file">Dosya gönder</string>
+    <string name="tile_connect">PC bağlantısı</string>
+    <string name="tile_connected">Bağlı</string>
+    <string name="tile_not_connected">Bağlı değil</string>
+    <string name="send_file_started">PC’ye gönderiliyor</string>
+    <string name="send_file_unreadable">Bu dosyalar okunamadı</string>
+    <string name="send_file_needs_wifi">Dosyalar için Wi‑Fi gerekli. PC ile aynı Wi‑Fi’a bağlan.</string>
+    <string name="last_file_none">PC’den henüz dosya gelmedi</string>
+    <string name="last_file_gone">Son dosya artık bu telefonda değil</string>
+    <string name="last_file_no_app">Bu dosyayı açan bir uygulama yok</string>
 </resources>

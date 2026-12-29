@@ -25,11 +25,13 @@ data class FeatureSettings(
  * Everything the user chose in Settings, except the language (stored by the system, see [AppLanguage]).
  *
  * @property skippedPermissions Missing permissions the user decided to live without.
+ * @property connectionPaused The user disconnected; it stays so until they connect again.
  */
 data class UserSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val features: FeatureSettings = FeatureSettings(),
     val skippedPermissions: Set<AppPermission> = emptySet(),
+    val connectionPaused: Boolean = false,
 )
 
 /** A switch in [FeatureSettings]. */

@@ -73,6 +73,7 @@ internal fun PcCard(
                         text =
                             when {
                                 pc.osLabel != null -> stringResource(R.string.pc_os_at_desk, pc.osLabel)
+                                pc.paused -> stringResource(R.string.paused_state)
                                 pc.searching -> stringResource(R.string.pc_searching)
                                 else -> stringResource(R.string.pc_waiting_for_connection)
                             },
@@ -111,7 +112,14 @@ private fun Away(
     Column(modifier = Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (pc.problem == null) {
             Text(
-                text = stringResource(if (pc.phoneOnWifi) R.string.away_reason else R.string.away_no_wifi),
+                text =
+                    stringResource(
+                        when {
+                            pc.paused -> R.string.paused_reason
+                            pc.phoneOnWifi -> R.string.away_reason
+                            else -> R.string.away_no_wifi
+                        },
+                    ),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }

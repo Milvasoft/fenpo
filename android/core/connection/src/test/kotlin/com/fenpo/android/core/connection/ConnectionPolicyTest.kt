@@ -20,6 +20,7 @@ class ConnectionPolicyTest {
     private val starts =
         listOf(
             ConnectionEvent.APP_OPENED,
+            ConnectionEvent.CONNECT_ASKED,
             ConnectionEvent.BOOTED,
             ConnectionEvent.UPDATED,
             ConnectionEvent.PAIRING_CHANGED,
@@ -75,6 +76,13 @@ class ConnectionPolicyTest {
         check(ConnectionDecision.STOP, event, service)
         check(ConnectionDecision.STOP, event, onlyInApp)
         check(ConnectionDecision.NOTHING, event, idle)
+    }
+
+    @Test
+    fun afterDisconnectingNothingStartsByItself() {
+        check(ConnectionDecision.STOP, ConnectionEvent.PAUSED, service.copy(paused = true))
+        check(ConnectionDecision.STOP, ConnectionEvent.PAUSED, onlyInApp.copy(paused = true))
+        starts.forEach { check(ConnectionDecision.NOTHING, it, idle.copy(paused = true, appVisible = true)) }
     }
 
     @Test

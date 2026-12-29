@@ -92,6 +92,7 @@ fun PcRoute(
             }
         },
         onOpenCommands = onOpenCommands,
+        onDisconnect = viewModel::disconnect,
         modifier = modifier,
     )
 }
@@ -117,6 +118,7 @@ fun PcScreen(
     onConnect: () -> Unit = {},
     onWake: () -> Unit = {},
     onOpenCommands: () -> Unit = {},
+    onDisconnect: () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         FenpoRootTopBar(title = stringResource(R.string.pc_title))
@@ -168,6 +170,15 @@ fun PcScreen(
             ActionRow(FenpoIcons.Next, R.string.pc_presenter, R.string.pc_presenter_summary, onClick = onOpenPresenter)
             RowDivider()
             ActionRow(FenpoIcons.Play, R.string.commands_title, R.string.commands_summary, onClick = onOpenCommands)
+            if (pc.connected) {
+                RowDivider()
+                ActionRow(
+                    FenpoIcons.Pause,
+                    R.string.pc_disconnect,
+                    R.string.pc_disconnect_summary,
+                    onClick = onDisconnect,
+                )
+            }
         }
         Spacer(Modifier.height(16.dp))
     }

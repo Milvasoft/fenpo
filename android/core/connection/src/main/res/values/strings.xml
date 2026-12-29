@@ -62,4 +62,14 @@
     <string name="connection_no_answer">Fenpo on your PC does not answer</string>
     <string name="transfer_waiting">Waiting for your PC, continues by itself</string>
     <string name="clipboard_held">Your PC is away. The clipboard goes if it connects within 5 minutes.</string>
+    <string name="tile_send_file">Send file</string>
+    <string name="tile_connect">PC connection</string>
+    <string name="tile_connected">Connected</string>
+    <string name="tile_not_connected">Not connected</string>
+    <string name="send_file_started">Sending to your PC</string>
+    <string name="send_file_unreadable">These files cannot be read</string>
+    <string name="send_file_needs_wifi">Files need Wi‑Fi. Join the same Wi‑Fi as your PC.</string>
+    <string name="last_file_none">No file from your PC yet</string>
+    <string name="last_file_gone">The last file is no longer on this phone</string>
+    <string name="last_file_no_app">No app on this phone opens this file</string>
 </resources>

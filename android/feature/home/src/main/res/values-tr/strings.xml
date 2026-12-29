@@ -91,4 +91,13 @@
     <string name="away_wake">PC’yi uyandır</string>
     <string name="away_wake_sent">Uyandırma sinyali gönderildi. PC’nin açılması bir dakikayı bulabilir.</string>
     <string name="away_wake_failed">Uyandırma sinyali gönderilemedi. PC’nin Wi‑Fi’ına bağlanıp yeniden dene.</string>
+    <string name="paused_state">Bağlantıyı kestin</string>
+    <string name="paused_reason">Yeniden bağlanana kadar Fenpo bilgisayarı aramaz.</string>
+    <string name="pc_disconnect">Bağlantıyı kes</string>
+    <string name="pc_disconnect_summary">Yeniden bağlanana kadar kapalı kalır</string>
+    <string name="widget_description">PC bağlantısı, pano ve dosya düğmeleri</string>
+    <string name="widget_preview_name">Bilgisayarım</string>
+    <string name="widget_get_clipboard">Panoyu al</string>
+    <string name="widget_send_file">Dosya gönder</string>
+    <string name="widget_get_file">Dosya al</string>
 </resources>

@@ -109,6 +109,8 @@ class HomeViewModel
                             .map { TransferItem(it.id, it.fileName, it.incoming, it.at) },
                     now = Instant.now(),
                 )
+            }.combine(settingsRepository.settings) { state, settings ->
+                state.copy(pc = state.pc?.copy(paused = settings.connectionPaused))
             }.combine(mirroring) { state, summary -> state.copy(mirroring = summary) }
                 .combine(missingPermissions) { state, missing -> state.copy(missingPermissions = missing) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
@@ -120,6 +122,9 @@ class HomeViewModel
 
         /** "Connect now": both paths try at once instead of after their wait. */
         fun connectNow() = connectionStarter.connectNow()
+
+        /** "Disconnect": stays so until "Connect now". */
+        fun disconnect() = connectionStarter.disconnect()
 
         /** Sends the wake signal and looks for the PC at once; `false` when it could not be sent. */
         suspend fun wake(): Boolean = pcWaker.wake().also { if (it) connectionStarter.connectNow() }

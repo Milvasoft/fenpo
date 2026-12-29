@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- The home screen widget (docs/PLAN.md, "Sıradaki"); its own "Get clipboard" button comes here too. -->
+        <receiver
+            android:name=".widget.PcWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pc_widget" />
+        </receiver>
+    </application>
+</manifest>

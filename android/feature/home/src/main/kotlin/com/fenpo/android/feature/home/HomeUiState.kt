@@ -34,6 +34,7 @@ data class HomeUiState(
  * @property searching A path to the PC is being tried right now.
  * @property phoneOnWifi Whether the phone is on a Wi‑Fi or Ethernet network.
  * @property canWake The PC told how it can be woken, and the phone is on a network to do it.
+ * @property paused The user disconnected; nothing looks for the PC.
  * @property problem What the user can do something about, if anything; also while one path works.
  */
 data class PcCardState(
@@ -46,6 +47,7 @@ data class PcCardState(
     val searching: Boolean = false,
     val phoneOnWifi: Boolean = true,
     val canWake: Boolean = false,
+    val paused: Boolean = false,
 )
 
 /** "Notifications go to your PC" row. */

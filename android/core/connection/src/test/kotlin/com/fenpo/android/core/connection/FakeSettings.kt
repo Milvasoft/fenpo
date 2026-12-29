@@ -25,4 +25,6 @@ class FakeSettings : SettingsRepository {
 
     override suspend fun setSkippedPermissions(permissions: Set<AppPermission>) =
         update { it.copy(skippedPermissions = permissions) }
+
+    override suspend fun setConnectionPaused(paused: Boolean) = update { it.copy(connectionPaused = paused) }
 }

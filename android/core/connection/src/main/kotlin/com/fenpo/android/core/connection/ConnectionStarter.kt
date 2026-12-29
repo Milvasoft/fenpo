@@ -7,6 +7,7 @@ import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import com.fenpo.android.core.data.pc.PairedPcRepository
+import com.fenpo.android.core.data.settings.SettingsRepository
 import dagger.Lazy
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -35,6 +36,7 @@ class ConnectionStarter
         @param:ApplicationContext private val context: Context,
         private val pairedPcRepository: PairedPcRepository,
         private val status: ConnectionStatus,
+        private val settingsRepository: SettingsRepository,
         // Built with all features on the first event, not when the application object is.
         private val connection: Lazy<PcConnection>,
     ) {
@@ -54,12 +56,27 @@ class ConnectionStarter
 
         /** Call after a PC was paired, linked over Bluetooth or forgotten. */
         fun pairingChanged() {
-            onEvent(ConnectionEvent.PAIRING_CHANGED)
+            scope.launch {
+                // Who pairs wants to be connected.
+                settingsRepository.setConnectionPaused(false)
+                onEvent(ConnectionEvent.PAIRING_CHANGED)
+            }
         }
 
         /** The user asked for a connection: start it, or try both paths now instead of after the wait. */
         fun connectNow() {
-            onEvent(ConnectionEvent.APP_OPENED)
+            scope.launch {
+                settingsRepository.setConnectionPaused(false)
+                onEvent(ConnectionEvent.CONNECT_ASKED)
+            }
+        }
+
+        /** The user disconnects; Fenpo stays away from the PC, also after a restart, until [connectNow]. */
+        fun disconnect() {
+            scope.launch {
+                settingsRepository.setConnectionPaused(true)
+                onEvent(ConnectionEvent.PAUSED)
+            }
         }
 
         /** An association is gone; only the paired PC's own one matters, not an outdated one Fenpo dropped. */
@@ -74,22 +91,26 @@ class ConnectionStarter
         internal fun onEvent(event: ConnectionEvent): Job =
             scope.launch {
                 turn.withLock {
-                    val facts = facts(paired = pairedPcRepository.pairedPc.first() != null)
+                    val paused = settingsRepository.settings.first().connectionPaused
+                    val facts = facts(pairedPcRepository.pairedPc.first() != null, paused)
                     val decision = ConnectionPolicy.decide(event, facts)
                     Log.i(TAG, "$event: $decision")
                     carryOut(decision, facts)
                 }
             }
 
-        private fun facts(paired: Boolean) =
-            ConnectionFacts(
-                paired = paired,
-                nearbyAllowed = ConnectionService.mayStart(context),
-                appVisible = startedActivities > 0,
-                serviceRunning = ConnectionService.inForeground,
-                linksRunning = connection.get().running,
-                bluetoothConnected = status.snapshot.value.bluetooth == LinkState.CONNECTED,
-            )
+        private fun facts(
+            paired: Boolean,
+            paused: Boolean,
+        ) = ConnectionFacts(
+            paired = paired,
+            paused = paused,
+            nearbyAllowed = ConnectionService.mayStart(context),
+            appVisible = startedActivities > 0,
+            serviceRunning = ConnectionService.inForeground,
+            linksRunning = connection.get().running,
+            bluetoothConnected = status.snapshot.value.bluetooth == LinkState.CONNECTED,
+        )
 
         private fun carryOut(
             decision: ConnectionDecision,
