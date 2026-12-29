@@ -1,14 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Fenpo.App.Controls">
+
+    <!-- Buttons are pills that give way when pressed. -->
+    <Style TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="controls:Motion.Press" Value="True" />
+    </Style>
+    <Style x:Key="FenpoPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Padding" Value="16,5,16,6" />
+        <Setter Property="controls:Motion.Press" Value="True" />
+    </Style>
+
+    <!-- A page's column: its parts come in one after another, and make room for each other. -->
+    <Style x:Key="FenpoPageStyle" TargetType="StackPanel">
+        <Setter Property="Padding" Value="32,20,32,32" />
+        <Setter Property="ChildrenTransitions">
+            <Setter.Value>
+                <TransitionCollection>
+                    <EntranceThemeTransition FromVerticalOffset="24" IsStaggeringEnabled="True" />
+                    <RepositionThemeTransition IsStaggeringEnabled="False" />
+                </TransitionCollection>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
     <!-- Page title: Segoe UI Variable Display, 28 px semibold. -->
     <Style x:Key="FenpoPageTitleStyle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="28" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Margin" Value="0,0,0,20" />
+        <Setter Property="Margin" Value="0,0,0,2" />
         <Setter Property="Foreground" Value="{ThemeResource FenpoTextBrush}" />
+    </Style>
+
+    <!-- One line under the title: what the page is for. -->
+    <Style x:Key="FenpoPageLeadStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Margin" Value="0,0,0,20" />
+        <Setter Property="Foreground" Value="{ThemeResource FenpoTextSecondaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
     <Style x:Key="FenpoSectionHeaderStyle" TargetType="TextBlock">
@@ -30,12 +63,12 @@
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
-    <!-- Card: translucent fill, 1 px stroke, 8 px corners. -->
+    <!-- Card: translucent fill, 1 px stroke, 16 px corners. -->
     <Style x:Key="FenpoCardStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource FenpoCardBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource FenpoStrokeBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="16" />
     </Style>
 
     <!-- Setting row inside a card: icon, label with optional description, control on the right. -->
@@ -60,7 +93,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Grid x:Name="Segment" Background="Transparent" CornerRadius="6" Padding="10,0">
+                    <Grid x:Name="Segment" Background="Transparent" CornerRadius="15" Padding="10,0">
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="CommonStates">
                                 <VisualState x:Name="Normal" />
@@ -88,7 +121,7 @@
                                 <VisualState x:Name="Indeterminate" />
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
-                        <Border x:Name="Shadow" Opacity="0" CornerRadius="6" BorderThickness="1" BorderBrush="{ThemeResource FenpoStrokeBrush}" Margin="-10,0" />
+                        <Border x:Name="Shadow" Opacity="0" CornerRadius="15" BorderThickness="1" BorderBrush="{ThemeResource FenpoStrokeBrush}" Margin="-10,0" />
                         <ContentPresenter x:Name="Label" HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding Content}" />
                     </Grid>
                 </ControlTemplate>
@@ -140,7 +173,7 @@
         <Setter Property="Background" Value="{ThemeResource FenpoCardSecondaryBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource FenpoStrokeBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="18" />
         <Setter Property="Padding" Value="3" />
     </Style>
 
@@ -149,15 +182,10 @@
         <Setter Property="Background" Value="{ThemeResource FenpoAccentSoftBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource FenpoStrokeBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="16" />
         <Setter Property="Padding" Value="16,12" />
     </Style>
 
-    <Style x:Key="FenpoRowIconStyle" TargetType="FontIcon">
-        <Setter Property="FontSize" Value="18" />
-        <Setter Property="Foreground" Value="{ThemeResource FenpoTextSecondaryBrush}" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
     <Style x:Key="FenpoRowLabelStyle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{ThemeResource FenpoTextBrush}" />

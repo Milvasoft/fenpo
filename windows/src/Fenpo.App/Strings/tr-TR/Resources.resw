@@ -1286,6 +1286,9 @@
   <data name="Check_Version" xml:space="preserve">
     <value>Fenpo sürümleri</value>
   </data>
+  <data name="Check_Lead.Text" xml:space="preserve">
+    <value>Telefona giden yolun her adımı sınanır, takılan yer gösterilir.</value>
+  </data>
   <data name="CheckVerdict_NoPhone" xml:space="preserve">
     <value>Eşleşmiş telefon yok</value>
   </data>
@@ -2224,5 +2227,23 @@
   </data>
   <data name="Hang_Text" xml:space="preserve">
     <value>Penceresi uzun süre yanıt vermedi. Telefonun kendiliğinden yeniden bağlanır.</value>
+  </data>
+  <data name="CallsLead.Text" xml:space="preserve">
+    <value>Telefonundaki son aramalar. Aradığın kişiyi buradan geri arayabilirsin.</value>
+  </data>
+  <data name="CameraLead.Text" xml:space="preserve">
+    <value>Telefonun kamerası, görüntülü görüşmelerde web kameran olur.</value>
+  </data>
+  <data name="ClipboardLead.Text" xml:space="preserve">
+    <value>Kopyaladığın yazı ve bağlantılar iki cihazda da elinin altında.</value>
+  </data>
+  <data name="FilesLead.Text" xml:space="preserve">
+    <value>Telefonla bu bilgisayar arasında gidip gelen her şey.</value>
+  </data>
+  <data name="NotificationsLead.Text" xml:space="preserve">
+    <value>Telefonuna gelenler burada da görünür. Gerekirse buradan yanıtla.</value>
+  </data>
+  <data name="SettingsLead.Text" xml:space="preserve">
+    <value>Fenpo’nun nasıl göründüğü ve ne yaptığı.</value>
   </data>
 </root>

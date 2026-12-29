@@ -34,8 +34,11 @@
     </Page.Resources>
 
     <ScrollViewer>
-        <StackPanel Padding="32,28">
-            <TextBlock x:Uid="NotificationsTitle" Style="{StaticResource FenpoPageTitleStyle}" />
+        <StackPanel Style="{StaticResource FenpoPageStyle}">
+            <StackPanel>
+                <TextBlock x:Uid="NotificationsTitle" Style="{StaticResource FenpoPageTitleStyle}" />
+                <TextBlock x:Uid="NotificationsLead" Style="{StaticResource FenpoPageLeadStyle}" />
+            </StackPanel>
             <InfoBar x:Uid="Notifications_Refused" IsOpen="{x:Bind ViewModel.NotificationsRefused, Mode=OneWay}" Severity="Warning" IsClosable="False" Margin="0,0,0,16" />
 
             <Grid Margin="0,0,0,16">
@@ -57,7 +60,7 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE81C;" Style="{StaticResource FenpoRowIconStyle}" />
+                    <controls:IconTile Glyph="&#xE81C;" Tone="Slate" />
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock x:Uid="History_Keep" Style="{StaticResource FenpoRowLabelStyle}" />
                         <TextBlock x:Uid="History_KeepHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />

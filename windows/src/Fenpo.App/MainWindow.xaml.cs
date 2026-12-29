@@ -29,6 +29,9 @@ public sealed partial class MainWindow : Window
         ["Settings"] = typeof(SettingsPage),
     };
 
+    // The parts of a page come in by themselves (FenpoPageStyle).
+    private static readonly SuppressNavigationTransitionInfo _pageTransition = new();
+
     private readonly SearchService _search;
     private readonly ISettingsStore _settings;
     private bool _exiting;
@@ -39,11 +42,16 @@ public sealed partial class MainWindow : Window
     /// <param name="themeService">Applies the Theme setting to this window.</param>
     /// <param name="settings">Settings store (first-run wizard).</param>
     /// <param name="search">What the search box finds.</param>
-    public MainWindow(ThemeService themeService, ISettingsStore settings, SearchService search)
+    /// <param name="phone">The phone at the top of the menu.</param>
+    public MainWindow(ThemeService themeService, ISettingsStore settings, SearchService search, PhoneCardViewModel phone)
     {
+        Phone = phone;
         _search = search;
         _settings = settings;
         InitializeComponent();
+
+        // A window fills its bindings when it is first activated; this one can show before that.
+        Bindings.Update();
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
@@ -62,6 +70,11 @@ public sealed partial class MainWindow : Window
             ShowPairing();
         }
     }
+
+    /// <summary>
+    /// Gets the phone at the top of the menu.
+    /// </summary>
+    public PhoneCardViewModel Phone { get; }
 
     /// <summary>
     /// Closes the window for good (the close button only hides it to the tray).
@@ -123,7 +136,7 @@ public sealed partial class MainWindow : Window
         if (tag == "Connection")
         {
             Navigation.SelectedItem = null;
-            ContentFrame.Navigate(typeof(ConnectionPage), null, new EntranceNavigationTransitionInfo());
+            ContentFrame.Navigate(typeof(ConnectionPage), null, _pageTransition);
             return;
         }
 
@@ -182,18 +195,24 @@ public sealed partial class MainWindow : Window
             viewModel.Dispose();
             PairingHost.Content = null;
             PairingHost.Visibility = Visibility.Collapsed;
+            Navigation.Visibility = Visibility.Visible;
         });
         PairingHost.Content = new PairingView(viewModel);
         PairingHost.Visibility = Visibility.Visible;
+
+        // The wizard stands on the window's own background.
+        Navigation.Visibility = Visibility.Collapsed;
     }
 
     private void OnSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
         if (args.SelectedItem is NavigationViewItem { Tag: string tag } && _pages.TryGetValue(tag, out var page) && ContentFrame.CurrentSourcePageType != page)
         {
-            ContentFrame.Navigate(page, null, new EntranceNavigationTransitionInfo());
+            ContentFrame.Navigate(page, null, _pageTransition);
         }
     }
+
+    private void OnPhoneCardClick(object sender, RoutedEventArgs e) => Navigate("Home");
 
     private void OnSearchInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) => args.Handled = SearchBox.Focus(FocusState.Keyboard);
 

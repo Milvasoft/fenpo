@@ -1,3 +1,4 @@
+using Fenpo.App.Controls;
 using Fenpo.App.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -51,6 +52,7 @@ public sealed partial class SettingsPage : Page
                 if (parent is Grid grid && FocusManager.FindFirstFocusableElement(grid) is Control control)
                 {
                     control.Focus(FocusState.Keyboard);
+                    Motion.Glow(grid);
                     break;
                 }
             }
@@ -60,6 +62,30 @@ public sealed partial class SettingsPage : Page
         {
             Loaded -= OnLoaded;
             Reveal(label);
+        }
+    }
+
+    // The picker's own button is at least 242 wide, more than a row beside its text has room for.
+    private void OnQuietPickerSized(object sender, SizeChangedEventArgs e)
+    {
+        if (FindButton((DependencyObject)sender) is { } button)
+        {
+            button.MinWidth = 0;
+        }
+
+        static Button? FindButton(DependencyObject root)
+        {
+            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+            {
+                var child = VisualTreeHelper.GetChild(root, i);
+
+                if ((child as Button ?? FindButton(child)) is { } found)
+                {
+                    return found;
+                }
+            }
+
+            return null;
         }
     }
 

@@ -9,8 +9,11 @@
     xmlns:vm="using:Fenpo.App.ViewModels">
 
     <ScrollViewer>
-        <StackPanel Padding="32,28">
-            <TextBlock x:Uid="CallsTitle" Style="{StaticResource FenpoPageTitleStyle}" />
+        <StackPanel Style="{StaticResource FenpoPageStyle}">
+            <StackPanel>
+                <TextBlock x:Uid="CallsTitle" Style="{StaticResource FenpoPageTitleStyle}" />
+                <TextBlock x:Uid="CallsLead" Style="{StaticResource FenpoPageLeadStyle}" />
+            </StackPanel>
 
             <!-- Design "Aramalar": recent calls, and where calls happen. -->
             <Grid ColumnSpacing="16">
@@ -73,7 +76,7 @@
                                     </DataTemplate>
                                 </AutoSuggestBox.ItemTemplate>
                             </AutoSuggestBox>
-                            <Button x:Uid="Dial_Call" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" IsEnabled="{x:Bind ViewModel.CanDial, Mode=OneWay}" Click="OnCallClick" />
+                            <Button x:Uid="Dial_Call" Style="{StaticResource FenpoPrimaryButtonStyle}" HorizontalAlignment="Stretch" IsEnabled="{x:Bind ViewModel.CanDial, Mode=OneWay}" Click="OnCallClick" />
                             <TextBlock Text="{x:Bind ViewModel.DialNotice, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" Visibility="{x:Bind helpers:BindHelpers.VisibleWhenText(ViewModel.DialNotice), Mode=OneWay}" />
                             <TextBlock x:Uid="Dial_NeedsPhone" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" Visibility="{x:Bind ViewModel.CannotDial, Mode=OneWay}" />
                         </StackPanel>

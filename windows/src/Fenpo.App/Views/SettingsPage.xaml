@@ -3,6 +3,7 @@
     x:Class="Fenpo.App.Views.SettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Fenpo.App.Controls"
     xmlns:helpers="using:Fenpo.App.Helpers"
     xmlns:vm="using:Fenpo.App.ViewModels">
 
@@ -34,8 +35,11 @@
     </Page.Resources>
 
     <ScrollViewer>
-        <StackPanel Padding="32,28" Spacing="16" MaxWidth="900" HorizontalAlignment="Stretch">
-            <TextBlock x:Uid="SettingsTitle" Style="{StaticResource FenpoPageTitleStyle}" Margin="0,0,0,4" />
+        <StackPanel Style="{StaticResource FenpoPageStyle}" Spacing="16" MaxWidth="900" HorizontalAlignment="Stretch">
+            <StackPanel>
+                <TextBlock x:Uid="SettingsTitle" Style="{StaticResource FenpoPageTitleStyle}" />
+                <TextBlock x:Uid="SettingsLead" Style="{StaticResource FenpoPageLeadStyle}" Margin="0,0,0,4" />
+            </StackPanel>
 
             <!-- Language restart banner -->
             <Border Style="{StaticResource FenpoNoticeStyle}" Padding="14,10" Visibility="{x:Bind ViewModel.RestartPending, Mode=OneWay}">
@@ -51,7 +55,7 @@
                         <Run x:Uid="LanguageRestart_Title" FontWeight="SemiBold" />
                         <Run Text="{x:Bind ViewModel.RestartMessage, Mode=OneWay}" />
                     </TextBlock>
-                    <Button Grid.Column="2" x:Uid="LanguageRestart_Now" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.RestartCommand}" />
+                    <Button Grid.Column="2" x:Uid="LanguageRestart_Now" Style="{StaticResource FenpoPrimaryButtonStyle}" Command="{x:Bind ViewModel.RestartCommand}" />
                     <Button Grid.Column="3" x:Uid="LanguageRestart_Later" Command="{x:Bind ViewModel.DismissRestartCommand}" />
                 </Grid>
             </Border>
@@ -67,7 +71,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE706;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE706;" Tone="Amber" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Settings_Theme" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Settings_ThemeHint" Style="{StaticResource FenpoCaptionTextStyle}" />
@@ -92,7 +96,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE774;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE774;" Tone="Sky" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Settings_Language" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Settings_LanguageHint" Style="{StaticResource FenpoCaptionTextStyle}" />
@@ -110,7 +114,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE700;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE700;" Tone="Dusk" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Layout_Menu" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Layout_MenuHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
@@ -133,7 +137,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE80F;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE80F;" Tone="Bloom" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Layout_Cards" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Layout_CardsHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
@@ -165,7 +169,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE7F8;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE7F8;" Tone="Slate" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Settings_Startup" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.StartupHint, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
@@ -179,7 +183,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xEA8F;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xEA8F;" Tone="Amber" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Settings_Notifications" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Settings_NotificationsHint" Style="{StaticResource FenpoCaptionTextStyle}" />
@@ -193,7 +197,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE717;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE717;" Tone="Sky" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Settings_Calls" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Settings_CallsHint" Style="{StaticResource FenpoCaptionTextStyle}" />
@@ -207,7 +211,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE995;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE995;" Tone="Bloom" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Settings_CallRing" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Settings_CallRingHint" Style="{StaticResource FenpoCaptionTextStyle}" />
@@ -221,7 +225,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xF0E3;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xF0E3;" Tone="Plum" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Settings_Clipboard" Style="{StaticResource FenpoRowLabelStyle}" />
                             </StackPanel>
@@ -234,7 +238,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE768;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE768;" Tone="Bloom" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Settings_Media" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Settings_MediaHint" Style="{StaticResource FenpoCaptionTextStyle}" />
@@ -248,7 +252,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE765;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE765;" Tone="Slate" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Settings_PcInput" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Settings_PcInputHint" Style="{StaticResource FenpoCaptionTextStyle}" />
@@ -263,7 +267,7 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xED1A;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xED1A;" Tone="Ink" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Settings_HideCapture" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Settings_HideCaptureHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
@@ -286,7 +290,7 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE71D;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE71D;" Tone="Dusk" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Rules_Apps" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Rules_AppsHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
@@ -326,7 +330,7 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE7B3;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE7B3;" Tone="Slate" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Rules_HideText" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Rules_HideTextHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
@@ -341,15 +345,15 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE708;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE708;" Tone="Dusk" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Rules_Quiet" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Rules_QuietHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
                             </StackPanel>
                             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" Margin="0,0,12,0" VerticalAlignment="Center" Visibility="{x:Bind Rules.QuietHours, Mode=OneWay}">
-                                <TimePicker x:Uid="Rules_QuietFrom" IsEnabled="{x:Bind Layout.NotificationsOn, Mode=OneWay}" MinWidth="0" ClockIdentifier="{x:Bind Rules.Clock}" Time="{x:Bind Rules.QuietFrom, Mode=TwoWay}" />
+                                <TimePicker x:Uid="Rules_QuietFrom" IsEnabled="{x:Bind Layout.NotificationsOn, Mode=OneWay}" MinWidth="0" Width="150" SizeChanged="OnQuietPickerSized" ClockIdentifier="{x:Bind Rules.Clock}" Time="{x:Bind Rules.QuietFrom, Mode=TwoWay}" />
                                 <TextBlock Text="–" VerticalAlignment="Center" Foreground="{ThemeResource FenpoTextSecondaryBrush}" />
-                                <TimePicker x:Uid="Rules_QuietTo" IsEnabled="{x:Bind Layout.NotificationsOn, Mode=OneWay}" MinWidth="0" ClockIdentifier="{x:Bind Rules.Clock}" Time="{x:Bind Rules.QuietTo, Mode=TwoWay}" />
+                                <TimePicker x:Uid="Rules_QuietTo" IsEnabled="{x:Bind Layout.NotificationsOn, Mode=OneWay}" MinWidth="0" Width="150" SizeChanged="OnQuietPickerSized" ClockIdentifier="{x:Bind Rules.Clock}" Time="{x:Bind Rules.QuietTo, Mode=TwoWay}" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="3" IsOn="{x:Bind Rules.QuietHours, Mode=TwoWay}" IsEnabled="{x:Bind Layout.NotificationsOn, Mode=OneWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Rules_QuietToggle" />
                         </Grid>
@@ -361,7 +365,7 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE8C8;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE8C8;" Tone="Leaf" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Rules_Codes" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Rules_CodesHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
@@ -376,7 +380,7 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xEBAE;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xEBAE;" Tone="Bloom" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Rules_Battery" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Rules_BatteryHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
@@ -391,7 +395,7 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE8D8;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE8D8;" Tone="Sky" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Rules_Away" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Rules_AwayHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
@@ -414,7 +418,7 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE7F4;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE7F4;" Tone="Sky" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Sharing_PcNotifications" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Sharing_PcNotificationsHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
@@ -448,7 +452,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE8B7;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE8B7;" Tone="Dusk" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Sharing_Folders" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Sharing_FoldersHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
@@ -480,7 +484,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE968;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE968;" Tone="Leaf" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Sharing_LocalSend" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Sharing_LocalSendHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
@@ -503,7 +507,7 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE8B9;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE8B9;" Tone="Leaf" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Backup_Take" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Backup_TakeHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
@@ -520,7 +524,7 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE756;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE756;" Tone="Ink" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Commands_Own" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Commands_OwnHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
@@ -572,7 +576,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE72E;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE72E;" Tone="Amber" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Settings_ProximityLock" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Settings_ProximityLockHint" Style="{StaticResource FenpoCaptionTextStyle}" />
@@ -587,7 +591,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE708;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE708;" Tone="Dusk" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Settings_Focus" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Settings_FocusHint" Style="{StaticResource FenpoCaptionTextStyle}" />
@@ -609,7 +613,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE8EA;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE8EA;" Tone="Bloom" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock Text="{x:Bind ViewModel.DeviceTitle, Mode=OneWay}" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.DeviceHint, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
@@ -624,7 +628,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE9D9;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE9D9;" Tone="Leaf" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Settings_Check" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Settings_CheckHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
@@ -640,7 +644,7 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xE90F;" Style="{StaticResource FenpoRowIconStyle}" />
+                                <controls:IconTile Glyph="&#xE90F;" Tone="Slate" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock x:Uid="Settings_Repair" Style="{StaticResource FenpoRowLabelStyle}" />
                                     <TextBlock x:Uid="Settings_RepairHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
@@ -657,7 +661,7 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xE8EA;" Style="{StaticResource FenpoRowIconStyle}" />
+                                <controls:IconTile Glyph="&#xE8EA;" Tone="Bloom" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock x:Uid="Settings_Choose" Style="{StaticResource FenpoRowLabelStyle}" />
                                     <TextBlock x:Uid="Settings_ChooseHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
@@ -674,7 +678,7 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xE8EA;" Style="{StaticResource FenpoRowIconStyle}" Foreground="{ThemeResource FenpoTextTertiaryBrush}" />
+                                <controls:IconTile Glyph="&#xE8EA;" Tone="Bloom" Foreground="{ThemeResource FenpoTextTertiaryBrush}" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock Text="{x:Bind ViewModel.OtherDeviceTitle, Mode=OneWay}" Style="{StaticResource FenpoRowLabelStyle}" />
                                     <TextBlock Text="{x:Bind ViewModel.OtherDeviceHint, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
@@ -694,7 +698,7 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xE710;" Style="{StaticResource FenpoRowIconStyle}" />
+                                <controls:IconTile Glyph="&#xE710;" Tone="Leaf" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock x:Uid="Settings_AddPhone" Style="{StaticResource FenpoRowLabelStyle}" />
                                     <TextBlock x:Uid="Settings_AddPhoneHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
@@ -712,7 +716,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE8B7;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <controls:IconTile Glyph="&#xE8B7;" Tone="Dusk" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Settings_IncomingFiles" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.IncomingFolder, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextTrimming="CharacterEllipsis" />

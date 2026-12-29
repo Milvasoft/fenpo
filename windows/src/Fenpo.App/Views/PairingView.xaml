@@ -15,12 +15,14 @@
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Top" />
             <Setter Property="Padding" Value="20" />
-            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="CornerRadius" Value="18" />
+            <Setter Property="controls:Motion.Press" Value="True" />
+            <Setter Property="controls:Motion.Lift" Value="True" />
         </Style>
     </UserControl.Resources>
 
     <!-- Design "İlk kurulum" (DECISIONS #49): one question per screen, one way forward, always a way out. -->
-    <Grid Background="{ThemeResource FenpoSolidBrush}">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
@@ -42,10 +44,10 @@
                 <Border Height="24" />
 
                 <!-- Welcome -->
-                <Button x:Uid="PairWelcome_Begin" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.BeginCommand}" Visibility="{x:Bind helpers:BindHelpers.OnPage(ViewModel.Page, 'Welcome'), Mode=OneWay}" />
+                <Button x:Uid="PairWelcome_Begin" Style="{StaticResource FenpoPrimaryButtonStyle}" Command="{x:Bind ViewModel.BeginCommand}" Visibility="{x:Bind helpers:BindHelpers.OnPage(ViewModel.Page, 'Welcome'), Mode=OneWay}" />
 
                 <!-- iPhone or Android -->
-                <Grid ColumnSpacing="16" Visibility="{x:Bind helpers:BindHelpers.OnPage(ViewModel.Page, 'PhoneType'), Mode=OneWay}">
+                <Grid ColumnSpacing="16" controls:Motion.Appear="True" Visibility="{x:Bind helpers:BindHelpers.OnPage(ViewModel.Page, 'PhoneType'), Mode=OneWay}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition />
                         <ColumnDefinition />
@@ -67,14 +69,14 @@
                 </Grid>
 
                 <!-- What on this PC stands in the way -->
-                <StackPanel Visibility="{x:Bind helpers:BindHelpers.OnPage(ViewModel.Page, 'Ready'), Mode=OneWay}" Spacing="8">
+                <StackPanel controls:Motion.Appear="True" Visibility="{x:Bind helpers:BindHelpers.OnPage(ViewModel.Page, 'Ready'), Mode=OneWay}" Spacing="8">
                     <controls:CheckLines x:Name="ProblemList" Lines="{x:Bind ViewModel.Problems}" />
-                    <Button x:Uid="PairReady_Continue" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.ContinueCommand}" />
+                    <Button x:Uid="PairReady_Continue" Style="{StaticResource FenpoPrimaryButtonStyle}" Command="{x:Bind ViewModel.ContinueCommand}" />
                     <TextBlock x:Uid="PairReady_Hint" Style="{StaticResource FenpoCaptionTextStyle}" Visibility="{x:Bind helpers:BindHelpers.CollapsedWhen(ViewModel.PcReady), Mode=OneWay}" />
                 </StackPanel>
 
                 <!-- iPhone: how much? -->
-                <StackPanel Visibility="{x:Bind helpers:BindHelpers.OnPage(ViewModel.Page, 'IphoneWay'), Mode=OneWay}" Spacing="14">
+                <StackPanel controls:Motion.Appear="True" Visibility="{x:Bind helpers:BindHelpers.OnPage(ViewModel.Page, 'IphoneWay'), Mode=OneWay}" Spacing="14">
                     <Grid ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition />
@@ -100,7 +102,7 @@
                 </StackPanel>
 
                 <!-- The code, the question about the phone that read it, and why it failed -->
-                <Grid ColumnSpacing="32" Visibility="{x:Bind helpers:BindHelpers.OnPage(ViewModel.Page, 'Code'), Mode=OneWay}">
+                <Grid ColumnSpacing="32" controls:Motion.Appear="True" Visibility="{x:Bind helpers:BindHelpers.OnPage(ViewModel.Page, 'Code'), Mode=OneWay}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="300" />
                         <ColumnDefinition Width="*" />
@@ -144,7 +146,7 @@
                             <StackPanel Spacing="12">
                                 <TextBlock Text="{x:Bind ViewModel.AskTitle, Mode=OneWay}" AutomationProperties.LiveSetting="Assertive" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{ThemeResource FenpoTextBrush}" />
                                 <TextBlock x:Uid="PairApprove_Text" Style="{StaticResource FenpoSecondaryTextStyle}" />
-                                <Button x:Uid="PairApprove_Allow" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" Command="{x:Bind ViewModel.AllowCommand}" />
+                                <Button x:Uid="PairApprove_Allow" Style="{StaticResource FenpoPrimaryButtonStyle}" HorizontalAlignment="Stretch" Command="{x:Bind ViewModel.AllowCommand}" />
                                 <Button x:Uid="PairApprove_Deny" HorizontalAlignment="Stretch" Command="{x:Bind ViewModel.DenyCommand}" />
                                 <TextBlock Text="{x:Bind ViewModel.AskCountdown, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" />
                             </StackPanel>
@@ -200,12 +202,12 @@
                 </Grid>
 
                 <!-- iPhone without the app, one step at a time -->
-                <StackPanel Spacing="14" Visibility="{x:Bind helpers:BindHelpers.OnPage(ViewModel.Page, 'PhoneBluetooth'), Mode=OneWay}">
-                    <Button x:Uid="PairStep_PageOpen" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.PhonePageOpenCommand}" />
+                <StackPanel Spacing="14" controls:Motion.Appear="True" Visibility="{x:Bind helpers:BindHelpers.OnPage(ViewModel.Page, 'PhoneBluetooth'), Mode=OneWay}">
+                    <Button x:Uid="PairStep_PageOpen" Style="{StaticResource FenpoPrimaryButtonStyle}" Command="{x:Bind ViewModel.PhonePageOpenCommand}" />
                 </StackPanel>
 
-                <StackPanel Spacing="14" Visibility="{x:Bind helpers:BindHelpers.OnPage(ViewModel.Page, 'PcBluetooth'), Mode=OneWay}">
-                    <Button x:Uid="Pair_OpenSettings" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.OpenBluetoothSettingsCommand}" />
+                <StackPanel Spacing="14" controls:Motion.Appear="True" Visibility="{x:Bind helpers:BindHelpers.OnPage(ViewModel.Page, 'PcBluetooth'), Mode=OneWay}">
+                    <Button x:Uid="Pair_OpenSettings" Style="{StaticResource FenpoPrimaryButtonStyle}" Command="{x:Bind ViewModel.OpenBluetoothSettingsCommand}" />
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <ProgressRing Width="16" Height="16" IsActive="True" VerticalAlignment="Center" />
                         <TextBlock x:Uid="PairStep_WaitingPair" FontSize="13" VerticalAlignment="Center" Foreground="{ThemeResource FenpoTextBrush}" />
@@ -218,7 +220,7 @@
                     </Border>
                 </StackPanel>
 
-                <StackPanel Spacing="14" Visibility="{x:Bind helpers:BindHelpers.OnPage(ViewModel.Page, 'Notifications'), Mode=OneWay}">
+                <StackPanel Spacing="14" controls:Motion.Appear="True" Visibility="{x:Bind helpers:BindHelpers.OnPage(ViewModel.Page, 'Notifications'), Mode=OneWay}">
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <ProgressRing Width="16" Height="16" IsActive="True" VerticalAlignment="Center" />
                         <TextBlock x:Uid="PairStep_WaitingNotifications" FontSize="13" VerticalAlignment="Center" Foreground="{ThemeResource FenpoTextBrush}" />
@@ -241,7 +243,7 @@
                 </Border>
 
                 <!-- What works now -->
-                <StackPanel Spacing="14" Visibility="{x:Bind helpers:BindHelpers.OnPage(ViewModel.Page, 'Result'), Mode=OneWay}">
+                <StackPanel Spacing="14" controls:Motion.Appear="True" Visibility="{x:Bind helpers:BindHelpers.OnPage(ViewModel.Page, 'Result'), Mode=OneWay}">
                     <TextBlock Text="{x:Bind ViewModel.ResultText, Mode=OneWay}" AutomationProperties.LiveSetting="Polite" Style="{StaticResource FenpoSecondaryTextStyle}" FontSize="14" />
                     <Border Style="{StaticResource FenpoCardStyle}" Padding="16,8">
                         <ItemsControl ItemsSource="{x:Bind ViewModel.Features}" IsTabStop="False">
@@ -271,7 +273,7 @@
                         </StackPanel>
                     </Border>
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button x:Uid="AppPair_Finish" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.LaterCommand}" />
+                        <Button x:Uid="AppPair_Finish" Style="{StaticResource FenpoPrimaryButtonStyle}" Command="{x:Bind ViewModel.LaterCommand}" />
                         <Button x:Uid="PairResult_Test" Command="{x:Bind ViewModel.TestCommand}" Visibility="{x:Bind ViewModel.CanTest, Mode=OneWay}" />
                         <TextBlock Text="{x:Bind ViewModel.TestText, Mode=OneWay}" VerticalAlignment="Center" Style="{StaticResource FenpoSecondaryTextStyle}" />
                     </StackPanel>

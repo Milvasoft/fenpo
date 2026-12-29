@@ -7,9 +7,12 @@
     xmlns:helpers="using:Fenpo.App.Helpers">
 
     <!-- Design "Bağlantı kontrolü": one verdict, one line for each part of the way to the phone, a report to pass on. -->
-    <ScrollViewer Padding="32,28">
-        <StackPanel MaxWidth="860" HorizontalAlignment="Stretch">
-            <TextBlock x:Uid="Check_Title" Style="{StaticResource FenpoPageTitleStyle}" />
+    <ScrollViewer>
+        <StackPanel Style="{StaticResource FenpoPageStyle}" MaxWidth="924" HorizontalAlignment="Stretch">
+            <StackPanel>
+                <TextBlock x:Uid="Check_Title" Style="{StaticResource FenpoPageTitleStyle}" />
+                <TextBlock x:Uid="Check_Lead" Style="{StaticResource FenpoPageLeadStyle}" />
+            </StackPanel>
             <Border Style="{StaticResource FenpoCardStyle}" Padding="20,16" Margin="0,0,0,16">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>

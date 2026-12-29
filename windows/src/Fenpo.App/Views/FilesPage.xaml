@@ -11,8 +11,11 @@
     </Page.KeyboardAccelerators>
 
     <ScrollViewer>
-        <StackPanel Padding="32,28">
-            <TextBlock x:Uid="FilesTitle" Style="{StaticResource FenpoPageTitleStyle}" />
+        <StackPanel Style="{StaticResource FenpoPageStyle}">
+            <StackPanel>
+                <TextBlock x:Uid="FilesTitle" Style="{StaticResource FenpoPageTitleStyle}" />
+                <TextBlock x:Uid="FilesLead" Style="{StaticResource FenpoPageLeadStyle}" />
+            </StackPanel>
             <controls:NeedsAppBanner x:Uid="Files_NeedsApp" Visibility="{x:Bind ViewModel.NeedsApp, Mode=OneWay}" />
 
             <!-- Design "Dosyalar ve fotoğraflar": drop area, transfers, recent photos. -->
@@ -26,7 +29,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Border Width="48" Height="48" CornerRadius="12" Background="{ThemeResource FenpoAccentSoftBrush}">
+                        <Border Width="48" Height="48" CornerRadius="15" Background="{ThemeResource FenpoAccentSoftBrush}">
                             <FontIcon Glyph="&#xE896;" FontSize="22" Foreground="{ThemeResource FenpoAccentBrush}" />
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -35,7 +38,7 @@
                         </StackPanel>
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                             <Button x:Uid="Files_Paste" Click="OnPasteClick" />
-                            <Button x:Uid="Files_Pick" Style="{StaticResource AccentButtonStyle}" Click="OnPickClick" />
+                            <Button x:Uid="Files_Pick" Style="{StaticResource FenpoPrimaryButtonStyle}" Click="OnPickClick" />
                         </StackPanel>
                     </Grid>
                 </Grid>
@@ -97,7 +100,7 @@
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <Border Width="40" Height="40" CornerRadius="8" Background="{ThemeResource FenpoAccentSoftBrush}">
+                                        <Border Width="40" Height="40" CornerRadius="12" Background="{ThemeResource FenpoAccentSoftBrush}">
                                             <TextBlock Text="{x:Bind Extension}" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource FenpoAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -166,7 +169,7 @@
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <Grid Width="32" Height="32" CornerRadius="6" Background="{ThemeResource FenpoAccentSoftBrush}">
+                                        <Grid Width="32" Height="32" CornerRadius="10" Background="{ThemeResource FenpoAccentSoftBrush}">
                                             <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
                                             <Image Source="{x:Bind Thumbnail, Mode=OneWay}" Stretch="UniformToFill" />
                                         </Grid>
@@ -210,7 +213,7 @@
                         <GridView ItemsSource="{x:Bind Photos.Items}" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnPhotoClick" CanDragItems="True" DragItemsStarting="OnPhotosDragStarting" Visibility="{x:Bind Photos.HasItems, Mode=OneWay}">
                             <GridView.ItemTemplate>
                                 <DataTemplate x:DataType="vm:PhotoItemViewModel">
-                                    <Grid Width="104" Height="104" CornerRadius="8" Background="{ThemeResource FenpoCardSecondaryBrush}" ToolTipService.ToolTip="{x:Bind Name}" AutomationProperties.Name="{x:Bind Name}">
+                                    <Grid Width="104" Height="104" CornerRadius="14" Background="{ThemeResource FenpoCardSecondaryBrush}" ToolTipService.ToolTip="{x:Bind Name}" AutomationProperties.Name="{x:Bind Name}">
                                         <Image Source="{x:Bind Thumbnail, Mode=OneWay}" Stretch="UniformToFill" />
                                         <Border Visibility="{x:Bind IsVideo}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="6" Padding="4,2" CornerRadius="4" Background="{ThemeResource FenpoIslandBrush}">
                                             <FontIcon Glyph="&#xE714;" FontSize="12" Foreground="White" />
