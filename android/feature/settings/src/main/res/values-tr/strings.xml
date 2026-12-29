@@ -58,7 +58,7 @@
     <string name="hotspot_remove">Kaldır</string>
     <string name="hotspot_note">Android, uygulamaların hotspot adını ve şifresini okumasına izin vermiyor. Bir kez buraya yaz: bu telefonda şifreli saklanır ve sadece PC’ne gider. PC bağlanmak isteyince hotspot ayarlarını açan bir bildirim gelir.</string>
     <string name="pc_control_row">PC’den kontrol</string>
-    <string name="pc_control_summary">Ekranı paylaşırken PC bu telefonda dokunabilir, kaydırabilir ve yazabilir</string>
+    <string name="pc_control_summary">Ekranı paylaşırken ya da PC’nin faresini buraya geçirince PC burada dokunup yazabilir</string>
     <string name="section_pc">Bilgisayar</string>
     <string name="forget_pc">Bu bilgisayarı unut</string>
     <string name="forget_pc_title">%1$s unutulsun mu?</string>

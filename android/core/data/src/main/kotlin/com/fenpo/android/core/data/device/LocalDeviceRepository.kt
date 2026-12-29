@@ -37,6 +37,7 @@ internal class AndroidLocalDeviceRepository
         private val dataStore: DataStore<Preferences>,
         private val settingsRepository: SettingsRepository,
         private val entitlements: Entitlements,
+        private val phoneControl: PhoneControl,
     ) : LocalDeviceRepository {
         override suspend fun localDevice(): LocalDevice =
             LocalDevice(
@@ -68,6 +69,7 @@ internal class AndroidLocalDeviceRepository
                     add(Capability.CAPABILITY_PHOTOS)
                     add(Capability.CAPABILITY_PHOTO_ALBUMS)
                 }
+                if (phoneControl.available.value) add(Capability.CAPABILITY_PHONE_INPUT)
                 if (canDial()) add(Capability.CAPABILITY_DIAL)
                 if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
                     add(Capability.CAPABILITY_CAPTURE)

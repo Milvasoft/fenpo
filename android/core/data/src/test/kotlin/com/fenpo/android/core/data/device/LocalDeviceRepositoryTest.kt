@@ -22,8 +22,9 @@ class LocalDeviceRepositoryTest {
     private val context = ApplicationProvider.getApplicationContext<Application>()
     private val packages = shadowOf(context.packageManager)
     private val store = InMemoryPreferences()
+    private val control = PhoneControl()
     private val repository =
-        AndroidLocalDeviceRepository(context, store, DataStoreSettingsRepository(store), FreeEntitlements())
+        AndroidLocalDeviceRepository(context, store, DataStoreSettingsRepository(store), FreeEntitlements(), control)
 
     private suspend fun dials() = Capability.CAPABILITY_DIAL in repository.localDevice().capabilities
 
@@ -46,6 +47,15 @@ class LocalDeviceRepositoryTest {
 
             packages.setSystemFeature(PackageManager.FEATURE_TELEPHONY, false)
             assertEquals(false, dials(), "A tablet")
+        }
+
+    @Test
+    fun takesThePcsMouseOnlyWhileTheServiceIsOn() =
+        runTest {
+            suspend fun takes() = Capability.CAPABILITY_PHONE_INPUT in repository.localDevice().capabilities
+            assertEquals(false, takes())
+            control.available.value = true
+            assertEquals(true, takes())
         }
 
     @Test

@@ -327,7 +327,9 @@ private const val SLIDE = 380
 private const val SLIDE_PART = 6
 
 private const val DISCLOSURE_PREFS = "fenpo_disclosures"
-private const val DISCLOSURE_SHOWN = "pc_control_disclosure_shown"
+
+/** The number goes up when the service gets a new use, so that everybody reads about it once. */
+private const val DISCLOSURE_SHOWN = "pc_control_disclosure_2_shown"
 
 /** Switches tabs: Home stays at the root, the chosen tab goes on top of it. */
 private fun NavBackStack<NavKey>.selectTab(key: NavKey) {

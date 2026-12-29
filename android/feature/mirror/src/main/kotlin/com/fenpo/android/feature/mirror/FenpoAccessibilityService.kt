@@ -2,31 +2,50 @@ package com.fenpo.android.feature.mirror
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
+import android.accessibilityservice.InputMethod
 import android.graphics.Path
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.view.KeyEvent
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.annotation.RequiresApi
+import com.fenpo.android.core.data.device.PhoneControl
+import com.fenpo.protocol.v1.PhoneKey
 import com.fenpo.protocol.v1.ScreenGlobalAction
 import com.fenpo.protocol.v1.ScreenInput
 import com.fenpo.protocol.v1.ScreenPoint
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 /**
- * Control of the mirrored screen from the PC (docs/ANDROID.md §11): gestures with
- * `dispatchGesture`, Back/Home/Recents with `performGlobalAction`, text into the focused field.
- * Fenpo is not an accessibility tool (`isAccessibilityTool=false`); the user turns this on only
- * to control the phone from the PC, and it does nothing unless a mirroring session sends input.
+ * Control of the phone from the PC (docs/ANDROID.md §11): gestures with `dispatchGesture`,
+ * Back/Home/Recents with `performGlobalAction`, text into the focused field. Fenpo is not an
+ * accessibility tool (`isAccessibilityTool=false`); the user turns this on only to control the phone
+ * from the PC, and it does nothing unless the PC sends input, to the mirrored screen or over the
+ * edge of its own ([PhoneInputReceiver]).
  */
+@AndroidEntryPoint
 class FenpoAccessibilityService : AccessibilityService() {
+    @Inject lateinit var control: PhoneControl
+
+    /** The touch that goes on with the next [TouchPart]. */
+    private var touching: GestureDescription.StrokeDescription? = null
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         running = this
+        control.available.value = true
         Log.i(TAG, "Remote control available")
     }
 
     override fun onUnbind(intent: android.content.Intent?): Boolean {
-        if (running === this) running = null
+        if (running === this) {
+            running = null
+            control.available.value = false
+        }
         return super.onUnbind(intent)
     }
 
@@ -91,7 +110,40 @@ class FenpoAccessibilityService : AccessibilityService() {
         return dispatchGesture(gesture, null, null)
     }
 
-    private fun global(action: ScreenGlobalAction): Boolean =
+    /** Carries out a part of a touch and says on the main thread how it went. */
+    internal fun touch(
+        part: TouchPart,
+        onDone: (Boolean) -> Unit,
+    ) {
+        val path =
+            Path().apply {
+                moveTo(part.fromX, part.fromY)
+                if (part.fromX != part.toX || part.fromY != part.toY) lineTo(part.toX, part.toY)
+            }
+        val before = touching
+        val stroke =
+            if (part.first || before == null) {
+                GestureDescription.StrokeDescription(path, 0, part.durationMs, !part.last)
+            } else {
+                before.continueStroke(path, 0, part.durationMs, !part.last)
+            }
+        touching = stroke.takeUnless { part.last }
+        val result =
+            object : GestureResultCallback() {
+                override fun onCompleted(gesture: GestureDescription?) = onDone(true)
+
+                override fun onCancelled(gesture: GestureDescription?) {
+                    touching = null
+                    onDone(false)
+                }
+            }
+        if (!dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), result, null)) {
+            touching = null
+            onDone(false)
+        }
+    }
+
+    internal fun global(action: ScreenGlobalAction): Boolean =
         performGlobalAction(
             when (action) {
                 ScreenGlobalAction.SCREEN_GLOBAL_ACTION_BACK -> GLOBAL_ACTION_BACK
@@ -103,23 +155,147 @@ class FenpoAccessibilityService : AccessibilityService() {
             },
         )
 
-    /** Appends [text] to the focused field, keeping what is already there. */
-    private fun type(text: String): Boolean {
-        val field = rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return false
-        val current =
+    /** Types [text] at the cursor of the focused field. */
+    internal fun type(text: String): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            connection()?.let {
+                it.commitText(text, 1, null)
+                return true
+            }
+        }
+        return edit { it.insert(text) }
+    }
+
+    /** Presses [key] in the focused field. */
+    internal fun key(key: PhoneKey): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            connection()?.let { return keyByKeyboard(it, key) }
+        }
+        return keyInText(key)
+    }
+
+    /** Where a keyboard writes to (Android 13 and later); works in fields that do not tell their text, too. */
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private fun connection(): InputMethod.AccessibilityInputConnection? =
+        inputMethod?.takeIf { it.currentInputStarted }?.currentInputConnection
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private fun keyByKeyboard(
+        connection: InputMethod.AccessibilityInputConnection,
+        key: PhoneKey,
+    ): Boolean {
+        fun press(code: Int): Boolean {
+            connection.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
+            connection.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+            return true
+        }
+
+        fun menu(id: Int): Boolean {
+            connection.performContextMenuAction(id)
+            return true
+        }
+        return when (key) {
+            PhoneKey.PHONE_KEY_ENTER -> press(KeyEvent.KEYCODE_ENTER)
+            PhoneKey.PHONE_KEY_BACKSPACE -> press(KeyEvent.KEYCODE_DEL)
+            PhoneKey.PHONE_KEY_DELETE -> press(KeyEvent.KEYCODE_FORWARD_DEL)
+            PhoneKey.PHONE_KEY_LEFT -> press(KeyEvent.KEYCODE_DPAD_LEFT)
+            PhoneKey.PHONE_KEY_RIGHT -> press(KeyEvent.KEYCODE_DPAD_RIGHT)
+            PhoneKey.PHONE_KEY_HOME -> press(KeyEvent.KEYCODE_MOVE_HOME)
+            PhoneKey.PHONE_KEY_END -> press(KeyEvent.KEYCODE_MOVE_END)
+            PhoneKey.PHONE_KEY_SELECT_ALL -> menu(android.R.id.selectAll)
+            PhoneKey.PHONE_KEY_COPY -> menu(android.R.id.copy)
+            PhoneKey.PHONE_KEY_CUT -> menu(android.R.id.cut)
+            PhoneKey.PHONE_KEY_PASTE -> menu(android.R.id.paste)
+            PhoneKey.PHONE_KEY_UNSPECIFIED -> false
+        }
+    }
+
+    private fun keyInText(key: PhoneKey): Boolean =
+        when (key) {
+            PhoneKey.PHONE_KEY_ENTER -> {
+                val field = focused()
+                if (field?.isMultiLine == true) {
+                    edit { it.insert("\n") }
+                } else {
+                    field?.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id) == true
+                }
+            }
+
+            PhoneKey.PHONE_KEY_BACKSPACE -> {
+                edit(FieldText::backspace)
+            }
+
+            PhoneKey.PHONE_KEY_DELETE -> {
+                edit(FieldText::delete)
+            }
+
+            PhoneKey.PHONE_KEY_LEFT -> {
+                edit(FieldText::left)
+            }
+
+            PhoneKey.PHONE_KEY_RIGHT -> {
+                edit(FieldText::right)
+            }
+
+            PhoneKey.PHONE_KEY_HOME -> {
+                edit(FieldText::home)
+            }
+
+            PhoneKey.PHONE_KEY_END -> {
+                edit(FieldText::end)
+            }
+
+            PhoneKey.PHONE_KEY_SELECT_ALL -> {
+                edit(FieldText::all)
+            }
+
+            PhoneKey.PHONE_KEY_COPY -> {
+                focused()?.performAction(AccessibilityNodeInfo.ACTION_COPY) == true
+            }
+
+            PhoneKey.PHONE_KEY_CUT -> {
+                focused()?.performAction(AccessibilityNodeInfo.ACTION_CUT) == true
+            }
+
+            PhoneKey.PHONE_KEY_PASTE -> {
+                focused()?.performAction(AccessibilityNodeInfo.ACTION_PASTE) == true
+            }
+
+            PhoneKey.PHONE_KEY_UNSPECIFIED -> {
+                false
+            }
+        }
+
+    private fun focused(): AccessibilityNodeInfo? = rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+
+    /** Changes the focused field as a whole. A password shows only dots, which must not become the password. */
+    private fun edit(change: (FieldText) -> FieldText): Boolean {
+        val field = focused()?.takeUnless { it.isPassword } ?: return false
+        val text =
             field.text
                 ?.takeUnless { field.isShowingHintText }
                 ?.toString()
                 .orEmpty()
-        val arguments =
+        val before = FieldText.of(text, field.textSelectionStart, field.textSelectionEnd)
+        val after = change(before)
+        if (after.text != before.text) {
+            val set =
+                Bundle().apply {
+                    putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, after.text)
+                }
+            if (!field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, set)) return false
+        }
+        val selection =
             Bundle().apply {
-                putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, current + text)
+                putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, after.start)
+                putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, after.end)
             }
-        return field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, arguments)
+        field.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, selection)
+        return true
     }
 
     /** The whole display in its current rotation, the frame the PC's fractions refer to. */
-    private fun screenSize(): Pair<Float, Float> {
+    internal fun screenSize(): Pair<Float, Float> {
         val bounds = getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
         return bounds.width().toFloat() to bounds.height().toFloat()
     }
