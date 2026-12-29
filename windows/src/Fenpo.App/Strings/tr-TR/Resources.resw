@@ -519,6 +519,15 @@
   <data name="Files_GoOn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Sürdür</value>
   </data>
+  <data name="Files_Share.Text" xml:space="preserve">
+    <value>QR kodla paylaş</value>
+  </data>
+  <data name="Files_ShareHint.Text" xml:space="preserve">
+    <value>Fenpo’su olmayan bir telefon ya da bilgisayar için: kodu okutan dosyayı indirir, sana da gönderebilir.</value>
+  </data>
+  <data name="Files_ShareButton.Content" xml:space="preserve">
+    <value>Paylaş</value>
+  </data>
   <data name="FilesTitle.Text" xml:space="preserve">
     <value>Dosyalar ve fotoğraflar</value>
   </data>
@@ -811,6 +820,12 @@
   </data>
   <data name="Messages_EmptyNote.Text" xml:space="preserve">
     <value>Telefonundaki son mesajlar burada görünür. Soldaki yeni mesaj düğmesiyle bir numaraya yazabilirsin.</value>
+  </data>
+  <data name="Messages_TabSms.Content" xml:space="preserve">
+    <value>SMS</value>
+  </data>
+  <data name="Messages_TabChats.Content" xml:space="preserve">
+    <value>Sohbetler</value>
   </data>
   <data name="MessagesTitle.Text" xml:space="preserve">
     <value>Mesajlar</value>
@@ -1295,6 +1310,9 @@
   <data name="Sharing_VpnToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Evin dışından bağlan</value>
   </data>
+  <data name="Sharing_NotificationsHeld.Content" xml:space="preserve">
+    <value>Telefon uzaktayken gelenleri bağlanınca gönder</value>
+  </data>
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Fenpo ile telefona gönder</value>
   </data>
@@ -1327,6 +1345,9 @@
   </data>
   <data name="Status_Unstable" xml:space="preserve">
     <value>Bağlantı kararsız, yeniden deneniyor</value>
+  </data>
+  <data name="Status_Paused" xml:space="preserve">
+    <value>Bağlantıyı sen kestin</value>
   </data>
   <data name="Theme_Dark.Content" xml:space="preserve">
     <value>Koyu</value>
@@ -1411,6 +1432,12 @@
   </data>
   <data name="Tray_LinksVpn" xml:space="preserve">
     <value>VPN üzerinden</value>
+  </data>
+  <data name="Tray_Connect" xml:space="preserve">
+    <value>Bağlan</value>
+  </data>
+  <data name="Tray_Disconnect" xml:space="preserve">
+    <value>Bağlantıyı kes</value>
   </data>
   <data name="VirtualCamera_Failed" xml:space="preserve">
     <value>Kurulum tamamlanmadı. Yönetici onayını verip yeniden dene.</value>
@@ -1640,6 +1667,9 @@
   <data name="CheckResult_AppOnVpn" xml:space="preserve">
     <value>VPN üzerinden bağlı.</value>
   </data>
+  <data name="CheckResult_BluetoothPaused" xml:space="preserve">
+    <value>Bağlantıyı sen kestin. Ana sayfadan yeniden bağlan.</value>
+  </data>
   <data name="Settings_Check.Text" xml:space="preserve">
     <value>Bağlantı kontrolü</value>
   </data>
@@ -1655,6 +1685,15 @@
   <data name="Settings_HideCaptureToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Fenpo’yu ekran paylaşımında gizle</value>
   </data>
+  <data name="Settings_Tour.Text" xml:space="preserve">
+    <value>Kısa tur</value>
+  </data>
+  <data name="Settings_TourHint.Text" xml:space="preserve">
+    <value>Fenpo’nun bölümlerini tek tek gösterir.</value>
+  </data>
+  <data name="Settings_TourStart.Content" xml:space="preserve">
+    <value>Başlat</value>
+  </data>
   <data name="Home_WhyNotConnected.Content" xml:space="preserve">
     <value>Neden bağlı değil?</value>
   </data>
@@ -1669,6 +1708,15 @@
   </data>
   <data name="Home_SetupDismiss.Content" xml:space="preserve">
     <value>Hatırlatma</value>
+  </data>
+  <data name="Home_Disconnect.Content" xml:space="preserve">
+    <value>Bağlantıyı kes</value>
+  </data>
+  <data name="Home_Connect.Content" xml:space="preserve">
+    <value>Bağlan</value>
+  </data>
+  <data name="Home_OffHint.Text" xml:space="preserve">
+    <value>Telefon sen “Bağlan” diyene kadar bu bilgisayara bağlanmaz. Fenpo yeniden açılınca bağlantı da açılır.</value>
   </data>
   <data name="Pair_Back.Content" xml:space="preserve">
     <value>Geri</value>
@@ -2186,29 +2234,32 @@
   <data name="News_Title.Text" xml:space="preserve">
     <value>Fenpo’da yenilikler</value>
   </data>
-  <data name="News_Transfers.Text" xml:space="preserve">
-    <value>Yarıda kalan dosya kaldığı yerden sürer, telefon uzaktayken gönderdiklerin sırada bekler</value>
-  </data>
-  <data name="News_Backup.Text" xml:space="preserve">
-    <value>Telefonun fotoğrafları bilgisayara kendiliğinden yedeklenir</value>
-  </data>
-  <data name="News_Commands.Text" xml:space="preserve">
-    <value>Bilgisayara eklediğin komutları telefondan başlat</value>
-  </data>
-  <data name="News_Codes.Text" xml:space="preserve">
-    <value>Doğrulama kodunu bildirimden tek tıkla kopyala</value>
-  </data>
-  <data name="News_Search.Text" xml:space="preserve">
-    <value>Ctrl+K ile mesaj, kişi, dosya ve ayar ara</value>
-  </data>
   <data name="News_Close.Content" xml:space="preserve">
     <value>Tamam</value>
+  </data>
+  <data name="News_Control.Text" xml:space="preserve">
+    <value>“Kontrol” sayfası: ses, ekran, fare ve telefonun ayarları iki yöne de gidiyor</value>
+  </data>
+  <data name="News_Notes.Text" xml:space="preserve">
+    <value>Kendine not yaz, telefonunda da dursun</value>
+  </data>
+  <data name="News_Share.Text" xml:space="preserve">
+    <value>Fenpo’su olmayan birine QR kodla dosya ver</value>
+  </data>
+  <data name="News_Chats.Text" xml:space="preserve">
+    <value>WhatsApp gibi uygulamaların sohbetleri “Mesajlar” sayfasında</value>
+  </data>
+  <data name="News_Pause.Text" xml:space="preserve">
+    <value>Süren dosya aktarımını duraklat, sonra kaldığın yerden sürdür</value>
+  </data>
+  <data name="News_Tour.Content" xml:space="preserve">
+    <value>Kısa tura çık</value>
   </data>
   <data name="History_Keep.Text" xml:space="preserve">
     <value>Son 7 günün bildirimlerini sakla</value>
   </data>
   <data name="History_KeepHint.Text" xml:space="preserve">
-    <value>Telefonda kapatsan da burada kalır. Yalnızca bu bilgisayarda, şifreli durur; doğrulama kodları saklanmaz. Kapatınca hepsi silinir.</value>
+    <value>Telefonda kapatsan da burada kalır. Yalnızca bu bilgisayarda, şifreli durur; doğrulama kodları saklanmaz. Kapatınca “Sohbetler”dekilerle birlikte hepsi silinir.</value>
   </data>
   <data name="History_KeepToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Son 7 günün bildirimlerini sakla</value>
@@ -2686,5 +2737,152 @@
   </data>
   <data name="CommandIcon_keyboard" xml:space="preserve">
     <value>Klavye</value>
+  </data>
+  <data name="ChatsTitle.Text" xml:space="preserve">
+    <value>Sohbetler</value>
+  </data>
+  <data name="Chats_EmptyNote.Title" xml:space="preserve">
+    <value>Henüz sohbet yok</value>
+  </data>
+  <data name="Chats_EmptyNote.Text" xml:space="preserve">
+    <value>WhatsApp, Telegram, Signal gibi uygulamalardan bildirim gelince sohbet burada açılır. Android telefonda buradan yanıt da yazabilirsin.</value>
+  </data>
+  <data name="Chats_OffNote.Title" xml:space="preserve">
+    <value>Sohbetler tutulmuyor</value>
+  </data>
+  <data name="Chats_OffNote.Text" xml:space="preserve">
+    <value>Sohbetler bildirimlerden toplanır. Açarsan bildirimler 7 gün, sohbetler 30 gün bu bilgisayarda şifreli durur ve başka yere gitmez.</value>
+  </data>
+  <data name="Chats_Note.Text" xml:space="preserve">
+    <value>Yalnızca bildirimlerle gelen mesajlar görünür; eskileri telefondadır.</value>
+  </data>
+  <data name="Chats_Draft.PlaceholderText" xml:space="preserve">
+    <value>Yanıt yaz</value>
+  </data>
+  <data name="Chats_NoAnswer.Text" xml:space="preserve">
+    <value>Şu anda buradan yanıtlanamıyor: bildirimi telefonda duran Android sohbetleri yanıtlanabilir.</value>
+  </data>
+  <data name="Chats_Delete.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sohbeti bu bilgisayardan sil</value>
+  </data>
+  <data name="Chats_Delete.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Sohbeti bu bilgisayardan sil</value>
+  </data>
+  <data name="Chats_Keep.Content" xml:space="preserve">
+    <value>Sohbetleri tut</value>
+  </data>
+  <data name="ShareDialog.Title" xml:space="preserve">
+    <value>QR kodla paylaş</value>
+  </data>
+  <data name="ShareDialog.CloseButtonText" xml:space="preserve">
+    <value>Paylaşmayı bitir</value>
+  </data>
+  <data name="Share_Offline.Message" xml:space="preserve">
+    <value>Bilgisayar bir ağa bağlı değil. Wi‑Fi’ye bağlanıp yeniden dene.</value>
+  </data>
+  <data name="Share_Code.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Paylaşım sayfasını açan QR kod</value>
+  </data>
+  <data name="Share_How.Text" xml:space="preserve">
+    <value>Diğer cihaz aynı Wi‑Fi’deyken kamerasıyla kodu okut.</value>
+  </data>
+  <data name="Share_Trust.Text" xml:space="preserve">
+    <value>Dosyalar şifrelenmeden gider; güvendiğin bir ağda paylaş. Bu pencere kapanınca paylaşım biter.</value>
+  </data>
+  <data name="Share_Copy.Content" xml:space="preserve">
+    <value>Adresi kopyala</value>
+  </data>
+  <data name="Share_Copied" xml:space="preserve">
+    <value>Adres kopyalandı.</value>
+  </data>
+  <data name="Share_Waiting" xml:space="preserve">
+    <value>Diğer cihaz bekleniyor…</value>
+  </data>
+  <data name="Share_Opened" xml:space="preserve">
+    <value>Diğer cihaz sayfayı açtı.</value>
+  </data>
+  <data name="Share_Downloaded" xml:space="preserve">
+    <value>İndirildi</value>
+  </data>
+  <data name="Share_Arrived" xml:space="preserve">
+    <value>Geldi</value>
+  </data>
+  <data name="Share_Add.Content" xml:space="preserve">
+    <value>Dosya ekle</value>
+  </data>
+  <data name="Share_Receives.Content" xml:space="preserve">
+    <value>Diğer cihaz da dosya gönderebilsin</value>
+  </data>
+  <data name="SharePage_Title" xml:space="preserve">
+    <value>{0} ile dosya paylaşımı</value>
+  </data>
+  <data name="SharePage_Lead" xml:space="preserve">
+    <value>İstediğin dosyayı indir.</value>
+  </data>
+  <data name="SharePage_Empty" xml:space="preserve">
+    <value>Şu anda indirilecek dosya yok. Yeni dosya eklendiyse sayfayı yenile.</value>
+  </data>
+  <data name="SharePage_Download" xml:space="preserve">
+    <value>İndir</value>
+  </data>
+  <data name="SharePage_SendTitle" xml:space="preserve">
+    <value>Bilgisayara dosya gönder</value>
+  </data>
+  <data name="SharePage_Send" xml:space="preserve">
+    <value>Dosya seç</value>
+  </data>
+  <data name="SharePage_Sending" xml:space="preserve">
+    <value>Gönderiliyor: %{0}</value>
+  </data>
+  <data name="SharePage_Sent" xml:space="preserve">
+    <value>Gönderildi</value>
+  </data>
+  <data name="SharePage_Failed" xml:space="preserve">
+    <value>Gönderilemedi</value>
+  </data>
+  <data name="SharePage_Full" xml:space="preserve">
+    <value>Bilgisayarda yer kalmamış</value>
+  </data>
+  <data name="Tour_Next" xml:space="preserve">
+    <value>İleri</value>
+  </data>
+  <data name="Tour_Stop" xml:space="preserve">
+    <value>Turu bitir</value>
+  </data>
+  <data name="Tour_End" xml:space="preserve">
+    <value>Tamam</value>
+  </data>
+  <data name="Tour_Home" xml:space="preserve">
+    <value>Telefonunun durumu, son bildirimler ve aktarımlar burada. Telefonunu buradan çaldırabilir, ekranını açabilirsin.</value>
+  </data>
+  <data name="Tour_Notifications" xml:space="preserve">
+    <value>Telefonuna gelen bildirimler. Buradan silersen telefondan da silinir.</value>
+  </data>
+  <data name="Tour_Messages" xml:space="preserve">
+    <value>SMS’lerini oku ve yaz. “Sohbetler”de WhatsApp gibi uygulamaların mesajları toplanır.</value>
+  </data>
+  <data name="Tour_Calls" xml:space="preserve">
+    <value>Gelen aramayı buradan yanıtla ya da reddet, son aramalarına bak.</value>
+  </data>
+  <data name="Tour_Files" xml:space="preserve">
+    <value>Dosyayı bu sayfaya bırak, telefonuna gitsin. Telefondaki fotoğraflar ve klasörler de burada.</value>
+  </data>
+  <data name="Tour_Clipboard" xml:space="preserve">
+    <value>Bir cihazda kopyala, diğerinde yapıştır. Son kopyaladıkların listede durur.</value>
+  </data>
+  <data name="Tour_Camera" xml:space="preserve">
+    <value>Telefonun kamerasını bilgisayarın web kamerası olarak kullan.</value>
+  </data>
+  <data name="Tour_Control" xml:space="preserve">
+    <value>Sesi, ekranı ve fareyi iki cihaz arasında taşı, telefonun parlaklığını ve zil sesini ayarla.</value>
+  </data>
+  <data name="Tour_Notes" xml:space="preserve">
+    <value>Kendine bıraktığın notlar. Telefonunda da aynı liste durur.</value>
+  </data>
+  <data name="Tour_Activity" xml:space="preserve">
+    <value>Hangi dosya ne zaman gitti, telefon ne zaman bağlandı: son 30 gün.</value>
+  </data>
+  <data name="Tour_Settings" xml:space="preserve">
+    <value>Kullanmadığın bölümleri menüden kaldır, sıralarını değiştir, izinleri buradan ver.</value>
   </data>
 </root>

@@ -445,6 +445,7 @@
                             <ToggleSwitch Grid.Column="3" IsOn="{x:Bind Sharing.PcNotificationsToPhone, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Sharing_PcNotificationsToggle" />
                         </Grid>
                         <InfoBar IsOpen="{x:Bind Sharing.HasNotificationsNotice, Mode=OneWay}" Message="{x:Bind Sharing.NotificationsNotice, Mode=OneWay}" Severity="Warning" IsClosable="False" Margin="16,0,16,12" />
+                        <CheckBox x:Uid="Sharing_NotificationsHeld" IsChecked="{x:Bind Sharing.PcNotificationsHeld, Mode=TwoWay}" Margin="56,0,16,8" Visibility="{x:Bind Sharing.PcNotificationsToPhone, Mode=OneWay}" />
                         <Border Style="{StaticResource FenpoRowDividerStyle}" />
                         <Grid Style="{StaticResource FenpoSettingRowStyle}">
                             <Grid.ColumnDefinitions>
@@ -740,6 +741,20 @@
                                 <TextBlock Text="{x:Bind ViewModel.IncomingFolder, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                             <Button Grid.Column="2" x:Uid="Settings_ChangeFolder" IsEnabled="{x:Bind Layout.FilesOn, Mode=OneWay}" VerticalAlignment="Center" Click="OnChangeFolderClick" />
+                        </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xE82D;" Tone="Leaf" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Settings_Tour" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Uid="Settings_TourHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button Grid.Column="2" x:Uid="Settings_TourStart" VerticalAlignment="Center" Click="OnTourClick" />
                         </Grid>
                     </StackPanel>
                 </Border>

@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Fenpo.App.Helpers;
 using Fenpo.App.Services;
+using Fenpo.Core.Channel;
 using Fenpo.Core.Devices;
 using Microsoft.UI.Dispatching;
 
@@ -12,17 +13,21 @@ namespace Fenpo.App.ViewModels;
 public sealed partial class PhoneCardViewModel : ObservableObject
 {
     private readonly LocalizationService _localization;
+    private readonly ConnectionSwitch _connection;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="PhoneCardViewModel"/> class. It lives as long as the window.
     /// </summary>
     /// <param name="status">Phone status.</param>
     /// <param name="localization">Strings.</param>
-    public PhoneCardViewModel(IPhoneStatusSource status, LocalizationService localization)
+    /// <param name="connection">Whether the user wants to be connected.</param>
+    public PhoneCardViewModel(IPhoneStatusSource status, LocalizationService localization, ConnectionSwitch connection)
     {
+        _connection = connection;
         _localization = localization;
         var dispatcher = DispatcherQueue.GetForCurrentThread();
         status.Changed += (_, current) => dispatcher.Post(() => Apply(current));
+        connection.Changed += (_, _) => dispatcher.Post(() => Apply(status.Current));
         Apply(status.Current);
     }
 
@@ -49,7 +54,7 @@ public sealed partial class PhoneCardViewModel : ObservableObject
     private void Apply(PhoneStatus status)
     {
         Name = PhoneStatusText.Name(status, _localization);
-        State = PhoneStatusText.State(status, _localization);
+        State = PhoneStatusText.State(status, _localization, _connection.IsOff);
         IsConnected = status.State == PhoneConnectionState.Connected;
         Battery = IsConnected && status.BatteryPercent is not null ? PhoneStatusText.Battery(status, _localization) : string.Empty;
         Spoken = string.Join(", ", new[] { Name, State, Battery }.Where(part => part.Length > 0));

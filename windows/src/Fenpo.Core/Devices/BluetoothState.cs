@@ -23,4 +23,7 @@ public enum BluetoothState
 
     /// <summary>Starting the channel failed; Fenpo keeps trying.</summary>
     Retrying,
+
+    /// <summary>The user ended the connection on purpose; Fenpo does not try until they connect again.</summary>
+    Paused,
 }

@@ -88,6 +88,12 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W78 | Ayarlar › Evin dışından bağlan | PC’ye ve telefona Tailscale kur; aynı Wi‑Fi’de bir kez bağlan; telefonun Wi‑Fi’sini kapat | Bir dakika içinde yeniden bağlanır, Telefonum “VPN üzerinden” der; dosya gider; ayar kapanınca bağlantı kesilir | — |
 | W79 | Eşleştirme ve Bluetooth | iPhone’u kodla eşleştir, ekranı açık bırak; telefonun Bluetooth’u kopup gelsin (30 Aralık’ta Fenpo burada kapandı) | Fenpo açık kalır; kayıtta “Work on the window’s thread failed” varsa altındaki yer düzeltilir | — |
 | W80 | Bluetooth kanalı | Fenpo’yu kapatıp aç, telefonda Fenpo açık | Kayıtta “channel opened” bir kez; “out of order” yok | — |
+| W81 | Telefonum | **Bağlantıyı kes**; bir dakika bekle; **Bağlan**. Bir de tepsi panelinden | Telefon kopar ve geri bağlanmaz, bilgisayar kilitlenmez; Bağlan deyince birkaç saniyede döner | — |
+| W82 | Ayarlar › Telefonla paylaşım | Bağlı değilken gelen bildirimleri tutmayı aç; telefonun Wi‑Fi ve Bluetooth’unu kapat, PC’de iki bildirim al, telefonu geri bağla | İki bildirim telefonda görünür; aç‑kapa sırasında aynı bildirim iki kez gelmez | — |
+| W83 | Dosyalar › QR kodla paylaş | İki dosya ekle, Fenpo’su olmayan bir telefonla kodu okut; dosyaları indir, telefondan bir fotoğraf gönder | Sayfa telefonun dilinde değil PC’nin dilinde açılır; dosyalar iner, fotoğraf Gelen dosyalar’a gelir; pencere kapanınca sayfa açılmaz | — |
+| W84 | Mesajlar › Sohbetler, Android | **Sohbetleri tut**; WhatsApp’tan bir kişiden ve bir gruptan mesaj al; kişiye buradan yanıt yaz; bildirimi telefondan sil | İki sohbet görünür, grupta kimin yazdığı bellidir; yanıt WhatsApp’a gider ve iki kez görünmez; bildirim silinince yanıt kutusu kalkar | — |
+| W85 | Mesajlar › Sohbetler, iPhone | WhatsApp’tan mesaj al | Sohbet görünür, yanıt kutusu yok, nedeni yazar | — |
+| W86 | Ayarlar › Kısa tur | **Başlat**, sonuna kadar **İleri** | Balon menüdeki her bölümün yanında durur, sayfa da değişir; sonunda Telefonum açılır | — |
 
 ## Aramalar
 

@@ -190,6 +190,8 @@ public sealed partial class SettingsPage : Page
         }
     }
 
+    private void OnTourClick(object sender, RoutedEventArgs e) => App.GetService<MainWindow>().StartTour();
+
     private void OnPairClick(object sender, RoutedEventArgs e) => App.GetService<MainWindow>().ShowPairing();
 
     private void OnConnectAppClick(object sender, RoutedEventArgs e) => App.GetService<MainWindow>().ShowAppPairing();

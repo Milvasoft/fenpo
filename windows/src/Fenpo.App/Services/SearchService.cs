@@ -43,6 +43,12 @@ public sealed class SearchService(
     /// <summary>Target that picks files to send.</summary>
     public const string SendFile = "send";
 
+    /// <summary>Target of "Share with a QR code".</summary>
+    public const string Share = "share";
+
+    /// <summary>Target of the short tour.</summary>
+    public const string Tour = "tour";
+
     /// <summary>Target that opens the pairing wizard.</summary>
     public const string Pair = "Pairing";
 
@@ -114,6 +120,8 @@ public sealed class SearchService(
             new SearchItem(SearchGroup.Action, Text("Action_SendFileText/Text"), Target: SendFile),
             new SearchItem(SearchGroup.Action, Text("Settings_AddPhone/Text"), Text("Settings_AddPhoneHint/Text"), Pair),
             new SearchItem(SearchGroup.Action, Text("Settings_Check/Text"), Text("Settings_CheckHint/Text"), Check),
+            new SearchItem(SearchGroup.Action, Text("Files_Share/Text"), Text("Files_ShareHint/Text"), Share),
+            new SearchItem(SearchGroup.Action, Text("Settings_Tour/Text"), Text("Settings_TourHint/Text"), Tour),
             .. _settings.Select(setting => new SearchItem(SearchGroup.Setting, Text($"{setting}/Text"), Text($"{setting}Hint/Text"))),
         ];
     }
@@ -195,7 +203,7 @@ public sealed class SearchService(
         }
     }
 
-    private static bool IsOn(AppSettings current, string target) => target == SendFile ? current.IsOn(AppPart.Files) : !Enum.TryParse<AppPart>(target, out var part) || current.IsOn(part);
+    private static bool IsOn(AppSettings current, string target) => target is SendFile or Share ? current.IsOn(AppPart.Files) : !Enum.TryParse<AppPart>(target, out var part) || current.IsOn(part);
 
     // A missing hint is an empty second line, not the key.
     private string Text(string key) => localization.GetString(key) is { } text && text != key ? text : string.Empty;

@@ -39,6 +39,7 @@ public sealed partial class MainWindow : Window
     private readonly SearchService _search;
     private readonly ISettingsStore _settings;
     private bool _exiting;
+    private Tour? _tour;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MainWindow"/> class.
@@ -107,6 +108,17 @@ public sealed partial class MainWindow : Window
     /// Shows the pairing wizard over the content until it is finished or postponed.
     /// </summary>
     public void ShowPairing() => ShowPairing(viewModel => { });
+
+    /// <summary>
+    /// Walks through the parts of Fenpo.
+    /// </summary>
+    public void StartTour()
+    {
+        _tour ??= new Tour(TourTip, Navigation, Navigate, App.GetService<LocalizationService>());
+        _tour.Start();
+    }
+
+    private void OnTourNext(TeachingTip sender, object args) => _tour?.Next();
 
     /// <summary>
     /// Shows the pairing wizard at the QR code, for features that need Fenpo on the phone.
@@ -271,6 +283,18 @@ public sealed partial class MainWindow : Window
                 break;
             case SearchGroup.Action when item.Target == SearchService.SendFile:
                 await SendFilesAsync();
+                break;
+            case SearchGroup.Action when item.Target == SearchService.Share:
+                Navigate("Files");
+
+                if (ContentFrame.Content is FilesPage files)
+                {
+                    await files.ShareAsync([]);
+                }
+
+                break;
+            case SearchGroup.Action when item.Target == SearchService.Tour:
+                StartTour();
                 break;
             case SearchGroup.Action:
                 Navigate(item.Target);

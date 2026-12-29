@@ -15,12 +15,14 @@ public sealed class TransportHostedService(
     ISettingsStore settings,
     PcIdentity identity,
     LanWatcher network,
+    ConnectionSwitch connection,
     ILogger<TransportHostedService> logger) : IHostedService
 {
     private readonly ControlServer _server = server;
     private readonly ISettingsStore _settings = settings;
     private readonly PcIdentity _identity = identity;
     private readonly LanWatcher _network = network;
+    private readonly ConnectionSwitch _connection = connection;
     private readonly ILogger<TransportHostedService> _logger = logger;
     private readonly Lock _lock = new();
     private DnsSdRegistration? _dnsSd;
@@ -48,6 +50,7 @@ public sealed class TransportHostedService(
 
             _running = true;
             _network.Changed += OnNetworkChanged;
+            _connection.Changed += OnConnectionSwitched;
             Announce(_network.Addresses);
         }
         catch (Exception exception) when (exception is System.Net.Sockets.SocketException or UnauthorizedAccessException)
@@ -63,6 +66,7 @@ public sealed class TransportHostedService(
     public async Task StopAsync(CancellationToken cancellationToken)
     {
         _network.Changed -= OnNetworkChanged;
+        _connection.Changed -= OnConnectionSwitched;
         _settings.Changed -= OnSettingsChanged;
 
         lock (_lock)
@@ -76,6 +80,13 @@ public sealed class TransportHostedService(
     }
 
     private void OnNetworkChanged(object? sender, IReadOnlyList<IPAddress> addresses) => Announce(addresses);
+
+    private void OnConnectionSwitched(object? sender, EventArgs e)
+    {
+        _logger.LogInformation("The user turned the connection {State}", _connection.IsOff ? "off" : "on");
+        _ = _server.CloseAsync(_connection.IsOff);
+        Announce(_network.Addresses);
+    }
 
     private void OnSettingsChanged(object? sender, AppSettings settings)
     {
@@ -107,6 +118,12 @@ public sealed class TransportHostedService(
 
             _dnsSd?.Dispose();
             _dnsSd = null;
+
+            // Phones that look for this PC would only be turned away.
+            if (_connection.IsOff)
+            {
+                return;
+            }
 
             // Looking for a PC by name works in the local network only.
             var local = addresses.FirstOrDefault(a => !_server.IsVpnAddress(a));

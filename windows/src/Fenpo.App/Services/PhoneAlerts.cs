@@ -1,4 +1,5 @@
 using Fenpo.App.ViewModels;
+using Fenpo.Core.Channel;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Settings;
 using Microsoft.Extensions.Hosting;
@@ -11,7 +12,7 @@ namespace Fenpo.App.Services;
 /// <summary>
 /// Tells the user about the phone itself: its battery is low, or it has been gone for a while (forgotten somewhere).
 /// </summary>
-public sealed class PhoneAlerts(IPhoneStatusSource status, ISettingsStore settings, LocalizationService localization, ILogger<PhoneAlerts> logger) : IHostedService
+public sealed class PhoneAlerts(IPhoneStatusSource status, ISettingsStore settings, LocalizationService localization, ConnectionSwitch connection, ILogger<PhoneAlerts> logger) : IHostedService
 {
     // Long enough for a phone that only changes its network or restarts Fenpo.
     private static readonly TimeSpan _awayAfter = TimeSpan.FromMinutes(2);
@@ -20,6 +21,7 @@ public sealed class PhoneAlerts(IPhoneStatusSource status, ISettingsStore settin
     private readonly ISettingsStore _settings = settings;
     private readonly LocalizationService _localization = localization;
     private readonly ILogger<PhoneAlerts> _logger = logger;
+    private readonly ConnectionSwitch _connection = connection;
     private readonly Lock _lock = new();
     private readonly Dictionary<PhoneKind, LowBatteryWatch> _batteries = new() { [PhoneKind.Iphone] = new(), [PhoneKind.Android] = new() };
     private readonly Dictionary<PhoneKind, bool> _connected = new() { [PhoneKind.Iphone] = false, [PhoneKind.Android] = false };
@@ -103,7 +105,7 @@ public sealed class PhoneAlerts(IPhoneStatusSource status, ISettingsStore settin
 
         var phone = _status.StatusOf(kind);
 
-        if (_settings.Current.AwayAlert && kind == _status.Active && !IsConnected(phone) && phone.State != PhoneConnectionState.NotPaired)
+        if (_settings.Current.AwayAlert && !_connection.IsOff && kind == _status.Active && !IsConnected(phone) && phone.State != PhoneConnectionState.NotPaired)
         {
             Show("away", _localization.Format("Alert_AwayTitle", PhoneStatusText.Name(phone, _localization)), _localization.GetString("Alert_AwayText"));
         }

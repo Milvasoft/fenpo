@@ -43,6 +43,22 @@
                     </Grid>
                 </Grid>
 
+                <Border Style="{StaticResource FenpoCardStyle}">
+                    <Grid Padding="16,12" ColumnSpacing="14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <controls:IconTile Glyph="&#xED14;" Tone="Bloom" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock x:Uid="Files_Share" Style="{StaticResource FenpoRowLabelStyle}" />
+                            <TextBlock x:Uid="Files_ShareHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button Grid.Column="2" x:Uid="Files_ShareButton" VerticalAlignment="Center" Click="OnShareClick" />
+                    </Grid>
+                </Border>
+
                 <InfoBar IsOpen="{x:Bind Files.HasNotice, Mode=OneWay}" Message="{x:Bind Files.Notice, Mode=OneWay}" Severity="Informational" IsClosable="False" />
 
                 <!-- A photo or a scanned document from the phone's camera. The design does not draw it; it follows the cards around it. -->

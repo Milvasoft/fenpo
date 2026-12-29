@@ -379,7 +379,7 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
         {
             if (previous is null || message.Date - previous > _separatorGap || message.Date.LocalDateTime.Date != previous.Value.LocalDateTime.Date)
             {
-                Bubbles.Add(new BubbleItem(BubbleKind.Day, DayText(message.Date)));
+                Bubbles.Add(new BubbleItem(BubbleKind.Day, DayText(message.Date, _localization)));
             }
 
             Bubbles.Add(new BubbleItem(message.IsOutgoing ? BubbleKind.Outgoing : BubbleKind.Incoming, message.Text));
@@ -398,18 +398,24 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
                 : _localization.GetString("Messages_FindingNumber");
     }
 
-    private string DayText(DateTimeOffset date)
+    /// <summary>
+    /// Gets the line between messages of different days or hours.
+    /// </summary>
+    /// <param name="date">When the next message was written.</param>
+    /// <param name="localization">Texts.</param>
+    /// <returns>"Today 14:05" and the like.</returns>
+    internal static string DayText(DateTimeOffset date, LocalizationService localization)
     {
         var local = date.LocalDateTime;
         var time = local.ToString("t", CultureInfo.CurrentCulture);
 
         if (local.Date == DateTime.Today)
         {
-            return _localization.Format("Messages_TodayAt", time);
+            return localization.Format("Messages_TodayAt", time);
         }
 
         return local.Date == DateTime.Today.AddDays(-1)
-            ? _localization.Format("Messages_YesterdayAt", time)
+            ? localization.Format("Messages_YesterdayAt", time)
             : local.ToString("d MMMM, t", CultureInfo.CurrentCulture);
     }
 

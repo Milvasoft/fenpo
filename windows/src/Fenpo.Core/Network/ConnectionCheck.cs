@@ -130,6 +130,9 @@ public enum CheckResult
     /// <summary>Bluetooth is starting.</summary>
     BluetoothStarting,
 
+    /// <summary>The user ended the connection on purpose.</summary>
+    BluetoothPaused,
+
     /// <summary>Bluetooth is off.</summary>
     BluetoothOff,
 
@@ -430,6 +433,7 @@ public static class ConnectionCheck
         BluetoothState.Running => new(CheckSubject.Bluetooth, CheckState.Good, CheckResult.BluetoothGood),
         BluetoothState.Off => new(CheckSubject.Bluetooth, CheckState.Bad, CheckResult.BluetoothOff, CheckFix.TurnOnBluetooth),
         BluetoothState.NoAdapter => new(CheckSubject.Bluetooth, CheckState.Bad, CheckResult.BluetoothMissing),
+        BluetoothState.Paused => new(CheckSubject.Bluetooth, CheckState.Warning, CheckResult.BluetoothPaused),
         BluetoothState.Unsuitable => new(CheckSubject.Bluetooth, CheckState.Warning, CheckResult.BluetoothUnsuitable),
         _ => new(CheckSubject.Bluetooth, CheckState.Neutral, CheckResult.BluetoothStarting),
     };

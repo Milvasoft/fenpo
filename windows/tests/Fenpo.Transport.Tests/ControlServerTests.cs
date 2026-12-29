@@ -349,6 +349,24 @@ public sealed class ControlServerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task WhileTheUserIsDisconnectedNoPhoneGetsIn()
+    {
+        using var certificate = PhoneCertificate();
+        await PairAsync(certificate);
+        await using var phone = await OpenSessionAsync(certificate);
+
+        await _server.CloseAsync(closed: true);
+
+        Assert.Null(await ReadAsync(phone));
+        Assert.False(_server.IsConnected("phone-1"));
+        await Assert.ThrowsAnyAsync<Exception>(() => OpenSessionAsync(certificate));
+
+        await _server.CloseAsync(closed: false);
+        await using var again = await OpenSessionAsync(certificate);
+        Assert.True(_server.IsConnected("phone-1"));
+    }
+
+    [Fact]
     public async Task AReturningPhoneReplacesItsSilentSession()
     {
         using var certificate = PhoneCertificate();

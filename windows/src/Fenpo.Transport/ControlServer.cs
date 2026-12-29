@@ -358,6 +358,29 @@ public sealed class ControlServer(
     }
 
     /// <summary>
+    /// Gets a value indicating whether no phone is let in: the user ended the connection on purpose.
+    /// </summary>
+    public bool Closed { get; private set; }
+
+    /// <summary>
+    /// Ends every phone's session and lets no new one in, or lets phones in again.
+    /// </summary>
+    /// <param name="closed">Whether to keep phones out.</param>
+    /// <returns>A task that completes when the sessions are closed.</returns>
+    public async Task CloseAsync(bool closed)
+    {
+        Closed = closed;
+
+        if (closed)
+        {
+            foreach (var id in _sessions.Keys.Select(s => s.Device.DeviceId).Distinct().ToList())
+            {
+                await DisconnectAsync(id);
+            }
+        }
+    }
+
+    /// <summary>
     /// Gets a value indicating whether a phone's session is open.
     /// </summary>
     /// <param name="deviceId">Phone id.</param>
@@ -538,6 +561,11 @@ public sealed class ControlServer(
         {
             var overVpn = client.Client.LocalEndPoint is IPEndPoint { Address: var own } && IsVpnAddress(own.IsIPv4MappedToIPv6 ? own.MapToIPv4() : own);
 
+            if (Closed)
+            {
+                return;
+            }
+
             if (overVpn && !VpnAllowed)
             {
                 _logger.LogInformation("A connection through the VPN was refused: it is turned off in the settings");
@@ -634,6 +662,13 @@ public sealed class ControlServer(
 
             session = new Session(device, ssl, new SessionLiveness(_time, first.Hello.SessionRole), overVpn);
             _sessions[session] = 0;
+
+            // Turned off while this phone was saying hello.
+            if (Closed)
+            {
+                return;
+            }
+
             await session.SendAsync(new Envelope { ReplyTo = first.Id, Hello = PcHello.Create(_identity) }, cancellationToken);
             _logger.LogInformation("Fenpo app on {Phone} connected over {Path} ({Platform} {Os}, {Count} sessions)", device.Name, overVpn ? "VPN" : "Wi-Fi", first.Hello.Platform, first.Hello.OsVersion, SessionsOf(device.DeviceId).Count());
             HelloReceived?.Invoke(this, (device, first.Hello));

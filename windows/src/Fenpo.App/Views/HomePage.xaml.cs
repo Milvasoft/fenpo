@@ -92,5 +92,7 @@ public sealed partial class HomePage : Page
 
     private void OnCheckClick(object sender, RoutedEventArgs e) => App.GetService<MainWindow>().Navigate("Connection");
 
+    private void OnTourClick(object sender, RoutedEventArgs e) => App.GetService<MainWindow>().StartTour();
+
     private void OnPairClick(object sender, RoutedEventArgs e) => App.GetService<MainWindow>().ShowPairing();
 }

@@ -77,7 +77,7 @@ public sealed partial class FilesPage : Page
         Capture.Dispose();
     }
 
-    private static async Task<IReadOnlyList<string>> PickFilesAsync()
+    internal static async Task<IReadOnlyList<string>> PickFilesAsync()
     {
         var picker = new FileOpenPicker();
         picker.FileTypeFilter.Add("*");
@@ -137,6 +137,16 @@ public sealed partial class FilesPage : Page
             }
         });
     }
+
+    // To a device without Fenpo: a page on this PC that a QR code opens.
+    private async void OnShareClick(object sender, RoutedEventArgs e) => await ShareAsync([]);
+
+    /// <summary>
+    /// Opens the window that shares files by QR code.
+    /// </summary>
+    /// <param name="files">What to offer at first.</param>
+    /// <returns>A task that completes when sharing ended.</returns>
+    public async Task ShareAsync(IReadOnlyList<string> files) => await new ShareDialog(files) { XamlRoot = XamlRoot, RequestedTheme = ActualTheme }.ShowAsync();
 
     private void OnPickClick(object sender, RoutedEventArgs e) => _ = PickAndSendAsync();
 

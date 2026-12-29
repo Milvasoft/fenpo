@@ -15,7 +15,6 @@ using Fenpo.Transport;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
-using QRCoder;
 using Windows.Storage.Streams;
 
 namespace Fenpo.App.ViewModels;
@@ -70,7 +69,8 @@ public sealed partial class PairingViewModel : ObservableObject, IDisposable
     /// <param name="network">LAN addresses (they are in the code).</param>
     /// <param name="settings">Settings store (setup finished or put off).</param>
     /// <param name="localization">Texts.</param>
-    public PairingViewModel(ControlServer server, PairingTokens tokens, IPhoneStatusSource status, PhoneChannel channel, PhoneActions actions, BluetoothHostedService bluetooth, ConnectionCheckService check, LanWatcher network, ISettingsStore settings, LocalizationService localization)
+    /// <param name="connection">Whether the user wants to be connected.</param>
+    public PairingViewModel(ControlServer server, PairingTokens tokens, IPhoneStatusSource status, PhoneChannel channel, PhoneActions actions, BluetoothHostedService bluetooth, ConnectionCheckService check, LanWatcher network, ISettingsStore settings, LocalizationService localization, ConnectionSwitch connection)
     {
         _server = server;
         _tokens = tokens;
@@ -82,6 +82,8 @@ public sealed partial class PairingViewModel : ObservableObject, IDisposable
         _network = network;
         _settings = settings;
         _localization = localization;
+        // Somebody who pairs a phone wants it connected.
+        connection.Turn(on: true);
         _flow = new PairingFlow(!settings.Current.SetupCompleted, settings.Current.PairingLeftAt);
 
         _poll = _dispatcher.CreateTimer();
@@ -627,24 +629,12 @@ public sealed partial class PairingViewModel : ObservableObject, IDisposable
         }
 
         // Level Q leaves room for the logo in the middle (design .qr .logo).
-        QrImage = await DrawAsync(_server.PairingUri().ToString());
+        QrImage = await QrCode.DrawAsync(_server.PairingUri().ToString());
         _refresh.Stop();
         var left = _tokens.Expires - DateTimeOffset.UtcNow + TimeSpan.FromSeconds(1);
         _refresh.Interval = left > TimeSpan.FromSeconds(1) ? left : TimeSpan.FromSeconds(1);
         _refresh.Start();
     }
 
-    private async Task DrawStoreAsync(string address) => StoreImage = await DrawAsync(address);
-
-    private static async Task<ImageSource> DrawAsync(string text)
-    {
-        using var data = QRCodeGenerator.GenerateQrCode(text, QRCodeGenerator.ECCLevel.Q);
-        var png = new PngByteQRCode(data).GetGraphic(12, [0x1B, 0x1F, 0x3B, 0xFF], [0xFF, 0xFF, 0xFF, 0xFF], drawQuietZones: false);
-        using var stream = new InMemoryRandomAccessStream();
-        await stream.WriteAsync(png.AsBuffer());
-        stream.Seek(0);
-        var image = new BitmapImage();
-        await image.SetSourceAsync(stream);
-        return image;
-    }
+    private async Task DrawStoreAsync(string address) => StoreImage = await QrCode.DrawAsync(address);
 }

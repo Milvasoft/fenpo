@@ -208,6 +208,11 @@ public sealed record AppSettings
     public bool PcNotificationsToPhone { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether the PC's notifications that come while the phone is away go to it once it is back.
+    /// </summary>
+    public bool PcNotificationsHeld { get; init; }
+
+    /// <summary>
     /// Gets the apps that showed notifications on the PC, and whether each one's go to the phone.
     /// </summary>
     public IReadOnlyList<PcNotificationApp> PcNotificationApps { get; init; } = [];

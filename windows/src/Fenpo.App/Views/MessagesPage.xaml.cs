@@ -34,6 +34,32 @@ public sealed partial class MessagesPage : Page
     {
         base.OnNavigatedFrom(e);
         ViewModel.Dispose();
+        (ChatsHost.Content as ChatsView)?.ViewModel.Dispose();
+    }
+
+    /// <summary>
+    /// Shows the messengers' chats instead of the text messages.
+    /// </summary>
+    public void ShowChats() => ChatsTab.IsChecked = true;
+
+    // Called while the page loads too.
+    private void OnSmsChecked(object sender, RoutedEventArgs e) => Show(chats: false);
+
+    private void OnChatsChecked(object sender, RoutedEventArgs e)
+    {
+        ChatsHost.Content ??= new ChatsView();
+        Show(chats: true);
+    }
+
+    private void Show(bool chats)
+    {
+        if (SmsPane is null || ChatsHost is null)
+        {
+            return;
+        }
+
+        SmsPane.Visibility = chats ? Visibility.Collapsed : Visibility.Visible;
+        ChatsHost.Visibility = chats ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void OnDraftKeyDown(object sender, KeyRoutedEventArgs e)

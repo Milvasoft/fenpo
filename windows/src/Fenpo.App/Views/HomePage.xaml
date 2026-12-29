@@ -81,26 +81,27 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="8">
                         <TextBlock x:Uid="News_Title" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                        <FontIcon Glyph="&#xE896;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
-                        <TextBlock x:Uid="News_Transfers" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                        <FontIcon Glyph="&#xE8B9;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
-                        <TextBlock x:Uid="News_Backup" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                        <FontIcon Glyph="&#xE756;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
-                        <TextBlock x:Uid="News_Commands" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                        <FontIcon Glyph="&#xE8D7;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
-                        <TextBlock x:Uid="News_Codes" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                        <FontIcon Glyph="&#xE721;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
-                        <TextBlock x:Uid="News_Search" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
-                    </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE7F4;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
+                            <TextBlock x:Uid="News_Control" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE70B;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
+                            <TextBlock x:Uid="News_Notes" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xED14;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
+                            <TextBlock x:Uid="News_Share" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE8F2;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
+                            <TextBlock x:Uid="News_Chats" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE769;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
+                            <TextBlock x:Uid="News_Pause" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
+                        </StackPanel>
+                        <Button x:Uid="News_Tour" Click="OnTourClick" Margin="0,4,0,0" />
                     </StackPanel>
                     <Button Grid.Column="1" x:Uid="News_Close" VerticalAlignment="Top" Command="{x:Bind ViewModel.CloseNewsCommand}" />
                 </Grid>
@@ -147,6 +148,11 @@
                         <TextBlock Text="{x:Bind ViewModel.StatusText, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" />
                         <TextBlock Text="{x:Bind ViewModel.DeviceName, Mode=OneWay}" FontSize="24" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />
                         <HyperlinkButton x:Uid="Home_WhyNotConnected" Click="OnCheckClick" Visibility="{x:Bind ViewModel.IsAway, Mode=OneWay}" Padding="0" FontSize="13" Margin="0,2,0,0" />
+                        <HyperlinkButton x:Uid="Home_Disconnect" Command="{x:Bind ViewModel.DisconnectCommand}" Visibility="{x:Bind ViewModel.CanDisconnect, Mode=OneWay}" Padding="0" FontSize="13" Margin="0,2,0,0" />
+                        <StackPanel Visibility="{x:Bind ViewModel.IsOff, Mode=OneWay}" Spacing="10" Margin="0,8,0,0">
+                            <TextBlock x:Uid="Home_OffHint" Style="{StaticResource FenpoSecondaryTextStyle}" TextWrapping="Wrap" />
+                            <Button x:Uid="Home_Connect" Style="{StaticResource FenpoPrimaryButtonStyle}" Command="{x:Bind ViewModel.ConnectCommand}" />
+                        </StackPanel>
                         <HyperlinkButton Content="{x:Bind ViewModel.OtherPhoneText, Mode=OneWay}" Command="{x:Bind ViewModel.UseOtherPhoneCommand}" Visibility="{x:Bind ViewModel.HasOtherPhone, Mode=OneWay}" Padding="0" FontSize="13" Margin="0,2,0,0" />
 
                         <!-- Not paired: one clear way forward -->

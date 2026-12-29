@@ -1,6 +1,7 @@
 using Fenpo.Core.Activity;
 using Fenpo.Core.Settings;
 using Fenpo.Protocol.V1;
+using Fenpo.Transport.Share;
 using Microsoft.Extensions.Hosting;
 
 namespace Fenpo.App.Services;
@@ -15,6 +16,7 @@ namespace Fenpo.App.Services;
 /// <param name="commands">Commands from the phone.</param>
 /// <param name="mirror">The phone's screen.</param>
 /// <param name="screen">The PC's screen.</param>
+/// <param name="share">Sharing by QR code.</param>
 /// <param name="sound">Sound.</param>
 /// <param name="pointer">Mouse and keyboard.</param>
 public sealed class ActivityService(
@@ -25,6 +27,7 @@ public sealed class ActivityService(
     PcCommandService commands,
     ScreenMirrorService mirror,
     PcScreenService screen,
+    ShareServer share,
     SoundService sound,
     PhonePointerService pointer) : IHostedService
 {
@@ -51,6 +54,8 @@ public sealed class ActivityService(
             }
         };
         transfers.Changed += (sender, e) => OnTransfers();
+        share.Downloaded += (sender, file) => Add(ActivityKind.SharedByLink, Path.GetFileName(file), 1, string.Empty);
+        share.Received += (sender, file) => Add(ActivityKind.SharedByLink, Path.GetFileName(file), 1, string.Empty);
         commands.Ran += (sender, name) => Add(ActivityKind.CommandRun, name);
         mirror.Changed += (sender, e) => Once(ref _mirroring, mirror.State == ScreenState.Streaming, ActivityKind.PhoneScreenShown);
         screen.Changed += (sender, e) => Once(ref _looking, screen.Viewer is not null, ActivityKind.PcScreenShown);

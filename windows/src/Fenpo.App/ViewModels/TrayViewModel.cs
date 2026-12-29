@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Fenpo.App.Helpers;
 using Fenpo.App.Services;
+using Fenpo.Core.Channel;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Media;
 using Fenpo.Core.Settings;
@@ -20,6 +21,7 @@ public sealed partial class TrayViewModel : ObservableObject
     private readonly LocalizationService _localization;
     private readonly PhoneActions _actions;
     private readonly HotspotService _hotspot;
+    private readonly ConnectionSwitch _connection;
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private bool _applyingSettings;
 
@@ -32,8 +34,10 @@ public sealed partial class TrayViewModel : ObservableObject
     /// <param name="localization">Strings.</param>
     /// <param name="actions">Ring the phone.</param>
     /// <param name="hotspot">The phone's hotspot.</param>
-    public TrayViewModel(IPhoneStatusSource status, IMediaSource media, ISettingsStore settings, LocalizationService localization, PhoneActions actions, HotspotService hotspot)
+    /// <param name="connection">Whether the user wants to be connected.</param>
+    public TrayViewModel(IPhoneStatusSource status, IMediaSource media, ISettingsStore settings, LocalizationService localization, PhoneActions actions, HotspotService hotspot, ConnectionSwitch connection)
     {
+        _connection = connection;
         _hotspot = hotspot;
         _hotspot.Changed += (sender, e) => _dispatcher.Post(ApplyHotspot);
         ApplyHotspot();
@@ -46,6 +50,7 @@ public sealed partial class TrayViewModel : ObservableObject
         _status.Changed += (sender, value) => _dispatcher.Post(() => ApplyStatus(value));
         _media.Changed += (sender, value) => _dispatcher.Post(() => ApplyMedia(value));
         _settings.Changed += (sender, value) => _dispatcher.Post(() => ApplySettings(value));
+        _connection.Changed += (sender, e) => _dispatcher.Post(() => ApplyStatus(_status.Current));
 
         ApplyStatus(_status.Current);
         ApplyMedia(_media.Current);
@@ -129,6 +134,18 @@ public sealed partial class TrayViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasOtherPhone))]
     public partial string OtherPhoneText { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Gets or sets the text of the link that ends the connection or connects again; empty when there is nothing to end.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSwitch))]
+    public partial string SwitchText { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets a value indicating whether there is a connection to end, or one to open again.
+    /// </summary>
+    public bool CanSwitch => SwitchText.Length > 0;
+
     /// <summary>Gets a value indicating whether a second phone is paired (the switch link shows).</summary>
     public bool HasOtherPhone => OtherPhoneText.Length > 0;
 
@@ -168,6 +185,9 @@ public sealed partial class TrayViewModel : ObservableObject
             IsRinging = false;
         }
     }
+
+    [RelayCommand]
+    private void Switch() => _connection.Turn(_connection.IsOff);
 
     [RelayCommand]
     private void UseOtherPhone() => _status.Use(_status.Active == PhoneKind.Iphone ? PhoneKind.Android : PhoneKind.Iphone);
@@ -215,8 +235,12 @@ public sealed partial class TrayViewModel : ObservableObject
     private void ApplyStatus(PhoneStatus status)
     {
         DeviceName = PhoneStatusText.Name(status, _localization);
-        Summary = PhoneStatusText.Summary(status, _localization);
-        StatusText = PhoneStatusText.State(status, _localization);
+        Summary = _connection.IsOff ? PhoneStatusText.State(status, _localization, off: true) : PhoneStatusText.Summary(status, _localization);
+        StatusText = PhoneStatusText.State(status, _localization, _connection.IsOff);
+        SwitchText = status.State == PhoneConnectionState.NotPaired ? string.Empty
+            : _connection.IsOff ? _localization.GetString("Tray_Connect")
+            : status.AppConnected || status.BluetoothConnected ? _localization.GetString("Tray_Disconnect")
+            : string.Empty;
         IsConnected = status.AppConnected || status.BluetoothConnected;
         AppConnected = status.AppConnected;
         CanRing = _actions.CanRing;

@@ -5,6 +5,7 @@ using Fenpo.Bluetooth.Link;
 using Fenpo.Bluetooth.Map;
 using Fenpo.Bluetooth.Pbap;
 using Fenpo.Bluetooth.Status;
+using Fenpo.Core.Channel;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Settings;
 using Microsoft.Extensions.Hosting;
@@ -27,6 +28,7 @@ public sealed class BluetoothHostedService(
     FenpoGattServer channel,
     PhoneStatusTracker status,
     ISettingsStore settings,
+    ConnectionSwitch connection,
     ILogger<BluetoothHostedService> logger) : BackgroundService
 {
     private static readonly TimeSpan _searchInterval = TimeSpan.FromSeconds(5);
@@ -44,7 +46,8 @@ public sealed class BluetoothHostedService(
     private readonly ILogger<BluetoothHostedService> _logger = logger;
     private readonly SemaphoreSlim _relocate = new(0, 1);
     private readonly SemaphoreSlim _searchNow = new(0, 1);
-    private readonly ChannelSupervisor _supervisor = new(channel.StartAsync, channel.StopAsync, logger);
+    private readonly ChannelSupervisor _supervisor = new(() => connection.IsOff ? Task.FromResult(BluetoothState.Paused) : channel.StartAsync(), channel.StopAsync, logger);
+    private readonly ConnectionSwitch _connection = connection;
     private readonly RadioWatcher _radio = new(logger);
     private readonly PairedPhoneWatcher _pairings = new(logger);
     private readonly PhoneExclusions _exclusions = new(settings);
@@ -187,6 +190,7 @@ public sealed class BluetoothHostedService(
         _link.BrokenBondDetected += (sender, args) => OnBrokenBond();
         _status.ActiveChanged += (sender, kind) => _ = UseMessagesOfAsync(kind);
         _status.Attach();
+        _connection.Changed += (sender, args) => OnConnectionSwitched();
 
         // The Fenpo service is advertised all the time so the iPhone app can find and wake for this PC (S4). It has its
         // own loop: Bluetooth that is off or a failing adapter must not hold up the search for the iPhone, nor end it.
@@ -231,6 +235,17 @@ public sealed class BluetoothHostedService(
     {
         while (!stoppingToken.IsCancellationRequested)
         {
+            if (_connection.IsOff)
+            {
+                if (_status.StatusOf(PhoneKind.Iphone).State is not (PhoneConnectionState.NotPaired or PhoneConnectionState.BrokenBond))
+                {
+                    _status.Update(s => s with { State = PhoneConnectionState.Disconnected });
+                }
+
+                await _searchNow.WaitAsync(_searchInterval, stoppingToken);
+                continue;
+            }
+
             try
             {
                 var broken = await ForgetUnpairedBrokenAsync(stoppingToken);
@@ -272,6 +287,14 @@ public sealed class BluetoothHostedService(
 
             await _searchNow.WaitAsync(_searchInterval, stoppingToken);
         }
+    }
+
+    // Everything over Bluetooth goes with it: the iPhone's services, its messages and the channel to Fenpo on the phone.
+    private void OnConnectionSwitched()
+    {
+        _supervisor.Rebuild();
+        Release(_connection.IsOff && Phone is not null ? _relocate : _searchNow);
+        _ = UseMessagesOfAsync(_status.Active);
     }
 
     private void OnRadioOff()
@@ -331,6 +354,13 @@ public sealed class BluetoothHostedService(
     {
         try
         {
+            if (_connection.IsOff)
+            {
+                _messages.UsePhone(null, kind);
+                _contacts.UsePhone(null);
+                return;
+            }
+
             if (kind == PhoneKind.Iphone)
             {
                 _messages.UsePhone(Phone?.ClassicDeviceId);

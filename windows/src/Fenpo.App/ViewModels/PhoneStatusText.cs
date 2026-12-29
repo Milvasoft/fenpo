@@ -13,9 +13,12 @@ public static class PhoneStatusText
     /// </summary>
     /// <param name="status">Phone status.</param>
     /// <param name="localization">Strings.</param>
+    /// <param name="off">Whether the user ended the connection on purpose.</param>
     /// <returns>The caption.</returns>
-    public static string State(PhoneStatus status, LocalizationService localization) => localization.GetString(status.State switch
+    public static string State(PhoneStatus status, LocalizationService localization, bool off = false) => localization.GetString(status.State switch
     {
+        PhoneConnectionState.NotPaired => "Status_NotPaired",
+        _ when off => "Status_Paused",
         PhoneConnectionState.Connected => "Status_Connected",
         PhoneConnectionState.Connecting => "Status_Connecting",
         PhoneConnectionState.BrokenBond => "Status_BrokenBond",

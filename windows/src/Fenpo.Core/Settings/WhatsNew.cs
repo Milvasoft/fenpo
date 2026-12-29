@@ -8,7 +8,7 @@ public static class WhatsNew
     /// <summary>
     /// The current news. Goes up by one with every release worth a card; the card's texts change with it.
     /// </summary>
-    public const int Edition = 1;
+    public const int Edition = 2;
 
     /// <summary>
     /// Gets a value indicating whether the card is shown. Someone who just installed Fenpo has nothing to catch up on:

@@ -75,6 +75,7 @@ public sealed partial class SharingSettingsViewModel : ObservableObject, IDispos
         _localization = localization;
         var current = settings.Current;
         PcNotificationsToPhone = current.PcNotificationsToPhone && forwarder.HasAccess;
+        PcNotificationsHeld = current.PcNotificationsHeld;
         LocalSendVisible = current.LocalSendVisible;
         VpnConnections = current.VpnConnections;
         _ = ShowVpnAsync();
@@ -88,6 +89,12 @@ public sealed partial class SharingSettingsViewModel : ObservableObject, IDispos
 
     /// <summary>Gets the shared folders.</summary>
     public ObservableCollection<SharedFolderItem> Folders { get; } = [];
+
+    /// <summary>
+    /// Gets or sets a value indicating whether notifications that come while the phone is away are sent once it is back.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool PcNotificationsHeld { get; set; }
 
     /// <summary>Gets or sets a value indicating whether the PC's notifications go to the phone.</summary>
     [ObservableProperty]
@@ -174,6 +181,14 @@ public sealed partial class SharingSettingsViewModel : ObservableObject, IDispos
         }
 
         _settings.Update(s => s with { PcNotificationsToPhone = value });
+    }
+
+    partial void OnPcNotificationsHeldChanged(bool value)
+    {
+        if (!_loading)
+        {
+            _settings.Update(s => s with { PcNotificationsHeld = value });
+        }
     }
 
     partial void OnVpnConnectionsChanged(bool value)

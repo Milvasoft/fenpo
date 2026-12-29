@@ -519,6 +519,15 @@
   <data name="Files_GoOn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Resume</value>
   </data>
+  <data name="Files_Share.Text" xml:space="preserve">
+    <value>Share with a QR code</value>
+  </data>
+  <data name="Files_ShareHint.Text" xml:space="preserve">
+    <value>For a phone or PC without Fenpo: whoever scans the code can download the files and send you some too.</value>
+  </data>
+  <data name="Files_ShareButton.Content" xml:space="preserve">
+    <value>Share</value>
+  </data>
   <data name="FilesTitle.Text" xml:space="preserve">
     <value>Files and photos</value>
   </data>
@@ -811,6 +820,12 @@
   </data>
   <data name="Messages_EmptyNote.Text" xml:space="preserve">
     <value>Recent messages on your phone show here. Use the new message button on the left to write to a number.</value>
+  </data>
+  <data name="Messages_TabSms.Content" xml:space="preserve">
+    <value>Text messages</value>
+  </data>
+  <data name="Messages_TabChats.Content" xml:space="preserve">
+    <value>Chats</value>
   </data>
   <data name="MessagesTitle.Text" xml:space="preserve">
     <value>Messages</value>
@@ -1295,6 +1310,9 @@
   <data name="Sharing_VpnToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Connect from anywhere</value>
   </data>
+  <data name="Sharing_NotificationsHeld.Content" xml:space="preserve">
+    <value>Send the ones that arrive while the phone is away once it is back</value>
+  </data>
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Send to phone with Fenpo</value>
   </data>
@@ -1327,6 +1345,9 @@
   </data>
   <data name="Status_Unstable" xml:space="preserve">
     <value>Unstable connection, trying again</value>
+  </data>
+  <data name="Status_Paused" xml:space="preserve">
+    <value>You disconnected</value>
   </data>
   <data name="Theme_Dark.Content" xml:space="preserve">
     <value>Dark</value>
@@ -1411,6 +1432,12 @@
   </data>
   <data name="Tray_LinksVpn" xml:space="preserve">
     <value>Over VPN</value>
+  </data>
+  <data name="Tray_Connect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="Tray_Disconnect" xml:space="preserve">
+    <value>Disconnect</value>
   </data>
   <data name="VirtualCamera_Failed" xml:space="preserve">
     <value>The install did not finish. Give administrator approval and try again.</value>
@@ -1640,6 +1667,9 @@
   <data name="CheckResult_AppOnVpn" xml:space="preserve">
     <value>Connected over a VPN.</value>
   </data>
+  <data name="CheckResult_BluetoothPaused" xml:space="preserve">
+    <value>You disconnected. Connect again on the Home page.</value>
+  </data>
   <data name="Settings_Check.Text" xml:space="preserve">
     <value>Connection check</value>
   </data>
@@ -1655,6 +1685,15 @@
   <data name="Settings_HideCaptureToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Hide Fenpo from screen sharing</value>
   </data>
+  <data name="Settings_Tour.Text" xml:space="preserve">
+    <value>Short tour</value>
+  </data>
+  <data name="Settings_TourHint.Text" xml:space="preserve">
+    <value>Shows the parts of Fenpo one by one.</value>
+  </data>
+  <data name="Settings_TourStart.Content" xml:space="preserve">
+    <value>Start</value>
+  </data>
   <data name="Home_WhyNotConnected.Content" xml:space="preserve">
     <value>Why is it not connected?</value>
   </data>
@@ -1669,6 +1708,15 @@
   </data>
   <data name="Home_SetupDismiss.Content" xml:space="preserve">
     <value>Do not remind me</value>
+  </data>
+  <data name="Home_Disconnect.Content" xml:space="preserve">
+    <value>Disconnect</value>
+  </data>
+  <data name="Home_Connect.Content" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="Home_OffHint.Text" xml:space="preserve">
+    <value>Your phone stays disconnected from this PC until you choose “Connect”. It also connects again when Fenpo restarts.</value>
   </data>
   <data name="Pair_Back.Content" xml:space="preserve">
     <value>Back</value>
@@ -2186,29 +2234,32 @@
   <data name="News_Title.Text" xml:space="preserve">
     <value>New in Fenpo</value>
   </data>
-  <data name="News_Transfers.Text" xml:space="preserve">
-    <value>A broken transfer goes on where it stopped, and files sent while the phone is away wait</value>
-  </data>
-  <data name="News_Backup.Text" xml:space="preserve">
-    <value>Your phone’s photos back up to the PC by themselves</value>
-  </data>
-  <data name="News_Commands.Text" xml:space="preserve">
-    <value>Start commands you add on the PC from your phone</value>
-  </data>
-  <data name="News_Codes.Text" xml:space="preserve">
-    <value>Copy a verification code from its notification with one click</value>
-  </data>
-  <data name="News_Search.Text" xml:space="preserve">
-    <value>Press Ctrl+K to find messages, people, files and settings</value>
-  </data>
   <data name="News_Close.Content" xml:space="preserve">
     <value>Got it</value>
+  </data>
+  <data name="News_Control.Text" xml:space="preserve">
+    <value>The Control page: sound, screen, mouse and the phone’s settings, both ways</value>
+  </data>
+  <data name="News_Notes.Text" xml:space="preserve">
+    <value>Write yourself notes that are on your phone too</value>
+  </data>
+  <data name="News_Share.Text" xml:space="preserve">
+    <value>Give files to someone without Fenpo with a QR code</value>
+  </data>
+  <data name="News_Chats.Text" xml:space="preserve">
+    <value>Chats from apps like WhatsApp are on the Messages page</value>
+  </data>
+  <data name="News_Pause.Text" xml:space="preserve">
+    <value>Pause a running file transfer and go on where it stopped</value>
+  </data>
+  <data name="News_Tour.Content" xml:space="preserve">
+    <value>Take a short tour</value>
   </data>
   <data name="History_Keep.Text" xml:space="preserve">
     <value>Keep notifications for 7 days</value>
   </data>
   <data name="History_KeepHint.Text" xml:space="preserve">
-    <value>They stay here after you clear them on the phone. Kept on this PC only, encrypted, without verification codes. Turning this off deletes them all.</value>
+    <value>They stay here after you clear them on the phone. Kept on this PC only, encrypted, without verification codes. Turning this off deletes them all, along with the messages under Chats.</value>
   </data>
   <data name="History_KeepToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Keep notifications for 7 days</value>
@@ -2686,5 +2737,152 @@
   </data>
   <data name="CommandIcon_keyboard" xml:space="preserve">
     <value>Keyboard</value>
+  </data>
+  <data name="ChatsTitle.Text" xml:space="preserve">
+    <value>Chats</value>
+  </data>
+  <data name="Chats_EmptyNote.Title" xml:space="preserve">
+    <value>No chats yet</value>
+  </data>
+  <data name="Chats_EmptyNote.Text" xml:space="preserve">
+    <value>When an app like WhatsApp, Telegram or Signal sends a notification, its chat opens here. With an Android phone you can also answer from here.</value>
+  </data>
+  <data name="Chats_OffNote.Title" xml:space="preserve">
+    <value>Chats are not kept</value>
+  </data>
+  <data name="Chats_OffNote.Text" xml:space="preserve">
+    <value>Chats are collected from notifications. If you turn this on, notifications stay on this PC for 7 days and chats for 30, encrypted, and go nowhere else.</value>
+  </data>
+  <data name="Chats_Note.Text" xml:space="preserve">
+    <value>Only messages that came with notifications are shown; older ones are on the phone.</value>
+  </data>
+  <data name="Chats_Draft.PlaceholderText" xml:space="preserve">
+    <value>Write an answer</value>
+  </data>
+  <data name="Chats_NoAnswer.Text" xml:space="preserve">
+    <value>This can’t be answered from here now: Android chats can be answered while their notification is on the phone.</value>
+  </data>
+  <data name="Chats_Delete.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Delete this chat from the PC</value>
+  </data>
+  <data name="Chats_Delete.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Delete this chat from the PC</value>
+  </data>
+  <data name="Chats_Keep.Content" xml:space="preserve">
+    <value>Keep chats</value>
+  </data>
+  <data name="ShareDialog.Title" xml:space="preserve">
+    <value>Share with a QR code</value>
+  </data>
+  <data name="ShareDialog.CloseButtonText" xml:space="preserve">
+    <value>Stop sharing</value>
+  </data>
+  <data name="Share_Offline.Message" xml:space="preserve">
+    <value>This PC is not on a network. Connect to Wi‑Fi and try again.</value>
+  </data>
+  <data name="Share_Code.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>QR code that opens the shared page</value>
+  </data>
+  <data name="Share_How.Text" xml:space="preserve">
+    <value>Put the other device on the same Wi‑Fi and scan the code with its camera.</value>
+  </data>
+  <data name="Share_Trust.Text" xml:space="preserve">
+    <value>Files travel unencrypted, so share on a network you trust. Sharing ends when you close this window.</value>
+  </data>
+  <data name="Share_Copy.Content" xml:space="preserve">
+    <value>Copy the address</value>
+  </data>
+  <data name="Share_Copied" xml:space="preserve">
+    <value>Address copied.</value>
+  </data>
+  <data name="Share_Waiting" xml:space="preserve">
+    <value>Waiting for the other device…</value>
+  </data>
+  <data name="Share_Opened" xml:space="preserve">
+    <value>The other device opened the page.</value>
+  </data>
+  <data name="Share_Downloaded" xml:space="preserve">
+    <value>Downloaded</value>
+  </data>
+  <data name="Share_Arrived" xml:space="preserve">
+    <value>Arrived</value>
+  </data>
+  <data name="Share_Add.Content" xml:space="preserve">
+    <value>Add files</value>
+  </data>
+  <data name="Share_Receives.Content" xml:space="preserve">
+    <value>The other device can send files too</value>
+  </data>
+  <data name="SharePage_Title" xml:space="preserve">
+    <value>Files from {0}</value>
+  </data>
+  <data name="SharePage_Lead" xml:space="preserve">
+    <value>Download the files you want.</value>
+  </data>
+  <data name="SharePage_Empty" xml:space="preserve">
+    <value>There is nothing to download now. If files were added, reload the page.</value>
+  </data>
+  <data name="SharePage_Download" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="SharePage_SendTitle" xml:space="preserve">
+    <value>Send files to the PC</value>
+  </data>
+  <data name="SharePage_Send" xml:space="preserve">
+    <value>Choose files</value>
+  </data>
+  <data name="SharePage_Sending" xml:space="preserve">
+    <value>Sending: {0}%</value>
+  </data>
+  <data name="SharePage_Sent" xml:space="preserve">
+    <value>Sent</value>
+  </data>
+  <data name="SharePage_Failed" xml:space="preserve">
+    <value>Not sent</value>
+  </data>
+  <data name="SharePage_Full" xml:space="preserve">
+    <value>The PC is out of space</value>
+  </data>
+  <data name="Tour_Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Tour_Stop" xml:space="preserve">
+    <value>End the tour</value>
+  </data>
+  <data name="Tour_End" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="Tour_Home" xml:space="preserve">
+    <value>Your phone’s status, the latest notifications and transfers. You can make your phone ring and open its screen from here.</value>
+  </data>
+  <data name="Tour_Notifications" xml:space="preserve">
+    <value>Notifications from your phone. What you dismiss here goes away on the phone too.</value>
+  </data>
+  <data name="Tour_Messages" xml:space="preserve">
+    <value>Read and write text messages. Chats collects messages from apps like WhatsApp.</value>
+  </data>
+  <data name="Tour_Calls" xml:space="preserve">
+    <value>Answer or decline calls and see your recent ones.</value>
+  </data>
+  <data name="Tour_Files" xml:space="preserve">
+    <value>Drop a file on this page to send it to your phone. The phone’s photos and folders are here too.</value>
+  </data>
+  <data name="Tour_Clipboard" xml:space="preserve">
+    <value>Copy on one device, paste on the other. The list keeps your latest copies.</value>
+  </data>
+  <data name="Tour_Camera" xml:space="preserve">
+    <value>Use your phone’s camera as the PC’s webcam.</value>
+  </data>
+  <data name="Tour_Control" xml:space="preserve">
+    <value>Move sound, screen and mouse between the two devices, and set the phone’s brightness and ringer.</value>
+  </data>
+  <data name="Tour_Notes" xml:space="preserve">
+    <value>Notes to yourself. Your phone has the same list.</value>
+  </data>
+  <data name="Tour_Activity" xml:space="preserve">
+    <value>Which file went when, and when your phone connected: the last 30 days.</value>
+  </data>
+  <data name="Tour_Settings" xml:space="preserve">
+    <value>Hide the parts you don’t use, change their order and choose what is allowed.</value>
   </data>
 </root>

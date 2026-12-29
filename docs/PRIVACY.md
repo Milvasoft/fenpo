@@ -20,7 +20,7 @@ store, sell or share any personal data, and we cannot see what you send between 
 To do what you ask of it, Fenpo moves data directly between your phone and the PC you paired it with, over Bluetooth
 and your local network (Wi‑Fi). Depending on the features you turn on, this can include notifications, messages,
 call information, contacts' names, clipboard contents, files and photos you send, your phone's camera and screen
-while you use them on the PC, media playback information, battery level, whether a Focus is on, the PC's
+while you use them on the PC, the PC's screen while you open it on the phone, the sound of both devices, notes you write to yourself, media playback information, battery level, whether a Focus is on, the PC's
 notifications and shared folders you choose to see on the phone, the folders of an Android phone you choose to see on the PC, and the Personal Hotspot name and password if you
 enter them so the PC can join it (stored encrypted on the phone). This data:
 
@@ -36,7 +36,12 @@ up to five minutes; what is marked as a password does not wait.
 
 On your PC, the messages you sent from Fenpo and your recent calls are stored encrypted for your Windows account. If you turn on
 notification history, the notifications of the last 7 days are kept there in the same way, without verification codes; turning it
-off deletes them. Pictures that come with an Android phone's notifications stay on the PC only while Fenpo runs.
+off deletes them. The chat messages in those notifications (from apps like WhatsApp) stay under Chats for 30 days, encrypted in the
+same way, and are deleted with them. Notes to yourself stay only on the devices you paired. Pictures that come with an Android
+phone's notifications stay on the PC only while Fenpo runs.
+
+If you share with a QR code, the files you pick are open to everyone on your PC's network who knows the code, until you close the
+window (30 minutes at most). The other device has no Fenpo, so these files travel the network unencrypted: share on a network you trust.
 
 If something goes wrong, you can create a problem report on your phone. Fenpo shows it to you first and it goes only where you share
 it; it holds no messages, names, keys or addresses.
@@ -88,7 +93,7 @@ kişisel veriyi toplamıyor, saklamıyor, satmıyor ya da paylaşmıyoruz; cihaz
 Fenpo, istediğin işleri yapmak için verileri telefonunla eşleştirdiğin bilgisayar arasında doğrudan, Bluetooth ve
 yerel ağ (Wi‑Fi) üzerinden taşır. Açtığın özelliklere göre bunlar bildirimler, mesajlar, arama bilgileri, kişi
 adları, pano içeriği, gönderdiğin dosya ve fotoğraflar, bilgisayarda kullandığın sürece telefonunun kamerası ve
-ekranı, çalan medya bilgisi, pil düzeyi, odağın açık olup olmadığı, telefonda görmeyi seçtiğin bilgisayar bildirimleri
+ekranı, telefonda açtığın sürece bilgisayarının ekranı, iki cihazın sesi, kendine yazdığın notlar, çalan medya bilgisi, pil düzeyi, odağın açık olup olmadığı, telefonda görmeyi seçtiğin bilgisayar bildirimleri
 ve paylaşılan klasörler, bilgisayarda görmeyi seçtiğin Android telefon klasörleri, ve bilgisayarın katılabilmesi için girersen Kişisel Erişim Noktası'nın adı ve parolası
 (telefonda şifreli saklanır) olabilir. Bu veriler:
 
@@ -103,8 +108,13 @@ bağdaştırıcısı adreslerini eşleşmeyle birlikte saklar. Bilgisayar yokken
 dakika telefonun belleğinde bekler; parola olarak işaretlenmiş olan beklemez.
 
 Bilgisayarında Fenpo'dan gönderdiğin mesajlar ve son aramaların Windows hesabına bağlı şifreli saklanır. Bildirim geçmişini
-açarsan son 7 günün bildirimleri de aynı şekilde orada tutulur, doğrulama kodları tutulmaz; kapatınca hepsi silinir.
+açarsan son 7 günün bildirimleri de aynı şekilde orada tutulur, doğrulama kodları tutulmaz; kapatınca hepsi silinir. Bu bildirimlerdeki sohbet mesajları (WhatsApp gibi uygulamalardan)
+“Sohbetler” bölümünde 30 gün, aynı şekilde şifreli durur ve onlar da silinir. Kendine yazdığın notlar yalnızca
+eşleştirdiğin cihazlarda durur.
 Android telefonun bildirimleriyle gelen resimler bilgisayarda yalnızca Fenpo çalışırken durur.
+
+QR kodla paylaşırsan seçtiğin dosyalar, bilgisayarının ağındaki kodu bilen herkese açılır ve pencereyi kapatana kadar açık
+kalır (en çok 30 dakika). Karşıdaki cihazda Fenpo olmadığı için bu dosyalar ağda şifrelenmeden gider; güvendiğin bir ağda paylaş.
 
 Bir şey ters giderse telefonunda sorun raporu oluşturabilirsin. Fenpo raporu önce sana gösterir, rapor yalnızca senin paylaştığın
 yere gider; içinde mesaj, isim, anahtar ya da adres yoktur.

@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Fenpo.App.Helpers;
 using Fenpo.App.Services;
+using Fenpo.Core.Channel;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Media;
 using Fenpo.Core.Notifications;
@@ -19,6 +20,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
 {
     private readonly IPhoneStatusSource _status;
     private readonly HotspotService _hotspot;
+    private readonly ConnectionSwitch _connection;
     private readonly ISettingsStore _settings;
     private readonly NotificationStore _notifications;
     private readonly IMediaSource _media;
@@ -44,8 +46,11 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     /// <param name="mirror">Screen mirroring (Android).</param>
     /// <param name="hotspot">The phone's hotspot.</param>
     /// <param name="settings">Settings (a connection put off).</param>
-    public HomeViewModel(IPhoneStatusSource status, NotificationStore notifications, IMediaSource media, AppIconService icons, LocalizationService localization, PhoneActions actions, FileTransferService transfers, ScreenMirrorService mirror, HotspotService hotspot, ISettingsStore settings)
+    /// <param name="connection">Whether the user wants to be connected.</param>
+    public HomeViewModel(IPhoneStatusSource status, NotificationStore notifications, IMediaSource media, AppIconService icons, LocalizationService localization, PhoneActions actions, FileTransferService transfers, ScreenMirrorService mirror, HotspotService hotspot, ISettingsStore settings, ConnectionSwitch connection)
     {
+        _connection = connection;
+        _connection.Changed += OnConnectionSwitched;
         _settings = settings;
         _settings.Changed += OnSettingsChanged;
         _actions = actions;
@@ -106,6 +111,18 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     /// <summary>Gets or sets a value indicating whether a paired phone is not connected, so the check is offered.</summary>
     [ObservableProperty]
     public partial bool IsAway { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the user ended the connection on purpose.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsOff { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether there is a connection the user can end.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool CanDisconnect { get; set; }
 
     /// <summary>Gets or sets a value indicating whether connecting a phone was put off and can be finished.</summary>
     [ObservableProperty]
@@ -254,6 +271,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
         _transfersRefresh.Stop();
         _transfers.Changed -= OnTransfersChanged;
         _status.Changed -= OnStatusChanged;
+        _connection.Changed -= OnConnectionSwitched;
         _settings.Changed -= OnSettingsChanged;
         _hotspot.Changed -= OnHotspotChanged;
         _notifications.Changed -= OnNotificationsChanged;
@@ -315,6 +333,14 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private Task PreviousAsync() => _media.SendAsync(MediaCommand.PreviousTrack);
 
+    [RelayCommand]
+    private void Connect() => _connection.Turn(on: true);
+
+    [RelayCommand]
+    private void Disconnect() => _connection.Turn(on: false);
+
+    private void OnConnectionSwitched(object? sender, EventArgs e) => _dispatcher.Post(() => ApplyStatus(_status.Current));
+
     private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.Post(() => ApplyStatus(status));
 
     private void OnNotificationsChanged(object? sender, EventArgs e) => _dispatcher.Post(ApplyNotifications);
@@ -344,10 +370,12 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     private void ApplyStatus(PhoneStatus status)
     {
         IsPaired = status.State != PhoneConnectionState.NotPaired;
-        IsAway = IsPaired && !status.AppConnected && !status.BluetoothConnected;
+        IsOff = IsPaired && _connection.IsOff;
+        IsAway = IsPaired && !IsOff && !status.AppConnected && !status.BluetoothConnected;
+        CanDisconnect = IsPaired && !IsOff && !IsAway;
         ApplySetup();
         DeviceName = PhoneStatusText.Name(status, _localization);
-        StatusText = PhoneStatusText.State(status, _localization);
+        StatusText = PhoneStatusText.State(status, _localization, _connection.IsOff);
         BatteryText = PhoneStatusText.Battery(status, _localization);
         BatteryFill = (status.BatteryPercent ?? 0) * 0.17;
         BluetoothOn = status.BluetoothConnected;
@@ -434,7 +462,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     {
         var now = DateTime.Now;
         ClockText = now.ToString("HH:mm", CultureInfo.CurrentUICulture);
-        DateText = now.ToString("d MMMM dddd", CultureInfo.CurrentUICulture);
+        DateText = now.ToString(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr" ? "d MMMM dddd" : "ddd, MMMM d", CultureInfo.CurrentUICulture);
         UpdatePosition(_media.Current);
     }
 

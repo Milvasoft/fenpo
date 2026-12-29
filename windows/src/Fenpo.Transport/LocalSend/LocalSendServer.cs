@@ -8,6 +8,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
 using Fenpo.Core.Transfers;
+using Fenpo.Transport.Share;
 using Microsoft.Extensions.Logging;
 
 namespace Fenpo.Transport.LocalSend;
@@ -440,10 +441,7 @@ public sealed class LocalSendServer(ILogger<LocalSendServer> logger) : IAsyncDis
         var folder = Folder();
         Directory.CreateDirectory(folder);
 
-        // Only the name: a relative folder in fileName must not lead out of the incoming folder.
-        var name = Path.GetFileName(file.FileName.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? string.Empty);
-        name = string.Concat(name.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
-        var target = UniquePath(folder, string.IsNullOrWhiteSpace(name) ? "LocalSend" : name);
+        var target = IncomingName.UniquePath(folder, IncomingName.Clean(file.FileName, "LocalSend"));
         var partial = target + ".fenpo-part";
 
         Interlocked.Increment(ref _uploads);
@@ -477,18 +475,6 @@ public sealed class LocalSendServer(ILogger<LocalSendServer> logger) : IAsyncDis
             _logger.LogInformation("LocalSend: received {Count} files from {Alias}", session.Saved.Count, session.Offer.Sender.Alias);
             Received?.Invoke(this, (session.Offer, [.. session.Offer.Files.Select(f => session.Saved[f.Id])]));
         }
-    }
-
-    private static string UniquePath(string folder, string name)
-    {
-        var path = Path.Combine(folder, name);
-
-        for (var index = 2; File.Exists(path); index++)
-        {
-            path = Path.Combine(folder, $"{Path.GetFileNameWithoutExtension(name)} ({index}){Path.GetExtension(name)}");
-        }
-
-        return path;
     }
 
     private sealed record Session(LocalSendOffer Offer, IPAddress? Sender, Dictionary<string, string> Tokens)
