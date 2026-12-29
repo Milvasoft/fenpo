@@ -189,6 +189,15 @@ public sealed class BluetoothHostedService(
         _link.ServicesReady += (sender, services) => OnServicesReady(services);
         _link.BrokenBondDetected += (sender, args) => OnBrokenBond();
         _status.ActiveChanged += (sender, kind) => _ = UseMessagesOfAsync(kind);
+        var android = _status.StatusOf(PhoneKind.Android).Name;
+        _status.Changed += (sender, status) =>
+        {
+            // Another Android phone took its place.
+            if (_status.Active == PhoneKind.Android && Interlocked.Exchange(ref android, status.Name) != status.Name)
+            {
+                _ = UseMessagesOfAsync(PhoneKind.Android);
+            }
+        };
         _status.Attach();
         _connection.Changed += (sender, args) => OnConnectionSwitched();
 

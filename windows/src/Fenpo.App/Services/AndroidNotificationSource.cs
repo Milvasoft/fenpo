@@ -50,7 +50,7 @@ public sealed class AndroidNotificationSource(PhoneChannel channel, AppIconServi
     {
         _channel.HelloReceived += (sender, hello) =>
         {
-            if (hello.Envelope.Hello.Platform == DevicePlatform.Android)
+            if (hello.Envelope.Hello.Platform == DevicePlatform.Android && _channel.Counts(hello.Device))
             {
                 _connected = true;
                 _state.BeginSnapshot();

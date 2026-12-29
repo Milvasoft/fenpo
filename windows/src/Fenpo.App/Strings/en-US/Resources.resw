@@ -1694,6 +1694,12 @@
   <data name="Settings_TourStart.Content" xml:space="preserve">
     <value>Start</value>
   </data>
+  <data name="Settings_PhonePresent" xml:space="preserve">
+    <value>At hand · connected</value>
+  </data>
+  <data name="Settings_PhoneAway" xml:space="preserve">
+    <value>Not connected</value>
+  </data>
   <data name="Home_WhyNotConnected.Content" xml:space="preserve">
     <value>Why is it not connected?</value>
   </data>

@@ -210,18 +210,8 @@ public sealed partial class SettingsPage : Page
             ? status.Active == Fenpo.Core.Devices.PhoneKind.Iphone ? Fenpo.Core.Devices.PhoneKind.Android : Fenpo.Core.Devices.PhoneKind.Iphone
             : status.Active;
         var localization = App.GetService<Services.LocalizationService>();
-        var dialog = new ContentDialog
-        {
-            XamlRoot = XamlRoot,
-            Title = localization.Format("Forget_Title", PhoneStatusText.Name(status.StatusOf(kind), localization)),
-            Content = localization.GetString(kind == Fenpo.Core.Devices.PhoneKind.Iphone ? "Forget_TextIphone" : "Forget_Text"),
-            PrimaryButtonText = localization.GetString("Forget_Confirm"),
-            CloseButtonText = localization.GetString("Forget_Cancel"),
-            DefaultButton = ContentDialogButton.Close,
-            RequestedTheme = ActualTheme,
-        };
 
-        if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+        if (await AskForgetAsync(PhoneStatusText.Name(status.StatusOf(kind), localization), kind))
         {
             // The iPhone's Bluetooth pairing goes too; the Android phone's is part of Fenpo's own record.
             if (kind == Fenpo.Core.Devices.PhoneKind.Iphone)
@@ -229,8 +219,40 @@ public sealed partial class SettingsPage : Page
                 await App.GetService<Fenpo.Bluetooth.BluetoothHostedService>().ForgetIphoneAsync();
             }
 
-            await App.GetService<Services.PhoneChannel>().ForgetAsync(kind);
+            var channel = App.GetService<Services.PhoneChannel>();
+
+            // Of several Android phones only the one in use goes; the next takes its place.
+            await (kind == Fenpo.Core.Devices.PhoneKind.Android && channel.AndroidId is { } id ? channel.ForgetDeviceAsync(id) : channel.ForgetAsync(kind));
         }
+    }
+
+    private void OnUseMoreClick(object sender, RoutedEventArgs e) => ViewModel.UsePhone((PairedPhoneViewModel)((FrameworkElement)sender).Tag);
+
+    private async void OnForgetMoreClick(object sender, RoutedEventArgs e)
+    {
+        var phone = (PairedPhoneViewModel)((FrameworkElement)sender).Tag;
+
+        if (await AskForgetAsync(phone.Name, Fenpo.Core.Devices.PhoneKind.Android))
+        {
+            await ViewModel.ForgetPhoneAsync(phone);
+        }
+    }
+
+    private async Task<bool> AskForgetAsync(string name, Fenpo.Core.Devices.PhoneKind kind)
+    {
+        var localization = App.GetService<Services.LocalizationService>();
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = localization.Format("Forget_Title", name),
+            Content = localization.GetString(kind == Fenpo.Core.Devices.PhoneKind.Iphone ? "Forget_TextIphone" : "Forget_Text"),
+            PrimaryButtonText = localization.GetString("Forget_Confirm"),
+            CloseButtonText = localization.GetString("Forget_Cancel"),
+            DefaultButton = ContentDialogButton.Close,
+            RequestedTheme = ActualTheme,
+        };
+
+        return await dialog.ShowAsync() == ContentDialogResult.Primary;
     }
 
     private async void OnChangeFolderClick(object sender, RoutedEventArgs e)

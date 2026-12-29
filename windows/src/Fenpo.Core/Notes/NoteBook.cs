@@ -35,6 +35,8 @@ public sealed class NoteBook(PrivateFile<List<StoredNote>> file, TimeProvider ti
     /// </summary>
     public const int MostSent = 200;
 
+    private const int LargestPart = 256 * 1024;
+
     private static readonly TimeSpan _deletedFor = TimeSpan.FromDays(30);
 
     private readonly PrivateFile<List<StoredNote>> _file = file;
@@ -155,6 +157,32 @@ public sealed class NoteBook(PrivateFile<List<StoredNote>> file, TimeProvider ti
         {
             return ToMessage(Current().OrderByDescending(n => n.Edited).Take(MostSent));
         }
+    }
+
+    /// <summary>
+    /// The same in messages that stay well below the largest frame: 200 long notes are more than one can hold.
+    /// </summary>
+    /// <returns>The messages; one without notes when there is none.</returns>
+    public IReadOnlyList<Protocol.V1.Notes> AllInParts()
+    {
+        var parts = new List<Protocol.V1.Notes> { new() };
+        var size = 0;
+
+        foreach (var note in All().Notes_)
+        {
+            var bytes = note.CalculateSize();
+
+            if (size > 0 && size + bytes > LargestPart)
+            {
+                parts.Add(new Protocol.V1.Notes());
+                size = 0;
+            }
+
+            parts[^1].Notes_.Add(note);
+            size += bytes;
+        }
+
+        return parts;
     }
 
     /// <summary>

@@ -97,6 +97,8 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 74 | 30 Aralık | “Bağlantıyı kes” kalıcı değildir: Fenpo yeniden açılınca bağlantı da açılır. Kesikken uzaklaşınca kilitle çalışmaz | Unutulan bir kesme “Fenpo bozuldu” diye görünürdü |
 | 75 | 30 Aralık | PC bildirimleri telefon bağlı değilken istenirse saklanır (en çok 20 tane, 12 saat, yalnız bellekte) ve bağlanınca topluca gider; ayar kapalı gelir | Eski bildirim yağmuru olmasın |
 | 76 | 30 Aralık | Kısa tur gerçek sayfaların üzerinde gezer; sahte telefonlu gösterim yok | Kullanıcı kendi verisini görür, sahte veri gerçek sanılmaz |
+| 77 | 30 Aralık | Klasör eşitleme yalnız Android’in seçilmiş klasörleriyle ve Wi‑Fi üzerinden çalışır; var olan dosya mesajlarıyla yapıldı, protokol değişmedi. PC’de silinen Geri Dönüşüm Kutusu’na gider, telefonda silinen geri gelmez. İki tarafta da değişen dosyanın iki hâli de kalır. 10’dan çok ve dosyaların yarısından fazlası silinecekse önce sorulur; tam okunamayan klasörde hiçbir şey silinmez | iPhone uygulamalara böyle bir klasör açmıyor; bir okuma hatası toplu silmeye dönüşmemeli |
+| 78 | 30 Aralık | PC’de birden çok Android telefonu eşleşik kalabilir, aynı anda biri kullanılır; yeni eşleşen kullanılan olur. Ötekilerin yalnız dosyaları ve notları alınır, bildirim ve durumları alınmaz. Birden çok iPhone’da seçim eskisi gibi Bluetooth’taki iPhone’dan yapılır. “Telefon başına birkaç PC” ile birlikte Buğra’nın onayını bekler | İki telefonun bildirimleri ve pili karışmasın |
 
 ## Açık konular
 

@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Fenpo.App.Helpers;
@@ -14,6 +15,14 @@ using StartupTaskState = Windows.ApplicationModel.StartupTaskState;
 namespace Fenpo.App.ViewModels;
 
 /// <summary>
+/// A paired phone that is not in use.
+/// </summary>
+/// <param name="Id">Its id.</param>
+/// <param name="Name">Its name.</param>
+/// <param name="Hint">Connected or not.</param>
+public sealed record PairedPhoneViewModel(string Id, string Name, string Hint);
+
+/// <summary>
 /// Settings page: appearance and language, features, proximity and focus, device.
 /// </summary>
 public sealed partial class SettingsViewModel : ObservableObject, IDisposable
@@ -28,6 +37,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private readonly BluetoothHostedService _bluetooth;
     private readonly ProximityLockService _proximity;
     private readonly FileTransferService _transfers;
+    private readonly PhoneChannel _channel;
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private bool _loadingStartup;
 
@@ -40,8 +50,11 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     /// <param name="bluetooth">Paired phones to choose the iPhone from.</param>
     /// <param name="proximity">Whether the proximity lock can work.</param>
     /// <param name="transfers">Where the photo backup goes.</param>
-    public SettingsViewModel(ISettingsStore settings, LocalizationService localization, IPhoneStatusSource status, BluetoothHostedService bluetooth, ProximityLockService proximity, FileTransferService transfers)
+    /// <param name="channel">The Android phones.</param>
+    public SettingsViewModel(ISettingsStore settings, LocalizationService localization, IPhoneStatusSource status, BluetoothHostedService bluetooth, ProximityLockService proximity, FileTransferService transfers, PhoneChannel channel)
     {
+        _channel = channel;
+        _channel.Changed += OnPhonesChanged;
         _transfers = transfers;
         _transfers.Changed += OnTransfersChanged;
         _proximity = proximity;
@@ -368,6 +381,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _bluetooth.ChoicesChanged -= OnChoicesChanged;
         _proximity.StateChanged -= OnProximityChanged;
         _transfers.Changed -= OnTransfersChanged;
+        _channel.Changed -= OnPhonesChanged;
     }
 
     /// <summary>
@@ -395,6 +409,41 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.Post(() => ApplyStatus(status));
 
+    /// <summary>
+    /// Gets the further Android phones that are paired.
+    /// </summary>
+    public ObservableCollection<PairedPhoneViewModel> MorePhones { get; } = [];
+
+    /// <summary>
+    /// Uses one of the further phones.
+    /// </summary>
+    /// <param name="phone">The phone.</param>
+    public void UsePhone(PairedPhoneViewModel phone)
+    {
+        _channel.UseAndroid(phone.Id);
+        _status.Use(PhoneKind.Android);
+    }
+
+    /// <summary>
+    /// Unpairs one of the further phones.
+    /// </summary>
+    /// <param name="phone">The phone.</param>
+    /// <returns>A task.</returns>
+    public Task ForgetPhoneAsync(PairedPhoneViewModel phone) => _channel.ForgetDeviceAsync(phone.Id);
+
+    private void OnPhonesChanged(object? sender, EventArgs e) => _dispatcher.Post(ApplyMorePhones);
+
+    private void ApplyMorePhones()
+    {
+        var phones = _channel.OtherAndroids.Select(d => new PairedPhoneViewModel(d.DeviceId, d.Name, _localization.GetString(_channel.IsPresent(d.DeviceId) ? "Settings_PhonePresent" : "Settings_PhoneAway"))).ToList();
+
+        if (!phones.SequenceEqual(MorePhones))
+        {
+            MorePhones.Clear();
+            phones.ForEach(MorePhones.Add);
+        }
+    }
+
     // The status source reports only the phone in use; the iPhone may be the other one.
     private void OnChoicesChanged(object? sender, EventArgs e) => _dispatcher.Post(() => ApplyStatus(_status.Current));
 
@@ -419,6 +468,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private void ApplyStatus(PhoneStatus status)
     {
         ApplyProximity();
+        ApplyMorePhones();
         IsPaired = status.State != PhoneConnectionState.NotPaired;
         var other = _status.StatusOf(_status.Active == PhoneKind.Iphone ? PhoneKind.Android : PhoneKind.Iphone);
         var twoPhones = IsPaired && other.State != PhoneConnectionState.NotPaired;

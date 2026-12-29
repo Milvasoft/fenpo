@@ -43,7 +43,7 @@ public sealed class NotesService(PhoneChannel channel, PrivateStorage storage, I
         {
             if (hello.OverWifi && _on && hello.Envelope.Hello.Capabilities.Contains(Capability.Notes))
             {
-                _ = _channel.ReplyAsync(hello, new Envelope { Notes = _book.All() });
+                _ = AnswerAsync(hello);
             }
         };
         _channel.MessageReceived += (sender, message) =>
@@ -60,7 +60,7 @@ public sealed class NotesService(PhoneChannel channel, PrivateStorage storage, I
             if (on != _on)
             {
                 _on = on;
-                _ = on ? SendAsync(_book.All()) : Task.CompletedTask;
+                _ = on ? SendAllAsync() : Task.CompletedTask;
             }
         };
         return Task.CompletedTask;
@@ -113,5 +113,21 @@ public sealed class NotesService(PhoneChannel channel, PrivateStorage storage, I
     }
 
     // Only over Wi‑Fi. A phone that is away gets everything once it comes.
+    private async Task AnswerAsync(ChannelMessage hello)
+    {
+        foreach (var part in _book.AllInParts())
+        {
+            await _channel.ReplyAsync(hello, new Envelope { Notes = part });
+        }
+    }
+
+    private async Task SendAllAsync()
+    {
+        foreach (var part in _book.AllInParts())
+        {
+            await SendAsync(part);
+        }
+    }
+
     private Task SendAsync(Protocol.V1.Notes notes) => _channel.SendOverWifiIfUpAsync(Capability.Notes, new Envelope { Notes = notes });
 }

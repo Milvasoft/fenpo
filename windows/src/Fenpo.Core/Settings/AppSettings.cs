@@ -184,6 +184,11 @@ public sealed record AppSettings
     public PhoneKind? ActivePhone { get; init; }
 
     /// <summary>
+    /// Gets the id of the Android phone in use when several are paired; null means the one paired last.
+    /// </summary>
+    public string? AndroidInUse { get; init; }
+
+    /// <summary>
     /// Gets the Bluetooth LE ids of phones that said Hello as Android on the Fenpo channel or proved twice to have no
     /// iPhone services. The iPhone link (ANCS, AMS) never picks them, even though they are paired phones too. A phone
     /// leaves the list when it is paired in Windows again, and all do when the iPhone is forgotten.

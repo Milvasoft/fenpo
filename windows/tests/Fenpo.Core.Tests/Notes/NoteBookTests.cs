@@ -102,6 +102,19 @@ public sealed class NoteBookTests : IDisposable
         Assert.Equal(250, book.Items.Count);
     }
 
+    [Fact]
+    public void ManyLongNotesGoInSeveralMessages()
+    {
+        var book = Open("pc");
+        Assert.Empty(Assert.Single(book.AllInParts()).Notes_);
+        book.Take(Enumerable.Range(0, NoteBook.MostSent).Select(i => Note($"{i}", new string('ş', NoteBook.LongestText), i)));
+
+        var parts = book.AllInParts();
+        Assert.True(parts.Count > 1);
+        Assert.All(parts, p => Assert.InRange(p.CalculateSize(), 1, 300 * 1024));
+        Assert.Equal(book.All().Notes_, parts.SelectMany(p => p.Notes_));
+    }
+
     private Note Note(string id, string text, int seconds, bool deleted = false) => new() { Id = id, Text = text, EditedAt = Timestamp.FromDateTimeOffset(_time.Now.AddSeconds(seconds)), Deleted = deleted, WrittenOn = "phone" };
 
     private NoteBook Open(string device) => new(new PrivateFile<List<StoredNote>>(Path.Combine(_folder, device), b => b, b => b), _time, device);

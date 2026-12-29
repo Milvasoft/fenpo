@@ -1694,6 +1694,12 @@
   <data name="Settings_TourStart.Content" xml:space="preserve">
     <value>Başlat</value>
   </data>
+  <data name="Settings_PhonePresent" xml:space="preserve">
+    <value>Hazır · bağlı</value>
+  </data>
+  <data name="Settings_PhoneAway" xml:space="preserve">
+    <value>Bağlı değil</value>
+  </data>
   <data name="Home_WhyNotConnected.Content" xml:space="preserve">
     <value>Neden bağlı değil?</value>
   </data>

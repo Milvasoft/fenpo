@@ -94,6 +94,13 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W84 | Mesajlar › Sohbetler, Android | **Sohbetleri tut**; WhatsApp’tan bir kişiden ve bir gruptan mesaj al; kişiye buradan yanıt yaz; bildirimi telefondan sil | İki sohbet görünür, grupta kimin yazdığı bellidir; yanıt WhatsApp’a gider ve iki kez görünmez; bildirim silinince yanıt kutusu kalkar | — |
 | W85 | Mesajlar › Sohbetler, iPhone | WhatsApp’tan mesaj al | Sohbet görünür, yanıt kutusu yok, nedeni yazar | — |
 | W86 | Ayarlar › Kısa tur | **Başlat**, sonuna kadar **İleri** | Balon menüdeki her bölümün yanında durur, sayfa da değişir; sonunda Telefonum açılır | — |
+| W87 | Dosyalar › Telefondaki klasörler (Android, "PC değişiklik yapabilsin" açık) | Bir klasöre gir, **Eşitle**, boş bir PC klasörü seç | Dosyalar iki tarafta da görünür, kart "Eşit" der | — |
+| W88 | Eşitlenen klasör | PC'de bir dosya ekle, birini değiştir, birini sil; sonra telefonda aynısını yap ve **Şimdi eşitle** | PC'deki değişiklik kısa süre sonra kendiliğinden geçer; PC'de silinen Geri Dönüşüm Kutusu'nda | — |
+| W89 | Eşitlenen klasör | Aynı dosyayı iki tarafta da değiştir | İki hâli de iki tarafta durur | — |
+| W90 | Eşitlenen klasörde 20+ dosya | Hepsini bir tarafta sil | Kart sorar; "Silinenleri geri getir" hepsini geri getirir | — |
+| W91 | Eşitleme sürerken | Telefonun Wi‑Fi'sini kapat, sonra aç | Yarım dosya kalmaz, bağlanınca sürer | — |
+| W92 | Ayarlar › Cihaz, iki Android telefon | İkinciyi eşleştir; **Bu telefonu kullan** ile ilkine dön | Kullanılan telefonun adı, pili, bildirimleri gelir; öteki eşleşik kalır | — |
+| W93 | İki Android telefon | Kullanılmayandan dosya paylaş | Dosya gelir | — |
 
 ## Aramalar
 

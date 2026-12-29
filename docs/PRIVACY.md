@@ -29,6 +29,8 @@ enter them so the PC can join it (stored encrypted on the phone). This data:
 - is kept only on your devices, in Fenpo's own storage. Pairing keys are deleted when you unpair; received files and
   settings are deleted when you remove Fenpo.
 
+If you sync a folder of an Android phone with one on your PC, files are copied and deleted between those two folders only. What goes away on the PC is in the Recycle Bin.
+
 If you turn on photo backup, new photos and videos are copied to the folder you choose on your PC. They are yours: they
 stay there when you unpair or remove Fenpo. So that the phone can wake your PC, it keeps the PC's network adapter
 addresses with the pairing. Something you copy on an Android phone while the PC is away waits in the phone's memory for
@@ -101,6 +103,8 @@ ve paylaşılan klasörler, bilgisayarda görmeyi seçtiğin Android telefon kla
 - yolda şifrelenir (ağda sertifikası sabitlenmiş TLS 1.3, Bluetooth'ta AES-GCM);
 - yalnızca cihazlarında, Fenpo'nun kendi alanında tutulur. Eşleşme anahtarları eşleşmeyi silince, gelen dosyalar ve
   ayarlar Fenpo'yu kaldırınca silinir.
+
+Android telefonundaki bir klasörü bilgisayarındaki bir klasörle eşitlersen dosyalar yalnızca bu iki klasör arasında kopyalanır ve silinir. Bilgisayarda silinenler Geri Dönüşüm Kutusu’na gider.
 
 Fotoğraf yedeklemeyi açarsan yeni fotoğraf ve videoların bilgisayarında seçtiğin klasöre kopyalanır. Onlar senindir:
 eşleşmeyi silince ya da Fenpo'yu kaldırınca da orada kalır. Telefon bilgisayarını uyandırabilsin diye bilgisayarın ağ
