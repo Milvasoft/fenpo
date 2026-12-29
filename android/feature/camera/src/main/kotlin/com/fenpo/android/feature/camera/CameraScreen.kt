@@ -208,6 +208,15 @@ private fun Controls(
                 modifier = Modifier.weight(1f),
                 enabled = state.frontAvailable,
             )
+            if (state.lightAvailable) {
+                Toggle(
+                    icon = FenpoIcons.Light,
+                    label = R.string.camera_light,
+                    on = settings.light,
+                    onClick = { onSettingsChange(settings.copy(light = !settings.light)) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
             Toggle(
                 icon = FenpoIcons.Dim,
                 label = R.string.camera_dim,

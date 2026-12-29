@@ -29,6 +29,20 @@ class CameraScreenshotTest {
         }
 
     @Test
+    fun cameraLight() {
+        val settings = CameraSettings(facing = CameraFacing.CAMERA_FACING_BACK, zoom = 1.7f, light = true)
+        captureScreenVariants("camera_light") {
+            FenpoTheme(darkTheme = true) {
+                CameraScreen(
+                    state = live.copy(settings = settings, lightAvailable = true),
+                    onSettingsChange = {},
+                    onDim = {},
+                )
+            }
+        }
+    }
+
+    @Test
     fun cameraDimmed() =
         captureScreenVariants("camera_dimmed") {
             FenpoTheme(

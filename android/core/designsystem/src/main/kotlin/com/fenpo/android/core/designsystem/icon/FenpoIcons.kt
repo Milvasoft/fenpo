@@ -48,6 +48,8 @@ object FenpoIcons {
 
     @DrawableRes val Info = R.drawable.ic_info
 
+    @DrawableRes val Light = R.drawable.ic_light
+
     @DrawableRes val Lock = R.drawable.ic_lock
 
     @DrawableRes val Next = R.drawable.ic_next

@@ -44,6 +44,8 @@ data class CameraUiState(
         CameraSettings(facing = CameraFacing.CAMERA_FACING_BACK, zoom = 1f),
     val zoomPresets: List<Float> = listOf(1f),
     val frontAvailable: Boolean = true,
+    val lightAvailable: Boolean = false,
+    val maxZoom: Float = 0f,
     val dimmed: Boolean = false,
 )
 
@@ -85,14 +87,16 @@ class CameraCoordinator
         @Volatile private var stream: CameraStream? = null
 
         override suspend fun run() {
-            messenger.incoming.collect { envelope ->
-                when (val body = envelope.body) {
-                    is Envelope.Body.CameraStart -> onStart(body.value)
-                    is Envelope.Body.CameraStop -> stream?.stopStream() ?: cancelRequest()
-                    is Envelope.Body.CameraSettings -> onPcSettings(body.value)
-                    is Envelope.Body.RequestKeyFrame -> stream?.requestKeyFrame(body.value.stream_id)
-                    else -> Unit
-                }
+            messenger.incoming.collect { onMessage(it.body) }
+        }
+
+        internal suspend fun onMessage(body: Envelope.Body?) {
+            when (body) {
+                is Envelope.Body.CameraStart -> onStart(body.value)
+                is Envelope.Body.CameraStop -> stream?.stopStream() ?: cancelRequest()
+                is Envelope.Body.CameraSettings -> onPcSettings(body.value)
+                is Envelope.Body.RequestKeyFrame -> stream?.requestKeyFrame(body.value.stream_id)
+                else -> Unit
             }
         }
 
@@ -171,9 +175,12 @@ class CameraCoordinator
             _ui.update {
                 it.copy(
                     state = state,
-                    settings = session?.current() ?: it.settings,
+                    // Closing the camera turned its light off, and the next time starts without it.
+                    settings = session?.current() ?: it.settings.copy(light = false),
                     zoomPresets = session?.zoomPresets ?: it.zoomPresets,
                     frontAvailable = session?.frontAvailable ?: it.frontAvailable,
+                    lightAvailable = session?.lightAvailable ?: false,
+                    maxZoom = session?.maxZoom ?: it.maxZoom,
                 )
             }
             val current = _ui.value
@@ -187,6 +194,8 @@ class CameraCoordinator
                         zoom_presets = current.zoomPresets,
                         front_available = current.frontAvailable,
                         reason = reason,
+                        light_available = current.lightAvailable,
+                        max_zoom = current.maxZoom,
                     ),
                 ),
                 Capability.CAPABILITY_CAMERA,

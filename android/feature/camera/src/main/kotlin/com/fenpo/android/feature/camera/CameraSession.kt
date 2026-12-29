@@ -48,13 +48,25 @@ class CameraSession(
     private var device: CameraDevice? = null
     private var session: CameraCaptureSession? = null
     private var previewSurface: Surface? = null
-    private var settings = CameraSettings(facing = CameraFacing.CAMERA_FACING_BACK, zoom = 1f)
+
+    @Volatile private var settings = CameraSettings(facing = CameraFacing.CAMERA_FACING_BACK, zoom = 1f)
     private var activeArray = Rect()
     private var zoomRange = Range(1f, 1f)
     private var lenses = Lenses(main = Lens(id = "", reach = 1f), wide = null)
     private var lens = lenses.main
     private var mainMinZoom = 1f
     private var opening: String? = null
+
+    /** What the zoom setting may be with the lenses of this facing. */
+    private var limits = Range(1f, 1f)
+
+    /** Whether the lens in use has a light next to it; the ultra-wide often has none. */
+    @Volatile var lightAvailable: Boolean = false
+        private set
+
+    /** The largest zoom worth offering for the current camera; 0 before one is open. */
+    @Volatile var maxZoom: Float = 0f
+        private set
 
     /** Zoom ratios worth offering for the current camera (design: 0,5 / 1× / 2). */
     var zoomPresets: List<Float> = listOf(1f)
@@ -72,9 +84,9 @@ class CameraSession(
     val frontAvailable: Boolean
         get() = lensesFor(CameraFacing.CAMERA_FACING_FRONT) != null
 
-    /** Opens the camera for [initial]; reports problems through `onFailure`. */
+    /** Opens the camera for [initial], without its light; reports problems through `onFailure`. */
     fun start(initial: CameraSettings) {
-        handler.post { open(initial) }
+        handler.post { open(initial.copy(light = false)) }
     }
 
     /** Applies new settings: another facing reopens the camera, the rest changes the request. */
@@ -83,9 +95,15 @@ class CameraSession(
             val facingChanged = next.facing != CameraFacing.CAMERA_FACING_UNSPECIFIED && next.facing != settings.facing
             if (facingChanged) {
                 closeCamera()
-                open(next)
+                // The light is on the back; it would shine unseen while the user looks at the front.
+                open(if (next.facing == CameraFacing.CAMERA_FACING_FRONT) next.copy(light = false) else next)
             } else {
-                settings = next.copy(facing = settings.facing, zoom = if (next.zoom > 0f) next.zoom else settings.zoom)
+                settings =
+                    next.copy(
+                        facing = settings.facing,
+                        zoom = if (next.zoom > 0f) limits.clamp(next.zoom) else settings.zoom,
+                        light = next.light && lightAvailable,
+                    )
                 follow()
             }
         }
@@ -166,12 +184,13 @@ class CameraSession(
         val mainRange = zoomRangeOf(found.main.id)
         mainMinZoom = mainRange.lower
         // Zoom settings are on the main lens's scale; the ultra-wide reaches below its 1×.
-        val limits = Range(found.wide?.let { zoomRangeOf(it.id).lower / it.reach } ?: mainRange.lower, mainRange.upper)
+        limits = Range(found.wide?.let { zoomRangeOf(it.id).lower / it.reach } ?: mainRange.lower, mainRange.upper)
         zoomPresets = presets(limits)
+        maxZoom = maxZoom(limits)
         settings =
             wanted.copy(
                 facing = facing,
-                zoom = wanted.zoom.takeIf { it > 0f }?.coerceIn(limits.lower, limits.upper) ?: 1f,
+                zoom = wanted.zoom.takeIf { it > 0f }?.let { limits.clamp(it) } ?: 1f,
             )
         openLens(wantedLens())
     }
@@ -184,6 +203,8 @@ class CameraSession(
         isFront = characteristics.get(CameraCharacteristics.LENS_FACING) == CameraMetadata.LENS_FACING_FRONT
         activeArray = characteristics.get(CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE) ?: Rect()
         zoomRange = zoomRangeOf(next.id)
+        lightAvailable = characteristics.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+        if (!lightAvailable) settings = settings.copy(light = false)
         // One camera opens at a time; a lens wanted while another opens follows when that one is in.
         if (opening != null) return
         opening = next.id
@@ -278,6 +299,11 @@ class CameraSession(
                 set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, Range(fps, fps))
                 set(CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE, CameraMetadata.CONTROL_VIDEO_STABILIZATION_MODE_ON)
                 set(CaptureRequest.CONTROL_ZOOM_RATIO, effectiveZoom())
+                // The template's auto exposure leaves the flash to the app.
+                set(
+                    CaptureRequest.FLASH_MODE,
+                    if (settings.light) CameraMetadata.FLASH_MODE_TORCH else CameraMetadata.FLASH_MODE_OFF,
+                )
             }
         runCatching { current.setRepeatingRequest(request.build(), null, handler) }
             .onFailure { Log.w(TAG, "Repeating request failed: ${it.message}") }
@@ -355,6 +381,10 @@ class CameraSession(
                 if (range.upper >= 2f) add(2f)
             }
 
+        /** The end of the PC's zoom; what phones reach beyond it is too coarse for a webcam. */
+        fun maxZoom(range: Range<Float>): Float = range.upper.coerceAtMost(MAX_ZOOM)
+
         private const val WIDE = 0.5f
+        private const val MAX_ZOOM = 8f
     }
 }

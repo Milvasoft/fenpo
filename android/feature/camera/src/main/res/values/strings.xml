@@ -16,6 +16,7 @@
     <string name="camera_idle">Waiting for the PC</string>
     <string name="camera_path_wifi">Wi‑Fi</string>
     <string name="camera_flip">Flip</string>
+    <string name="camera_light">Light</string>
     <string name="camera_dim">Dim screen</string>
     <string name="camera_dimmed_hint">Tap to see the camera</string>
     <string name="camera_permission_needed">Fenpo needs the camera permission to be your PC’s camera. Allow it in Settings.</string>

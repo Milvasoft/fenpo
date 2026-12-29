@@ -61,6 +61,9 @@ class CameraStreamService :
     private var format: VideoFormat? = null
     private var started = false
 
+    /** Read on the camera's thread. */
+    @Volatile private var streaming = false
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(
@@ -133,7 +136,11 @@ class CameraStreamService :
                 this,
                 upright.inputSurface,
                 fps,
-                onOpened = { turnUpright() },
+                onOpened = {
+                    turnUpright()
+                    // Another lens may have no light: turned upright, 1× comes from the ultra-wide.
+                    if (streaming) scope.launch { reportStreaming() }
+                },
             ) { reason -> scope.launch { fail(reason) } }
         session = camera
         camera.start(coordinator.ui.value.settings)
@@ -151,7 +158,10 @@ class CameraStreamService :
         coordinator.report(CameraState.CAMERA_STATE_STARTING, streamId, video, camera)
         scope.launch {
             delay(STREAMING_AFTER_MS)
-            if (sender != null) coordinator.report(CameraState.CAMERA_STATE_STREAMING, streamId, video, camera)
+            if (sender != null) {
+                streaming = true
+                reportStreaming()
+            }
         }
         scope.launch {
             while (isActive) {
@@ -175,8 +185,13 @@ class CameraStreamService :
         session?.apply(settings) ?: return
         scope.launch {
             delay(SETTINGS_REPORT_MS)
-            coordinator.report(CameraState.CAMERA_STATE_STREAMING, streamId, format, session)
+            reportStreaming()
         }
+    }
+
+    private suspend fun reportStreaming() {
+        val camera = session ?: return
+        coordinator.report(CameraState.CAMERA_STATE_STREAMING, streamId, format, camera)
     }
 
     override fun requestKeyFrame(streamId: String) {
@@ -199,6 +214,7 @@ class CameraStreamService :
     }
 
     private fun release() {
+        streaming = false
         wifi.release()
         orientation?.disable()
         orientation = null
