@@ -39,6 +39,9 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
     // changes right after Fenpo's own are Fenpo's.
     private static readonly TimeSpan _ownChangeWindow = TimeSpan.FromSeconds(2);
 
+    // Something copied longer ago would surprise on the phone.
+    private static readonly TimeSpan _waitsFor = TimeSpan.FromMinutes(5);
+
     // Set by password managers and other apps that do not want the content watched or synced.
     private static readonly string[] _privateFormats = ["ExcludeClipboardContentFromMonitorProcessing", "Clipboard Viewer Ignore"];
 
@@ -51,6 +54,7 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
     private string? _lastFingerprint;
     private DateTimeOffset _ownChangeUntil;
     private int _changeGeneration;
+    private (string? Text, byte[]? Image, DateTimeOffset At)? _waiting;
 
     /// <summary>
     /// Raised from any thread when the list changed.
@@ -85,6 +89,7 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
     public Task StartAsync(CancellationToken cancellationToken)
     {
         _channel.MessageReceived += (sender, message) => _ = OnMessageAsync(message);
+        _channel.HelloReceived += (sender, message) => _ = SendWaitingAsync(message);
         return Task.CompletedTask;
     }
 
@@ -106,6 +111,13 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
     /// </summary>
     /// <param name="entry">Entry.</param>
     public void CopyToPc(ClipboardEntry entry) => _dispatcher?.TryEnqueue(() => _ = SetPcClipboardAsync(entry.Text, entry.ImagePng));
+
+    /// <summary>
+    /// Puts a one-time code or the like on the PC's clipboard only: not to the phone, not in the list here and not in
+    /// the Windows clipboard history.
+    /// </summary>
+    /// <param name="text">Text.</param>
+    public void CopyPrivately(string text) => _dispatcher?.TryEnqueue(() => _ = SetPcClipboardAsync(text, null, isPrivate: true));
 
     private static string Fingerprint(string? text, byte[]? image) => text is not null ? "t:" + text : "i:" + Convert.ToHexString(SHA256.HashData(image ?? []));
 
@@ -204,7 +216,10 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
                 return;
             }
 
-            if (!_settings.Current.ShareClipboard || !_channel.IsConnected || !_channel.Supports(Capability.Clipboard))
+            // The last copy counts, also when it is one that must not be sent.
+            _waiting = null;
+
+            if (!_settings.Current.ShareClipboard || (_channel.IsConnected && !_channel.Supports(Capability.Clipboard)))
             {
                 return;
             }
@@ -224,6 +239,12 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
 
             _lastFingerprint = fingerprint;
 
+            if (!_channel.IsConnected)
+            {
+                _waiting = (content.Text, content.Image, DateTimeOffset.Now);
+                return;
+            }
+
             if (await _channel.SendAsync(ItemEnvelope(content.Text, content.Image)))
             {
                 _logger.LogInformation("Clipboard {Kind} sent to the phone ({Length} characters or bytes)", content.Text is null ? "image" : "text", content.Text?.Length ?? content.Image!.Length);
@@ -238,6 +259,35 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
         {
             // The clipboard is often locked by another app for a moment; the next copy tries again.
             _logger.LogDebug(exception, "Reading the PC clipboard failed");
+        }
+    }
+
+    // Copied while the phone was away: it gets the last one when it comes back soon enough.
+    private async Task SendWaitingAsync(ChannelMessage hello)
+    {
+        if (_waiting is not { } waiting || _channel.Phone?.DeviceId != hello.Device.DeviceId || !_channel.Supports(Capability.Clipboard))
+        {
+            return;
+        }
+
+        _waiting = null;
+
+        if (!_settings.Current.ShareClipboard || DateTimeOffset.Now - waiting.At > _waitsFor)
+        {
+            return;
+        }
+
+        try
+        {
+            if (await _channel.SendAsync(ItemEnvelope(waiting.Text, waiting.Image)))
+            {
+                _logger.LogInformation("Clipboard item from before the phone came back sent");
+                Remember(new ClipboardEntry(waiting.Text, waiting.Image, FromPhone: false, waiting.At));
+            }
+        }
+        catch (Exception exception)
+        {
+            _logger.LogDebug(exception, "Sending the waiting clipboard item failed");
         }
     }
 
@@ -334,7 +384,7 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
     }
 
     // UI thread.
-    private async Task SetPcClipboardAsync(string? text, byte[]? image)
+    private async Task SetPcClipboardAsync(string? text, byte[]? image, bool isPrivate = false)
     {
         try
         {
@@ -354,7 +404,15 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
 
             _lastFingerprint = Fingerprint(text, image);
             _ownChangeUntil = DateTimeOffset.Now + _ownChangeWindow;
-            Clipboard.SetContent(package);
+
+            if (isPrivate)
+            {
+                Clipboard.SetContentWithOptions(package, new ClipboardContentOptions { IsAllowedInHistory = false, IsRoamable = false });
+            }
+            else
+            {
+                Clipboard.SetContent(package);
+            }
 
             // Stays on the clipboard after Fenpo quits.
             Clipboard.Flush();

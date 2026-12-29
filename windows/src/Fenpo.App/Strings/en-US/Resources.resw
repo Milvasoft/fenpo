@@ -232,7 +232,7 @@
     <value>Drop files here to send them to the phone</value>
   </data>
   <data name="Files_NeedsApp.Message" xml:space="preserve">
-    <value>Connect Fenpo on the phone to this PC to send files and photos.</value>
+    <value>Fenpo on the phone is not connected. Files you drop here go when it connects, and its photos show then.</value>
   </data>
   <data name="Files_NeedsWifi" xml:space="preserve">
     <value>Files go over Wi‑Fi. Connect the phone to the same Wi‑Fi as the PC and open Fenpo on the phone.</value>
@@ -302,6 +302,15 @@
   </data>
   <data name="Files_WaitingPhone" xml:space="preserve">
     <value>Waiting for the phone to accept</value>
+  </data>
+  <data name="Files_Queued" xml:space="preserve">
+    <value>The phone is away right now. The files wait and go by themselves when it connects.</value>
+  </data>
+  <data name="Files_WaitsForPhone" xml:space="preserve">
+    <value>Goes when the phone connects</value>
+  </data>
+  <data name="Files_Paused" xml:space="preserve">
+    <value>The connection broke at {0} of {1}. It goes on from there when the phone is back.</value>
   </data>
   <data name="FilesTitle.Text" xml:space="preserve">
     <value>Files and photos</value>
@@ -689,6 +698,30 @@
   <data name="Notification_ReplyHint" xml:space="preserve">
     <value>Type a reply</value>
   </data>
+  <data name="Notification_CopyCode" xml:space="preserve">
+    <value>Copy code: {0}</value>
+  </data>
+  <data name="Notification_CopiedCode" xml:space="preserve">
+    <value>Copied: {0}</value>
+  </data>
+  <data name="Notification_CopyHiddenCode" xml:space="preserve">
+    <value>Copy the code</value>
+  </data>
+  <data name="Notification_CopyCodeButton.Content" xml:space="preserve">
+    <value>Copy code</value>
+  </data>
+  <data name="Notification_HiddenText" xml:space="preserve">
+    <value>New notification</value>
+  </data>
+  <data name="Notification_ReplyFailed" xml:space="preserve">
+    <value>Your reply was not sent</value>
+  </data>
+  <data name="Notification_ReplyAgain" xml:space="preserve">
+    <value>Send again</value>
+  </data>
+  <data name="Notification_CopyReply" xml:space="preserve">
+    <value>Copy the reply</value>
+  </data>
   <data name="Notifications_ClearAll.Content" xml:space="preserve">
     <value>Clear all</value>
   </data>
@@ -748,6 +781,36 @@
   </data>
   <data name="Photos_Unsupported" xml:space="preserve">
     <value>Fenpo on the phone does not share its photos. Update Fenpo on the phone and turn on photo sharing in its Settings.</value>
+  </data>
+  <data name="Photos_AllAlbums" xml:space="preserve">
+    <value>All photos</value>
+  </data>
+  <data name="Photos_Album" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Photos_NothingFound" xml:space="preserve">
+    <value>Nothing matches this choice.</value>
+  </data>
+  <data name="Photos_AlbumBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Album</value>
+  </data>
+  <data name="Photos_KindBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="Photos_KindAll.Content" xml:space="preserve">
+    <value>Everything</value>
+  </data>
+  <data name="Photos_KindPhotos.Content" xml:space="preserve">
+    <value>Photos</value>
+  </data>
+  <data name="Photos_KindVideos.Content" xml:space="preserve">
+    <value>Videos</value>
+  </data>
+  <data name="Photos_SearchBox.PlaceholderText" xml:space="preserve">
+    <value>Search file names</value>
+  </data>
+  <data name="Photos_SearchBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Search file names</value>
   </data>
   <data name="Ring_PcStop" xml:space="preserve">
     <value>Stop</value>
@@ -1166,6 +1229,9 @@
   <data name="Check_Messages" xml:space="preserve">
     <value>Messages</value>
   </data>
+  <data name="Check_Version" xml:space="preserve">
+    <value>Fenpo versions</value>
+  </data>
   <data name="CheckVerdict_NoPhone" xml:space="preserve">
     <value>No paired phone</value>
   </data>
@@ -1301,11 +1367,26 @@
   <data name="CheckResult_MessagesOff" xml:space="preserve">
     <value>Messages are not shared. Optional; allow it on the phone to turn it on.</value>
   </data>
+  <data name="CheckResult_PhoneIsOlder" xml:space="preserve">
+    <value>Fenpo on the phone is older. Update it on the phone for albums and other new features.</value>
+  </data>
+  <data name="CheckResult_PcIsOlder" xml:space="preserve">
+    <value>Fenpo on this PC is older. Update it here for the phone’s new features.</value>
+  </data>
   <data name="Settings_Check.Text" xml:space="preserve">
     <value>Connection check</value>
   </data>
   <data name="Settings_CheckHint.Text" xml:space="preserve">
     <value>Shows the state of the network, firewall, Bluetooth and phone</value>
+  </data>
+  <data name="Settings_HideCapture.Text" xml:space="preserve">
+    <value>Hide Fenpo from screen sharing</value>
+  </data>
+  <data name="Settings_HideCaptureHint.Text" xml:space="preserve">
+    <value>Fenpo’s windows are left out of shared screens and screenshots. Windows notifications are not; hide their content for that.</value>
+  </data>
+  <data name="Settings_HideCaptureToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Hide Fenpo from screen sharing</value>
   </data>
   <data name="Home_WhyNotConnected.Content" xml:space="preserve">
     <value>Why is it not connected?</value>
@@ -1582,5 +1663,209 @@
   </data>
   <data name="PairApprove_Deny.Content" xml:space="preserve">
     <value>Not my phone</value>
+  </data>
+  <data name="Rules_Header.Text" xml:space="preserve">
+    <value>Notifications and alerts</value>
+  </data>
+  <data name="Rules_Apps.Text" xml:space="preserve">
+    <value>By app</value>
+  </data>
+  <data name="Rules_AppsHint.Text" xml:space="preserve">
+    <value>Which app’s notifications appear in Windows, and which stay in Fenpo</value>
+  </data>
+  <data name="Rules_PickApps.Content" xml:space="preserve">
+    <value>Apps</value>
+  </data>
+  <data name="Rules_PickAppsTitle.Text" xml:space="preserve">
+    <value>Apps on the phone</value>
+  </data>
+  <data name="Rules_NoApps.Text" xml:space="preserve">
+    <value>An app shows up here with its first notification.</value>
+  </data>
+  <data name="Rules_Show" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="Rules_WithoutText" xml:space="preserve">
+    <value>Hide the content</value>
+  </data>
+  <data name="Rules_ListOnly" xml:space="preserve">
+    <value>Only in Fenpo</value>
+  </data>
+  <data name="Rules_HideText.Text" xml:space="preserve">
+    <value>Hide the content of notifications</value>
+  </data>
+  <data name="Rules_HideTextHint.Text" xml:space="preserve">
+    <value>The Windows notification only shows the app’s name</value>
+  </data>
+  <data name="Rules_HideTextToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Hide the content of notifications</value>
+  </data>
+  <data name="Rules_Quiet.Text" xml:space="preserve">
+    <value>Quiet hours</value>
+  </data>
+  <data name="Rules_QuietHint.Text" xml:space="preserve">
+    <value>No notifications appear in these hours; they stay in Fenpo’s list. Calls still show.</value>
+  </data>
+  <data name="Rules_QuietToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Quiet hours</value>
+  </data>
+  <data name="Rules_QuietFrom.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Rules_QuietTo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="Rules_Codes.Text" xml:space="preserve">
+    <value>Copy verification codes</value>
+  </data>
+  <data name="Rules_CodesHint.Text" xml:space="preserve">
+    <value>The code goes to the clipboard as it arrives. When off, a button on the notification copies it. It does not go to the phone or the clipboard history.</value>
+  </data>
+  <data name="Rules_CodesToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Copy verification codes</value>
+  </data>
+  <data name="Rules_Battery.Text" xml:space="preserve">
+    <value>Tell me when the phone’s battery is low</value>
+  </data>
+  <data name="Rules_BatteryHint.Text" xml:space="preserve">
+    <value>Once at 20% and once at 10%</value>
+  </data>
+  <data name="Rules_BatteryToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Tell me when the phone’s battery is low</value>
+  </data>
+  <data name="Rules_Away.Text" xml:space="preserve">
+    <value>Tell me when the phone is gone</value>
+  </data>
+  <data name="Rules_AwayHint.Text" xml:space="preserve">
+    <value>When the connection stays away for two minutes, so you do not leave the phone behind</value>
+  </data>
+  <data name="Rules_AwayToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Tell me when the phone is gone</value>
+  </data>
+  <data name="Proximity_NoPhone" xml:space="preserve">
+    <value>Does not work right now: no phone is paired.</value>
+  </data>
+  <data name="Proximity_BluetoothOff" xml:space="preserve">
+    <value>Does not work right now: distance is measured over Bluetooth, which is off or missing on this PC.</value>
+  </data>
+  <data name="Proximity_WifiOnly" xml:space="preserve">
+    <value>Does not work right now: the phone is connected over Wi‑Fi only, and its distance is not known without Bluetooth.</value>
+  </data>
+  <data name="Proximity_NotConnected" xml:space="preserve">
+    <value>The phone is not connected; this starts working once it is near and connected.</value>
+  </data>
+  <data name="Proximity_NoSignal" xml:space="preserve">
+    <value>The phone’s signal has not been measured yet. If this lasts a few minutes, turn Bluetooth on the phone off and on.</value>
+  </data>
+  <data name="Alert_BatteryTitle" xml:space="preserve">
+    <value>{0}: battery {1}%</value>
+  </data>
+  <data name="Alert_BatteryText" xml:space="preserve">
+    <value>Put your phone on charge.</value>
+  </data>
+  <data name="Alert_AwayTitle" xml:space="preserve">
+    <value>{0} is no longer near</value>
+  </data>
+  <data name="Alert_AwayText" xml:space="preserve">
+    <value>There has been no connection for two minutes. Do you have your phone?</value>
+  </data>
+  <data name="Backup_Take.Text" xml:space="preserve">
+    <value>Take the phone’s photo backup</value>
+  </data>
+  <data name="Backup_TakeHint.Text" xml:space="preserve">
+    <value>Start the backup in Fenpo on the phone. New photos come into folders by year and month while both are on the same Wi‑Fi.</value>
+  </data>
+  <data name="Backup_TakeToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Take the phone’s photo backup</value>
+  </data>
+  <data name="Backup_Change.Content" xml:space="preserve">
+    <value>Change folder</value>
+  </data>
+  <data name="Backup_Came" xml:space="preserve">
+    <value>{0} · {1} items since Fenpo started</value>
+  </data>
+  <data name="Commands_Header.Text" xml:space="preserve">
+    <value>Backup and commands</value>
+  </data>
+  <data name="Commands_Own.Text" xml:space="preserve">
+    <value>Commands from the phone</value>
+  </data>
+  <data name="Commands_OwnHint.Text" xml:space="preserve">
+    <value>The phone can only start what you add here, and it only sees the names</value>
+  </data>
+  <data name="Commands_Add.Content" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Commands_AddOwn.Text" xml:space="preserve">
+    <value>Program, file or link…</value>
+  </data>
+  <data name="Commands_AddSleep.Text" xml:space="preserve">
+    <value>Sleep</value>
+  </data>
+  <data name="Commands_AddShutdown.Text" xml:space="preserve">
+    <value>Shut down</value>
+  </data>
+  <data name="Commands_AddRestart.Text" xml:space="preserve">
+    <value>Restart</value>
+  </data>
+  <data name="Commands_Sleep" xml:space="preserve">
+    <value>Sleep</value>
+  </data>
+  <data name="Commands_Shutdown" xml:space="preserve">
+    <value>Shut down</value>
+  </data>
+  <data name="Commands_Restart" xml:space="preserve">
+    <value>Restart</value>
+  </data>
+  <data name="Commands_SleepDetail" xml:space="preserve">
+    <value>Puts Windows to sleep</value>
+  </data>
+  <data name="Commands_WithConfirm" xml:space="preserve">
+    <value>{0} · the phone asks first</value>
+  </data>
+  <data name="Commands_None.Text" xml:space="preserve">
+    <value>No commands yet. Add one that opens a program or puts the PC to sleep, for example.</value>
+  </data>
+  <data name="Commands_Edit.Content" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Commands_Remove.Content" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="CommandDialog.Title" xml:space="preserve">
+    <value>Command from the phone</value>
+  </data>
+  <data name="CommandDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="CommandDialog.SecondaryButtonText" xml:space="preserve">
+    <value>Try it</value>
+  </data>
+  <data name="CommandDialog.CloseButtonText" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="CommandDialog_Name.Header" xml:space="preserve">
+    <value>Name on the phone</value>
+  </data>
+  <data name="CommandDialog_Target.Header" xml:space="preserve">
+    <value>Program, file or link</value>
+  </data>
+  <data name="CommandDialog_Target.PlaceholderText" xml:space="preserve">
+    <value>C:\…\program.exe or https://…</value>
+  </data>
+  <data name="CommandDialog_Browse.Content" xml:space="preserve">
+    <value>Browse</value>
+  </data>
+  <data name="CommandDialog_Arguments.Header" xml:space="preserve">
+    <value>Arguments (if needed)</value>
+  </data>
+  <data name="CommandDialog_Confirm.Content" xml:space="preserve">
+    <value>The phone asks before starting it</value>
+  </data>
+  <data name="CommandDialog_Locked.Content" xml:space="preserve">
+    <value>Also run while the PC is locked</value>
+  </data>
+  <data name="CommandDialog_Failed" xml:space="preserve">
+    <value>Windows could not start this. Check the path and the arguments.</value>
   </data>
 </root>

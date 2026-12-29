@@ -40,6 +40,17 @@ public sealed class ProximityLockService(
     /// </summary>
     public ProximityState State => _detector.State;
 
+    /// <summary>
+    /// Says whether leaving with the phone in use would lock the PC, or what is in the way.
+    /// </summary>
+    /// <param name="bluetooth">Bluetooth on the PC.</param>
+    /// <returns>The first thing in the way.</returns>
+    public ProximityReadiness Check(BluetoothState bluetooth)
+    {
+        var onBluetooth = _status.Active == PhoneKind.Iphone ? IphoneConnected() : _channel.OnBluetooth(PhoneKind.Android);
+        return ProximityCheck.Read(_status.Current, bluetooth is not (BluetoothState.Off or BluetoothState.NoAdapter), onBluetooth, _detector.AverageDbm is not null);
+    }
+
     /// <inheritdoc/>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {

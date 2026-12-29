@@ -1,3 +1,4 @@
+using Fenpo.Core.Channel;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Network;
 
@@ -108,6 +109,14 @@ public sealed class ConnectionCheckTests
         Assert.Contains("8 ms", report);
         Assert.Contains("- Notifications: Good", report);
         Assert.DoesNotContain("Ayşe", report);
+    }
+
+    [Fact]
+    public void AnOlderSideIsNamedAndEqualOnesAreNot()
+    {
+        Assert.DoesNotContain(ConnectionCheck.Lines(_iphone), l => l.Subject == CheckSubject.Version);
+        Assert.Equal((CheckState.Warning, CheckResult.PhoneIsOlder), (Of(_iphone with { Older = OlderSide.Phone }, CheckSubject.Version).State, Of(_iphone with { Older = OlderSide.Phone }, CheckSubject.Version).Result));
+        Assert.Equal(CheckResult.PcIsOlder, Of(_iphone with { Older = OlderSide.Pc }, CheckSubject.Version).Result);
     }
 
     [Fact]

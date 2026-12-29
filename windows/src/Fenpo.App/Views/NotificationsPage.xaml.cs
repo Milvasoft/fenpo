@@ -43,5 +43,7 @@ public sealed partial class NotificationsPage : Page
 
     private void OnDismissClick(object sender, RoutedEventArgs e) => ViewModel.DismissCommand.Execute((string)((FrameworkElement)sender).Tag);
 
+    private void OnCopyCodeClick(object sender, RoutedEventArgs e) => ViewModel.CopyCodeCommand.Execute((string)((FrameworkElement)sender).Tag);
+
     private void OnPositiveClick(object sender, RoutedEventArgs e) => ViewModel.PositiveCommand.Execute((string)((FrameworkElement)sender).Tag);
 }

@@ -667,7 +667,7 @@ public sealed class ControlServer(
             return;
         }
 
-        await _transfers.HandleAsync(device, header.TransferId, Watched(ssl, device), cancellationToken);
+        await _transfers.HandleAsync(device, header.TransferId, header.Offset, Watched(ssl, device), cancellationToken);
     }
 
     // The Hello after a pairing gets the same time as a connection's first message; without a limit a phone that

@@ -214,6 +214,56 @@ internal static partial class NativeMethods
     [LibraryImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
     private static partial nint GetWindowLongPtr(nint hwnd, int index);
 
+    /// <summary>
+    /// Says whether the lock screen, or another desktop the user's programs cannot reach, is in front.
+    /// </summary>
+    /// <returns>True while the PC is locked.</returns>
+    internal static bool IsLocked()
+    {
+        const uint switchDesktop = 0x100; // DESKTOP_SWITCHDESKTOP
+        var desktop = OpenInputDesktop(0, false, switchDesktop);
+
+        if (desktop == 0)
+        {
+            return true;
+        }
+
+        var locked = !SwitchDesktop(desktop);
+        _ = CloseDesktop(desktop);
+        return locked;
+    }
+
+    [LibraryImport("user32.dll")]
+    private static partial nint OpenInputDesktop(uint flags, [MarshalAs(UnmanagedType.Bool)] bool inherit, uint access);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SwitchDesktop(nint desktop);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool CloseDesktop(nint desktop);
+
+    [LibraryImport("powrprof.dll")]
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static partial bool SetSuspendState([MarshalAs(UnmanagedType.U1)] bool hibernate, [MarshalAs(UnmanagedType.U1)] bool force, [MarshalAs(UnmanagedType.U1)] bool disableWakeEvents);
+
+    /// <summary>
+    /// Leaves a window out of screen sharing and screenshots, or puts it back in.
+    /// </summary>
+    /// <param name="hwnd">Window.</param>
+    /// <param name="hidden">True to leave it out.</param>
+    internal static void HideFromCapture(nint hwnd, bool hidden)
+    {
+        const uint none = 0x0; // WDA_NONE
+        const uint exclude = 0x11; // WDA_EXCLUDEFROMCAPTURE
+        _ = SetWindowDisplayAffinity(hwnd, hidden ? exclude : none);
+    }
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SetWindowDisplayAffinity(nint hwnd, uint affinity);
+
     [LibraryImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
     private static partial nint SetWindowLongPtr(nint hwnd, int index, nint value);
 

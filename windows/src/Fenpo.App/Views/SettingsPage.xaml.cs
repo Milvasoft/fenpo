@@ -17,6 +17,8 @@ public sealed partial class SettingsPage : Page
     public SettingsPage()
     {
         ViewModel = App.GetService<SettingsViewModel>();
+        Rules = App.GetService<NotificationSettingsViewModel>();
+        Commands = App.GetService<PcCommandsViewModel>();
         Sharing = App.GetService<SharingSettingsViewModel>();
         InitializeComponent();
 
@@ -34,12 +36,23 @@ public sealed partial class SettingsPage : Page
     /// </summary>
     public SharingSettingsViewModel Sharing { get; }
 
+    /// <summary>
+    /// Gets what the phone may start.
+    /// </summary>
+    public PcCommandsViewModel Commands { get; }
+
+    /// <summary>
+    /// Gets the notification rules and alerts.
+    /// </summary>
+    public NotificationSettingsViewModel Rules { get; }
+
     /// <inheritdoc/>
     protected override void OnNavigatedFrom(NavigationEventArgs e)
     {
         base.OnNavigatedFrom(e);
         ViewModel.Dispose();
         Sharing.Dispose();
+        Rules.Dispose();
     }
 
     private void OnPairClick(object sender, RoutedEventArgs e) => App.GetService<MainWindow>().ShowPairing();
@@ -94,6 +107,30 @@ public sealed partial class SettingsPage : Page
             ViewModel.SetIncomingFolder(folder.Path);
         }
     }
+
+    private async void OnChangeBackupFolderClick(object sender, RoutedEventArgs e)
+    {
+        var picker = new FolderPicker { SuggestedStartLocation = PickerLocationId.PicturesLibrary };
+        picker.FileTypeFilter.Add("*");
+        WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.GetService<MainWindow>()));
+
+        if (await picker.PickSingleFolderAsync() is { } folder)
+        {
+            ViewModel.SetBackupFolder(folder.Path);
+        }
+    }
+
+    private async void OnAddCommandClick(object sender, RoutedEventArgs e)
+    {
+        var kind = (string)((FrameworkElement)sender).Tag;
+        await EditCommandAsync(kind == "own" ? null : Commands.Ready(kind));
+    }
+
+    private async void OnEditCommandClick(object sender, RoutedEventArgs e) => await EditCommandAsync(((PcCommandItem)((FrameworkElement)sender).Tag).Entry);
+
+    private void OnRemoveCommandClick(object sender, RoutedEventArgs e) => Commands.Remove((PcCommandItem)((FrameworkElement)sender).Tag);
+
+    private async Task EditCommandAsync(Fenpo.Core.Commands.PcCommandEntry? entry) => await new PcCommandDialog(Commands, entry) { XamlRoot = XamlRoot, RequestedTheme = ActualTheme }.ShowAsync();
 
     private async void OnAddSharedFolderClick(object sender, RoutedEventArgs e)
     {

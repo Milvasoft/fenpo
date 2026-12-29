@@ -9,7 +9,9 @@ using Fenpo.Core.Channel;
 using Fenpo.Core.Media;
 using Fenpo.Core.Notifications;
 using Fenpo.Core.Pairing;
+using Fenpo.Core.Network;
 using Fenpo.Core.Settings;
+using Fenpo.Core.Transfers;
 using Fenpo.Transport;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -123,6 +125,7 @@ public partial class App : Application
                     sp.GetRequiredService<ILogger<JsonBleCounters>>()))
                 .AddSingleton(sp => PcCertificate.LoadOrCreate(Path.Combine(localFolder, "pc-certificate.pfx"), Environment.MachineName))
                 .AddSingleton(new PairingTokens())
+                .AddSingleton(new WaitingFiles(Path.Combine(localFolder, "waiting-files.json")))
                 .AddSingleton<FileTransferService>()
                 .AddHostedService(sp => sp.GetRequiredService<FileTransferService>())
                 .AddSingleton<ScreenMirrorService>()
@@ -149,6 +152,18 @@ public partial class App : Application
                 .AddSingleton<SentMessages>()
                 .AddSingleton<NotificationRouter>()
                 .AddHostedService(sp => sp.GetRequiredService<NotificationRouter>())
+                .AddHostedService<PhoneAlerts>()
+                .AddSingleton<PcCommandService>()
+                .AddHostedService(sp => sp.GetRequiredService<PcCommandService>())
+                .AddSingleton<WakeTargetService>()
+                .AddSingleton<IWakeTargets>(sp => sp.GetRequiredService<WakeTargetService>())
+                .AddHostedService(sp =>
+                {
+                    var wake = sp.GetRequiredService<WakeTargetService>();
+                    wake.Follow(sp.GetRequiredService<PhoneChannel>());
+                    return wake;
+                })
+                .AddSingleton<CaptureGuard>()
                 .AddHostedService<MediaBridge>()
                 .AddHostedService<LocalApiServer>()
                 .AddSingleton<CallService>()
@@ -167,6 +182,8 @@ public partial class App : Application
                 .AddTransient<ClipboardViewModel>()
                 .AddTransient<FilesViewModel>()
                 .AddTransient<SharingSettingsViewModel>()
+                .AddTransient<NotificationSettingsViewModel>()
+                .AddTransient<PcCommandsViewModel>()
                 .AddTransient<PhotosViewModel>()
                 .AddTransient<PairingViewModel>()
                 .AddTransient<ConnectionCheckViewModel>()
@@ -260,6 +277,7 @@ public partial class App : Application
 
         _mirrorWindow = new ScreenMirrorWindow(GetService<ScreenMirrorService>(), GetService<ThemeService>(), GetService<LocalizationService>(), GetService<ILogger<ScreenMirrorWindow>>());
         _mirrorWindow.Closed += (sender, e) => _mirrorWindow = null;
+        GetService<CaptureGuard>().Register(_mirrorWindow);
 
         if (askPhone)
         {
@@ -290,6 +308,9 @@ public partial class App : Application
         GetService<ILogger<App>>().LogInformation("Fenpo {Version} started from {BaseDirectory}", typeof(App).Assembly.GetName().Version, AppContext.BaseDirectory);
         _window = GetService<MainWindow>();
         _trayWindow = GetService<TrayWindow>();
+        var capture = GetService<CaptureGuard>();
+        capture.Register(_window);
+        capture.Register(_trayWindow);
         _trayWindow.OpenRequested += (sender, page) => ShowMainWindow(page);
 
         _trayIcon = GetService<TrayIconService>();

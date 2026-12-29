@@ -33,6 +33,7 @@ public sealed partial class NotificationsViewModel : ObservableObject, IDisposab
     private readonly NotificationRouter _router;
     private readonly AppIconService _icons;
     private readonly LocalizationService _localization;
+    private readonly ClipboardSync _clipboard;
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private readonly IPhoneStatusSource _status;
 
@@ -43,9 +44,11 @@ public sealed partial class NotificationsViewModel : ObservableObject, IDisposab
     /// <param name="router">Sends actions to the phone.</param>
     /// <param name="icons">App icons.</param>
     /// <param name="localization">Strings.</param>
+    /// <param name="clipboard">Takes copied codes.</param>
     /// <param name="status">Phone status, for the notice when the iPhone refuses notification access.</param>
-    public NotificationsViewModel(NotificationStore store, NotificationRouter router, AppIconService icons, LocalizationService localization, IPhoneStatusSource status)
+    public NotificationsViewModel(NotificationStore store, NotificationRouter router, AppIconService icons, LocalizationService localization, ClipboardSync clipboard, IPhoneStatusSource status)
     {
+        _clipboard = clipboard;
         _status = status;
         _status.Changed += OnStatusChanged;
         NotificationsRefused = IsRefused(status.Current);
@@ -90,6 +93,9 @@ public sealed partial class NotificationsViewModel : ObservableObject, IDisposab
 
     [RelayCommand]
     private Task PositiveAsync(string id) => _router.PerformActionAsync(id, positive: true);
+
+    [RelayCommand]
+    private void CopyCode(string code) => _clipboard.CopyPrivately(code);
 
     [RelayCommand]
     private async Task ClearAllAsync()

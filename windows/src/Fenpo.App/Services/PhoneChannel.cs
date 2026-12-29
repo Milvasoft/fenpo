@@ -78,6 +78,12 @@ public sealed class PhoneChannel(
     public PairedAppDevice? Phone => _connected.Values.FirstOrDefault(d => KindOf(HelloOf(d.DeviceId)) == _status.Active);
 
     /// <summary>
+    /// Gets a value indicating whether Fenpo on a phone like the one in use was connected to this PC once, so it can come
+    /// again.
+    /// </summary>
+    public bool KnowsPhone => _devices.All.Any(d => d.Platform == (_status.Active == PhoneKind.Android ? DevicePlatform.Android : DevicePlatform.Ios));
+
+    /// <summary>
     /// Gets a value indicating whether the phone is on either channel.
     /// </summary>
     public bool IsConnected => Phone is { } phone && (_wifiHellos.ContainsKey(phone.DeviceId) || _bleHellos.ContainsKey(phone.DeviceId));
@@ -346,6 +352,19 @@ public sealed class PhoneChannel(
     }
 
     /// <summary>
+    /// Sends a message to every phone that is on Wi‑Fi now, without asking one to come there.
+    /// </summary>
+    /// <param name="envelope">Message.</param>
+    /// <returns>A task that completes when it was sent.</returns>
+    public async Task SendOverWifiIfUpAsync(Envelope envelope)
+    {
+        foreach (var deviceId in _wifiHellos.Keys)
+        {
+            await _wifi.SendAsync(deviceId, envelope.Clone());
+        }
+    }
+
+    /// <summary>
     /// Answers a request on the channel it came on, so the phone can match <c>reply_to</c>; the other channel if that
     /// one is gone.
     /// </summary>
@@ -574,10 +593,10 @@ public sealed class PhoneChannel(
 
     private void OnMessage(ChannelMessage message)
     {
-        // Input into the PC and actions on it (keyboard and pointer, clipboard, URLs) come only from the phone in use.
+        // Input into the PC and actions on it (keyboard and pointer, clipboard, URLs, commands) come only from the phone in use.
         // Every paired phone keeps its bond and session, so without this check a phone the user no longer uses could
         // still drive the PC (FNP-WIN-05).
-        if (message.Envelope.BodyCase is Envelope.BodyOneofCase.PcInput or Envelope.BodyOneofCase.ClipboardRequest or Envelope.BodyOneofCase.Clipboard or Envelope.BodyOneofCase.OpenUrl
+        if (message.Envelope.BodyCase is Envelope.BodyOneofCase.PcInput or Envelope.BodyOneofCase.ClipboardRequest or Envelope.BodyOneofCase.Clipboard or Envelope.BodyOneofCase.OpenUrl or Envelope.BodyOneofCase.RunPcCommand
             && Phone?.DeviceId != message.Device.DeviceId)
         {
             _logger.LogWarning("{Phone} is not the phone in use: {Kind} ignored", message.Device.Name, message.Envelope.BodyCase);

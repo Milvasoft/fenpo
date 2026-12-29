@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Fenpo.App.Services;
 using Fenpo.Bluetooth;
 using Fenpo.Core.Devices;
+using Fenpo.Core.Proximity;
 using Fenpo.Core.Settings;
 using Microsoft.UI.Dispatching;
 using Microsoft.Windows.AppLifecycle;
@@ -24,6 +25,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private readonly LocalizationService _localization;
     private readonly IPhoneStatusSource _status;
     private readonly BluetoothHostedService _bluetooth;
+    private readonly ProximityLockService _proximity;
+    private readonly FileTransferService _transfers;
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private bool _loadingStartup;
 
@@ -34,8 +37,14 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     /// <param name="localization">Strings and the language restart state.</param>
     /// <param name="status">Phone status (device section).</param>
     /// <param name="bluetooth">Paired phones to choose the iPhone from.</param>
-    public SettingsViewModel(ISettingsStore settings, LocalizationService localization, IPhoneStatusSource status, BluetoothHostedService bluetooth)
+    /// <param name="proximity">Whether the proximity lock can work.</param>
+    /// <param name="transfers">Where the photo backup goes.</param>
+    public SettingsViewModel(ISettingsStore settings, LocalizationService localization, IPhoneStatusSource status, BluetoothHostedService bluetooth, ProximityLockService proximity, FileTransferService transfers)
     {
+        _transfers = transfers;
+        _transfers.Changed += OnTransfersChanged;
+        _proximity = proximity;
+        _proximity.StateChanged += OnProximityChanged;
         _settings = settings;
         _localization = localization;
         _status = status;
@@ -55,6 +64,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         PcInputEnabled = current.PcInputEnabled;
         ProximityLock = current.ProximityLock;
         FocusSync = current.FocusSync;
+        PhotoBackup = current.PhotoBackup;
+        ApplyProximity();
+        ApplyBackup();
         RestartPending = localization.RestartPending;
         StartupHint = localization.GetString("Settings_StartupHint");
         IncomingFolder = current.IncomingFolder ?? DefaultIncomingFolder;
@@ -240,6 +252,30 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     public partial bool ProximityLock { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether the PC takes the phone's photo backup.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool PhotoBackup { get; set; }
+
+    /// <summary>
+    /// Gets or sets where the backup goes and what came since Fenpo started.
+    /// </summary>
+    [ObservableProperty]
+    public partial string BackupDetail { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets why the PC would not lock right now, or empty.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasProximityNotice))]
+    public partial string ProximityNotice { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets a value indicating whether <see cref="ProximityNotice"/> shows.
+    /// </summary>
+    public bool HasProximityNotice => ProximityNotice.Length > 0;
+
+    /// <summary>
     /// Gets or sets a value indicating whether Fenpo goes quiet during a phone Focus.
     /// </summary>
     [ObservableProperty]
@@ -265,7 +301,11 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     partial void OnPcInputEnabledChanged(bool value) => _settings.Update(s => s with { PcInputEnabled = value });
 
-    partial void OnProximityLockChanged(bool value) => _settings.Update(s => s with { ProximityLock = value });
+    partial void OnProximityLockChanged(bool value)
+    {
+        _settings.Update(s => s with { ProximityLock = value });
+        ApplyProximity();
+    }
 
     partial void OnFocusSyncChanged(bool value) => _settings.Update(s => s with { FocusSync = value });
 
@@ -325,6 +365,18 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     {
         _status.Changed -= OnStatusChanged;
         _bluetooth.ChoicesChanged -= OnChoicesChanged;
+        _proximity.StateChanged -= OnProximityChanged;
+        _transfers.Changed -= OnTransfersChanged;
+    }
+
+    /// <summary>
+    /// Saves the folder of the photo backup.
+    /// </summary>
+    /// <param name="path">Folder path.</param>
+    public void SetBackupFolder(string path)
+    {
+        _settings.Update(s => s with { PhotoBackupFolder = path });
+        ApplyBackup();
     }
 
     /// <summary>
@@ -349,8 +401,23 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         ? _localization.Format("Settings_DeviceModelState", model, PhoneStatusText.State(status, _localization))
         : PhoneStatusText.State(status, _localization);
 
+    partial void OnPhotoBackupChanged(bool value) => _settings.Update(s => s with { PhotoBackup = value });
+
+    private void OnTransfersChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(ApplyBackup);
+
+    private void ApplyBackup() => BackupDetail = _transfers.BackedUpCount is > 0 and var count ? _localization.Format("Backup_Came", _transfers.BackupFolder, count) : _transfers.BackupFolder;
+
+    private void OnProximityChanged(object? sender, ProximityState state) => _dispatcher.TryEnqueue(ApplyProximity);
+
+    private void ApplyProximity()
+    {
+        var readiness = ProximityLock ? _proximity.Check(_bluetooth.ChannelState) : ProximityReadiness.Ready;
+        ProximityNotice = readiness == ProximityReadiness.Ready ? string.Empty : _localization.GetString($"Proximity_{readiness}");
+    }
+
     private void ApplyStatus(PhoneStatus status)
     {
+        ApplyProximity();
         IsPaired = status.State != PhoneConnectionState.NotPaired;
         var other = _status.StatusOf(_status.Active == PhoneKind.Iphone ? PhoneKind.Android : PhoneKind.Iphone);
         var twoPhones = IsPaired && other.State != PhoneConnectionState.NotPaired;

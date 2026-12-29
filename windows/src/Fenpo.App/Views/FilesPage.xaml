@@ -12,7 +12,8 @@
             <controls:NeedsAppBanner x:Uid="Files_NeedsApp" Visibility="{x:Bind ViewModel.NeedsApp, Mode=OneWay}" />
 
             <!-- Design "Dosyalar ve fotoğraflar": drop area, transfers, recent photos. -->
-            <StackPanel Spacing="16" Opacity="{x:Bind ViewModel.ContentOpacity, Mode=OneWay}" IsHitTestVisible="{x:Bind ViewModel.AppConnected, Mode=OneWay}">
+            <StackPanel Spacing="16">
+                <!-- Works without the phone too: files wait for one that is paired. -->
                 <Grid MinHeight="96" AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop">
                     <Rectangle RadiusX="8" RadiusY="8" Stroke="{ThemeResource FenpoTextTertiaryBrush}" StrokeThickness="1.5" StrokeDashArray="4,3" Fill="{ThemeResource FenpoCardSecondaryBrush}" />
                     <Grid Padding="20,16" ColumnSpacing="16">
@@ -28,7 +29,7 @@
                             <TextBlock x:Uid="Files_DropTitle" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" TextWrapping="Wrap" />
                             <TextBlock x:Uid="Files_DropHint" Style="{StaticResource FenpoSecondaryTextStyle}" TextWrapping="Wrap" />
                         </StackPanel>
-                        <Button Grid.Column="2" x:Uid="Files_Pick" Style="{StaticResource AccentButtonStyle}" VerticalAlignment="Center" IsEnabled="{x:Bind ViewModel.AppConnected, Mode=OneWay}" Click="OnPickClick" />
+                        <Button Grid.Column="2" x:Uid="Files_Pick" Style="{StaticResource AccentButtonStyle}" VerticalAlignment="Center" Click="OnPickClick" />
                     </Grid>
                 </Grid>
 
@@ -73,7 +74,7 @@
                 </Border>
 
                 <!-- Design "Son fotoğraflar": the phone's library, newest first; drag one to a folder. -->
-                <Border Style="{StaticResource FenpoCardStyle}">
+                <Border Style="{StaticResource FenpoCardStyle}" Opacity="{x:Bind ViewModel.ContentOpacity, Mode=OneWay}" IsHitTestVisible="{x:Bind ViewModel.AppConnected, Mode=OneWay}">
                     <StackPanel Padding="16,14" Spacing="8">
                         <Grid>
                             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -84,6 +85,20 @@
                                 <ProgressRing IsActive="{x:Bind Photos.IsLoading, Mode=OneWay}" Width="16" Height="16" />
                                 <HyperlinkButton x:Uid="Files_PhotosRefresh" Padding="4,0" Command="{x:Bind Photos.RefreshCommand}" />
                             </StackPanel>
+                        </Grid>
+                        <Grid ColumnSpacing="8" Visibility="{x:Bind Photos.CanFilter, Mode=OneWay}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Uid="Photos_AlbumBox" Width="240" ItemsSource="{x:Bind Photos.Albums}" DisplayMemberPath="Title" SelectedItem="{x:Bind Photos.Album, Mode=TwoWay}" />
+                            <ComboBox Grid.Column="1" x:Uid="Photos_KindBox" Width="150" SelectedIndex="{x:Bind Photos.KindIndex, Mode=TwoWay}">
+                                <ComboBoxItem x:Uid="Photos_KindAll" />
+                                <ComboBoxItem x:Uid="Photos_KindPhotos" />
+                                <ComboBoxItem x:Uid="Photos_KindVideos" />
+                            </ComboBox>
+                            <TextBox Grid.Column="2" x:Uid="Photos_SearchBox" Width="240" HorizontalAlignment="Left" Text="{x:Bind Photos.Query, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                         </Grid>
                         <TextBlock Text="{x:Bind Photos.Notice, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" Visibility="{x:Bind Photos.HasNotice, Mode=OneWay}" />
                         <GridView ItemsSource="{x:Bind Photos.Items}" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnPhotoClick" CanDragItems="True" DragItemsStarting="OnPhotosDragStarting" Visibility="{x:Bind Photos.HasItems, Mode=OneWay}">

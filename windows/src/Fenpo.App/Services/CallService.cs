@@ -49,6 +49,7 @@ public sealed class CallService(
     {
         _dispatcher = dispatcher;
         _island = new IslandWindow();
+        App.GetService<CaptureGuard>().Register(_island);
         _island.Responded += (sender, answer) => _ = RespondAsync(answer);
     }
 

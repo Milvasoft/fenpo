@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using Fenpo.Core.Channel;
 using Fenpo.Core.Devices;
 
 namespace Fenpo.Core.Network;
@@ -29,6 +30,9 @@ public enum CheckSubject
 
     /// <summary>Fenpo on the phone.</summary>
     PhoneApp,
+
+    /// <summary>Whether both sides run a Fenpo of the same age.</summary>
+    Version,
 
     /// <summary>The phone's notifications.</summary>
     Notifications,
@@ -162,6 +166,12 @@ public enum CheckResult
     /// <summary>The iPhone is used without the app.</summary>
     AppNotUsed,
 
+    /// <summary>Fenpo on the phone is older and lacks features.</summary>
+    PhoneIsOlder,
+
+    /// <summary>Fenpo on the PC is older and lacks features.</summary>
+    PcIsOlder,
+
     /// <summary>Notifications arrive.</summary>
     NotificationsGood,
 
@@ -256,6 +266,9 @@ public sealed record ConnectionFacts
     /// <summary>Gets how long the phone took to answer over Wi‑Fi the last time it was asked.</summary>
     public TimeSpan? RoundTrip { get; init; }
 
+    /// <summary>Gets which side runs an older Fenpo, as far as the phone's Hello tells.</summary>
+    public OlderSide Older { get; init; }
+
     /// <summary>Gets when each subject last worked since Fenpo started.</summary>
     public IReadOnlyDictionary<CheckSubject, DateTimeOffset> LastGood { get; init; } = new Dictionary<CheckSubject, DateTimeOffset>();
 }
@@ -302,6 +315,12 @@ public static class ConnectionCheck
         }
 
         lines.Add(App(facts));
+
+        if (facts.Older != OlderSide.None)
+        {
+            lines.Add(new(CheckSubject.Version, CheckState.Warning, facts.Older == OlderSide.Phone ? CheckResult.PhoneIsOlder : CheckResult.PcIsOlder));
+        }
+
         lines.Add(Notifications(facts));
         lines.Add(facts.Phone.MessagesAvailable ? new(CheckSubject.Messages, CheckState.Good, CheckResult.MessagesGood) : new(CheckSubject.Messages, CheckState.Neutral, CheckResult.MessagesOff));
         return [.. lines.Select(l => l.State != CheckState.Good && facts.LastGood.TryGetValue(l.Subject, out var at) ? l with { LastGood = at } : l)];

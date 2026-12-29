@@ -100,6 +100,7 @@ public sealed partial class FilesViewModel : ObservableObject, IDisposable
     {
         SendFilesResult.Started => string.Empty,
         SendFilesResult.NothingToSend => _localization.GetString("Files_NothingToSend"),
+        SendFilesResult.Queued => _localization.GetString("Files_Queued"),
         SendFilesResult.Unsupported => _localization.GetString("Files_Unsupported"),
         SendFilesResult.NeedsWifi => _localization.GetString("Files_NeedsWifi"),
         _ => _localization.GetString("Files_NotConnected"),
@@ -230,6 +231,8 @@ public sealed partial class TransferRowViewModel : ObservableObject
         {
             (FileTransferState.Waiting, false) => _localization.GetString("Files_WaitingPhone"),
             (FileTransferState.Waiting, true) => _localization.GetString("Files_WaitingData"),
+            (FileTransferState.Queued, _) => _localization.GetString("Files_WaitsForPhone"),
+            (FileTransferState.Paused, _) => _localization.Format("Files_Paused", done, total),
             (FileTransferState.InProgress, false) => _localization.Format("Files_Sending", done, total),
             (FileTransferState.InProgress, true) => _localization.Format("Files_Receiving", done, total),
             (FileTransferState.Completed, false) => _localization.Format("Files_Sent", total),
@@ -239,13 +242,13 @@ public sealed partial class TransferRowViewModel : ObservableObject
             (_, false) => _localization.GetString("Files_SendFailed"),
             _ => _localization.GetString("Files_ReceiveFailed"),
         };
-        ShowProgress = t.State is FileTransferState.InProgress;
+        ShowProgress = t.State is FileTransferState.InProgress or FileTransferState.Paused;
         Progress = t.TotalBytes == 0 ? 0 : t.BytesDone * 100.0 / t.TotalBytes;
         Status = t.State == FileTransferState.Completed ? _localization.GetString("Files_Done") : string.Empty;
         // A sent file has no button: "Retry" next to a finished transfer reads as a failure.
         ActionText = t.State switch
         {
-            FileTransferState.Waiting or FileTransferState.InProgress => _localization.GetString("Files_Cancel"),
+            _ when !t.IsFinished => _localization.GetString("Files_Cancel"),
             FileTransferState.Completed => t.Incoming ? _localization.GetString("Files_Show") : string.Empty,
             _ when !t.Incoming && t.SourcePaths.All(File.Exists) => _localization.GetString("Files_Retry"),
             _ => string.Empty,
@@ -257,7 +260,7 @@ public sealed partial class TransferRowViewModel : ObservableObject
     {
         switch (Transfer.State)
         {
-            case FileTransferState.Waiting or FileTransferState.InProgress:
+            case var _ when !Transfer.IsFinished:
                 await _service.CancelAsync(Transfer);
                 break;
             case FileTransferState.Completed when Transfer.Incoming:

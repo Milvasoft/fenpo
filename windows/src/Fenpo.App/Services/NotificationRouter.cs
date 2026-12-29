@@ -23,6 +23,7 @@ public sealed class NotificationRouter(
     ISettingsStore settings,
     LocalizationService localization,
     IPhoneStatusSource status,
+    ClipboardSync clipboard,
     ILogger<NotificationRouter> logger) : IHostedService
 {
     private const string _group = "phone";
@@ -33,6 +34,7 @@ public sealed class NotificationRouter(
     private readonly ISettingsStore _settings = settings;
     private readonly LocalizationService _localization = localization;
     private readonly IPhoneStatusSource _status = status;
+    private readonly ClipboardSync _clipboard = clipboard;
     private readonly ILogger<NotificationRouter> _logger = logger;
     private CancellationTokenSource? _dropDetached;
 
@@ -110,7 +112,24 @@ public sealed class NotificationRouter(
     {
         var notification = stored.Notification;
 
-        if (!_settings.Current.ShowNotifications || notification.Category == NotificationCategory.IncomingCall)
+        if (notification.Category == NotificationCategory.IncomingCall)
+        {
+            return;
+        }
+
+        if (_settings.Current.PhoneApps.All(a => a.AppId != notification.AppId))
+        {
+            _settings.Update(s => NotificationRules.Remember(s, notification.AppId, notification.AppName));
+        }
+
+        var code = OneTimeCode.Find(notification.Title, $"{notification.Subtitle}\n{notification.Message}");
+
+        if (code is not null && _settings.Current.CopyCodes)
+        {
+            _clipboard.CopyPrivately(code);
+        }
+
+        if (!_settings.Current.ShowNotifications)
         {
             return;
         }
@@ -121,8 +140,21 @@ public sealed class NotificationRouter(
             return;
         }
 
+        var show = NotificationRules.Decide(_settings.Current, notification.AppId, TimeOnly.FromDateTime(DateTime.Now));
+
+        if (show == NotificationShow.ListOnly)
+        {
+            return;
+        }
+
         try
         {
+            if (show == NotificationShow.WithoutText)
+            {
+                await ShowWithoutTextAsync(stored, code);
+                return;
+            }
+
             var builder = new AppNotificationBuilder()
                 .AddText(string.IsNullOrEmpty(notification.Title) ? notification.AppName : notification.Title)
                 .AddText(string.IsNullOrEmpty(notification.Subtitle) ? notification.Message : $"{notification.Subtitle}\n{notification.Message}")
@@ -145,9 +177,14 @@ public sealed class NotificationRouter(
                 builder.SetAppLogoOverride(new Uri(icon), AppNotificationImageCrop.Default);
             }
 
+            if (code is not null)
+            {
+                builder.AddButton(CopyButton(_localization.Format(_settings.Current.CopyCodes ? "Notification_CopiedCode" : "Notification_CopyCode", code), code));
+            }
+
             if (notification.Actions.Count > 0)
             {
-                AddPhoneActions(builder, notification, stored.Id);
+                AddPhoneActions(builder, notification, stored.Id, room: code is null ? 4 : 3);
             }
             else if (notification.PositiveActionLabel is { } positive)
             {
@@ -169,9 +206,48 @@ public sealed class NotificationRouter(
         }
     }
 
+    private static AppNotificationButton CopyButton(string label, string text) => new AppNotificationButton(label).AddArgument("action", "copy").AddArgument("text", text);
+
+    // For screens others can see: the app's name and icon, nothing of what it says. The code stays off the button too.
+    private async Task ShowWithoutTextAsync(StoredNotification stored, string? code)
+    {
+        var builder = new AppNotificationBuilder()
+            .AddText(stored.Notification.AppName)
+            .AddText(_localization.GetString("Notification_HiddenText"))
+            .SetTag(stored.Id)
+            .SetGroup(_group);
+
+        if (await _icons.GetIconPathAsync(stored.Notification.AppId) is { } icon)
+        {
+            builder.SetAppLogoOverride(new Uri(icon), AppNotificationImageCrop.Default);
+        }
+
+        if (code is not null)
+        {
+            builder.AddButton(CopyButton(_localization.GetString("Notification_CopyHiddenCode"), code));
+        }
+
+        var notification = builder.BuildNotification();
+        notification.ExpiresOnReboot = true;
+        AppNotificationManager.Default.Show(notification);
+    }
+
+    // A reply that did not reach the phone is not lost: it stays in a notification that can send it again.
+    private void ShowReplyFailed(string id, int index, string reply)
+    {
+        var notification = new AppNotificationBuilder()
+            .AddText(_localization.GetString("Notification_ReplyFailed"))
+            .AddText(reply)
+            .AddButton(new AppNotificationButton(_localization.GetString("Notification_ReplyAgain")).AddArgument("action", "run").AddArgument("index", index.ToString(CultureInfo.InvariantCulture)).AddArgument("id", id).AddArgument("again", reply))
+            .AddButton(CopyButton(_localization.GetString("Notification_CopyReply"), reply))
+            .SetTag("reply-" + id)
+            .BuildNotification();
+        AppNotificationManager.Default.Show(notification);
+    }
+
     // Android's own buttons: the first reply action gets a text box, the others plain buttons; Windows shows at most
-    // five buttons, one of which stays for "Clear".
-    private void AddPhoneActions(AppNotificationBuilder builder, PhoneNotification notification, string id)
+    // five buttons, one of which stays for "Clear" and one for a code.
+    private void AddPhoneActions(AppNotificationBuilder builder, PhoneNotification notification, string id, int room)
     {
         var reply = notification.Actions.FirstOrDefault(a => a.AcceptsReply);
 
@@ -181,7 +257,7 @@ public sealed class NotificationRouter(
             builder.AddButton(new AppNotificationButton(reply.Title).AddArgument("action", "run").AddArgument("index", reply.Index.ToString(CultureInfo.InvariantCulture)).AddArgument("id", id).SetInputId("reply"));
         }
 
-        foreach (var action in notification.Actions.Where(a => !a.AcceptsReply).Take(reply is null ? 4 : 3))
+        foreach (var action in notification.Actions.Where(a => !a.AcceptsReply).Take(reply is null ? room : room - 1))
         {
             builder.AddButton(new AppNotificationButton(action.Title).AddArgument("action", "run").AddArgument("index", action.Index.ToString(CultureInfo.InvariantCulture)).AddArgument("id", id));
         }
@@ -246,6 +322,12 @@ public sealed class NotificationRouter(
             return;
         }
 
+        if (arguments.TryGetValue("action", out var copy) && copy == "copy" && arguments.TryGetValue("text", out var copied))
+        {
+            _clipboard.CopyPrivately(copied);
+            return;
+        }
+
         if (!arguments.TryGetValue("action", out var action) || !arguments.TryGetValue("id", out var id))
         {
             // A click on the notification itself, not on one of its buttons.
@@ -257,9 +339,15 @@ public sealed class NotificationRouter(
         {
             var key = _store.KeyOf(id);
             var index = arguments.TryGetValue("index", out var text) && int.TryParse(text, CultureInfo.InvariantCulture, out var parsed) ? parsed : -1;
-            var reply = userInput.TryGetValue("reply", out var typed) && typed.Length > 0 ? typed : null;
+            var reply = userInput.TryGetValue("reply", out var typed) && typed.Length > 0 ? typed : arguments.TryGetValue("again", out var again) ? again : null;
             var ran = key is not null && index >= 0 && await _source.RunActionAsync(key, index, reply);
             _logger.LogInformation("Toast phone action {Index} on {Id}: {Sent}", index, id, ran.ToString(CultureInfo.InvariantCulture));
+
+            if (!ran && reply is not null)
+            {
+                ShowReplyFailed(id, index, reply);
+            }
+
             return;
         }
 

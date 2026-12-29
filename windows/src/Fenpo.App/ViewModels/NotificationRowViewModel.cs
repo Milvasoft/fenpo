@@ -28,6 +28,7 @@ public sealed class NotificationRowViewModel
         Category = notification.Category;
         CanDismiss = notification.NegativeActionLabel is not null && stored.Key is not null;
         PositiveLabel = stored.Key is null ? null : notification.PositiveActionLabel;
+        Code = OneTimeCode.Find(notification.Title, $"{notification.Subtitle}\n{notification.Message}");
         AppIcon = iconPath is null ? null : new BitmapImage(new Uri(iconPath));
         AppInitial = Avatar.Initial(AppName);
         AppBrush = Avatar.Fill(AppId);
@@ -64,6 +65,15 @@ public sealed class NotificationRowViewModel
 
     /// <summary>Gets a value indicating whether a positive action exists.</summary>
     public bool HasPositive => PositiveLabel is not null;
+
+    /// <summary>Gets the one-time code in the notification, if there is one.</summary>
+    public string? Code { get; }
+
+    /// <summary>Gets a value indicating whether there is a code to copy.</summary>
+    public bool HasCode => Code is not null;
+
+    /// <summary>Gets a value indicating whether any button shows.</summary>
+    public bool HasButtons => CanDismiss || HasCode;
 
     /// <summary>Gets the app icon, or null to draw the initial.</summary>
     public ImageSource? AppIcon { get; }

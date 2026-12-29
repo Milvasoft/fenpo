@@ -5,6 +5,7 @@ using System.Threading.Channels;
 using Fenpo.Bluetooth.Status;
 using Fenpo.Core.Channel;
 using Fenpo.Core.Devices;
+using Fenpo.Core.Network;
 using Fenpo.Protocol.V1;
 using Microsoft.Extensions.Logging;
 using Windows.Devices.Bluetooth;
@@ -23,6 +24,7 @@ public sealed class FenpoGattServer(
     IBleCounters counters,
     PcIdentity identity,
     PhoneStatusTracker status,
+    IWakeTargets wake,
     ILogger<FenpoGattServer> logger) : IAsyncDisposable
 {
     /// <summary>Fenpo service (protocol/README.md).</summary>
@@ -38,6 +40,7 @@ public sealed class FenpoGattServer(
     private readonly IBleCounters _counters = counters;
     private readonly PcIdentity _identity = identity;
     private readonly PhoneStatusTracker _status = status;
+    private readonly IWakeTargets _wake = wake;
     private readonly ILogger<FenpoGattServer> _logger = logger;
     private static readonly TimeSpan _advertisingCheck = TimeSpan.FromSeconds(30);
 
@@ -148,6 +151,7 @@ public sealed class FenpoGattServer(
     private void TakeDown()
     {
         _status.Changed -= OnPhoneStatusChanged;
+        _wake.Changed -= OnWakeTargetsChanged;
         _advertisingWatch?.Dispose();
         _advertisingWatch = null;
         var provider = _provider;
@@ -239,6 +243,7 @@ public sealed class FenpoGattServer(
         provider.StartAdvertising(_advertising);
         _advertisingWatch = new Timer(_ => KeepAdvertising(), null, _advertisingCheck, _advertisingCheck);
         _status.Changed += OnPhoneStatusChanged;
+        _wake.Changed += OnWakeTargetsChanged;
         _logger.LogInformation("Fenpo BLE channel advertised");
         return true;
     }
@@ -483,14 +488,13 @@ public sealed class FenpoGattServer(
         }
     }
 
-    private PcStatus CurrentPcStatus() => new()
-    {
-        // What the PC gets over Bluetooth is the iPhone's (ANCS, MAP); Fenpo on the iPhone is who asks.
-        NotificationsSubscribed = _status.StatusOf(PhoneKind.Iphone).NotificationsAvailable,
-        MessagesAvailable = _status.StatusOf(PhoneKind.Iphone).MessagesAvailable,
-    };
+    private PcStatus CurrentPcStatus() => PcStatusMessage.Create(_status, _wake);
 
-    private void OnPhoneStatusChanged(object? sender, PhoneStatus phoneStatus)
+    private void OnWakeTargetsChanged(object? sender, EventArgs e) => SendPcStatusIfChanged();
+
+    private void OnPhoneStatusChanged(object? sender, PhoneStatus phoneStatus) => SendPcStatusIfChanged();
+
+    private void SendPcStatusIfChanged()
     {
         var current = CurrentPcStatus();
 

@@ -597,7 +597,7 @@ public sealed class ControlServerTests : IAsyncLifetime
     {
         public TaskCompletionSource<(PairedAppDevice Device, string TransferId, string Bytes)> Received { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        public async Task HandleAsync(PairedAppDevice device, string transferId, Stream stream, CancellationToken cancellationToken)
+        public async Task HandleAsync(PairedAppDevice device, string transferId, ulong offset, Stream stream, CancellationToken cancellationToken)
         {
             var buffer = new byte[5];
             await stream.ReadExactlyAsync(buffer, cancellationToken);

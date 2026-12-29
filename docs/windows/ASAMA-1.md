@@ -32,6 +32,8 @@
 | Fenpo BLE kanalı (③) | Bitti: GATT sunucusu, AES-GCM mühürleme, parçalama, Hello/PcStatus/Ping. Testli, iPhone uygulamasıyla uçtan uca çalışıyor |
 | Wi‑Fi eşleşmesi ve kontrol kanalı (④) | Bitti: P-256 sertifika (DPAPI), TLS 1.3 karşılıklı sertifika, QR ve tek kullanımlık token, sertifika sabitleme, DNS-SD, QR ekranı. S5 senaryoları ürün sunucusuna karşı testli (loopback), iPhone uygulamasıyla çalışıyor. Defender: S5 ikili dosyası Microsoft'a yanlış alarm olarak gönderildi |
 | PC bildirimleri telefonda, PC klasörleri telefonda, telefonun fotoğrafları PC'de, hotspot | Bitti (protokol `a8d0d98`), iki telefonla uçtan uca denendi (17 Ekim) |
+| Kopan aktarımın devamı, bekleyen dosyalar, fotoğraf yedeği, albümler, PC komutları, ağdan uyandırma | Kod bitti; sahte telefonla loopback üzerinden uçtan uca denendi (29 Aralık), gerçek telefonla denenmedi (W41–W47) |
+| Doğrulama kodu, bildirim kuralları, sessiz saatler, pil ve uzaklık uyarısı, ekran paylaşımında gizleme | Kod bitti, cihazda denenmedi (W37–W40) |
 | Dosya Gezgini sağ tık "Fenpo ile telefona gönder" | Bitti (`Fenpo.ShellExtension`, Native AOT, paketli COM); menüden denendi (17 Ekim) |
 | LocalSend v2 | Bitti: görünme, kabul/ret bildirimi, alma; testli (HTTPS istemciyle), gerçek bir LocalSend uygulamasından alma denendi (17 Ekim). Bilgisayardan LocalSend cihazına gönderme yok |
 | Aramada PC'de zil, animasyonlu ada | Bitti, iki temada ve iki dilde kontrol edildi, gerçek aramayla denendi (17 Ekim) |

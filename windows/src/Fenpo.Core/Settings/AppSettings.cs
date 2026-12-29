@@ -1,3 +1,4 @@
+using Fenpo.Core.Commands;
 using Fenpo.Core.Devices;
 
 namespace Fenpo.Core.Settings;
@@ -47,6 +48,51 @@ public sealed record AppSettings
     /// Gets a value indicating whether iPhone notifications appear as Windows notifications.
     /// </summary>
     public bool ShowNotifications { get; init; } = true;
+
+    /// <summary>
+    /// Gets the phone apps that showed a notification, and how each one's appear.
+    /// </summary>
+    public IReadOnlyList<Notifications.PhoneAppRule> PhoneApps { get; init; } = [];
+
+    /// <summary>
+    /// Gets a value indicating whether Windows notifications only name the app, for screens others can see.
+    /// </summary>
+    public bool HideNotificationText { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether no Windows notifications appear between <see cref="QuietFrom"/> and <see cref="QuietTo"/>.
+    /// </summary>
+    public bool QuietHours { get; init; }
+
+    /// <summary>
+    /// Gets when the quiet hours start.
+    /// </summary>
+    public TimeOnly QuietFrom { get; init; } = new(22, 0);
+
+    /// <summary>
+    /// Gets when the quiet hours end.
+    /// </summary>
+    public TimeOnly QuietTo { get; init; } = new(8, 0);
+
+    /// <summary>
+    /// Gets a value indicating whether a one-time code goes to the clipboard by itself; otherwise a button copies it.
+    /// </summary>
+    public bool CopyCodes { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether Fenpo says when the phone's battery is low.
+    /// </summary>
+    public bool LowBatteryAlert { get; init; } = true;
+
+    /// <summary>
+    /// Gets a value indicating whether Fenpo says when the phone has been away for a while.
+    /// </summary>
+    public bool AwayAlert { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether Fenpo's windows are left out of screen sharing and screenshots.
+    /// </summary>
+    public bool HideFromCapture { get; init; }
 
     /// <summary>
     /// Gets a value indicating whether incoming calls appear in the island.
@@ -110,6 +156,17 @@ public sealed record AppSettings
     public string? IncomingFolder { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether the PC takes the photos and videos the phone backs up. The switch that starts it
+    /// is on the phone.
+    /// </summary>
+    public bool PhotoBackup { get; init; } = true;
+
+    /// <summary>
+    /// Gets the folder of the photo backup, or null for Pictures\Fenpo.
+    /// </summary>
+    public string? PhotoBackupFolder { get; init; }
+
+    /// <summary>
     /// Gets the Bluetooth LE device id of the phone Fenpo uses, or null to pick the paired iPhone by itself.
     /// </summary>
     public string? PhoneDeviceId { get; init; }
@@ -148,6 +205,11 @@ public sealed record AppSettings
     /// Gets the apps that showed notifications on the PC, and whether each one's go to the phone.
     /// </summary>
     public IReadOnlyList<PcNotificationApp> PcNotificationApps { get; init; } = [];
+
+    /// <summary>
+    /// Gets what the phone in use can start on this PC. Empty until the user adds something.
+    /// </summary>
+    public IReadOnlyList<PcCommandEntry> PcCommands { get; init; } = [];
 
     /// <summary>
     /// Gets the PC folders the phone can browse (its Files app, Android's file picker).

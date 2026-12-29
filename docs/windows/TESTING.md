@@ -44,6 +44,19 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W34 | Bağlantı kontrolü, "Ortak" ağ | **İzin ver**, yönetici onayı | Satır yeşile döner, telefon Wi‑Fi'den bağlanır; kural yalnızca yerel ağa açıktır | — |
 | W35 | Sonuç ekranı | **Dene: telefonu çaldır** | Telefon birkaç saniye çalar ve durur | — |
 | W36 | Görev çubuğu | Telefonu uzaklaştır | Simge soluklaşır, dönünce eski hâline gelir | — |
+| W37 | Bildirimler | Telefona doğrulama kodu olan bir SMS gönder | Windows bildiriminde "Kodu kopyala" düğmesi; yapıştırınca yalnızca kod gelir, Win+V listesinde ve telefonda yoktur | — |
+| W38 | Ayarlar › Bildirimler ve uyarılar | Bir uygulamayı **Yalnızca Fenpo'da**, birini **İçeriği gizle** yap; sessiz saatleri şimdiye ayarla | Kurala göre bildirim çıkmaz ya da yalnızca adı görünür; hepsi Fenpo'daki listede; arama yine çıkar | — |
+| W39 | Ayarlar › Bildirimler ve uyarılar | Telefonun pili %20'nin altına insin; telefonu 2 dakikadan uzun uzaklaştır (uyarı açık) | Her biri için bir uyarı; şarja takılıp yeniden düşmeden tekrarlanmaz | — |
+| W40 | Ayarlar › Fenpo'yu ekran paylaşımında gizle | Aç, Teams ya da OBS ile ekranı paylaş | Fenpo pencereleri karşı tarafta görünmez, kendi ekranında görünür | — |
+| W41 | Dosyalar | Telefona birkaç GB'lık dosya gönderirken telefonun Wi‑Fi'sini kapat, 1 dakika sonra aç; aynısını telefondan PC'ye yap | İki yönde de "Bağlantı koptu…" yazar, telefon dönünce kaldığı yerden sürer, dosya açılır | — |
+| W42 | Dosyalar | Telefonda Fenpo kapalıyken dosya bırak, Fenpo'yu PC'de kapatıp aç, sonra telefonda aç | Dosya "Telefon bağlanınca gidecek" diye durur ve telefon bağlanınca gider | — |
+| W43 | Pano | Telefon uzaktayken PC'de metin kopyala, 5 dakika içinde bağla | Metin telefona gelir; daha geç bağlanınca gelmez | — |
+| W44 | Telefonda fotoğraf yedeği | Aç, yeni bir fotoğraf ve video çek | Resimler\Fenpo\yıl\ay altına çekim tarihiyle gelir; ikinci kez gelmez; PC'de kapatınca telefon bekler | — |
+| W45 | Dosyalar › Son fotoğraflar | Albüm seç, yalnızca videoları göster, dosya adında ara | Liste seçime uyar; "Daha fazla göster" aynı seçimle sürer | — |
+| W46 | Ayarlar › Telefondan başlatılan komutlar | Not Defteri'ni ve uykuyu ekle, telefondan başlat; bilgisayarı kilitleyip yeniden dene | Çalışır; kilitliyken yalnızca izin verilen çalışır, telefonda nedeni yazar | — |
+| W47 | Uyandırma | Bilgisayarı uyut, telefondan uyandır (kablolu ağ, sonra Wi‑Fi) | Ağdan uyandırma açık olan bağdaştırıcıyla uyanır | — |
+| W48 | Ayarlar › Yakınlık kilidi | Bilgisayarda Bluetooth'u kapat | Ayarın altında neden çalışmayacağı yazar, açınca yazı kalkar | — |
+| W49 | Bildirimler (Android) | Telefonun bağlantısını kes, bildirimden yanıt yaz | "Yanıtın gönderilemedi" bildirimi metni saklar, **Yeniden gönder** bağlanınca çalışır | — |
 
 ## Aramalar
 

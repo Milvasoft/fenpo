@@ -20,9 +20,10 @@
                 <StackPanel Grid.Column="1">
                     <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />
                     <TextBlock Text="{x:Bind Message}" FontSize="13" Foreground="{ThemeResource FenpoTextSecondaryBrush}" TextWrapping="Wrap" MaxLines="4" />
-                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,8,0,0" Visibility="{x:Bind CanDismiss}">
+                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,8,0,0" Visibility="{x:Bind HasButtons}">
+                        <Button x:Uid="Notification_CopyCodeButton" Tag="{x:Bind Code}" Visibility="{x:Bind HasCode}" Click="OnCopyCodeClick" />
                         <Button Content="{x:Bind PositiveLabel}" Tag="{x:Bind Id}" Visibility="{x:Bind HasPositive}" Click="OnPositiveClick" />
-                        <Button x:Uid="Notification_DismissButton" Tag="{x:Bind Id}" Click="OnDismissClick" />
+                        <Button x:Uid="Notification_DismissButton" Tag="{x:Bind Id}" Visibility="{x:Bind CanDismiss}" Click="OnDismissClick" />
                     </StackPanel>
                 </StackPanel>
                 <TextBlock Grid.Column="2" Text="{x:Bind Time}" Style="{StaticResource FenpoCaptionTextStyle}" />

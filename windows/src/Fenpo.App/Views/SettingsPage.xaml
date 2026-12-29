@@ -181,6 +181,149 @@
                             </StackPanel>
                             <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.PcInputEnabled, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Settings_PcInputToggle" />
                         </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xED1A;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Settings_HideCapture" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Uid="Settings_HideCaptureHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="3" IsOn="{x:Bind Rules.HideFromCapture, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Settings_HideCaptureToggle" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Notifications: rules, codes and alerts about the phone -->
+            <StackPanel>
+                <TextBlock x:Uid="Rules_Header" Style="{StaticResource FenpoSectionHeaderStyle}" />
+                <Border Style="{StaticResource FenpoCardStyle}">
+                    <StackPanel>
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE71D;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Rules_Apps" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Uid="Rules_AppsHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <DropDownButton Grid.Column="2" x:Uid="Rules_PickApps" VerticalAlignment="Center">
+                                <DropDownButton.Flyout>
+                                    <Flyout Placement="BottomEdgeAlignedRight">
+                                        <StackPanel Width="400" Spacing="8">
+                                            <TextBlock x:Uid="Rules_PickAppsTitle" FontWeight="SemiBold" />
+                                            <TextBlock x:Uid="Rules_NoApps" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" Visibility="{x:Bind Rules.NoApps, Mode=OneWay}" />
+                                            <ScrollViewer MaxHeight="360">
+                                                <ItemsControl ItemsSource="{x:Bind Rules.Apps}" IsTabStop="False" Margin="0,0,12,0">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:PhoneAppRuleItem">
+                                                            <Grid Padding="0,4" ColumnSpacing="12">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="*" />
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Text="{x:Bind Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                                <ComboBox Grid.Column="1" Width="190" ItemsSource="{x:Bind Choices}" SelectedIndex="{x:Bind ShowIndex, Mode=TwoWay}" AutomationProperties.Name="{x:Bind Name}" />
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ScrollViewer>
+                                        </StackPanel>
+                                    </Flyout>
+                                </DropDownButton.Flyout>
+                            </DropDownButton>
+                        </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE7B3;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Rules_HideText" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Uid="Rules_HideTextHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="3" IsOn="{x:Bind Rules.HideText, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Rules_HideTextToggle" />
+                        </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE708;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Rules_Quiet" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Uid="Rules_QuietHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" Margin="0,0,12,0" VerticalAlignment="Center" Visibility="{x:Bind Rules.QuietHours, Mode=OneWay}">
+                                <TimePicker x:Uid="Rules_QuietFrom" MinWidth="0" ClockIdentifier="{x:Bind Rules.Clock}" Time="{x:Bind Rules.QuietFrom, Mode=TwoWay}" />
+                                <TextBlock Text="–" VerticalAlignment="Center" Foreground="{ThemeResource FenpoTextSecondaryBrush}" />
+                                <TimePicker x:Uid="Rules_QuietTo" MinWidth="0" ClockIdentifier="{x:Bind Rules.Clock}" Time="{x:Bind Rules.QuietTo, Mode=TwoWay}" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="3" IsOn="{x:Bind Rules.QuietHours, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Rules_QuietToggle" />
+                        </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE8C8;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Rules_Codes" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Uid="Rules_CodesHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="3" IsOn="{x:Bind Rules.CopyCodes, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Rules_CodesToggle" />
+                        </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xEBAE;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Rules_Battery" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Uid="Rules_BatteryHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="3" IsOn="{x:Bind Rules.LowBatteryAlert, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Rules_BatteryToggle" />
+                        </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE8D8;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Rules_Away" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Uid="Rules_AwayHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="3" IsOn="{x:Bind Rules.AwayAlert, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Rules_AwayToggle" />
+                        </Grid>
                     </StackPanel>
                 </Border>
             </StackPanel>
@@ -274,6 +417,76 @@
                 </Border>
             </StackPanel>
 
+            <!-- What the phone may bring and start -->
+            <StackPanel>
+                <TextBlock x:Uid="Commands_Header" Style="{StaticResource FenpoSectionHeaderStyle}" />
+                <Border Style="{StaticResource FenpoCardStyle}">
+                    <StackPanel>
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE8B9;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Backup_Take" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Uid="Backup_TakeHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                                <TextBlock Text="{x:Bind ViewModel.BackupDetail, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <Button Grid.Column="2" x:Uid="Backup_Change" Margin="0,0,12,0" VerticalAlignment="Center" Click="OnChangeBackupFolderClick" />
+                            <ToggleSwitch Grid.Column="3" IsOn="{x:Bind ViewModel.PhotoBackup, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Backup_TakeToggle" />
+                        </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE756;" Style="{StaticResource FenpoRowIconStyle}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Commands_Own" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Uid="Commands_OwnHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <DropDownButton Grid.Column="2" x:Uid="Commands_Add" VerticalAlignment="Center" IsEnabled="{x:Bind Commands.CanAdd, Mode=OneWay}">
+                                <DropDownButton.Flyout>
+                                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                        <MenuFlyoutItem x:Uid="Commands_AddOwn" Tag="own" Click="OnAddCommandClick" />
+                                        <MenuFlyoutSeparator />
+                                        <MenuFlyoutItem x:Uid="Commands_AddSleep" Tag="sleep" Click="OnAddCommandClick" />
+                                        <MenuFlyoutItem x:Uid="Commands_AddShutdown" Tag="shutdown" Click="OnAddCommandClick" />
+                                        <MenuFlyoutItem x:Uid="Commands_AddRestart" Tag="restart" Click="OnAddCommandClick" />
+                                    </MenuFlyout>
+                                </DropDownButton.Flyout>
+                            </DropDownButton>
+                        </Grid>
+                        <TextBlock x:Uid="Commands_None" Style="{StaticResource FenpoCaptionTextStyle}" Margin="56,0,16,12" TextWrapping="Wrap" Visibility="{x:Bind Commands.IsEmpty, Mode=OneWay}" />
+                        <ItemsControl ItemsSource="{x:Bind Commands.Items}" Margin="56,0,16,8" IsTabStop="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PcCommandItem">
+                                    <Grid Padding="0,6" ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{x:Bind Name}" Foreground="{ThemeResource FenpoTextBrush}" />
+                                            <TextBlock Text="{x:Bind Detail}" Style="{StaticResource FenpoCaptionTextStyle}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" x:Uid="Commands_Edit" Tag="{x:Bind}" Click="OnEditCommandClick" VerticalAlignment="Center" />
+                                        <Button Grid.Column="2" x:Uid="Commands_Remove" Tag="{x:Bind}" Click="OnRemoveCommandClick" VerticalAlignment="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
             <!-- Proximity and focus -->
             <StackPanel>
                 <TextBlock x:Uid="Settings_ProximityHeader" Style="{StaticResource FenpoSectionHeaderStyle}" />
@@ -289,6 +502,7 @@
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="Settings_ProximityLock" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Settings_ProximityLockHint" Style="{StaticResource FenpoCaptionTextStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.ProximityNotice, Mode=OneWay}" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource FenpoAccentBrush}" Visibility="{x:Bind ViewModel.HasProximityNotice, Mode=OneWay}" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.ProximityLock, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Settings_ProximityLockToggle" />
                         </Grid>

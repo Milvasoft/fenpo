@@ -117,6 +117,7 @@ public sealed class ConnectionCheckService(
             HasApp = devices.Count > 0,
             AppOnBluetooth = _channel.OnBluetooth(looked),
             RoundTrip = _channel.RoundTrip(looked),
+            Older = VersionGap.Of(_channel.Offered(looked)),
             LastGood = _lastGood.Of(looked),
         };
     }

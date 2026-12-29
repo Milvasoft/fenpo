@@ -232,7 +232,7 @@
     <value>Dosyaları buraya bırak, telefona gitsin</value>
   </data>
   <data name="Files_NeedsApp.Message" xml:space="preserve">
-    <value>Dosya ve fotoğraf göndermek için telefondaki Fenpo’yu bu bilgisayara bağla.</value>
+    <value>Telefondaki Fenpo bağlı değil. Bıraktığın dosyalar telefon bağlanınca gider, fotoğraflar o zaman görünür.</value>
   </data>
   <data name="Files_NeedsWifi" xml:space="preserve">
     <value>Dosyalar Wi‑Fi ile gider. Telefonu bilgisayarla aynı Wi‑Fi ağına bağla ve telefonda Fenpo’yu aç.</value>
@@ -302,6 +302,15 @@
   </data>
   <data name="Files_WaitingPhone" xml:space="preserve">
     <value>Telefonun kabul etmesi bekleniyor</value>
+  </data>
+  <data name="Files_Queued" xml:space="preserve">
+    <value>Telefon şu an uzakta. Dosyalar sırada bekliyor, telefon bağlanınca kendiliğinden gider.</value>
+  </data>
+  <data name="Files_WaitsForPhone" xml:space="preserve">
+    <value>Telefon bağlanınca gidecek</value>
+  </data>
+  <data name="Files_Paused" xml:space="preserve">
+    <value>Bağlantı koptu, {0} / {1}. Telefon dönünce kaldığı yerden sürer.</value>
   </data>
   <data name="FilesTitle.Text" xml:space="preserve">
     <value>Dosyalar ve fotoğraflar</value>
@@ -689,6 +698,30 @@
   <data name="Notification_ReplyHint" xml:space="preserve">
     <value>Yanıt yaz</value>
   </data>
+  <data name="Notification_CopyCode" xml:space="preserve">
+    <value>Kodu kopyala: {0}</value>
+  </data>
+  <data name="Notification_CopiedCode" xml:space="preserve">
+    <value>Kopyalandı: {0}</value>
+  </data>
+  <data name="Notification_CopyHiddenCode" xml:space="preserve">
+    <value>Kodu kopyala</value>
+  </data>
+  <data name="Notification_CopyCodeButton.Content" xml:space="preserve">
+    <value>Kodu kopyala</value>
+  </data>
+  <data name="Notification_HiddenText" xml:space="preserve">
+    <value>Yeni bildirim</value>
+  </data>
+  <data name="Notification_ReplyFailed" xml:space="preserve">
+    <value>Yanıtın gönderilemedi</value>
+  </data>
+  <data name="Notification_ReplyAgain" xml:space="preserve">
+    <value>Yeniden gönder</value>
+  </data>
+  <data name="Notification_CopyReply" xml:space="preserve">
+    <value>Yanıtı kopyala</value>
+  </data>
   <data name="Notifications_ClearAll.Content" xml:space="preserve">
     <value>Tümünü temizle</value>
   </data>
@@ -748,6 +781,36 @@
   </data>
   <data name="Photos_Unsupported" xml:space="preserve">
     <value>Telefondaki Fenpo fotoğraflarını paylaşmıyor. Telefonda Fenpo'yu güncelle ve Ayarlar'da fotoğraf paylaşımını aç.</value>
+  </data>
+  <data name="Photos_AllAlbums" xml:space="preserve">
+    <value>Bütün fotoğraflar</value>
+  </data>
+  <data name="Photos_Album" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Photos_NothingFound" xml:space="preserve">
+    <value>Bu seçime uyan bir şey yok.</value>
+  </data>
+  <data name="Photos_AlbumBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Albüm</value>
+  </data>
+  <data name="Photos_KindBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Tür</value>
+  </data>
+  <data name="Photos_KindAll.Content" xml:space="preserve">
+    <value>Hepsi</value>
+  </data>
+  <data name="Photos_KindPhotos.Content" xml:space="preserve">
+    <value>Fotoğraflar</value>
+  </data>
+  <data name="Photos_KindVideos.Content" xml:space="preserve">
+    <value>Videolar</value>
+  </data>
+  <data name="Photos_SearchBox.PlaceholderText" xml:space="preserve">
+    <value>Dosya adında ara</value>
+  </data>
+  <data name="Photos_SearchBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Dosya adında ara</value>
   </data>
   <data name="Ring_PcStop" xml:space="preserve">
     <value>Durdur</value>
@@ -1166,6 +1229,9 @@
   <data name="Check_Messages" xml:space="preserve">
     <value>Mesajlar</value>
   </data>
+  <data name="Check_Version" xml:space="preserve">
+    <value>Fenpo sürümleri</value>
+  </data>
   <data name="CheckVerdict_NoPhone" xml:space="preserve">
     <value>Eşleşmiş telefon yok</value>
   </data>
@@ -1301,11 +1367,26 @@
   <data name="CheckResult_MessagesOff" xml:space="preserve">
     <value>Mesajlar paylaşılmıyor. İsteğe bağlı; telefonda izin verince açılır.</value>
   </data>
+  <data name="CheckResult_PhoneIsOlder" xml:space="preserve">
+    <value>Telefondaki Fenpo daha eski. Albümler ve yeni özellikler için telefonda güncelle.</value>
+  </data>
+  <data name="CheckResult_PcIsOlder" xml:space="preserve">
+    <value>Bu bilgisayardaki Fenpo daha eski. Telefondaki yeni özellikler için burada güncelle.</value>
+  </data>
   <data name="Settings_Check.Text" xml:space="preserve">
     <value>Bağlantı kontrolü</value>
   </data>
   <data name="Settings_CheckHint.Text" xml:space="preserve">
     <value>Ağ, güvenlik duvarı, Bluetooth ve telefonun durumunu gösterir</value>
+  </data>
+  <data name="Settings_HideCapture.Text" xml:space="preserve">
+    <value>Fenpo’yu ekran paylaşımında gizle</value>
+  </data>
+  <data name="Settings_HideCaptureHint.Text" xml:space="preserve">
+    <value>Fenpo pencereleri paylaşılan ekranda ve ekran görüntüsünde çıkmaz. Windows bildirimleri çıkar; onlar için içeriği gizle.</value>
+  </data>
+  <data name="Settings_HideCaptureToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Fenpo’yu ekran paylaşımında gizle</value>
   </data>
   <data name="Home_WhyNotConnected.Content" xml:space="preserve">
     <value>Neden bağlı değil?</value>
@@ -1582,5 +1663,209 @@
   </data>
   <data name="PairApprove_Deny.Content" xml:space="preserve">
     <value>Benim telefonum değil</value>
+  </data>
+  <data name="Rules_Header.Text" xml:space="preserve">
+    <value>Bildirimler ve uyarılar</value>
+  </data>
+  <data name="Rules_Apps.Text" xml:space="preserve">
+    <value>Uygulamalara göre</value>
+  </data>
+  <data name="Rules_AppsHint.Text" xml:space="preserve">
+    <value>Hangi uygulamanın bildirimi Windows’ta çıksın, hangisi yalnızca Fenpo’da dursun</value>
+  </data>
+  <data name="Rules_PickApps.Content" xml:space="preserve">
+    <value>Uygulamalar</value>
+  </data>
+  <data name="Rules_PickAppsTitle.Text" xml:space="preserve">
+    <value>Telefondaki uygulamalar</value>
+  </data>
+  <data name="Rules_NoApps.Text" xml:space="preserve">
+    <value>Bir uygulamadan ilk bildirim geldiğinde burada görünür.</value>
+  </data>
+  <data name="Rules_Show" xml:space="preserve">
+    <value>Göster</value>
+  </data>
+  <data name="Rules_WithoutText" xml:space="preserve">
+    <value>İçeriği gizle</value>
+  </data>
+  <data name="Rules_ListOnly" xml:space="preserve">
+    <value>Yalnızca Fenpo’da</value>
+  </data>
+  <data name="Rules_HideText.Text" xml:space="preserve">
+    <value>Bildirimlerde içeriği gizle</value>
+  </data>
+  <data name="Rules_HideTextHint.Text" xml:space="preserve">
+    <value>Windows bildirimi yalnızca uygulamanın adını gösterir</value>
+  </data>
+  <data name="Rules_HideTextToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Bildirimlerde içeriği gizle</value>
+  </data>
+  <data name="Rules_Quiet.Text" xml:space="preserve">
+    <value>Sessiz saatler</value>
+  </data>
+  <data name="Rules_QuietHint.Text" xml:space="preserve">
+    <value>Bu saatlerde bildirim çıkmaz, Fenpo’daki listede durur. Aramalar yine gösterilir.</value>
+  </data>
+  <data name="Rules_QuietToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sessiz saatler</value>
+  </data>
+  <data name="Rules_QuietFrom.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Başlangıç</value>
+  </data>
+  <data name="Rules_QuietTo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Bitiş</value>
+  </data>
+  <data name="Rules_Codes.Text" xml:space="preserve">
+    <value>Doğrulama kodlarını kopyala</value>
+  </data>
+  <data name="Rules_CodesHint.Text" xml:space="preserve">
+    <value>Kod geldiği anda panoya geçer. Kapalıyken bildirimdeki düğmeyle kopyalarsın. Telefona ve pano geçmişine gitmez.</value>
+  </data>
+  <data name="Rules_CodesToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Doğrulama kodlarını kopyala</value>
+  </data>
+  <data name="Rules_Battery.Text" xml:space="preserve">
+    <value>Telefonun pili azalınca haber ver</value>
+  </data>
+  <data name="Rules_BatteryHint.Text" xml:space="preserve">
+    <value>%20’de ve %10’da birer kez</value>
+  </data>
+  <data name="Rules_BatteryToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefonun pili azalınca haber ver</value>
+  </data>
+  <data name="Rules_Away.Text" xml:space="preserve">
+    <value>Telefon uzaklaşınca haber ver</value>
+  </data>
+  <data name="Rules_AwayHint.Text" xml:space="preserve">
+    <value>Bağlantı iki dakika geri gelmezse; telefonunu bir yerde unutmaman için</value>
+  </data>
+  <data name="Rules_AwayToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefon uzaklaşınca haber ver</value>
+  </data>
+  <data name="Proximity_NoPhone" xml:space="preserve">
+    <value>Şu an çalışmaz: eşleşmiş telefon yok.</value>
+  </data>
+  <data name="Proximity_BluetoothOff" xml:space="preserve">
+    <value>Şu an çalışmaz: uzaklık Bluetooth ile ölçülür, bu bilgisayarda kapalı ya da yok.</value>
+  </data>
+  <data name="Proximity_WifiOnly" xml:space="preserve">
+    <value>Şu an çalışmaz: telefon yalnızca Wi‑Fi’den bağlı, uzaklığı Bluetooth olmadan bilinmez.</value>
+  </data>
+  <data name="Proximity_NotConnected" xml:space="preserve">
+    <value>Telefon bağlı değil; yanına gelip bağlanınca çalışmaya başlar.</value>
+  </data>
+  <data name="Proximity_NoSignal" xml:space="preserve">
+    <value>Telefonun sinyali henüz ölçülmedi. Birkaç dakika sürerse telefondaki Bluetooth’u kapatıp aç.</value>
+  </data>
+  <data name="Alert_BatteryTitle" xml:space="preserve">
+    <value>{0}: pil %{1}</value>
+  </data>
+  <data name="Alert_BatteryText" xml:space="preserve">
+    <value>Telefonunu şarja tak.</value>
+  </data>
+  <data name="Alert_AwayTitle" xml:space="preserve">
+    <value>{0} artık yakında değil</value>
+  </data>
+  <data name="Alert_AwayText" xml:space="preserve">
+    <value>Bağlantı iki dakikadır yok. Telefonun yanında mı?</value>
+  </data>
+  <data name="Backup_Take.Text" xml:space="preserve">
+    <value>Telefonun fotoğraf yedeğini al</value>
+  </data>
+  <data name="Backup_TakeHint.Text" xml:space="preserve">
+    <value>Yedeği telefondaki Fenpo’dan başlat. Yeni fotoğraflar aynı Wi‑Fi’deyken yıl ve ay klasörlerine gelir.</value>
+  </data>
+  <data name="Backup_TakeToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefonun fotoğraf yedeğini al</value>
+  </data>
+  <data name="Backup_Change.Content" xml:space="preserve">
+    <value>Klasörü değiştir</value>
+  </data>
+  <data name="Backup_Came" xml:space="preserve">
+    <value>{0} · Fenpo açıldığından beri {1} öğe geldi</value>
+  </data>
+  <data name="Commands_Header.Text" xml:space="preserve">
+    <value>Yedek ve komutlar</value>
+  </data>
+  <data name="Commands_Own.Text" xml:space="preserve">
+    <value>Telefondan başlatılan komutlar</value>
+  </data>
+  <data name="Commands_OwnHint.Text" xml:space="preserve">
+    <value>Telefon yalnızca burada eklediklerini başlatabilir ve yalnızca adlarını görür</value>
+  </data>
+  <data name="Commands_Add.Content" xml:space="preserve">
+    <value>Ekle</value>
+  </data>
+  <data name="Commands_AddOwn.Text" xml:space="preserve">
+    <value>Program, dosya ya da bağlantı…</value>
+  </data>
+  <data name="Commands_AddSleep.Text" xml:space="preserve">
+    <value>Uyku</value>
+  </data>
+  <data name="Commands_AddShutdown.Text" xml:space="preserve">
+    <value>Bilgisayarı kapat</value>
+  </data>
+  <data name="Commands_AddRestart.Text" xml:space="preserve">
+    <value>Yeniden başlat</value>
+  </data>
+  <data name="Commands_Sleep" xml:space="preserve">
+    <value>Bilgisayarı uyut</value>
+  </data>
+  <data name="Commands_Shutdown" xml:space="preserve">
+    <value>Bilgisayarı kapat</value>
+  </data>
+  <data name="Commands_Restart" xml:space="preserve">
+    <value>Yeniden başlat</value>
+  </data>
+  <data name="Commands_SleepDetail" xml:space="preserve">
+    <value>Windows’u uykuya alır</value>
+  </data>
+  <data name="Commands_WithConfirm" xml:space="preserve">
+    <value>{0} · telefonda önce sorulur</value>
+  </data>
+  <data name="Commands_None.Text" xml:space="preserve">
+    <value>Henüz komut yok. Örneğin bir programı açan ya da bilgisayarı uyutan bir komut ekle.</value>
+  </data>
+  <data name="Commands_Edit.Content" xml:space="preserve">
+    <value>Düzenle</value>
+  </data>
+  <data name="Commands_Remove.Content" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="CommandDialog.Title" xml:space="preserve">
+    <value>Telefondan başlatılan komut</value>
+  </data>
+  <data name="CommandDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Kaydet</value>
+  </data>
+  <data name="CommandDialog.SecondaryButtonText" xml:space="preserve">
+    <value>Dene</value>
+  </data>
+  <data name="CommandDialog.CloseButtonText" xml:space="preserve">
+    <value>Vazgeç</value>
+  </data>
+  <data name="CommandDialog_Name.Header" xml:space="preserve">
+    <value>Telefonda görünen ad</value>
+  </data>
+  <data name="CommandDialog_Target.Header" xml:space="preserve">
+    <value>Program, dosya ya da bağlantı</value>
+  </data>
+  <data name="CommandDialog_Target.PlaceholderText" xml:space="preserve">
+    <value>C:\…\program.exe ya da https://…</value>
+  </data>
+  <data name="CommandDialog_Browse.Content" xml:space="preserve">
+    <value>Gözat</value>
+  </data>
+  <data name="CommandDialog_Arguments.Header" xml:space="preserve">
+    <value>Parametreler (gerekiyorsa)</value>
+  </data>
+  <data name="CommandDialog_Confirm.Content" xml:space="preserve">
+    <value>Telefon başlatmadan önce sorsun</value>
+  </data>
+  <data name="CommandDialog_Locked.Content" xml:space="preserve">
+    <value>Bilgisayar kilitliyken de çalışsın</value>
+  </data>
+  <data name="CommandDialog_Failed" xml:space="preserve">
+    <value>Windows bunu başlatamadı. Yolu ve parametreleri kontrol et.</value>
   </data>
 </root>
