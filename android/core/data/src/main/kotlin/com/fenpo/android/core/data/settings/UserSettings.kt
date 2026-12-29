@@ -1,5 +1,7 @@
 package com.fenpo.android.core.data.settings
 
+import com.fenpo.android.core.data.permissions.AppPermission
+
 /** Appearance choice in Settings. */
 enum class ThemeMode {
     /** Follow the system's light or dark setting. */
@@ -19,10 +21,15 @@ data class FeatureSettings(
     val photoLibrary: Boolean = true,
 )
 
-/** Everything the user chose in Settings, except the language (stored by the system, see [AppLanguage]). */
+/**
+ * Everything the user chose in Settings, except the language (stored by the system, see [AppLanguage]).
+ *
+ * @property skippedPermissions Missing permissions the user decided to live without.
+ */
 data class UserSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val features: FeatureSettings = FeatureSettings(),
+    val skippedPermissions: Set<AppPermission> = emptySet(),
 )
 
 /** A switch in [FeatureSettings]. */

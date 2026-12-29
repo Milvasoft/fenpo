@@ -33,6 +33,10 @@ class PcLinkSetup
         private val pairedPcRepository: PairedPcRepository,
         private val starter: ConnectionStarter,
     ) {
+        /** Whether Bluetooth is turned on; the system's dialog finds nothing without it. */
+        val bluetoothOn: Boolean
+            get() = context.getSystemService(BluetoothManager::class.java).adapter?.isEnabled == true
+
         /** Shows the system dialog through [launch]; [bondAndActivate] stores the chosen PC's address. */
         suspend fun associate(
             activity: Activity,

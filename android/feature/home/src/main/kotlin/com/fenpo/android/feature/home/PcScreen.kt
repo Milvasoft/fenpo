@@ -84,6 +84,7 @@ fun PcRoute(
         onOpenTouchpad = onOpenTouchpad,
         onOpenPresenter = onOpenPresenter,
         onOpenPermissions = onOpenPermissions,
+        onConnect = viewModel::connectNow,
         modifier = modifier,
     )
 }
@@ -106,12 +107,13 @@ fun PcScreen(
     onOpenTouchpad: () -> Unit = {},
     onOpenPresenter: () -> Unit = {},
     onOpenPermissions: () -> Unit = {},
+    onConnect: () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         FenpoRootTopBar(title = stringResource(R.string.pc_title))
         Column(modifier = Modifier.padding(horizontal = 16.dp)) {
             if (pc != null) {
-                PcCard(pc, onPair = onPair, onOpenPermissions = onOpenPermissions)
+                PcCard(pc, onPair = onPair, onOpenPermissions = onOpenPermissions, onConnect = onConnect)
             } else {
                 NotPairedCard(onPair = onPair)
             }

@@ -4,6 +4,7 @@ import android.app.ActivityOptions
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.RemoteInput
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -80,6 +81,11 @@ class NotificationMirror
 
         @Volatile private var appSettings = NotificationAppSettings()
 
+        private val _listening = MutableStateFlow(false)
+
+        /** Whether Android runs Fenpo's listener now; it can stay off although the access is granted. */
+        val listening: StateFlow<Boolean> = _listening.asStateFlow()
+
         private val _last = MutableStateFlow<MirroredNotification?>(null)
 
         /** The last notification sent, or `null` since the app started. */
@@ -103,10 +109,21 @@ class NotificationMirror
 
         internal fun attach(service: NotificationListenerService) {
             listener = service
+            _listening.value = true
         }
 
         internal fun detach(service: NotificationListenerService) {
-            if (listener === service) listener = null
+            if (listener !== service) return
+            listener = null
+            _listening.value = false
+        }
+
+        /** Asks Android to run the listener again when it stopped, e.g. after an update of Fenpo. */
+        fun listenAgain() {
+            if (listener != null) return
+            val component = ComponentName(context, FenpoNotificationListener::class.java)
+            runCatching { NotificationListenerService.requestRebind(component) }
+                .onFailure { Log.w(TAG, "The listener was not started again: ${it.message}") }
         }
 
         internal fun onPosted(sbn: StatusBarNotification) {

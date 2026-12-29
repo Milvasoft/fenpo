@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.fenpo.android.core.data.permissions.AppPermission
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -23,6 +25,9 @@ interface SettingsRepository {
         feature: Feature,
         enabled: Boolean,
     )
+
+    /** Stores what is missing when the user skips the Permissions screen, replacing the last time. */
+    suspend fun setSkippedPermissions(permissions: Set<AppPermission>)
 }
 
 /** [SettingsRepository] backed by Preferences DataStore. */
@@ -54,6 +59,11 @@ internal class DataStoreSettingsRepository
                             pcNotifications = prefs[Keys.feature(Feature.PC_NOTIFICATIONS)] ?: defaults.pcNotifications,
                             photoLibrary = prefs[Keys.feature(Feature.PHOTO_LIBRARY)] ?: defaults.photoLibrary,
                         ),
+                    skippedPermissions =
+                        prefs[Keys.SKIPPED_PERMISSIONS]
+                            .orEmpty()
+                            .let { stored -> AppPermission.entries.filter { it.name in stored } }
+                            .toSet(),
                 )
             }
 
@@ -68,7 +78,12 @@ internal class DataStoreSettingsRepository
             dataStore.edit { it[Keys.feature(feature)] = enabled }
         }
 
+        override suspend fun setSkippedPermissions(permissions: Set<AppPermission>) {
+            dataStore.edit { it[Keys.SKIPPED_PERMISSIONS] = permissions.map { p -> p.name }.toSet() }
+        }
+
         private object Keys {
+            val SKIPPED_PERMISSIONS = stringSetPreferencesKey("skipped_permissions")
             val THEME_MODE = stringPreferencesKey("theme_mode")
 
             fun feature(feature: Feature) = booleanPreferencesKey("feature_" + feature.name.lowercase())

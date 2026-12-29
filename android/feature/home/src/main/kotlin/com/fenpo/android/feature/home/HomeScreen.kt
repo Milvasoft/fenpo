@@ -22,11 +22,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -41,6 +43,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fenpo.android.core.connection.clipboard.ClipboardSendActivity
 import com.fenpo.android.core.connection.transfer.SendResult
@@ -73,6 +76,10 @@ fun HomeRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    LifecycleResumeEffect(Unit) {
+        viewModel.refresh()
+        onPauseOrDispose {}
+    }
     val pickPhotos =
         rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
             if (uris.isEmpty()) return@rememberLauncherForActivityResult
@@ -94,6 +101,8 @@ fun HomeRoute(
         modifier = modifier,
         onOpenTransfer = onOpenTransfer,
         onOpenPermissions = onOpenPermissions,
+        onConnect = viewModel::connectNow,
+        onSkipPermissions = viewModel::skipMissingPermissions,
         onQuickAction = { action ->
             when (action) {
                 QuickAction.SEND_CLIPBOARD -> {
@@ -133,6 +142,8 @@ fun HomeScreen(
     onQuickAction: (QuickAction) -> Unit = {},
     onOpenTransfer: (String) -> Unit = {},
     onOpenPermissions: () -> Unit = {},
+    onConnect: () -> Unit = {},
+    onSkipPermissions: () -> Unit = {},
 ) {
     Column(
         modifier =
@@ -147,7 +158,10 @@ fun HomeScreen(
         }
         Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (state.pc != null) {
-                PcCard(state.pc, onPair = onPair, onOpenPermissions = onOpenPermissions)
+                PcCard(state.pc, onPair = onPair, onOpenPermissions = onOpenPermissions, onConnect = onConnect)
+                if (state.missingPermissions > 0) {
+                    MissingPermissions(state.missingPermissions, onOpenPermissions, onSkipPermissions)
+                }
             } else {
                 NotPairedCard(onPair = onPair)
             }
@@ -166,6 +180,27 @@ fun HomeScreen(
             }
         }
         Spacer(Modifier.height(16.dp))
+    }
+}
+
+/** Reminds of permissions the user has neither given nor skipped. */
+@Composable
+private fun MissingPermissions(
+    count: Int,
+    onOpen: () -> Unit,
+    onSkip: () -> Unit,
+) {
+    FenpoCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 12.dp)) {
+            Text(
+                text = pluralStringResource(R.plurals.permissions_reminder, count, count),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Row(modifier = Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilledTonalButton(onClick = onOpen) { Text(stringResource(R.string.problem_open_permissions)) }
+                TextButton(onClick = onSkip) { Text(stringResource(R.string.permissions_reminder_skip)) }
+            }
+        }
     }
 }
 

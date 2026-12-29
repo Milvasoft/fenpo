@@ -1,5 +1,6 @@
 package com.fenpo.android.core.connection
 
+import com.fenpo.android.core.data.permissions.AppPermission
 import com.fenpo.android.core.data.settings.Feature
 import com.fenpo.android.core.data.settings.SettingsRepository
 import com.fenpo.android.core.data.settings.ThemeMode
@@ -21,4 +22,7 @@ class FakeSettings : SettingsRepository {
         feature: Feature,
         enabled: Boolean,
     ) = Unit
+
+    override suspend fun setSkippedPermissions(permissions: Set<AppPermission>) =
+        update { it.copy(skippedPermissions = permissions) }
 }

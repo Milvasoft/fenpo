@@ -10,8 +10,8 @@
     <string name="link_wifi">Wi‑Fi</string>
 
     <string name="not_paired_title">Henüz bir bilgisayar eşleşmedi</string>
-    <string name="not_paired_body">Windows’ta Fenpo’yu aç ve ekrandaki kodu okut.</string>
-    <string name="not_paired_action">Bilgisayarı eşleştir</string>
+    <string name="not_paired_body">Bildirimler, dosyalar, pano ve fotoğraflar bu telefonla bilgisayarın arasında gidip gelir; bulut ve hesap yok. Windows’ta Fenpo’yu aç ve ekrandaki kodu okut.</string>
+    <string name="not_paired_action">Bilgisayarımı bağla</string>
 
     <string name="action_send_clipboard">Panoyu gönder</string>
     <string name="action_send_clipboard_empty">Önce bir şey kopyala</string>
@@ -63,4 +63,14 @@
     <string name="problem_no_answer">%1$s bulundu ama oradaki Fenpo yanıt vermiyor. PC’de Fenpo’yu aç. Düzelmezse ana ekrandaki + düğmesiyle yeniden eşleştir.</string>
     <string name="problem_pair_again">Yeniden eşleştir</string>
     <string name="problem_open_permissions">İzinleri aç</string>
+    <string name="pc_searching">Bilgisayar aranıyor</string>
+    <string name="away_reason">Bilgisayar kapalı, uykuda veya başka bir Wi‑Fi’de olabilir. Fenpo aramaya devam eder ve kendiliğinden bağlanır.</string>
+    <string name="away_no_wifi">Bu telefon Wi‑Fi’ye bağlı değil. Bilgisayarın Wi‑Fi’sine bağlan ya da Bluetooth açıkken yakınında dur.</string>
+    <string name="away_connect">Şimdi bağlan</string>
+    <string name="not_paired_get">Fenpo bilgisayarda da kurulu olmalı. Windows uygulaması github.com/Milvasoft/fenpo adresinde.</string>
+    <plurals name="permissions_reminder">
+        <item quantity="one">%1$d izin hâlâ kapalı. Bazı özellikler bu izin olmadan çalışmaz.</item>
+        <item quantity="other">%1$d izin hâlâ kapalı. Bazı özellikler bu izinler olmadan çalışmaz.</item>
+    </plurals>
+    <string name="permissions_reminder_skip">Şimdi değil</string>
 </resources>

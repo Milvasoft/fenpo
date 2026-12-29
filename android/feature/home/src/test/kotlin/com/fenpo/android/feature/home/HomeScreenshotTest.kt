@@ -79,4 +79,27 @@ class HomeScreenshotTest {
         captureScreenVariants("home_not_paired") {
             HomeScreen(state = HomeUiState(now = now), onPair = {}, onOpenNotificationSettings = {})
         }
+
+    @Test
+    fun homeAway() =
+        captureScreenVariants("home_away") {
+            HomeScreen(
+                state =
+                    HomeUiState(
+                        pc =
+                            PcCardState(
+                                name = "BUGRA-PC",
+                                osLabel = null,
+                                connected = false,
+                                bluetooth = false,
+                                wifi = false,
+                                searching = true,
+                            ),
+                        missingPermissions = 2,
+                        now = now,
+                    ),
+                onPair = {},
+                onOpenNotificationSettings = {},
+            )
+        }
 }

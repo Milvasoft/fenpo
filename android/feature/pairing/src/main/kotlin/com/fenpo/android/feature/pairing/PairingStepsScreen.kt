@@ -1,9 +1,10 @@
 package com.fenpo.android.feature.pairing
 
-import android.app.Activity
 import android.content.Context
-import android.content.ContextWrapper
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -11,14 +12,16 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -33,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -42,43 +46,11 @@ import com.fenpo.android.core.data.permissions.AppPermission
 import com.fenpo.android.core.designsystem.component.FenpoSubTopBar
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import com.fenpo.android.core.designsystem.theme.FenpoTheme
-import com.fenpo.android.core.pairing.PairingError
-
-/** Progress of one pairing step. */
-enum class StepStatus { DONE, ACTIVE, QUEUED, FAILED }
-
-/** Why a Bluetooth step failed. */
-enum class LinkError {
-    /** The companion dialog was closed, or it found no Fenpo PC nearby. */
-    NOT_ASSOCIATED,
-
-    /** The first BLE connection or the bond did not complete. */
-    BLUETOOTH_FAILED,
-}
-
-/**
- * Where pairing stands after the QR code was read.
- *
- * @property pcName PC name from the code, shown in the Wi‑Fi step.
- * @property error Why the Wi‑Fi step failed, if it did.
- * @property linkError Why a Bluetooth step failed, if one did.
- * @property paired Both halves are done; the flow continues with permissions.
- */
-data class PairingStepsState(
-    val pcName: String,
-    val wifi: StepStatus,
-    val device: StepStatus,
-    val bluetooth: StepStatus,
-    val permissions: StepStatus,
-    val error: PairingError? = null,
-    val linkError: LinkError? = null,
-    val paired: Boolean = false,
-)
 
 /**
  * Steps screen with its view model. The "Nearby devices" permission (Bluetooth, and the local
- * network on Android 17, docs/ANDROID.md §3) is asked first; pairing starts once it is answered.
- * The companion device step then shows the system dialog from here.
+ * network on Android 17, docs/ANDROID.md §3) is asked first; pairing starts once it is answered,
+ * whatever the answer is. The companion device step then shows the system dialog from here.
  */
 @Composable
 fun PairingStepsRoute(
@@ -94,15 +66,15 @@ fun PairingStepsRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val nearby = AppPermission.NEARBY_DEVICES.runtimePermissions
-    val launcher =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { viewModel.start() }
+    val start = {
+        viewModel.start(
+            bluetoothAllowed = context.isGranted(AppPermission.BLUETOOTH_PERMISSIONS),
+            localNetworkAllowed = context.isGranted(nearby - AppPermission.BLUETOOTH_PERMISSIONS.toSet()),
+        )
+    }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { start() }
     LaunchedEffect(Unit) {
-        val missing =
-            nearby.filter {
-                ContextCompat.checkSelfPermission(context, it) !=
-                    PackageManager.PERMISSION_GRANTED
-            }
-        if (missing.isNotEmpty()) launcher.launch(missing.toTypedArray()) else viewModel.start()
+        if (context.isGranted(nearby)) start() else launcher.launch(nearby.toTypedArray())
     }
     val companionDialog =
         rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
@@ -119,112 +91,257 @@ fun PairingStepsRoute(
     PairingStepsScreen(
         state = state,
         onBack = onBack,
-        onRescan = onRescan,
-        onRetryLink = viewModel::retryLink,
-        onOpenPermissions = onOpenPermissions,
-        onDone = onDone,
+        actions =
+            PairingStepsActions(
+                rescan = onRescan,
+                // The permission may have been given in Settings since.
+                tryAgain = start,
+                pairAgain = viewModel::pairAgain,
+                retryLink = viewModel::retryLink,
+                skipBluetooth = viewModel::skipBluetooth,
+                openWifiSettings = { context.open(Intent(Settings.ACTION_WIFI_SETTINGS)) },
+                openAppSettings = {
+                    context.open(
+                        Intent(
+                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.fromParts("package", context.packageName, null),
+                        ),
+                    )
+                },
+                openPermissions = onOpenPermissions,
+                done = onDone,
+            ),
         modifier = modifier,
     )
 }
 
+/** What the buttons under the steps do. */
+class PairingStepsActions(
+    val rescan: () -> Unit = {},
+    val tryAgain: () -> Unit = {},
+    val pairAgain: () -> Unit = {},
+    val retryLink: () -> Unit = {},
+    val skipBluetooth: () -> Unit = {},
+    val openWifiSettings: () -> Unit = {},
+    val openAppSettings: () -> Unit = {},
+    val openPermissions: () -> Unit = {},
+    val done: () -> Unit = {},
+)
+
 /**
  * "Almost done" (design: "Bilgisayarı tanıtma"). The system's companion device and Bluetooth
- * pairing dialogs will appear on top of this screen once the BLE steps exist.
+ * pairing dialogs appear on top of this screen. Below the steps it says what is awaited and on
+ * which device, or why a step failed, and every state has a button that leads out of it.
  */
 @Composable
 fun PairingStepsScreen(
     state: PairingStepsState,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    onRescan: () -> Unit = {},
-    onRetryLink: () -> Unit = {},
-    onOpenPermissions: () -> Unit = {},
-    onDone: () -> Unit = {},
+    actions: PairingStepsActions = PairingStepsActions(),
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         FenpoSubTopBar(title = stringResource(R.string.steps_title), onBack = onBack)
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-            Step(
-                icon = FenpoIcons.Wifi,
-                title = stringResource(R.string.step_wifi),
-                status = state.wifi,
-                doneText = stringResource(R.string.step_wifi_done, state.pcName),
-                activeText = stringResource(R.string.step_connecting),
-                failedText = state.error?.let { stringResource(it.title()) },
-                busy = state.wifi == StepStatus.ACTIVE,
-            )
-            Step(
-                icon = FenpoIcons.Pc,
-                title = stringResource(R.string.step_device),
-                status = state.device,
-                failedText = stringResource(R.string.link_error_not_associated),
-            )
-            Step(
-                icon = FenpoIcons.Bluetooth,
-                title = stringResource(R.string.step_bluetooth),
-                status = state.bluetooth,
-                activeText = stringResource(R.string.step_bluetooth_active),
-                failedText = stringResource(R.string.link_error_bluetooth),
-                busy = state.bluetooth == StepStatus.ACTIVE,
-            )
-            Step(
-                icon = FenpoIcons.Bell,
-                title = stringResource(R.string.step_permissions),
-                status = state.permissions,
-                activeText = stringResource(R.string.step_permissions_next),
-            )
+        Column(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+        ) {
+            Steps(state)
         }
-        Spacer(Modifier.weight(1f))
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when {
-                state.error != null -> {
-                    Text(
-                        text = stringResource(state.error.fix()),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 8.dp),
-                    )
-                    Button(onClick = onRescan, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-                        Text(stringResource(R.string.pairing_rescan), style = MaterialTheme.typography.titleMedium)
-                    }
-                }
-
-                state.linkError != null -> {
-                    Text(
-                        text =
-                            stringResource(
-                                if (state.linkError ==
-                                    LinkError.NOT_ASSOCIATED
-                                ) {
-                                    R.string.link_fix_not_associated
-                                } else {
-                                    R.string.link_fix_bluetooth
-                                },
-                            ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 8.dp),
-                    )
-                    Button(onClick = onRetryLink, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-                        Text(stringResource(R.string.pairing_retry), style = MaterialTheme.typography.titleMedium)
-                    }
-                }
-
-                state.paired -> {
-                    Button(onClick = onOpenPermissions, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-                        Text(
-                            stringResource(R.string.pairing_open_permissions),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                    }
-                    TextButton(
-                        onClick = onDone,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(stringResource(R.string.pairing_later)) }
-                }
+                state.problem != null -> ProblemPanel(state.problem, state.pcName, actions, onBack)
+                state.linkError != null -> LinkErrorPanel(state.linkError, actions)
+                state.alreadyConnected -> AlreadyConnectedPanel(state.pcName, actions)
+                state.paired -> PairedPanel(state.wifiOnly, actions)
+                else -> WaitingPanel(state, actions, onBack)
             }
         }
     }
+}
+
+@Composable
+private fun ColumnScope.Steps(state: PairingStepsState) {
+    Step(
+        icon = FenpoIcons.Wifi,
+        title = stringResource(R.string.step_wifi),
+        status = state.wifi,
+        doneText = stringResource(R.string.step_wifi_done, state.pcName),
+        activeText =
+            if (state.secondsToAnswer == null) {
+                stringResource(R.string.step_looking, state.pcName)
+            } else {
+                stringResource(R.string.step_waiting)
+            },
+        failedText = state.problem?.let { stringResource(it.title()) },
+        busy = state.wifi == StepStatus.ACTIVE,
+        timeLeft = state.secondsToAnswer?.let { it / PairingStepsState.ANSWER_SECONDS.toFloat() },
+    )
+    Step(
+        icon = FenpoIcons.Pc,
+        title = stringResource(R.string.step_device),
+        status = state.device,
+        failedText = stringResource((state.linkError ?: LinkError.NOT_ASSOCIATED).title()),
+    )
+    Step(
+        icon = FenpoIcons.Bluetooth,
+        title = stringResource(R.string.step_bluetooth),
+        status = state.bluetooth,
+        activeText = stringResource(R.string.step_bluetooth_active),
+        failedText = stringResource(LinkError.BLUETOOTH_FAILED.title()),
+        busy = state.bluetooth == StepStatus.ACTIVE,
+    )
+    Step(
+        icon = FenpoIcons.Bell,
+        title = stringResource(R.string.step_permissions),
+        status = state.permissions,
+        activeText = stringResource(R.string.step_permissions_next),
+    )
+}
+
+/** What is awaited, on which device, and the way out of the wait. */
+@Composable
+private fun ColumnScope.WaitingPanel(
+    state: PairingStepsState,
+    actions: PairingStepsActions,
+    onCancel: () -> Unit,
+) {
+    val seconds = state.secondsToAnswer
+    when {
+        state.wifi != StepStatus.DONE && seconds == null -> {
+            PanelText(stringResource(R.string.wait_looking))
+            SecondaryButton(R.string.pairing_cancel, onCancel)
+        }
+
+        state.wifi != StepStatus.DONE -> {
+            Text(
+                text = stringResource(R.string.wait_answer_title, state.pcName),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            PanelText(
+                if (seconds != null && seconds > 0) {
+                    pluralStringResource(R.plurals.wait_answer_seconds, seconds, seconds)
+                } else {
+                    stringResource(R.string.wait_answer_over)
+                },
+            )
+            SecondaryButton(R.string.pairing_cancel, onCancel)
+        }
+
+        state.bluetooth == StepStatus.ACTIVE -> {
+            PanelText(stringResource(R.string.wait_bond))
+            SecondaryButton(R.string.pairing_skip, actions.skipBluetooth)
+        }
+
+        else -> {
+            PanelText(stringResource(R.string.wait_choose, state.pcName))
+            SecondaryButton(R.string.pairing_skip, actions.skipBluetooth)
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.ProblemPanel(
+    problem: PairingProblem,
+    pcName: String,
+    actions: PairingStepsActions,
+    onClose: () -> Unit,
+) {
+    PanelText(problem.fixText(pcName))
+    when (problem.fix) {
+        PairingFix.TRY_AGAIN -> {
+            PrimaryButton(R.string.pairing_retry, actions.tryAgain)
+            SecondaryButton(R.string.pairing_rescan, actions.rescan)
+        }
+
+        PairingFix.NEW_CODE -> {
+            PrimaryButton(R.string.pairing_rescan, actions.rescan)
+            SecondaryButton(R.string.pairing_close, onClose)
+        }
+
+        PairingFix.WIFI_SETTINGS -> {
+            PrimaryButton(R.string.pairing_open_wifi, actions.openWifiSettings)
+            SecondaryButton(R.string.pairing_retry, actions.tryAgain)
+        }
+
+        PairingFix.APP_SETTINGS -> {
+            PrimaryButton(R.string.scanner_open_settings, actions.openAppSettings)
+            SecondaryButton(R.string.pairing_retry, actions.tryAgain)
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.LinkErrorPanel(
+    error: LinkError,
+    actions: PairingStepsActions,
+) {
+    PanelText(
+        stringResource(
+            when (error) {
+                LinkError.BLUETOOTH_OFF -> R.string.link_fix_bluetooth_off
+                LinkError.NOT_ASSOCIATED -> R.string.link_fix_not_associated
+                LinkError.BLUETOOTH_FAILED -> R.string.link_fix_bluetooth
+            },
+        ),
+    )
+    PrimaryButton(R.string.pairing_retry, actions.retryLink)
+    SecondaryButton(R.string.pairing_skip, actions.skipBluetooth)
+}
+
+@Composable
+private fun ColumnScope.AlreadyConnectedPanel(
+    pcName: String,
+    actions: PairingStepsActions,
+) {
+    PanelText(stringResource(R.string.already_connected, pcName))
+    PrimaryButton(R.string.pairing_done, actions.done)
+    SecondaryButton(R.string.pairing_again, actions.pairAgain)
+}
+
+@Composable
+private fun ColumnScope.PairedPanel(
+    wifiOnly: WifiOnly?,
+    actions: PairingStepsActions,
+) {
+    when (wifiOnly) {
+        WifiOnly.NEARBY_DEVICES_OFF -> PanelText(stringResource(R.string.paired_nearby_off))
+        WifiOnly.SKIPPED -> PanelText(stringResource(R.string.paired_skipped))
+        null -> Unit
+    }
+    PrimaryButton(R.string.pairing_open_permissions, actions.openPermissions)
+    SecondaryButton(R.string.pairing_later, actions.done)
+}
+
+@Composable
+private fun PanelText(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(bottom = 8.dp),
+    )
+}
+
+@Composable
+private fun PrimaryButton(
+    @StringRes label: Int,
+    onClick: () -> Unit,
+) {
+    Button(onClick = onClick, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+        Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+@Composable
+private fun SecondaryButton(
+    @StringRes label: Int,
+    onClick: () -> Unit,
+) {
+    TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text(stringResource(label)) }
 }
 
 @Composable
@@ -236,6 +353,7 @@ private fun Step(
     activeText: String = stringResource(R.string.step_waiting),
     failedText: String? = null,
     busy: Boolean = false,
+    timeLeft: Float? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val extended = FenpoTheme.extendedColors
@@ -243,7 +361,7 @@ private fun Step(
         when (status) {
             StepStatus.DONE -> extended.successContainer to extended.onSuccessContainer
             StepStatus.ACTIVE -> colors.primaryContainer to colors.onPrimaryContainer
-            StepStatus.QUEUED -> colors.surfaceContainerHighest to colors.onSurfaceVariant
+            StepStatus.QUEUED, StepStatus.SKIPPED -> colors.surfaceContainerHighest to colors.onSurfaceVariant
             StepStatus.FAILED -> colors.errorContainer to colors.onErrorContainer
         }
     Row(
@@ -266,6 +384,7 @@ private fun Step(
                         StepStatus.DONE -> doneText
                         StepStatus.ACTIVE -> activeText
                         StepStatus.QUEUED -> stringResource(R.string.step_queued)
+                        StepStatus.SKIPPED -> stringResource(R.string.step_skipped)
                         StepStatus.FAILED -> failedText ?: stringResource(R.string.step_failed)
                     },
                 style = MaterialTheme.typography.bodyMedium,
@@ -273,34 +392,62 @@ private fun Step(
             )
         }
         if (busy) {
-            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+            val size = Modifier.size(20.dp)
+            if (timeLeft == null) {
+                CircularProgressIndicator(modifier = size, strokeWidth = 2.dp)
+            } else {
+                CircularProgressIndicator(progress = { timeLeft }, modifier = size, strokeWidth = 2.dp)
+            }
         }
     }
 }
 
 @StringRes
-private fun PairingError.title(): Int =
+private fun PairingProblem.title(): Int =
     when (this) {
-        PairingError.UNREACHABLE -> R.string.pairing_error_unreachable
-        PairingError.CERTIFICATE_MISMATCH -> R.string.pairing_error_certificate
-        PairingError.HANDSHAKE_FAILED -> R.string.pairing_error_handshake
-        PairingError.TOKEN_EXPIRED -> R.string.pairing_error_token_expired
-        PairingError.TOKEN_INVALID -> R.string.pairing_error_token_invalid
-        PairingError.REJECTED_BY_USER -> R.string.pairing_error_rejected
-        PairingError.PROTOCOL_MISMATCH -> R.string.pairing_error_protocol
-        PairingError.TIMED_OUT -> R.string.pairing_error_timeout
-        PairingError.UNEXPECTED_RESPONSE -> R.string.pairing_error_unexpected
+        PairingProblem.NO_WIFI -> R.string.pairing_error_no_wifi
+        PairingProblem.LOCAL_NETWORK_OFF -> R.string.pairing_error_local_network
+        PairingProblem.UNREACHABLE -> R.string.pairing_error_unreachable
+        PairingProblem.CERTIFICATE_MISMATCH -> R.string.pairing_error_certificate
+        PairingProblem.HANDSHAKE_FAILED -> R.string.pairing_error_handshake
+        PairingProblem.TOKEN_EXPIRED -> R.string.pairing_error_token_expired
+        PairingProblem.TOKEN_INVALID -> R.string.pairing_error_token_invalid
+        PairingProblem.REJECTED -> R.string.pairing_error_rejected
+        PairingProblem.NO_ANSWER -> R.string.pairing_error_no_answer
+        PairingProblem.OTHER_KEY -> R.string.pairing_error_other_key
+        PairingProblem.PROTOCOL_MISMATCH -> R.string.pairing_error_protocol
+        PairingProblem.TIMED_OUT -> R.string.pairing_error_timeout
+        PairingProblem.UNEXPECTED -> R.string.pairing_error_unexpected
+    }
+
+@Composable
+private fun PairingProblem.fixText(pcName: String): String =
+    when (this) {
+        PairingProblem.NO_WIFI -> stringResource(R.string.pairing_fix_no_wifi)
+        PairingProblem.LOCAL_NETWORK_OFF -> stringResource(R.string.pairing_fix_local_network)
+        PairingProblem.UNREACHABLE -> stringResource(R.string.pairing_fix_unreachable)
+        PairingProblem.CERTIFICATE_MISMATCH -> stringResource(R.string.pairing_fix_certificate)
+        PairingProblem.HANDSHAKE_FAILED -> stringResource(R.string.pairing_fix_handshake)
+        PairingProblem.TOKEN_EXPIRED, PairingProblem.TOKEN_INVALID -> stringResource(R.string.pairing_fix_new_code)
+        PairingProblem.REJECTED -> stringResource(R.string.pairing_fix_rejected)
+        PairingProblem.NO_ANSWER -> stringResource(R.string.pairing_fix_no_answer, pcName)
+        PairingProblem.OTHER_KEY -> stringResource(R.string.pairing_fix_other_key)
+        PairingProblem.PROTOCOL_MISMATCH -> stringResource(R.string.pairing_fix_update)
+        PairingProblem.TIMED_OUT -> stringResource(R.string.pairing_fix_timeout)
+        PairingProblem.UNEXPECTED -> stringResource(R.string.pairing_fix_unexpected)
     }
 
 @StringRes
-private fun PairingError.fix(): Int =
+private fun LinkError.title(): Int =
     when (this) {
-        PairingError.UNREACHABLE -> R.string.pairing_fix_unreachable
-        PairingError.CERTIFICATE_MISMATCH -> R.string.pairing_fix_certificate
-        PairingError.HANDSHAKE_FAILED -> R.string.pairing_fix_handshake
-        PairingError.TOKEN_EXPIRED, PairingError.TOKEN_INVALID -> R.string.pairing_fix_new_code
-        PairingError.REJECTED_BY_USER -> R.string.pairing_fix_rejected
-        PairingError.PROTOCOL_MISMATCH -> R.string.pairing_fix_update
-        PairingError.TIMED_OUT -> R.string.pairing_fix_timeout
-        PairingError.UNEXPECTED_RESPONSE -> R.string.pairing_fix_unexpected
+        LinkError.BLUETOOTH_OFF -> R.string.link_error_bluetooth_off
+        LinkError.NOT_ASSOCIATED -> R.string.link_error_not_associated
+        LinkError.BLUETOOTH_FAILED -> R.string.link_error_bluetooth
     }
+
+private fun Context.isGranted(permissions: List<String>): Boolean =
+    permissions.all { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED }
+
+private fun Context.open(settings: Intent) {
+    runCatching { startActivity(settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+}

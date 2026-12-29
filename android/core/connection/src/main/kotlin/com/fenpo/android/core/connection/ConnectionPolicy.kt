@@ -2,7 +2,7 @@ package com.fenpo.android.core.connection
 
 /** Something that may start, hurry or stop the connection. */
 internal enum class ConnectionEvent {
-    /** A Fenpo screen came to the front. */
+    /** A Fenpo screen came to the front, or the user asked for a connection. */
     APP_OPENED,
 
     /** The last Fenpo screen went away. */

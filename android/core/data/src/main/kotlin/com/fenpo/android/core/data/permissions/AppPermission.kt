@@ -38,8 +38,7 @@ enum class AppPermission {
             when (this) {
                 NEARBY_DEVICES -> {
                     buildList {
-                        add(Manifest.permission.BLUETOOTH_SCAN)
-                        add(Manifest.permission.BLUETOOTH_CONNECT)
+                        addAll(BLUETOOTH_PERMISSIONS)
                         if (Build.VERSION.SDK_INT >= ANDROID_17) add(ACCESS_LOCAL_NETWORK)
                     }
                 }
@@ -69,6 +68,10 @@ enum class AppPermission {
             }
 
     companion object {
+        /** The part of [NEARBY_DEVICES] that is about Bluetooth. */
+        val BLUETOOTH_PERMISSIONS: List<String> =
+            listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
+
         /** Permissions the Permissions screen lists. SMS is not declared in this release (no SMS permissions in the manifest). */
         val shown: List<AppPermission> = entries.filterNot { it == SMS }
 

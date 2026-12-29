@@ -11,10 +11,9 @@
     <string name="scanner_unreadable">Kod tam okunamadı. Windows’taki Fenpo’da kodu yeniden göster ve telefonu sabit tut.</string>
     <string name="scanner_update_needed">Bu kod daha yeni bir Fenpo’dan geliyor. Telefondaki Fenpo’yu güncelle.</string>
 
-    <string name="step_connecting">Bağlanıyor</string>
     <string name="step_failed">Olmadı</string>
     <string name="step_permissions_next">Fenpo’nun ihtiyaç duyduklarını aç</string>
-    <string name="pairing_rescan">Kodu yeniden okut</string>
+    <string name="pairing_rescan">Yeni kod okut</string>
     <string name="pairing_open_permissions">İzinlere geç</string>
     <string name="pairing_later">Sonra</string>
 
@@ -35,13 +34,13 @@
     <string name="pairing_error_timeout">Bilgisayar yanıt vermedi</string>
     <string name="pairing_error_unexpected">Eşleşme yarıda kaldı</string>
 
-    <string name="pairing_fix_unreachable">Telefon ve bilgisayar aynı Wi‑Fi ağında olmalı. Windows’ta Fenpo’nun açık olduğuna ve güvenlik duvarının izin verdiğine bak.</string>
+    <string name="pairing_fix_unreachable">Telefon ve bilgisayar aynı Wi‑Fi ağında olmalı; misafir ağı olmaz, VPN de kapalı olmalı. Windows’ta Fenpo’nun açık olduğuna ve güvenlik duvarının izin verdiğine bak.</string>
     <string name="pairing_fix_certificate">Güvenlik kontrolü tutmadı. Windows’taki Fenpo’da görünen güncel kodu yeniden okut. Tekrar olursa ağda araya giren bir cihaz olabilir.</string>
     <string name="pairing_fix_handshake">İki uygulamanın da güncel olduğundan emin ol, sonra kodu yeniden okut.</string>
     <string name="pairing_fix_new_code">Her kod bir kez ve birkaç dakika geçerli. Windows’taki yeni kodu okut.</string>
-    <string name="pairing_fix_rejected">Windows’taki pencerede İzin ver’i seç, sonra yeniden dene.</string>
+    <string name="pairing_fix_rejected">İstek bilgisayarda reddedildi. Eşleştirmek için yeni kodu okut ve orada “Eşleştir”e bas.</string>
     <string name="pairing_fix_update">Telefondaki ve bilgisayardaki Fenpo’yu güncelle.</string>
-    <string name="pairing_fix_timeout">Windows’taki onay penceresi açık kalmış olabilir. Kodu yeniden okut.</string>
+    <string name="pairing_fix_timeout">Bilgisayardaki soru açık kalmış olabilir. Kodu yeniden okut.</string>
     <string name="pairing_fix_unexpected">Kodu yeniden okut. Tekrar olursa iki uygulamayı da güncelle.</string>
 
     <string name="steps_title">Neredeyse bitti</string>
@@ -81,4 +80,44 @@
     <string name="permission_camera_summary">Eşleştirme kodu ve web kamerası</string>
 
     <string name="permissions_restricted_hint">“Kısıtlanmış ayar” uyarısı çıkarsa: Ayarlar &gt; Uygulamalar &gt; Fenpo &gt; ⋮ &gt; Kısıtlanmış ayarlara izin ver, sonra buraya dön. Android bunu mağaza dışından kurulan uygulamalarda istiyor.</string>
+
+    <string name="step_looking">%1$s aranıyor</string>
+    <string name="step_skipped">Atlandı</string>
+    <string name="wait_looking">Telefon ve bilgisayar aynı Wi‑Fi ağında, Windows’ta da Fenpo açık olmalı.</string>
+    <string name="wait_answer_title">%1$s üzerinde “Eşleştir”e bas</string>
+    <plurals name="wait_answer_seconds">
+        <item quantity="one">Bilgisayardaki soru %1$d saniye daha açık kalacak.</item>
+        <item quantity="other">Bilgisayardaki soru %1$d saniye daha açık kalacak.</item>
+    </plurals>
+    <string name="wait_answer_over">Bilgisayar henüz yanıt vermedi.</string>
+    <string name="wait_choose">Şimdi Android bir pencere açacak. Orada %1$s adını seç. Telefonu bilgisayarın yanında tut.</string>
+    <string name="wait_bond">Android ve Windows, Bluetooth ile eşleşmek için soracak. İkisinde de bir sayı görünürse aynı olduğuna bak, sonra iki tarafta da onayla.</string>
+    <string name="pairing_cancel">Vazgeç</string>
+    <string name="pairing_close">Kapat</string>
+    <string name="pairing_skip">Şimdilik atla</string>
+    <string name="pairing_done">Tamam</string>
+    <string name="pairing_again">Yine de yeniden eşleştir</string>
+    <string name="pairing_open_wifi">Wi‑Fi ayarlarını aç</string>
+    <string name="already_connected">Bu telefon %1$s ile zaten bağlı. Yapman gereken bir şey yok.</string>
+    <string name="paired_nearby_off">Yalnızca Wi‑Fi ile eşleşti: Yakındaki cihazlar izni kapalı. Bu izin olmadan Fenpo yalnızca açıkken bağlı kalır. İzni İzinler ekranından açabilirsin.</string>
+    <string name="paired_skipped">Yalnızca Wi‑Fi ile eşleşti. Bluetooth’u sonra eklemek için bilgisayardaki kodu yeniden okut.</string>
+    <string name="link_error_bluetooth_off">Bluetooth kapalı</string>
+    <string name="link_fix_bluetooth_off">Bu telefonda Bluetooth’u aç ve yeniden dene. Bluetooth olmadan Fenpo yalnızca Wi‑Fi ile çalışır.</string>
+    <string name="pairing_error_no_wifi">Bu telefon Wi‑Fi’ye bağlı değil</string>
+    <string name="pairing_error_local_network">Android yerel ağa izin vermiyor</string>
+    <string name="pairing_error_no_answer">Bilgisayarda kimse yanıt vermedi</string>
+    <string name="pairing_error_other_key">Bilgisayar bu telefonu önceden tanıyor</string>
+    <string name="pairing_fix_no_wifi">Bilgisayarla aynı Wi‑Fi ağına bağlan, sonra yeniden dene.</string>
+    <string name="pairing_fix_local_network">Uygulama ayarlarında Fenpo’ya Yakındaki cihazlar iznini ver, sonra yeniden dene. Android bilgisayara ulaşmak için bunu istiyor.</string>
+    <string name="pairing_fix_no_answer">Yeni kodu okut, sonra bir dakika içinde %1$s üzerinde “Eşleştir”e bas.</string>
+    <string name="pairing_fix_other_key">Önce Windows’taki Fenpo’da Ayarlar › Cihaz bölümünden bu telefonun eşleşmesini kaldır. Sonra yeni kodu okut.</string>
+    <string name="permission_auto_start">Otomatik başlatma</string>
+    <string name="permission_auto_start_summary">%1$s arka plandaki uygulamaları durduruyor. Bağlantı kopmasın diye listede Fenpo’yu aç.</string>
+    <string name="permission_open">Aç</string>
+    <string name="permission_restart">Düzelt</string>
+    <string name="permission_notification_access_stopped">İzin verilmiş ama Android çalıştırmıyor. Kapatıp yeniden aç.</string>
+    <string name="scanner_no_code">Ekranda kod yok mu?</string>
+    <string name="scanner_no_code_title">Kod nerede</string>
+    <string name="scanner_no_code_body">Windows’ta Fenpo’yu aç. Eşleşmiş telefon yoksa kod ilk ekranda. Varsa Ayarlar › Telefon ekle’ye git. Fenpo bilgisayarda yoksa önce oraya kur.</string>
+    <string name="scanner_no_code_ok">Tamam</string>
 </resources>

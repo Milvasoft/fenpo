@@ -11,10 +11,9 @@
     <string name="scanner_unreadable">The code could not be read completely. Show it again in Fenpo on Windows and hold the phone still.</string>
     <string name="scanner_update_needed">This code comes from a newer Fenpo. Update Fenpo on this phone.</string>
 
-    <string name="step_connecting">Connecting</string>
     <string name="step_failed">Did not work</string>
     <string name="step_permissions_next">Turn on what Fenpo needs</string>
-    <string name="pairing_rescan">Scan the code again</string>
+    <string name="pairing_rescan">Scan a new code</string>
     <string name="pairing_open_permissions">Continue to permissions</string>
     <string name="pairing_later">Later</string>
 
@@ -35,13 +34,13 @@
     <string name="pairing_error_timeout">The computer did not answer</string>
     <string name="pairing_error_unexpected">Pairing stopped halfway</string>
 
-    <string name="pairing_fix_unreachable">The phone and the computer must be on the same Wi‑Fi network. Check that Fenpo is open on Windows and that the firewall lets it through.</string>
+    <string name="pairing_fix_unreachable">The phone and the computer must be on the same Wi‑Fi network, not a guest network, and no VPN should be on. Check that Fenpo is open on Windows and that the firewall lets it through.</string>
     <string name="pairing_fix_certificate">The security check failed. Scan the current code in Fenpo on Windows again. If it happens again, a device on the network may be in between.</string>
     <string name="pairing_fix_handshake">Make sure both apps are up to date, then scan the code again.</string>
     <string name="pairing_fix_new_code">Each code works once and for a few minutes. Scan the new code on Windows.</string>
-    <string name="pairing_fix_rejected">Choose Allow in the window on Windows, then try again.</string>
+    <string name="pairing_fix_rejected">The request was refused on the computer. To pair, scan the new code and press “Pair” there.</string>
     <string name="pairing_fix_update">Update Fenpo on the phone and on the computer.</string>
-    <string name="pairing_fix_timeout">The approval window on Windows may still be open. Scan the code again.</string>
+    <string name="pairing_fix_timeout">The question on the computer may still be open. Scan the code again.</string>
     <string name="pairing_fix_unexpected">Scan the code again. If it happens again, update both apps.</string>
 
     <string name="steps_title">Almost done</string>
@@ -81,4 +80,44 @@
     <string name="permission_camera_summary">Pairing code and webcam</string>
 
     <string name="permissions_restricted_hint">If you see “Restricted setting”: Settings &gt; Apps &gt; Fenpo &gt; ⋮ &gt; Allow restricted settings, then come back here. Android asks for this when an app is installed outside a store.</string>
+
+    <string name="step_looking">Looking for %1$s</string>
+    <string name="step_skipped">Skipped</string>
+    <string name="wait_looking">The phone and the computer must be on the same Wi‑Fi network, and Fenpo must be open on Windows.</string>
+    <string name="wait_answer_title">On %1$s, press “Pair”</string>
+    <plurals name="wait_answer_seconds">
+        <item quantity="one">The question on the computer stays open for %1$d more second.</item>
+        <item quantity="other">The question on the computer stays open for %1$d more seconds.</item>
+    </plurals>
+    <string name="wait_answer_over">The computer has not answered yet.</string>
+    <string name="wait_choose">Android opens a window next. Choose %1$s there. Keep the phone near the computer.</string>
+    <string name="wait_bond">Android and Windows ask to pair over Bluetooth. If both show a number, check that it is the same, then confirm on both.</string>
+    <string name="pairing_cancel">Cancel</string>
+    <string name="pairing_close">Close</string>
+    <string name="pairing_skip">Skip for now</string>
+    <string name="pairing_done">Done</string>
+    <string name="pairing_again">Pair again anyway</string>
+    <string name="pairing_open_wifi">Open Wi‑Fi settings</string>
+    <string name="already_connected">This phone is already connected to %1$s. There is nothing to do.</string>
+    <string name="paired_nearby_off">Paired over Wi‑Fi only: the Nearby devices permission is off. Without it Fenpo stays connected only while it is open. You can turn it on under Permissions.</string>
+    <string name="paired_skipped">Paired over Wi‑Fi only. To add Bluetooth later, scan the code on the computer again.</string>
+    <string name="link_error_bluetooth_off">Bluetooth is off</string>
+    <string name="link_fix_bluetooth_off">Turn on Bluetooth on this phone and try again. Without it Fenpo works over Wi‑Fi only.</string>
+    <string name="pairing_error_no_wifi">This phone is not on Wi‑Fi</string>
+    <string name="pairing_error_local_network">Android blocks the local network</string>
+    <string name="pairing_error_no_answer">Nobody answered on the computer</string>
+    <string name="pairing_error_other_key">The computer knows this phone from before</string>
+    <string name="pairing_fix_no_wifi">Join the same Wi‑Fi network as the computer, then try again.</string>
+    <string name="pairing_fix_local_network">Allow Nearby devices for Fenpo in the app’s settings, then try again. Android needs it to reach the computer.</string>
+    <string name="pairing_fix_no_answer">Scan the new code, then press “Pair” on %1$s within a minute.</string>
+    <string name="pairing_fix_other_key">Remove this phone in Fenpo on Windows under Settings › Device first. Then scan the new code.</string>
+    <string name="permission_auto_start">Auto-start</string>
+    <string name="permission_auto_start_summary">%1$s stops apps in the background. Turn on Fenpo in the list so the connection stays.</string>
+    <string name="permission_open">Open</string>
+    <string name="permission_restart">Fix</string>
+    <string name="permission_notification_access_stopped">Allowed, but Android is not running it. Turn it off and on again.</string>
+    <string name="scanner_no_code">No code on the screen?</string>
+    <string name="scanner_no_code_title">Where the code is</string>
+    <string name="scanner_no_code_body">Open Fenpo on Windows. If no phone is paired, the code is on the first screen. Otherwise go to Settings › Add a phone. If Fenpo is not on the computer yet, install it there first.</string>
+    <string name="scanner_no_code_ok">OK</string>
 </resources>

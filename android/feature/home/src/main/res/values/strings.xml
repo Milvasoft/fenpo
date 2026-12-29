@@ -11,8 +11,8 @@
     <string name="link_wifi">Wi‑Fi</string>
 
     <string name="not_paired_title">No computer paired yet</string>
-    <string name="not_paired_body">Open Fenpo on Windows and scan the code on the screen.</string>
-    <string name="not_paired_action">Pair a computer</string>
+    <string name="not_paired_body">Notifications, files, clipboard and photos move between this phone and your PC, without a cloud or an account. Open Fenpo on Windows and scan the code on the screen.</string>
+    <string name="not_paired_action">Connect my computer</string>
 
     <string name="action_send_clipboard">Send clipboard</string>
     <string name="action_send_clipboard_empty">Copy something first</string>
@@ -64,4 +64,14 @@
     <string name="problem_no_answer">%1$s can be reached, but Fenpo does not answer there. Open Fenpo on the PC. If this stays, pair again with the + button on the home screen.</string>
     <string name="problem_pair_again">Pair again</string>
     <string name="problem_open_permissions">Open permissions</string>
+    <string name="pc_searching">Looking for the computer</string>
+    <string name="away_reason">The computer may be off, asleep or on another Wi‑Fi. Fenpo keeps looking and connects by itself.</string>
+    <string name="away_no_wifi">This phone is not on Wi‑Fi. Join the computer’s Wi‑Fi, or stay near it with Bluetooth on.</string>
+    <string name="away_connect">Connect now</string>
+    <string name="not_paired_get">Fenpo has to be on the computer too. You find the Windows app at github.com/Milvasoft/fenpo.</string>
+    <plurals name="permissions_reminder">
+        <item quantity="one">%1$d permission is still off. Some features do not work without it.</item>
+        <item quantity="other">%1$d permissions are still off. Some features do not work without them.</item>
+    </plurals>
+    <string name="permissions_reminder_skip">Not now</string>
 </resources>

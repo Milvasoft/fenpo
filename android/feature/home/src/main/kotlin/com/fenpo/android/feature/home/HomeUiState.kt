@@ -13,6 +13,7 @@ import java.time.Instant
  * @property recentPhotoCount Photos taken since the last transfer, offered by "Send photos".
  * @property mirroring Notification mirroring summary, or `null` when mirroring is off.
  * @property transfers Most recent transfers, newest first.
+ * @property missingPermissions Permissions to remind of: missing and not skipped by the user.
  * @property now Reference time for relative times ("2 min ago"); injected so screenshots are stable.
  */
 data class HomeUiState(
@@ -22,6 +23,7 @@ data class HomeUiState(
     val recentPhotoCount: Int = 0,
     val mirroring: MirroringSummary? = null,
     val transfers: List<TransferItem> = emptyList(),
+    val missingPermissions: Int = 0,
     val now: Instant = Instant.EPOCH,
 )
 
@@ -29,6 +31,8 @@ data class HomeUiState(
  * The PC card at the top of the home screen.
  *
  * @property osLabel Operating system as reported in `Hello`, e.g. "Windows 11"; `null` until known.
+ * @property searching A path to the PC is being tried right now.
+ * @property phoneOnWifi Whether the phone is on a Wi‑Fi or Ethernet network.
  * @property problem What the user can do something about, if anything; also while one path works.
  */
 data class PcCardState(
@@ -38,6 +42,8 @@ data class PcCardState(
     val bluetooth: Boolean,
     val wifi: Boolean,
     val problem: ConnectionProblem? = null,
+    val searching: Boolean = false,
+    val phoneOnWifi: Boolean = true,
 )
 
 /** "Notifications go to your PC" row. */

@@ -3,8 +3,10 @@ package com.fenpo.android.feature.home
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fenpo.android.core.connection.ConnectionStarter
 import com.fenpo.android.core.connection.ConnectionStatus
 import com.fenpo.android.core.connection.LinkState
+import com.fenpo.android.core.connection.LocalNetwork
 import com.fenpo.android.core.connection.clipboard.ClipboardSync
 import com.fenpo.android.core.connection.notifications.NotificationMirror
 import com.fenpo.android.core.connection.transfer.SendResult
@@ -19,10 +21,12 @@ import com.fenpo.android.core.data.transfer.TransferOutcome
 import com.fenpo.protocol.v1.DevicePlatform
 import com.fenpo.protocol.v1.Hello
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.time.Instant
 import javax.inject.Inject
 
@@ -41,19 +45,28 @@ class HomeViewModel
         transferHistory: TransferHistory,
         notificationMirror: NotificationMirror,
         notificationApps: NotificationAppsRepository,
-        settingsRepository: SettingsRepository,
+        private val settingsRepository: SettingsRepository,
         private val permissionChecker: PermissionChecker,
+        private val connectionStarter: ConnectionStarter,
+        private val localNetwork: LocalNetwork,
     ) : ViewModel() {
+        private val granted = MutableStateFlow(readPermissions())
+
+        /** Permissions the home screen reminds of; "Nearby devices" has its own text on the PC card. */
+        private val missingPermissions =
+            combine(granted, settingsRepository.settings) { granted, settings ->
+                (REMINDED - granted - settings.skippedPermissions).size
+            }
+
         /** "Notifications go to your PC": shown while mirroring is on and Android lets Fenpo read them. */
         private val mirroring =
             combine(
                 settingsRepository.settings,
                 notificationApps.settings,
                 notificationMirror.last,
-            ) { settings, apps, last ->
-                if (!settings.features.notificationMirroring ||
-                    !permissionChecker.isGranted(AppPermission.NOTIFICATION_ACCESS)
-                ) {
+                granted,
+            ) { settings, apps, last, granted ->
+                if (!settings.features.notificationMirroring || AppPermission.NOTIFICATION_ACCESS !in granted) {
                     null
                 } else {
                     MirroringSummary(apps.apps.count { it.enabled }, last?.sender, last?.at)
@@ -78,6 +91,10 @@ class HomeViewModel
                                 bluetooth = connection.bluetooth == LinkState.CONNECTED,
                                 wifi = connection.wifi == LinkState.CONNECTED,
                                 problem = connection.problem,
+                                searching =
+                                    connection.bluetooth == LinkState.CONNECTING ||
+                                        connection.wifi == LinkState.CONNECTING,
+                                phoneOnWifi = connection.wifi == LinkState.CONNECTED || localNetwork.available,
                             )
                         },
                     phoneClipboardPreview = toPc,
@@ -90,7 +107,24 @@ class HomeViewModel
                     now = Instant.now(),
                 )
             }.combine(mirroring) { state, summary -> state.copy(mirroring = summary) }
+                .combine(missingPermissions) { state, missing -> state.copy(missingPermissions = missing) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+
+        /** Permissions can change while the screen is away. */
+        fun refresh() {
+            granted.value = readPermissions()
+        }
+
+        /** "Connect now": both paths try at once instead of after their wait. */
+        fun connectNow() = connectionStarter.connectNow()
+
+        /** The user does not want to be reminded of what is missing now. */
+        fun skipMissingPermissions() {
+            val missing = REMINDED - granted.value
+            viewModelScope.launch { settingsRepository.setSkippedPermissions(missing) }
+        }
+
+        private fun readPermissions() = AppPermission.shown.filter(permissionChecker::isGranted).toSet()
 
         /** "Paste from PC": asks the PC for its clipboard; `false` if it cannot be asked. */
         suspend fun requestPcClipboard(): Boolean = clipboardSync.requestFromPc()
@@ -105,5 +139,11 @@ class HomeViewModel
         private companion object {
             const val WINDOWS = "Windows"
             const val RECENT_TRANSFERS = 3
+            val REMINDED =
+                setOf(
+                    AppPermission.POST_NOTIFICATIONS,
+                    AppPermission.NOTIFICATION_ACCESS,
+                    AppPermission.BATTERY,
+                )
         }
     }

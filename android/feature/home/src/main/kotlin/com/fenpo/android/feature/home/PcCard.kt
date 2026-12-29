@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +40,7 @@ internal fun PcCard(
     modifier: Modifier = Modifier,
     onPair: () -> Unit = {},
     onOpenPermissions: () -> Unit = {},
+    onConnect: () -> Unit = {},
 ) {
     val glow = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
     FenpoCard(modifier = modifier.fillMaxWidth()) {
@@ -68,6 +70,7 @@ internal fun PcCard(
                         text =
                             when {
                                 pc.osLabel != null -> stringResource(R.string.pc_os_at_desk, pc.osLabel)
+                                pc.searching -> stringResource(R.string.pc_searching)
                                 else -> stringResource(R.string.pc_waiting_for_connection)
                             },
                         style = MaterialTheme.typography.bodyMedium,
@@ -86,9 +89,30 @@ internal fun PcCard(
                 }
             }
             if (pc.problem != null) Problem(pc.problem, pc.name, onPair, onOpenPermissions)
+            if (!pc.connected && pc.problem !in NEEDS_PAIRING) Away(pc, onConnect)
         }
     }
 }
+
+/** The usual reasons for a PC that is just not there, and "Connect now". */
+@Composable
+private fun Away(
+    pc: PcCardState,
+    onConnect: () -> Unit,
+) {
+    Column(modifier = Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (pc.problem == null) {
+            Text(
+                text = stringResource(if (pc.phoneOnWifi) R.string.away_reason else R.string.away_no_wifi),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        FilledTonalButton(onClick = onConnect) { Text(stringResource(R.string.away_connect)) }
+    }
+}
+
+/** Trying again cannot help with these; [Problem] offers what does. */
+private val NEEDS_PAIRING = setOf(ConnectionProblem.NOT_PAIRED)
 
 /** Why the PC, or one path to it, is not there, and the way out. */
 @Composable
@@ -123,7 +147,7 @@ private fun Problem(
     }
 }
 
-/** Shown instead of [PcCard] before the first pairing. */
+/** Shown instead of [PcCard] before the first pairing: what Fenpo does and how to begin. */
 @Composable
 internal fun NotPairedCard(
     onPair: () -> Unit,
@@ -144,6 +168,12 @@ internal fun NotPairedCard(
             Button(onClick = onPair, modifier = Modifier.padding(top = 16.dp)) {
                 Text(stringResource(R.string.not_paired_action))
             }
+            Text(
+                text = stringResource(R.string.not_paired_get),
+                modifier = Modifier.padding(top = 12.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

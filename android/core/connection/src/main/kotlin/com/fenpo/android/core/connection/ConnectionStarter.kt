@@ -57,6 +57,11 @@ class ConnectionStarter
             onEvent(ConnectionEvent.PAIRING_CHANGED)
         }
 
+        /** The user asked for a connection: start it, or try both paths now instead of after the wait. */
+        fun connectNow() {
+            onEvent(ConnectionEvent.APP_OPENED)
+        }
+
         /** An association is gone; only the paired PC's own one matters, not an outdated one Fenpo dropped. */
         internal fun associationRemoved(associationId: Int) {
             scope.launch {
