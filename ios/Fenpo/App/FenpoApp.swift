@@ -44,7 +44,7 @@ struct FenpoApp: App {
         #endif
         let services = FenpoServices.shared
         FenpoApp.services = services
-        let model = AppModel(session: services.session, pairing: services.pairing, actions: services.actions, ringer: services.ringer, camera: services.camera, capture: services.capture, transferActivities: TransferActivities(), readsPermissions: true, pcInput: services.pcInput, hotspot: services.hotspot, screenshots: services.screenshots, photoBackup: services.photoBackup, pcSound: services.pcSound, watchesClipboard: true)
+        let model = AppModel(session: services.session, pairing: services.pairing, actions: services.actions, ringer: services.ringer, camera: services.camera, capture: services.capture, transferActivities: TransferActivities(), readsPermissions: true, pcInput: services.pcInput, hotspot: services.hotspot, screenshots: services.screenshots, photoBackup: services.photoBackup, pcSound: services.pcSound, pcScreen: services.pcScreen, watchesClipboard: true)
         services.onChange = {
             model.scheduleRefresh()
         }

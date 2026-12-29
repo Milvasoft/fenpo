@@ -71,6 +71,9 @@ final class AppModel {
     private let photoBackup: PhotoBackup?
     private let pcSound: PcSoundService?
 
+    /// The PC's screen; `nil` in previews.
+    let pcScreen: PcScreenService?
+
     /// Runs the pairing steps.
     let pairing: any PairingProviding
     private let log = FenpoLog("AppModel")
@@ -108,6 +111,12 @@ final class AppModel {
 
     /// Where the PC's sound on this iPhone stands.
     private(set) var pcSoundPhase = PcSoundSession.Phase.off
+
+    /// The PC's screen as it stands.
+    var pcScreenState = PcScreenService.State()
+
+    /// The screen that shows the PC's screen is open.
+    var isPCScreenOpen = false
 
     /// The wake signal is being sent.
     private(set) var isWaking = false
@@ -166,6 +175,7 @@ final class AppModel {
     ///   - screenshots: Screenshot sending; `nil` in previews.
     ///   - photoBackup: Photo backup to the PC; `nil` in previews.
     ///   - pcSound: The PC's sound; `nil` in previews.
+    ///   - pcScreen: The PC's screen; `nil` in previews.
     ///   - watchesClipboard: Offers or sends a new clipboard when Fenpo comes to the front; off in
     ///     previews and screenshot scenes.
     init(
@@ -182,6 +192,7 @@ final class AppModel {
         screenshots: ScreenshotSender? = nil,
         photoBackup: PhotoBackup? = nil,
         pcSound: PcSoundService? = nil,
+        pcScreen: PcScreenService? = nil,
         watchesClipboard: Bool = false
     ) {
         self.session = session
@@ -197,6 +208,7 @@ final class AppModel {
         self.screenshots = screenshots
         self.photoBackup = photoBackup
         self.pcSound = pcSound
+        self.pcScreen = pcScreen
         self.watchesClipboard = watchesClipboard
         capture?.onGivenUp = { [weak self] in
             self?.show(Toast(message: "capture.givenUp", isError: false))
@@ -327,6 +339,9 @@ final class AppModel {
         }
         if let pcSound, pcSoundPhase != pcSound.phase {
             pcSoundPhase = pcSound.phase
+        }
+        if let pcScreen, pcScreenState != pcScreen.state {
+            pcScreenState = pcScreen.state
         }
         transferActivities?.update(snapshot.activeTransfers, pcName: snapshot.pc?.name ?? "")
         if isClipboardCheckWaiting, snapshot.isConnected, UIApplication.shared.applicationState == .active {

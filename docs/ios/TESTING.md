@@ -348,6 +348,13 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G55 | Ses çalarken telefonu kilitleyip 10 dakika bekleyin; kilit ekranından ve Denetim Merkezi’nden durdurun | Kilitliyken çalmayı sürdürür, kilit ekranında “PC’nin sesi” ve PC’nin adı yazar; durdurunca PC kendi hoparlörüne döner |
 | G56 | Ses çalarken telefonu arayın; bir de kulaklığı çıkarın, bir de Bluetooth kulaklık bağlayın; bir de PC’den telefonu çaldırın | Aramada ve kulaklık çıkınca durur, kendiliğinden başlamaz; yeni kulaklığa geçer; çalma sesi bitince müzik sürer |
 | G57 | Ses çalarken PC’nin Wi‑Fi’ını kapatıp açın; PC’de hiçbir şey çalmazken sesi açıp 5 dakika bekleyin, sonra bir şey çalın; bir de 10 dakikadan uzun bekleyin | Bağlantı kopunca durur ve kendiliğinden başlamaz; sessizken 10 dakika açık kalır, PC’de ses çalınca hemen duyulur; daha uzun sessizlikte kapanır |
+| G58 | PC’de Fenpo › Kontrol › “Telefondan ekranıma bakılabilsin” kapalıyken, sonra açıkken PC sekmesine bakın; açıkken **PC’nin ekranı**’na dokunun | Kapalıyken satır yoktur. Açıkken satır birkaç saniyede gelir; dokununca ekran 2–3 saniyede açılır, PC’de birinin baktığı yazar |
+| G59 | PC’nin ekranı açıkken: dokunun, iki kez dokunun, basılı tutun, iki parmakla kaydırın, iki parmakla büyütün, büyükken tek parmakla kaydırın | Sırayla tıklar, çift tıklar, sağ tıklar, parmağın altındaki pencereyi kaydırır, büyütür, büyük resmi gezdirir. Kaydırma ile büyütme birbirine karışmaz; tıklama parmağın altına gelir (köşelerde de) |
+| G60 | iPhone’u yan çevirin; bir de yön kilidi açıkken çevirme düğmesine basın; ekranı kapatın | Resim yan durumu doldurur, büyütme kaybolmaz. Kilit açıkken düğme çevirir. Kapatınca Fenpo dik durur, başka ekran yana dönmez |
+| G61 | Klavye düğmesine basıp Türkçe harflerle yazın, Esc ve okları deneyin | Yazı PC’ye gider, resim klavyenin üstünde kalan yere sığar |
+| G62 | İki monitörlü PC’de monitör düğmesinden ötekini seçin | 2 saniyede öteki monitör gelir, dokunmalar o monitöre gider |
+| G63 | Ekran açıkken: PC’yi kilitleyin; ayarı PC’den kapatın; Wi‑Fi’ı 10 saniye kapatıp açın; Fenpo’dan çıkıp dönün | İlk ikisinde ne olduğu ve ne yapılacağı yazar, Yeniden dene çalışır. Wi‑Fi gelince ve Fenpo’ya dönünce ekran kendiliğinden yeniden açılır |
+| G64 | PC’de 5 dakika hiçbir şey oynatmadan ekranı açık bırakın, sonra video oynatın | iPhone uykuya geçmez, resim donuk kalmaz, videoda akıcıdır; bozuk kareler kalmaz |
 
 ## Pano, Fenpo'yu açmadan
 

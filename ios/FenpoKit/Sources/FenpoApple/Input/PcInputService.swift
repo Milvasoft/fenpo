@@ -76,6 +76,14 @@ public final class PcInputService {
         coalescer.move(dx: dx, dy: dy)
     }
 
+    /// Puts the pointer on a place of the monitor this iPhone shows, with the next frame.
+    /// - Parameters:
+    ///   - x: 0...1 from the left.
+    ///   - y: 0...1 from the top.
+    public func point(x: Float, y: Float) {
+        coalescer.point(x: x, y: y)
+    }
+
     /// Adds to the scroll of the next frame.
     /// - Parameters:
     ///   - dx: Horizontal notches.

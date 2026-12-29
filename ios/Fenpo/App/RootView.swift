@@ -52,6 +52,9 @@ struct RootView: View {
                 model.captureEnded(capture, $0)
             }
         }
+        .fullScreenCover(isPresented: $model.isPCScreenOpen) {
+            PCScreenView()
+        }
         .fullScreenCover(isPresented: $model.isRinging) {
             RingingView(pcName: model.snapshot.pc?.name) {
                 model.stopRinging()

@@ -8,6 +8,7 @@ public struct PcInputCoalescer: Sendable {
     private var moveY: Float = 0
     private var scrollX: Float = 0
     private var scrollY: Float = 0
+    private var place: (x: Float, y: Float)?
 
     /// Creates an empty coalescer.
     public init() {
@@ -22,6 +23,14 @@ public struct PcInputCoalescer: Sendable {
         moveY += dy
     }
 
+    /// Puts the pointer on a place with the next frame; only the last place of a frame counts.
+    /// - Parameters:
+    ///   - x: 0...1 from the left of the monitor the phone is shown.
+    ///   - y: 0...1 from the top.
+    public mutating func point(x: Float, y: Float) {
+        place = (x, y)
+    }
+
     /// Adds to the pending scroll.
     /// - Parameters:
     ///   - dx: Horizontal wheel notches.
@@ -34,6 +43,10 @@ public struct PcInputCoalescer: Sendable {
     /// What a frame sends: the summed move and scroll, if any, and resets them.
     public mutating func flush() -> [Fenpo_V1_PcInput] {
         var out: [Fenpo_V1_PcInput] = []
+        if let place {
+            out.append(.point(x: place.x, y: place.y))
+            self.place = nil
+        }
         if moveX != 0 || moveY != 0 {
             out.append(.move(dx: moveX, dy: moveY))
             moveX = 0
@@ -62,6 +75,16 @@ extension Fenpo_V1_PcInput {
         move.dy = dy
         var input = Self()
         input.move = move
+        return input
+    }
+
+    /// Puts the pointer on a place of the monitor the phone is shown (0...1 from the top left).
+    public static func point(x: Float, y: Float) -> Self {
+        var point = Fenpo_V1_PcPoint()
+        point.x = x.isFinite ? min(max(x, 0), 1) : 0
+        point.y = y.isFinite ? min(max(y, 0), 1) : 0
+        var input = Self()
+        input.point = point
         return input
     }
 

@@ -159,23 +159,36 @@ extension PCView {
     @ViewBuilder
     private var pcOnPhone: some View {
         let hasSound = model.snapshot.offered.contains(.pcSound) || model.pcSoundPhase != .off
-        if hasSound {
+        let hasScreen = model.snapshot.offered.contains(.pcScreen)
+        if hasSound || hasScreen {
             SectionCaption(title: "pc.section.onPhone")
                 .fenpoAppear(2)
             CardRows {
-                ToggleRow(icon: .symbol("headphones"), color: .dusk, title: "pcSound.title", isOn: Binding(
-                    get: { model.pcSoundPhase != .off },
-                    set: { model.setPCSound($0) }
-                ))
+                if hasScreen {
+                    Button {
+                        model.isPCScreenOpen = true
+                    } label: {
+                        LinkRow(icon: .symbol("display"), color: .bloom, title: "pcScreen.title")
+                    }
+                    .buttonStyle(.fenpoRow)
+                }
+                if hasSound {
+                    ToggleRow(icon: .symbol("headphones"), color: .dusk, title: "pcSound.title", isOn: Binding(
+                        get: { model.pcSoundPhase != .off },
+                        set: { model.setPCSound($0) }
+                    ))
+                }
             }
             .fenpoAppear(2)
-            Text("pcSound.hint")
-                .font(.footnote)
-                .foregroundStyle(.textSecondary)
-                .padding(.horizontal, 16)
-                .padding(.top, 6)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .fenpoAppear(2)
+            if hasSound {
+                Text("pcSound.hint")
+                    .font(.footnote)
+                    .foregroundStyle(.textSecondary)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 6)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fenpoAppear(2)
+            }
         }
     }
 

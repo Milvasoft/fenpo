@@ -188,6 +188,7 @@ public final class FenpoServices {
     public let screenshots: ScreenshotSender
     public let photoBackup: PhotoBackup
     public let pcSound: PcSoundService
+    public let pcScreen: PcScreenService
     public let browser = PCBrowser()
 
     /// Called whenever the channel state, the PC's status or a transfer changes.
@@ -247,6 +248,7 @@ public final class FenpoServices {
         screenshots = ScreenshotSender(transfers: transfers)
         photoBackup = PhotoBackup(wifi: wifi, transfers: transfers, store: pairedStore)
         pcSound = PcSoundService(wifi: wifi)
+        pcScreen = PcScreenService(wifi: wifi)
 
         central.onEnvelope = { [weak self] envelope in
             self?.route(envelope, from: .bluetooth)
@@ -351,6 +353,7 @@ public final class FenpoServices {
             } else {
                 clearMediaIfDisconnected()
                 pcSound.disconnected()
+                pcScreen.disconnected()
             }
             wifiChanged(to: state)
             onChange?()
@@ -384,6 +387,9 @@ public final class FenpoServices {
         }
         ringer.isSpeakerInUse = { [weak self] in
             self?.pcSound.isOn == true
+        }
+        pcScreen.onChange = { [weak self] in
+            self?.onChange?()
         }
         pcSound.pcName = { [weak self] in
             self?.pairedStore.load()?.name
@@ -454,6 +460,7 @@ public final class FenpoServices {
         central.tryAgainIfStopped()
         camera.appBecameActive()
         capture.appBecameActive()
+        pcScreen.appBecameActive()
         screenshots.check()
         photoBackup.check()
     }
@@ -470,6 +477,7 @@ public final class FenpoServices {
             // iOS stops the camera in the background; tell the PC instead of freezing its picture.
             camera.stopFromPhone(reason: "Fenpo went to the background")
         }
+        pcScreen.appEnteredBackground()
         if transfers.active.isEmpty, !pcSound.isOn {
             wifi.disconnect()
         } else {
@@ -647,6 +655,7 @@ public final class FenpoServices {
         switch channel {
         case .wifi:
             photoBackup.connected()
+            pcScreen.connected()
         case .bluetooth:
             backUpPhotosInBackground()
         }
@@ -796,6 +805,9 @@ public final class FenpoServices {
             return
         }
         if pcSound.handle(envelope) {
+            return
+        }
+        if pcScreen.handle(envelope) {
             return
         }
         if photos.handle(envelope, from: channel) {
