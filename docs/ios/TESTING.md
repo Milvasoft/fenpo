@@ -368,6 +368,8 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G75 | Kart görünürken başka sekmeye geçin, telefonu kilitleyin, 1 dakika sonra dönün; bir de Wi‑Fi kapalıyken yalnız Bluetooth ile bakın | PC kart görünmezken bir şey göndermez (PC günlüğü), dönünce yeni sayılar gelir; Bluetooth’ta da gelir |
 | G76 | PC’de Fenpo › Komutlar’da birkaç komuta simge ve renk seçip iPhone’da PC sekmesi › **Komutlar**’a bakın; açık ve koyu görünümde, büyük yazıyla da | Komutlar düğme olarak yan yana durur, simge ve renk PC’dekine benzer, seçilmemiş olan sade renktedir; uzun ad üç satıra kadar sığar |
 | G77 | Komut düğmelerine basın; onay isteyen bir komutu deneyin; Wi‑Fi ve Bluetooth kapalıyken bakın | Basılan düğmede dönen işaret çıkar, komut bir kez başlar; onaylı komut önce sorar; bağlı değilken düğmeler soluktur ve çalışmaz |
+| G78 | 1.0 kurulu iPhone’u bu sürüme güncelleyip açın; bir de yeni kurun | Güncellemede Ana sayfada yenilikler kartı bir kez çıkar (ekran, ses, notlar, duraklatma, komut düğmeleri), **Tamam** deyince gelmez; yeni kurulumda hiç çıkmaz |
+| G79 | Eski bir Windows Fenpo’suna bağlanın | Ses, ekran, not ve durum satırları görünmez, PC sekmesinde güncelleme notu çıkar; eskiden çalışan her şey çalışır |
 
 ## Pano, Fenpo'yu açmadan
 

@@ -65,7 +65,7 @@ metinlerinde başka bir uygulama mağazasının adı geçmez.
 > BİLGİSAYARI KUMANDA ET
 > • Dokunmatik yüzey ve klavye olarak kullan.
 > • Sunum kumandası: ileri, geri, siyah ekran ve lazer işaretçi.
-> • Bilgisayarda çalan müziği iPhone'dan yönet, istersen sesini iPhone'dan dinle.
+> • Bilgisayarda çalan müziği iPhone'dan yönet.
 > • Bilgisayarı kilitle, iPhone'unu bilgisayardan çaldırıp bul.
 >
 > BİLDİRİM VE ODAK
@@ -111,7 +111,7 @@ metinlerinde başka bir uygulama mağazasının adı geçmez.
 > CONTROL YOUR PC
 > • Use your iPhone as a touchpad and keyboard.
 > • Presentation remote: next, previous, black screen and a laser pointer.
-> • Control the music playing on your PC, or listen to its sound on your iPhone.
+> • Control the music playing on your PC.
 > • Lock your PC, or ring your iPhone from the PC to find it.
 >
 > NOTIFICATIONS AND FOCUS
@@ -129,6 +129,30 @@ metinlerinde başka bir uygulama mağazasının adı geçmez.
 
 **What's new:**
 > The first release of Fenpo.
+
+### Sonraki sürüm
+
+1.0'ın metinleri yukarıda ve `design/store/metadata/` içinde olduğu gibi duruyor. Ses, ekran, notlar ve duraklatma ile
+çıkacak sürümde açıklamaya eklenecek satırlar ve yenilikler:
+
+| Bölüm | Türkçe | English |
+|---|---|---|
+| Kamera ve ekran | • Bilgisayarının ekranını iPhone'unda gör; dokunarak, kaydırarak ve yazarak kullan. | • See your PC's screen on your iPhone; tap, scroll and type to use it. |
+| Bilgisayarı kumanda et | • Bilgisayarda çalan sesi iPhone'undan dinle, telefon kilitliyken de. | • Listen to your PC's sound on your iPhone, also while it's locked. |
+| Bilgisayarı kumanda et | • Kendi komutlarını renkli düğmelerle çalıştır; işlemci, bellek ve diskin durumuna bak. | • Run your own commands from coloured buttons, and see how busy processor, memory and drives are. |
+| Dosya ve fotoğraf | • Aktarımı duraklat, sonra kaldığı yerden sürdür. | • Pause a transfer and continue where it stopped. |
+| Yeni bölüm: Notlar | • Kendine not yaz; iPhone'unda ve bilgisayarında aynı liste durur. | • Write notes to yourself; your iPhone and your PC keep the same list. |
+
+**Bu sürümdeki yenilikler:**
+> Bilgisayarının ekranı ve sesi artık iPhone'unda. İki cihazda aynı duran notlar, duraklatılıp sürdürülen aktarımlar, renkli komut düğmeleri ve bilgisayarının durumu da bu sürümde.
+
+**What's new:**
+> Your PC's screen and sound are now on your iPhone. Also new: notes that stay the same on both, transfers you can pause, coloured command buttons, and how your PC is doing.
+
+Gizlilik sayfasının "Cihazlarının arasında kalanlar" listesine eklenecek: bilgisayarın ekranı ve sesi (saklanmaz), kendine
+yazdığın notlar (iki cihazda durur, eşleştirme kaldırılınca silinmez, Fenpo'yu kaldırınca iPhone'dan silinir). Yeni izin
+istenmiyor; tek yeni yetenek `audio` arka plan modudur, gerekçesi aşağıdaki inceleme notlarında. "Veri toplanmıyor" yanıtı
+değişmez.
 
 ## Ekran görüntüleri, önizleme ve yaratıcı varlıklar
 
@@ -186,9 +210,10 @@ Yapıldı: hepsi `main`'de (e3acec0). Aşağıdaki liste kayıt için duruyor.
 >
 > How the app uses permissions and background modes:
 > • Bluetooth (AccessorySetupKit + bluetooth-central background mode): the PC is added as an accessory with AccessorySetupKit; Fenpo keeps a BLE connection to it so the clipboard, the PC's notifications, media controls and "ring my iPhone" work while Fenpo is in the background. The PC's BLE notification also wakes Fenpo briefly to open a local network connection when the PC sends a file.
-> • Audio background mode: the user can listen to the PC's sound on the iPhone ("PC sound" on the PC tab). It is audible content that only the user starts, it keeps playing while the iPhone is locked, shows on the Lock Screen and in Control Center with a stop button, and ends with a call, with the headphones when the connection to the PC ends and when the PC has been silent for ten minutes. It is not used for anything else, and Fenpo does not record.
+> • Audio background mode: the user can listen to the PC's sound on the iPhone ("PC sound" on the PC tab). It is audible content that only the user starts, it keeps playing while the iPhone is locked, shows on the Lock Screen and in Control Center with a stop button, and ends with a call, when the headphones are unplugged, when the connection to the PC ends and when the PC has been silent for ten minutes. It is not used for anything else, and Fenpo does not record.
 > • Local network: files, photos, the PC's shared folders (File Provider extension), the webcam and screen streams go over TLS directly to the paired PC on the same Wi‑Fi.
 > • Camera: scanning the pairing QR code, and the optional webcam mode, which only runs while Fenpo is open and the PC asks for it.
+> • The PC's screen on the iPhone: the user opens it on the PC tab and can tap, scroll and type on their own PC. The PC shows it only after its user turned that on in Fenpo for Windows, says on its own screen that a phone is looking, and shows nothing while it is locked. Only this screen turns to landscape.
 > • Photos: the PC's photo browser shows the user's library and the user can turn on sending new screenshots. Only after the user grants access.
 > • Screen broadcast (ReplayKit broadcast upload extension): started only by the user, from Fenpo or Control Center, to show the iPhone screen on the PC.
 > • Notifications: local notifications for files received, the PC's notifications the user chose, and requests from the PC (camera, hotspot, ring).

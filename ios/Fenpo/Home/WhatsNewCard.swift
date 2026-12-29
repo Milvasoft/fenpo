@@ -12,10 +12,11 @@ struct WhatsNewCard: View {
                 .foregroundStyle(.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 12) {
-                item("photo.badge.arrow.down", "whatsNew.photoBackup")
-                item("terminal", "whatsNew.commands")
-                item("square.grid.2x2", "whatsNew.widget")
-                item("arrow.clockwise", "whatsNew.resume")
+                item("display", "whatsNew.pcScreen")
+                item("headphones", "whatsNew.pcSound")
+                item("note.text", "whatsNew.notes")
+                item("pause.circle", "whatsNew.pause")
+                item("square.grid.2x2", "whatsNew.board")
             }
             Button("whatsNew.close", action: close)
                 .buttonStyle(SecondaryPillButtonStyle())

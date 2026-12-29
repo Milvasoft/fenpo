@@ -5579,13 +5579,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Once your PC is connected, you can use your iPhone as its mouse and keyboard, step through slides, run your own commands, show your screen on it and lock it from here."
+            "value": "Once your PC is connected, you can use your iPhone as its mouse and keyboard, see its screen and hear its sound here, run your own commands, show your iPhone’s screen on it and lock it."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bilgisayarını bağlayınca buradan iPhone’unu fare ve klavye olarak kullanabilir, slaytları ilerletebilir, kendi komutlarını çalıştırabilir, ekranını bilgisayarda gösterebilir ve bilgisayarı kilitleyebilirsin."
+            "value": "Bilgisayarını bağlayınca iPhone’unu fare ve klavye olarak kullanabilir, bilgisayarın ekranını ve sesini buraya alabilir, kendi komutlarını çalıştırabilir, iPhone’unun ekranını bilgisayarda gösterebilir ve bilgisayarı kilitleyebilirsin."
           }
         }
       }
@@ -5902,13 +5902,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everything it knows keeps working. Update Fenpo on %@ for photo backup and commands."
+            "value": "Everything it knows keeps working. Update Fenpo on %@ for its sound and screen on your iPhone, notes and pausing transfers."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bildiği her şey çalışmaya devam eder. Fotoğraf yedekleme ve komutlar için %@ üzerinde Fenpo’yu güncelle."
+            "value": "Bildiği her şey çalışmaya devam eder. Bilgisayarın sesi ve ekranı iPhone’unda, notlar ve aktarımı duraklatmak için %@ üzerinde Fenpo’yu güncelle."
           }
         }
       }
@@ -8451,6 +8451,23 @@
         }
       }
     },
+    "whatsNew.board": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your commands are now coloured buttons."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komutların artık renkli düğmeler."
+          }
+        }
+      }
+    },
     "whatsNew.close": {
       "extractionState": "manual",
       "localizations": {
@@ -8468,53 +8485,70 @@
         }
       }
     },
-    "whatsNew.commands": {
+    "whatsNew.notes": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start your own commands on your PC, from the PC tab or Shortcuts."
+            "value": "Write notes to yourself. Your iPhone and your PC keep the same list."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PC sekmesinden ya da Kestirmeler’den bilgisayarında kendi komutlarını çalıştır."
+            "value": "Kendine not yaz. iPhone’unda ve bilgisayarında aynı liste durur."
           }
         }
       }
     },
-    "whatsNew.photoBackup": {
+    "whatsNew.pause": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "New photos go to your PC by themselves. Turn it on in Settings › Photo backup."
+            "value": "Pause a transfer and continue where it stopped."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yeni çektiğin fotoğraflar bilgisayarına kendiliğinden gider. Ayarlar › Fotoğraf yedekleme’den açabilirsin."
+            "value": "Aktarımı duraklat, sonra kaldığı yerden sürdür."
           }
         }
       }
     },
-    "whatsNew.resume": {
+    "whatsNew.pcScreen": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When the connection breaks, a transfer goes on where it stopped."
+            "value": "See and use your PC’s screen on your iPhone. First turn it on in Fenpo › Control on your PC."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bağlantı kopsa da aktarım kaldığı yerden sürer."
+            "value": "Bilgisayarının ekranını iPhone’unda gör ve kullan. Önce bilgisayarındaki Fenpo › Kontrol’den aç."
+          }
+        }
+      }
+    },
+    "whatsNew.pcSound": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen to your PC on your iPhone, from the PC tab."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarının sesini iPhone’undan dinle, PC sekmesinden."
           }
         }
       }
@@ -8532,23 +8566,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fenpo’da yenilikler"
-          }
-        }
-      }
-    },
-    "whatsNew.widget": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add the Quick actions widget to your Home Screen for the clipboard, photos and files."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pano, fotoğraf ve dosyalar için ana ekranına Hızlı işlemler widget’ını ekle."
           }
         }
       }

@@ -9,8 +9,9 @@ public enum VersionGap: Equatable, Sendable {
     /// The PC offers something this app does not know.
     case phoneIsOlder
 
-    /// What the newest Fenpo for Windows offers that older ones do not.
-    static let expectedOfPC: Set<Fenpo_V1_Capability> = [.photoBackup, .pcCommands]
+    /// What the newest Fenpo for Windows always offers and older ones do not. Its screen is missing
+    /// here: the PC offers that only while its user allows it.
+    static let expectedOfPC: Set<Fenpo_V1_Capability> = [.photoBackup, .pcCommands, .notes, .pcLoad, .transferPause]
 
     /// Compares the two sides.
     /// - Parameter session: What the PC said in its `Hello`.

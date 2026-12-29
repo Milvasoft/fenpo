@@ -95,7 +95,7 @@ private struct PCCommandLabel: View {
             ZStack {
                 if isRunning {
                     ProgressView()
-                        .tint(.onAccent)
+                        .tint(Color.onAccent)
                 } else {
                     Image(systemName: (command.icon ?? .terminal).systemImage)
                         .font(.system(size: 20, weight: .semibold))

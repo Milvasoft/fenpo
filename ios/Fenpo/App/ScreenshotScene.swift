@@ -1,4 +1,5 @@
 #if DEBUG
+import FenpoApple
 import FenpoCore
 import Foundation
 import SwiftUI
@@ -28,6 +29,9 @@ enum ScreenshotScene: String {
     case touchpad
     case presenter
     case commands
+    /// The PC's screen, without a picture.
+    case pcScreen = "pc-screen"
+    case notes
     /// The commands screen before any were added on the PC.
     case commandsEmpty = "commands-empty"
     /// The PC tab with a PC that lacks new features.
@@ -75,6 +79,13 @@ enum ScreenshotScene: String {
             model.pcPath = [.commands]
         case .pcOlder:
             model.selectedTab = .pc
+        case .pcScreen:
+            model.selectedTab = .pc
+            model.pcScreenState = PcScreenService.State(phase: .showing)
+            model.isPCScreenOpen = true
+        case .notes:
+            model.selectedTab = .pc
+            model.pcPath = [.notes]
         case .cameraReady:
             model.isCameraReadyPresented = true
         case .demo:
@@ -112,6 +123,7 @@ enum ScreenshotScene: String {
             snapshot.commands = []
             snapshot.runsCommands = false
             snapshot.versionGap = .pcIsOlder
+            snapshot.offered = []
             return SampleSession(snapshot: snapshot)
         case .homeUnreachable:
             var snapshot = SampleSession.pairedSnapshot()

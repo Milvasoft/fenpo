@@ -93,6 +93,7 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 88 | 30 Aralık | Notlar iPhone’da App Group klasöründe bir dosyadadır, eşleştirme kaldırılınca silinmez; bir PC’den en çok 2.000 not alınır, 256 KB’ı aşan liste birkaç `Notes` mesajına bölünür | Notlar kullanıcınındır, PC’ye bağlı değildir. UserDefaults bu boyut için uygun değildir. 200 uzun not bir çerçevenin 1 MB sınırını aşar |
 | 89 | 30 Aralık | Duraklatılan aktarım bağlantıyı ve arka plan süresini tutmaz; PC’den gelenin duraklaması dosyalarıyla birlikte saklanır, PC’ye giden Fenpo kapanınca biter | Gönderilecek dosyaların kopyası tutulmadığı için gönderim zaten yalnız Fenpo çalışırken sürer. Fotoğraf yedeklemesi tek tek duraklatılmaz, ayarından durdurulur |
 | 90 | 30 Aralık | PC’nin durumu yalnız kartı ekrandayken 20 saniyede bir istenir, Bluetooth’tan da gelir; sayılar saklanmaz | Pil ve ağ, yalnız bakılırken harcanır. Dört-beş sayı BLE için küçüktür |
+| 91 | 30 Aralık | PC’nin ses gönderebildiği `CAPABILITY_NOTES`’tan anlaşılır (Android’deki gibi) | `CAPABILITY_PC_SOUND` telefonundur, PC onu bildirmez. Not ve ses Windows’a aynı sürümde geldi |
 
 ## Açık konular
 

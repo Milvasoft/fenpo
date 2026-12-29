@@ -3,7 +3,7 @@ import Foundation
 /// Shows what an update brought, once, and never to someone who just installed Fenpo.
 public struct WhatsNew: @unchecked Sendable {
     /// Goes up by one with every release whose news is worth a card; the card's texts change with it.
-    public static let edition = 1
+    public static let edition = 2
 
     private static let key = "whatsNew.seenEdition"
     // UserDefaults is documented as safe to use from any thread.

@@ -108,6 +108,12 @@ iPhone ANCS Notification Source  ─►  AncsClient.NotificationAdded(uid, kateg
 
 Uygulama ile uzantılar App Group (`group.com.fenpo`) ve paylaşılan anahtar zinciri üzerinden eşleşme bilgisini ve sertifikaları paylaşıyor.
 
+### PC'nin ekranı ve sesi iPhone'da
+
+- İkisi de iPhone'un PC'ye açtığı ayrı bir medya bağlantısından gelir (`PcMediaStream`); PC yazar, iPhone okur. Paketleri ayıran, H.264'ü sistemin biçimine çeviren (`H264Assembler`), sesi biriktiren (`SoundBuffer`) ve kimin ne zaman başlatıp bitirdiğini bilen (`PcScreenSession`, `PcSoundSession`) kod `FenpoCore`'dadır ve Mac olmadan test edilir.
+- Ses çalarken Fenpo `audio` arka plan moduyla çalışır; ekran arka planda kapanır, dönünce yeniden açılır.
+- Yalnız bağlı PC'nin sunduğu özellikler görünür (`OfferedFeatures`); PC oturum içinde yeniden `Hello` gönderince liste yenilenir.
+
 ### Pano gerçeği
 
 - **iPhone → PC:** iOS arka planda panoyu okutmuyor (Apple DTS'nin açık açıklaması). Çözüm App Intent: "Panoyu PC'ye gönder". Fenpo bunu hazır bir Kısayol olarak sunuyor; kullanıcı arkaya iki dokunmaya, Eylem Düğmesi'ne veya Denetim Merkezi'ne bağlıyor. Uygulama ön plandayken `UIPasteControl` sormadan yapıştırıyor.

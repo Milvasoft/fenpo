@@ -22,9 +22,13 @@ struct VersionGapTests {
         let released: [Fenpo_V1_Capability] = [.clipboard, .fileTransfer, .photos, .camera]
         #expect(try gap(released) == .pcIsOlder)
         #expect(try gap(released + [.photoBackup]) == .pcIsOlder)
-        #expect(try gap(released + [.photoBackup, .pcCommands]) == nil)
-        #expect(try gap(released + [.photoBackup, .pcCommands, .UNRECOGNIZED(99)]) == .phoneIsOlder)
+        #expect(try gap(released + [.photoBackup, .pcCommands]) == .pcIsOlder)
+        let newest = released + [.photoBackup, .pcCommands, .notes, .pcLoad, .transferPause]
+        #expect(try gap(newest) == nil)
+        #expect(try gap(newest + [.UNRECOGNIZED(99)]) == .phoneIsOlder)
         // What only another kind of phone offers says nothing about versions.
-        #expect(try gap(released + [.photoBackup, .pcCommands, .notificationMirror]) == nil)
+        #expect(try gap(newest + [.notificationMirror]) == nil)
+        // The PC's screen comes and goes with a setting on the PC.
+        #expect(try gap(newest + [.pcScreen]) == nil)
     }
 }
