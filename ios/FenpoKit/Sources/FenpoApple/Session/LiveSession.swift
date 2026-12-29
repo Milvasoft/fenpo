@@ -175,6 +175,7 @@ public final class FenpoServices {
     public let ringer: PhoneRinger
     public let statusStore: SharedStatusStore
     public let camera: CameraService
+    public let capture: CaptureService
     public let pcInput: PcInputService
     public let pcNotifications: PcNotificationPresenter
     public let hotspot: HotspotService
@@ -232,6 +233,7 @@ public final class FenpoServices {
         ringer = PhoneRinger()
         statusStore = SharedStatusStore()
         camera = CameraService(wifi: wifi)
+        capture = CaptureService(transfers: transfers)
         pcInput = PcInputService(central: central, wifi: wifi)
         pcNotifications = PcNotificationPresenter()
         hotspot = HotspotService()
@@ -356,6 +358,18 @@ public final class FenpoServices {
         camera.onChange = { [weak self] in
             self?.onChange?()
         }
+        capture.onChange = { [weak self] in
+            self?.onChange?()
+        }
+        capture.isCameraBusy = { [weak self] in
+            self?.camera.state != nil
+        }
+        capture.report = { [weak self] body in
+            guard let self else {
+                return
+            }
+            send(body, on: wifi.state == .connected ? .wifi : .bluetooth)
+        }
     }
 
     /// Activates AccessorySetupKit and reconnects to the paired PC. Runs before the app object
@@ -406,6 +420,7 @@ public final class FenpoServices {
         }
         central.tryAgainIfStopped()
         camera.appBecameActive()
+        capture.appBecameActive()
         screenshots.check()
         photoBackup.check()
     }
@@ -594,6 +609,7 @@ public final class FenpoServices {
     private func channelGreeted(_ channel: Channel) {
         actions.resendFocus(over: channel)
         hotspot.sendInfo(over: channel)
+        capture.connected()
         switch channel {
         case .wifi:
             photoBackup.connected()
@@ -739,6 +755,9 @@ public final class FenpoServices {
             return
         }
         if camera.handle(envelope) {
+            return
+        }
+        if capture.handle(envelope) {
             return
         }
         if photos.handle(envelope, from: channel) {

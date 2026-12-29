@@ -90,6 +90,7 @@ public enum Handshake {
         .media,
         .pcCommands,
         .dial,
+        .capture,
     ]
 
     /// Builds this device's `Hello`.

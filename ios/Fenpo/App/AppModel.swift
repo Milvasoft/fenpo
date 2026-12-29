@@ -52,6 +52,7 @@ final class AppModel {
     private let actions: any FenpoActions
     private let ringer: PhoneRinger?
     private let camera: CameraService?
+    private let captureService: CaptureService?
     private let transferActivities: TransferActivities?
     private let readsPermissions: Bool
     private let watchesClipboard: Bool
@@ -133,6 +134,9 @@ final class AppModel {
     /// on the PC and goes live when the PC's CameraStart arrives.
     var isCameraReadyPresented = false
 
+    /// The photo or document the PC asked for, while its camera is open.
+    var capture: PendingCapture?
+
     /// Creates the model.
     /// - Parameters:
     ///   - session: Source of the session state.
@@ -140,6 +144,7 @@ final class AppModel {
     ///   - actions: Clipboard and PC actions.
     ///   - ringer: Plays the ring the PC asks for; `nil` in previews.
     ///   - camera: Fenpo Kamera; `nil` in previews.
+    ///   - capture: Photos and documents for the PC; `nil` in previews.
     ///   - transferActivities: Live Activities of large transfers; `nil` in previews.
     ///   - readsPermissions: Reads the real permissions; previews keep the sample.
     ///   - pcInput: Touchpad and presentation remote; `nil` in previews.
@@ -154,6 +159,7 @@ final class AppModel {
         actions: any FenpoActions = SampleActions(),
         ringer: PhoneRinger? = nil,
         camera: CameraService? = nil,
+        capture: CaptureService? = nil,
         transferActivities: TransferActivities? = nil,
         readsPermissions: Bool = false,
         pcInput: PcInputService? = nil,
@@ -167,6 +173,7 @@ final class AppModel {
         self.actions = actions
         self.ringer = ringer
         self.camera = camera
+        captureService = capture
         self.transferActivities = transferActivities
         self.readsPermissions = readsPermissions
         self.pcInput = pcInput
@@ -174,6 +181,9 @@ final class AppModel {
         self.screenshots = screenshots
         self.photoBackup = photoBackup
         self.watchesClipboard = watchesClipboard
+        capture?.onGivenUp = { [weak self] in
+            self?.show(Toast(message: "capture.givenUp", isError: false))
+        }
         if watchesClipboard {
             PhoneClipboard.onHandled = { [weak self] in
                 self?.clipboardOffer = nil
@@ -203,6 +213,51 @@ final class AppModel {
             light: { camera.setLight($0) },
             flip: { camera.flip() }
         )
+    }
+
+    /// The camera that was open for `capture` closed: makes the file and sends it.
+    func captureEnded(_ capture: PendingCapture, _ outcome: CaptureOutcome) {
+        guard let captureService else {
+            return
+        }
+        let photo: UIImage?
+        let pages: [Data]
+        switch outcome {
+        case .cancelled:
+            captureService.refuse(capture.id)
+            return
+        case .failed(let reason):
+            captureService.fail(capture.id)
+            show(Toast(message: reason, isError: true))
+            return
+        case .photo(let image):
+            photo = image
+            pages = []
+        case .document(let scans):
+            photo = nil
+            pages = scans
+        }
+        guard captureService.taken(capture.id) else {
+            return
+        }
+        show(Toast(message: "capture.sending", isError: false))
+        let time = CaptureFile.time()
+        let name = photo == nil ? String(localized: "capture.name.document \(time)") : String(localized: "capture.name.photo \(time)")
+        Task {
+            do {
+                let file = try await Task.detached {
+                    if let photo {
+                        return try CaptureFiles.write(photo, named: name)
+                    }
+                    return try CaptureFiles.write(pages, named: name)
+                }.value
+                await captureService.send(file, for: capture.id)
+            } catch {
+                log.error("The file for the PC was not made: \(String(describing: error))")
+                captureService.fail(capture.id)
+                show(Toast(message: "capture.error.notMade", isError: true))
+            }
+        }
     }
 
     /// Fenpo came to the front: refresh, stop a background ring, ask for notifications once paired.
@@ -243,6 +298,9 @@ final class AppModel {
         snapshot = await session.snapshot()
         if let camera {
             cameraState = camera.state
+        }
+        if let captureService, capture != captureService.presented {
+            capture = captureService.presented
         }
         if let photoBackup, photoBackupStatus != photoBackup.status {
             photoBackupStatus = photoBackup.status

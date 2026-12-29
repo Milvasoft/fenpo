@@ -46,6 +46,12 @@ struct RootView: View {
                 }
             }
         }
+        // The PC and the camera itself end it, as above.
+        .fullScreenCover(item: Binding(get: { model.capture }, set: { _ in })) { capture in
+            CaptureView(capture: capture) {
+                model.captureEnded(capture, $0)
+            }
+        }
         .fullScreenCover(isPresented: $model.isRinging) {
             RingingView(pcName: model.snapshot.pc?.name) {
                 model.stopRinging()
