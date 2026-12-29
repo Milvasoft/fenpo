@@ -46,3 +46,53 @@ message DialNumber {
 // Ask the PC to lock its Windows session.
 message LockPc {
 }
+
+enum RingMode {
+  RING_MODE_UNSPECIFIED = 0;
+  RING_MODE_SOUND = 1;
+  RING_MODE_VIBRATE = 2;
+  RING_MODE_SILENT = 3;
+}
+
+// Phone → PC after Hello and on every change (CAPABILITY_PHONE_SETTINGS). A missing field cannot be read or set there. The
+// volume of music is in MediaState.
+message PhoneSettings {
+  optional uint32 brightness_percent = 1;
+  optional bool brightness_auto = 2;
+  optional uint32 ring_percent = 3;
+  optional uint32 alarm_percent = 4;
+  RingMode ring_mode = 5;
+  bool brightness_needs_permission = 6;  // The phone's user has not allowed Fenpo to change system settings.
+  bool silent_needs_permission = 7;      // SILENT needs access to Do Not Disturb.
+}
+
+// PC → phone: sets the given fields. The phone answers with PhoneSettings, also when it could not.
+message PhoneSettingsChange {
+  optional uint32 brightness_percent = 1;
+  optional bool brightness_auto = 2;
+  optional uint32 ring_percent = 3;
+  optional uint32 alarm_percent = 4;
+  RingMode ring_mode = 5;
+}
+
+// Phone → PC: how busy the PC is (CAPABILITY_PC_LOAD). The phone asks while its user looks at it, again at least every 30
+// seconds; the PC then sends PcLoad every 2 seconds and stops 40 seconds after the last request.
+message PcLoadRequest {
+  bool stop = 1;
+}
+
+message PcLoad {
+  uint32 processor_percent = 1;
+  uint64 memory_used = 2;                // Bytes.
+  uint64 memory_total = 3;
+  repeated PcDrive drives = 4;
+  optional uint32 battery_percent = 5;   // Missing on a PC without a battery.
+  bool charging = 6;
+  uint64 uptime_seconds = 7;
+}
+
+message PcDrive {
+  string name = 1;                       // "C:"
+  uint64 free = 2;                       // Bytes.
+  uint64 total = 3;
+}

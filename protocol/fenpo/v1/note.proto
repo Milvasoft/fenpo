@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package fenpo.v1;
+
+option csharp_namespace = "Fenpo.Protocol.V1";
+option java_package = "com.fenpo.protocol.v1";
+option java_multiple_files = true;
+
+import "google/protobuf/timestamp.proto";
+
+// Notes to yourself: a short list both devices keep (CAPABILITY_NOTES, both sides).
+//
+// Over Wi-Fi each side sends all its notes in Notes after Hello, and one Notes with the changed ones on every change. The
+// receiver takes a note when it does not know the id or when edited_at is newer than its own; at the same time the
+// greater text wins, so both end with the same. A deleted note goes on as `deleted` without its text for 30 days, so that
+// a device that was away deletes it too.
+message Notes {
+  repeated Note notes = 1;
+}
+
+message Note {
+  string id = 1;                         // UUID, chosen where it was written.
+  string text = 2;                       // At most 4000 characters. The receiver ignores a longer one.
+  google.protobuf.Timestamp created_at = 3;
+  google.protobuf.Timestamp edited_at = 4;
+  bool deleted = 5;
+  string written_on = 6;                 // Name of the device it was written on.
+}

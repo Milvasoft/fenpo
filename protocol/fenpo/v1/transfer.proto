@@ -67,6 +67,14 @@ enum TransferState {
   TRANSFER_STATE_FAILED = 4;
 }
 
+// Either side pauses a transfer whose offer has can_resume, or lets it go on (CAPABILITY_TRANSFER_PAUSE, both sides). The
+// data connection closes and both keep what they have. Nothing runs out while paused, for at most a day. When it goes on,
+// the sender offers the transfer again.
+message TransferPause {
+  string transfer_id = 1;
+  bool paused = 2;
+}
+
 message TransferCancel {
   string transfer_id = 1;
 }
