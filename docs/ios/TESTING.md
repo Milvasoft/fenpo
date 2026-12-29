@@ -331,6 +331,10 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G38 | Fotoğraf yedekleme açıkken PC'de yedek klasörünü çıkarılmış bir USB belleğe ayarlayın, 5 fotoğraf çekin, sonra belleği takıp yeniden bağlanın | Bellek yokken fotoğraflar "bekliyor" kalır, takılınca hepsi gelir |
 | G39 | PC'de **Aramalar › Numara çevir**: bir numara, bir de `*100#` gönderin; Fenpo önde, arkada ve telefon kilitliyken | Bildirimde isim ya da numara yazar; dokununca iPhone aramayı sorar. `*100#` için kodu kendinizin yazmanız gerektiği söylenir |
 | G40 | Kamera PC'de açıkken **Işık** düğmesine telefondan ve PC'den basın, PC'de yakınlaştırma sürgüsünü yavaşça çekin, ön kameraya geçin | Işık iki tarafta da aynı görünür, ön kamerada söner; görüntü takılmadan yakınlaşır |
+| G41 | PC'de **Dosyalar › Fotoğraf çek**: Fenpo önde, arkada ve telefon kilitliyken | Öndeyken kamera hemen, diğerlerinde bildirime dokununca açılır; fotoğraf PC'ye doğru yönde gelir |
+| G42 | PC'de **Belge tara**, üç sayfa çekip kaydedin | PC'ye üç sayfalık tek PDF gelir, sayfalar A4 boyundadır |
+| G43 | Kamera açıkken PC'den vazgeçin; bir de telefonda vazgeçin; bir de iOS Ayarları'nda kamera iznini kapatıp isteyin | Kamera kapanır ve nedeni yazar, PC de aynı sonucu gösterir |
+| G44 | Fenpo'da bir seçici (Fotoğraf seç) açıkken PC'den fotoğraf isteyin | Seçici kapanınca kamera açılır ya da PC'de vazgeçilebilir; Fenpo takılmaz |
 
 ## Pano, Fenpo'yu açmadan
 

@@ -84,6 +84,7 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 79 | 29 Aralık | PC'den gelen numara bildirimle sorulur, dokununca `tel:` açılır; `*` ve `#` içeren kod açılmaz, bildirim bunu söyler | iOS uygulamaların bu kodları çevirmesine izin vermiyor; numara kullanıcı görmeden aranmasın |
 | 80 | 29 Aralık | Kamera ışığı telefondan ve PC'den açılır; her başlangıçta ve kamera değişince kapalıdır. PC'nin sürgüsünden gelen küçük yakınlaştırma adımları yeni anahtar kare istemez | Beklenmedik ışık yanmasın; her adımda anahtar kare görüntüyü bozardı |
 | 81 | 29 Aralık | Yedeklemede üst üste iki hatadan sonraki son deneme, daha önce hiç başarısız olmamış bir fotoğrafa verilir; bilgisayarda zaten olan fotoğraf başarı sayılmaz (77’ye ek) | En eski üç fotoğraf hiç gönderilemiyorsa her tur onlarla bitiyor, yeniler yedeklenmiyordu |
+| 82 | 29 Aralık | PC'nin istediği fotoğrafı iOS'un kamera ekranı, belgeyi iOS'un belge tarayıcısı çeker. Fenpo öndeyken hemen açılır, arkadayken bildirimle; istek 10 dakikada açılmazsa düşer. iPhone web kamerasıyken istek reddedilir | iOS kamerayı yalnız öndeki uygulamaya verir; hazır ekranlar köşe bulmayı ve düzleştirmeyi zaten yapıyor |
 
 ## Açık konular
 
