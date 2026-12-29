@@ -6,6 +6,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:controls="using:Fenpo.App.Controls"
+    xmlns:vm="using:Fenpo.App.ViewModels"
     mc:Ignorable="d"
     Title="Fenpo">
 
@@ -40,7 +41,34 @@
             SelectionChanged="OnSelectionChanged">
 
             <NavigationView.AutoSuggestBox>
-                <AutoSuggestBox x:Uid="Search" QueryIcon="Find" />
+                <AutoSuggestBox
+                    x:Name="SearchBox"
+                    x:Uid="Search"
+                    QueryIcon="Find"
+                    UpdateTextOnSelect="False"
+                    GotFocus="OnSearchFocused"
+                    TextChanged="OnSearchTextChanged"
+                    QuerySubmitted="OnSearchSubmitted">
+                    <AutoSuggestBox.KeyboardAccelerators>
+                        <KeyboardAccelerator Modifiers="Control" Key="K" Invoked="OnSearchInvoked" />
+                        <KeyboardAccelerator Modifiers="Control" Key="F" Invoked="OnSearchInvoked" />
+                    </AutoSuggestBox.KeyboardAccelerators>
+                    <AutoSuggestBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SearchRowViewModel">
+                            <Grid Padding="0,6" ColumnSpacing="10" ToolTipService.ToolTip="{x:Bind Detail}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Foreground="{ThemeResource FenpoTextSecondaryBrush}" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind Title}" FontSize="13" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource FenpoTextBrush}" />
+                                    <TextBlock Text="{x:Bind Detail}" Style="{StaticResource FenpoCaptionTextStyle}" TextTrimming="CharacterEllipsis" MaxLines="1" Visibility="{x:Bind HasDetail}" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </AutoSuggestBox.ItemTemplate>
+                </AutoSuggestBox>
             </NavigationView.AutoSuggestBox>
 
             <NavigationView.MenuItems>

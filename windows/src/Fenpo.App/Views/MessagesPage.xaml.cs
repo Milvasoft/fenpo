@@ -45,10 +45,26 @@ public sealed partial class MessagesPage : Page
         }
     }
 
-    private async void OnNewClick(object sender, RoutedEventArgs e)
+    /// <summary>
+    /// Opens the conversation with a person, or a new message to them when there is none yet.
+    /// </summary>
+    /// <param name="name">Name as listed.</param>
+    /// <param name="number">Normalized phone number, or empty when it is not known.</param>
+    /// <returns>A task that completes when it is open.</returns>
+    public async Task OpenAsync(string name, string number)
+    {
+        if (!await ViewModel.OpenAsync(name, number) && ViewModel.IsReady && MessagesViewModel.IsDialable(number) && XamlRoot is not null)
+        {
+            await ShowNewAsync(number);
+        }
+    }
+
+    private void OnNewClick(object sender, RoutedEventArgs e) => _ = ShowNewAsync(string.Empty);
+
+    private async Task ShowNewAsync(string to)
     {
         var localization = App.GetService<LocalizationService>();
-        var number = new TextBox { Header = localization.GetString("Messages_NewNumber"), InputScope = new InputScope { Names = { new InputScopeName(InputScopeNameValue.TelephoneNumber) } } };
+        var number = new TextBox { Header = localization.GetString("Messages_NewNumber"), InputScope = new InputScope { Names = { new InputScopeName(InputScopeNameValue.TelephoneNumber) } }, Text = to };
         var text = new TextBox { Header = localization.GetString("Messages_NewText"), TextWrapping = TextWrapping.Wrap, AcceptsReturn = true, MinHeight = 80 };
         var error = new TextBlock { Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["FenpoErrorBrush"], TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
         var dialog = new ContentDialog

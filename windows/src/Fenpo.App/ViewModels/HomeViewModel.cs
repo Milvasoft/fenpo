@@ -74,6 +74,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
         _clock.Tick += (_, _) => Tick();
         _clock.Start();
 
+        NewsOpen = WhatsNew.IsDue(settings.Current);
         ApplyStatus(_status.Current);
         ApplyHotspot();
         ApplyNotifications();
@@ -103,6 +104,10 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     /// <summary>Gets or sets a value indicating whether connecting a phone was put off and can be finished.</summary>
     [ObservableProperty]
     public partial bool SetupOpen { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the card with the news of the last update shows.</summary>
+    [ObservableProperty]
+    public partial bool NewsOpen { get; set; }
 
     /// <summary>Gets or sets the connection caption ("Bağlı").</summary>
     [ObservableProperty]
@@ -362,6 +367,13 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
         }
 
         SetupOpen = left is not null;
+    }
+
+    [RelayCommand]
+    private void CloseNews()
+    {
+        _settings.Update(s => s with { NewsSeen = WhatsNew.Edition });
+        NewsOpen = false;
     }
 
     [RelayCommand]

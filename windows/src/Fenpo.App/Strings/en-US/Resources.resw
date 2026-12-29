@@ -75,9 +75,6 @@
   <data name="Battery_Percent" xml:space="preserve">
     <value>{0}%</value>
   </data>
-  <data name="Calls_Empty.Text" xml:space="preserve">
-    <value>Calls that ring while Fenpo is running are listed here.</value>
-  </data>
   <data name="Calls_Incoming" xml:space="preserve">
     <value>Incoming call</value>
   </data>
@@ -95,6 +92,12 @@
   </data>
   <data name="Calls_Recent.Text" xml:space="preserve">
     <value>Recent calls</value>
+  </data>
+  <data name="Calls_EmptyNote.Title" xml:space="preserve">
+    <value>No calls yet</value>
+  </data>
+  <data name="Calls_EmptyNote.Text" xml:space="preserve">
+    <value>When your phone rings, the caller shows at the top of the screen and you can answer or decline. Calls that come while Fenpo is open are listed here.</value>
   </data>
   <data name="CallsTitle.Text" xml:space="preserve">
     <value>Calls</value>
@@ -177,9 +180,6 @@
   <data name="Clipboard_Copy.Text" xml:space="preserve">
     <value>Copy</value>
   </data>
-  <data name="Clipboard_Empty.Text" xml:space="preserve">
-    <value>What you copy on either side is listed here.</value>
-  </data>
   <data name="Clipboard_FromPc" xml:space="preserve">
     <value>From this PC, sent to the phone</value>
   </data>
@@ -200,6 +200,12 @@
   </data>
   <data name="Clipboard_ShareToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Clipboard sharing</value>
+  </data>
+  <data name="Clipboard_EmptyNote.Title" xml:space="preserve">
+    <value>Nothing copied yet</value>
+  </data>
+  <data name="Clipboard_EmptyNote.Text" xml:space="preserve">
+    <value>Copy something on the PC and paste it on your phone. To send from the phone, use the clipboard button in Fenpo there. Text that password managers mark as secret is not sent.</value>
   </data>
   <data name="ClipboardTitle.Text" xml:space="preserve">
     <value>Clipboard</value>
@@ -245,9 +251,6 @@
   </data>
   <data name="Files_NothingToSend" xml:space="preserve">
     <value>Folders cannot be sent. Choose the files inside.</value>
-  </data>
-  <data name="Files_NoTransfers.Text" xml:space="preserve">
-    <value>No transfers yet</value>
   </data>
   <data name="Files_OpenFolder.Content" xml:space="preserve">
     <value>Open folder</value>
@@ -311,6 +314,12 @@
   </data>
   <data name="Files_Paused" xml:space="preserve">
     <value>The connection broke at {0} of {1}. It goes on from there when the phone is back.</value>
+  </data>
+  <data name="Files_EmptyNote.Title" xml:space="preserve">
+    <value>No transfers yet</value>
+  </data>
+  <data name="Files_EmptyNote.Text" xml:space="preserve">
+    <value>Drop files above, or pick Fenpo in the phone’s Share menu. If the connection breaks, the transfer goes on where it stopped.</value>
   </data>
   <data name="FilesTitle.Text" xml:space="preserve">
     <value>Files and photos</value>
@@ -590,6 +599,12 @@
   <data name="Messages_YesterdayAt" xml:space="preserve">
     <value>Yesterday {0}</value>
   </data>
+  <data name="Messages_EmptyNote.Title" xml:space="preserve">
+    <value>No messages yet</value>
+  </data>
+  <data name="Messages_EmptyNote.Text" xml:space="preserve">
+    <value>Recent messages on your phone show here. Use the new message button on the left to write to a number.</value>
+  </data>
   <data name="MessagesTitle.Text" xml:space="preserve">
     <value>Messages</value>
   </data>
@@ -728,9 +743,6 @@
   <data name="Notifications_Count" xml:space="preserve">
     <value>{0} notifications</value>
   </data>
-  <data name="Notifications_Empty.Text" xml:space="preserve">
-    <value>No notifications on the phone</value>
-  </data>
   <data name="Notifications_Footnote.Text" xml:space="preserve">
     <value>On iPhone, apps like WhatsApp cannot be answered from here; iOS does not allow it. SMS and iMessage can be answered on the Messages page.</value>
   </data>
@@ -739,6 +751,12 @@
   </data>
   <data name="Notifications_Refused.Title" xml:space="preserve">
     <value>The iPhone isn't sharing notifications with this PC</value>
+  </data>
+  <data name="Notifications_EmptyNote.Title" xml:space="preserve">
+    <value>No notifications</value>
+  </data>
+  <data name="Notifications_EmptyNote.Text" xml:space="preserve">
+    <value>Your phone’s notifications gather here by app, and you can dismiss them from here. On Android you can reply too; give Fenpo notification access on the phone.</value>
   </data>
   <data name="NotificationsTitle.Text" xml:space="preserve">
     <value>Notifications</value>
@@ -822,7 +840,10 @@
     <value>{0} is ringing this PC</value>
   </data>
   <data name="Search.PlaceholderText" xml:space="preserve">
-    <value>Search messages, people or files</value>
+    <value>Search Fenpo</value>
+  </data>
+  <data name="Search_Nothing" xml:space="preserve">
+    <value>Nothing found</value>
   </data>
   <data name="Settings_AddPhone.Text" xml:space="preserve">
     <value>Add a phone</value>
@@ -1867,5 +1888,26 @@
   </data>
   <data name="CommandDialog_Failed" xml:space="preserve">
     <value>Windows could not start this. Check the path and the arguments.</value>
+  </data>
+  <data name="News_Title.Text" xml:space="preserve">
+    <value>New in Fenpo</value>
+  </data>
+  <data name="News_Transfers.Text" xml:space="preserve">
+    <value>A broken transfer goes on where it stopped, and files sent while the phone is away wait</value>
+  </data>
+  <data name="News_Backup.Text" xml:space="preserve">
+    <value>Your phone’s photos back up to the PC by themselves</value>
+  </data>
+  <data name="News_Commands.Text" xml:space="preserve">
+    <value>Start commands you add on the PC from your phone</value>
+  </data>
+  <data name="News_Codes.Text" xml:space="preserve">
+    <value>Copy a verification code from its notification with one click</value>
+  </data>
+  <data name="News_Search.Text" xml:space="preserve">
+    <value>Press Ctrl+K to find messages, people, files and settings</value>
+  </data>
+  <data name="News_Close.Content" xml:space="preserve">
+    <value>Got it</value>
   </data>
 </root>

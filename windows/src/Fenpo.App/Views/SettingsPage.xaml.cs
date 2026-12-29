@@ -1,6 +1,8 @@
 using Fenpo.App.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using Windows.Storage.Pickers;
 
@@ -24,6 +26,60 @@ public sealed partial class SettingsPage : Page
 
         RadioButton[] themes = [ThemeSystem, ThemeLight, ThemeDark];
         themes[ViewModel.ThemeIndex].IsChecked = true;
+    }
+
+    /// <summary>
+    /// Scrolls to a setting and puts the focus on its control.
+    /// </summary>
+    /// <param name="label">The row's label.</param>
+    public void Reveal(string label)
+    {
+        if (!IsLoaded)
+        {
+            Loaded += OnLoaded;
+            return;
+        }
+
+        if (Find(this, label) is { } text)
+        {
+            text.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0.3, AnimationDesired = false });
+
+            // The row is the grid around the label and its hint.
+            for (var parent = VisualTreeHelper.GetParent(text); parent is not null and not Page; parent = VisualTreeHelper.GetParent(parent))
+            {
+                if (parent is Grid grid && FocusManager.FindFirstFocusableElement(grid) is Control control)
+                {
+                    control.Focus(FocusState.Keyboard);
+                    break;
+                }
+            }
+        }
+
+        void OnLoaded(object sender, RoutedEventArgs e)
+        {
+            Loaded -= OnLoaded;
+            Reveal(label);
+        }
+    }
+
+    private static TextBlock? Find(DependencyObject root, string text)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+
+            if (child is TextBlock block && block.Text == text)
+            {
+                return block;
+            }
+
+            if (Find(child, text) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>

@@ -3,6 +3,7 @@
     x:Class="Fenpo.App.Views.CallsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Fenpo.App.Controls"
     xmlns:vm="using:Fenpo.App.ViewModels">
 
     <ScrollViewer>
@@ -41,7 +42,7 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock x:Uid="Calls_Empty" Style="{StaticResource FenpoCaptionTextStyle}" Margin="16,4,16,12" TextWrapping="Wrap" Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}" />
+                        <controls:EmptyNote x:Uid="Calls_EmptyNote" Glyph="&#xE717;" Margin="24,20,24,28" Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}" />
                     </StackPanel>
                 </Border>
 

@@ -258,6 +258,11 @@ public sealed record AppSettings
     /// Gets when this PC first ran Fenpo (see <see cref="FirstVersion"/>).
     /// </summary>
     public DateTimeOffset? FirstRunAt { get; init; }
+
+    /// <summary>
+    /// Gets the last news the user closed (<see cref="WhatsNew.Edition"/>).
+    /// </summary>
+    public int NewsSeen { get; init; }
 }
 
 /// <summary>

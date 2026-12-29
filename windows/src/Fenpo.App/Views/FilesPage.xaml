@@ -41,7 +41,7 @@
                             <TextBlock x:Uid="Files_Transfers" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" VerticalAlignment="Center" />
                             <HyperlinkButton x:Uid="Files_OpenFolder" HorizontalAlignment="Right" Padding="4,0" Command="{x:Bind Files.OpenFolderCommand}" />
                         </Grid>
-                        <TextBlock x:Uid="Files_NoTransfers" Style="{StaticResource FenpoCaptionTextStyle}" Margin="0,8,0,0" Visibility="{x:Bind Files.IsEmpty, Mode=OneWay}" />
+                        <controls:EmptyNote x:Uid="Files_EmptyNote" Glyph="&#xE8B7;" Margin="8,12,8,16" Visibility="{x:Bind Files.IsEmpty, Mode=OneWay}" />
                         <ItemsControl ItemsSource="{x:Bind Files.Transfers}" Margin="0,4,0,0" IsTabStop="False">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:TransferRowViewModel">

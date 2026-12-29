@@ -29,6 +29,7 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private readonly DispatcherQueueTimer _reload;
     private readonly DispatcherQueueTimer _retry;
+    private readonly Task _firstLoad;
     private readonly HashSet<string> _lookedUp = [];
     private List<PhoneMessage> _messages = [];
 
@@ -69,7 +70,7 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
         _notifications.Changed += OnContactsChanged;
         ApplyAvailability(_source.Availability);
         RetryIfSeen();
-        _ = LoadAsync();
+        _firstLoad = LoadAsync();
     }
 
     /// <summary>Gets the conversations, newest first.</summary>
@@ -108,7 +109,7 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
 
     /// <summary>Gets or sets a value indicating whether messages can be read.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowState), nameof(ShowEmptyThread))]
+    [NotifyPropertyChangedFor(nameof(ShowState), nameof(ShowEmptyThread), nameof(ShowNoMessages))]
     [NotifyCanExecuteChangedFor(nameof(SendCommand))]
     public partial bool IsReady { get; set; }
 
@@ -130,7 +131,7 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
 
     /// <summary>Gets or sets a value indicating whether there are no conversations.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowEmptyThread))]
+    [NotifyPropertyChangedFor(nameof(ShowEmptyThread), nameof(ShowNoMessages))]
     public partial bool IsEmpty { get; set; } = true;
 
     /// <summary>Gets or sets a value indicating whether a send is in progress.</summary>
@@ -145,7 +146,15 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
     public bool ShowState => !IsReady;
 
     /// <summary>Gets a value indicating whether the "pick a conversation" hint is shown.</summary>
-    public bool ShowEmptyThread => IsReady && Selected is null;
+    public bool ShowEmptyThread => IsReady && Selected is null && !IsEmpty;
+
+    /// <summary>Gets a value indicating whether the phone answered and has no messages.</summary>
+    public bool ShowNoMessages => IsReady && IsEmpty && IsLoaded;
+
+    /// <summary>Gets or sets a value indicating whether the messages were read once.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowNoMessages))]
+    public partial bool IsLoaded { get; set; }
 
     /// <inheritdoc/>
     public void Dispose()
@@ -230,6 +239,20 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>
+    /// Opens the conversation with a person once the messages are read.
+    /// </summary>
+    /// <param name="name">Name as listed.</param>
+    /// <param name="number">Normalized phone number, or empty when it is not known.</param>
+    /// <returns>False when there is no conversation with that person.</returns>
+    public async Task<bool> OpenAsync(string name, string number)
+    {
+        await _firstLoad;
+        var found = (number.Length > 0 ? Conversations.FirstOrDefault(c => PhoneNumbers.Normalize(c.Conversation.Address) == number) : null) ?? Conversations.FirstOrDefault(c => c.Name == name);
+        Selected = found ?? Selected;
+        return found is not null;
+    }
+
     [RelayCommand]
     private Task RefreshAsync() => LoadAsync();
 
@@ -287,6 +310,7 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
         var local = _sentMessages.All.Where(m => !sent.Any(s => PhoneNumbers.Normalize(s.Address) == PhoneNumbers.Normalize(m.Address) && s.Text == m.Text && (s.Date - m.Date).Duration() < TimeSpan.FromMinutes(5)));
         _messages = [.. inbox, .. sent, .. local];
         Rebuild();
+        IsLoaded = true;
         await LearnContactsAsync();
     }
 

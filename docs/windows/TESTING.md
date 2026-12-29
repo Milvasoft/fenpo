@@ -57,6 +57,8 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W47 | Uyandırma | Bilgisayarı uyut, telefondan uyandır (kablolu ağ, sonra Wi‑Fi) | Ağdan uyandırma açık olan bağdaştırıcıyla uyanır | — |
 | W48 | Ayarlar › Yakınlık kilidi | Bilgisayarda Bluetooth'u kapat | Ayarın altında neden çalışmayacağı yazar, açınca yazı kalkar | — |
 | W49 | Bildirimler (Android) | Telefonun bağlantısını kes, bildirimden yanıt yaz | "Yanıtın gönderilemedi" bildirimi metni saklar, **Yeniden gönder** bağlanınca çalışır | — |
+| W50 | Arama kutusu | Ctrl+K'ye bas; bir kişinin adını, bir mesajdan bir sözcüğü, bir ayarın adını yaz | Liste kutunun altında açılır; kişi sohbetini, ayar kendi satırını açar; sohbeti olmayan kişide yeni mesaj penceresi numarayla gelir | — |
+| W51 | Ana sayfa | Eski sürümün üzerine kur | "Fenpo'da yenilikler" kartı çıkar, **Tamam** deyince bir daha çıkmaz; ilk kurulumda hiç çıkmaz | — |
 
 ## Aramalar
 

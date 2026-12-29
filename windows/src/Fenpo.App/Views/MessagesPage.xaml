@@ -95,6 +95,8 @@
             <TextBlock x:Uid="Messages_PickConversation" Style="{StaticResource FenpoSecondaryTextStyle}" HorizontalAlignment="Center" />
         </StackPanel>
 
+        <controls:EmptyNote Grid.Column="1" x:Uid="Messages_EmptyNote" Glyph="&#xE8BD;" Margin="24" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.ShowNoMessages, Mode=OneWay}" />
+
         <Grid Grid.Column="1" Visibility="{x:Bind ViewModel.HasSelection, Mode=OneWay}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="60" />

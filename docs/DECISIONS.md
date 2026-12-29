@@ -77,6 +77,8 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 54 | 29 Aralık | Doğrulama kodları kendiliğinden kopyalanmaz, bildirimdeki düğmeyle kopyalanır; ayardan otomatik yapılabilir. Kod telefona, Fenpo'nun pano listesine ve Windows pano geçmişine girmez | Kod gizli bilgidir; panoyu habersiz değiştirmek de rahatsız eder |
 | 55 | 29 Aralık | Sessiz saatler, uygulama kuralları ve içeriği gizleme yalnızca Windows bildirimini etkiler; bildirim Fenpo'nun listesinde durur ve aramalar her zaman gösterilir | Kural yüzünden bir şeyin kaybolduğu düşünülmesin |
 | 56 | 29 Aralık | Uyandırılabilen bağdaştırıcılar `powercfg -devicequery wake_armed` ile okunur; Fenpo bu Windows ayarını değiştirmez | Değiştirmek yönetici izni ister ve kullanıcının güç ayarıdır |
+| 57 | 29 Aralık | Kenar çubuğundaki arama sayfa, işlem, ayar, kişi, mesaj, bildirim, arama, dosya ve pano geçmişini bulur (Ctrl+K). Yalnızca bilgisayarda aranır, hiçbir yere gönderilmez, aranan sözcük saklanmaz | Kutu tasarımda vardı ama bir şey yapmıyordu |
+| 58 | 29 Aralık | Bir güncellemenin getirdikleri ana sayfada bir kartla bir kere söylenir; yeni kuran görmez. Metinleri değişince `WhatsNew.Edition` bir artırılır | Yeni özellikler fark edilmiyordu |
 
 ## Açık konular
 

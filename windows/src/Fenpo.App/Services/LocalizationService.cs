@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.InteropServices;
 using Fenpo.Core.Settings;
 using Microsoft.Windows.ApplicationModel.Resources;
 
@@ -62,8 +63,16 @@ public sealed class LocalizationService(ISettingsStore settings)
     /// <returns>The string, or the key when it is missing.</returns>
     public string GetString(string key)
     {
-        var value = _loader.GetString(key);
-        return string.IsNullOrEmpty(value) ? key : value;
+        try
+        {
+            var value = _loader.GetString(key);
+            return string.IsNullOrEmpty(value) ? key : value;
+        }
+        catch (COMException)
+        {
+            // The loader throws for a key it does not have.
+            return key;
+        }
     }
 
     /// <summary>

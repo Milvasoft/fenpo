@@ -3,6 +3,7 @@
     x:Class="Fenpo.App.Views.NotificationsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Fenpo.App.Controls"
     xmlns:helpers="using:Fenpo.App.Helpers"
     xmlns:vm="using:Fenpo.App.ViewModels">
 
@@ -71,10 +72,7 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <StackPanel Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}" Margin="0,24" Spacing="6" HorizontalAlignment="Center">
-                <FontIcon Glyph="&#xEA8F;" FontSize="32" Foreground="{ThemeResource FenpoTextTertiaryBrush}" />
-                <TextBlock x:Uid="Notifications_Empty" HorizontalAlignment="Center" Style="{StaticResource FenpoSecondaryTextStyle}" />
-            </StackPanel>
+            <controls:EmptyNote x:Uid="Notifications_EmptyNote" Glyph="&#xEA8F;" Margin="0,32" Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}" />
 
             <TextBlock x:Uid="Notifications_Footnote" Style="{StaticResource FenpoCaptionTextStyle}" Margin="0,4,0,0" />
         </StackPanel>

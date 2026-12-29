@@ -75,9 +75,6 @@
   <data name="Battery_Percent" xml:space="preserve">
     <value>%{0}</value>
   </data>
-  <data name="Calls_Empty.Text" xml:space="preserve">
-    <value>Fenpo açıkken gelen aramalar burada listelenir.</value>
-  </data>
   <data name="Calls_Incoming" xml:space="preserve">
     <value>Gelen arama</value>
   </data>
@@ -95,6 +92,12 @@
   </data>
   <data name="Calls_Recent.Text" xml:space="preserve">
     <value>Son aramalar</value>
+  </data>
+  <data name="Calls_EmptyNote.Title" xml:space="preserve">
+    <value>Henüz arama yok</value>
+  </data>
+  <data name="Calls_EmptyNote.Text" xml:space="preserve">
+    <value>Telefonun çalınca arayan ekranın üstünde görünür, buradan yanıtlar ya da reddedersin. Fenpo açıkken gelen aramalar burada listelenir.</value>
   </data>
   <data name="CallsTitle.Text" xml:space="preserve">
     <value>Aramalar</value>
@@ -177,9 +180,6 @@
   <data name="Clipboard_Copy.Text" xml:space="preserve">
     <value>Kopyala</value>
   </data>
-  <data name="Clipboard_Empty.Text" xml:space="preserve">
-    <value>İki tarafta kopyaladıkların burada listelenir.</value>
-  </data>
   <data name="Clipboard_FromPc" xml:space="preserve">
     <value>Bu bilgisayardan, telefona gönderildi</value>
   </data>
@@ -200,6 +200,12 @@
   </data>
   <data name="Clipboard_ShareToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Pano paylaşımı</value>
+  </data>
+  <data name="Clipboard_EmptyNote.Title" xml:space="preserve">
+    <value>Henüz bir şey kopyalanmadı</value>
+  </data>
+  <data name="Clipboard_EmptyNote.Text" xml:space="preserve">
+    <value>Bilgisayarda bir şey kopyala, telefonunda yapıştır. Telefondan göndermek için telefondaki Fenpo’nun pano düğmesini kullan. Şifre yöneticilerinin gizli dediği metinler gönderilmez.</value>
   </data>
   <data name="ClipboardTitle.Text" xml:space="preserve">
     <value>Pano</value>
@@ -245,9 +251,6 @@
   </data>
   <data name="Files_NothingToSend" xml:space="preserve">
     <value>Klasör gönderilemiyor. Klasörün içindeki dosyaları seç.</value>
-  </data>
-  <data name="Files_NoTransfers.Text" xml:space="preserve">
-    <value>Henüz aktarım yok</value>
   </data>
   <data name="Files_OpenFolder.Content" xml:space="preserve">
     <value>Klasörü aç</value>
@@ -311,6 +314,12 @@
   </data>
   <data name="Files_Paused" xml:space="preserve">
     <value>Bağlantı koptu, {0} / {1}. Telefon dönünce kaldığı yerden sürer.</value>
+  </data>
+  <data name="Files_EmptyNote.Title" xml:space="preserve">
+    <value>Henüz aktarım yok</value>
+  </data>
+  <data name="Files_EmptyNote.Text" xml:space="preserve">
+    <value>Yukarıya dosya bırak ya da telefonda Paylaş menüsünden Fenpo’yu seç. Bağlantı koparsa aktarım kaldığı yerden sürer.</value>
   </data>
   <data name="FilesTitle.Text" xml:space="preserve">
     <value>Dosyalar ve fotoğraflar</value>
@@ -590,6 +599,12 @@
   <data name="Messages_YesterdayAt" xml:space="preserve">
     <value>Dün {0}</value>
   </data>
+  <data name="Messages_EmptyNote.Title" xml:space="preserve">
+    <value>Henüz mesaj yok</value>
+  </data>
+  <data name="Messages_EmptyNote.Text" xml:space="preserve">
+    <value>Telefonundaki son mesajlar burada görünür. Soldaki yeni mesaj düğmesiyle bir numaraya yazabilirsin.</value>
+  </data>
   <data name="MessagesTitle.Text" xml:space="preserve">
     <value>Mesajlar</value>
   </data>
@@ -728,9 +743,6 @@
   <data name="Notifications_Count" xml:space="preserve">
     <value>{0} bildirim</value>
   </data>
-  <data name="Notifications_Empty.Text" xml:space="preserve">
-    <value>Telefonda bildirim yok</value>
-  </data>
   <data name="Notifications_Footnote.Text" xml:space="preserve">
     <value>iPhone’da WhatsApp gibi uygulamalara buradan yanıt yazılamıyor, iOS buna izin vermiyor. SMS ve iMessage’lar Mesajlar sayfasından yanıtlanabiliyor.</value>
   </data>
@@ -739,6 +751,12 @@
   </data>
   <data name="Notifications_Refused.Title" xml:space="preserve">
     <value>iPhone bu bilgisayarla bildirim paylaşmıyor</value>
+  </data>
+  <data name="Notifications_EmptyNote.Title" xml:space="preserve">
+    <value>Bildirim yok</value>
+  </data>
+  <data name="Notifications_EmptyNote.Text" xml:space="preserve">
+    <value>Telefonuna gelen bildirimler burada uygulamaya göre toplanır ve buradan kapatılır. Android’de yanıt da yazabilirsin; bunun için telefonda Fenpo’ya bildirim erişimi ver.</value>
   </data>
   <data name="NotificationsTitle.Text" xml:space="preserve">
     <value>Bildirimler</value>
@@ -822,7 +840,10 @@
     <value>{0} bu bilgisayarı çaldırıyor</value>
   </data>
   <data name="Search.PlaceholderText" xml:space="preserve">
-    <value>Mesaj, kişi veya dosya ara</value>
+    <value>Fenpo’da ara</value>
+  </data>
+  <data name="Search_Nothing" xml:space="preserve">
+    <value>Bir şey bulunamadı</value>
   </data>
   <data name="Settings_AddPhone.Text" xml:space="preserve">
     <value>Telefon ekle</value>
@@ -1867,5 +1888,26 @@
   </data>
   <data name="CommandDialog_Failed" xml:space="preserve">
     <value>Windows bunu başlatamadı. Yolu ve parametreleri kontrol et.</value>
+  </data>
+  <data name="News_Title.Text" xml:space="preserve">
+    <value>Fenpo’da yenilikler</value>
+  </data>
+  <data name="News_Transfers.Text" xml:space="preserve">
+    <value>Yarıda kalan dosya kaldığı yerden sürer, telefon uzaktayken gönderdiklerin sırada bekler</value>
+  </data>
+  <data name="News_Backup.Text" xml:space="preserve">
+    <value>Telefonun fotoğrafları bilgisayara kendiliğinden yedeklenir</value>
+  </data>
+  <data name="News_Commands.Text" xml:space="preserve">
+    <value>Bilgisayara eklediğin komutları telefondan başlat</value>
+  </data>
+  <data name="News_Codes.Text" xml:space="preserve">
+    <value>Doğrulama kodunu bildirimden tek tıkla kopyala</value>
+  </data>
+  <data name="News_Search.Text" xml:space="preserve">
+    <value>Ctrl+K ile mesaj, kişi, dosya ve ayar ara</value>
+  </data>
+  <data name="News_Close.Content" xml:space="preserve">
+    <value>Tamam</value>
   </data>
 </root>

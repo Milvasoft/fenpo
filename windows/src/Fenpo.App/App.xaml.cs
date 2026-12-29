@@ -54,7 +54,7 @@ public partial class App : Application
         if (settings.Current.FirstVersion is null)
         {
             var version = Windows.ApplicationModel.Package.Current.Id.Version;
-            settings.Update(s => s with { FirstVersion = $"{version.Major}.{version.Minor}.{version.Build}", FirstRunAt = DateTimeOffset.Now });
+            settings.Update(s => s with { FirstVersion = $"{version.Major}.{version.Minor}.{version.Build}", FirstRunAt = DateTimeOffset.Now, NewsSeen = s.SetupCompleted ? s.NewsSeen : WhatsNew.Edition });
         }
 
         // Resources load with the first XAML, so the language override has to come before InitializeComponent.
@@ -145,6 +145,7 @@ public partial class App : Application
                 .AddSingleton<ConnectionCheckService>()
                 .AddHostedService(sp => sp.GetRequiredService<ConnectionCheckService>())
                 .AddSingleton<PhoneActions>()
+                .AddSingleton<SearchService>()
                 .AddHostedService(sp => sp.GetRequiredService<PhoneActions>())
                 .AddSingleton<ClipboardSync>()
                 .AddHostedService(sp => sp.GetRequiredService<ClipboardSync>())

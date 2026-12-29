@@ -1,10 +1,12 @@
 using Fenpo.App.Services;
 using Fenpo.App.ViewModels;
 using Fenpo.App.Views;
+using Fenpo.Core.Search;
 using Fenpo.Core.Settings;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media.Animation;
 
 namespace Fenpo.App;
@@ -26,6 +28,7 @@ public sealed partial class MainWindow : Window
         ["Settings"] = typeof(SettingsPage),
     };
 
+    private readonly SearchService _search;
     private bool _exiting;
 
     /// <summary>
@@ -33,8 +36,10 @@ public sealed partial class MainWindow : Window
     /// </summary>
     /// <param name="themeService">Applies the Theme setting to this window.</param>
     /// <param name="settings">Settings store (first-run wizard).</param>
-    public MainWindow(ThemeService themeService, ISettingsStore settings)
+    /// <param name="search">What the search box finds.</param>
+    public MainWindow(ThemeService themeService, ISettingsStore settings, SearchService search)
     {
+        _search = search;
         InitializeComponent();
 
         ExtendsContentIntoTitleBar = true;
@@ -150,6 +155,84 @@ public sealed partial class MainWindow : Window
         if (args.SelectedItem is NavigationViewItem { Tag: string tag } && _pages.TryGetValue(tag, out var page) && ContentFrame.CurrentSourcePageType != page)
         {
             ContentFrame.Navigate(page, null, new EntranceNavigationTransitionInfo());
+        }
+    }
+
+    private void OnSearchInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) => args.Handled = SearchBox.Focus(FocusState.Keyboard);
+
+    private void OnSearchFocused(object sender, RoutedEventArgs e) => _ = _search.PrepareAsync();
+
+    private void OnSearchTextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    {
+        if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
+        {
+            ShowResults(sender.Text);
+        }
+    }
+
+    private void ShowResults(string query)
+    {
+        var rows = _search.Find(query).Select(item => new SearchRowViewModel(item)).ToList();
+
+        if (rows.Count == 0 && query.Trim().Length > 0)
+        {
+            rows.Add(SearchRowViewModel.Nothing(App.GetService<LocalizationService>().GetString("Search_Nothing")));
+        }
+
+        SearchBox.ItemsSource = rows;
+    }
+
+    private void OnSearchSubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+    {
+        // Enter without a choice opens the best result.
+        var chosen = args.ChosenSuggestion is SearchRowViewModel row ? row.Item : _search.Find(args.QueryText).FirstOrDefault();
+
+        if (chosen is { } item)
+        {
+            sender.Text = string.Empty;
+            sender.ItemsSource = null;
+            _ = OpenAsync(item);
+        }
+    }
+
+    private async Task OpenAsync(SearchItem item)
+    {
+        switch (item.Group)
+        {
+            case SearchGroup.Page:
+                Navigate(item.Target);
+                break;
+            case SearchGroup.Action when item.Target == SearchService.Ring:
+                await App.GetService<PhoneActions>().RingAsync();
+                break;
+            case SearchGroup.Action when item.Target == SearchService.SendFile:
+                await SendFilesAsync();
+                break;
+            case SearchGroup.Action:
+                Navigate(item.Target);
+                break;
+            case SearchGroup.Setting:
+                Navigate("Settings");
+                (ContentFrame.Content as SettingsPage)?.Reveal(item.Title);
+                break;
+            case SearchGroup.Person or SearchGroup.Message:
+                Navigate("Messages");
+
+                if (ContentFrame.Content is MessagesPage messages)
+                {
+                    await messages.OpenAsync(item.Title, item.Target);
+                }
+
+                break;
+            default:
+                Navigate(item.Group switch
+                {
+                    SearchGroup.File => "Files",
+                    SearchGroup.Call => "Calls",
+                    SearchGroup.Clipboard => "Clipboard",
+                    _ => "Notifications",
+                });
+                break;
         }
     }
 

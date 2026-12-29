@@ -70,6 +70,40 @@
                 </Grid>
             </Border>
 
+            <!-- What the last update brought, until it is closed (WhatsNew.Edition). -->
+            <Border Style="{StaticResource FenpoNoticeStyle}" Visibility="{x:Bind ViewModel.NewsOpen, Mode=OneWay}">
+                <Grid ColumnSpacing="14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="8">
+                        <TextBlock x:Uid="News_Title" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <FontIcon Glyph="&#xE896;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
+                        <TextBlock x:Uid="News_Transfers" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <FontIcon Glyph="&#xE8B9;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
+                        <TextBlock x:Uid="News_Backup" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <FontIcon Glyph="&#xE756;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
+                        <TextBlock x:Uid="News_Commands" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <FontIcon Glyph="&#xE8D7;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
+                        <TextBlock x:Uid="News_Codes" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <FontIcon Glyph="&#xE721;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
+                        <TextBlock x:Uid="News_Search" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
+                    </StackPanel>
+                    </StackPanel>
+                    <Button Grid.Column="1" x:Uid="News_Close" VerticalAlignment="Top" Command="{x:Bind ViewModel.CloseNewsCommand}" />
+                </Grid>
+            </Border>
+
             <!-- Hero: phone illustration, status, actions -->
             <Border Style="{StaticResource FenpoCardStyle}" Padding="28,20">
                 <Grid ColumnSpacing="28">
