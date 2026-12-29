@@ -58,5 +58,10 @@ internal class ResumeClock(
         since = time.markNow()
     }
 
+    /** The transfer was paused and goes on: that time does not count. */
+    fun restart() {
+        since = time.markNow()
+    }
+
     val left: Duration get() = (limit - since.elapsedNow()).coerceAtLeast(Duration.ZERO)
 }

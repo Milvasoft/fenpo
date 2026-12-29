@@ -17,6 +17,7 @@ import com.fenpo.protocol.v1.Envelope
 import com.fenpo.protocol.v1.TransferAccept
 import com.fenpo.protocol.v1.TransferCancel
 import com.fenpo.protocol.v1.TransferOffer
+import com.fenpo.protocol.v1.TransferPause
 import com.fenpo.protocol.v1.TransferProgress
 import com.fenpo.protocol.v1.TransferPurpose
 import com.fenpo.protocol.v1.TransferState
@@ -66,6 +67,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -74,6 +76,8 @@ import kotlin.time.Duration.Companion.seconds
  * A transfer that is still moving bytes.
  *
  * @property waiting The connection broke; the transfer goes on when the PC is back on Wi-Fi.
+ * @property paused Paused here or on the PC until one of them lets it go on.
+ * @property canPause Both sides can pause it.
  */
 data class ActiveTransfer(
     val id: String,
@@ -83,6 +87,8 @@ data class ActiveTransfer(
     val bytesDone: Long,
     val totalBytes: Long,
     val waiting: Boolean = false,
+    val paused: Boolean = false,
+    val canPause: Boolean = false,
 )
 
 /** Why "Send to PC" did not start. */
@@ -147,6 +153,14 @@ class TransferManager
         /** Pause before a broken transfer is offered again; shorter in tests. */
         internal var retryPause: Duration = 2.seconds
 
+        private val holds = TransferHolds()
+
+        /** How long a transfer may stay paused; shorter in tests. */
+        internal var heldAtMost: Duration = 1.days
+
+        /** Set by the connection service: "Pause" and "Continue" in the notification. */
+        var pauseIntentFor: (String, Boolean) -> PendingIntent? = { _, _ -> null }
+
         /** Handles the PC's transfer messages until cancelled; started by the connection service. */
         suspend fun run() =
             coroutineScope {
@@ -172,6 +186,14 @@ class TransferManager
                             onProgress(body.value)
                         }
 
+                        is Envelope.Body.TransferPause -> {
+                            val (id, paused) = body.value.run { transfer_id to paused }
+                            if (holds.take(id, paused)) {
+                                Log.i(TAG, "The PC ${if (paused) "paused" else "goes on with"} $id")
+                                show(id)
+                            }
+                        }
+
                         is Envelope.Body.TransferCancel -> {
                             Log.i(TAG, "The PC cancelled ${body.value.transfer_id}")
                             jobs.remove(body.value.transfer_id)?.cancel()
@@ -195,6 +217,7 @@ class TransferManager
                 leaving -> decline(id, "disconnecting")
                 before != null && before.isFor(offer) -> scope.launch { receiveOnce(id, before, resume = true) }
                 id in unwanted || cancelledLately(id) -> decline(id, "not wanted any more")
+                receivers.containsKey(id) && holds.isHeld(id) -> tellHold(id)
                 receivers[id]?.trySend(offer)?.isSuccess == true -> Unit
                 fetch != null -> jobs[id] = scope.launch { receiveFetch(offer, fetch) }
                 else -> jobs[id] = scope.launch { receive(offer) }
@@ -245,6 +268,7 @@ class TransferManager
             }
             val id = UUID.randomUUID().toString()
             val offer = offerOf(id, listOf(file)).copy(purpose = TransferPurpose.TRANSFER_PURPOSE_PHOTO_BACKUP)
+            holds.open(id)
             val sending = scope.async { sendResuming(offer, listOf(file), onWaiting = {}, onBytes = {}) }
             jobs[id] = sending
             return try {
@@ -260,6 +284,7 @@ class TransferManager
                 Ending.FAILED
             } finally {
                 jobs.remove(id)
+                holds.close(id)
             }
         }
 
@@ -301,9 +326,62 @@ class TransferManager
 
         /** Stops a transfer from this side, e.g. the notification's "Cancel". */
         fun cancel(id: String) {
+            cancelled(id)
+            jobs.remove(id)?.cancel()
+        }
+
+        private fun cancelled(id: String) {
             unwanted[id] = Unit
             scope.launch { tellCancelled(id) }
-            jobs.remove(id)?.cancel()
+        }
+
+        /** Pauses a transfer or lets it go on, on both sides (protocol/README, "Pausing"). */
+        fun pause(
+            id: String,
+            paused: Boolean,
+        ) {
+            if (!holds.wish(id, paused)) return
+            Log.i(TAG, "${if (paused) "Pausing" else "Going on with"} $id")
+            show(id)
+            scope.launch { tellHold(id) }
+        }
+
+        private suspend fun tellHold(id: String) {
+            val paused = holds.isHeld(id)
+            val wish = Envelope.Body.TransferPause(TransferPause(transfer_id = id, paused = paused))
+            if (messenger.send(wish)) holds.heard(id, paused)
+        }
+
+        /** Only transfers that can go on where they stopped, with a PC that knows about pausing. */
+        private fun canPause(offer: TransferOffer) =
+            offer.can_resume && Capability.CAPABILITY_TRANSFER_PAUSE in messenger.capabilities.value
+
+        /** Waits while the transfer is paused; its other limits do not run meanwhile. */
+        private suspend fun untilGoesOn(id: String): Hold {
+            val held = holds.of(id)
+            if (!held.value) return Hold.NONE
+            val run = currentRun.value
+            val ended =
+                withTimeoutOrNull(heldAtMost) {
+                    combine(held, currentRun) { paused, now -> !paused || now !== run }.first { it }
+                }
+            if (ended == null) {
+                Log.i(TAG, "$id was paused for too long")
+                cancelled(id)
+                return Hold.TOO_LONG
+            }
+            return if (held.value) Hold.LEFT else Hold.OVER
+        }
+
+        private enum class Hold {
+            NONE,
+
+            /** It goes on. */
+            OVER,
+            TOO_LONG,
+
+            /** The connection was turned off. */
+            LEFT,
         }
 
         /** Stops what is on its way into the folders [isIn] says yes to, and returns once its files are gone. */
@@ -320,7 +398,10 @@ class TransferManager
             if (messenger.send(Envelope.Body.TransferCancel(TransferCancel(transfer_id = id)))) untold -= id
         }
 
-        private suspend fun tellUntold() = untold.toList().forEach { tellCancelled(it) }
+        private suspend fun tellUntold() {
+            untold.toList().forEach { tellCancelled(it) }
+            holds.unheard().forEach { tellHold(it) }
+        }
 
         /**
          * Ends all transfers, also those that wait, because the user disconnects or removes the PC.
@@ -347,8 +428,10 @@ class TransferManager
         ) {
             val id = offer.transfer_id
             val first = files.first().info.name
+            holds.open(id)
             var outcome = TransferOutcome.FAILED
-            track(ActiveTransfer(id, incoming = false, first, files.size, 0, offer.total_bytes))
+            val total = offer.total_bytes
+            track(ActiveTransfer(id, incoming = false, first, files.size, 0, total, canPause = canPause(offer)))
             try {
                 val ending = sendResuming(offer, files, { setWaiting(id, it) }) { progress(id, it) }
                 outcome =
@@ -365,7 +448,7 @@ class TransferManager
                 Log.w(TAG, "Sending $id failed: ${e.message}")
             } finally {
                 files.forEach { it.close() }
-                val total = offer.total_bytes
+                holds.close(id)
                 withContext(NonCancellable) {
                     finish(TransferRecord(id, first, files.size, incoming = false, Instant.now(), total, outcome))
                 }
@@ -388,15 +471,23 @@ class TransferManager
                         onBytes(it)
                     }
                 if (ending != Ending.BROKEN) return ending
+                val hold = untilGoesOn(offer.transfer_id)
+                when (hold) {
+                    Hold.NONE -> Unit
+                    Hold.OVER -> clock.restart()
+                    Hold.TOO_LONG -> return Ending.CANCELLED
+                    Hold.LEFT -> return Ending.BROKEN
+                }
                 if (files.any { !it.unchanged }) {
                     Log.w(TAG, "${offer.transfer_id} changed on the phone, not continued")
                     return Ending.FAILED
                 }
                 onWaiting(true)
-                delay(retryPause)
+                if (hold == Hold.NONE) delay(retryPause)
                 withTimeoutOrNull(clock.left) {
-                    combine(messenger.sessions, currentRun) { open, now -> LinkPath.WIFI in open || now !== run }
-                        .first { it }
+                    combine(messenger.sessions, currentRun, holds.of(offer.transfer_id)) { open, now, held ->
+                        LinkPath.WIFI in open || now !== run || held
+                    }.first { it }
                 } ?: return Ending.BROKEN
                 if (currentRun.value !== run) return Ending.BROKEN
                 onWaiting(false)
@@ -411,15 +502,24 @@ class TransferManager
         ): Ending {
             val id = offer.transfer_id
             val session = messenger.sessions.value[LinkPath.WIFI] ?: return Ending.BROKEN
+            if (holds.isHeld(id)) return Ending.BROKEN
+            // Then the PC has everything, and a pause has nothing to stop any more.
+            val written = AtomicBoolean()
+
+            suspend fun over() {
+                combine(messenger.sessions, holds.of(id)) { open, held ->
+                    open[LinkPath.WIFI] !== session || (held && !written.get())
+                }.first { it }
+            }
             val accepted = CompletableDeferred<TransferAccept>().also { accepts[id] = it }
             val done = CompletableDeferred<TransferState>().also { outcomes[id] = it }
 
-            /** `null` when the Wi-Fi session ends before the PC says anything. */
+            /** `null` when the Wi-Fi session ends or the transfer is paused before the PC says anything. */
             suspend fun <T> CompletableDeferred<T>.orBroken(limit: Duration): T? =
                 withTimeout(limit) {
                     select {
                         onAwait { it }
-                        async { messenger.sessions.first { it[LinkPath.WIFI] !== session } }.onAwait { null }
+                        async { over() }.onAwait { null }
                     }.also { coroutineContext.cancelChildren() }
                 }
             try {
@@ -440,10 +540,11 @@ class TransferManager
                     try {
                         messenger.openDataConnection(accept.data_port)?.use { data ->
                             // Without the session nobody says that the PC is gone, and a write waits very long.
-                            data.closingAfter({ messenger.sessions.first { it[LinkPath.WIFI] !== session } }) {
+                            data.closingAfter(::over) {
                                 val header = TransferStreamHeader(transfer_id = id, offset = accept.resume_from)
                                 TransferStream.writeHeader(data.sink, header)
                                 write(files, start, accept.resume_from, data, onBytes)
+                                written.set(true)
                                 // Close only after the PC confirmed. Closing a socket with unread input sends a TCP
                                 // reset, which made the PC lose the last bytes of larger files (device test, 16
                                 // October): the PC's TLS 1.3 session tickets arrive on this connection and are never
@@ -461,11 +562,12 @@ class TransferManager
                     } catch (e: IOException) {
                         Log.i(TAG, "The data connection of $id broke: ${e.message}")
                         // The PC may have ended the transfer; an older one says "failed" and forgets it.
-                        withTimeoutOrNull(REPORT_WAIT) { done.await() }?.ending()
+                        if (holds.isHeld(id)) null else withTimeoutOrNull(REPORT_WAIT) { done.await() }?.ending()
                     }
                 return ending ?: Ending.BROKEN
             } catch (e: TimeoutCancellationException) {
                 currentCoroutineContext().ensureActive()
+                if (holds.isHeld(id)) return Ending.BROKEN
                 Log.w(TAG, "The PC did not answer about $id: ${e.message}")
                 return Ending.FAILED
             } finally {
@@ -541,7 +643,43 @@ class TransferManager
                 val count = offer.files.size
                 finish(TransferRecord(id, first, count, true, Instant.now(), offer.total_bytes, outcome, uri))
             }
-            track(ActiveTransfer(id, incoming = true, first, offer.files.size, 0, offer.total_bytes))
+
+            fun shown() =
+                ActiveTransfer(
+                    id,
+                    incoming = true,
+                    first,
+                    offer.files.size,
+                    download.bytes,
+                    offer.total_bytes,
+                    canPause = canPause(offer),
+                )
+
+            /** What the PC offers again, `null` when that does not come any more. */
+            suspend fun offeredAgain(): TransferOffer? {
+                while (untilGoesOn(id) != Hold.TOO_LONG) {
+                    when (val came = offers.receiveInThisRun(id, SHOWN_WAITING)) {
+                        is Came.Offered -> {
+                            return came.offer
+                        }
+
+                        Came.Paused -> {
+                            continue
+                        }
+
+                        Came.Nothing -> {
+                            // The PC has given up by now, or the connection was turned off. If the PC comes
+                            // back after all, the bytes are still here.
+                            end()
+                            return withTimeoutOrNull(KEPT_WAITING) { offers.receive() }
+                        }
+                    }
+                }
+                outcome = TransferOutcome.CANCELLED
+                return null
+            }
+            if (offer.can_resume) holds.open(id)
+            track(shown())
             try {
                 while (true) {
                     val (ending, repeated) = receiveUntilOffered(id, download, offer.can_resume, offers)
@@ -551,16 +689,7 @@ class TransferManager
                     }
                     if (ending != Ending.BROKEN) break
                     setWaiting(id, true)
-                    val next =
-                        repeated
-                            ?: offers.receiveInThisRun(SHOWN_WAITING)
-                            ?: run {
-                                // The PC has given up by now, or the connection was turned off. If the PC comes
-                                // back after all, the bytes are still here.
-                                end()
-                                withTimeoutOrNull(KEPT_WAITING) { offers.receive() }
-                            }
-                            ?: break
+                    val next = repeated ?: offeredAgain() ?: break
                     // The user may have taken the permission back in the meantime.
                     val nextPlace = placeOf(next)
                     if (nextPlace == null) {
@@ -578,16 +707,7 @@ class TransferManager
                     }
                     if (silent) {
                         silent = false
-                        track(
-                            ActiveTransfer(
-                                id,
-                                incoming = true,
-                                first,
-                                offer.files.size,
-                                download.bytes,
-                                offer.total_bytes,
-                            ),
-                        )
+                        track(shown())
                     } else {
                         setWaiting(id, false)
                     }
@@ -599,6 +719,7 @@ class TransferManager
                 receivers.remove(id, offers)
                 destinations.remove(id)
                 jobs.remove(id)
+                holds.close(id)
                 withContext(NonCancellable) {
                     if (download.complete) {
                         outcome = TransferOutcome.COMPLETED
@@ -612,18 +733,32 @@ class TransferManager
             }
         }
 
-        /** @return `null` when nothing came within [limit] or the connection was turned off. */
-        private suspend fun Channel<TransferOffer>.receiveInThisRun(limit: Duration): TransferOffer? {
-            val run = currentRun.value ?: return null
-            return withTimeoutOrNull(limit) {
-                select {
-                    onReceive { it }
-                    async { currentRun.first { it !== run } }.onAwait { null }
-                }.also { coroutineContext.cancelChildren() }
-            }
+        private sealed interface Came {
+            class Offered(
+                val offer: TransferOffer,
+            ) : Came
+
+            data object Paused : Came
+
+            /** Not within the limit, or the connection was turned off. */
+            data object Nothing : Came
         }
 
-        /** One attempt; a repeated offer ends it, because then the PC knows better that it is dead. */
+        private suspend fun Channel<TransferOffer>.receiveInThisRun(
+            id: String,
+            limit: Duration,
+        ): Came {
+            val run = currentRun.value ?: return Came.Nothing
+            return withTimeoutOrNull(limit) {
+                select {
+                    onReceive { Came.Offered(it) }
+                    async { holds.of(id).first { it } }.onAwait { Came.Paused }
+                    async { currentRun.first { it !== run } }.onAwait { Came.Nothing }
+                }.also { coroutineContext.cancelChildren() }
+            } ?: Came.Nothing
+        }
+
+        /** One attempt; a pause ends it, and so does a repeated offer: then the PC knows better that it is dead. */
         private suspend fun receiveUntilOffered(
             id: String,
             download: Download,
@@ -632,13 +767,18 @@ class TransferManager
         ): Pair<Ending, TransferOffer?> =
             coroutineScope {
                 val attempt = async { receiveOnce(id, download, resume) }
+                val pause = async { holds.of(id).first { it } }
                 select {
                     attempt.onAwait { it to null }
+                    pause.onAwait {
+                        attempt.cancelAndJoin()
+                        Ending.BROKEN to null
+                    }
                     offers.onReceive { next ->
                         attempt.cancelAndJoin()
                         Ending.BROKEN to next
                     }
-                }
+                }.also { pause.cancel() }
             }
 
         /**
@@ -810,8 +950,17 @@ class TransferManager
         }
 
         private fun show(id: String) {
-            _active.value.firstOrNull { it.id == id }?.let { notifications.progress(it, cancelIntentFor(id)) }
+            val paused = holds.isHeld(id)
+            _active.update { list -> list.map { if (it.id == id) it.copy(paused = paused) else it } }
+            _active.value.firstOrNull { it.id == id }?.let(::notify)
         }
+
+        private fun notify(transfer: ActiveTransfer) =
+            notifications.progress(
+                transfer,
+                cancel = cancelIntentFor(transfer.id),
+                pause = if (transfer.canPause) pauseIntentFor(transfer.id, !transfer.paused) else null,
+            )
 
         private fun onProgress(progress: TransferProgress) {
             when (progress.state) {
@@ -826,7 +975,7 @@ class TransferManager
 
         private fun track(transfer: ActiveTransfer) {
             _active.update { it + transfer }
-            notifications.progress(transfer, cancelIntentFor(transfer.id))
+            notify(transfer)
         }
 
         private suspend fun finish(record: TransferRecord) {

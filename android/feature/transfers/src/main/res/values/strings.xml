@@ -56,4 +56,7 @@
     <string name="transfer_detail_send_again">Choose and send again</string>
     <string name="transfer_detail_send_again_note">Fenpo keeps no copy of what it sends, so choose the files again.</string>
     <string name="transfers_waiting">Waiting for the PC, continues by itself</string>
+    <string name="transfers_paused">Paused</string>
+    <string name="transfers_pause">Pause</string>
+    <string name="transfers_continue">Continue</string>
 </resources>

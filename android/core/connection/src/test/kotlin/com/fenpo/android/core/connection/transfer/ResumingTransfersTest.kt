@@ -29,6 +29,7 @@ import com.fenpo.protocol.v1.FileInfo
 import com.fenpo.protocol.v1.Hello
 import com.fenpo.protocol.v1.TransferAccept
 import com.fenpo.protocol.v1.TransferOffer
+import com.fenpo.protocol.v1.TransferPause
 import com.fenpo.protocol.v1.TransferProgress
 import com.fenpo.protocol.v1.TransferState
 import kotlinx.coroutines.CompletableDeferred
@@ -104,7 +105,8 @@ class ResumingTransfersTest {
                 onAddresses = {},
                 openData = { TlsConnector(phone).connectData(server.endpoint, pc.certificate.sha256()) },
             )
-        val hello = Hello(capabilities = listOf(Capability.CAPABILITY_FILE_TRANSFER))
+        val hello =
+            Hello(capabilities = listOf(Capability.CAPABILITY_FILE_TRANSFER, Capability.CAPABILITY_TRANSFER_PAUSE))
         session.onEnvelope(Envelope(id = 1, body = Envelope.Body.Hello(hello)))
         messenger.onSession(LinkPath.WIFI, session)
     }
@@ -323,6 +325,125 @@ class ResumingTransfersTest {
     private suspend fun until(condition: () -> Boolean) = withTimeout(20.seconds) { while (!condition()) delay(10) }
 
     private val answers get() = fromPhone.filterIsInstance<Envelope.Body.TransferAccept>().map { it.value }
+
+    private val pauses get() = fromPhone.filterIsInstance<Envelope.Body.TransferPause>().map { it.value.paused }
+
+    private fun pcPauses(paused: Boolean) =
+        fromPc(Envelope.Body.TransferPause(TransferPause(transfer_id = offer.transfer_id, paused = paused)))
+
+    @Test
+    fun aPausedSendWaitsAndGoesOnWhereItStopped() =
+        runBlocking {
+            val bytes = Random.nextBytes(3_000_000)
+            val file = File(context.cacheDir, "paused.mp4").apply { writeBytes(bytes) }
+            var got = ByteArray(0)
+            TestTls
+                .startDataServer(pc) { data ->
+                    val header = TransferStream.readHeader(data.source)
+                    if (got.isEmpty()) {
+                        got = data.source.readByteArray(200_000)
+                        // The PC reads no further, so the phone hangs in a write.
+                        while (pauses.isEmpty()) Thread.sleep(10)
+                        return@startDataServer
+                    }
+                    got += data.source.readByteArray(bytes.size - header.offset)
+                    fromPc(completed(header.transfer_id))
+                    data.source.exhausted()
+                }.use { server ->
+                    connect(server) { body ->
+                        if (body !is Envelope.Body.TransferOffer) return@connect
+                        val id = body.value.transfer_id
+                        val accept = TransferAccept(transfer_id = id, accepted = true, resume_from = got.size.toLong())
+                        fromPc(Envelope.Body.TransferAccept(accept))
+                    }
+                    val handler = launch(Dispatchers.Default) { manager.run() }
+                    messenger.awaitListener()
+                    manager.send(listOf(Uri.fromFile(file)))
+                    until { got.isNotEmpty() }
+                    val shown = manager.active.value.single()
+                    assertTrue(shown.canPause)
+                    manager.pause(shown.id, true)
+                    until { pauses.isNotEmpty() }
+                    assertTrue(
+                        manager.active.value
+                            .single()
+                            .paused,
+                    )
+                    delay(400)
+                    assertEquals(1, fromPhone.count { it is Envelope.Body.TransferOffer }, "Not offered while paused")
+
+                    manager.pause(shown.id, false)
+                    val record = record()
+                    handler.cancel()
+                    assertEquals(TransferOutcome.COMPLETED, record.outcome)
+                    assertContentEquals(bytes, got)
+                    assertEquals(listOf(true, false), pauses)
+                }
+        }
+
+    @Test
+    fun thePcPausesWhatItSendsAndLetsItGoOn() =
+        runBlocking {
+            val offsets = CopyOnWriteArrayList<Long>()
+            breakingOnce(offsets).use { server ->
+                connect(server)
+                val handler = launch(Dispatchers.Default) { manager.run() }
+                messenger.awaitListener()
+                fromPc(Envelope.Body.TransferOffer(offer))
+                untilWaiting()
+                pcPauses(true)
+                withTimeout(20.seconds) { manager.active.first { list -> list.any { it.paused } } }
+
+                // An offer that crossed the pause on its way is not taken.
+                fromPc(Envelope.Body.TransferOffer(offer))
+                until { pauses == listOf(true) }
+                assertEquals(1, answers.size)
+
+                pcPauses(false)
+                fromPc(Envelope.Body.TransferOffer(offer))
+                val record = record()
+                handler.cancel()
+                assertEquals(TransferOutcome.COMPLETED, record.outcome)
+                assertEquals(listOf(0L, 250_000L), offsets)
+                assertEquals(0, fromPhone.count { it.failed })
+            }
+        }
+
+    @Test
+    fun aTransferPausedTooLongIsCancelledOnBothSides() =
+        runBlocking {
+            manager.heldAtMost = 200.milliseconds
+            breakingOnce().use { server ->
+                connect(server)
+                val handler = launch(Dispatchers.Default) { manager.run() }
+                messenger.awaitListener()
+                fromPc(Envelope.Body.TransferOffer(offer))
+                untilWaiting()
+                manager.pause(offer.transfer_id, true)
+                assertEquals(TransferOutcome.CANCELLED, record().outcome)
+                until { fromPhone.any { it is Envelope.Body.TransferCancel } }
+                handler.cancel()
+            }
+        }
+
+    @Test
+    fun aPauseWhileThePcWasAwayIsToldWhenItIsBack() =
+        runBlocking {
+            breakingOnce().use { server ->
+                connect(server)
+                val handler = launch(Dispatchers.Default) { manager.run() }
+                messenger.awaitListener()
+                fromPc(Envelope.Body.TransferOffer(offer))
+                untilWaiting()
+                messenger.onSession(LinkPath.WIFI, null)
+                manager.pause(offer.transfer_id, true)
+                delay(100)
+                assertTrue(pauses.isEmpty())
+                connect(server)
+                until { pauses == listOf(true) }
+                handler.cancel()
+            }
+        }
 
     @Test
     fun aStorageThatRefusesIsNotABrokenConnection() =

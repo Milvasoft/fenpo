@@ -131,6 +131,7 @@ internal class AndroidLocalDeviceRepository
                     Capability.CAPABILITY_PC_SOUND,
                     Capability.CAPABILITY_PHONE_SOUND,
                     Capability.CAPABILITY_NOTES,
+                    Capability.CAPABILITY_TRANSFER_PAUSE,
                 )
         }
     }

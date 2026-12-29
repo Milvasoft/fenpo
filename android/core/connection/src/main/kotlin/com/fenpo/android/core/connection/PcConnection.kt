@@ -188,6 +188,9 @@ class PcConnection
                 launch { ringPlayer.run(ConnectionService.stopRingIntent(context)) }
                 launch { linkOpener.run() }
                 transferManager.cancelIntentFor = { id -> ConnectionService.cancelTransferIntent(context, id) }
+                transferManager.pauseIntentFor = { id, paused ->
+                    ConnectionService.pauseTransferIntent(context, id, paused)
+                }
                 launch { transferManager.run() }
                 launch { notificationMirror.run() }
                 launch { mediaBridge.run() }

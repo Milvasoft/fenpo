@@ -95,4 +95,7 @@
     <string name="connection_connected_both_vpn">Bağlı, Bluetooth ve VPN</string>
     <string name="connection_connected_both_usb">Bağlı, Bluetooth ve USB</string>
     <string name="connection_connected_both_hotspot">Bağlı, Bluetooth ve hotspot</string>
+    <string name="transfer_paused">Duraklatıldı</string>
+    <string name="transfer_pause">Duraklat</string>
+    <string name="transfer_continue">Sürdür</string>
 </resources>

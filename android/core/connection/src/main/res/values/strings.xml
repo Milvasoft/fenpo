@@ -95,4 +95,7 @@
     <string name="connection_connected_both_vpn">Connected, Bluetooth and VPN</string>
     <string name="connection_connected_both_usb">Connected, Bluetooth and USB</string>
     <string name="connection_connected_both_hotspot">Connected, Bluetooth and hotspot</string>
+    <string name="transfer_paused">Paused</string>
+    <string name="transfer_pause">Pause</string>
+    <string name="transfer_continue">Continue</string>
 </resources>

@@ -75,6 +75,12 @@ class ConnectionService : Service() {
                 return afterAction(startId)
             }
 
+            ACTION_PAUSE_TRANSFER, ACTION_CONTINUE_TRANSFER -> {
+                val paused = intent.action == ACTION_PAUSE_TRANSFER
+                intent.getStringExtra(EXTRA_TRANSFER_ID)?.let { transferManager.pause(it, paused) }
+                return afterAction(startId)
+            }
+
             ACTION_LOCK_PC -> {
                 scope.launch { lockPc() }
                 if (inForeground) return START_STICKY
@@ -168,6 +174,8 @@ class ConnectionService : Service() {
         private const val ACTION_STOP_RING = "com.fenpo.android.action.STOP_RING"
         private const val ACTION_LOCK_PC = "com.fenpo.android.action.LOCK_PC"
         private const val ACTION_CANCEL_TRANSFER = "com.fenpo.android.action.CANCEL_TRANSFER"
+        private const val ACTION_PAUSE_TRANSFER = "com.fenpo.android.action.PAUSE_TRANSFER"
+        private const val ACTION_CONTINUE_TRANSFER = "com.fenpo.android.action.CONTINUE_TRANSFER"
         private const val EXTRA_TRANSFER_ID = "transfer_id"
 
         /** Whether the service runs in the foreground in this process. */
@@ -211,12 +219,25 @@ class ConnectionService : Service() {
         internal fun cancelTransferIntent(
             context: Context,
             transferId: String,
+        ): PendingIntent = transferIntent(context, transferId, ACTION_CANCEL_TRANSFER)
+
+        internal fun pauseTransferIntent(
+            context: Context,
+            transferId: String,
+            paused: Boolean,
+        ): PendingIntent =
+            transferIntent(context, transferId, if (paused) ACTION_PAUSE_TRANSFER else ACTION_CONTINUE_TRANSFER)
+
+        private fun transferIntent(
+            context: Context,
+            transferId: String,
+            action: String,
         ): PendingIntent =
             PendingIntent.getService(
                 context,
                 transferId.hashCode(),
                 Intent(context, ConnectionService::class.java)
-                    .setAction(ACTION_CANCEL_TRANSFER)
+                    .setAction(action)
                     .putExtra(EXTRA_TRANSFER_ID, transferId),
                 PendingIntent.FLAG_IMMUTABLE,
             )

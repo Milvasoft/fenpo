@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProgressIndicatorDefaults
@@ -53,6 +54,7 @@ fun TransfersRoute(
         state = state,
         modifier = modifier,
         onCancel = viewModel::cancel,
+        onPause = viewModel::pause,
         onOpen = onOpenTransfer,
     )
 }
@@ -67,6 +69,7 @@ fun TransfersScreen(
     modifier: Modifier = Modifier,
     state: TransfersUiState = TransfersUiState(),
     onCancel: (String) -> Unit = {},
+    onPause: (String, Boolean) -> Unit = { _, _ -> },
     onOpen: (String) -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -81,7 +84,7 @@ fun TransfersScreen(
             FenpoCard(modifier = Modifier.appear(0).padding(horizontal = 16.dp).animateSize()) {
                 state.active.forEachIndexed { index, transfer ->
                     if (index > 0) RowDivider()
-                    ActiveRow(transfer, onCancel, onOpen)
+                    ActiveRow(transfer, onCancel, onPause, onOpen)
                 }
             }
         }
@@ -117,6 +120,7 @@ private fun EmptyCard() {
 private fun ActiveRow(
     transfer: ActiveTransfer,
     onCancel: (String) -> Unit,
+    onPause: (String, Boolean) -> Unit,
     onOpen: (String) -> Unit,
 ) {
     Column(modifier = Modifier.clickable { onOpen(transfer.id) }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -126,6 +130,7 @@ private fun ActiveRow(
                 withCount(
                     stringResource(
                         when {
+                            transfer.paused -> R.string.transfers_paused
                             transfer.waiting -> R.string.transfers_waiting
                             transfer.incoming -> R.string.transfers_receiving
                             else -> R.string.transfers_sending
@@ -135,6 +140,16 @@ private fun ActiveRow(
                 ),
             leading = { TransferBadge(transfer.fileName) },
             trailing = {
+                if (transfer.canPause) {
+                    IconButton(onClick = { onPause(transfer.id, !transfer.paused) }) {
+                        Icon(
+                            painterResource(if (transfer.paused) FenpoIcons.Play else FenpoIcons.Pause),
+                            stringResource(
+                                if (transfer.paused) R.string.transfers_continue else R.string.transfers_pause,
+                            ),
+                        )
+                    }
+                }
                 TextButton(onClick = { onCancel(transfer.id) }) { Text(stringResource(R.string.transfers_cancel)) }
             },
         )

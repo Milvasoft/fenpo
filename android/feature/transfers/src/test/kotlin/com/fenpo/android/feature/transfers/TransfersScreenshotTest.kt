@@ -51,6 +51,14 @@ class TransfersScreenshotTest {
         }
 
     @Test
+    fun transferPaused() =
+        captureScreenVariants("transfers_paused") {
+            val film = ActiveTransfer("a", incoming = true, "Tatil.mp4", 1, 64, 100, paused = true, canPause = true)
+            val photos = ActiveTransfer("b", incoming = false, "IMG_20261016_1501.jpg", 12, 20, 100, canPause = true)
+            TransfersScreen(state = TransfersUiState(active = listOf(film, photos), now = NOW))
+        }
+
+    @Test
     fun receivedFile() =
         captureScreenVariants("transfer_detail_received") {
             TransferDetailScreen(
@@ -104,6 +112,7 @@ class TransfersScreenshotTest {
                                 12,
                                 64_000_000,
                                 100_000_000,
+                                canPause = true,
                             ),
                         now = NOW,
                     ),

@@ -40,4 +40,9 @@ class TransfersViewModel
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TransfersUiState(ready = false))
 
         fun cancel(id: String) = transferManager.cancel(id)
+
+        fun pause(
+            id: String,
+            paused: Boolean,
+        ) = transferManager.pause(id, paused)
     }
