@@ -7,6 +7,7 @@ import com.fenpo.android.core.data.hotspot.HotspotRepository
 import com.fenpo.android.core.data.notifications.NotificationAppsRepository
 import com.fenpo.android.core.data.pc.PairedPcRepository
 import com.fenpo.android.core.data.permissions.PermissionChecker
+import com.fenpo.android.core.data.phonefolders.PhoneFoldersRepository
 import com.fenpo.android.core.data.photobackup.PhotoBackupRepository
 import com.fenpo.android.core.data.settings.AppLanguage
 import com.fenpo.android.core.data.settings.Feature
@@ -37,6 +38,7 @@ data class SettingsUiState(
     val hotspotName: String? = null,
     val pcName: String? = null,
     val photoBackup: Boolean = false,
+    val phoneFolders: Int = 0,
     val disconnectAlertMinutes: Int = 0,
 )
 
@@ -51,6 +53,7 @@ class SettingsViewModel
         hotspot: HotspotRepository,
         pairedPcRepository: PairedPcRepository,
         photoBackup: PhotoBackupRepository,
+        phoneFolders: PhoneFoldersRepository,
         private val linkSetup: PcLinkSetup,
     ) : ViewModel() {
         private val systemState = MutableStateFlow(readSystemState())
@@ -74,6 +77,7 @@ class SettingsViewModel
                     disconnectAlertMinutes = settings.disconnectAlertMinutes,
                 )
             }.combine(photoBackup.settings) { state, backup -> state.copy(photoBackup = backup.enabled) }
+                .combine(phoneFolders.settings) { state, folders -> state.copy(phoneFolders = folders.folders.size) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
         /** Re-reads the language and permissions, which can change in system Settings. */

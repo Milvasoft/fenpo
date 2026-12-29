@@ -118,6 +118,8 @@ internal class AndroidLocalDeviceRepository
                     Capability.CAPABILITY_SCREEN_MIRROR,
                     Capability.CAPABILITY_PC_INPUT,
                     Capability.CAPABILITY_FILE_PROVIDER,
+                    // Lists nothing until the user picks a folder.
+                    Capability.CAPABILITY_PHONE_FOLDERS,
                     // Answered NOT_SET_UP until the user types the hotspot's name and password.
                     Capability.CAPABILITY_HOTSPOT,
                     Capability.CAPABILITY_PC_COMMANDS,

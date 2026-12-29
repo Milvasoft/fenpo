@@ -16,6 +16,7 @@ import com.fenpo.protocol.v1.FileFetch
 import com.fenpo.protocol.v1.FileThumbnailRequest
 import com.fenpo.protocol.v1.FolderEntry
 import com.fenpo.protocol.v1.FolderListRequest
+import com.fenpo.protocol.v1.FolderListing
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -77,11 +78,11 @@ class PcFolders
             }
 
         /** What is in [path] ("" for the shared folders). */
-        suspend fun list(path: String): List<FolderEntry> {
+        suspend fun list(path: String): FolderListing {
             val answer = request(Envelope.Body.FolderListRequest(FolderListRequest(path = path)))
             val listing = (answer.body as? Envelope.Body.FolderListing)?.value ?: throw failure(answer)
             listing.entries.forEach { entries[it.path] = it }
-            return listing.entries
+            return listing
         }
 
         /** The entry for [path] as last listed, listing its folder when not known yet. */

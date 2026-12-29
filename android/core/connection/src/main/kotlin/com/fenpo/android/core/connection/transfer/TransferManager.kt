@@ -3,8 +3,6 @@ package com.fenpo.android.core.connection.transfer
 import android.app.PendingIntent
 import android.content.Context
 import android.net.Uri
-import android.os.Environment
-import android.os.StatFs
 import android.provider.MediaStore
 import android.util.Log
 import com.fenpo.android.core.connection.LinkPath
@@ -94,7 +92,8 @@ enum class SendResult { STARTED, NOTHING_TO_SEND, NOT_CONNECTED, NEEDS_WIFI, UNS
  * Files between the phone and the PC (transfer.proto, docs/ANDROID.md §9). Negotiation runs on the
  * control channel; the bytes move on a separate TLS data connection that the phone always opens,
  * in both directions, to the PC's address on Wi-Fi. Received files go to `Download/Fenpo` through
- * MediaStore, which needs no storage permission. Runs inside the connection service.
+ * MediaStore, which needs no storage permission, or into a folder the user showed the PC. Runs inside
+ * the connection service.
  *
  * A transfer whose connection breaks goes on where it stopped once the PC is back (protocol/README,
  * "Resuming"): the side that sends offers it again, the side that receives keeps what it has.
@@ -116,6 +115,9 @@ class TransferManager
         /** Transfers from the PC that run or wait; a repeated offer goes to them. */
         private val receivers = ConcurrentHashMap<String, Channel<TransferOffer>>()
 
+        /** The folder of the phone each running transfer goes into, where the PC named one. */
+        private val destinations = ConcurrentHashMap<String, String>()
+
         /** What arrived last, for a PC that did not get the "completed" and offers it again. */
         private val arrived = Recent<Download>()
 
@@ -136,11 +138,23 @@ class TransferManager
         /** Set by the connection service: the notification's "Cancel" goes through it. */
         var cancelIntentFor: (String) -> PendingIntent? = { null }
 
+        /** The folder an offer's `destination_path` names, `null` when it may not go there; set by the phone's folders. */
+        internal var placeFor: suspend (String) -> Place? = { null }
+
+        /** Cancelled here while the PC was away; it hears that when it is back. */
+        private val untold = ConcurrentHashMap.newKeySet<String>()
+
         /** Pause before a broken transfer is offered again; shorter in tests. */
         internal var retryPause: Duration = 2.seconds
 
         /** Handles the PC's transfer messages until cancelled; started by the connection service. */
-        suspend fun run() {
+        suspend fun run() =
+            coroutineScope {
+                launch { messenger.sessions.collect { if (it.isNotEmpty()) tellUntold() } }
+                handleMessages()
+            }
+
+        private suspend fun handleMessages() {
             val run = Any()
             currentRun.value = run
             try {
@@ -292,8 +306,21 @@ class TransferManager
             jobs.remove(id)?.cancel()
         }
 
-        private suspend fun tellCancelled(id: String) =
-            messenger.send(Envelope.Body.TransferCancel(TransferCancel(transfer_id = id)))
+        /** Stops what is on its way into the folders [isIn] says yes to, and returns once its files are gone. */
+        internal suspend fun stopInto(isIn: (String) -> Boolean) {
+            for (id in destinations.filterValues(isIn).keys) {
+                val job = jobs[id]
+                cancel(id)
+                withTimeoutOrNull(LEAVE_LIMIT) { job?.join() }
+            }
+        }
+
+        private suspend fun tellCancelled(id: String) {
+            untold += id
+            if (messenger.send(Envelope.Body.TransferCancel(TransferCancel(transfer_id = id)))) untold -= id
+        }
+
+        private suspend fun tellUntold() = untold.toList().forEach { tellCancelled(it) }
 
         /**
          * Ends all transfers, also those that wait, because the user disconnects or removes the PC.
@@ -484,17 +511,23 @@ class TransferManager
             messenger.send(Envelope.Body.TransferAccept(TransferAccept(transfer_id = id, accepted = false)))
         }
 
+        private suspend fun placeOf(offer: TransferOffer): Place? =
+            if (offer.destination_path.isEmpty()) DownloadsPlace(context) else placeFor(offer.destination_path)
+
         private suspend fun receive(offer: TransferOffer) {
             val id = offer.transfer_id
+            val place = placeOf(offer)
             when {
+                place == null -> return decline(id, "the folder may not be written to")
                 !sizesAddUp(offer) -> return decline(id, "the file sizes do not add up to the total")
                 offer.files.isEmpty() -> return decline(id, "no files")
                 !messenger.wifiOpen -> return decline(id, "no Wi-Fi")
-                !hasRoomFor(offer.total_bytes) -> return decline(id, "no room")
+                !hasRoomFor(offer.total_bytes, place) -> return decline(id, "no room")
             }
             val first = FileNames.safe(offer.files.first().name)
             val offers = Channel<TransferOffer>(Channel.CONFLATED).also { receivers[id] = it }
-            var download = Download(context, offer)
+            if (offer.destination_path.isNotEmpty()) destinations[id] = offer.destination_path
+            var download = Download(context, offer, place)
             var outcome = TransferOutcome.FAILED
             // The transfer was shown as failed already and nothing happened since.
             var silent = false
@@ -528,14 +561,20 @@ class TransferManager
                                 withTimeoutOrNull(KEPT_WAITING) { offers.receive() }
                             }
                             ?: break
+                    // The user may have taken the permission back in the meantime.
+                    val nextPlace = placeOf(next)
+                    if (nextPlace == null) {
+                        decline(id, "the folder may not be written to any more")
+                        break
+                    }
                     if (!download.isFor(next)) {
                         Log.i(TAG, "The files of $id changed on the PC, starting over")
                         download.discard()
-                        if (!sizesAddUp(next) || !hasRoomFor(next.total_bytes)) {
+                        if (!sizesAddUp(next) || !hasRoomFor(next.total_bytes, nextPlace)) {
                             decline(id, "the new files do not fit")
                             break
                         }
-                        download = Download(context, next)
+                        download = Download(context, next, nextPlace)
                     }
                     if (silent) {
                         silent = false
@@ -558,6 +597,7 @@ class TransferManager
                 throw e
             } finally {
                 receivers.remove(id, offers)
+                destinations.remove(id)
                 jobs.remove(id)
                 withContext(NonCancellable) {
                     if (download.complete) {
@@ -740,10 +780,11 @@ class TransferManager
             return sum == offer.total_bytes
         }
 
-        private fun hasRoomFor(bytes: Long): Boolean {
-            val stat = StatFs(Environment.getExternalStorageDirectory().path)
-            return stat.availableBytes - bytes > FREE_SPACE_MARGIN
-        }
+        /** Where nobody can tell, writing shows it. */
+        private fun hasRoomFor(
+            bytes: Long,
+            place: Place,
+        ): Boolean = place.freeBytes()?.let { it - bytes > FREE_SPACE_MARGIN } ?: true
 
         private var lastReport = 0L
 

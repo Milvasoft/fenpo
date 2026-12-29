@@ -1,6 +1,7 @@
 package com.fenpo.android.feature.settings
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fenpo.android.core.connection.phonefolders.PickedFolder
 import com.fenpo.android.core.connection.photos.PhotoBackupStatus
 import com.fenpo.android.core.data.hotspot.HotspotDetails
 import com.fenpo.android.core.data.notifications.NotificationApp
@@ -129,6 +130,26 @@ class SettingsScreenshotTest {
         val state = PhotoBackupUiState(true, false, PhotoBackupStatus.UpToDate, now.minusSeconds(600), now = now)
         photoBackup("settings_photo_backup_done", state)
     }
+
+    private fun phoneFolders(
+        name: String,
+        state: PhoneFoldersUiState,
+    ) = captureScreenVariants(name) {
+        PhoneFoldersScreen(state = state, onBack = {}, onAdd = {}, onRemove = {}, onChanges = {})
+    }
+
+    @Test
+    fun phoneFoldersNone() = phoneFolders("settings_phone_folders_none", PhoneFoldersUiState(pcTooOld = true))
+
+    @Test
+    fun phoneFolders() =
+        phoneFolders(
+            "settings_phone_folders",
+            PhoneFoldersUiState(
+                folders = listOf(PickedFolder("a", "Belgeler"), PickedFolder("b", "DCIM"), PickedFolder("c", null)),
+                changes = true,
+            ),
+        )
 
     @Test
     fun problemReport() =

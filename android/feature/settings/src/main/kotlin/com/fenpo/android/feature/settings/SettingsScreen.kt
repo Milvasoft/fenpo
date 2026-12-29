@@ -63,6 +63,7 @@ fun SettingsRoute(
     onOpenHotspot: () -> Unit = {},
     onOpenPcControl: () -> Unit = {},
     onOpenPhotoBackup: () -> Unit = {},
+    onOpenPhoneFolders: () -> Unit = {},
     onOpenReport: () -> Unit = {},
     onOpenNews: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
@@ -132,6 +133,7 @@ fun SettingsRoute(
         onOpenHotspot = onOpenHotspot,
         onOpenPcControl = onOpenPcControl,
         onOpenPhotoBackup = onOpenPhotoBackup,
+        onOpenPhoneFolders = onOpenPhoneFolders,
         onOpenReport = onOpenReport,
         onOpenNews = onOpenNews,
         onOpenPermissions = onOpenPermissions,
@@ -162,6 +164,7 @@ fun SettingsScreen(
     onOpenHotspot: () -> Unit = {},
     onOpenPcControl: () -> Unit = {},
     onOpenPhotoBackup: () -> Unit = {},
+    onOpenPhoneFolders: () -> Unit = {},
     onOpenReport: () -> Unit = {},
     onOpenNews: () -> Unit = {},
     onForgetPc: () -> Unit = {},
@@ -270,6 +273,17 @@ fun SettingsScreen(
             supporting = stringResource(if (state.photoBackup) R.string.photo_backup_on else R.string.photo_backup_off),
             leading = { LeadingIcon(FenpoIcons.Photo) },
             modifier = Modifier.clickable(onClick = onOpenPhotoBackup),
+        )
+        FenpoListRow(
+            title = stringResource(R.string.phone_folders_title),
+            supporting =
+                if (state.phoneFolders == 0) {
+                    stringResource(R.string.phone_folders_none)
+                } else {
+                    pluralStringResource(R.plurals.phone_folders_count, state.phoneFolders, state.phoneFolders)
+                },
+            leading = { LeadingIcon(FenpoIcons.Folder) },
+            modifier = Modifier.clickable(onClick = onOpenPhoneFolders),
         )
         FenpoListRow(
             title = stringResource(R.string.hotspot_row),

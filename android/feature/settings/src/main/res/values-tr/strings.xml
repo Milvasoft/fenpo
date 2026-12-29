@@ -107,6 +107,24 @@
     <string name="report_text">Fenpo’nun bu telefonda nasıl ayarlandığını ve bağlandığını anlatır. İçinde mesaj, pano, dosya adı, cihaz adı, telefon numarası ya da adres yoktur. Aşağıda okuyabilirsin; yalnızca senin paylaştığın yere gider.</string>
     <string name="report_share">Paylaş</string>
     <string name="report_copy">Kopyala</string>
+    <string name="phone_folders_title">PC’de görünen klasörler</string>
+    <string name="phone_folders_none">PC’den açmak istediğin klasörleri seç</string>
+    <plurals name="phone_folders_count">
+        <item quantity="one">%1$d klasör</item>
+        <item quantity="other">%1$d klasör</item>
+    </plurals>
+    <string name="phone_folders_empty">Henüz klasör seçmedin. Seçtiklerin PC’deki Fenpo’nun Dosyalar sayfasında açılır, başka hiçbir klasör görünmez.</string>
+    <string name="phone_folders_add">Klasör ekle</string>
+    <string name="phone_folders_remove">Kaldır</string>
+    <string name="phone_folders_remove_named">Kaldır: %1$s</string>
+    <string name="phone_folders_gone">Klasör bulunamıyor</string>
+    <string name="phone_folders_gone_summary">Silinmiş, hafıza kartı çıkarılmış ya da erişimi kapatılmış olabilir</string>
+    <string name="phone_folders_changes">PC değişiklik yapabilsin</string>
+    <string name="phone_folders_changes_summary">Bu klasörlere dosya ekler, ad değiştirir ve siler. Silinen dosya geri gelmez.</string>
+    <string name="phone_folders_pc_too_old">PC’deki Fenpo eski bir sürüm, telefonun klasörlerini açamıyor. PC’deki Fenpo’yu güncelle.</string>
+    <string name="phone_folders_note">Android, depolamanın tamamını ve İndirilenler klasörünü paylaşmaya izin vermiyor. Onların içinden bir klasör seçebilirsin. Dosyalar yalnızca Wi‑Fi üzerinden, doğrudan PC’ne gider.</string>
+    <string name="news_folders">Klasörlerin PC’de</string>
+    <string name="news_folders_text">Seçtiğin klasörleri PC’den aç, dosyaları kopyala. Ayarlar’dan seçebilirsin.</string>
     <string name="news_title">Yenilikler</string>
     <string name="news_backup">Fotoğraf yedekleme</string>
     <string name="news_backup_text">Yeni fotoğraflar Wi‑Fi üzerinden kendiliğinden PC’ye gider. Ayarlar’dan açabilirsin.</string>

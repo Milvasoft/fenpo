@@ -56,6 +56,7 @@
     <string name="files_root_title">PC</string>
     <string name="files_root_summary">Paylaşılan klasörler</string>
     <string name="files_error_offline">Klasörleri görmek için PC’ne Wi‑Fi ile bağlan.</string>
+    <string name="files_truncated">Bu klasörde çok dosya var, yalnızca ilk kısmı görünüyor.</string>
     <string name="files_error_failed">PC yanıt vermedi. Yeniden denemek için aşağı çek.</string>
     <string name="clipboard_sent_auto">Kopyaladığın PC’ye gönderildi</string>
     <string name="connection_wrong_pc_title">Bluetooth başka bir PC’ye bağlanıyor</string>

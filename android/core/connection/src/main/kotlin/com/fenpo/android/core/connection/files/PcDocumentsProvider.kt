@@ -114,7 +114,12 @@ class PcDocumentsProvider : DocumentsProvider() {
         val cursor = MatrixCursor(projection ?: DOCUMENT_COLUMNS)
         cursor.setNotificationUri(context.contentResolver, childrenUri(context, path))
         try {
-            blocking(null) { folders.list(path) }.forEach { addRow(cursor, it) }
+            val listing = blocking(null) { folders.list(path) }
+            listing.entries.forEach { addRow(cursor, it) }
+            if (listing.truncated) {
+                val message = context.getString(R.string.files_truncated)
+                cursor.extras = Bundle().apply { putString(DocumentsContract.EXTRA_INFO, message) }
+            }
         } catch (e: PcFolderException) {
             Log.i(TAG, "Listing a PC folder failed: ${e.message}")
             val message = if (e.offline) R.string.files_error_offline else R.string.files_error_failed

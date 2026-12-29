@@ -1,10 +1,7 @@
 package com.fenpo.android.core.connection.transfer
 
-import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
-import android.os.Environment
-import android.provider.MediaStore
 import com.fenpo.android.core.transport.TransferStream
 import com.fenpo.protocol.v1.FileInfo
 import com.fenpo.protocol.v1.TransferOffer
@@ -25,12 +22,13 @@ internal class TransferFailure(
 ) : IOException(message, cause)
 
 /**
- * The files of one offer on their way into `Download/Fenpo`. It outlives a broken connection: what
- * arrived stays, and [receive] goes on after it. A file shows up for other apps once it is whole.
+ * The files of one offer on their way into [place]. It outlives a broken connection: what arrived
+ * stays, and [receive] goes on after it.
  */
 internal class Download(
     private val context: Context,
     val offer: TransferOffer,
+    private val place: Place = DownloadsPlace(context),
 ) {
     private val written = mutableListOf<Uri>()
     private var next = 0
@@ -48,7 +46,8 @@ internal class Download(
     val firstUri: Uri? get() = written.firstOrNull()
 
     /** Whether a repeated offer means the same files. */
-    fun isFor(again: TransferOffer): Boolean = again.files.map(::content) == offer.files.map(::content)
+    fun isFor(again: TransferOffer): Boolean =
+        again.files.map(::content) == offer.files.map(::content) && again.destination_path == offer.destination_path
 
     private fun content(file: FileInfo) = Triple(file.name, file.size, file.sha256)
 
@@ -86,7 +85,7 @@ internal class Download(
             if (file.sha256.size > 0 && digest.digest().toByteString() != file.sha256) {
                 throw TransferFailure("SHA-256 mismatch for ${file.name}")
             }
-            publish(uri)
+            written[next] = publish(uri)
             next++
             inFile = 0
             digest = newDigest()
@@ -95,7 +94,7 @@ internal class Download(
 
     /** Removes everything written, also the files that were whole: half a transfer helps nobody. */
     fun discard() {
-        written.forEach { runCatching { context.contentResolver.delete(it, null, null) } }
+        written.forEach { runCatching { place.delete(it) } }
         written.clear()
         next = 0
         inFile = 0
@@ -133,29 +132,13 @@ internal class Download(
         try {
             block()
         } catch (e: Exception) {
-            throw TransferFailure("Cannot write to Downloads", e)
+            throw TransferFailure("Cannot write to the phone's storage", e)
         }
 
-    private fun create(file: FileInfo): Uri {
-        val values =
-            ContentValues().apply {
-                put(MediaStore.Downloads.DISPLAY_NAME, FileNames.safe(file.name))
-                put(MediaStore.Downloads.MIME_TYPE, file.mime_type.ifEmpty { "application/octet-stream" })
-                put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/$FOLDER")
-                put(MediaStore.Downloads.IS_PENDING, 1)
-            }
-        return storing { context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) }
-            ?: throw TransferFailure("No room in Downloads")
-    }
+    private fun create(file: FileInfo): Uri =
+        storing { place.create(file) } ?: throw TransferFailure("The phone's storage takes no new file")
 
-    private fun publish(uri: Uri) {
-        val values = ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }
-        storing { context.contentResolver.update(uri, values, null, null) }
-    }
+    private fun publish(uri: Uri): Uri = storing { place.publish(uri) }
 
     private fun newDigest() = MessageDigest.getInstance("SHA-256")
-
-    private companion object {
-        const val FOLDER = "Fenpo"
-    }
 }

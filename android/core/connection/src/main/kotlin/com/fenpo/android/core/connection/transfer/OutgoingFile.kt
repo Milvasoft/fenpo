@@ -54,7 +54,7 @@ internal class OutgoingFile private constructor(
             val resolver = context.contentResolver
             var descriptor = runCatching { resolver.openFileDescriptor(uri, "r") }.getOrNull() ?: return null
             var name: String? = null
-            resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null)?.use { c ->
                 if (c.moveToFirst()) name = c.getString(0)
             }
             var temp: File? = null

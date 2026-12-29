@@ -19,6 +19,8 @@ import com.fenpo.android.core.data.pc.DataStorePairedPcRepository
 import com.fenpo.android.core.data.pc.PairedPcRepository
 import com.fenpo.android.core.data.permissions.PermissionChecker
 import com.fenpo.android.core.data.permissions.SystemPermissionChecker
+import com.fenpo.android.core.data.phonefolders.DataStorePhoneFoldersRepository
+import com.fenpo.android.core.data.phonefolders.PhoneFoldersRepository
 import com.fenpo.android.core.data.photobackup.DataStorePhotoBackupRepository
 import com.fenpo.android.core.data.photobackup.PhotoBackupRepository
 import com.fenpo.android.core.data.settings.AppCompatLanguageController
@@ -70,6 +72,9 @@ internal abstract class DataModule {
 
     @Binds
     abstract fun photoBackup(impl: DataStorePhotoBackupRepository): PhotoBackupRepository
+
+    @Binds
+    abstract fun phoneFolders(impl: DataStorePhoneFoldersRepository): PhoneFoldersRepository
 
     companion object {
         @Provides

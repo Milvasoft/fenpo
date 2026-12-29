@@ -55,6 +55,7 @@ fun WhatsNewRoute(
 private val NEWS =
     listOf(
         Triple(FenpoIcons.Photo, R.string.news_backup, R.string.news_backup_text),
+        Triple(FenpoIcons.Folder, R.string.news_folders, R.string.news_folders_text),
         Triple(FenpoIcons.House, R.string.news_widget, R.string.news_widget_text),
         Triple(FenpoIcons.Play, R.string.news_commands, R.string.news_commands_text),
         Triple(FenpoIcons.Arrows, R.string.news_resume, R.string.news_resume_text),

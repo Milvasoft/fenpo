@@ -59,6 +59,8 @@ import com.fenpo.android.feature.settings.HotspotKey
 import com.fenpo.android.feature.settings.HotspotRoute
 import com.fenpo.android.feature.settings.NotificationAppsKey
 import com.fenpo.android.feature.settings.NotificationAppsRoute
+import com.fenpo.android.feature.settings.PhoneFoldersKey
+import com.fenpo.android.feature.settings.PhoneFoldersRoute
 import com.fenpo.android.feature.settings.PhotoBackupKey
 import com.fenpo.android.feature.settings.PhotoBackupRoute
 import com.fenpo.android.feature.settings.ProblemReportKey
@@ -181,6 +183,7 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                                 onOpenNotificationApps = { backStack.add(NotificationAppsKey) },
                                 onOpenHotspot = { backStack.add(HotspotKey) },
                                 onOpenPhotoBackup = { backStack.add(PhotoBackupKey) },
+                                onOpenPhoneFolders = { backStack.add(PhoneFoldersKey) },
                                 onOpenReport = { backStack.add(ProblemReportKey) },
                                 onOpenNews = { backStack.add(WhatsNewKey) },
                                 onOpenPcControl = {
@@ -192,6 +195,7 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                         }
                     }
                     entry<NotificationAppsKey> { Inset(bottom = true) { NotificationAppsRoute(onBack = pop) } }
+                    entry<PhoneFoldersKey> { Inset(bottom = true) { PhoneFoldersRoute(onBack = pop) } }
                     entry<PhotoBackupKey> { Inset(bottom = true) { PhotoBackupRoute(onBack = pop) } }
                     entry<ProblemReportKey> { Inset(bottom = true) { ProblemReportRoute(onBack = pop) } }
                     entry<WhatsNewKey> { Inset(bottom = true) { WhatsNewRoute(onBack = pop) } }

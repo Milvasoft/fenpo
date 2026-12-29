@@ -109,6 +109,24 @@
     <string name="report_text">It says how Fenpo is set up and connected on this phone. It contains no messages, clipboard, file names, device names, phone numbers or addresses. Read it below; it goes only where you share it.</string>
     <string name="report_share">Share</string>
     <string name="report_copy">Copy</string>
+    <string name="phone_folders_title">Folders on your PC</string>
+    <string name="phone_folders_none">Choose the folders you want to open from the PC</string>
+    <plurals name="phone_folders_count">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
+    </plurals>
+    <string name="phone_folders_empty">You have not chosen a folder yet. The ones you choose open on the Files page of Fenpo on your PC; it sees no other folder.</string>
+    <string name="phone_folders_add">Add folder</string>
+    <string name="phone_folders_remove">Remove</string>
+    <string name="phone_folders_remove_named">Remove %1$s</string>
+    <string name="phone_folders_gone">Folder not found</string>
+    <string name="phone_folders_gone_summary">It may be deleted, on a memory card that is out, or its access was turned off</string>
+    <string name="phone_folders_changes">Let the PC make changes</string>
+    <string name="phone_folders_changes_summary">It can add files to these folders, rename and delete. A deleted file does not come back.</string>
+    <string name="phone_folders_pc_too_old">Fenpo on your PC is an older version that cannot open the phone’s folders. Update it on the PC.</string>
+    <string name="phone_folders_note">Android does not allow sharing the whole storage or the Downloads folder itself. You can choose a folder inside them. Files go straight to your PC, over Wi‑Fi only.</string>
+    <string name="news_folders">Your folders on the PC</string>
+    <string name="news_folders_text">Open the folders you choose from the PC and copy files. Choose them in Settings.</string>
     <string name="news_title">What’s new</string>
     <string name="news_backup">Photo backup</string>
     <string name="news_backup_text">New photos go to your PC by themselves over Wi‑Fi. Turn it on in Settings.</string>
