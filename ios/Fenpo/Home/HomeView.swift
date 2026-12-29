@@ -2,10 +2,16 @@ import FenpoCore
 import SwiftUI
 import UIKit
 
-/// First tab: the paired PC, its connection paths, four quick actions and the latest transfers.
+/// First tab: the paired PC, its connection paths, then the quick actions and the latest transfers in the user's order.
 struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openURL) private var openURL
+
+    @AppStorage(HomeSection.storageKey, store: UserDefaults(suiteName: FenpoIdentifiers.appGroup))
+    private var sections = Arrangement<HomeSection>()
+
+    @AppStorage(HomeAction.storageKey, store: UserDefaults(suiteName: FenpoIdentifiers.appGroup))
+    private var actions = Arrangement<HomeAction>()
 
     var body: some View {
         NavigationStack {
@@ -36,21 +42,20 @@ struct HomeView: View {
                             ClipboardOfferCard(offer: offer, send: { model.sendPasted($0) }, dismiss: { model.dismissClipboardOffer() })
                                 .padding(.top, 12)
                         }
-                        quickActions
-                            .padding(.top, 12)
                         if model.isWhatsNewDue {
                             WhatsNewCard { model.closeWhatsNew() }
                                 .padding(.top, 12)
                         }
-                        if !model.snapshot.transfers.isEmpty {
-                            SectionCaption(title: "home.recentTransfers")
-                            CardRows(separatorInset: 64) {
-                                ForEach(model.snapshot.transfers.prefix(3)) { record in
-                                    NavigationLink(value: TransferRoute(id: record.id)) {
-                                        TransferRow(record: record)
-                                            .contentShape(.rect)
-                                    }
-                                    .buttonStyle(.plain)
+                        ForEach(sections.shown, id: \.self) { section in
+                            switch section {
+                            case .quickActions:
+                                if !actions.shown.isEmpty {
+                                    quickActions
+                                        .padding(.top, 12)
+                                }
+                            case .recentTransfers:
+                                if !model.snapshot.transfers.isEmpty {
+                                    recentTransfers
                                 }
                             }
                         }
@@ -143,49 +148,57 @@ struct HomeView: View {
         return state.consumer.isEmpty ? Text("camera.live") : Text("camera.live.consumer \(state.consumer)")
     }
 
+    private var recentTransfers: some View {
+        VStack(spacing: 0) {
+            SectionCaption(title: "home.recentTransfers")
+            CardRows(separatorInset: 64) {
+                ForEach(model.snapshot.transfers.prefix(3)) { record in
+                    NavigationLink(value: TransferRoute(id: record.id)) {
+                        TransferRow(record: record)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
     private var quickActions: some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+            ForEach(actions.shown, id: \.self) { action in
+                QuickActionTile(title: action.look.title, subtitle: subtitle(of: action), icon: action.look.icon, color: action.look.color) {
+                    run(action)
+                }
+                .disabled(!model.snapshot.isConnected || !FeatureAccess.isAvailable(action.feature))
+            }
+        }
+    }
+
+    private func subtitle(of action: HomeAction) -> Text {
         let snapshot = model.snapshot
-        return LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-            QuickActionTile(
-                title: "home.sendClipboard",
-                subtitle: snapshot.phoneClipboardPreview.map { Text("home.clipboard.preview \($0)") } ?? Text("home.sendClipboard.hint"),
-                icon: .clipboard,
-                color: .bloom
-            ) {
-                model.sendClipboard()
-            }
-            .disabled(!snapshot.isConnected || !FeatureAccess.isAvailable(.clipboard))
+        return switch action {
+        case .sendClipboard:
+            snapshot.phoneClipboardPreview.map { Text("home.clipboard.preview \($0)") } ?? Text("home.sendClipboard.hint")
+        case .pasteFromPC:
+            snapshot.pcClipboardPreview.map { Text(verbatim: $0) } ?? Text("home.pasteFromPC.empty")
+        case .sendPhotos:
+            Text("home.sendPhotos.ready \(snapshot.readyPhotoCount)")
+        case .camera:
+            cameraSubtitle
+        }
+    }
 
-            QuickActionTile(
-                title: "home.pasteFromPC",
-                subtitle: snapshot.pcClipboardPreview.map { Text(verbatim: $0) } ?? Text("home.pasteFromPC.empty"),
-                icon: .paste,
-                color: .dusk
-            ) {
-                model.pasteFromPC()
-            }
-            .disabled(!snapshot.isConnected || !FeatureAccess.isAvailable(.clipboard))
-
-            QuickActionTile(
-                title: "home.sendPhotos",
-                subtitle: Text("home.sendPhotos.ready \(snapshot.readyPhotoCount)"),
-                icon: .photo,
-                color: .leaf
-            ) {
-                model.sendPhotos()
-            }
-            .disabled(!snapshot.isConnected || !FeatureAccess.isAvailable(.fileTransfer))
-
-            QuickActionTile(
-                title: "home.camera",
-                subtitle: cameraSubtitle,
-                icon: .camera,
-                color: .ink
-            ) {
-                // The PC starts the camera; until it does, the screen says how.
-                model.isCameraReadyPresented = true
-            }
-            .disabled(!snapshot.isConnected || !FeatureAccess.isAvailable(.camera))
+    private func run(_ action: HomeAction) {
+        switch action {
+        case .sendClipboard:
+            model.sendClipboard()
+        case .pasteFromPC:
+            model.pasteFromPC()
+        case .sendPhotos:
+            model.sendPhotos()
+        case .camera:
+            // The PC starts the camera; until it does, the screen says how.
+            model.isCameraReadyPresented = true
         }
     }
 }

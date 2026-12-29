@@ -54,6 +54,16 @@ struct SettingsView: View {
                         DisclosureRow(icon: .globe, color: .blue, title: "settings.language", value: Text(verbatim: currentLanguageName)) {
                             openAppSettings()
                         }
+
+                        NavigationLink {
+                            HomeLayoutView()
+                        } label: {
+                            SettingsRowLayout(icon: .home, color: .orange, title: "settings.homeLayout") {
+                                chevron
+                            }
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
                     }
                     .padding(.top, 8)
 

@@ -2751,6 +2751,91 @@
         }
       }
     },
+    "homeLayout.actions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shortcuts"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kısayollar"
+          }
+        }
+      }
+    },
+    "homeLayout.cards": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cards"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kartlar"
+          }
+        }
+      }
+    },
+    "homeLayout.down %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move %@ down"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: aşağı taşı"
+          }
+        }
+      }
+    },
+    "homeLayout.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC’s card and what waits for you always come first. Something you hide keeps working; it only leaves the home screen."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarının kartı ve seni bekleyen uyarılar hep en üstte kalır. Gizlediğin bir şey çalışmaya devam eder, yalnızca ana ekranda görünmez."
+          }
+        }
+      }
+    },
+    "homeLayout.up %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move %@ up"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: yukarı taşı"
+          }
+        }
+      }
+    },
     "hotspot.error.save": {
       "extractionState": "manual",
       "localizations": {
@@ -6864,6 +6949,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kullanmak için Ayarlar › Odak’ta bir odağa Fenpo filtresini ekle."
+          }
+        }
+      }
+    },
+    "settings.homeLayout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home screen"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ana ekran"
           }
         }
       }

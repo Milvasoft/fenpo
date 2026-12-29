@@ -335,6 +335,8 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G42 | PC'de **Belge tara**, üç sayfa çekip kaydedin | PC'ye üç sayfalık tek PDF gelir, sayfalar A4 boyundadır |
 | G43 | Kamera açıkken PC'den vazgeçin; bir de telefonda vazgeçin; bir de iOS Ayarları'nda kamera iznini kapatıp isteyin | Kamera kapanır ve nedeni yazar, PC de aynı sonucu gösterir |
 | G44 | Fenpo'da bir seçici (Fotoğraf seç) açıkken PC'den fotoğraf isteyin | Seçici kapanınca kamera açılır ya da PC'de vazgeçilebilir; Fenpo takılmaz |
+| G45 | Ayarlar → Ana ekran'da kartların ve kısayolların sırasını değiştirin, birkaçını gizleyin, uygulamayı kapatıp açın | Ana ekran seçtiğiniz gibi görünür ve öyle kalır; kısayolların tümü gizliyse bölüm yoktur |
+| G46 | VoiceOver açıkken aynı ekranda bir satırı aşağı taşıyın ve gizleyin; yazıyı en büyük yapın | Düğmeler satırın adını söyler; satırlar üst üste binmez |
 
 ## Pano, Fenpo'yu açmadan
 
