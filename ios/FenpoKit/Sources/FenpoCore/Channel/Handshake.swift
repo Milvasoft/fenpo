@@ -96,6 +96,7 @@ public enum Handshake {
         .pcScreen,
         .notes,
         .transferPause,
+        .pcLoad,
     ]
 
     /// Builds this device's `Hello`.

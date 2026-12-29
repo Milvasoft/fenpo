@@ -364,6 +364,8 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G71 | Duraklatılmışken Wi‑Fi’ı 15 dakika kapatıp açın; bir de Wi‑Fi kapalıyken duraklatın ve sürdürün | Duraklatılan aktarım bitmez, bağlanınca durumu iki yanda aynıdır |
 | G72 | PC’den gelen dosya duraklatılmışken Fenpo’yu uygulama değiştiriciden kapatıp açın | Dosya listede duraklatılmış durur, sürdürünce kaldığı yerden gelir |
 | G73 | Büyük aktarımı duraklatıp iPhone’u kilitleyin; bir de Paylaş’tan gönderirken PC’de duraklatın | Canlı etkinlikte ve paylaşım penceresinde duraklatıldığı yazar; Fenpo arka planda pil harcamaz |
+| G74 | PC sekmesinde **Bilgisayarın durumu** kartına bakın, PC’de ağır bir iş başlatın (Görev Yöneticisi ile karşılaştırın) | 2–3 saniyede sayılar gelir ve değişir; işlemci, bellek ve disklerdeki boş yer yaklaşık aynıdır |
+| G75 | Kart görünürken başka sekmeye geçin, telefonu kilitleyin, 1 dakika sonra dönün; bir de Wi‑Fi kapalıyken yalnız Bluetooth ile bakın | PC kart görünmezken bir şey göndermez (PC günlüğü), dönünce yeni sayılar gelir; Bluetooth’ta da gelir |
 
 ## Pano, Fenpo'yu açmadan
 

@@ -198,6 +198,7 @@ public final class FenpoServices {
     public let pcSound: PcSoundService
     public let pcScreen: PcScreenService
     public let notes: NotesService
+    public let pcLoad: PcLoadService
     public let browser = PCBrowser()
 
     /// Called whenever the channel state, the PC's status or a transfer changes.
@@ -259,6 +260,7 @@ public final class FenpoServices {
         pcSound = PcSoundService(wifi: wifi)
         pcScreen = PcScreenService(wifi: wifi)
         notes = NotesService(wifi: wifi)
+        pcLoad = PcLoadService(central: central, wifi: wifi)
 
         central.onEnvelope = { [weak self] envelope in
             self?.route(envelope, from: .bluetooth)
@@ -399,6 +401,9 @@ public final class FenpoServices {
         ringer.isSpeakerInUse = { [weak self] in
             self?.pcSound.isOn == true
         }
+        pcLoad.onChange = { [weak self] in
+            self?.onChange?()
+        }
         notes.onChange = { [weak self] in
             self?.onChange?()
         }
@@ -475,6 +480,7 @@ public final class FenpoServices {
         camera.appBecameActive()
         capture.appBecameActive()
         pcScreen.appBecameActive()
+        pcLoad.appIsInFront(true)
         screenshots.check()
         photoBackup.check()
     }
@@ -492,6 +498,7 @@ public final class FenpoServices {
             camera.stopFromPhone(reason: "Fenpo went to the background")
         }
         pcScreen.appEnteredBackground()
+        pcLoad.appIsInFront(false)
         if !transfers.isMoving, !pcSound.isOn {
             wifi.disconnect()
         } else {
@@ -666,6 +673,7 @@ public final class FenpoServices {
         actions.resendFocus(over: channel)
         hotspot.sendInfo(over: channel)
         capture.connected()
+        pcLoad.connected()
         switch channel {
         case .wifi:
             photoBackup.connected()
@@ -827,6 +835,9 @@ public final class FenpoServices {
             return
         }
         if notes.handle(envelope) {
+            return
+        }
+        if pcLoad.handle(envelope) {
             return
         }
         if photos.handle(envelope, from: channel) {

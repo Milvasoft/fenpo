@@ -73,6 +73,7 @@ final class AppModel {
     private let pcSound: PcSoundService?
 
     private let notesService: NotesService?
+    private let loadService: PcLoadService?
 
     /// The PC's screen; `nil` in previews.
     let pcScreen: PcScreenService?
@@ -114,6 +115,9 @@ final class AppModel {
 
     /// Where the PC's sound on this iPhone stands.
     private(set) var pcSoundPhase = PcSoundSession.Phase.off
+
+    /// How busy the PC is, while its card is on screen.
+    private(set) var pcLoad: PCLoad?
 
     /// The user's notes to themselves, the last changed first.
     private(set) var notes: [Note] = []
@@ -183,6 +187,7 @@ final class AppModel {
     ///   - pcSound: The PC's sound; `nil` in previews.
     ///   - pcScreen: The PC's screen; `nil` in previews.
     ///   - notes: Notes to yourself; `nil` in previews, which have samples.
+    ///   - pcLoad: How busy the PC is; `nil` in previews, which have a sample.
     ///   - watchesClipboard: Offers or sends a new clipboard when Fenpo comes to the front; off in
     ///     previews and screenshot scenes.
     init(
@@ -201,6 +206,7 @@ final class AppModel {
         pcSound: PcSoundService? = nil,
         pcScreen: PcScreenService? = nil,
         notes: NotesService? = nil,
+        pcLoad: PcLoadService? = nil,
         watchesClipboard: Bool = false
     ) {
         self.session = session
@@ -218,6 +224,8 @@ final class AppModel {
         self.pcSound = pcSound
         self.pcScreen = pcScreen
         notesService = notes
+        loadService = pcLoad
+        self.pcLoad = pcLoad == nil ? SampleSession.load : nil
         self.notes = notes?.items ?? SampleSession.notes()
         self.watchesClipboard = watchesClipboard
         capture?.onGivenUp = { [weak self] in
@@ -350,6 +358,9 @@ final class AppModel {
         if let pcSound, pcSoundPhase != pcSound.phase {
             pcSoundPhase = pcSound.phase
         }
+        if let loadService, pcLoad != loadService.load {
+            pcLoad = loadService.load
+        }
         if let notesService, notes != notesService.items {
             notes = notesService.items
         }
@@ -447,6 +458,11 @@ final class AppModel {
                 show(Toast(message: "action.error.generic", isError: true))
             }
         }
+    }
+
+    /// The card with the PC's load came on screen or left it.
+    func watchPCLoad(_ isWatched: Bool) {
+        loadService?.watch(isWatched)
     }
 
     /// Writes a note or changes one, here and on the PC; an empty text deletes it.

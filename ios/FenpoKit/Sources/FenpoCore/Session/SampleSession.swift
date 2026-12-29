@@ -47,6 +47,17 @@ public actor SampleSession: SessionProviding {
         current = .unpaired
     }
 
+    /// A load for previews and screenshots.
+    public static let load = PCLoad(
+        processor: 0.23,
+        memoryUsed: 9_800_000_000,
+        memoryTotal: 17_179_869_184,
+        drives: [PCLoad.Drive(id: "C:", free: 121_000_000_000, total: 511_000_000_000), PCLoad.Drive(id: "D:", free: 42_000_000_000, total: 1_000_000_000_000)],
+        battery: nil,
+        isCharging: false,
+        uptime: 190_000
+    )
+
     /// Notes for previews and screenshots.
     /// - Parameters:
     ///   - now: Reference time.
@@ -103,7 +114,7 @@ public actor SampleSession: SessionProviding {
                 PCCommand(id: "2", name: demo.commands[1], asksFirst: true),
             ],
             runsCommands: true,
-            offered: [.pcSound, .pcScreen, .notes]
+            offered: [.pcSound, .pcScreen, .notes, .pcLoad]
         )
     }
 

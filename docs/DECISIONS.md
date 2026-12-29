@@ -92,6 +92,7 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 87 | 30 Aralık | iPhone’da PC’nin ekranı `AVSampleBufferDisplayLayer` ile çizilir; dokunma tıklamadır, basılı tutma sağ tık, iki parmak PC’yi kaydırır ya da resmi büyütür (ilk hareket belirler). Yalnız bu ekran yan döner, Info.plist dik kalır | Kod çözme sistemdedir ve ek bağımlılık istemez. PC hareketsizken paket gelmediği için arızayı servis kendisi yoklar ve anahtar kare ister. Fenpo’nun öteki ekranları yan duruşa göre çizilmedi |
 | 88 | 30 Aralık | Notlar iPhone’da App Group klasöründe bir dosyadadır, eşleştirme kaldırılınca silinmez; bir PC’den en çok 2.000 not alınır, 256 KB’ı aşan liste birkaç `Notes` mesajına bölünür | Notlar kullanıcınındır, PC’ye bağlı değildir. UserDefaults bu boyut için uygun değildir. 200 uzun not bir çerçevenin 1 MB sınırını aşar |
 | 89 | 30 Aralık | Duraklatılan aktarım bağlantıyı ve arka plan süresini tutmaz; PC’den gelenin duraklaması dosyalarıyla birlikte saklanır, PC’ye giden Fenpo kapanınca biter | Gönderilecek dosyaların kopyası tutulmadığı için gönderim zaten yalnız Fenpo çalışırken sürer. Fotoğraf yedeklemesi tek tek duraklatılmaz, ayarından durdurulur |
+| 90 | 30 Aralık | PC’nin durumu yalnız kartı ekrandayken 20 saniyede bir istenir, Bluetooth’tan da gelir; sayılar saklanmaz | Pil ve ağ, yalnız bakılırken harcanır. Dört-beş sayı BLE için küçüktür |
 
 ## Açık konular
 

@@ -6,6 +6,7 @@ public enum OfferedFeatures {
         (.pcSound, .pcSound, true),
         (.pcScreen, .pcScreen, true),
         (.notes, .notes, true),
+        (.pcLoad, .pcLoad, false),
     ]
 
     /// Finds them.

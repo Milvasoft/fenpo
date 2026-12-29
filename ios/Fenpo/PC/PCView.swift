@@ -29,6 +29,13 @@ struct PCView: View {
                                 .fenpoAppear(1)
                             }
 
+                            if model.snapshot.offered.contains(.pcLoad) {
+                                SectionCaption(title: "pc.section.load")
+                                    .fenpoAppear(1)
+                                PCLoadCard()
+                                    .fenpoAppear(1)
+                            }
+
                             SectionCaption(title: "pc.section.links")
                                 .fenpoAppear(1)
                             CardRows {
