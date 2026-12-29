@@ -20,8 +20,12 @@ public final class LivePairing: PairingProviding {
     private let accessories: AccessorySetup
     private let log = FenpoLog("Pairing")
 
-    /// Called right after a new pairing was saved: connections of the old one must not go on.
-    public var onPaired: (() -> Void)?
+    /// Called when the PC said yes and another PC is the active one so far: ends what runs with that one.
+    var beforeChange: (() async -> Void)?
+
+    /// Called right after a new pairing was saved: connections of the one before must not go on. Says
+    /// whether another PC was the active one until now.
+    var onPaired: ((_ isOtherPC: Bool) -> Void)?
 
     /// Creates the pairing flow.
     public init(identityStore: DeviceIdentityStore, store: PairedPCStore, central: BLECentral, accessories: AccessorySetup) {
@@ -124,7 +128,7 @@ public final class LivePairing: PairingProviding {
         }
 
         let name = result.pcName.isEmpty ? code.pcName : result.pcName
-        try save(result, code: code, name: name)
+        try await save(result, code: code, name: name)
 
         // S5: the pairing connection continues as a normal session with Hello.
         var systemName = ""
@@ -164,21 +168,31 @@ public final class LivePairing: PairingProviding {
         return result
     }
 
-    private func save(_ result: Fenpo_V1_PairingResult, code: PairingQRCode, name: String) throws {
+    private func save(_ result: Fenpo_V1_PairingResult, code: PairingQRCode, name: String) async throws {
         // Pairing the same PC again keeps its Bluetooth accessory: AccessorySetupKit does not list an accessory the
         // app already has, so the picker would come up empty and the channel would stay without its key (31 October).
-        let previous = store.load()
+        let isOtherPC = store.load().map { $0.pcID != code.pcID } ?? false
+        if isOtherPC {
+            await beforeChange?()
+        }
+        let previous = store.list()[code.pcID]
         var record = PairedPCRecord(pcID: code.pcID, name: name, certificateSHA256: code.certificateSHA256, endpoints: code.endpoints.map(\.description))
-        if let previous, previous.pcID == code.pcID, previous.bluetoothReachedAnotherPC != true {
+        if let previous, previous.bluetoothReachedAnotherPC != true {
             record.bluetoothIdentifier = previous.bluetoothIdentifier
             record.bluetoothConfirmed = previous.bluetoothConfirmed
         }
         // The old channel still holds the old key: a message sealed or opened on it now would save
         // its counters over the new key's. Without an await in between, nothing can.
         central.disconnect()
-        try store.save(record, bleChannelKey: Array(result.bleChannelKey))
-        log.info("Paired with \(LogRedactor.mark(name))")
-        onPaired?()
+        do {
+            try store.save(record, bleChannelKey: Array(result.bleChannelKey))
+        } catch {
+            // The PC from before is still the active one.
+            resumeChannel()
+            throw error
+        }
+        log.info("Paired with \(LogRedactor.mark(name)); \(store.list().pcs.count) PC(s) now")
+        onPaired?(isOtherPC)
     }
 
     // MARK: - Bluetooth
@@ -220,8 +234,9 @@ public final class LivePairing: PairingProviding {
     /// with the PC's name, that one is the PC (it is never listed again).
     private func accessory(for record: PairedPCRecord, choice: BluetoothChoice) async throws -> (identifier: UUID, isKnown: Bool) {
         try await accessories.waitUntilReady()
+        let list = store.list()
         let added = accessories.accessories.compactMap(\.bluetoothIdentifier)
-        if let identifier = record.bluetoothIdentifier, added.contains(identifier) {
+        if let identifier = record.bluetoothIdentifier, added.contains(identifier), !list.isUsed(identifier, byOtherThan: record.pcID) {
             let isQuestioned = record.bluetoothReachedAnotherPC == true
             if choice == .confirmed || (choice == .automatic && !isQuestioned) {
                 log.info("Using the Bluetooth accessory from before")
@@ -242,6 +257,7 @@ public final class LivePairing: PairingProviding {
             let named = accessories.accessories
                 .filter { $0.displayName == record.name && $0.bluetoothIdentifier != record.bluetoothIdentifier }
                 .compactMap(\.bluetoothIdentifier)
+                .filter { !list.isUsed($0, byOtherThan: record.pcID) }
             guard named.count == 1 else {
                 throw AccessorySetup.Error.cancelled
             }

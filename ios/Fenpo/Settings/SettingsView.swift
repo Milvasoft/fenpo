@@ -68,6 +68,11 @@ struct SettingsView: View {
                     .fenpoAppear(0)
                     .padding(.top, 8)
 
+                    SectionCaption(title: "settings.section.pcs")
+                        .fenpoAppear(0)
+                    PairedPCsSection()
+                        .fenpoAppear(0)
+
                     SectionCaption(title: "settings.section.features")
                         .fenpoAppear(1)
                     CardRows {

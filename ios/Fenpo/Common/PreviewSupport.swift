@@ -13,6 +13,16 @@ extension View {
             .environment(\.locale, Locale(identifier: language))
     }
 
+    /// Puts the view in an app model that shows this state.
+    /// - Parameter snapshot: State of the session.
+    @MainActor
+    func sampleModel(_ snapshot: SessionSnapshot) -> some View {
+        let model = AppModel(session: SampleSession(snapshot: snapshot))
+        model.snapshot = snapshot
+        return environment(model)
+            .environment(AppearanceStore(defaults: UserDefaults(suiteName: "preview")))
+    }
+
     /// Puts the view in an app model backed by sample data, with its own appearance store.
     /// - Parameter paired: Start with a paired PC.
     @MainActor

@@ -40,13 +40,13 @@ public final class PhotoLibraryService {
                 reply?(.error(error), envelope.id, channel)
                 return true
             }
-            return handleAvailable(envelope, from: channel)
+            return handleAvailable(envelope, from: channel, of: transfers.activePCID)
         default:
             return false
         }
     }
 
-    private func handleAvailable(_ envelope: Fenpo_V1_Envelope, from channel: FenpoServices.Channel) -> Bool {
+    private func handleAvailable(_ envelope: Fenpo_V1_Envelope, from channel: FenpoServices.Channel, of pcID: String?) -> Bool {
         switch envelope.body {
         case .photoListRequest, .photoAlbumsRequest, .photoThumbnailRequest:
             guard channel == .wifi else {
@@ -61,23 +61,23 @@ public final class PhotoLibraryService {
                 Task {
                     let list = await lister.page(request, search: search)
                     log.info("Photo list: \(list.items.count) item(s), more: \(list.hasMore_p), access \(list.access)")
-                    reply?(.photoList(list), envelope.id, channel)
+                    answer(.photoList(list), to: envelope.id, on: channel, of: pcID)
                 }
             } else if case .photoAlbumsRequest = envelope.body {
                 Task {
                     let albums = await lister.albums()
                     log.info("Photo albums: \(albums.albums.count), access \(albums.access)")
-                    reply?(.photoAlbums(albums), envelope.id, channel)
+                    answer(.photoAlbums(albums), to: envelope.id, on: channel, of: pcID)
                 }
             } else if case .photoThumbnailRequest(let request) = envelope.body {
                 Task {
-                    await sendThumbnails(request, replyTo: envelope.id, on: channel)
+                    await sendThumbnails(request, replyTo: envelope.id, on: channel, of: pcID)
                 }
             }
             return true
         case .photoFetch(let fetch):
             Task {
-                await send(fetch)
+                await send(fetch, to: pcID)
             }
             return true
         default:
@@ -106,7 +106,15 @@ public final class PhotoLibraryService {
         _ = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
     }
 
-    private func sendThumbnails(_ request: Fenpo_V1_PhotoThumbnailRequest, replyTo: UInt64, on channel: FenpoServices.Channel) async {
+    /// Answers the PC that asked, unless another one is the active one by now.
+    private func answer(_ body: Fenpo_V1_Envelope.OneOf_Body, to replyTo: UInt64, on channel: FenpoServices.Channel, of pcID: String?) {
+        guard transfers.activePCID == pcID else {
+            return
+        }
+        reply?(body, replyTo, channel)
+    }
+
+    private func sendThumbnails(_ request: Fenpo_V1_PhotoThumbnailRequest, replyTo: UInt64, on channel: FenpoServices.Channel, of pcID: String?) async {
         let ids = Array(request.ids.prefix(Self.thumbnailLimit))
         let side = CGFloat(min(Int(request.maxPx == 0 ? 256 : request.maxPx), Self.maxThumbnailPixels))
         let assets = PHAsset.fetchAssets(withLocalIdentifiers: ids, options: nil)
@@ -114,13 +122,13 @@ public final class PhotoLibraryService {
         assets.enumerateObjects { asset, _, _ in
             found[asset.localIdentifier] = asset
         }
-        for id in ids {
+        for id in ids where transfers.activePCID == pcID {
             var thumbnail = Fenpo_V1_PhotoThumbnail()
             thumbnail.id = id
             if let asset = found[id], let jpeg = await jpeg(of: asset, side: side) {
                 thumbnail.jpeg = jpeg
             }
-            reply?(.photoThumbnail(thumbnail), replyTo, channel)
+            answer(.photoThumbnail(thumbnail), to: replyTo, on: channel, of: pcID)
         }
     }
 
@@ -143,7 +151,7 @@ public final class PhotoLibraryService {
     }
 
     /// Writes the originals to temporary files and offers them with the PC's transfer id.
-    private func send(_ fetch: Fenpo_V1_PhotoFetch) async {
+    private func send(_ fetch: Fenpo_V1_PhotoFetch, to pcID: String?) async {
         let assets = PHAsset.fetchAssets(withLocalIdentifiers: fetch.ids, options: nil)
         var list: [PHAsset] = []
         assets.enumerateObjects { asset, _, _ in
@@ -167,7 +175,7 @@ public final class PhotoLibraryService {
                 return
             }
             log.info("Photo fetch: sending \(files.count) original(s)")
-            try await transfers.send(files, transferID: fetch.transferID)
+            try await transfers.send(files, transferID: fetch.transferID, to: pcID)
         } catch {
             log.error("Photo fetch failed: \(String(describing: error))")
         }

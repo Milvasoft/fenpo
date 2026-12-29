@@ -8,7 +8,7 @@ udid="$1"
 app="$2"
 out="$3"
 bundle_id="com.fenpo.app"
-scenes=(home home-unpaired home-bluetooth-other-pc home-bluetooth-lost home-pairing-removed home-unreachable transfers pc settings developer scan steps steps-other-pc ringing camera touchpad presenter pc-screen notes commands commands-empty pc-older transfer-detail camera-ready)
+scenes=(home home-unpaired home-bluetooth-other-pc home-bluetooth-lost home-pairing-removed home-unreachable home-several-pcs transfers pc settings settings-several-pcs developer scan steps steps-other-pc ringing camera touchpad presenter pc-screen notes commands commands-empty pc-older transfer-detail camera-ready)
 # The App Store set picks its own scenes, appearances and status bar time.
 if [[ -n "${SCENES:-}" ]]; then
     read -r -a scenes <<< "$SCENES"

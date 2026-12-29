@@ -29,8 +29,10 @@ public final class PcNotificationPresenter {
     }
 
     /// Shows a notification from the PC.
-    /// - Parameter notification: What the PC sent.
-    public func show(_ notification: Fenpo_V1_PcNotification) {
+    /// - Parameters:
+    ///   - notification: What the PC sent.
+    ///   - pcID: The PC: two PCs may use the same id for different notifications.
+    public func show(_ notification: Fenpo_V1_PcNotification, from pcID: String) {
         guard isEnabled else {
             return
         }
@@ -51,7 +53,7 @@ public final class PcNotificationPresenter {
         if let attachment = iconAttachment(for: notification.appID) {
             content.attachments = [attachment]
         }
-        let request = UNNotificationRequest(identifier: Self.identifier(notification.id), content: content, trigger: nil)
+        let request = UNNotificationRequest(identifier: Self.identifier(notification.id, of: pcID), content: content, trigger: nil)
         center.add(request) { [log] error in
             if let error {
                 log.error("PC notification not shown: \(String(describing: error))")
@@ -61,15 +63,17 @@ public final class PcNotificationPresenter {
     }
 
     /// Removes a notification the PC no longer has.
-    /// - Parameter id: Its id on the PC.
-    public func remove(_ id: String) {
-        let identifier = Self.identifier(id)
+    /// - Parameters:
+    ///   - id: Its id on the PC.
+    ///   - pcID: The PC.
+    public func remove(_ id: String, from pcID: String) {
+        let identifier = Self.identifier(id, of: pcID)
         center.removeDeliveredNotifications(withIdentifiers: [identifier])
         center.removePendingNotificationRequests(withIdentifiers: [identifier])
     }
 
-    private static func identifier(_ id: String) -> String {
-        "com.fenpo.pc-notification.\(id)"
+    private static func identifier(_ id: String, of pcID: String) -> String {
+        "com.fenpo.pc-notification.\(pcID).\(id)"
     }
 
     private func iconURL(for appID: String) -> URL {

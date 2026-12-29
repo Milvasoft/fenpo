@@ -113,6 +113,9 @@ public struct PartialTransferStore: Sendable {
         /// Transfer id and time of the pause while it is paused.
         var heldID: String?
         var heldSince: Date?
+
+        /// The PC it comes from; missing in what an earlier version wrote.
+        var pcID: String?
     }
 
     private let folder: URL
@@ -127,17 +130,19 @@ public struct PartialTransferStore: Sendable {
     /// starts from the beginning otherwise.
     /// - Parameters:
     ///   - offer: The PC's offer.
+    ///   - pcID: The PC. What another one sent under the same id is not continued.
     ///   - now: Current time.
-    public func open(_ offer: Fenpo_V1_TransferOffer, now: Date = Date()) throws -> PartialTransfer {
+    public func open(_ offer: Fenpo_V1_TransferOffer, from pcID: String? = nil, now: Date = Date()) throws -> PartialTransfer {
         removeExpired(now: now)
         let place = place(of: offer.transferID)
-        let description = Description(files: offer.files.map { file in
+        var description = Description(files: offer.files.map { file in
             Description.File(name: file.name, size: file.size, sha256: file.sha256)
         })
+        description.pcID = pcID
         let sizes = offer.files.map(\.size)
         let files = sizes.indices.map { place.appendingPathComponent("\($0)") }
 
-        if offer.canResume, let kept = read(place), kept.isCancelled != true, kept.files == description.files {
+        if offer.canResume, let kept = read(place), kept.isCancelled != true, kept.files == description.files, kept.pcID == nil || kept.pcID == pcID {
             if kept.isFinished {
                 return PartialTransfer(id: offer.transferID, files: files, resumeFrom: sizes.reduce(0, +), isFinished: true)
             }
@@ -168,13 +173,23 @@ public struct PartialTransferStore: Sendable {
         try? write(description, to: place)
     }
 
-    /// The paused transfers, also from before Fenpo was started again.
-    /// - Parameter now: Current time.
-    public func held(now: Date = Date()) -> [HeldTransfer] {
+    /// The paused transfers of a PC, also from before Fenpo was started again. What an earlier version
+    /// kept without saying whose it is becomes this PC's: there was only one then.
+    /// - Parameters:
+    ///   - pcID: The active PC.
+    ///   - now: Current time.
+    public func held(from pcID: String? = nil, now: Date = Date()) -> [HeldTransfer] {
         removeExpired(now: now)
         let places = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
         return places.compactMap { place in
-            guard let description = read(place), let id = description.heldID, let since = description.heldSince, !description.isFinished, description.isCancelled != true, !description.files.isEmpty else {
+            guard var description = read(place), let id = description.heldID, let since = description.heldSince, !description.isFinished, description.isCancelled != true, !description.files.isEmpty else {
+                return nil
+            }
+            if let pcID, description.pcID == nil {
+                description.pcID = pcID
+                try? write(description, to: place)
+            }
+            guard description.pcID == pcID else {
                 return nil
             }
             var done: UInt64 = 0
@@ -206,6 +221,15 @@ public struct PartialTransferStore: Sendable {
         }
         for index in description.files.indices {
             try? FileManager.default.removeItem(at: place.appendingPathComponent("\(index)"))
+        }
+    }
+
+    /// Throws away everything a PC sent and did not finish, with its pairing.
+    /// - Parameter pcID: The PC.
+    public func discardAll(from pcID: String) {
+        let places = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        for place in places where read(place)?.pcID == pcID {
+            try? FileManager.default.removeItem(at: place)
         }
     }
 

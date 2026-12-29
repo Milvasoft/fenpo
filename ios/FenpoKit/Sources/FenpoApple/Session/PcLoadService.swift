@@ -51,6 +51,14 @@ public final class PcLoadService {
         ask(stop: false)
     }
 
+    /// Another PC is the active one: the last one's numbers go.
+    func pcChanged() {
+        if load != nil {
+            load = nil
+            onChange?()
+        }
+    }
+
     /// Handles the PC's answer; returns whether it took the message.
     /// - Parameter envelope: Message from a channel.
     func handle(_ envelope: Fenpo_V1_Envelope) -> Bool {

@@ -9,9 +9,7 @@ import Photos
 /// connected. iOS decides when Fenpo runs in the background; the app says so.
 @MainActor
 public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
-    private static let enabledKey = "feature.photoBackup"
-    private static let stateKey = "photoBackup.state"
-    private static let pcKey = "photoBackup.pc"
+
 
     /// Called when the status changed.
     public var onChange: (() -> Void)?
@@ -22,7 +20,7 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
     private let wifi: WiFiChannel
     private let transfers: FileTransferService
     private let store: PairedPCStore
-    private let defaults = UserDefaults(suiteName: FenpoIdentifiers.appGroup)
+    private let backups = PhotoBackupStore()
     private var task: Task<Void, Never>?
     private var isDeclined = false
     private var isObserving = false
@@ -33,24 +31,25 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
     /// - Parameters:
     ///   - wifi: Channel to the PC; the backup never uses Bluetooth.
     ///   - transfers: Sends the files.
-    ///   - store: The pairing: the backup belongs to the PC it was turned on for.
+    ///   - store: The pairings: each PC has its own backup, and only the active one's runs.
     public init(wifi: WiFiChannel, transfers: FileTransferService, store: PairedPCStore) {
         self.wifi = wifi
         self.transfers = transfers
         self.store = store
     }
 
-    /// The switch is on, for the PC that is paired now.
+    /// The switch is on, for the PC that is active now.
     public var isEnabled: Bool {
-        guard FeatureAccess.isAvailable(.photoBackup), defaults?.bool(forKey: Self.enabledKey) == true, let pcID = store.load()?.pcID else {
-            return false
-        }
-        return defaults?.string(forKey: Self.pcKey) == pcID
+        FeatureAccess.isAvailable(.photoBackup) && pcID.map(backups.isOn) == true
+    }
+
+    private var pcID: String? {
+        store.load()?.pcID
     }
 
     /// The backup as Settings shows it.
     public var status: PhotoBackupStatus {
-        let state = state
+        let state = pcID.flatMap(backups.state)
         return PhotoBackupStatus(
             phase: PhotoBackupStatus.phase(
                 isOn: isEnabled,
@@ -71,8 +70,11 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
     /// - Parameter isOn: New state.
     /// - Returns: The state it has now: off when Fenpo may not read photos or no PC is paired.
     public func setEnabled(_ isOn: Bool) async -> Bool {
+        guard let pcID else {
+            return false
+        }
         guard isOn else {
-            defaults?.set(false, forKey: Self.enabledKey)
+            backups.set(false, for: pcID)
             log.info("Off")
             onChange?()
             return false
@@ -81,17 +83,16 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
         if PHPhotoLibrary.authorizationStatus(for: .readWrite) == .notDetermined {
             _ = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
         }
-        guard Self.hasAccess, let pcID = store.load()?.pcID else {
+        guard Self.hasAccess, pcID == self.pcID else {
             return false
         }
         var state = PhotoBackupState(from: turnedOnAt)
-        if defaults?.string(forKey: Self.pcKey) == pcID, let previous = self.state {
+        if let previous = backups.state(for: pcID) {
             state = previous
             state.restart(from: turnedOnAt)
         }
-        save(state)
-        defaults?.set(pcID, forKey: Self.pcKey)
-        defaults?.set(true, forKey: Self.enabledKey)
+        backups.save(state, for: pcID)
+        backups.set(true, for: pcID)
         isDeclined = false
         log.info("On")
         check()
@@ -99,11 +100,10 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
         return true
     }
 
-    /// The PC was removed: the next one must not get photos without being asked for.
-    public func pairingRemoved() {
-        defaults?.set(false, forKey: Self.enabledKey)
-        defaults?.removeObject(forKey: Self.stateKey)
-        defaults?.removeObject(forKey: Self.pcKey)
+    /// A PC was removed: paired again, it must not get photos without being asked for.
+    /// - Parameter pcID: The PC.
+    public func pairingRemoved(_ pcID: String) {
+        backups.remove(pcID)
     }
 
     /// The PC is connected over Wi-Fi: ask it again, also when it said no before.
@@ -114,7 +114,10 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
 
     /// Something is waiting, for a wake in the background that could bring it to the PC.
     public var hasPending: Bool {
-        isEnabled && Self.hasAccess && !pending().isEmpty
+        guard isEnabled, Self.hasAccess, let pcID else {
+            return false
+        }
+        return !pending(for: pcID).isEmpty
     }
 
     /// An item is being read or sent.
@@ -124,18 +127,22 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
 
     /// Sends what is new, if the PC is there.
     public func check() {
-        guard isEnabled, Self.hasAccess else {
+        guard isEnabled, Self.hasAccess, let pcID else {
             return
         }
         startObserving()
-        pendingCount = pending().count
+        pendingCount = pending(for: pcID).count
         guard task == nil, pendingCount > 0, canSend else {
             return
         }
         task = Task {
-            await run()
+            await run(for: pcID)
             task = nil
             onChange?()
+            if pcID != self.pcID {
+                // The user went to another PC meanwhile; its backup could not start then.
+                check()
+            }
         }
         onChange?()
     }
@@ -158,16 +165,7 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
         wifi.state == .connected && wifi.session?.supports(.photoBackup) == true && !isDeclined && hasWiFi() != false
     }
 
-    private var state: PhotoBackupState? {
-        guard let data = defaults?.data(forKey: Self.stateKey) else {
-            return nil
-        }
-        return try? JSONDecoder().decode(PhotoBackupState.self, from: data)
-    }
 
-    private func save(_ state: PhotoBackupState) {
-        defaults?.set(try? JSONEncoder().encode(state), forKey: Self.stateKey)
-    }
 
     private func startObserving() {
         guard !isObserving else {
@@ -177,8 +175,8 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
         PHPhotoLibrary.shared().register(self)
     }
 
-    private func pending() -> [PhotoBackupState.Item] {
-        guard let state else {
+    private func pending(for pcID: String) -> [PhotoBackupState.Item] {
+        guard let state = backups.state(for: pcID) else {
             return []
         }
         let options = PHFetchOptions()
@@ -197,36 +195,34 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
         return state.pending(in: items)
     }
 
-    /// Sends one item after the other until none is left, the PC says no or the connection ends.
-    private func run() async {
+    /// Sends one item after the other until none is left, the PC says no, the connection ends or
+    /// another PC is the active one.
+    private func run(for pcID: String) async {
         var run = PhotoBackupRun()
-        while isEnabled, canSend {
-            let items = pending()
+        while pcID == self.pcID, isEnabled, canSend {
+            let items = pending(for: pcID)
             pendingCount = items.count
             guard !items.isEmpty else {
-                if var state {
-                    state.tidy()
-                    save(state)
-                }
+                update(pcID) { $0.tidy() }
                 log.info("Up to date")
                 return
             }
-            guard let item = run.next(in: items, doubtful: state?.doubtful ?? []) else {
+            guard let item = run.next(in: items, doubtful: backups.state(for: pcID)?.doubtful ?? []) else {
                 return
             }
             onChange?()
-            switch await send(item) {
+            switch await send(item, to: pcID) {
             case .alreadyThere:
                 // The PC wrote nothing for it, so it does not show that the PC can.
                 break
             case .saved:
                 for other in run.saved() {
-                    update { $0.failed(other) }
+                    update(pcID) { $0.failed(other) }
                 }
             case .gone:
                 break
             case .failed:
-                update { $0.doubt(item) }
+                update(pcID) { $0.doubt(item) }
                 guard run.failed(item) else {
                     log.error("Several items in a row were not saved; stopped until the next try")
                     return
@@ -256,7 +252,7 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
     }
 
     /// Sends one item.
-    private func send(_ item: PhotoBackupState.Item) async -> Outcome {
+    private func send(_ item: PhotoBackupState.Item, to pcID: String) async -> Outcome {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("photo-backup", isDirectory: true)
         defer {
             try? FileManager.default.removeItem(at: folder)
@@ -271,8 +267,8 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
             guard let file = try await PhotoFiles.export(asset, to: folder, taken: &taken) else {
                 throw FenpoActionError.transferFailed
             }
-            let result = try await transfers.sendForBackup(file)
-            update { $0.saved(item, at: Date()) }
+            let result = try await transfers.sendForBackup(file, to: pcID)
+            update(pcID) { $0.saved(item, at: Date()) }
             log.info("Item \(result == .sent ? "saved" : "was there already"), \(file.size) bytes")
             return result == .sent ? .saved : .alreadyThere
         } catch FenpoActionError.declinedByPC {
@@ -281,9 +277,11 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
             return .stopped
         } catch FenpoActionError.cancelled {
             log.info("Stopped until the next connection")
-            isDeclined = true
+            if pcID == self.pcID {
+                isDeclined = true
+            }
             return .stopped
-        } catch FenpoActionError.notConnected {
+        } catch FenpoActionError.notConnected, FenpoActionError.pcChanged {
             return .stopped
         } catch {
             log.error("Item not saved: \(String(describing: error))")
@@ -291,13 +289,13 @@ public final class PhotoBackup: NSObject, PHPhotoLibraryChangeObserver {
         }
     }
 
-    /// Changes the stored state, unless the backup was turned off or moved to another PC meanwhile.
-    private func update(_ change: (inout PhotoBackupState) -> Void) {
-        guard var state else {
+    /// Changes the stored state of a PC's backup, unless the PC was removed meanwhile.
+    private func update(_ pcID: String, _ change: (inout PhotoBackupState) -> Void) {
+        guard var state = backups.state(for: pcID) else {
             return
         }
         change(&state)
-        save(state)
+        backups.save(state, for: pcID)
     }
 }
 #endif

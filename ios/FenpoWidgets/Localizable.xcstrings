@@ -154,6 +154,23 @@
         }
       }
     },
+    "action.error.pcChanged": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This was for another PC. Choose that PC in Fenpo and try again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu başka bir bilgisayar içindi. Fenpo’da o bilgisayarı seçip yeniden dene."
+          }
+        }
+      }
+    },
     "action.error.pcLocked": {
       "extractionState": "manual",
       "localizations": {

@@ -9,6 +9,8 @@ struct PCCard: View {
     let links: ChannelLinks
     /// Fenpo does not know yet whether the PC is there.
     var isLooking = false
+    /// The menu behind the name; `nil` while only one PC is paired.
+    var choice: PCChoice?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -18,9 +20,11 @@ struct PCCard: View {
                     Text(status)
                         .font(.footnote)
                         .foregroundStyle(.textSecondary)
-                    Text(verbatim: pc.name)
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(.textPrimary)
+                    if let choice {
+                        PCNameMenu(pc: pc, choice: choice)
+                    } else {
+                        PCNameText(name: pc.name)
+                    }
                     placeLine
                         .font(.footnote)
                         .foregroundStyle(.textSecondary)
@@ -44,7 +48,8 @@ struct PCCard: View {
         .clipShape(.rect(cornerRadius: 26, style: .continuous))
         .fenpoAnimation(value: isConnected)
         .fenpoAnimation(value: links)
-        .accessibilityElement(children: .combine)
+        // Combined, VoiceOver could not open the menu.
+        .accessibilityElement(children: choice == nil ? .combine : .contain)
     }
 
     private var status: LocalizedStringKey {
@@ -64,6 +69,67 @@ struct PCCard: View {
         case .unknown:
             Text(verbatim: pc.systemName)
         }
+    }
+}
+
+/// The paired PCs and what the menu behind the name does with them.
+struct PCChoice {
+    let pcs: [PairedPC]
+    let use: (PairedPC) -> Void
+    let add: () -> Void
+}
+
+/// The name of the PC on its card.
+private struct PCNameText: View {
+    let name: String
+
+    var body: some View {
+        Text(verbatim: name)
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(.textPrimary)
+            .multilineTextAlignment(.leading)
+    }
+}
+
+/// The name of the PC as a button: a menu with the paired PCs and "Add a PC".
+private struct PCNameMenu: View {
+    let pc: PairedPC
+    let choice: PCChoice
+
+    var body: some View {
+        Menu {
+            ForEach(choice.pcs) { other in
+                Button {
+                    choice.use(other)
+                } label: {
+                    if other.id == pc.id {
+                        Label {
+                            Text(verbatim: other.name)
+                        } icon: {
+                            Image(systemName: "checkmark")
+                        }
+                    } else {
+                        Text(verbatim: other.name)
+                    }
+                }
+            }
+            Divider()
+            Button(action: choice.add) {
+                Label("pcs.add", systemImage: "plus")
+            }
+        } label: {
+            HStack(spacing: 6) {
+                PCNameText(name: pc.name)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.textTertiary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.vertical, 4)
+            .contentShape(.rect)
+        }
+        .accessibilityLabel(Text(verbatim: pc.name))
+        .accessibilityHint("pcs.menu.hint")
     }
 }
 
@@ -130,6 +196,19 @@ struct LaptopIllustration: View {
         .padding()
         .fenpoScreenBackground()
         .preview(.light, "tr")
+}
+
+#Preview("Light · English, several PCs") {
+    PCCard(
+        pc: SampleSession.pairedSnapshot().pc!,
+        isConnected: true,
+        proximity: .near,
+        links: SampleSession.pairedSnapshot().links,
+        choice: PCChoice(pcs: SampleSession.severalPCs().pcs, use: { _ in }, add: {})
+    )
+    .padding()
+    .fenpoScreenBackground()
+    .preview(.light, "en")
 }
 
 #Preview("Dark · English") {

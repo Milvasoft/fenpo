@@ -3,7 +3,7 @@ import FenpoApple
 import FenpoCore
 import Foundation
 
-/// A command the PC's user defined, for the picker in Shortcuts. The list is the one the PC sent
+/// A command the PC's user defined, for the picker in Shortcuts. The list is the one the active PC sent
 /// last, so a shortcut can be made while the PC is away.
 struct PCCommandEntity: AppEntity {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "intent.command.type")
@@ -29,7 +29,12 @@ struct PCCommandEntity: AppEntity {
 /// Finds the PC's commands for Shortcuts.
 struct PCCommandQuery: EntityQuery {
     func entities(for identifiers: [String]) async throws -> [PCCommandEntity] {
-        Self.commands.filter { identifiers.contains($0.id) }
+        // Also those of the other PCs: a shortcut keeps its command while another PC is used, and
+        // running it says so.
+        PairedPCStore().list().pcs
+            .flatMap { PCCommandStore().load(for: $0.pcID) }
+            .filter { identifiers.contains($0.id) }
+            .map(PCCommandEntity.init)
     }
 
     func suggestedEntities() async throws -> [PCCommandEntity] {

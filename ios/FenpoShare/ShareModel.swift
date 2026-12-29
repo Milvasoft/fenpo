@@ -25,7 +25,7 @@ final class ShareModel {
         case failed(FenpoActionError)
     }
 
-    /// Paired PC name, or `nil` before pairing.
+    /// Name of the active PC when the sheet opened, or `nil` before pairing.
     let pcName: String?
 
     /// The shared link, once loaded.
@@ -55,16 +55,21 @@ final class ShareModel {
     private(set) var isPaused = false
 
     private let items: [NSExtensionItem]
-    private let client = DataChannelClient(role: .share)
+    private let client: DataChannelClient
     private var wifi: WiFiChannel?
     private var transfers: FileTransferService?
     private let log = FenpoLog("Share")
 
     /// Creates the model.
-    /// - Parameter items: Input items of the extension context.
-    init(items: [NSExtensionItem], pcName: String? = PairedPCStore().load()?.name) {
+    /// - Parameters:
+    ///   - items: Input items of the extension context.
+    ///   - pc: The active PC.
+    init(items: [NSExtensionItem], pc: PairedPCRecord? = PairedPCStore().load()) {
         self.items = items
-        self.pcName = pcName
+        pcName = pc?.name
+        // What is shared goes to the PC the sheet names, or nowhere.
+        let pcID = pc?.pcID
+        client = DataChannelClient(role: .share) { $0.pcID == pcID }
     }
 
     /// Finds a link or files among the shared items.

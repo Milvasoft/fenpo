@@ -82,13 +82,20 @@ public final class FileTransferService {
 
     // MARK: - Phone to PC
 
+    /// The PC a transfer that starts now goes to.
+    public var activePCID: String? {
+        wifi.activePCID
+    }
+
     /// Offers files to the PC and streams them once accepted.
     /// - Parameters:
     ///   - files: Files in order. They have to stay until this returns.
     ///   - transferID: The PC's id when it asked for these files (`PhotoFetch`), so it accepts them
     ///     without asking its user; a new one otherwise.
     ///   - destinationPath: A folder in the PC's shared folders instead of its download folder.
-    public func send(_ files: [OutgoingFile], transferID: String? = nil, destinationPath: String? = nil) async throws {
+    ///   - pcID: The PC they are meant for, when that was decided before; the active one otherwise. They
+    ///     never go to another.
+    public func send(_ files: [OutgoingFile], transferID: String? = nil, destinationPath: String? = nil, to pcID: String? = nil) async throws {
         guard !files.isEmpty else {
             throw FenpoActionError.emptyText
         }
@@ -97,7 +104,7 @@ public final class FileTransferService {
         if let destinationPath {
             offer.destinationPath = destinationPath
         }
-        let job = try Outgoing(offer: offer, files: files)
+        let job = try Outgoing(offer: offer, files: files, pcID: pcID ?? activePCID)
         do {
             _ = try await deliver(job)
             record(files.map(\.name), sizes: files.map(\.size), direction: .toPC, outcome: .completed)
@@ -114,11 +121,13 @@ public final class FileTransferService {
     }
 
     /// Offers one photo or video for the PC's photo backup. Not in the history: there may be hundreds.
-    /// - Parameter file: The item, with when it was taken.
+    /// - Parameters:
+    ///   - file: The item, with when it was taken.
+    ///   - pcID: The PC whose backup it is.
     /// - Throws: `FenpoActionError.declinedByPC` when the PC's backup is off.
-    public func sendForBackup(_ file: OutgoingFile) async throws -> BackupResult {
+    public func sendForBackup(_ file: OutgoingFile, to pcID: String) async throws -> BackupResult {
         let offer = TransferPlan.offer(transferID: UUID().uuidString, files: [file], purpose: .photoBackup)
-        let job = try Outgoing(offer: offer, files: [file])
+        let job = try Outgoing(offer: offer, files: [file], pcID: pcID)
         do {
             return try await deliver(job)
         } catch {
@@ -142,6 +151,32 @@ public final class FileTransferService {
         for id in active.keys {
             cancel(id)
         }
+    }
+
+    /// Fenpo goes to another PC. What moves ends and the PC is told; a paused transfer from the PC stays
+    /// on this iPhone for its day, and shows again when that PC is the active one.
+    public func leavePC() {
+        for (id, transfer) in active {
+            guard transfer.isPaused, outgoing[id] == nil, incoming[id] == nil else {
+                cancel(id)
+                continue
+            }
+            givingUp.removeValue(forKey: id)?.cancel()
+            holds.remove(id)
+            heldFiles[id] = nil
+            active[id] = nil
+        }
+    }
+
+    /// Another PC is the active one now: shows the transfers from it that were paused.
+    public func pcChanged() {
+        restoreHeld()
+    }
+
+    /// A PC was removed: what it sent and did not finish goes, too.
+    /// - Parameter pcID: The PC.
+    public func forgetPC(_ pcID: String) {
+        partials.discardAll(from: pcID)
     }
 
     /// Waits until the PC was told of what was cancelled, but not long: before the channel closes.
@@ -256,9 +291,12 @@ public final class FileTransferService {
         }
     }
 
-    /// Transfers from the PC that were paused before Fenpo was started again.
+    /// Transfers from the active PC that were paused before Fenpo was started again or went to another PC.
     private func restoreHeld() {
-        for held in partials.held() where active[held.id] == nil && incoming[held.id] == nil {
+        guard let pcID = activePCID else {
+            return
+        }
+        for held in partials.held(from: pcID) where active[held.id] == nil && incoming[held.id] == nil {
             var transfer = ActiveTransfer(id: held.id, firstFileName: held.names[0], fileCount: held.names.count, direction: .fromPC, bytesDone: held.bytesDone, totalBytes: held.sizes.reduce(0, +))
             transfer.isPaused = true
             transfer.canPause = true
@@ -292,7 +330,13 @@ public final class FileTransferService {
     /// Runs a transfer to its end, over as many connections as it takes.
     private func deliver(_ job: Outgoing) async throws -> BackupResult {
         let id = job.offer.transferID
+        guard activePCID == job.pcID else {
+            throw FenpoActionError.pcChanged
+        }
         try await wifi.connectIfNeeded()
+        guard wifi.pcID == job.pcID else {
+            throw FenpoActionError.pcChanged
+        }
         guard wifi.session?.supports(.fileTransfer) == true else {
             throw FenpoActionError.unsupportedByPC
         }
@@ -310,6 +354,8 @@ public final class FileTransferService {
         while true {
             do {
                 return try await attempt(job)
+            } catch FenpoActionError.pcChanged {
+                throw FenpoActionError.pcChanged
             } catch {
                 guard !cancelled.contains(id) else {
                     throw FenpoActionError.cancelled
@@ -356,6 +402,9 @@ public final class FileTransferService {
                 tellCancelled(job.offer.transferID)
                 throw FenpoActionError.transferFailed
             }
+            guard activePCID == job.pcID else {
+                throw FenpoActionError.pcChanged
+            }
             do {
                 try await wifi.connectIfNeeded()
                 guard !cancelled.contains(job.offer.transferID) else {
@@ -377,6 +426,10 @@ public final class FileTransferService {
     /// Offers the files and streams what the PC does not have yet, over one data connection.
     private func attempt(_ job: Outgoing) async throws -> BackupResult {
         let id = job.offer.transferID
+        // Without a connection the next lines say so.
+        guard wifi.pcID == nil || wifi.pcID == job.pcID else {
+            throw FenpoActionError.pcChanged
+        }
         let wifi = wifi
         let answer = Task {
             try await wifi.next(timeout: .seconds(120)) { envelope in
@@ -676,7 +729,7 @@ public final class FileTransferService {
 
         var hadArrived = false
         do {
-            let partial = try partials.open(offer)
+            let partial = try partials.open(offer, from: wifi.pcID)
             hadArrived = partial.isFinished
             let stream = try await accept(offer, partial: partial, job: job)
             defer {
@@ -935,6 +988,8 @@ public final class FileTransferService {
 private final class Outgoing {
     let offer: Fenpo_V1_TransferOffer
     let files: [OutgoingFile]
+    /// The only PC it goes to.
+    let pcID: String?
     var window = ResumeWindow(now: .now)
     var schedule = ReconnectSchedule()
 
@@ -958,9 +1013,10 @@ private final class Outgoing {
     private(set) var bytesDone: UInt64 = 0
     private let fingerprints: [FileFingerprint]
 
-    init(offer: Fenpo_V1_TransferOffer, files: [OutgoingFile]) throws {
+    init(offer: Fenpo_V1_TransferOffer, files: [OutgoingFile], pcID: String?) throws {
         self.offer = offer
         self.files = files
+        self.pcID = pcID
         fingerprints = try files.map { try FileFingerprint(of: $0.url) }
     }
 

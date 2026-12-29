@@ -15,7 +15,7 @@ struct PCView: View {
                 if let pc = model.snapshot.pc {
                     ScrollView {
                         VStack(spacing: 0) {
-                            PCCard(pc: pc, isConnected: model.snapshot.isConnected, proximity: model.snapshot.proximity, links: model.snapshot.links, isLooking: model.snapshot.isLookingForPC)
+                            PCCard(pc: pc, isConnected: model.snapshot.isConnected, proximity: model.snapshot.proximity, links: model.snapshot.links, isLooking: model.snapshot.isLookingForPC, choice: model.pcChoice)
                                 .fenpoAppear(0)
                             versionNotice(pcName: pc.name)
                                 .fenpoAppear(1)
@@ -125,10 +125,10 @@ struct PCView: View {
                     }
                     .confirmationDialog("pc.unpair.confirm.title \(pc.name)", isPresented: $isConfirmingUnpair, titleVisibility: .visible) {
                         Button("pc.unpair", role: .destructive) {
-                            Task { await model.unpair() }
+                            Task { await model.unpair(pc) }
                         }
                     } message: {
-                        Text("pc.unpair.confirm.message")
+                        Text(model.snapshot.pcs.count > 1 ? "pcs.remove.message" : "pc.unpair.confirm.message")
                     }
                 } else if !model.isLoaded {
                     Color.clear

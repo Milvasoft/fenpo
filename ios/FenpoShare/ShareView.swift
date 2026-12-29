@@ -198,6 +198,8 @@ extension FenpoActionError {
             "action.error.declinedByPC"
         case .transferFailed:
             "action.error.transferFailed"
+        case .pcChanged:
+            "action.error.pcChanged"
         case .cancelled:
             "share.error.cancelled"
         default:
@@ -207,13 +209,13 @@ extension FenpoActionError {
 }
 
 #Preview("Light · Türkçe") {
-    ShareView(model: ShareModel(items: [], pcName: "BUGRA-PC")) {}
+    ShareView(model: ShareModel(items: [], pc: PairedPCRecord(pcID: "sample", name: "BUGRA-PC", certificateSHA256: [], endpoints: []))) {}
         .preferredColorScheme(.light)
         .environment(\.locale, Locale(identifier: "tr"))
 }
 
 #Preview("Dark · English") {
-    ShareView(model: ShareModel(items: [], pcName: nil)) {}
+    ShareView(model: ShareModel(items: [], pc: nil)) {}
         .preferredColorScheme(.dark)
         .environment(\.locale, Locale(identifier: "en"))
 }

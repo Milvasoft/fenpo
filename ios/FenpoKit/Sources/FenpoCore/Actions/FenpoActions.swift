@@ -111,6 +111,9 @@ public enum FenpoActionError: Error, Equatable, Sendable {
 
     /// Clipboard sharing is off in Fenpo's Settings.
     case sharingOff
+
+    /// Fenpo uses another PC than the one this was meant for.
+    case pcChanged
 }
 
 /// Holds the app's `FenpoActions` for intents that run in the app process.

@@ -60,6 +60,22 @@ struct RootView: View {
                 model.stopRinging()
             }
         }
+        .confirmationDialog(
+            "pcs.change.title \(model.pcToConfirm?.name ?? "")",
+            isPresented: Binding { model.pcToConfirm != nil } set: { isShown in
+                if !isShown {
+                    model.pcToConfirm = nil
+                }
+            },
+            titleVisibility: .visible,
+            presenting: model.pcToConfirm
+        ) { pc in
+            Button("pcs.change.confirm") {
+                Task { await model.change(to: pc) }
+            }
+        } message: { _ in
+            Text("pcs.change.message")
+        }
         .photosPicker(
             isPresented: Bindable(model).isPhotoPickerPresented,
             selection: $pickedItems,
@@ -71,6 +87,7 @@ struct RootView: View {
                 return
             }
             pickedItems = []
+            let pcID = model.snapshot.pc?.id
             Task {
                 var urls: [URL] = []
                 for item in items {
@@ -78,19 +95,20 @@ struct RootView: View {
                         urls.append(file.url)
                     }
                 }
-                model.sendFiles(urls)
+                model.sendFiles(urls, to: pcID)
             }
         }
         .fileImporter(isPresented: $model.isFilePickerPresented, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
             guard case .success(let urls) = result, !urls.isEmpty else {
                 return
             }
+            let pcID = model.snapshot.pc?.id
             Task {
                 let copies = await PickedFile.copies(of: urls)
                 if copies.count < urls.count {
                     model.filesUnreadable()
                 }
-                model.sendFiles(copies)
+                model.sendFiles(copies, to: pcID)
             }
         }
         .onChange(of: AppRequests.shared.pending, initial: true) { _, request in

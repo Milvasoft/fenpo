@@ -4,7 +4,9 @@ import FenpoProtocol
 import Foundation
 
 /// `FenpoActions` over the two channels: small messages go over BLE, which also works in the
-/// background; anything larger, or anything while BLE is down, goes over the Wi-Fi channel.
+/// background; anything larger, or anything while BLE is down, goes over the Wi-Fi channel. Everything
+/// is for the PC that is active when it is asked for; when the user changes the PC before it could
+/// leave, it does not go to the other one.
 @MainActor
 public final class LiveFenpoActions: FenpoActions {
     private let store: PairedPCStore
@@ -85,15 +87,16 @@ public final class LiveFenpoActions: FenpoActions {
     }
 
     private func performRunCommand(_ id: String) async throws {
-        guard store.load() != nil else {
-            throw FenpoActionError.notPaired
+        let pcID = try pairedPC()
+        guard !belongsToAnotherPC(id, than: pcID) else {
+            throw FenpoActionError.pcChanged
         }
         var run = Fenpo_V1_RunPcCommand()
         run.id = id
         let body = Fenpo_V1_Envelope.OneOf_Body.runPcCommand(run)
         let reply: Fenpo_V1_Envelope
         do {
-            if await bluetoothReady(), let central, let session = central.session {
+            if try await bluetoothReady(to: pcID), let central, let session = central.session {
                 guard session.supports(.pcCommands) else {
                     throw FenpoActionError.unsupportedByPC
                 }
@@ -101,7 +104,7 @@ public final class LiveFenpoActions: FenpoActions {
                     try await central.request(body)
                 }
             } else {
-                try await connectWiFi()
+                try await connectWiFi(to: pcID)
                 guard wifi.session?.supports(.pcCommands) == true else {
                     throw FenpoActionError.unsupportedByPC
                 }
@@ -118,13 +121,11 @@ public final class LiveFenpoActions: FenpoActions {
     }
 
     private func performTestConnection() async throws -> ChannelLinks {
-        guard store.load() != nil else {
-            throw FenpoActionError.notPaired
-        }
+        let pcID = try pairedPC()
         guard !ConnectionPause().isOn else {
             throw FenpoActionError.paused
         }
-        async let bluetooth = answersOverBluetooth()
+        async let bluetooth = answersOverBluetooth(to: pcID)
         async let wifi = answersOverWiFi()
         let links = ChannelLinks(bluetooth: await bluetooth, wifi: await wifi, usb: false)
         log.info("Connection test: BLE \(links.bluetooth), Wi-Fi \(links.wifi)")
@@ -134,8 +135,8 @@ public final class LiveFenpoActions: FenpoActions {
         return links
     }
 
-    private func answersOverBluetooth() async -> Bool {
-        guard let central, central.isConfigured, await bluetoothReady() else {
+    private func answersOverBluetooth(to pcID: String) async -> Bool {
+        guard let central, central.isConfigured, (try? await bluetoothReady(to: pcID)) == true else {
             return false
         }
         let ping = makePing()
@@ -226,13 +227,11 @@ public final class LiveFenpoActions: FenpoActions {
     }
 
     private func performSendFiles(_ files: [OutgoingFile]) async throws {
-        guard store.load() != nil else {
-            throw FenpoActionError.notPaired
-        }
+        let pcID = try pairedPC()
         guard !ConnectionPause().isOn else {
             throw FenpoActionError.paused
         }
-        try await transfers.send(files)
+        try await transfers.send(files, to: pcID)
     }
 
     private func performSendText(_ text: String) async throws {
@@ -250,16 +249,14 @@ public final class LiveFenpoActions: FenpoActions {
     }
 
     private func performFetchPCClipboard() async throws -> String {
-        guard store.load() != nil else {
-            throw FenpoActionError.notPaired
-        }
+        let pcID = try pairedPC()
         let reply: Fenpo_V1_Envelope
-        if await bluetoothReady(), let central {
+        if try await bluetoothReady(to: pcID), let central {
             reply = try await withTimeout(.seconds(5)) {
                 try await central.request(.clipboardRequest(Fenpo_V1_ClipboardRequest()))
             }
         } else {
-            try await connectWiFi()
+            try await connectWiFi(to: pcID)
             let wifi = wifi
             let answer = Task {
                 try await wifi.next(timeout: .seconds(5)) { envelope in
@@ -292,10 +289,8 @@ public final class LiveFenpoActions: FenpoActions {
 
     /// BLE first; Wi-Fi when BLE is down or the message is too large for it.
     private func deliver(_ body: Fenpo_V1_Envelope.OneOf_Body, what: String) async throws {
-        guard store.load() != nil else {
-            throw FenpoActionError.notPaired
-        }
-        if await bluetoothReady(), let central {
+        let pcID = try pairedPC()
+        if try await bluetoothReady(to: pcID), let central {
             do {
                 try central.send(body)
                 log.info("Sent \(what) over BLE")
@@ -304,7 +299,7 @@ public final class LiveFenpoActions: FenpoActions {
                 log.info("Too large for BLE, using Wi-Fi")
             }
         }
-        try await connectWiFi()
+        try await connectWiFi(to: pcID)
         do {
             try await wifi.send(body)
             log.info("Sent \(what) over Wi-Fi")
@@ -313,7 +308,32 @@ public final class LiveFenpoActions: FenpoActions {
         }
     }
 
+    private func pairedPC() throws -> String {
+        guard let pcID = store.load()?.pcID else {
+            throw FenpoActionError.notPaired
+        }
+        return pcID
+    }
+
+    /// A shortcut can hold a command of a PC that is not the active one now.
+    private func belongsToAnotherPC(_ command: String, than pcID: String) -> Bool {
+        let commands = PCCommandStore()
+        func has(_ id: String) -> Bool {
+            commands.load(for: id).contains { $0.id == command }
+        }
+        return !has(pcID) && store.list().pcs.contains { has($0.pcID) }
+    }
+
     /// Gives a just-launched app a few seconds to reconnect BLE.
+    /// - Throws: `FenpoActionError.pcChanged` when the user went to another PC while waiting.
+    private func bluetoothReady(to pcID: String) async throws -> Bool {
+        let isReady = await bluetoothReady()
+        guard store.load()?.pcID == pcID else {
+            throw FenpoActionError.pcChanged
+        }
+        return isReady
+    }
+
     private func bluetoothReady() async -> Bool {
         guard let central, !ConnectionPause().isOn else {
             return false
@@ -326,9 +346,12 @@ public final class LiveFenpoActions: FenpoActions {
         }) != nil
     }
 
-    private func connectWiFi() async throws {
+    private func connectWiFi(to pcID: String) async throws {
         do {
             try await wifi.connectIfNeeded()
+            guard wifi.pcID == pcID else {
+                throw FenpoActionError.pcChanged
+            }
         } catch let error as FenpoActionError {
             throw error
         } catch {

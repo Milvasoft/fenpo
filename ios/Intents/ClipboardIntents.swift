@@ -146,6 +146,8 @@ extension FenpoActionError: @retroactive CustomLocalizedStringResourceConvertibl
             "action.error.pcLocked"
         case .sharingOff:
             "action.error.sharingOff"
+        case .pcChanged:
+            "action.error.pcChanged"
         }
     }
 }

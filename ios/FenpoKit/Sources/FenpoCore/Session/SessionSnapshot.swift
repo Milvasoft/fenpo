@@ -5,6 +5,9 @@ public struct SessionSnapshot: Equatable, Sendable {
     /// The paired PC, or `nil` before pairing.
     public var pc: PairedPC?
 
+    /// Every paired PC, by name; the active one is `pc`.
+    public var pcs: [PairedPC]
+
     /// Connection paths that are up.
     public var links: ChannelLinks
 
@@ -57,6 +60,11 @@ public struct SessionSnapshot: Equatable, Sendable {
     /// What the connected PC offers of the features that show only then.
     public var offered: Set<Feature>
 
+    /// Changing to another PC would stop a transfer the user started; a paused one from the PC waits there.
+    public var stopsTransfersOnChange: Bool {
+        activeTransfers.contains { !$0.isBackup && !($0.isPaused && $0.direction == .fromPC) }
+    }
+
     /// Creates a snapshot.
     public init(
         pc: PairedPC?,
@@ -76,9 +84,11 @@ public struct SessionSnapshot: Equatable, Sendable {
         runsCommands: Bool? = nil,
         versionGap: VersionGap? = nil,
         canWakePC: Bool = false,
-        offered: Set<Feature> = []
+        offered: Set<Feature> = [],
+        pcs: [PairedPC]? = nil
     ) {
         self.pc = pc
+        self.pcs = pcs ?? pc.map { [$0] } ?? []
         self.links = links
         self.notificationsShared = notificationsShared
         self.proximity = proximity
@@ -220,6 +230,11 @@ public protocol SessionProviding: Sendable {
     ///   - isPaused: Pause it, or let it go on.
     func pauseTransfer(_ id: String, _ isPaused: Bool) async
 
-    /// Forgets the paired PC.
-    func unpair() async throws
+    /// Forgets a paired PC. The others stay; without the active one, the one used before it is active.
+    /// - Parameter pcID: PC id.
+    func unpair(_ pcID: String) async throws
+
+    /// Leaves the active PC and connects to another paired one.
+    /// - Parameter pcID: PC id.
+    func use(_ pcID: String) async
 }

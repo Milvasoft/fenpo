@@ -43,8 +43,26 @@ public actor SampleSession: SessionProviding {
         }
     }
 
-    public func unpair() async throws {
-        current = .unpaired
+    public func unpair(_ pcID: String) async throws {
+        let left = current.pcs.filter { $0.id != pcID }
+        guard let next = current.pc?.id == pcID ? left.first : current.pc else {
+            current = .unpaired
+            return
+        }
+        current.pc = next
+        current.pcs = left
+    }
+
+    public func use(_ pcID: String) async {
+        current.pc = current.pcs.first { $0.id == pcID } ?? current.pc
+    }
+
+    /// The paired state with a second PC next to the first.
+    public static func severalPCs() -> SessionSnapshot {
+        var snapshot = pairedSnapshot()
+        let isTurkish = Locale.preferredLanguages.first?.hasPrefix("tr") ?? false
+        snapshot.pcs.insert(PairedPC(id: "sample-pc-2", name: isTurkish ? "Ev PC" : "Home PC", systemName: "Windows"), at: 0)
+        return snapshot
     }
 
     /// A load for previews and screenshots.

@@ -89,9 +89,10 @@ public struct PCCommand: Codable, Equatable, Hashable, Identifiable, Sendable {
     }
 }
 
-/// The paired PC's commands, kept in the App Group so Shortcuts can offer them while the PC is away.
+/// The paired PCs' commands, kept in the App Group so Shortcuts can offer them while the PC is away.
 public struct PCCommandStore: @unchecked Sendable {
-    private struct Stored: Codable {
+    /// How the list was kept while there could be only one PC.
+    private struct Single: Decodable {
         var pcID: String
         var commands: [PCCommand]
     }
@@ -109,10 +110,7 @@ public struct PCCommandStore: @unchecked Sendable {
     /// The commands of a PC.
     /// - Parameter pcID: The PC; the list of another one is not returned.
     public func load(for pcID: String) -> [PCCommand] {
-        guard let stored, stored.pcID == pcID else {
-            return []
-        }
-        return stored.commands
+        stored[pcID] ?? []
     }
 
     /// Replaces the list.
@@ -125,16 +123,31 @@ public struct PCCommandStore: @unchecked Sendable {
         guard load(for: pcID) != commands else {
             return false
         }
-        defaults?.set(try? JSONEncoder().encode(Stored(pcID: pcID, commands: commands)), forKey: Self.key)
+        var all = stored
+        all[pcID] = commands
+        write(all)
         return true
     }
 
-    /// Forgets the list, with the pairing.
-    public func remove() {
-        defaults?.removeObject(forKey: Self.key)
+    /// Forgets the list of a PC, with its pairing.
+    /// - Parameter pcID: The PC.
+    public func remove(_ pcID: String) {
+        var all = stored
+        all[pcID] = nil
+        write(all)
     }
 
-    private var stored: Stored? {
-        defaults?.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(Stored.self, from: $0) }
+    private func write(_ lists: [String: [PCCommand]]) {
+        defaults?.set(try? JSONEncoder().encode(lists), forKey: Self.key)
+    }
+
+    private var stored: [String: [PCCommand]] {
+        guard let data = defaults?.data(forKey: Self.key) else {
+            return [:]
+        }
+        if let single = try? JSONDecoder().decode(Single.self, from: data) {
+            return [single.pcID: single.commands]
+        }
+        return (try? JSONDecoder().decode([String: [PCCommand]].self, from: data)) ?? [:]
     }
 }

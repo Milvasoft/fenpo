@@ -18,7 +18,7 @@ struct HomeView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     if let pc = model.snapshot.pc {
-                        PCCard(pc: pc, isConnected: model.snapshot.isConnected, proximity: model.snapshot.proximity, links: model.snapshot.links, isLooking: model.snapshot.isLookingForPC)
+                        PCCard(pc: pc, isConnected: model.snapshot.isConnected, proximity: model.snapshot.proximity, links: model.snapshot.links, isLooking: model.snapshot.isLookingForPC, choice: model.pcChoice)
                             .fenpoAppear(0)
                         if model.snapshot.pairingRemovedOnPC {
                             NoticeBanner(title: "home.pairingRemoved.title", message: Text("home.pairingRemoved.message \(pc.name)"), actionTitle: "home.addPC.button") {

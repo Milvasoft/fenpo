@@ -23,8 +23,11 @@ public final class LiveSession: SessionProviding {
     /// Leaves the PC and stays away; set by `FenpoServices`, which owns the connections.
     var leave: () -> Void = {}
 
-    /// The pairing was removed here; set by `FenpoServices`.
-    var onUnpaired: () -> Void = {}
+    /// Forgets a paired PC; set by `FenpoServices` as well.
+    var forget: (String) async throws -> Void = { _ in }
+
+    /// Goes to another paired PC; set by `FenpoServices` as well.
+    var change: (String) async -> Void = { _ in }
 
     private let store: PairedPCStore
     private let central: BLECentral
@@ -68,8 +71,20 @@ public final class LiveSession: SessionProviding {
         await setTransfer(id, isPaused: isPaused)
     }
 
-    public nonisolated func unpair() async throws {
-        try await removePairing()
+    public nonisolated func unpair(_ pcID: String) async throws {
+        try await removePC(pcID)
+    }
+
+    public nonisolated func use(_ pcID: String) async {
+        await changePC(pcID)
+    }
+
+    private func removePC(_ pcID: String) async throws {
+        try await forget(pcID)
+    }
+
+    private func changePC(_ pcID: String) async {
+        await change(pcID)
     }
 
     private func setTransfer(_ id: String, isPaused: Bool) {
@@ -89,7 +104,8 @@ public final class LiveSession: SessionProviding {
     }
 
     private func makeSnapshot() -> SessionSnapshot {
-        guard let record = store.load() else {
+        let list = store.list()
+        guard let record = list.active else {
             return .unpaired
         }
         let links = ChannelLinks(bluetooth: central.state == .ready && central.problem == nil, wifi: wifi.state == .connected, usb: false, way: wifi.state == .connected ? wifi.way : .wifi)
@@ -119,7 +135,10 @@ public final class LiveSession: SessionProviding {
             runsCommands: negotiated.map { $0.supports(.pcCommands) },
             versionGap: negotiated.flatMap { VersionGap.find(in: $0) },
             canWakePC: record.wakeTargets?.isEmpty == false,
-            offered: OfferedFeatures.find(in: negotiated, hasWiFi: links.wifi)
+            offered: OfferedFeatures.find(in: negotiated, hasWiFi: links.wifi),
+            pcs: list.pcs
+                .map { PairedPC(id: $0.pcID, name: $0.name, systemName: "Windows") }
+                .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         )
     }
 
@@ -142,23 +161,6 @@ public final class LiveSession: SessionProviding {
 
     private func sendLock() throws {
         try central.send(.lockPc(Fenpo_V1_LockPc()))
-    }
-
-    private func removePairing() async throws {
-        let identifier = store.load()?.bluetoothIdentifier
-        transfers.cancelAll()
-        await transfers.cancelsSent()
-        central.disconnect()
-        wifi.pairingChanged()
-        try store.remove()
-        onUnpaired()
-        if let identifier {
-            do {
-                try await accessories.remove(bluetoothIdentifier: identifier)
-            } catch {
-                log.error("Removing the accessory failed: \(String(describing: error))")
-            }
-        }
     }
 }
 
@@ -221,8 +223,10 @@ public final class FenpoServices {
     private var idleWatch: Task<Void, Never>?
     /// The channel opened for the PC closes this long after its last message.
     private static let wifiIdleLimit: TimeInterval = 30
-    /// The PC name the Files location was last set up for (`.some(nil)`: removed).
-    private var filesDomainName: String??
+    /// The PC and name the Files location was last set up for (`.some(nil)`: removed).
+    private var filesPlace: String??
+    /// The user changes to another PC right now.
+    private var isChangingPC = false
     private var isActive = false
     /// The storage was unlocked when this process started: an empty record means "not paired".
     private var isEmptyTrusted = false
@@ -296,13 +300,20 @@ public final class FenpoServices {
                 self?.forgetWrongBluetoothPC()
             }
         }
-        pairing.onPaired = { [weak self] in
+        pairing.beforeChange = { [weak self] in
+            await self?.leaveActivePC()
+        }
+        pairing.onPaired = { [weak self] isOtherPC in
             guard let self else {
                 return
             }
             ConnectionPause().set(false)
-            // Wi-Fi may still be connected to the PC from before.
-            wifi.pairingChanged()
+            // Wi-Fi may still be connected with the pairing from before.
+            if isOtherPC {
+                activePCChanged()
+            } else {
+                wifi.pairingChanged()
+            }
             schedule.reset()
             reconnect(after: schedule.next())
             publishStatus()
@@ -325,11 +336,11 @@ public final class FenpoServices {
         session.tryNow = { [weak self] in
             await self?.connectNow()
         }
-        session.onUnpaired = { [weak self] in
-            self?.photoBackup.pairingRemoved()
-            PCCommandStore().remove()
-            self?.transfers.cancelAll()
-            ConnectionPause().set(false)
+        session.forget = { [weak self] pcID in
+            try await self?.forget(pcID)
+        }
+        session.change = { [weak self] pcID in
+            await self?.use(pcID)
         }
         session.leave = { [weak self] in
             self?.leavePC()
@@ -534,12 +545,10 @@ public final class FenpoServices {
             return
         }
         let record = pairing.value
-        if filesDomainName != .some(record?.name) {
-            filesDomainName = .some(record?.name)
-            let name = record?.name
-            Task {
-                await PCFilesDomain.sync(pcName: name)
-            }
+        let place = record.map { "\($0.filesDomainID)\n\($0.name)" }
+        if filesPlace != .some(place) {
+            filesPlace = .some(place)
+            PCFilesDomain.sync(record)
         }
         statusStore.save(SharedStatus(
             pcName: record?.name,
@@ -597,6 +606,120 @@ public final class FenpoServices {
             wifi.disconnect()
             publishStatus()
         }
+    }
+
+    // MARK: - Several PCs
+
+    /// The user goes to another paired PC: everything with the active one ends first, then Fenpo
+    /// connects to the other. The PC that is left just sees the iPhone go.
+    private func use(_ pcID: String) async {
+        guard !isChangingPC, canUse(pcID) else {
+            return
+        }
+        isChangingPC = true
+        defer {
+            isChangingPC = false
+        }
+        log.info("Going to another PC")
+        await leaveActivePC()
+        // It was removed or became the active one in that moment.
+        guard canUse(pcID) else {
+            return
+        }
+        // From here to the end nothing else can run in between.
+        central.disconnect()
+        do {
+            try pairedStore.use(pcID)
+        } catch {
+            log.error("Going to another PC failed: \(String(describing: error))")
+        }
+        startWithActivePC()
+    }
+
+    private func canUse(_ pcID: String) -> Bool {
+        let list = pairedStore.list()
+        return list.active?.pcID != pcID && list[pcID] != nil
+    }
+
+    /// Forgets a PC with its keys and everything kept for it. The others stay; when it was the active
+    /// one, Fenpo goes on with the one used before it.
+    private func forget(_ pcID: String) async throws {
+        guard let identifier = pairedStore.list()[pcID].map(\.bluetoothIdentifier) else {
+            return
+        }
+        if pairedStore.load()?.pcID == pcID {
+            endMedia()
+            transfers.cancelAll()
+            await transfers.cancelsSent()
+        }
+        let isActive = pairedStore.load()?.pcID == pcID
+        if isActive {
+            central.disconnect()
+        }
+        do {
+            try pairedStore.remove(pcID)
+        } catch {
+            if isActive {
+                startWithActivePC()
+            }
+            throw error
+        }
+        photoBackup.pairingRemoved(pcID)
+        PCCommandStore().remove(pcID)
+        transfers.forgetPC(pcID)
+        if isActive {
+            startWithActivePC()
+        } else {
+            publishStatus()
+        }
+        if let identifier, !pairedStore.list().isUsed(identifier, byOtherThan: pcID) {
+            do {
+                try await accessories.remove(bluetoothIdentifier: identifier)
+            } catch {
+                log.error("Removing the accessory failed: \(String(describing: error))")
+            }
+        }
+    }
+
+    /// Ends what runs with the active PC, which hears it.
+    private func leaveActivePC() async {
+        endMedia()
+        transfers.leavePC()
+        await transfers.cancelsSent()
+    }
+
+    private func endMedia() {
+        if camera.state != nil {
+            camera.stopFromPhone(reason: "Fenpo goes to another PC")
+        }
+        pcSound.turnOff()
+        pcScreen.end()
+        capture.leavePC()
+    }
+
+    /// Connects to the PC that is the active one from now on, if there is one.
+    private func startWithActivePC() {
+        activePCChanged()
+        pairing.resumeChannel()
+        reconnectNow()
+        publishStatus()
+    }
+
+    /// Another PC, or none, is the active one from this moment on. Nothing of the last one stays, also
+    /// not what it began while it was left.
+    private func activePCChanged() {
+        endMedia()
+        transfers.leavePC()
+        wifi.pairingChanged()
+        ConnectionPause().set(false)
+        schedule.reset()
+        pcBattery = nil
+        session.pcMedia = nil
+        wifiWantedAt = nil
+        awaitingClipboardOverWifi = false
+        pcLoad.pcChanged()
+        screenshots.pcChanged()
+        transfers.pcChanged()
     }
 
     /// Tries to open the Wi-Fi channel until it is up or Fenpo leaves the front.
@@ -885,9 +1008,13 @@ public final class FenpoServices {
         case .wifiWanted(let wanted):
             wifiWanted(wanted)
         case .pcNotification(let notification):
-            pcNotifications.show(notification)
+            if let pcID = pairedStore.load()?.pcID {
+                pcNotifications.show(notification, from: pcID)
+            }
         case .pcNotificationRemoved(let removed):
-            pcNotifications.remove(removed.id)
+            if let pcID = pairedStore.load()?.pcID {
+                pcNotifications.remove(removed.id, from: pcID)
+            }
         case .hotspotRequest:
             reply(.hotspotStatus(hotspot.handleRequest()), to: envelope.id, on: channel)
         case .screenStart:
@@ -1040,7 +1167,8 @@ public final class FenpoServices {
             log.error("Saving the dropped Bluetooth accessory failed: \(String(describing: error))")
         }
         onChange?()
-        guard let identifier else {
+        guard let identifier, !pairedStore.list().isUsed(identifier, byOtherThan: record.pcID) else {
+            // None, or it belongs to another PC this iPhone is paired with: that one keeps it.
             return
         }
         Task {
@@ -1137,6 +1265,7 @@ public final class FenpoServices {
             PairedPCRecord(pcID: TestPeripheral.pcID, name: TestPeripheral.name, certificateSHA256: [], endpoints: []),
             bleChannelKey: TestPeripheral.bleChannelKey
         )
+        activePCChanged()
         try await pairing.bondBluetooth(.automatic)
         try await pairing.waitForNotificationSharing()
         log.info("Test pairing finished")
@@ -1151,10 +1280,13 @@ public final class FenpoServices {
         log.info("Ping sent")
     }
 
-    /// Forgets the pairing and the phone's TLS identity.
+    /// Forgets every pairing and the phone's TLS identity.
     public func resetEverything() async throws {
         log.info("Reset requested")
-        try await session.unpair()
+        // The active one last, so Fenpo does not connect to the next one in between.
+        for pc in pairedStore.list().pcs.reversed() {
+            try await forget(pc.pcID)
+        }
         try identityStore.delete()
     }
 
@@ -1163,7 +1295,8 @@ public final class FenpoServices {
     /// - Parameter permissions: What iOS allows Fenpo.
     public func diagnosticReport(permissions: PermissionsSnapshot) async -> DiagnosticReport {
         typealias Fact = DiagnosticReport.Fact
-        let record = pairedStore.load()
+        let pcs = pairedStore.list().pcs
+        let record = pcs.first
         let snapshot = await session.snapshot()
         let peer = wifi.session ?? central.session
         let app = DiagnosticReport.Section(title: "App", facts: [
@@ -1176,7 +1309,7 @@ public final class FenpoServices {
             Fact("Photos permission", String(describing: permissions.photos)),
         ])
         let connection = DiagnosticReport.Section(title: "Connection", facts: [
-            Fact("Paired", record == nil ? "no" : "yes"),
+            Fact("Paired PCs", String(pcs.count)),
             Fact("Bluetooth channel", String(describing: central.state)),
             Fact("Bluetooth problem", central.problem.map { String(describing: $0) } ?? "none"),
             Fact("Wi-Fi channel", String(describing: wifi.state)),
@@ -1201,7 +1334,7 @@ public final class FenpoServices {
         ])
         // iOS gives most apps only "iPhone" here, which says nothing about its owner.
         let phoneName = UIDevice.current.name == "iPhone" ? nil : UIDevice.current.name
-        let names = [record?.name, peer?.peerName, hotspot.details?.ssid, phoneName].compactMap { $0 }
+        let names = pcs.map(\.name) + [peer?.peerName, hotspot.details?.ssid, phoneName].compactMap { $0 }
         return DiagnosticReport(sections: [app, connection, pc, use], names: names)
     }
 

@@ -117,6 +117,16 @@ public struct CaptureRequests: Sendable {
         sending.remove(id)
     }
 
+    /// Fenpo uses another PC now: nothing the last one asked for is told or sent to it.
+    /// - Returns: The files that were on their way.
+    public mutating func forgetPC() -> [String] {
+        let stopped = sending.sorted()
+        sending = []
+        pending = nil
+        ended = []
+        return stopped
+    }
+
     /// The PC does not want it any more, or nobody opened the camera in time.
     public mutating func dropped(_ id: String) {
         _ = finish(id, nil)

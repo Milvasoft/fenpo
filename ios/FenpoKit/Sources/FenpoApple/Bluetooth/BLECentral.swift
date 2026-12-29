@@ -209,6 +209,10 @@ public final class BLECentral: NSObject {
     /// Connects to the PC and keeps reconnecting until `disconnect()`.
     /// - Parameter identifier: Bluetooth identifier from AccessorySetupKit.
     public func connect(to identifier: UUID) {
+        if let peripheral, peripheral.identifier != identifier {
+            // The accessory of another PC, for example one iOS restored.
+            drop(peripheral)
+        }
         targetIdentifier = identifier
         reachedWrongPC = false
         clearProblem()
@@ -238,9 +242,8 @@ public final class BLECentral: NSObject {
     public func disconnect() {
         targetIdentifier = nil
         if let peripheral {
-            manager.cancelPeripheralConnection(peripheral)
+            drop(peripheral)
         }
-        peripheral = nil
         resetLink()
         cipher = nil
         persistCounters = nil
@@ -324,6 +327,14 @@ public final class BLECentral: NSObject {
     }
 
     // MARK: - Private
+
+    /// Gives up the link to an accessory; what it still says is not for the next one.
+    private func drop(_ peripheral: CBPeripheral) {
+        manager.cancelPeripheralConnection(peripheral)
+        peripheral.delegate = nil
+        self.peripheral = nil
+        resetLink()
+    }
 
     private func connectTarget() {
         guard manager.state == .poweredOn, let targetIdentifier else {
@@ -651,7 +662,8 @@ extension BLECentral: @preconcurrency CBCentralManagerDelegate {
             return "\(peripheral.state.logName), tx \(notifying.map { $0 ? "notifying" : "not notifying" } ?? "not discovered")"
         }
         log.info("Restoring \(restored.count) peripheral(s): \(details.joined(separator: "; ")); app \(UIApplication.shared.applicationState.logName)")
-        if let first = restored.first {
+        // Fenpo may have started to connect already: then only that accessory counts.
+        if let first = restored.first(where: { targetIdentifier == nil || $0.identifier == targetIdentifier }) {
             peripheral = first
             first.delegate = self
             targetIdentifier = first.identifier
@@ -660,6 +672,9 @@ extension BLECentral: @preconcurrency CBCentralManagerDelegate {
 
     public func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
         log.info("Connected to \(peripheral.identifier)")
+        guard peripheral.identifier == targetIdentifier else {
+            return
+        }
         connectedSince = .now
         startWatchdog()
         peripheral.discoverServices([Self.serviceUUID])
@@ -682,6 +697,10 @@ extension BLECentral: @preconcurrency CBCentralManagerDelegate {
     }
 
     private func reconnect(_ peripheral: CBPeripheral) {
+        // The end of the link to the PC used before says nothing about this one.
+        guard self.peripheral == nil || self.peripheral?.identifier == peripheral.identifier else {
+            return
+        }
         resetLink()
         guard peripheral.identifier == targetIdentifier, manager.state == .poweredOn, !isStopped else {
             return

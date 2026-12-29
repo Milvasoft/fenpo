@@ -10,12 +10,18 @@ import UniformTypeIdentifiers
 final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension, NSFileProviderThumbnailing {
     private let domain: NSFileProviderDomain
 
+    /// The PC's place in the Files app: every PC has its own.
+    private var place: String {
+        domain.identifier.rawValue
+    }
+
     required init(domain: NSFileProviderDomain) {
         self.domain = domain
         super.init()
         let manager = Unchecked(NSFileProviderManager(for: domain))
+        let place = place
         Task { @MainActor in
-            FilesSession.shared.watch { identifier in
+            FilesSession.of(place).watch { identifier in
                 manager.value?.signalEnumerator(for: identifier) { _ in
                 }
             }
@@ -23,16 +29,18 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension, 
     }
 
     func invalidate() {
+        let place = place
         Task { @MainActor in
-            FilesSession.shared.client.disconnect()
+            FilesSession.of(place).client.disconnect()
         }
     }
 
     func item(for identifier: NSFileProviderItemIdentifier, request: NSFileProviderRequest, completionHandler: @escaping (NSFileProviderItem?, (any Error)?) -> Void) -> Progress {
         let completion = Unchecked(completionHandler)
+        let place = place
         Task { @MainActor in
             do {
-                completion.value(try await FilesSession.shared.item(for: identifier), nil)
+                completion.value(try await FilesSession.of(place).item(for: identifier), nil)
             } catch {
                 completion.value(nil, FilesSession.providerError(error))
             }
@@ -44,12 +52,13 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension, 
         let completion = Unchecked(completionHandler)
         let progress = Progress(totalUnitCount: 1)
         let manager = Unchecked(NSFileProviderManager(for: domain))
+        let place = place
         Task { @MainActor in
             do {
-                let item = try await FilesSession.shared.item(for: itemIdentifier)
+                let item = try await FilesSession.of(place).item(for: itemIdentifier)
                 let folder = try manager.value?.temporaryDirectoryURL() ?? FileManager.default.temporaryDirectory
                 let destination = folder.appendingPathComponent(UUID().uuidString).appendingPathExtension((item.filename as NSString).pathExtension)
-                try await FilesSession.shared.client.download(FileProviderItem.path(of: itemIdentifier), to: destination)
+                try await FilesSession.of(place).client.download(FileProviderItem.path(of: itemIdentifier), to: destination)
                 progress.completedUnitCount = 1
                 completion.value(destination, item, nil)
             } catch {
@@ -65,9 +74,10 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension, 
         let name = itemTemplate.filename
         let isFolder = itemTemplate.contentType == .folder
         let contents = url
+        let place = place
         Task { @MainActor in
             do {
-                let client = FilesSession.shared.client
+                let client = FilesSession.of(place).client
                 if isFolder {
                     let result = try await client.change(.createFolder, path: parentPath, newName: name)
                     guard result.ok else {
@@ -81,7 +91,7 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension, 
                     try await client.upload(contents, name: name, into: parentPath)
                     // The PC may have added " (2)"; the newest item with that start is the upload.
                     let stem = (name as NSString).deletingPathExtension
-                    let item = try await FilesSession.shared.items(in: parentPath)
+                    let item = try await FilesSession.of(place).items(in: parentPath)
                         .filter { $0.filename.hasPrefix(stem) }
                         .max { ($0.contentModificationDate ?? .distantPast) < ($1.contentModificationDate ?? .distantPast) }
                     completion.value(item, [], false, nil)
@@ -103,16 +113,17 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension, 
             completionHandler(nil, [], false, NSError(domain: NSCocoaErrorDomain, code: CocoaError.featureUnsupported.rawValue))
             return Progress(totalUnitCount: 1)
         }
+        let place = place
         Task { @MainActor in
             do {
                 if changedFields.contains(.filename) {
-                    let result = try await FilesSession.shared.client.change(.rename, path: path, newName: newName)
+                    let result = try await FilesSession.of(place).client.change(.rename, path: path, newName: newName)
                     guard result.ok else {
                         throw PCFolderError.rejected(.invalidRequest)
                     }
                     completion.value(FileProviderItem(entry: result.entry, parentPath: FileProviderItem.parentPath(of: path)), [], false, nil)
                 } else {
-                    completion.value(try await FilesSession.shared.item(for: identifier), [], false, nil)
+                    completion.value(try await FilesSession.of(place).item(for: identifier), [], false, nil)
                 }
             } catch {
                 completion.value(nil, [], false, FilesSession.providerError(error))
@@ -124,9 +135,10 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension, 
     func deleteItem(identifier: NSFileProviderItemIdentifier, baseVersion version: NSFileProviderItemVersion, options: NSFileProviderDeleteItemOptions = [], request: NSFileProviderRequest, completionHandler: @escaping ((any Error)?) -> Void) -> Progress {
         let completion = Unchecked(completionHandler)
         let path = FileProviderItem.path(of: identifier)
+        let place = place
         Task { @MainActor in
             do {
-                let result = try await FilesSession.shared.client.change(.delete, path: path)
+                let result = try await FilesSession.of(place).client.change(.delete, path: path)
                 completion.value(result.ok ? nil : NSFileProviderError(.noSuchItem))
             } catch {
                 completion.value(FilesSession.providerError(error))
@@ -142,7 +154,7 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension, 
         case .trashContainer:
             throw NSFileProviderError(.noSuchItem)
         default:
-            return FolderEnumerator(path: FileProviderItem.path(of: containerItemIdentifier))
+            return FolderEnumerator(place: place, path: FileProviderItem.path(of: containerItemIdentifier))
         }
     }
 
@@ -151,10 +163,11 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension, 
         let done = Unchecked(completionHandler)
         let progress = Progress(totalUnitCount: Int64(itemIdentifiers.count))
         let side = Int(max(size.width, size.height))
+        let place = place
         Task { @MainActor in
             for identifier in itemIdentifiers {
                 do {
-                    let jpeg = try await FilesSession.shared.client.thumbnail(FileProviderItem.path(of: identifier), maxPixels: side)
+                    let jpeg = try await FilesSession.of(place).client.thumbnail(FileProviderItem.path(of: identifier), maxPixels: side)
                     each.value(identifier, jpeg.isEmpty ? nil : jpeg, nil)
                 } catch {
                     each.value(identifier, nil, FilesSession.providerError(error))
@@ -167,12 +180,28 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension, 
     }
 }
 
-/// The extension's one connection to the PC and what it learned about items.
+/// The extension's one connection to a PC and what it learned about items. The system may serve the
+/// places of two PCs in one process; each has its own session.
 @MainActor
 final class FilesSession {
-    static let shared = FilesSession()
+    private static var sessions: [String: FilesSession] = [:]
 
-    let client = PCFolderClient()
+    /// The session of a PC.
+    /// - Parameter place: The PC's place in the Files app.
+    static func of(_ place: String) -> FilesSession {
+        if let session = sessions[place] {
+            return session
+        }
+        let session = FilesSession(place: place)
+        sessions[place] = session
+        return session
+    }
+
+    let client: PCFolderClient
+
+    private init(place: String) {
+        client = PCFolderClient(domain: place)
+    }
 
     /// Listens for the PC's "folder changed" and asks the system to enumerate that folder again.
     /// - Parameter signal: Signals the enumerator of an item.
@@ -208,6 +237,9 @@ final class FilesSession {
             case .rejected, .unexpectedReply:
                 return NSFileProviderError(.noSuchItem)
             }
+        }
+        if error as? FenpoActionError == .pcChanged {
+            return NSFileProviderError(.notAuthenticated)
         }
         if error is NSFileProviderError || error is CocoaError {
             return error

@@ -35,6 +35,23 @@
         }
       }
     },
+    "broadcast.stopped.otherPC": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo uses another PC now. Start again to show the screen there."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo artık başka bir bilgisayar kullanıyor. Ekranı orada göstermek için yeniden başlat."
+          }
+        }
+      }
+    },
     "broadcast.stopped.pc": {
       "extractionState": "manual",
       "localizations": {

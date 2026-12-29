@@ -204,6 +204,22 @@ public final class CaptureService {
         presented = requests.pending
     }
 
+    /// Fenpo goes to another PC: this one hears that nothing comes, and is forgotten with its requests.
+    func leavePC() {
+        if let id = requests.pending?.id {
+            tell(requests.refuse(id))
+        }
+        for id in requests.forgetPC() {
+            transfers.cancel(id)
+        }
+        limit?.cancel()
+        limit = nil
+        removeNotification()
+        if presented != nil {
+            presented = nil
+        }
+    }
+
     /// The PC gave up, or nobody opened the camera in time.
     private func drop(_ id: String) {
         let wasPresented = presented?.id == id

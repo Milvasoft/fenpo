@@ -31,6 +31,9 @@ public enum DataChannelError: Error, Equatable, Sendable {
 
 /// An open control connection after `Hello`.
 public struct DataChannel: Sendable {
+    /// The PC it leads to.
+    public let pcID: String
+
     /// The TLS connection; cancel it when done.
     public let connection: TLSControlConnection
 
@@ -44,22 +47,31 @@ public struct DataChannel: Sendable {
     public let endpoint: Endpoint
 }
 
-/// Opens the Wi-Fi control connection (path ④) to the paired PC from any process, including the
+/// Opens the Wi-Fi control connection (path ④) to the active PC from any process, including the
 /// share extension: pairing record from the App Group, identity from the shared keychain.
 public struct DataChannelClient: Sendable {
     private let store: PairedPCStore
     private let identityStore: DeviceIdentityStore
     private let role: Fenpo_V1_SessionRole
+    private let accepts: (@Sendable (PairedPCRecord) -> Bool)?
 
     /// Creates the client.
     /// - Parameters:
     ///   - store: Where the pairing is.
     ///   - identityStore: Where this phone's certificate is.
     ///   - role: Which part of the app opens the sessions; every extension names itself.
-    public init(store: PairedPCStore = PairedPCStore(), identityStore: DeviceIdentityStore = DeviceIdentityStore(), role: Fenpo_V1_SessionRole = .app) {
+    ///   - accepts: For a client that is meant for one PC: whether the active PC is that one. While it
+    ///     is not, nothing connects.
+    public init(store: PairedPCStore = PairedPCStore(), identityStore: DeviceIdentityStore = DeviceIdentityStore(), role: Fenpo_V1_SessionRole = .app, accepts: (@Sendable (PairedPCRecord) -> Bool)? = nil) {
         self.store = store
         self.identityStore = identityStore
         self.role = role
+        self.accepts = accepts
+    }
+
+    /// The PC this client connects to now: the active one, if it is meant for that one.
+    var activePCID: String? {
+        store.load().flatMap { accepts?($0) == false ? nil : $0.pcID }
     }
 
     /// What this phone says in its `Hello`.
@@ -68,14 +80,17 @@ public struct DataChannelClient: Sendable {
         LocalDevice.makeHello(role: role)
     }
 
-    /// Connects to the paired PC at whichever address answers first and exchanges `Hello`.
+    /// Connects to the active PC at whichever address answers first and exchanges `Hello`.
     /// - Parameter found: PCs Bonjour sees now; the paired one's services are tried like its
     ///   addresses. Empty in the extensions, which do not browse.
-    /// - Throws: A `DataChannelError`, or `FenpoActionError.notPaired` or `.paused`.
+    /// - Throws: A `DataChannelError`, or `FenpoActionError.notPaired`, `.pcChanged` or `.paused`.
     @MainActor
     public func connect(found: [FoundPC] = []) async throws -> DataChannel {
         guard let record = store.load() else {
             throw FenpoActionError.notPaired
+        }
+        guard accepts?(record) != false else {
+            throw FenpoActionError.pcChanged
         }
         guard !ConnectionPause().isOn else {
             throw FenpoActionError.paused
@@ -120,19 +135,19 @@ public struct DataChannelClient: Sendable {
         }
         let session = try Handshake.negotiate(local: hello, remote: answer)
         if let endpoint = connection.endpoint {
-            return DataChannel(connection: connection, session: session, sequencer: sequencer, endpoint: endpoint)
+            return DataChannel(pcID: record.pcID, connection: connection, session: session, sequencer: sequencer, endpoint: endpoint)
         }
         guard let endpoint = await connection.remoteEndpoint else {
             throw FenpoActionError.notConnected
         }
         remember(endpoint, for: record)
-        return DataChannel(connection: connection, session: session, sequencer: sequencer, endpoint: endpoint)
+        return DataChannel(pcID: record.pcID, connection: connection, session: session, sequencer: sequencer, endpoint: endpoint)
     }
 
     /// Keeps an address Bonjour led to, now that the PC there has proved who it is.
     private func remember(_ endpoint: Endpoint, for record: PairedPCRecord) {
         // The pairing may have changed while connecting.
-        guard var current = store.load(), current.pcID == record.pcID, current.certificateSHA256 == record.certificateSHA256 else {
+        guard var current = store.list()[record.pcID], current.certificateSHA256 == record.certificateSHA256 else {
             return
         }
         current.endpoints = PCAddresses.adding(endpoint, to: current.endpoints)
@@ -150,6 +165,9 @@ public struct DataChannelClient: Sendable {
     public func openStream(to endpoint: Endpoint) async throws -> TLSControlConnection {
         guard let record = store.load() else {
             throw FenpoActionError.notPaired
+        }
+        guard accepts?(record) != false else {
+            throw FenpoActionError.pcChanged
         }
         let identity = try identityStore.loadOrCreate()
         let connection = TLSControlConnection(endpoint: endpoint, pinnedServerSHA256: record.certificateSHA256, identity: identity)

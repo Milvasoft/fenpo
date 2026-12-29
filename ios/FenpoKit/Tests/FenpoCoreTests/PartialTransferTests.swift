@@ -158,6 +158,29 @@ struct PartialTransferStoreTests {
         #expect(try again.open(offer()).resumeFrom == 0)
     }
 
+    @Test
+    func aPausedTransferBelongsToItsPC() throws {
+        let store = PartialTransferStore(folder: folder)
+        defer {
+            try? FileManager.default.removeItem(at: folder)
+        }
+        try append([1, 2, 3], to: try store.open(offer(), from: "a").files[0])
+        store.hold("7F3A", since: Date())
+        #expect(store.held(from: "b").isEmpty)
+        #expect(store.held(from: "a").count == 1)
+        // Another PC does not go on with it, whatever id it uses.
+        #expect(try store.open(offer(), from: "a").resumeFrom == 3)
+        #expect(try store.open(offer(), from: "b").resumeFrom == 0)
+
+        // From a version that knew one PC only.
+        try append([1, 2, 3], to: try store.open(offer(id: "9C"), from: nil).files[0])
+        store.hold("9C", since: Date())
+        #expect(store.held(from: "a").map(\.id) == ["9C"])
+        #expect(store.held(from: "b").isEmpty)
+        store.discardAll(from: "a")
+        #expect(store.held(from: "a").isEmpty)
+    }
+
     /// The PC repeats an offer when it did not hear that the user cancelled.
     @Test
     func aCancelledTransferStaysCancelledForAnHour() throws {

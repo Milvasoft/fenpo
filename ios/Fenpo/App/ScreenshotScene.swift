@@ -16,6 +16,9 @@ enum ScreenshotScene: String {
     case homePairingRemoved = "home-pairing-removed"
     /// Home while the PC does not answer.
     case homeUnreachable = "home-unreachable"
+    /// Home and Settings with two paired PCs.
+    case homeSeveralPCs = "home-several-pcs"
+    case settingsSeveralPCs = "settings-several-pcs"
     case transfers
     case pc
     case settings
@@ -51,13 +54,13 @@ enum ScreenshotScene: String {
     func makeModel() -> AppModel {
         let model = AppModel(session: makeSession())
         switch self {
-        case .home, .homeUnpaired, .homeBluetoothOtherPC, .homeBluetoothLost, .homePairingRemoved, .homeUnreachable:
+        case .home, .homeUnpaired, .homeBluetoothOtherPC, .homeBluetoothLost, .homePairingRemoved, .homeUnreachable, .homeSeveralPCs:
             model.selectedTab = .home
         case .transfers:
             model.selectedTab = .transfers
         case .pc:
             model.selectedTab = .pc
-        case .settings, .developer:
+        case .settings, .settingsSeveralPCs, .developer:
             model.selectedTab = .settings
         case .scan:
             model.pairingEntry = .scan
@@ -114,6 +117,8 @@ enum ScreenshotScene: String {
             snapshot.links = .none
             snapshot.pairingRemovedOnPC = true
             return SampleSession(snapshot: snapshot)
+        case .homeSeveralPCs, .settingsSeveralPCs:
+            return SampleSession(snapshot: SampleSession.severalPCs())
         case .commandsEmpty:
             var snapshot = SampleSession.pairedSnapshot()
             snapshot.commands = []

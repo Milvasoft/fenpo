@@ -345,7 +345,11 @@ final class AppModel {
 
     /// Reloads the session state.
     func refresh() async {
+        let lastPC = snapshot.pc?.id
         snapshot = await session.snapshot()
+        if let lastPC, lastPC != snapshot.pc?.id {
+            leftPC()
+        }
         if let camera {
             cameraState = camera.state
         }
@@ -570,14 +574,53 @@ final class AppModel {
         await refresh()
     }
 
-    /// Forgets the paired PC.
-    func unpair() async {
+    /// Forgets a paired PC; the others stay.
+    func unpair(_ pc: PairedPC) async {
         do {
-            try await session.unpair()
+            try await session.unpair(pc.id)
         } catch {
             log.error("Unpair failed: \(error.localizedDescription)")
         }
         await refresh()
+    }
+
+    /// The menu behind the PC's name; `nil` while there is nothing to choose.
+    var pcChoice: PCChoice? {
+        guard snapshot.pcs.count > 1 else {
+            return nil
+        }
+        return PCChoice(pcs: snapshot.pcs, use: { [weak self] in self?.use($0) }, add: { [weak self] in self?.pairingEntry = .scan })
+    }
+
+    /// The PC to use next, while the user is asked whether a running transfer may stop.
+    var pcToConfirm: PairedPC?
+
+    /// Goes to another paired PC; asks first when a transfer would stop.
+    func use(_ pc: PairedPC) {
+        guard pc.id != snapshot.pc?.id else {
+            return
+        }
+        guard !snapshot.stopsTransfersOnChange else {
+            pcToConfirm = pc
+            return
+        }
+        Task { await change(to: pc) }
+    }
+
+    /// Leaves the active PC and connects to this one.
+    func change(to pc: PairedPC) async {
+        await session.use(pc.id)
+        await refresh()
+        if snapshot.pc?.id == pc.id {
+            show(Toast(message: "pcs.toast.using \(pc.name)", isError: false))
+        }
+    }
+
+    /// Another PC is the active one: closes what showed or controlled the last one.
+    private func leftPC() {
+        isPCScreenOpen = false
+        isCameraReadyPresented = false
+        pcPath.removeAll { $0 != .notes }
     }
 
     /// Sends the phone's clipboard to the PC. Reading it may show the iOS paste prompt.
@@ -751,8 +794,10 @@ final class AppModel {
     }
 
     /// Sends picked or shared files to the PC and removes the temporary copies afterwards.
-    /// - Parameter urls: Local files.
-    func sendFiles(_ urls: [URL]) {
+    /// - Parameters:
+    ///   - urls: Local files.
+    ///   - pcID: The PC that was the active one when they were picked; loading them can take a while.
+    func sendFiles(_ urls: [URL], to pcID: String? = nil) {
         guard !urls.isEmpty else {
             return
         }
@@ -762,6 +807,9 @@ final class AppModel {
                     for url in urls {
                         try? FileManager.default.removeItem(at: url)
                     }
+                }
+                guard pcID == nil || pcID == self.snapshot.pc?.id else {
+                    throw FenpoActionError.pcChanged
                 }
                 let files = try urls.map(OutgoingFile.init(fileAt:))
                 try await self.actions.sendFiles(files)

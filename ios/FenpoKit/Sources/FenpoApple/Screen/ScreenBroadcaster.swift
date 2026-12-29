@@ -169,6 +169,7 @@ final class ScreenChannel {
 
     private let wifi = WiFiChannel(client: DataChannelClient(role: .broadcast))
     private var sender: MediaSender?
+    private var watch: Task<Void, Never>?
     private var streamID = ""
     private let onStop: (String) -> Void
     private let keyFrame: () -> Void
@@ -185,6 +186,21 @@ final class ScreenChannel {
         try await wifi.connectIfNeeded()
         guard wifi.session?.supports(.screenMirror) == true else {
             throw Unsupported()
+        }
+        // The app cannot reach into this process: a broadcast ends by itself when the user goes to
+        // another PC.
+        watch = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard let self, !Task.isCancelled else {
+                    return
+                }
+                if wifi.state == .connected, wifi.activePCID != wifi.pcID {
+                    await report(.stopped)
+                    onStop("another PC")
+                    return
+                }
+            }
         }
     }
 
@@ -217,6 +233,8 @@ final class ScreenChannel {
     }
 
     func close() {
+        watch?.cancel()
+        watch = nil
         sender?.close()
         sender = nil
         wifi.disconnect()

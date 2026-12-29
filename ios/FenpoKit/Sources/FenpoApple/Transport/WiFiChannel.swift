@@ -33,6 +33,9 @@ public final class WiFiChannel {
         }
     }
 
+    /// The PC this connection leads to; `nil` without one.
+    public private(set) var pcID: String?
+
     /// What the PC agreed to on this connection.
     public private(set) var session: NegotiatedSession?
 
@@ -84,11 +87,22 @@ public final class WiFiChannel {
         client
     }
 
-    /// Connects when not connected yet.
+    /// The PC this channel connects to now. Another one than `pcID` when the user changed it meanwhile.
+    public var activePCID: String? {
+        client.activePCID
+    }
+
+    /// Connects when not connected yet. A connection to a PC that is not the active one any more is
+    /// closed first.
     public func connectIfNeeded() async throws {
         switch state {
         case .connected:
-            return
+            guard activePCID != pcID else {
+                return
+            }
+            log.info("Another PC is the active one now")
+            disconnect()
+            try await connectIfNeeded()
         case .connecting:
             while state == .connecting {
                 try await Task.sleep(for: .milliseconds(100))
@@ -103,12 +117,13 @@ public final class WiFiChannel {
             do {
                 let channel = try await client.connect(found: foundPCs())
                 let way = await channel.connection.way
-                guard attempt == generation else {
+                guard attempt == generation, activePCID == channel.pcID else {
                     await channel.connection.cancel()
                     throw FenpoActionError.notConnected
                 }
                 isForgottenByPC = false
                 lastFailures = nil
+                pcID = channel.pcID
                 connection = channel.connection
                 session = channel.session
                 self.way = way
@@ -146,7 +161,7 @@ public final class WiFiChannel {
         closed()
     }
 
-    /// A new pairing replaced the old one: closes the connection and forgets what the PC before said.
+    /// A new pairing, or another PC is the active one: closes the connection and forgets what the PC before said.
     public func pairingChanged() {
         isForgottenByPC = false
         disconnect()
@@ -370,6 +385,7 @@ public final class WiFiChannel {
             }
         }
         connection = nil
+        pcID = nil
         session = nil
         endpoint = nil
         state = .idle

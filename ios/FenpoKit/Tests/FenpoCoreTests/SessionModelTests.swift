@@ -23,7 +23,7 @@ struct SessionModelTests {
         let session = SampleSession()
         #expect(await session.snapshot().isConnected)
 
-        try await session.unpair()
+        try await session.unpair("sample-pc")
         let snapshot = await session.snapshot()
         #expect(snapshot.pc == nil)
         #expect(!snapshot.isConnected)
