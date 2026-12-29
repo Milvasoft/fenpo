@@ -66,9 +66,13 @@ data class ConnectionSnapshot(
             when {
                 // Bluetooth that answers proves the pairing: its messages are sealed with the pairing's key.
                 notPaired && !connected -> ConnectionProblem.NOT_PAIRED
+
                 nearbyDevicesOff -> ConnectionProblem.NEARBY_DEVICES_OFF
+
                 bluetooth == LinkState.BOND_LOST -> ConnectionProblem.BOND_LOST
+
                 silent && !connected -> ConnectionProblem.NO_ANSWER
+
                 else -> null
             }
 

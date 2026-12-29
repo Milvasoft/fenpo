@@ -59,8 +59,7 @@ class RetryPaceTest {
         }
 
     @Test
-    fun aSilentPcGetsALongerWait() =
-        runTest { assertEquals(RetryPace.AFTER_SILENCE, waited(RetryPace.AFTER_SILENCE)) }
+    fun aSilentPcGetsALongerWait() = runTest { assertEquals(RetryPace.AFTER_SILENCE, waited(RetryPace.AFTER_SILENCE)) }
 
     @Test
     fun quietComesAfterTheLimitAndGoesWithAConnectionOrARestart() =

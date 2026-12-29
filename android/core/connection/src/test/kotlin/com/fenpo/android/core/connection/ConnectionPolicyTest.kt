@@ -59,8 +59,7 @@ class ConnectionPolicyTest {
         check(ConnectionDecision.START_SERVICE, ConnectionEvent.APP_OPENED, onlyInApp.copy(nearbyAllowed = true))
 
     @Test
-    fun closingTheAppLeavesTheServiceAlone() =
-        check(ConnectionDecision.NOTHING, ConnectionEvent.APP_CLOSED, service)
+    fun closingTheAppLeavesTheServiceAlone() = check(ConnectionDecision.NOTHING, ConnectionEvent.APP_CLOSED, service)
 
     @Test
     fun disappearedNeverStops() {
