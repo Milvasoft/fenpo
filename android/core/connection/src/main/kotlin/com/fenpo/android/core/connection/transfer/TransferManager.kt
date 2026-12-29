@@ -64,9 +64,11 @@ import java.io.IOException
 import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -125,6 +127,9 @@ class TransferManager
         /** Changes with every [run], `null` in between: a transfer does not wait for another PC. */
         private val currentRun = MutableStateFlow<Any?>(null)
 
+        /** While [leave] tells the PC, nothing new starts. */
+        @Volatile private var leaving = false
+
         /** Transfers in progress, for the Transfers tab and the notification. */
         val active: StateFlow<List<ActiveTransfer>> = _active.asStateFlow()
 
@@ -173,11 +178,23 @@ class TransferManager
             val fetch = fetches.remove(id)
             val before = arrived[id]
             when {
-                receivers[id]?.trySend(offer)?.isSuccess == true -> Unit
-                id in unwanted -> decline(id, "not wanted any more")
-                fetch != null -> jobs[id] = scope.launch { receiveFetch(offer, fetch) }
+                leaving -> decline(id, "disconnecting")
                 before != null && before.isFor(offer) -> scope.launch { receiveOnce(id, before, resume = true) }
+                id in unwanted || cancelledLately(id) -> decline(id, "not wanted any more")
+                receivers[id]?.trySend(offer)?.isSuccess == true -> Unit
+                fetch != null -> jobs[id] = scope.launch { receiveFetch(offer, fetch) }
                 else -> jobs[id] = scope.launch { receive(offer) }
+            }
+        }
+
+        /**
+         * The PC repeats an offer when it did not hear that the user cancelled here. The history knows
+         * it also after Fenpo was restarted.
+         */
+        private suspend fun cancelledLately(id: String): Boolean {
+            val since = Instant.now().minusSeconds(REMEMBERED.inWholeSeconds)
+            return history.records.first().any {
+                it.id == id && it.incoming && it.outcome == TransferOutcome.CANCELLED && it.at > since
             }
         }
 
@@ -195,7 +212,7 @@ class TransferManager
             destinationPath: String = "",
         ): SendResult {
             if (uris.isEmpty()) return SendResult.NOTHING_TO_SEND
-            if (!messenger.connected) return SendResult.NOT_CONNECTED
+            if (leaving || !messenger.connected) return SendResult.NOT_CONNECTED
             if (Capability.CAPABILITY_FILE_TRANSFER !in messenger.capabilities.value) return SendResult.UNSUPPORTED
             if (!messenger.wifiOpen) return SendResult.NEEDS_WIFI
             val files = withContext(Dispatchers.IO) { uris.mapNotNull { OutgoingFile.open(context, it) } }
@@ -207,17 +224,23 @@ class TransferManager
 
         /** Sends one new photo or video for the photo backup, without showing it among the transfers. */
         internal suspend fun backUp(file: OutgoingFile): Ending {
+            if (leaving) {
+                // The connection ends any moment and takes the caller with it.
+                delay(LEAVE_LIMIT * 2)
+                return Ending.BROKEN
+            }
             val id = UUID.randomUUID().toString()
             val offer = offerOf(id, listOf(file)).copy(purpose = TransferPurpose.TRANSFER_PURPOSE_PHOTO_BACKUP)
             val sending = scope.async { sendResuming(offer, listOf(file), onWaiting = {}, onBytes = {}) }
             jobs[id] = sending
             return try {
-                sending.await()
+                // Ended by [leave]: the photo is still wanted.
+                sending.await().takeUnless { it == Ending.CANCELLED && id in unwanted } ?: Ending.BROKEN
             } catch (e: CancellationException) {
                 // Turned off here, or cancelled on the PC.
                 if (!currentCoroutineContext().isActive) cancel(id)
                 currentCoroutineContext().ensureActive()
-                Ending.CANCELLED
+                if (id in unwanted) Ending.BROKEN else Ending.CANCELLED
             } catch (e: Exception) {
                 Log.w(TAG, "Backing up $id failed: ${e.message}")
                 Ending.FAILED
@@ -265,8 +288,30 @@ class TransferManager
         /** Stops a transfer from this side, e.g. the notification's "Cancel". */
         fun cancel(id: String) {
             unwanted[id] = Unit
-            scope.launch { messenger.send(Envelope.Body.TransferCancel(TransferCancel(transfer_id = id))) }
+            scope.launch { tellCancelled(id) }
             jobs.remove(id)?.cancel()
+        }
+
+        private suspend fun tellCancelled(id: String) =
+            messenger.send(Envelope.Body.TransferCancel(TransferCancel(transfer_id = id)))
+
+        /**
+         * Ends all transfers, also those that wait, because the user disconnects or removes the PC.
+         * Returns once the PC was told, so call it while the connection is still open.
+         */
+        suspend fun leave() {
+            leaving = true
+            try {
+                val running = jobs.filterValues { it.isActive }.keys.toList()
+                running.forEach { id ->
+                    unwanted[id] = Unit
+                    jobs.remove(id)?.cancel()
+                }
+                val telling = scope.launch { running.forEach { tellCancelled(it) } }
+                if (withTimeoutOrNull(LEAVE_LIMIT) { telling.join() } == null) telling.cancel()
+            } finally {
+                leaving = false
+            }
         }
 
         private suspend fun sendFiles(
@@ -367,7 +412,8 @@ class TransferManager
                 val ending =
                     try {
                         messenger.openDataConnection(accept.data_port)?.use { data ->
-                            data.closingWhenCancelled {
+                            // Without the session nobody says that the PC is gone, and a write waits very long.
+                            data.closingAfter({ messenger.sessions.first { it[LinkPath.WIFI] !== session } }) {
                                 val header = TransferStreamHeader(transfer_id = id, offset = accept.resume_from)
                                 TransferStream.writeHeader(data.sink, header)
                                 write(files, start, accept.resume_from, data, onBytes)
@@ -452,6 +498,8 @@ class TransferManager
             var outcome = TransferOutcome.FAILED
             // The transfer was shown as failed already and nothing happened since.
             var silent = false
+            // An offer that came when everything was here: the PC did not hear that.
+            var unanswered: TransferOffer? = null
 
             suspend fun end() {
                 if (silent) return
@@ -464,18 +512,18 @@ class TransferManager
             try {
                 while (true) {
                     val (ending, repeated) = receiveUntilOffered(id, download, offer.can_resume, offers)
-                    if (ending == Ending.COMPLETED) {
-                        outcome = TransferOutcome.COMPLETED
-                        arrived[id] = download
+                    if (download.complete) {
+                        unanswered = repeated
                         break
                     }
                     if (ending != Ending.BROKEN) break
                     setWaiting(id, true)
                     val next =
                         repeated
-                            ?: withTimeoutOrNull(SHOWN_WAITING) { offers.receive() }
+                            ?: offers.receiveInThisRun(SHOWN_WAITING)
                             ?: run {
-                                // The PC has given up by now. If it comes back after all, the bytes are still here.
+                                // The PC has given up by now, or the connection was turned off. If the PC comes
+                                // back after all, the bytes are still here.
                                 end()
                                 withTimeoutOrNull(KEPT_WAITING) { offers.receive() }
                             }
@@ -512,9 +560,26 @@ class TransferManager
                 receivers.remove(id, offers)
                 jobs.remove(id)
                 withContext(NonCancellable) {
-                    if (outcome != TransferOutcome.COMPLETED) download.discard()
+                    if (download.complete) {
+                        outcome = TransferOutcome.COMPLETED
+                        arrived[id] = download
+                    } else {
+                        download.discard()
+                    }
                     end()
+                    if (download.complete) (unanswered ?: offers.tryReceive().getOrNull())?.let { onOffer(it) }
                 }
+            }
+        }
+
+        /** @return `null` when nothing came within [limit] or the connection was turned off. */
+        private suspend fun Channel<TransferOffer>.receiveInThisRun(limit: Duration): TransferOffer? {
+            val run = currentRun.value ?: return null
+            return withTimeoutOrNull(limit) {
+                select {
+                    onReceive { it }
+                    async { currentRun.first { it !== run } }.onAwait { null }
+                }.also { coroutineContext.cancelChildren() }
             }
         }
 
@@ -547,26 +612,26 @@ class TransferManager
             download: Download,
             resume: Boolean,
         ): Ending {
-            val from = download.bytes
+            val from = download.resumeFrom()
             try {
                 val accept = TransferAccept(transfer_id = id, accepted = true, data_port = 0, resume_from = from)
                 messenger.send(Envelope.Body.TransferAccept(accept))
                 // The PC fails the transfer when the phone has not connected within 30 s.
                 val data =
                     withTimeout(CONNECT_TIMEOUT) { messenger.openDataConnection(0) } ?: throw IOException("No Wi-Fi")
-                val told =
-                    data.use {
-                        data.closingWhenCancelled {
-                            data.setReadTimeout(READ_TIMEOUT)
-                            TransferStream.writeHeader(data.sink, TransferStreamHeader(transfer_id = id, offset = from))
-                            download.receive(data.source) { progress(id, it, report = true) }
-                            report(id, TransferState.TRANSFER_STATE_COMPLETED, download.bytes)
-                        }
+                data.use {
+                    data.closingAfter {
+                        data.setReadTimeout(READ_TIMEOUT)
+                        TransferStream.writeHeader(data.sink, TransferStreamHeader(transfer_id = id, offset = from))
+                        download.receive(data.source) { progress(id, it, report = true) }
+                        report(id, TransferState.TRANSFER_STATE_COMPLETED, download.bytes)
                     }
-                // Not told that everything is there, the PC offers it again and hears it then.
-                return if (told || !resume) Ending.COMPLETED else Ending.BROKEN
+                }
+                return Ending.COMPLETED
             } catch (e: Exception) {
                 currentCoroutineContext().ensureActive()
+                // Not told that everything is there, the PC offers it again and hears it then.
+                if (download.complete) return Ending.COMPLETED
                 Log.w(TAG, "Receiving $id stopped after ${download.bytes} bytes: ${e.message}")
                 if (resume && e !is TransferFailure) return Ending.BROKEN
                 report(id, TransferState.TRANSFER_STATE_FAILED)
@@ -583,15 +648,23 @@ class TransferManager
                 Envelope.Body.TransferProgress(TransferProgress(transfer_id = id, bytes_done = bytes, state = state)),
             )
 
-        /** Runs [block]; a blocking read or write does not see cancellation, closing the socket ends it. */
-        private suspend fun <T> DataConnection.closingWhenCancelled(block: suspend () -> T): T =
+        /**
+         * Runs [block] and cuts the connection when that is cancelled or [end] returns: a blocking
+         * read or write notices nothing else.
+         */
+        private suspend fun <T> DataConnection.closingAfter(
+            end: suspend () -> Unit = { awaitCancellation() },
+            block: suspend () -> T,
+        ): T =
             coroutineScope {
-                val closer = launch { awaitCancellation() }
-                closer.invokeOnCompletion { close() }
+                val finished = AtomicBoolean()
+                val cutter = launch { end() }
+                cutter.invokeOnCompletion { if (!finished.get()) abort() }
                 try {
                     withContext(Dispatchers.IO) { block() }
                 } finally {
-                    closer.cancel()
+                    finished.set(true)
+                    cutter.cancel()
                 }
             }
 
@@ -734,6 +807,10 @@ class TransferManager
             val CONNECT_TIMEOUT = 30.seconds
             val READ_TIMEOUT = 30.seconds
             val REPORT_WAIT = 2.seconds
+            val LEAVE_LIMIT = 1.seconds
+
+            /** As long as the PC may offer a transfer again. */
+            val REMEMBERED = 1.hours
 
             // The PC gives up after ten minutes without a new byte; what arrived is kept for an hour in all.
             val SHOWN_WAITING = 11.minutes

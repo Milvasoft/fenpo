@@ -78,6 +78,8 @@ class PcLinkSetup
          */
         suspend fun forget() =
             withContext(NonCancellable) {
+                // With the pairing the connection goes, and the PC could not be told any more.
+                starter.leave()
                 pairedPcRepository.clear()
                 starter.pairingChanged()
                 attempt("remove the association") { association.forgetAllBut(null, null) }

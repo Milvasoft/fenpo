@@ -41,6 +41,9 @@ internal class Download(
     var bytes = 0L
         private set
 
+    /** Every file is here, whole and visible for other apps. */
+    val complete: Boolean get() = next == offer.files.size
+
     /** The first file, once everything arrived. */
     val firstUri: Uri? get() = written.firstOrNull()
 
@@ -48,6 +51,19 @@ internal class Download(
     fun isFor(again: TransferOffer): Boolean = again.files.map(::content) == offer.files.map(::content)
 
     private fun content(file: FileInfo) = Triple(file.name, file.size, file.sha256)
+
+    /**
+     * Where the sender goes on, for the answer to its offer. Starts over when the file that was being
+     * written is gone or not as long as it was, e.g. because the user deleted it.
+     */
+    fun resumeFrom(): Long {
+        val partial = written.getOrNull(next)
+        if (partial != null && length(partial) != inFile) discard()
+        return bytes
+    }
+
+    private fun length(uri: Uri): Long? =
+        runCatching { context.contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize } }.getOrNull()
 
     /**
      * Writes everything after [bytes] from [source].
@@ -62,7 +78,7 @@ internal class Download(
             val file = offer.files[next]
             val uri = written.getOrNull(next) ?: create(file).also { written += it }
             val output =
-                context.contentResolver.openOutputStream(uri, if (inFile == 0L) "w" else "wa")
+                storing { context.contentResolver.openOutputStream(uri, if (inFile == 0L) "w" else "wa") }
                     ?: throw TransferFailure("Cannot write $uri")
             Kept(output.sink(), onBytes).buffer().use { sink ->
                 TransferStream.copyExactly(source, sink, file.size - inFile)
@@ -97,17 +113,28 @@ internal class Download(
             byteCount: Long,
         ) {
             val chunk = source.readByteArray(byteCount)
-            try {
-                super.write(Buffer().write(chunk), byteCount)
-            } catch (e: IOException) {
-                throw TransferFailure("Cannot write the file", e)
-            }
+            storing { super.write(Buffer().write(chunk), byteCount) }
             digest.update(chunk)
             inFile += byteCount
             bytes += byteCount
             onBytes(bytes)
         }
+
+        override fun flush() = storing { super.flush() }
+
+        override fun close() = storing { super.close() }
     }
+
+    /**
+     * The phone's storage refuses in many ways (no room, the file gone, no access), and none of them
+     * is the connection's fault.
+     */
+    private inline fun <T> storing(block: () -> T): T =
+        try {
+            block()
+        } catch (e: Exception) {
+            throw TransferFailure("Cannot write to Downloads", e)
+        }
 
     private fun create(file: FileInfo): Uri {
         val values =
@@ -117,13 +144,13 @@ internal class Download(
                 put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/$FOLDER")
                 put(MediaStore.Downloads.IS_PENDING, 1)
             }
-        return context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+        return storing { context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) }
             ?: throw TransferFailure("No room in Downloads")
     }
 
     private fun publish(uri: Uri) {
         val values = ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }
-        context.contentResolver.update(uri, values, null, null)
+        storing { context.contentResolver.update(uri, values, null, null) }
     }
 
     private fun newDigest() = MessageDigest.getInstance("SHA-256")

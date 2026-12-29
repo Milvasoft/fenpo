@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okio.ByteString
 import java.net.InetSocketAddress
+import java.net.Socket
 import java.security.SecureRandom
 import javax.net.SocketFactory
 import javax.net.ssl.SSLContext
@@ -34,7 +35,7 @@ public class TlsConnector(
         endpoint: Endpoint,
         pinnedCertificateSha256: ByteString,
         socketFactory: SocketFactory = SocketFactory.getDefault(),
-    ): EnvelopeConnection = EnvelopeConnection(handshake(endpoint, pinnedCertificateSha256, socketFactory))
+    ): EnvelopeConnection = EnvelopeConnection(handshake(endpoint, pinnedCertificateSha256, socketFactory).first)
 
     /**
      * Connects to [endpoint] for a file transfer data connection (transfer.proto): the same pinned
@@ -44,13 +45,17 @@ public class TlsConnector(
         endpoint: Endpoint,
         pinnedCertificateSha256: ByteString,
         socketFactory: SocketFactory = SocketFactory.getDefault(),
-    ): DataConnection = DataConnection(handshake(endpoint, pinnedCertificateSha256, socketFactory))
+    ): DataConnection {
+        val (socket, tcp) = handshake(endpoint, pinnedCertificateSha256, socketFactory)
+        return DataConnection(socket, tcp)
+    }
 
+    /** @return the TLS socket and the TCP socket below it. */
     private suspend fun handshake(
         endpoint: Endpoint,
         pinnedCertificateSha256: ByteString,
         socketFactory: SocketFactory,
-    ): SSLSocket =
+    ): Pair<SSLSocket, Socket> =
         withContext(Dispatchers.IO) {
             val context = SSLContext.getInstance(TLS_1_3)
             context.init(
@@ -68,7 +73,7 @@ public class TlsConnector(
                 socket.useClientMode = true
                 socket.soTimeout = handshakeTimeout.inWholeMilliseconds.toInt()
                 socket.startHandshake()
-                socket
+                socket to raw
             } catch (e: Exception) {
                 runCatching { raw.close() }
                 throw e

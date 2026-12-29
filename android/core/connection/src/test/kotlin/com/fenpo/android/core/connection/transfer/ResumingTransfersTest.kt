@@ -31,7 +31,10 @@ import com.fenpo.protocol.v1.TransferAccept
 import com.fenpo.protocol.v1.TransferOffer
 import com.fenpo.protocol.v1.TransferProgress
 import com.fenpo.protocol.v1.TransferState
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -45,7 +48,9 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.shadows.ShadowStatFs
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
 import kotlin.random.Random
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -79,6 +84,7 @@ class ResumingTransfersTest {
         Robolectric.buildContentProvider(FakeDownloads::class.java).create(info)
         FakeDownloads.folder = File(context.cacheDir, "downloads").apply { mkdirs() }
         FakeDownloads.deleted.clear()
+        FakeDownloads.refuses = false
     }
 
     /** Opens a Wi-Fi session to [server]; [onSent] sees everything the phone sends. */
@@ -298,6 +304,202 @@ class ResumingTransfersTest {
             }
         }
 
+    /** A PC whose data connections break after the first 250 000 bytes, once. */
+    private fun breakingOnce(offsets: MutableList<Long> = CopyOnWriteArrayList()) =
+        TestTls.startDataServer(pc) { data ->
+            val header = TransferStream.readHeader(data.source)
+            val first = offsets.isEmpty()
+            offsets += header.offset
+            val from = header.offset.toInt()
+            data.sink.write(all, from, (if (first) 250_000 else all.size) - from)
+            data.sink.flush()
+        }
+
+    private suspend fun untilWaiting() =
+        withTimeout(20.seconds) { manager.active.first { list -> list.any { it.waiting } } }
+
+    private suspend fun record() = withTimeout(20.seconds) { history.records.first { it.isNotEmpty() } }.first()
+
+    private suspend fun until(condition: () -> Boolean) = withTimeout(20.seconds) { while (!condition()) delay(10) }
+
+    private val answers get() = fromPhone.filterIsInstance<Envelope.Body.TransferAccept>().map { it.value }
+
+    @Test
+    fun aStorageThatRefusesIsNotABrokenConnection() =
+        runBlocking {
+            FakeDownloads.refuses = true
+            breakingOnce().use { server ->
+                connect(server)
+                val handler = launch(Dispatchers.Default) { manager.run() }
+                messenger.awaitListener()
+                fromPc(Envelope.Body.TransferOffer(offer))
+                assertEquals(TransferOutcome.FAILED, record().outcome)
+                assertEquals(1, fromPhone.count { it.failed }, "The PC hears it at once")
+                handler.cancel()
+            }
+        }
+
+    @Test
+    fun startsOverWhenTheHalfFileIsGone() =
+        runBlocking {
+            val offsets = CopyOnWriteArrayList<Long>()
+            breakingOnce(offsets).use { server ->
+                connect(server)
+                val handler = launch(Dispatchers.Default) { manager.run() }
+                messenger.awaitListener()
+                fromPc(Envelope.Body.TransferOffer(offer))
+                untilWaiting()
+                FakeDownloads.folder
+                    .listFiles()!!
+                    .maxBy { it.name.toLong() }
+                    .delete()
+                fromPc(Envelope.Body.TransferOffer(offer))
+                assertEquals(TransferOutcome.COMPLETED, record().outcome)
+                assertEquals(listOf(0L, 0L), offsets)
+                assertEquals(listOf(0L, 0L), answers.map { it.resume_from })
+                handler.cancel()
+            }
+        }
+
+    @Test
+    fun everythingHereIsCompletedAlsoWhenThePcDoesNotHearIt() =
+        runBlocking {
+            TestTls
+                .startDataServer(pc) { data ->
+                    val header = TransferStream.readHeader(data.source)
+                    data.sink.write(all, header.offset.toInt(), all.size - header.offset.toInt())
+                    data.sink.flush()
+                }.use { server ->
+                    var deaf = true
+                    connect(server) { body ->
+                        val completed =
+                            body is Envelope.Body.TransferProgress &&
+                                body.value.state == TransferState.TRANSFER_STATE_COMPLETED
+                        if (completed && deaf) throw IOException("Broken pipe")
+                    }
+                    val handler = launch(Dispatchers.Default) { manager.run() }
+                    messenger.awaitListener()
+                    fromPc(Envelope.Body.TransferOffer(offer))
+                    assertEquals(TransferOutcome.COMPLETED, record().outcome)
+                    assertTrue(FakeDownloads.deleted.isEmpty())
+
+                    deaf = false
+                    fromPhone.clear()
+                    fromPc(Envelope.Body.TransferOffer(offer))
+                    until {
+                        fromPhone.any {
+                            it is Envelope.Body.TransferProgress &&
+                                it.value.state == TransferState.TRANSFER_STATE_COMPLETED
+                        }
+                    }
+                    assertEquals(all.size.toLong(), answers.single().resume_from)
+                    handler.cancel()
+                }
+        }
+
+    @Test
+    fun aWriteEndsWhenThePcIsGone() =
+        runBlocking {
+            val file = File(context.cacheDir, "big.bin").apply { writeBytes(ByteArray(40_000_000)) }
+            val stuck = CompletableDeferred<Unit>()
+            val released = CountDownLatch(1)
+            TestTls
+                .startDataServer(pc) { data ->
+                    TransferStream.readHeader(data.source)
+                    stuck.complete(Unit)
+                    // Reads nothing more, as a PC that fell asleep.
+                    released.await()
+                }.use { server ->
+                    connect(server) { body ->
+                        if (body !is Envelope.Body.TransferOffer) return@connect
+                        val accept = TransferAccept(transfer_id = body.value.transfer_id, accepted = true)
+                        fromPc(Envelope.Body.TransferAccept(accept))
+                    }
+                    val handler = launch(Dispatchers.Default) { manager.run() }
+                    messenger.awaitListener()
+                    manager.send(listOf(Uri.fromFile(file)))
+                    withTimeout(20.seconds) { stuck.await() }
+                    delay(300)
+                    messenger.onSession(LinkPath.WIFI, null)
+                    untilWaiting()
+                    manager.leave()
+                    assertEquals(TransferOutcome.CANCELLED, record().outcome)
+                    released.countDown()
+                    handler.cancel()
+                }
+        }
+
+    @Test
+    fun turningTheConnectionOffEndsTheWaitAndKeepsTheBytes() =
+        runBlocking {
+            val offsets = CopyOnWriteArrayList<Long>()
+            breakingOnce(offsets).use { server ->
+                connect(server)
+                val first = launch(Dispatchers.Default) { manager.run() }
+                messenger.awaitListener()
+                fromPc(Envelope.Body.TransferOffer(offer))
+                untilWaiting()
+                first.cancelAndJoin()
+                assertEquals(TransferOutcome.FAILED, record().outcome)
+                assertTrue(manager.active.value.isEmpty())
+                assertTrue(FakeDownloads.deleted.isEmpty())
+
+                val second = launch(Dispatchers.Default) { manager.run() }
+                messenger.awaitListener()
+                fromPc(Envelope.Body.TransferOffer(offer))
+                withTimeout(20.seconds) {
+                    history.records.first { it.first().outcome == TransferOutcome.COMPLETED }
+                }
+                assertEquals(listOf(0L, 250_000L), offsets)
+                second.cancel()
+            }
+        }
+
+    @Test
+    fun leavingTellsThePcAndIsRememberedAfterARestart() =
+        runBlocking {
+            breakingOnce().use { server ->
+                connect(server)
+                val handler = launch(Dispatchers.Default) { manager.run() }
+                messenger.awaitListener()
+                fromPc(Envelope.Body.TransferOffer(offer))
+                untilWaiting()
+                manager.leave()
+                val told = fromPhone.filterIsInstance<Envelope.Body.TransferCancel>().map { it.value.transfer_id }
+                assertEquals(listOf(offer.transfer_id), told, "Before the connection closes")
+                assertEquals(TransferOutcome.CANCELLED, record().outcome)
+                until { FakeDownloads.deleted.isNotEmpty() }
+                handler.cancelAndJoin()
+
+                val restarted = TransferManager(context, messenger, history)
+                val again = launch(Dispatchers.Default) { restarted.run() }
+                messenger.awaitListener()
+                fromPhone.clear()
+                fromPc(Envelope.Body.TransferOffer(offer))
+                until { answers.isNotEmpty() }
+                assertEquals(false, answers.single().accepted)
+                again.cancel()
+            }
+        }
+
+    @Test
+    fun aPhotoThatDisconnectingInterruptsIsStillWanted() =
+        runBlocking {
+            val file = File(context.cacheDir, "photo.jpg").apply { writeText("photo") }
+            val offered = CompletableDeferred<Unit>()
+            breakingOnce().use { server ->
+                connect(server) { if (it is Envelope.Body.TransferOffer) offered.complete(Unit) }
+                val handler = launch(Dispatchers.Default) { manager.run() }
+                messenger.awaitListener()
+                val ending = async { manager.backUp(OutgoingFile.open(context, Uri.fromFile(file))!!) }
+                withTimeout(20.seconds) { offered.await() }
+                manager.leave()
+                assertEquals(Ending.BROKEN, withTimeout(20.seconds) { ending.await() })
+                assertEquals(1, fromPhone.count { it is Envelope.Body.TransferCancel })
+                handler.cancel()
+            }
+        }
+
     private val Envelope.Body.failed: Boolean
         get() =
             this is Envelope.Body.TransferProgress &&
@@ -316,7 +518,10 @@ class FakeDownloads : ContentProvider() {
     override fun insert(
         uri: Uri,
         values: ContentValues?,
-    ): Uri = ContentUris.withAppendedId(uri, ++lastId)
+    ): Uri {
+        if (refuses) throw IllegalStateException("Failed to build unique file")
+        return ContentUris.withAppendedId(uri, ++lastId)
+    }
 
     override fun openFile(
         uri: Uri,
@@ -353,5 +558,6 @@ class FakeDownloads : ContentProvider() {
     companion object {
         lateinit var folder: File
         val deleted = CopyOnWriteArrayList<Uri>()
+        var refuses = false
     }
 }

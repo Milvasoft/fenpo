@@ -75,9 +75,14 @@ class ConnectionStarter
         fun disconnect() {
             scope.launch {
                 settingsRepository.setConnectionPaused(true)
-                onEvent(ConnectionEvent.PAUSED)
+                leave()
+                // "Connect now" may have come in between.
+                if (settingsRepository.settings.first().connectionPaused) onEvent(ConnectionEvent.PAUSED)
             }
         }
+
+        /** See [PcConnection.leave]; takes a second at most. */
+        internal suspend fun leave() = connection.get().leave()
 
         /** An association is gone; only the paired PC's own one matters, not an outdated one Fenpo dropped. */
         internal fun associationRemoved(associationId: Int) {

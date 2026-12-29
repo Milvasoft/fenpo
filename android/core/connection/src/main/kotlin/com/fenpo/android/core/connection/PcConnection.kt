@@ -122,6 +122,9 @@ class PcConnection
                 }
         }
 
+        /** Ends the transfers and tells the PC, before [stop] for good: the user disconnects or removes it. */
+        suspend fun leave() = transferManager.leave()
+
         fun stop() {
             job?.cancel()
             messenger.clear()
