@@ -81,6 +81,8 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 76 | 29 Aralık | Bilgisayara sesle yazmak için ayrı bir düğme ve konuşma tanıma eklenmez; iPhone klavyesinin dikte tuşu kullanılır, ekran bunu söyler | Aynı işi mikrofon ve konuşma tanıma izni istemeden, kullanıcının dil ayarıyla yapıyor; Fenpo'nun sesi hiç görmemesi gizlilik sözümüze de uyuyor |
 | 77 | 29 Aralık | Yedeklenemeyen fotoğraf ancak arkasından başka bir fotoğraf gidebildiyse başarısız sayılır; art arda üç hata olursa yedekleme sonraki bağlantıya kadar durur ve hiçbirini saymaz | Bilgisayarın diski doluyken bütün yeni fotoğraflar beşer denemeden sonra kalıcı olarak atlanıyordu |
 | 78 | 29 Aralık | Telefonda iptal edilen aktarımı iPhone bir saat hatırlar ve PC yeniden teklif ederse reddeder; bağlantı kesilirken iptaller en çok bir saniye beklenip gönderilir | Bağlantı yokken iptal edilen dosya, bağlantı gelince kendiliğinden yeniden iniyordu |
+| 79 | 29 Aralık | PC'den gelen numara bildirimle sorulur, dokununca `tel:` açılır; `*` ve `#` içeren kod açılmaz, bildirim bunu söyler | iOS uygulamaların bu kodları çevirmesine izin vermiyor; numara kullanıcı görmeden aranmasın |
+| 80 | 29 Aralık | Kamera ışığı telefondan ve PC'den açılır; her başlangıçta ve kamera değişince kapalıdır. PC'nin sürgüsünden gelen küçük yakınlaştırma adımları yeni anahtar kare istemez | Beklenmedik ışık yanmasın; her adımda anahtar kare görüntüyü bozardı |
 
 ## Açık konular
 

@@ -89,6 +89,7 @@ public enum Handshake {
         .screenMirror,
         .media,
         .pcCommands,
+        .dial,
     ]
 
     /// Builds this device's `Hello`.

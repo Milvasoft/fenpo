@@ -19,6 +19,9 @@ public final class CameraService {
         public var facing: Fenpo_V1_CameraFacing
         public var zoom: Float
         public var zoomPresets: [Float]
+        public var maxZoom: Float
+        public var hasLight: Bool
+        public var isLightOn: Bool
         public var frontAvailable: Bool
         public var isStreaming: Bool
 
@@ -28,6 +31,9 @@ public final class CameraService {
             facing: .back,
             zoom: 1,
             zoomPresets: [0.5, 1, 2],
+            maxZoom: 8,
+            hasLight: true,
+            isLightOn: false,
             frontAvailable: true,
             isStreaming: true
         )
@@ -116,9 +122,22 @@ public final class CameraService {
             return
         }
         pipeline?.setZoom(ratio)
-        // Switching lenses inside the camera changes the picture: start the next frame afresh.
-        encoder?.requestKeyFrame()
+        // Switching lenses inside the camera changes the picture: start the next frame afresh. The small
+        // steps of the PC's slider do not need it.
+        if abs(ratio - current.zoom) > 0.4 {
+            encoder?.requestKeyFrame()
+        }
         current.zoom = ratio
+        state = current
+        sendSettingsChange()
+    }
+
+    /// The light next to the camera.
+    public func setLight(_ isOn: Bool) {
+        guard var current = state, let pipeline else {
+            return
+        }
+        current.isLightOn = pipeline.setLight(isOn)
         state = current
         sendSettingsChange()
     }
@@ -134,6 +153,10 @@ public final class CameraService {
             current.facing = facing
             current.zoom = 1
             current.zoomPresets = capabilities.zoomPresets
+            current.maxZoom = capabilities.maxZoom
+            current.hasLight = capabilities.hasLight
+            // Changing the camera turns the light off.
+            current.isLightOn = false
             pipeline.setZoom(1)
             encoder?.requestKeyFrame()
             state = current
@@ -198,6 +221,9 @@ public final class CameraService {
                 facing: facing,
                 zoom: start.settings.zoom > 0 ? start.settings.zoom : 1,
                 zoomPresets: capabilities.zoomPresets,
+                maxZoom: capabilities.maxZoom,
+                hasLight: capabilities.hasLight,
+                isLightOn: false,
                 frontAvailable: capabilities.frontAvailable,
                 isStreaming: false
             )
@@ -387,6 +413,9 @@ public final class CameraService {
         if settings.zoom > 0 {
             setZoom(settings.zoom)
         }
+        if settings.light != (state?.isLightOn ?? false) {
+            setLight(settings.light)
+        }
         // Center Stage and the microphone are not offered (CapturePipeline keeps Center Stage off);
         // the PC's center_stage and microphone fields are ignored.
         Task {
@@ -400,6 +429,7 @@ public final class CameraService {
         settings.zoom = state?.zoom ?? 1
         settings.microphone = false
         settings.centerStage = false
+        settings.light = state?.isLightOn ?? false
         return settings
     }
 
@@ -421,6 +451,8 @@ public final class CameraService {
         status.video = format
         status.zoomPresets = state?.zoomPresets ?? []
         status.frontAvailable = state?.frontAvailable ?? true
+        status.lightAvailable = state?.hasLight ?? false
+        status.maxZoom = state?.maxZoom ?? 0
         status.reason = reason
         do {
             try await wifi.send(.cameraStatus(status))

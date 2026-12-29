@@ -86,8 +86,14 @@ struct CameraModeView: View {
                 }
             }
 
-            OptionButton(title: "camera.flip", systemImage: "arrow.triangle.2.circlepath.camera", isOn: false, action: actions.flip)
-                .disabled(!state.frontAvailable)
+            HStack(spacing: 8) {
+                OptionButton(title: "camera.flip", systemImage: "arrow.triangle.2.circlepath.camera", isOn: false, action: actions.flip)
+                    .disabled(!state.frontAvailable)
+                OptionButton(title: "camera.light", systemImage: state.isLightOn ? "flashlight.on.fill" : "flashlight.off.fill", isOn: state.isLightOn) {
+                    actions.light(!state.isLightOn)
+                }
+                .disabled(!state.hasLight)
+            }
 
             Button("camera.dim") {
                 isDimmed = true
@@ -123,6 +129,7 @@ struct CameraModeView: View {
 struct CameraActions {
     var stop: () -> Void = {}
     var zoom: (Float) -> Void = { _ in }
+    var light: (Bool) -> Void = { _ in }
     var flip: () -> Void = {}
 }
 

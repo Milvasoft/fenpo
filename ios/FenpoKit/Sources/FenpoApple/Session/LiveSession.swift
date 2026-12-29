@@ -768,6 +768,8 @@ public final class FenpoServices {
             ringer.handle(request)
         case .openURL(let message):
             openFromPC(message.url)
+        case .dialNumber(let message):
+            askToCall(message)
         case .mediaState(let state):
             apply(state)
         case .pcStatus(let status):
@@ -978,6 +980,24 @@ public final class FenpoServices {
         content.userInfo = [PCLink.userInfoKey: text]
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: PCLink.notificationID, content: content, trigger: nil))
         log.info("Asked before opening a link from the PC")
+    }
+
+    /// A number from the PC: a notification asks, and the dialer opens when it is tapped (app delegate).
+    /// Unlike a link this also works in the background, because tapping brings Fenpo to the front.
+    private func askToCall(_ message: Fenpo_V1_DialNumber) {
+        guard let request = DialRequest(message) else {
+            log.error("Ignored DialNumber without a number")
+            return
+        }
+        let content = UNMutableNotificationContent()
+        content.title = request.name.isEmpty ? request.number : request.name
+        content.subtitle = request.name.isEmpty ? "" : request.number
+        content.body = request.url == nil ? String(localized: "dial.notification.code") : String(localized: "dial.notification.body")
+        content.sound = .default
+        content.interruptionLevel = .active
+        content.userInfo = [DialRequest.userInfoKey: request.number]
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: DialRequest.notificationID, content: content, trigger: nil))
+        log.info("Asked before calling a number from the PC")
     }
 
     // MARK: - Device tests (Developer menu)

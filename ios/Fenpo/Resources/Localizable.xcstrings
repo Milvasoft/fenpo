@@ -664,6 +664,23 @@
         }
       }
     },
+    "camera.light": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Işık"
+          }
+        }
+      }
+    },
     "camera.live": {
       "extractionState": "manual",
       "localizations": {
@@ -1510,6 +1527,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wi‑Fi kanalı"
+          }
+        }
+      }
+    },
+    "dial.notification.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to call this number from your PC."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarından gelen bu numarayı aramak için dokun."
+          }
+        }
+      }
+    },
+    "dial.notification.code": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone cannot dial this code for an app. Type it in Phone."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone bu kodu uygulamalar için çevirmez. Telefon uygulamasında kendin yaz."
           }
         }
       }

@@ -36,6 +36,10 @@ final class CapturePipeline: NSObject, @unchecked Sendable {
     /// What the current camera can do.
     struct Capabilities: Sendable {
         let zoomPresets: [Float]
+        /// Largest zoom to offer, as shown to people.
+        let maxZoom: Float
+        /// The camera has a light next to it.
+        let hasLight: Bool
         let frontAvailable: Bool
     }
 
@@ -104,6 +108,8 @@ final class CapturePipeline: NSObject, @unchecked Sendable {
         let presets: [Float] = facing == .front ? [1] : (ultraWide ? [0.5, 1, 2] : [1, 2])
         return Capabilities(
             zoomPresets: presets,
+            maxZoom: min(Float(min(device.maxAvailableVideoZoomFactor, 10) * device.displayVideoZoomFactorMultiplier), 8),
+            hasLight: device.hasTorch && device.isTorchModeSupported(.on),
             frontAvailable: Self.device(facing: .front) != nil
         )
     }
@@ -128,6 +134,27 @@ final class CapturePipeline: NSObject, @unchecked Sendable {
             device.unlockForConfiguration()
         } catch {
             return
+        }
+    }
+
+    /// Turns the light next to the camera on or off.
+    /// - Parameter isOn: On.
+    /// - Returns: Whether the light is on now; it can refuse while the phone is hot.
+    func setLight(_ isOn: Bool) -> Bool {
+        guard let device = input?.device, device.hasTorch, device.isTorchModeSupported(.on) else {
+            return false
+        }
+        do {
+            try device.lockForConfiguration()
+            defer { device.unlockForConfiguration() }
+            guard isOn, device.isTorchAvailable else {
+                device.torchMode = .off
+                return false
+            }
+            device.torchMode = .on
+            return true
+        } catch {
+            return false
         }
     }
 

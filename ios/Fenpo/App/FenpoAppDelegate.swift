@@ -1,4 +1,5 @@
 import FenpoApple
+import FenpoCore
 import UIKit
 import UserNotifications
 
@@ -26,8 +27,20 @@ final class FenpoAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificatio
     }
 
     /// Tapping "Your PC wants to open a link" is the user's yes. Only http and https links open.
+    /// The same goes for a number the PC wants to call; iOS asks once more before it calls.
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let request = response.notification.request
+        guard response.actionIdentifier == UNNotificationDefaultActionIdentifier else {
+            return
+        }
+        if request.identifier == DialRequest.notificationID {
+            guard let number = request.content.userInfo[DialRequest.userInfoKey] as? String,
+                  let url = DialRequest(number: number)?.url else {
+                return
+            }
+            await MainActor.run { UIApplication.shared.open(url) }
+            return
+        }
         guard request.identifier == PCLink.notificationID,
               let text = request.content.userInfo[PCLink.userInfoKey] as? String,
               let url = PCLink.webURL(text) else {

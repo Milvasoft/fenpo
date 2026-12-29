@@ -329,6 +329,8 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G36 | Klavye alanında dikte tuşuyla uzun bir paragraf söyleyin (Türkçe ve İngilizce), arada 5 saniyeden uzun susun | Metin PC'de bir kez ve doğru yazılır; tekrar eden ya da silinen parça varsa yazın |
 | G37 | PC'den büyük bir dosya gönderin, yarısında PC'nin Wi‑Fi'ını kapatın, telefonda aktarımı iptal edin, Wi‑Fi'ı açın | Dosya yeniden inmeye başlamaz; PC'de aktarım bitmiş görünür |
 | G38 | Fotoğraf yedekleme açıkken PC'de yedek klasörünü çıkarılmış bir USB belleğe ayarlayın, 5 fotoğraf çekin, sonra belleği takıp yeniden bağlanın | Bellek yokken fotoğraflar "bekliyor" kalır, takılınca hepsi gelir |
+| G39 | PC'de **Aramalar › Numara çevir**: bir numara, bir de `*100#` gönderin; Fenpo önde, arkada ve telefon kilitliyken | Bildirimde isim ya da numara yazar; dokununca iPhone aramayı sorar. `*100#` için kodu kendinizin yazmanız gerektiği söylenir |
+| G40 | Kamera PC'de açıkken **Işık** düğmesine telefondan ve PC'den basın, PC'de yakınlaştırma sürgüsünü yavaşça çekin, ön kameraya geçin | Işık iki tarafta da aynı görünür, ön kamerada söner; görüntü takılmadan yakınlaşır |
 
 ## Pano, Fenpo'yu açmadan
 
