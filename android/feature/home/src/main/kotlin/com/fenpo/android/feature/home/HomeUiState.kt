@@ -15,6 +15,7 @@ import java.time.Instant
  * @property mirroring Notification mirroring summary, or `null` when mirroring is off.
  * @property transfers Most recent transfers, newest first.
  * @property missingPermissions Permissions to remind of: missing and not skipped by the user.
+ * @property hasNews An update brought something the user has not seen yet.
  * @property now Reference time for relative times ("2 min ago"); injected so screenshots are stable.
  */
 data class HomeUiState(
@@ -25,6 +26,7 @@ data class HomeUiState(
     val mirroring: MirroringSummary? = null,
     val transfers: List<TransferItem> = emptyList(),
     val missingPermissions: Int = 0,
+    val hasNews: Boolean = false,
     val now: Instant = Instant.EPOCH,
 )
 

@@ -102,4 +102,7 @@
     <string name="widget_get_file">Dosya al</string>
     <string name="pc_older">PC’deki Fenpo bu telefondakinden eski. Windows’taki Fenpo’yu güncelleyince komutlar ve fotoğraf yedekleme de gelir.</string>
     <string name="phone_older">PC’deki Fenpo bu telefondakinden yeni. Sunduğu her şeyi kullanmak için telefondaki Fenpo’yu güncelle.</string>
+    <string name="news_text">Fenpo güncellendi. Artık neler yapabildiğine bak.</string>
+    <string name="news_open">Yenilikleri gör</string>
+    <string name="news_close">Kapat</string>
 </resources>

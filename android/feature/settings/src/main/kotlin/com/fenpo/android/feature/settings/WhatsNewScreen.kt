@@ -1,0 +1,89 @@
+package com.fenpo.android.feature.settings
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.navigation3.runtime.NavKey
+import com.fenpo.android.core.data.entitlements.InstallRecord
+import com.fenpo.android.core.designsystem.component.FenpoListRow
+import com.fenpo.android.core.designsystem.component.FenpoSubTopBar
+import com.fenpo.android.core.designsystem.component.LeadingIcon
+import com.fenpo.android.core.designsystem.icon.FenpoIcons
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
+import javax.inject.Inject
+
+/** Navigation key of "What's new". */
+@Serializable
+data object WhatsNewKey : NavKey
+
+@HiltViewModel
+class WhatsNewViewModel
+    @Inject
+    constructor(
+        private val installRecord: InstallRecord,
+    ) : ViewModel() {
+        fun markRead() {
+            viewModelScope.launch { installRecord.markNewsRead() }
+        }
+    }
+
+/** "What's new" with its view model; opening it takes the card off the home screen. */
+@Composable
+fun WhatsNewRoute(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: WhatsNewViewModel = hiltViewModel(),
+) {
+    LaunchedEffect(viewModel) { viewModel.markRead() }
+    WhatsNewScreen(onBack = onBack, modifier = modifier)
+}
+
+private val NEWS =
+    listOf(
+        Triple(FenpoIcons.Photo, R.string.news_backup, R.string.news_backup_text),
+        Triple(FenpoIcons.House, R.string.news_widget, R.string.news_widget_text),
+        Triple(FenpoIcons.Play, R.string.news_commands, R.string.news_commands_text),
+        Triple(FenpoIcons.Arrows, R.string.news_resume, R.string.news_resume_text),
+        Triple(FenpoIcons.Bell, R.string.news_rules, R.string.news_rules_text),
+        Triple(FenpoIcons.Clipboard, R.string.news_clipboard, R.string.news_clipboard_text),
+        Triple(FenpoIcons.Pc, R.string.news_air, R.string.news_air_text),
+        Triple(FenpoIcons.Pause, R.string.news_connection, R.string.news_connection_text),
+    )
+
+/** What the last update brought and where it is. New texts here raise InstallRecord's NEWS_EDITION. */
+@Composable
+fun WhatsNewScreen(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        FenpoSubTopBar(title = stringResource(R.string.news_title), onBack = onBack)
+        NEWS.forEach { (icon, title, text) ->
+            FenpoListRow(
+                title = stringResource(title),
+                supporting = stringResource(text),
+                leading = { LeadingIcon(icon) },
+            )
+        }
+        Text(
+            text = stringResource(R.string.news_pc_note),
+            modifier = Modifier.padding(16.dp),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}

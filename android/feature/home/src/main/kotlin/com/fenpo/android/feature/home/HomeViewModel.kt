@@ -14,6 +14,7 @@ import com.fenpo.android.core.connection.notifications.NotificationMirror
 import com.fenpo.android.core.connection.transfer.SendResult
 import com.fenpo.android.core.connection.transfer.TransferManager
 import com.fenpo.android.core.connection.versionGap
+import com.fenpo.android.core.data.entitlements.InstallRecord
 import com.fenpo.android.core.data.notifications.NotificationAppsRepository
 import com.fenpo.android.core.data.pc.PairedPcRepository
 import com.fenpo.android.core.data.permissions.AppPermission
@@ -53,6 +54,7 @@ class HomeViewModel
         private val connectionStarter: ConnectionStarter,
         private val localNetwork: LocalNetwork,
         private val pcWaker: PcWaker,
+        private val installRecord: InstallRecord,
     ) : ViewModel() {
         private val granted = MutableStateFlow(readPermissions())
 
@@ -118,6 +120,7 @@ class HomeViewModel
                 state.copy(pc = state.pc?.copy(paused = settings.connectionPaused))
             }.combine(mirroring) { state, summary -> state.copy(mirroring = summary) }
                 .combine(missingPermissions) { state, missing -> state.copy(missingPermissions = missing) }
+                .combine(installRecord.hasNews) { state, news -> state.copy(hasNews = news) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
         /** Permissions can change while the screen is away. */
@@ -130,6 +133,10 @@ class HomeViewModel
 
         /** "Disconnect": stays so until "Connect now". */
         fun disconnect() = connectionStarter.disconnect()
+
+        fun closeNews() {
+            viewModelScope.launch { installRecord.markNewsRead() }
+        }
 
         /** Sends the wake signal and looks for the PC at once; `false` when it could not be sent. */
         suspend fun wake(): Boolean = pcWaker.wake().also { if (it) connectionStarter.connectNow() }

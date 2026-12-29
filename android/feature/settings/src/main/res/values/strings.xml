@@ -105,4 +105,22 @@
     <string name="report_text">It says how Fenpo is set up and connected on this phone. It contains no messages, clipboard, file names, device names, phone numbers or addresses. Read it below; it goes only where you share it.</string>
     <string name="report_share">Share</string>
     <string name="report_copy">Copy</string>
+    <string name="news_title">What’s new</string>
+    <string name="news_backup">Photo backup</string>
+    <string name="news_backup_text">New photos go to your PC by themselves over Wi‑Fi. Turn it on in Settings.</string>
+    <string name="news_widget">Widget and Quick Settings</string>
+    <string name="news_widget_text">Send the clipboard or a file without opening Fenpo. Add the widget to your home screen, or the new tiles to Quick Settings.</string>
+    <string name="news_commands">Commands and waking the PC</string>
+    <string name="news_commands_text">Run commands you prepared on the PC, from the PC tab. If the PC sleeps, wake it from its card.</string>
+    <string name="news_resume">Transfers go on</string>
+    <string name="news_resume_text">A file that stopped halfway continues when the PC is back.</string>
+    <string name="news_rules">Quiet hours and hidden text</string>
+    <string name="news_rules_text">Choose when notifications pop up on the PC, and which apps show no text there.</string>
+    <string name="news_clipboard">The clipboard waits</string>
+    <string name="news_clipboard_text">What you send while the PC is away goes if it is back within 5 minutes.</string>
+    <string name="news_air">Air mouse and speaking</string>
+    <string name="news_air_text">Point with the phone, or speak instead of typing, in Mouse and keyboard.</string>
+    <string name="news_connection">You decide about the connection</string>
+    <string name="news_connection_text">Disconnect from the PC tab, or be told when the PC has been gone for a while.</string>
+    <string name="news_pc_note">Some of this needs the latest Fenpo on Windows too.</string>
 </resources>

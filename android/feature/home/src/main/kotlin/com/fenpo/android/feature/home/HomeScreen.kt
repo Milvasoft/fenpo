@@ -71,6 +71,7 @@ fun HomeRoute(
     onOpenCamera: () -> Unit = {},
     onOpenTransfer: (String) -> Unit = {},
     onOpenPermissions: () -> Unit = {},
+    onOpenNews: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -108,6 +109,8 @@ fun HomeRoute(
             }
         },
         onSkipPermissions = viewModel::skipMissingPermissions,
+        onOpenNews = onOpenNews,
+        onCloseNews = viewModel::closeNews,
         onQuickAction = { action ->
             when (action) {
                 QuickAction.SEND_CLIPBOARD -> {
@@ -150,6 +153,8 @@ fun HomeScreen(
     onConnect: () -> Unit = {},
     onWake: () -> Unit = {},
     onSkipPermissions: () -> Unit = {},
+    onOpenNews: () -> Unit = {},
+    onCloseNews: () -> Unit = {},
 ) {
     Column(
         modifier =
@@ -172,7 +177,26 @@ fun HomeScreen(
                     onWake = onWake,
                 )
                 if (state.missingPermissions > 0) {
-                    MissingPermissions(state.missingPermissions, onOpenPermissions, onSkipPermissions)
+                    ReminderCard(
+                        text =
+                            pluralStringResource(
+                                R.plurals.permissions_reminder,
+                                state.missingPermissions,
+                                state.missingPermissions,
+                            ),
+                        open = stringResource(R.string.problem_open_permissions),
+                        close = stringResource(R.string.permissions_reminder_skip),
+                        onOpen = onOpenPermissions,
+                        onClose = onSkipPermissions,
+                    )
+                } else if (state.hasNews) {
+                    ReminderCard(
+                        text = stringResource(R.string.news_text),
+                        open = stringResource(R.string.news_open),
+                        close = stringResource(R.string.news_close),
+                        onOpen = onOpenNews,
+                        onClose = onCloseNews,
+                    )
                 }
             } else {
                 NotPairedCard(onPair = onPair)
@@ -195,22 +219,24 @@ fun HomeScreen(
     }
 }
 
-/** Reminds of permissions the user has neither given nor skipped. */
+/** Permissions the user has neither given nor skipped, or what an update brought. */
 @Composable
-private fun MissingPermissions(
-    count: Int,
+private fun ReminderCard(
+    text: String,
+    open: String,
+    close: String,
     onOpen: () -> Unit,
-    onSkip: () -> Unit,
+    onClose: () -> Unit,
 ) {
     FenpoCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 12.dp)) {
             Text(
-                text = pluralStringResource(R.plurals.permissions_reminder, count, count),
+                text = text,
                 style = MaterialTheme.typography.bodyMedium,
             )
             Row(modifier = Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(onClick = onOpen) { Text(stringResource(R.string.problem_open_permissions)) }
-                TextButton(onClick = onSkip) { Text(stringResource(R.string.permissions_reminder_skip)) }
+                FilledTonalButton(onClick = onOpen) { Text(open) }
+                TextButton(onClick = onClose) { Text(close) }
             }
         }
     }

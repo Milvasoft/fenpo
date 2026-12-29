@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -26,6 +27,12 @@ data class FirstRun(
 interface InstallRecord {
     val firstRun: Flow<FirstRun?>
 
+    /** An update brought something the user has not been told about; not after a new install. */
+    val hasNews: Flow<Boolean>
+
+    /** The user has seen or closed what is new. */
+    suspend fun markNewsRead()
+
     /** Stores this launch as the first one, unless one is stored already. */
     suspend fun recordFirstRun()
 }
@@ -43,6 +50,13 @@ internal class DataStoreInstallRecord
                 FirstRun(version, Instant.ofEpochMilli(prefs[FIRST_RUN_AT] ?: 0L))
             }
 
+        override val hasNews: Flow<Boolean> =
+            dataStore.data.map { it[FIRST_VERSION] != null && (it[NEWS_READ] ?: 0) < NEWS_EDITION }
+
+        override suspend fun markNewsRead() {
+            dataStore.edit { it[NEWS_READ] = NEWS_EDITION }
+        }
+
         override suspend fun recordFirstRun() {
             val version =
                 context.packageManager
@@ -53,11 +67,16 @@ internal class DataStoreInstallRecord
                 if (it[FIRST_VERSION] == null) {
                     it[FIRST_VERSION] = version
                     it[FIRST_RUN_AT] = System.currentTimeMillis()
+                    it[NEWS_READ] = NEWS_EDITION
                 }
             }
         }
 
         private companion object {
+            /** Goes up by one whenever WhatsNewScreen gets new texts. */
+            const val NEWS_EDITION = 1
+
+            val NEWS_READ = intPreferencesKey("news_read")
             val FIRST_VERSION = stringPreferencesKey("first_version")
             val FIRST_RUN_AT = longPreferencesKey("first_run_at")
         }

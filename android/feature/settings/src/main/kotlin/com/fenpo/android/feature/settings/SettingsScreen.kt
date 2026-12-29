@@ -64,6 +64,7 @@ fun SettingsRoute(
     onOpenPcControl: () -> Unit = {},
     onOpenPhotoBackup: () -> Unit = {},
     onOpenReport: () -> Unit = {},
+    onOpenNews: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val stored by viewModel.uiState.collectAsStateWithLifecycle()
@@ -132,6 +133,7 @@ fun SettingsRoute(
         onOpenPcControl = onOpenPcControl,
         onOpenPhotoBackup = onOpenPhotoBackup,
         onOpenReport = onOpenReport,
+        onOpenNews = onOpenNews,
         onOpenPermissions = onOpenPermissions,
         onOpenNotificationApps = onOpenNotificationApps,
         onForgetPc = viewModel::forgetPc,
@@ -161,6 +163,7 @@ fun SettingsScreen(
     onOpenPcControl: () -> Unit = {},
     onOpenPhotoBackup: () -> Unit = {},
     onOpenReport: () -> Unit = {},
+    onOpenNews: () -> Unit = {},
     onForgetPc: () -> Unit = {},
     onDisconnectAlert: (Int) -> Unit = {},
     showLanguageDialog: Boolean = false,
@@ -329,6 +332,11 @@ fun SettingsScreen(
             supporting = stringResource(R.string.report_summary),
             leading = { LeadingIcon(FenpoIcons.Info) },
             modifier = Modifier.clickable(onClick = onOpenReport),
+        )
+        FenpoListRow(
+            title = stringResource(R.string.news_title),
+            leading = { LeadingIcon(FenpoIcons.Plus) },
+            modifier = Modifier.clickable(onClick = onOpenNews),
         )
     }
 

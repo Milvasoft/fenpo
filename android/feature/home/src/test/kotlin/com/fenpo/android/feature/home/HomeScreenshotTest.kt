@@ -132,6 +132,12 @@ class HomeScreenshotTest {
         }
 
     @Test
+    fun homeAfterAnUpdate() =
+        captureScreenVariants("home_news") {
+            HomeScreen(state = paired.copy(hasNews = true), onPair = {}, onOpenNotificationSettings = {})
+        }
+
+    @Test
     fun homeNotPaired() =
         captureScreenVariants("home_not_paired") {
             HomeScreen(state = HomeUiState(now = now), onPair = {}, onOpenNotificationSettings = {})

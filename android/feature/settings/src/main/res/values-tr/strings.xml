@@ -103,4 +103,22 @@
     <string name="report_text">Fenpo’nun bu telefonda nasıl ayarlandığını ve bağlandığını anlatır. İçinde mesaj, pano, dosya adı, cihaz adı, telefon numarası ya da adres yoktur. Aşağıda okuyabilirsin; yalnızca senin paylaştığın yere gider.</string>
     <string name="report_share">Paylaş</string>
     <string name="report_copy">Kopyala</string>
+    <string name="news_title">Yenilikler</string>
+    <string name="news_backup">Fotoğraf yedekleme</string>
+    <string name="news_backup_text">Yeni fotoğraflar Wi‑Fi üzerinden kendiliğinden PC’ye gider. Ayarlar’dan açabilirsin.</string>
+    <string name="news_widget">Widget ve Hızlı Ayarlar</string>
+    <string name="news_widget_text">Fenpo’yu açmadan pano ya da dosya gönder. Widget’ı ana ekrana, yeni kutucukları Hızlı Ayarlar’a ekleyebilirsin.</string>
+    <string name="news_commands">Komutlar ve PC’yi uyandırma</string>
+    <string name="news_commands_text">PC’de hazırladığın komutları PC sekmesinden çalıştır. PC uykudaysa kartından uyandır.</string>
+    <string name="news_resume">Aktarımlar kaldığı yerden</string>
+    <string name="news_resume_text">Yarıda kalan dosya, PC geri gelince kaldığı yerden devam eder.</string>
+    <string name="news_rules">Sessiz saatler ve gizli metin</string>
+    <string name="news_rules_text">Bildirimlerin PC’de ne zaman ekrana çıkacağını ve hangi uygulamaların metninin görünmeyeceğini seç.</string>
+    <string name="news_clipboard">Pano bekler</string>
+    <string name="news_clipboard_text">PC bağlı değilken gönderdiğin pano, 5 dakika içinde bağlanırsa gider.</string>
+    <string name="news_air">Havada fare ve konuşarak yazma</string>
+    <string name="news_air_text">Fare ve klavye ekranında telefonu çevirerek imleci oynat ya da yazmak yerine konuş.</string>
+    <string name="news_connection">Bağlantı senin elinde</string>
+    <string name="news_connection_text">PC sekmesinden bağlantıyı kes ya da bağlantı uzun süre kopunca haber al.</string>
+    <string name="news_pc_note">Bunların bir kısmı için Windows’taki Fenpo’nun da güncel olması gerekir.</string>
 </resources>

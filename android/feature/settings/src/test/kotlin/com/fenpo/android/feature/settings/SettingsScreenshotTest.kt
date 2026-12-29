@@ -141,6 +141,9 @@ class SettingsScreenshotTest {
         }
 
     @Test
+    fun whatsNew() = captureScreenVariants("settings_news") { WhatsNewScreen(onBack = {}) }
+
+    @Test
     fun hotspot() =
         captureScreenVariants("settings_hotspot") {
             HotspotScreen(
