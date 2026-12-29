@@ -27,6 +27,9 @@ public final class PhoneRinger {
     /// Called when `isRinging` changes.
     public var onChange: ((Bool) -> Void)?
 
+    /// Whether Fenpo plays something else, for example the PC's sound: the speaker is not given back then.
+    var isSpeakerInUse: () -> Bool = { false }
+
     private var player: AVAudioPlayer?
     private let log = FenpoLog("Ring")
 
@@ -63,7 +66,9 @@ public final class PhoneRinger {
         let center = UNUserNotificationCenter.current()
         center.removeDeliveredNotifications(withIdentifiers: [Self.notificationID])
         center.removePendingNotificationRequests(withIdentifiers: [Self.notificationID])
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        if !isSpeakerInUse() {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
         log.info("Ring stopped")
     }
 

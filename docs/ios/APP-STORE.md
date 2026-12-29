@@ -65,7 +65,7 @@ metinlerinde başka bir uygulama mağazasının adı geçmez.
 > BİLGİSAYARI KUMANDA ET
 > • Dokunmatik yüzey ve klavye olarak kullan.
 > • Sunum kumandası: ileri, geri, siyah ekran ve lazer işaretçi.
-> • Bilgisayarda çalan müziği iPhone'dan yönet.
+> • Bilgisayarda çalan müziği iPhone'dan yönet, istersen sesini iPhone'dan dinle.
 > • Bilgisayarı kilitle, iPhone'unu bilgisayardan çaldırıp bul.
 >
 > BİLDİRİM VE ODAK
@@ -111,7 +111,7 @@ metinlerinde başka bir uygulama mağazasının adı geçmez.
 > CONTROL YOUR PC
 > • Use your iPhone as a touchpad and keyboard.
 > • Presentation remote: next, previous, black screen and a laser pointer.
-> • Control the music playing on your PC.
+> • Control the music playing on your PC, or listen to its sound on your iPhone.
 > • Lock your PC, or ring your iPhone from the PC to find it.
 >
 > NOTIFICATIONS AND FOCUS
@@ -186,6 +186,7 @@ Yapıldı: hepsi `main`'de (e3acec0). Aşağıdaki liste kayıt için duruyor.
 >
 > How the app uses permissions and background modes:
 > • Bluetooth (AccessorySetupKit + bluetooth-central background mode): the PC is added as an accessory with AccessorySetupKit; Fenpo keeps a BLE connection to it so the clipboard, the PC's notifications, media controls and "ring my iPhone" work while Fenpo is in the background. The PC's BLE notification also wakes Fenpo briefly to open a local network connection when the PC sends a file.
+> • Audio background mode: the user can listen to the PC's sound on the iPhone ("PC sound" on the PC tab). It is audible content that only the user starts, it keeps playing while the iPhone is locked, shows on the Lock Screen and in Control Center with a stop button, and ends with a call, with the headphones when the connection to the PC ends and when the PC has been silent for ten minutes. It is not used for anything else, and Fenpo does not record.
 > • Local network: files, photos, the PC's shared folders (File Provider extension), the webcam and screen streams go over TLS directly to the paired PC on the same Wi‑Fi.
 > • Camera: scanning the pairing QR code, and the optional webcam mode, which only runs while Fenpo is open and the PC asks for it.
 > • Photos: the PC's photo browser shows the user's library and the user can turn on sending new screenshots. Only after the user grants access.

@@ -69,6 +69,7 @@ final class AppModel {
     let screenshots: ScreenshotSender?
 
     private let photoBackup: PhotoBackup?
+    private let pcSound: PcSoundService?
 
     /// Runs the pairing steps.
     let pairing: any PairingProviding
@@ -104,6 +105,9 @@ final class AppModel {
 
     /// The photo backup, as Settings shows it.
     private(set) var photoBackupStatus = PhotoBackupStatus(phase: .off)
+
+    /// Where the PC's sound on this iPhone stands.
+    private(set) var pcSoundPhase = PcSoundSession.Phase.off
 
     /// The wake signal is being sent.
     private(set) var isWaking = false
@@ -161,6 +165,7 @@ final class AppModel {
     ///   - hotspot: Personal Hotspot details; `nil` in previews.
     ///   - screenshots: Screenshot sending; `nil` in previews.
     ///   - photoBackup: Photo backup to the PC; `nil` in previews.
+    ///   - pcSound: The PC's sound; `nil` in previews.
     ///   - watchesClipboard: Offers or sends a new clipboard when Fenpo comes to the front; off in
     ///     previews and screenshot scenes.
     init(
@@ -176,6 +181,7 @@ final class AppModel {
         hotspot: HotspotService? = nil,
         screenshots: ScreenshotSender? = nil,
         photoBackup: PhotoBackup? = nil,
+        pcSound: PcSoundService? = nil,
         watchesClipboard: Bool = false
     ) {
         self.session = session
@@ -190,9 +196,13 @@ final class AppModel {
         self.hotspot = hotspot
         self.screenshots = screenshots
         self.photoBackup = photoBackup
+        self.pcSound = pcSound
         self.watchesClipboard = watchesClipboard
         capture?.onGivenUp = { [weak self] in
             self?.show(Toast(message: "capture.givenUp", isError: false))
+        }
+        pcSound?.onFailure = { [weak self] in
+            self?.show(Toast(message: "pcSound.failed", isError: true))
         }
         if watchesClipboard {
             PhoneClipboard.onHandled = { [weak self] in
@@ -315,6 +325,9 @@ final class AppModel {
         if let photoBackup, photoBackupStatus != photoBackup.status {
             photoBackupStatus = photoBackup.status
         }
+        if let pcSound, pcSoundPhase != pcSound.phase {
+            pcSoundPhase = pcSound.phase
+        }
         transferActivities?.update(snapshot.activeTransfers, pcName: snapshot.pc?.name ?? "")
         if isClipboardCheckWaiting, snapshot.isConnected, UIApplication.shared.applicationState == .active {
             isClipboardCheckWaiting = false
@@ -406,6 +419,20 @@ final class AppModel {
                 show(Toast(message: "action.error.generic", isError: true))
             }
         }
+    }
+
+    /// Turns the PC's sound on this iPhone on or off.
+    func setPCSound(_ isOn: Bool) {
+        guard let pcSound else {
+            pcSoundPhase = isOn ? .playing : .off
+            return
+        }
+        if isOn {
+            pcSound.turnOn()
+        } else {
+            pcSound.turnOff()
+        }
+        pcSoundPhase = pcSound.phase
     }
 
     /// Sends the wake signal and tries to connect while the PC wakes up.

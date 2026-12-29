@@ -83,7 +83,8 @@ public actor SampleSession: SessionProviding {
                 PCCommand(id: "1", name: demo.commands[0], asksFirst: false),
                 PCCommand(id: "2", name: demo.commands[1], asksFirst: true),
             ],
-            runsCommands: true
+            runsCommands: true,
+            offered: [.pcSound]
         )
     }
 

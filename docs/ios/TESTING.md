@@ -344,6 +344,10 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G51 | iPhone’un Wi‑Fi’ı kapalıyken Kişisel Erişim Noktası’nı açıp PC’yi önce Wi‑Fi’dan, sonra USB kablosundan ona bağlayın | İkisinde de bağlanır ve **Hotspot** yazar; dosya gider |
 | G52 | Bağlıyken PC’de bir özelliği (örneğin PC ekranını telefonda göster) kapatıp açın; PC’nin adını değiştirip yeniden başlatın | Bağlantı kopmadan özellik telefonda kaybolur ve gelir; telefon PC’nin yeni adını gösterir |
 | G53 | Fenpo’yu kapatıp eşleşmiş telefonda açın; bağlantı kurulurken Ana ekran’a bakın. Bütün sekmeleri birer kez açın, bir sekmedeyken PC’de müzik başlatın, Bluetooth’u kapatıp açın | Kartlar bir kez gelir: açılışta önce “Bilgisayarımı bağla” kartı görünüp kaybolmaz, bağlantı kurulunca kartlar ikinci kez kaymaz. Sonradan gelen uyarı ve müzik kartı yalnız belirir, altındakiler yerine kayar |
+| G54 | PC’de müzik çalarken PC sekmesinde **PC’nin sesi**’ni açın; kapatıp yeniden açın, sonra PC’den de başlatıp durdurun | Ses yarım saniyeden kısa sürede telefondan gelir, kesilme ve çıtırtı yoktur; iki taraftaki düğme aynı durumu gösterir. Video izlerken gecikmeyi (saniye olarak) yazın |
+| G55 | Ses çalarken telefonu kilitleyip 10 dakika bekleyin; kilit ekranından ve Denetim Merkezi’nden durdurun | Kilitliyken çalmayı sürdürür, kilit ekranında “PC’nin sesi” ve PC’nin adı yazar; durdurunca PC kendi hoparlörüne döner |
+| G56 | Ses çalarken telefonu arayın; bir de kulaklığı çıkarın, bir de Bluetooth kulaklık bağlayın; bir de PC’den telefonu çaldırın | Aramada ve kulaklık çıkınca durur, kendiliğinden başlamaz; yeni kulaklığa geçer; çalma sesi bitince müzik sürer |
+| G57 | Ses çalarken PC’nin Wi‑Fi’ını kapatıp açın; PC’de hiçbir şey çalmazken sesi açıp 5 dakika bekleyin, sonra bir şey çalın; bir de 10 dakikadan uzun bekleyin | Bağlantı kopunca durur ve kendiliğinden başlamaz; sessizken 10 dakika açık kalır, PC’de ses çalınca hemen duyulur; daha uzun sessizlikte kapanır |
 
 ## Pano, Fenpo'yu açmadan
 

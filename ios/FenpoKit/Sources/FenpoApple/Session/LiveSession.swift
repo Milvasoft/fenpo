@@ -110,7 +110,8 @@ public final class LiveSession: SessionProviding {
             commands: PCCommandStore().load(for: record.pcID),
             runsCommands: negotiated.map { $0.supports(.pcCommands) },
             versionGap: negotiated.flatMap { VersionGap.find(in: $0) },
-            canWakePC: record.wakeTargets?.isEmpty == false
+            canWakePC: record.wakeTargets?.isEmpty == false,
+            offered: OfferedFeatures.find(in: negotiated, hasWiFi: links.wifi)
         )
     }
 
@@ -186,6 +187,7 @@ public final class FenpoServices {
     public let photos: PhotoLibraryService
     public let screenshots: ScreenshotSender
     public let photoBackup: PhotoBackup
+    public let pcSound: PcSoundService
     public let browser = PCBrowser()
 
     /// Called whenever the channel state, the PC's status or a transfer changes.
@@ -244,6 +246,7 @@ public final class FenpoServices {
         photos = PhotoLibraryService(transfers: transfers)
         screenshots = ScreenshotSender(transfers: transfers)
         photoBackup = PhotoBackup(wifi: wifi, transfers: transfers, store: pairedStore)
+        pcSound = PcSoundService(wifi: wifi)
 
         central.onEnvelope = { [weak self] envelope in
             self?.route(envelope, from: .bluetooth)
@@ -347,6 +350,7 @@ public final class FenpoServices {
                 channelGreeted(.wifi)
             } else {
                 clearMediaIfDisconnected()
+                pcSound.disconnected()
             }
             wifiChanged(to: state)
             onChange?()
@@ -367,7 +371,25 @@ public final class FenpoServices {
             self?.onChange?()
         }
         camera.onChange = { [weak self] in
-            self?.onChange?()
+            guard let self else {
+                return
+            }
+            if camera.state != nil {
+                pcSound.turnOff()
+            }
+            onChange?()
+        }
+        pcSound.isSpeakerInUse = { [weak self] in
+            self?.ringer.isRinging == true
+        }
+        ringer.isSpeakerInUse = { [weak self] in
+            self?.pcSound.isOn == true
+        }
+        pcSound.pcName = { [weak self] in
+            self?.pairedStore.load()?.name
+        }
+        pcSound.onChange = { [weak self] in
+            self?.pcSoundChanged()
         }
         capture.onChange = { [weak self] in
             self?.onChange?()
@@ -448,10 +470,10 @@ public final class FenpoServices {
             // iOS stops the camera in the background; tell the PC instead of freezing its picture.
             camera.stopFromPhone(reason: "Fenpo went to the background")
         }
-        if transfers.active.isEmpty {
+        if transfers.active.isEmpty, !pcSound.isOn {
             wifi.disconnect()
         } else {
-            // Finish the transfer in the background, then close like a channel the PC asked for.
+            // Finish the transfer or the sound in the background, then close like a channel the PC asked for.
             lastWifiActivity = .now
             beginWifiTask()
             watchWifiIdle()
@@ -709,7 +731,8 @@ public final class FenpoServices {
             MainActor.assumeIsolated {
                 self.log.info("Background time ran out; closing the Wi-Fi channel\(self.awaitingClipboardOverWifi ? " before the PC's clipboard item arrived" : "")")
                 self.awaitingClipboardOverWifi = false
-                if !self.isActive {
+                // While the PC's sound plays iOS lets Fenpo run without a background task.
+                if !self.isActive, self.pcSound.phase != .playing {
                     self.wifi.disconnect()
                 }
                 self.endWifiTask()
@@ -739,7 +762,7 @@ public final class FenpoServices {
                     endWifiTask()
                     return
                 }
-                if !transfers.active.isEmpty || photoBackup.isRunning {
+                if !transfers.active.isEmpty || photoBackup.isRunning || pcSound.isOn {
                     lastWifiActivity = .now
                     continue
                 }
@@ -770,6 +793,9 @@ public final class FenpoServices {
             return
         }
         if capture.handle(envelope) {
+            return
+        }
+        if pcSound.handle(envelope) {
             return
         }
         if photos.handle(envelope, from: channel) {
@@ -851,6 +877,17 @@ public final class FenpoServices {
         } catch {
             log.error("Saving the PC's new name failed: \(String(describing: error))")
         }
+    }
+
+    /// The PC's sound began or ended. When it ends in the background, nothing keeps Fenpo running
+    /// any more: the time iOS gives is for telling the PC, then the channel closes as unused.
+    private func pcSoundChanged() {
+        if !pcSound.isOn, !isActive, wifi.state == .connected {
+            lastWifiActivity = .now
+            beginWifiTask()
+            watchWifiIdle()
+        }
+        onChange?()
     }
 
     /// Remembers how to wake the PC, for when it sleeps and cannot say so any more.

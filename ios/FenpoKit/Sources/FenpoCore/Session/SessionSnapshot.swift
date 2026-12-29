@@ -54,6 +54,9 @@ public struct SessionSnapshot: Equatable, Sendable {
     /// The PC said how it can be woken.
     public var canWakePC: Bool
 
+    /// What the connected PC offers of the features that show only then.
+    public var offered: Set<Feature>
+
     /// Creates a snapshot.
     public init(
         pc: PairedPC?,
@@ -72,7 +75,8 @@ public struct SessionSnapshot: Equatable, Sendable {
         commands: [PCCommand] = [],
         runsCommands: Bool? = nil,
         versionGap: VersionGap? = nil,
-        canWakePC: Bool = false
+        canWakePC: Bool = false,
+        offered: Set<Feature> = []
     ) {
         self.pc = pc
         self.links = links
@@ -91,6 +95,7 @@ public struct SessionSnapshot: Equatable, Sendable {
         self.runsCommands = runsCommands
         self.versionGap = versionGap
         self.canWakePC = canWakePC
+        self.offered = offered
     }
 
     /// State before any pairing.

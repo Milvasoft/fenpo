@@ -5726,6 +5726,23 @@
         }
       }
     },
+    "pc.section.onPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC on this iPhone"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarın bu iPhone’da"
+          }
+        }
+      }
+    },
     "pc.section.remote": {
       "extractionState": "manual",
       "localizations": {
@@ -8447,6 +8464,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pano, fotoğraf ve dosyalar için ana ekranına Hızlı işlemler widget’ını ekle."
+          }
+        }
+      }
+    },
+    "pcSound.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC’s sound didn’t come through. Try again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’nin sesi gelmedi. Yeniden dene."
+          }
+        }
+      }
+    },
+    "pcSound.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What your PC plays comes out of this iPhone, also while it’s locked. A call or unplugged headphones stop it."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarında çalan ses bu iPhone’dan gelir, telefon kilitliyken de. Arama gelince ya da kulaklık çıkınca durur."
+          }
+        }
+      }
+    },
+    "pcSound.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC sound"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’nin sesi"
           }
         }
       }

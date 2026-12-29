@@ -46,6 +46,8 @@ struct PCView: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .fenpoAppear(1)
 
+                            pcOnPhone
+
                             SectionCaption(title: "pc.section.remote")
                                 .fenpoAppear(2)
                             CardRows {
@@ -102,6 +104,7 @@ struct PCView: View {
                         .padding(.horizontal, 16)
                         .padding(.bottom, 24)
                         .fenpoAnimation(value: model.snapshot.pcMedia == nil)
+                        .fenpoAnimation(value: model.snapshot.offered)
                         .fenpoAnimation(value: model.snapshot.connectionProblem)
                     }
                     .confirmationDialog("pc.disconnect.confirm.title \(pc.name)", isPresented: $isConfirmingDisconnect, titleVisibility: .visible) {
@@ -152,6 +155,30 @@ struct PCView: View {
 }
 
 extension PCView {
+    /// What comes from the PC to this iPhone, while the PC offers it.
+    @ViewBuilder
+    private var pcOnPhone: some View {
+        let hasSound = model.snapshot.offered.contains(.pcSound) || model.pcSoundPhase != .off
+        if hasSound {
+            SectionCaption(title: "pc.section.onPhone")
+                .fenpoAppear(2)
+            CardRows {
+                ToggleRow(icon: .symbol("headphones"), color: .dusk, title: "pcSound.title", isOn: Binding(
+                    get: { model.pcSoundPhase != .off },
+                    set: { model.setPCSound($0) }
+                ))
+            }
+            .fenpoAppear(2)
+            Text("pcSound.hint")
+                .font(.footnote)
+                .foregroundStyle(.textSecondary)
+                .padding(.horizontal, 16)
+                .padding(.top, 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fenpoAppear(2)
+        }
+    }
+
     /// Says on which side an update brings features the other one has.
     @ViewBuilder
     private func versionNotice(pcName: String) -> some View {

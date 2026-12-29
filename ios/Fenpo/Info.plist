@@ -23,8 +23,10 @@
 	<true/>
 	<key>UIPrefersShowingLanguageSettings</key>
 	<true/>
+	<!-- audio: the PC's sound goes on while the iPhone is locked. The user starts it; nothing plays otherwise. -->
 	<key>UIBackgroundModes</key>
 	<array>
+		<string>audio</string>
 		<string>bluetooth-central</string>
 	</array>
 	<key>NSBonjourServices</key>
