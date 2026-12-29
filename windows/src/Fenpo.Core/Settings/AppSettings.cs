@@ -308,6 +308,21 @@ public sealed record AppSettings
     public int NewsSeen { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether the box for dropping files stays on the desktop.
+    /// </summary>
+    public bool DropBox { get; init; }
+
+    /// <summary>
+    /// Gets where the user put the box, from the left; null for the corner.
+    /// </summary>
+    public int? DropBoxX { get; init; }
+
+    /// <summary>
+    /// Gets where the user put the box, from the top; null for the corner.
+    /// </summary>
+    public int? DropBoxY { get; init; }
+
+    /// <summary>
     /// Gets the folders that are kept the same on an Android phone and here.
     /// </summary>
     public IReadOnlyList<SyncedPair> SyncedFolders { get; init; } = [];

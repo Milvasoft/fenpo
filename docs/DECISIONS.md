@@ -99,6 +99,7 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 76 | 30 Aralık | Kısa tur gerçek sayfaların üzerinde gezer; sahte telefonlu gösterim yok | Kullanıcı kendi verisini görür, sahte veri gerçek sanılmaz |
 | 77 | 30 Aralık | Klasör eşitleme yalnız Android’in seçilmiş klasörleriyle ve Wi‑Fi üzerinden çalışır; var olan dosya mesajlarıyla yapıldı, protokol değişmedi. PC’de silinen Geri Dönüşüm Kutusu’na gider, telefonda silinen geri gelmez. İki tarafta da değişen dosyanın iki hâli de kalır. 10’dan çok ve dosyaların yarısından fazlası silinecekse önce sorulur; tam okunamayan klasörde hiçbir şey silinmez | iPhone uygulamalara böyle bir klasör açmıyor; bir okuma hatası toplu silmeye dönüşmemeli |
 | 78 | 30 Aralık | PC’de birden çok Android telefonu eşleşik kalabilir, aynı anda biri kullanılır; yeni eşleşen kullanılan olur. Ötekilerin yalnız dosyaları ve notları alınır, bildirim ve durumları alınmaz. Birden çok iPhone’da seçim eskisi gibi Bluetooth’taki iPhone’dan yapılır. “Telefon başına birkaç PC” ile birlikte Buğra’nın onayını bekler | İki telefonun bildirimleri ve pili karışmasın |
+| 79 | 30 Aralık | Dosyayı telefona sürüklemek için masaüstünde duran küçük bir kutu var; kapalı gelir, Dosyalar sayfasındaki raptiyeyle açılır. Ekran kenarına sürükleme algılanmaz | Kenarı izlemek, başka programlardaki sürüklemeleri sürekli dinlemeyi gerektirirdi |
 
 ## Açık konular
 

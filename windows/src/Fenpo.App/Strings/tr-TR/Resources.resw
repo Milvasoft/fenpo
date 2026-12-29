@@ -528,6 +528,12 @@
   <data name="Files_ShareButton.Content" xml:space="preserve">
     <value>Paylaş</value>
   </data>
+  <data name="Files_DropBox.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Bırakma kutusunu masaüstünde tut</value>
+  </data>
+  <data name="Files_DropBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Bırakma kutusunu masaüstünde tut</value>
+  </data>
   <data name="FilesTitle.Text" xml:space="preserve">
     <value>Dosyalar ve fotoğraflar</value>
   </data>
@@ -2261,6 +2267,12 @@
   <data name="News_Tour.Content" xml:space="preserve">
     <value>Kısa tura çık</value>
   </data>
+  <data name="News_Sync.Text" xml:space="preserve">
+    <value>Android telefonundaki bir klasörü bilgisayarınla eşitle</value>
+  </data>
+  <data name="News_DropBox.Text" xml:space="preserve">
+    <value>Masaüstünde duran kutuya bıraktığın dosya telefona gider</value>
+  </data>
   <data name="History_Keep.Text" xml:space="preserve">
     <value>Son 7 günün bildirimlerini sakla</value>
   </data>
@@ -2965,5 +2977,26 @@
   </data>
   <data name="Sync_LeftOut" xml:space="preserve">
     <value>{0} dosyanın adı Windows’ta olamıyor</value>
+  </data>
+  <data name="Drop_Idle" xml:space="preserve">
+    <value>Dosyayı bırak, telefona gitsin</value>
+  </data>
+  <data name="Drop_Over" xml:space="preserve">
+    <value>Bırak</value>
+  </data>
+  <data name="Drop_Started" xml:space="preserve">
+    <value>Gidiyor</value>
+  </data>
+  <data name="Drop_Queued" xml:space="preserve">
+    <value>Telefon gelince gidecek</value>
+  </data>
+  <data name="Drop_Nothing" xml:space="preserve">
+    <value>Klasör gönderilemez, dosya bırak</value>
+  </data>
+  <data name="Drop_NotSent" xml:space="preserve">
+    <value>Gönderilemedi, telefon bağlı değil</value>
+  </data>
+  <data name="Drop_Close.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Kutuyu kapat</value>
   </data>
 </root>

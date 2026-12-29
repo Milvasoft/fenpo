@@ -101,6 +101,14 @@
                             <FontIcon Glyph="&#xE769;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
                             <TextBlock x:Uid="News_Pause" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
                         </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE895;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
+                            <TextBlock x:Uid="News_Sync" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE718;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
+                            <TextBlock x:Uid="News_DropBox" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
+                        </StackPanel>
                         <Button x:Uid="News_Tour" Click="OnTourClick" Margin="0,4,0,0" />
                     </StackPanel>
                     <Button Grid.Column="1" x:Uid="News_Close" VerticalAlignment="Top" Command="{x:Bind ViewModel.CloseNewsCommand}" />

@@ -37,6 +37,9 @@
                             <TextBlock x:Uid="Files_DropHint" Style="{StaticResource FenpoSecondaryTextStyle}" TextWrapping="Wrap" />
                         </StackPanel>
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <ToggleButton x:Uid="Files_DropBox" CornerRadius="16" MinHeight="32" IsChecked="{x:Bind Files.DropBox, Mode=TwoWay}">
+                                <FontIcon Glyph="&#xE718;" FontSize="14" />
+                            </ToggleButton>
                             <Button x:Uid="Files_Paste" Click="OnPasteClick" />
                             <Button x:Uid="Files_Pick" Style="{StaticResource FenpoPrimaryButtonStyle}" Click="OnPickClick" />
                         </StackPanel>

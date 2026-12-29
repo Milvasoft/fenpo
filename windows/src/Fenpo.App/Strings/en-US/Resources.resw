@@ -528,6 +528,12 @@
   <data name="Files_ShareButton.Content" xml:space="preserve">
     <value>Share</value>
   </data>
+  <data name="Files_DropBox.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Keep a drop box on the desktop</value>
+  </data>
+  <data name="Files_DropBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Keep a drop box on the desktop</value>
+  </data>
   <data name="FilesTitle.Text" xml:space="preserve">
     <value>Files and photos</value>
   </data>
@@ -2261,6 +2267,12 @@
   <data name="News_Tour.Content" xml:space="preserve">
     <value>Take a short tour</value>
   </data>
+  <data name="News_Sync.Text" xml:space="preserve">
+    <value>Keep a folder of your Android phone and one of your PC the same</value>
+  </data>
+  <data name="News_DropBox.Text" xml:space="preserve">
+    <value>Files dropped on a small box on the desktop go to the phone</value>
+  </data>
   <data name="History_Keep.Text" xml:space="preserve">
     <value>Keep notifications for 7 days</value>
   </data>
@@ -2965,5 +2977,26 @@
   </data>
   <data name="Sync_LeftOut" xml:space="preserve">
     <value>{0} have names Windows can’t use</value>
+  </data>
+  <data name="Drop_Idle" xml:space="preserve">
+    <value>Drop a file to send it</value>
+  </data>
+  <data name="Drop_Over" xml:space="preserve">
+    <value>Let go</value>
+  </data>
+  <data name="Drop_Started" xml:space="preserve">
+    <value>On its way</value>
+  </data>
+  <data name="Drop_Queued" xml:space="preserve">
+    <value>Goes when the phone is back</value>
+  </data>
+  <data name="Drop_Nothing" xml:space="preserve">
+    <value>Folders can’t go, drop files</value>
+  </data>
+  <data name="Drop_NotSent" xml:space="preserve">
+    <value>Not sent, phone not connected</value>
+  </data>
+  <data name="Drop_Close.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Close the box</value>
   </data>
 </root>

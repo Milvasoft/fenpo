@@ -36,6 +36,7 @@ public partial class App : Application
     private readonly string _crashLog;
     private MainWindow? _window;
     private TrayWindow? _trayWindow;
+    private DropWindow? _dropWindow;
     private TrayIconService? _trayIcon;
     private ScreenMirrorWindow? _mirrorWindow;
 
@@ -143,6 +144,7 @@ public partial class App : Application
                 .AddHostedService(sp => sp.GetRequiredService<PcScreenService>())
                 .AddHostedService<PcLoadService>()
                 .AddSingleton(sp => new Fenpo.Core.Chats.ChatBook(sp.GetRequiredService<PrivateStorage>().Open<List<Fenpo.Core.Chats.Chat>>("chats"), TimeProvider.System))
+                .AddSingleton<DropWindow>()
                 .AddSingleton<FolderSyncService>()
                 .AddHostedService(sp => sp.GetRequiredService<FolderSyncService>())
                 .AddTransient<FolderSyncViewModel>()
@@ -370,6 +372,7 @@ public partial class App : Application
         GetService<ScreenMirrorService>().StreamOpened += (sender, feed) => dispatcher.Post(() => ShowScreenMirror(askPhone: false));
         var control = GetService<PhoneControlService>();
         var banner = new ControlBannerWindow();
+        _dropWindow = GetService<DropWindow>();
         var pointer = GetService<PhonePointerService>();
         var screen = GetService<PcScreenService>();
         control.Changed += (sender, e) => dispatcher.Post(ShowBanner);

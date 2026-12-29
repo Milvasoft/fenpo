@@ -101,6 +101,7 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W91 | Eşitleme sürerken | Telefonun Wi‑Fi'sini kapat, sonra aç | Yarım dosya kalmaz, bağlanınca sürer | — |
 | W92 | Ayarlar › Cihaz, iki Android telefon | İkinciyi eşleştir; **Bu telefonu kullan** ile ilkine dön | Kullanılan telefonun adı, pili, bildirimleri gelir; öteki eşleşik kalır | — |
 | W93 | İki Android telefon | Kullanılmayandan dosya paylaş | Dosya gelir | — |
+| W94 | Dosyalar › raptiye düğmesi | Kutuyu aç, sürükleyip yerini değiştir, Dosya Gezgini'nden üstüne dosya bırak, Fenpo'yu yeniden aç | Kutu her pencerenin üstünde, dosya telefona gider, kutu bırakıldığı yerde açılır; üstündeki çarpı kapatır | — |
 
 ## Aramalar
 

@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Fenpo.App.Helpers;
 using Fenpo.App.Services;
+using Fenpo.Core.Settings;
 using Microsoft.UI.Dispatching;
 
 namespace Fenpo.App.ViewModels;
@@ -15,6 +16,7 @@ public sealed partial class FilesViewModel : ObservableObject, IDisposable
 {
     private readonly FileTransferService _transfers;
     private readonly LocalizationService _localization;
+    private readonly ISettingsStore _settings;
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private readonly DispatcherQueueTimer _refresh;
 
@@ -23,8 +25,12 @@ public sealed partial class FilesViewModel : ObservableObject, IDisposable
     /// </summary>
     /// <param name="transfers">File transfers.</param>
     /// <param name="localization">Strings.</param>
-    public FilesViewModel(FileTransferService transfers, LocalizationService localization)
+    /// <param name="settings">Whether the drop box is on the desktop.</param>
+    public FilesViewModel(FileTransferService transfers, LocalizationService localization, ISettingsStore settings)
     {
+        _settings = settings;
+        DropBox = settings.Current.DropBox;
+        _settings.Changed += OnSettingsChanged;
         _transfers = transfers;
         _localization = localization;
 
@@ -37,6 +43,10 @@ public sealed partial class FilesViewModel : ObservableObject, IDisposable
         _transfers.SendFinished += OnSendFinished;
         Refresh();
     }
+
+    /// <summary>Gets or sets a value indicating whether the box for dropping files stays on the desktop.</summary>
+    [ObservableProperty]
+    public partial bool DropBox { get; set; }
 
     /// <summary>Gets the transfers.</summary>
     public ObservableCollection<TransferRowViewModel> Transfers { get; } = [];
@@ -98,7 +108,19 @@ public sealed partial class FilesViewModel : ObservableObject, IDisposable
         _refresh.Stop();
         _transfers.Changed -= OnChanged;
         _transfers.SendFinished -= OnSendFinished;
+        _settings.Changed -= OnSettingsChanged;
     }
+
+    partial void OnDropBoxChanged(bool value)
+    {
+        if (_settings.Current.DropBox != value)
+        {
+            _settings.Update(s => s with { DropBox = value });
+        }
+    }
+
+    // The box has its own button to close it.
+    private void OnSettingsChanged(object? sender, AppSettings current) => _dispatcher.Post(() => DropBox = current.DropBox);
 
     [RelayCommand]
     private void OpenFolder() => _transfers.Reveal(null);
