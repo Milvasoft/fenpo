@@ -189,6 +189,9 @@
   <data name="Chip_WifiOn" xml:space="preserve">
     <value>Same Wi‑Fi</value>
   </data>
+  <data name="Chip_Vpn" xml:space="preserve">
+    <value>Over VPN</value>
+  </data>
   <data name="Clipboard_Copy.Text" xml:space="preserve">
     <value>Copy</value>
   </data>
@@ -1091,6 +1094,24 @@
   <data name="Sharing_RemoveFolder.Content" xml:space="preserve">
     <value>Remove</value>
   </data>
+  <data name="Sharing_Vpn.Text" xml:space="preserve">
+    <value>Connect from anywhere (Tailscale, VPN)</value>
+  </data>
+  <data name="Sharing_VpnHint.Text" xml:space="preserve">
+    <value>With Tailscale or your own VPN on both here and on the phone, the phone connects from other networks too. Fenpo has no server; the traffic goes through your VPN.</value>
+  </data>
+  <data name="Sharing_VpnOn" xml:space="preserve">
+    <value>{0} is on. The phone learns the address when it connects once on the same Wi‑Fi as this PC.</value>
+  </data>
+  <data name="Sharing_VpnNone" xml:space="preserve">
+    <value>No VPN is running on this PC.</value>
+  </data>
+  <data name="Sharing_VpnGet.Content" xml:space="preserve">
+    <value>Get Tailscale</value>
+  </data>
+  <data name="Sharing_VpnToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Connect from anywhere</value>
+  </data>
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Send to phone with Fenpo</value>
   </data>
@@ -1204,6 +1225,9 @@
   </data>
   <data name="Tray_Summary" xml:space="preserve">
     <value>{0}, {1}</value>
+  </data>
+  <data name="Tray_LinksVpn" xml:space="preserve">
+    <value>Over VPN</value>
   </data>
   <data name="VirtualCamera_Failed" xml:space="preserve">
     <value>The install did not finish. Give administrator approval and try again.</value>
@@ -1353,13 +1377,13 @@
     <value>Phones can reach Fenpo.</value>
   </data>
   <data name="CheckResult_FirewallNoRule" xml:space="preserve">
-    <value>The firewall has no permission for Fenpo, so the phone may not get through over Wi‑Fi. Allow opens it for the local network and for Fenpo only; Windows asks for an administrator.</value>
+    <value>The firewall has no permission for Fenpo, so the phone may not get through over Wi‑Fi. Allow opens it for Fenpo only, to the local network and your own VPN; Windows asks for an administrator.</value>
   </data>
   <data name="CheckResult_FirewallPublic" xml:space="preserve">
-    <value>Windows treats this network as “Public” and closes it for connections to Fenpo. If this is your home or office you can allow it; it opens for the local network and for Fenpo only.</value>
+    <value>Windows treats this network as “Public” and closes it for connections to Fenpo. If this is your home or office you can allow it; it opens for Fenpo only, to the local network and your own VPN.</value>
   </data>
   <data name="CheckResult_FirewallBlocked" xml:space="preserve">
-    <value>A firewall rule blocks Fenpo. Allow removes that rule and opens Fenpo for the local network only; Windows asks for an administrator.</value>
+    <value>A firewall rule blocks Fenpo. Allow removes that rule and opens Fenpo to the local network and your own VPN only; Windows asks for an administrator.</value>
   </data>
   <data name="CheckResult_FirewallUnknown" xml:space="preserve">
     <value>The firewall’s state could not be read. If the phone connects over Wi‑Fi, all is well.</value>
@@ -1429,6 +1453,9 @@
   </data>
   <data name="CheckResult_PcIsOlder" xml:space="preserve">
     <value>Fenpo on this PC is older. Update it here for the phone’s new features.</value>
+  </data>
+  <data name="CheckResult_AppOnVpn" xml:space="preserve">
+    <value>Connected over a VPN.</value>
   </data>
   <data name="Settings_Check.Text" xml:space="preserve">
     <value>Connection check</value>

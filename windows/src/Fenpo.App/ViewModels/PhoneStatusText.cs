@@ -55,6 +55,7 @@ public static class PhoneStatusText
 
         var links = localization.GetString((status.WifiConnected, status.UsbConnected) switch
         {
+            (true, _) when status.OverVpn => "Tray_LinksVpn",
             (true, _) => "Tray_LinksBluetoothWifi",
             (false, true) => "Tray_LinksBluetoothUsb",
             _ => "Tray_LinksBluetooth",

@@ -230,6 +230,26 @@ public sealed class ControlServerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task APhoneOverTheVpnIsKnownAsSuchAndLeavesWhenTheVpnIsTurnedOff()
+    {
+        _server.IsVpnAddress = _ => true;
+        var uri = _server.PairingUri();
+        using var certificate = PhoneCertificate();
+        await using var phone = await ConnectAsync(certificate, uri.Fingerprint);
+        await RequestAsync(phone, new Envelope { Id = 1, PairingRequest = Request(uri.Token) });
+        await RequestAsync(phone, new Envelope { Id = 2, Hello = new Hello { DeviceId = "phone-1", Platform = DevicePlatform.Android } });
+
+        Assert.True(_server.IsOverVpn(Assert.Single(_devices.All).DeviceId));
+
+        await UntilAsync(() => _sessionChanges.Count == 1);
+        _server.VpnAllowed = false;
+        await _server.DisconnectVpnAsync();
+        await UntilAsync(() => _sessionChanges.Count == 2);
+
+        await Assert.ThrowsAnyAsync<IOException>(async () => await ConnectAsync(certificate, uri.Fingerprint));
+    }
+
+    [Fact]
     public async Task DeviceIdOfAPairedPhoneCannotBeTakenByAnotherCertificate()
     {
         var uri = _server.PairingUri();

@@ -4,7 +4,7 @@ using System.Net.NetworkInformation;
 namespace Fenpo.Transport;
 
 /// <summary>
-/// Tells when the PC's LAN addresses changed. Windows reports one change of network as several events, so it waits until
+/// Tells when the PC's addresses in the LAN and in the user's VPN changed. Windows reports one change of network as several events, so it waits until
 /// they are over and compares what is there then.
 /// </summary>
 public sealed class LanWatcher : IDisposable
@@ -24,7 +24,7 @@ public sealed class LanWatcher : IDisposable
     /// Initializes a new instance of the <see cref="LanWatcher"/> class, watching the PC's own network adapters.
     /// </summary>
     public LanWatcher()
-        : this(ControlServer.LanAddresses, TimeProvider.System) => NetworkChange.NetworkAddressChanged += OnSystemChange;
+        : this(() => [.. ControlServer.LanAddresses(), .. ControlServer.VpnAddresses().Select(v => v.Address)], TimeProvider.System) => NetworkChange.NetworkAddressChanged += OnSystemChange;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LanWatcher"/> class with its own source of addresses.

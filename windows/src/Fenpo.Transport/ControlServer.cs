@@ -6,6 +6,7 @@ using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Security.Cryptography;
 using Fenpo.Core.Channel;
+using Fenpo.Core.Network;
 using Fenpo.Core.Pairing;
 using Fenpo.Core.Transfers;
 using Fenpo.Protocol.V1;
@@ -39,7 +40,6 @@ public sealed class ControlServer(
     private static readonly int _maxConnections = 128;
     private const int _portAttempts = 5;
     private readonly SemaphoreSlim _connectionSlots = new(_maxConnections, _maxConnections);
-    private static readonly string[] _virtualAdapters = ["Hyper-V", "vEthernet", "WSL", "VirtualBox", "VMware", "Virtual Adapter", "Wi-Fi Direct"];
 
     private readonly PcCertificate _certificate = certificate;
     private readonly PairingTokens _tokens = tokens;
@@ -117,7 +117,7 @@ public sealed class ControlServer(
     /// Gets the QR code's content for the current token.
     /// </summary>
     /// <returns>The pairing URI.</returns>
-    public PairingUri PairingUri() => new(_identity.DeviceId, _identity.DeviceName, [.. LanAddresses().Select(a => $"{a}:{Port}")], _certificate.Fingerprint, _tokens.Current);
+    public PairingUri PairingUri() => new(_identity.DeviceId, _identity.DeviceName, Endpoints(), _certificate.Fingerprint, _tokens.Current);
 
     /// <summary>
     /// Sets who takes file transfer data connections; without one they are closed. Set before <see cref="Start"/>.
@@ -380,18 +380,65 @@ public sealed class ControlServer(
     public TimeSpan? RoundTrip(string deviceId) => BestFirst(deviceId).FirstOrDefault()?.Liveness.RoundTrip;
 
     /// <summary>
-    /// Gets the LAN IPv4 addresses phones can reach: adapters that are up, not loopback, tunnels or virtual switches
-    /// (Hyper-V, WSL), no link-local addresses; the adapter with a default gateway first, Wi‑Fi before Ethernet.
+    /// Gets the LAN IPv4 addresses phones can reach: adapters that are up and lead to the home or work network, no
+    /// link-local addresses; the adapter with a default gateway first, Wi‑Fi before Ethernet.
     /// </summary>
     /// <returns>Addresses.</returns>
-    public static IReadOnlyList<IPAddress> LanAddresses() => [.. NetworkInterface.GetAllNetworkInterfaces()
-        .Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType is not (NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel) && !IsVirtual(n))
+    public static IReadOnlyList<IPAddress> LanAddresses() => [.. Adapters(AdapterKind.Lan)
         .OrderByDescending(HasIpv4Gateway)
         .ThenByDescending(n => n.NetworkInterfaceType == NetworkInterfaceType.Wireless80211)
-        .SelectMany(n => n.GetIPProperties().UnicastAddresses)
+        .SelectMany(Ipv4)
         .Select(a => a.Address)
-        .Where(a => a.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(a) && !IsLinkLocal(a))
         .Distinct()];
+
+    /// <summary>
+    /// Gets the PC's IPv4 addresses in the user's own VPN (Tailscale, WireGuard...), where phones reach it from anywhere.
+    /// </summary>
+    /// <returns>The adapter's name, its address and that network, which is null when Windows does not tell its size.</returns>
+    public static IReadOnlyList<(string Name, IPAddress Address, string? Network)> VpnAddresses() => [.. Adapters(AdapterKind.Vpn)
+        .SelectMany(n => Ipv4(n).Select(a => (n.Name, a.Address, NetworkAdapters.NetworkOf(a.Address, a.PrefixLength))))
+        .DistinctBy(v => v.Address)];
+
+    /// <summary>
+    /// Gets or sets a value indicating whether phones may come in through the user's VPN, and are told its address.
+    /// </summary>
+    public bool VpnAllowed { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets how an address of the PC is known to be one in a VPN; tests have none.
+    /// </summary>
+    public Func<IPAddress, bool> IsVpnAddress { get; set; } = address => VpnAddresses().Any(v => v.Address.Equals(address));
+
+    /// <summary>
+    /// Gets where phones reach this PC, best first.
+    /// </summary>
+    /// <returns>Entries like "192.168.1.14:53113".</returns>
+    public IReadOnlyList<string> Endpoints() => [.. LanAddresses().Concat(VpnAllowed ? VpnAddresses().Select(v => v.Address) : []).Select(a => $"{a}:{Port}")];
+
+    /// <summary>
+    /// Gets a value indicating whether a phone's messages go through a VPN.
+    /// </summary>
+    /// <param name="deviceId">Phone id.</param>
+    /// <returns>True when its best session came in there.</returns>
+    public bool IsOverVpn(string deviceId) => BestFirst(deviceId).FirstOrDefault()?.OverVpn == true;
+
+    /// <summary>
+    /// Closes the sessions that came in through a VPN.
+    /// </summary>
+    /// <returns>A task that completes when they are closed.</returns>
+    public async Task DisconnectVpnAsync()
+    {
+        foreach (var session in _sessions.Keys.Where(s => s.OverVpn))
+        {
+            await session.DisposeAsync();
+        }
+    }
+
+    private static IEnumerable<NetworkInterface> Adapters(AdapterKind kind) => NetworkInterface.GetAllNetworkInterfaces()
+        .Where(n => n.OperationalStatus == OperationalStatus.Up && NetworkAdapters.KindOf(n.Name, n.Description, n.NetworkInterfaceType) == kind);
+
+    private static IEnumerable<UnicastIPAddressInformation> Ipv4(NetworkInterface adapter) => adapter.GetIPProperties().UnicastAddresses
+        .Where(a => a.Address.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(a.Address) && !IsLinkLocal(a.Address));
 
     private IEnumerable<Session> SessionsOf(string deviceId) => _sessions.Keys.Where(s => s.Device.DeviceId == deviceId);
 
@@ -408,9 +455,6 @@ public sealed class ControlServer(
     private static bool IsLinkLocal(IPAddress address) => address.GetAddressBytes() is [169, 254, ..];
 
     private static bool HasIpv4Gateway(NetworkInterface adapter) => adapter.GetIPProperties().GatewayAddresses.Any(g => g.Address.AddressFamily == AddressFamily.InterNetwork && !g.Address.Equals(IPAddress.Any));
-
-    // Virtual switches and VM adapters have addresses a phone on the Wi‑Fi cannot reach.
-    private static bool IsVirtual(NetworkInterface adapter) => _virtualAdapters.Any(name => adapter.Name.Contains(name, StringComparison.OrdinalIgnoreCase) || adapter.Description.Contains(name, StringComparison.OrdinalIgnoreCase));
 
     /// <inheritdoc/>
     public async ValueTask DisposeAsync()
@@ -492,6 +536,14 @@ public sealed class ControlServer(
 
         try
         {
+            var overVpn = client.Client.LocalEndPoint is IPEndPoint { Address: var own } && IsVpnAddress(own.IsIPv4MappedToIPv6 ? own.MapToIPv4() : own);
+
+            if (overVpn && !VpnAllowed)
+            {
+                _logger.LogInformation("A connection through the VPN was refused: it is turned off in the settings");
+                return;
+            }
+
             // A connection that does not finish the handshake in time is dropped (FNP-WIN-07).
             using (var handshake = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
             {
@@ -580,10 +632,10 @@ public sealed class ControlServer(
                     return;
             }
 
-            session = new Session(device, ssl, new SessionLiveness(_time, first.Hello.SessionRole));
+            session = new Session(device, ssl, new SessionLiveness(_time, first.Hello.SessionRole), overVpn);
             _sessions[session] = 0;
             await session.SendAsync(new Envelope { ReplyTo = first.Id, Hello = PcHello.Create(_identity) }, cancellationToken);
-            _logger.LogInformation("Fenpo app on {Phone} connected over Wi-Fi ({Platform} {Os}, {Count} sessions)", device.Name, first.Hello.Platform, first.Hello.OsVersion, SessionsOf(device.DeviceId).Count());
+            _logger.LogInformation("Fenpo app on {Phone} connected over {Path} ({Platform} {Os}, {Count} sessions)", device.Name, overVpn ? "VPN" : "Wi-Fi", first.Hello.Platform, first.Hello.OsVersion, SessionsOf(device.DeviceId).Count());
             HelloReceived?.Invoke(this, (device, first.Hello));
             UpdateSending(device);
 
@@ -767,7 +819,7 @@ public sealed class ControlServer(
         return device;
     }
 
-    private sealed class Session(PairedAppDevice device, SslStream stream, SessionLiveness liveness) : IAsyncDisposable
+    private sealed class Session(PairedAppDevice device, SslStream stream, SessionLiveness liveness, bool overVpn) : IAsyncDisposable
     {
         private readonly SemaphoreSlim _writeGate = new(1, 1);
         private ulong _nextId = 2;
@@ -775,6 +827,8 @@ public sealed class ControlServer(
         public PairedAppDevice Device { get; } = device;
 
         public SessionLiveness Liveness { get; } = liveness;
+
+        public bool OverVpn { get; } = overVpn;
 
         // Cancelling ends the wait, not the write: a write stopped half way would break the TLS stream for every later
         // message. One stuck on a phone that is gone ends when the session is closed.

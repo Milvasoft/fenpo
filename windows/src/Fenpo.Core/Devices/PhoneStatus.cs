@@ -81,6 +81,11 @@ public sealed record PhoneStatus
     public bool WifiConnected { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether the data channel goes through a VPN: the phone may be anywhere.
+    /// </summary>
+    public bool OverVpn { get; init; }
+
+    /// <summary>
     /// Gets a value indicating whether the phone is connected over USB.
     /// </summary>
     public bool UsbConnected { get; init; }

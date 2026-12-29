@@ -228,6 +228,12 @@ public sealed record AppSettings
     public bool LocalSendVisible { get; init; } = true;
 
     /// <summary>
+    /// Gets a value indicating whether paired phones may connect through the user's own VPN (Tailscale, WireGuard...), so
+    /// from anywhere.
+    /// </summary>
+    public bool VpnConnections { get; init; } = true;
+
+    /// <summary>
     /// Gets a value indicating whether a paired phone may move the pointer, press keys and type text on this PC
     /// (touchpad and keyboard). Off until the user turns it on.
     /// </summary>

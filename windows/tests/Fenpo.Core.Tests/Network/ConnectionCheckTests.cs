@@ -126,6 +126,8 @@ public sealed class ConnectionCheckTests
 
         Assert.Contains("protocol=TCP localport=50123,53317 remoteip=localsubnet", command);
         Assert.Contains("protocol=UDP localport=53317 remoteip=localsubnet", command);
+        Assert.Contains("remoteip=localsubnet,100.64.0.0/10", FirewallRepair.Command(@"C:\Fenpo.exe", 50123, null, ["100.64.0.0/10", "any & calc"]));
+        Assert.DoesNotContain("calc", FirewallRepair.Command(@"C:\Fenpo.exe", 50123, null, ["any & calc"]));
         Assert.DoesNotContain("UDP", FirewallRepair.Command(@"C:\Fenpo.exe", 50123, null));
         Assert.Throws<ArgumentException>(() => FirewallRepair.Command("C:\\x\" & calc \"", 50123, null));
         Assert.Throws<ArgumentException>(() => FirewallRepair.Command(@"C:\Fenpo.exe", 0, null));

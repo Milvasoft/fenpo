@@ -59,7 +59,7 @@ public sealed class SearchService(
     [
         "Settings_Theme", "Settings_Language", "Layout_Menu", "Layout_Cards", "Settings_Startup", "Settings_Notifications", "Settings_Calls", "Settings_CallRing", "Settings_Clipboard", "Settings_Media",
         "Settings_PcInput", "Settings_HideCapture", "Rules_Apps", "Rules_HideText", "Rules_Quiet", "Rules_Codes", "Rules_Battery", "Rules_Away", "Sharing_PcNotifications",
-        "Sharing_Folders", "Sharing_LocalSend", "Backup_Take", "Commands_Own", "Settings_ProximityLock", "Settings_Focus", "Settings_IncomingFiles",
+        "Sharing_Folders", "Sharing_LocalSend", "Sharing_Vpn", "Backup_Take", "Commands_Own", "Settings_ProximityLock", "Settings_Focus", "Settings_IncomingFiles",
     ];
 
     private List<SearchItem>? _places;

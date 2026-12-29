@@ -491,6 +491,22 @@
                             </StackPanel>
                             <ToggleSwitch Grid.Column="2" IsOn="{x:Bind Sharing.LocalSendVisible, Mode=TwoWay}" IsEnabled="{x:Bind Layout.FilesOn, Mode=OneWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Sharing_LocalSendToggle" />
                         </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xE774;" Tone="Dusk" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Sharing_Vpn" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Uid="Sharing_VpnHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                                <TextBlock Text="{x:Bind Sharing.VpnText, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                <HyperlinkButton x:Uid="Sharing_VpnGet" NavigateUri="https://tailscale.com/download" Padding="0,4" Visibility="{x:Bind Sharing.NoVpn, Mode=OneWay}" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="2" IsOn="{x:Bind Sharing.VpnConnections, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Sharing_VpnToggle" />
+                        </Grid>
                     </StackPanel>
                 </Border>
             </StackPanel>

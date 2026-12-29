@@ -351,7 +351,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
         BatteryFill = (status.BatteryPercent ?? 0) * 0.17;
         BluetoothOn = status.BluetoothConnected;
         WifiOn = status.WifiConnected;
-        WifiText = _localization.GetString(status.WifiConnected ? "Chip_WifiOn" : "Chip_WifiOff");
+        WifiText = _localization.GetString(!status.WifiConnected ? "Chip_WifiOff" : status.OverVpn ? "Chip_Vpn" : "Chip_WifiOn");
         UsbOn = status.UsbConnected;
         UsbText = _localization.GetString(status.UsbConnected ? "Chip_UsbOn" : "Chip_UsbOff");
         AppConnected = status.AppConnected;

@@ -466,7 +466,7 @@ public sealed class PhoneChannel(
             return;
         }
 
-        _status.Update(kind, s => s with { AppConnected = IsOnAnyChannel(device.DeviceId), WifiConnected = _wifiHellos.ContainsKey(device.DeviceId) });
+        _status.Update(kind, s => s with { AppConnected = IsOnAnyChannel(device.DeviceId), WifiConnected = _wifiHellos.ContainsKey(device.DeviceId), OverVpn = _wifi.IsOverVpn(device.DeviceId) });
     }
 
     private void OnHello(PairedAppDevice device, Hello hello, bool overWifi)
@@ -520,7 +520,7 @@ public sealed class PhoneChannel(
             {
                 AppConnected = true,
                 HasAppPhone = true,
-                WifiConnected = _wifiHellos.ContainsKey(device.DeviceId),
+                WifiConnected = _wifiHellos.ContainsKey(device.DeviceId), OverVpn = _wifi.IsOverVpn(device.DeviceId),
                 OsVersion = string.IsNullOrEmpty(hello.OsVersion) ? s.OsVersion : hello.OsVersion,
 
                 // An Android phone has no Bluetooth link of its own here: Fenpo on it is the connection.
@@ -571,7 +571,7 @@ public sealed class PhoneChannel(
         _status.Update(kind, s => s with
         {
             AppConnected = IsOnAnyChannel(device.DeviceId),
-            WifiConnected = _wifiHellos.ContainsKey(device.DeviceId),
+            WifiConnected = _wifiHellos.ContainsKey(device.DeviceId), OverVpn = _wifi.IsOverVpn(device.DeviceId),
             State = kind == PhoneKind.Android && !IsOnAnyChannel(device.DeviceId) ? PhoneConnectionState.Disconnected : s.State,
 
             // Focus is known only while Fenpo on the phone is connected; without it the PC is not kept quiet.
@@ -686,7 +686,7 @@ public sealed class PhoneChannel(
         }
 
         var deviceState = new DeviceState();
-        deviceState.Addresses.AddRange(ControlServer.LanAddresses().Select(a => $"{a}:{_wifi.Port}"));
+        deviceState.Addresses.AddRange(_wifi.Endpoints());
 
         if (deviceState.Addresses.Count == 0)
         {

@@ -157,6 +157,9 @@ public enum CheckResult
     /// <summary>Fenpo on the phone is connected over Wi‑Fi.</summary>
     AppOnWifi,
 
+    /// <summary>Fenpo on the phone is connected through a VPN.</summary>
+    AppOnVpn,
+
     /// <summary>Fenpo on the phone is connected over Bluetooth only.</summary>
     AppOnBluetooth,
 
@@ -439,7 +442,7 @@ public static class ConnectionCheck
         _ => new(CheckSubject.PhoneBluetooth, CheckState.Bad, CheckResult.PhoneBluetoothAway),
     };
 
-    private static CheckLine App(ConnectionFacts facts) => facts.Phone.WifiConnected ? new(CheckSubject.PhoneApp, CheckState.Good, CheckResult.AppOnWifi)
+    private static CheckLine App(ConnectionFacts facts) => facts.Phone.WifiConnected ? new(CheckSubject.PhoneApp, CheckState.Good, facts.Phone.OverVpn ? CheckResult.AppOnVpn : CheckResult.AppOnWifi)
         : facts.Phone.AppConnected || facts.AppOnBluetooth ? new(CheckSubject.PhoneApp, CheckState.Good, CheckResult.AppOnBluetooth)
         : facts.HasApp || facts.Kind == PhoneKind.Android ? new(CheckSubject.PhoneApp, CheckState.Bad, CheckResult.AppAway)
         : new(CheckSubject.PhoneApp, CheckState.Neutral, CheckResult.AppNotUsed, CheckFix.Pair);

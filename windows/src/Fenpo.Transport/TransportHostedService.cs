@@ -32,6 +32,8 @@ public sealed class TransportHostedService(
         try
         {
             var known = _settings.Current.ControlPort;
+            _server.VpnAllowed = _settings.Current.VpnConnections;
+            _settings.Changed += OnSettingsChanged;
             _server.Start(known);
 
             if (known == 0)
@@ -61,6 +63,7 @@ public sealed class TransportHostedService(
     public async Task StopAsync(CancellationToken cancellationToken)
     {
         _network.Changed -= OnNetworkChanged;
+        _settings.Changed -= OnSettingsChanged;
 
         lock (_lock)
         {
@@ -73,6 +76,24 @@ public sealed class TransportHostedService(
     }
 
     private void OnNetworkChanged(object? sender, IReadOnlyList<IPAddress> addresses) => Announce(addresses);
+
+    private void OnSettingsChanged(object? sender, AppSettings settings)
+    {
+        if (_server.VpnAllowed == settings.VpnConnections)
+        {
+            return;
+        }
+
+        _server.VpnAllowed = settings.VpnConnections;
+
+        if (!settings.VpnConnections)
+        {
+            _ = _server.DisconnectVpnAsync();
+        }
+
+        // Phones hear the new list of addresses.
+        _network.Renew();
+    }
 
     // One record at a time: the old address is withdrawn before the new one is announced.
     private void Announce(IReadOnlyList<IPAddress> addresses)
@@ -87,14 +108,17 @@ public sealed class TransportHostedService(
             _dnsSd?.Dispose();
             _dnsSd = null;
 
-            if (addresses.Count == 0)
+            // Looking for a PC by name works in the local network only.
+            var local = addresses.FirstOrDefault(a => !_server.IsVpnAddress(a));
+
+            if (local is null)
             {
                 _logger.LogInformation("No LAN address; Fenpo is not announced until there is one");
                 return;
             }
 
             var host = _identity.DeviceName;
-            _dnsSd = DnsSdRegistration.Register($"{host}._fenpo._tcp.local", $"{host}.local", addresses[0], (ushort)_server.Port, new Dictionary<string, string> { ["id"] = _identity.DeviceId, ["v"] = "1" }, _logger);
+            _dnsSd = DnsSdRegistration.Register($"{host}._fenpo._tcp.local", $"{host}.local", local, (ushort)_server.Port, new Dictionary<string, string> { ["id"] = _identity.DeviceId, ["v"] = "1" }, _logger);
         }
     }
 }

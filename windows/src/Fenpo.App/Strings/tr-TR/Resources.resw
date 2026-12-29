@@ -189,6 +189,9 @@
   <data name="Chip_WifiOn" xml:space="preserve">
     <value>Aynı Wi‑Fi ağı</value>
   </data>
+  <data name="Chip_Vpn" xml:space="preserve">
+    <value>VPN üzerinden</value>
+  </data>
   <data name="Clipboard_Copy.Text" xml:space="preserve">
     <value>Kopyala</value>
   </data>
@@ -1091,6 +1094,24 @@
   <data name="Sharing_RemoveFolder.Content" xml:space="preserve">
     <value>Kaldır</value>
   </data>
+  <data name="Sharing_Vpn.Text" xml:space="preserve">
+    <value>Evin dışından bağlan (Tailscale, VPN)</value>
+  </data>
+  <data name="Sharing_VpnHint.Text" xml:space="preserve">
+    <value>Tailscale ya da kendi VPN’in hem burada hem telefonda açıksa telefon başka bir ağdayken de bağlanır. Fenpo’nun sunucusu yok, trafik senin VPN’inden geçer.</value>
+  </data>
+  <data name="Sharing_VpnOn" xml:space="preserve">
+    <value>{0} bu bilgisayarda açık. Telefon, burası ile aynı Wi‑Fi’deyken bir kez bağlanınca adresi öğrenir.</value>
+  </data>
+  <data name="Sharing_VpnNone" xml:space="preserve">
+    <value>Bu bilgisayarda açık bir VPN bulunamadı.</value>
+  </data>
+  <data name="Sharing_VpnGet.Content" xml:space="preserve">
+    <value>Tailscale’i indir</value>
+  </data>
+  <data name="Sharing_VpnToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Evin dışından bağlan</value>
+  </data>
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Fenpo ile telefona gönder</value>
   </data>
@@ -1204,6 +1225,9 @@
   </data>
   <data name="Tray_Summary" xml:space="preserve">
     <value>{0}, {1}</value>
+  </data>
+  <data name="Tray_LinksVpn" xml:space="preserve">
+    <value>VPN üzerinden</value>
   </data>
   <data name="VirtualCamera_Failed" xml:space="preserve">
     <value>Kurulum tamamlanmadı. Yönetici onayını verip yeniden dene.</value>
@@ -1353,13 +1377,13 @@
     <value>Telefonlar Fenpo’ya ulaşabiliyor.</value>
   </data>
   <data name="CheckResult_FirewallNoRule" xml:space="preserve">
-    <value>Güvenlik duvarında Fenpo için izin yok, telefon Wi‑Fi üzerinden ulaşamayabilir. İzin ver dersen yalnızca yerel ağa ve yalnızca Fenpo’ya açılır; Windows yönetici onayı ister.</value>
+    <value>Güvenlik duvarında Fenpo için izin yok, telefon Wi‑Fi üzerinden ulaşamayabilir. İzin ver dersen yalnızca Fenpo’ya, yerel ağa ve kendi VPN’ine açılır; Windows yönetici onayı ister.</value>
   </data>
   <data name="CheckResult_FirewallPublic" xml:space="preserve">
-    <value>Windows bu ağı “Ortak” sayıyor ve Fenpo’ya gelen bağlantıları kapatıyor. Burası evin ya da işyerin ise izin verebilirsin; yalnızca yerel ağa ve yalnızca Fenpo’ya açılır.</value>
+    <value>Windows bu ağı “Ortak” sayıyor ve Fenpo’ya gelen bağlantıları kapatıyor. Burası evin ya da işyerin ise izin verebilirsin; yalnızca Fenpo’ya, yerel ağa ve kendi VPN’ine açılır.</value>
   </data>
   <data name="CheckResult_FirewallBlocked" xml:space="preserve">
-    <value>Güvenlik duvarında Fenpo’yu engelleyen bir kural var. İzin ver dersen o kural kaldırılır ve Fenpo yalnızca yerel ağa açılır; Windows yönetici onayı ister.</value>
+    <value>Güvenlik duvarında Fenpo’yu engelleyen bir kural var. İzin ver dersen o kural kaldırılır ve Fenpo yalnızca yerel ağa ve kendi VPN’ine açılır; Windows yönetici onayı ister.</value>
   </data>
   <data name="CheckResult_FirewallUnknown" xml:space="preserve">
     <value>Güvenlik duvarının durumu okunamadı. Telefon Wi‑Fi’den bağlanıyorsa sorun yok.</value>
@@ -1429,6 +1453,9 @@
   </data>
   <data name="CheckResult_PcIsOlder" xml:space="preserve">
     <value>Bu bilgisayardaki Fenpo daha eski. Telefondaki yeni özellikler için burada güncelle.</value>
+  </data>
+  <data name="CheckResult_AppOnVpn" xml:space="preserve">
+    <value>VPN üzerinden bağlı.</value>
   </data>
   <data name="Settings_Check.Text" xml:space="preserve">
     <value>Bağlantı kontrolü</value>

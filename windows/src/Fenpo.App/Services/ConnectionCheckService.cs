@@ -205,7 +205,7 @@ public sealed class ConnectionCheckService(
     {
         try
         {
-            var command = FirewallRepair.Command(Environment.ProcessPath ?? string.Empty, _server.Port, _settings.Current.LocalSendOn ? LocalSendServer.DefaultPort : null);
+            var command = FirewallRepair.Command(Environment.ProcessPath ?? string.Empty, _server.Port, _settings.Current.LocalSendOn ? LocalSendServer.DefaultPort : null, _settings.Current.VpnConnections ? ControlServer.VpnAddresses().Select(v => v.Network).OfType<string>() : []);
             var shell = Path.Combine(Environment.SystemDirectory, "cmd.exe");
             // Not on the window's thread, which would stand still while Windows asks.
             using var process = await Task.Run(() => Process.Start(new ProcessStartInfo(shell, $"/d /c {command}") { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden }));
