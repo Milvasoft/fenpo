@@ -48,6 +48,9 @@ sealed interface PhotoBackupStatus {
     /** The PC is not on Wi-Fi with this phone, or its Fenpo has no backup. */
     data object WaitingForPc : PhotoBackupStatus
 
+    /** The PC is there, but only over a VPN that uses mobile data now. */
+    data object WaitingForWifi : PhotoBackupStatus
+
     /** The backup is turned off on the PC; it is asked again when it connects the next time. */
     data object RefusedByPc : PhotoBackupStatus
 
@@ -105,8 +108,14 @@ internal class PhotoBackup
 
         override suspend fun run() {
             try {
-                repository.settings.collectLatest { settings ->
-                    if (settings.enabled) backUp(settings) else state.set(PhotoBackupStatus.Off)
+                // A photo that is on its way when mobile data starts to pay for it stops too.
+                combine(repository.settings, messenger.metered, ::Pair).distinctUntilChanged().collectLatest {
+                    val (settings, metered) = it
+                    when {
+                        !settings.enabled -> state.set(PhotoBackupStatus.Off)
+                        metered -> state.set(PhotoBackupStatus.WaitingForWifi)
+                        else -> backUp(settings)
+                    }
                 }
             } finally {
                 state.set(PhotoBackupStatus.Off)

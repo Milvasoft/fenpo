@@ -96,6 +96,7 @@ class HomeViewModel
                                 connected = connection.connected,
                                 bluetooth = connection.bluetooth == LinkState.CONNECTED,
                                 wifi = connection.wifi == LinkState.CONNECTED,
+                                wifiKind = connection.wifiKind,
                                 problem = connection.problem,
                                 searching =
                                     connection.bluetooth == LinkState.CONNECTING ||

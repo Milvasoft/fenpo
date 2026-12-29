@@ -1,6 +1,7 @@
 package com.fenpo.android.feature.home
 
 import com.fenpo.android.core.connection.ConnectionProblem
+import com.fenpo.android.core.connection.LinkKind
 import com.fenpo.android.core.connection.VersionGap
 import com.fenpo.android.core.data.settings.HomeLayout
 import java.time.Instant
@@ -45,6 +46,7 @@ data class HomeUiState(
  * @property canWake The PC told how it can be woken, and the phone is on a network to do it.
  * @property paused The user disconnected; nothing looks for the PC.
  * @property versionGap Which side has to be updated for everything to work; only while connected.
+ * @property wifiKind What the Wi-Fi path runs over now, so the chip names it.
  * @property problem What the user can do something about, if anything; also while one path works.
  */
 data class PcCardState(
@@ -53,6 +55,7 @@ data class PcCardState(
     val connected: Boolean,
     val bluetooth: Boolean,
     val wifi: Boolean,
+    val wifiKind: LinkKind = LinkKind.WIFI,
     val problem: ConnectionProblem? = null,
     val searching: Boolean = false,
     val phoneOnWifi: Boolean = true,

@@ -36,6 +36,9 @@ interface SettingsRepository {
     /** Stores when to tell that the PC is gone; 0 turns it off. */
     suspend fun setDisconnectAlert(minutes: Int)
 
+    /** Lets Fenpo use the user's own VPN, or not. */
+    suspend fun setConnectOverVpn(allowed: Boolean)
+
     /** Changes the home screen's layout; [change] gets the stored one, so quick taps do not undo each other. */
     suspend fun changeHomeLayout(change: (HomeLayout) -> HomeLayout)
 }
@@ -76,6 +79,7 @@ internal class DataStoreSettingsRepository
                             .toSet(),
                     connectionPaused = prefs[Keys.CONNECTION_PAUSED] ?: false,
                     disconnectAlertMinutes = prefs[Keys.DISCONNECT_ALERT] ?: 0,
+                    connectOverVpn = prefs[Keys.CONNECT_OVER_VPN] ?: true,
                     homeLayout = prefs.homeLayout(),
                 )
             }
@@ -103,6 +107,10 @@ internal class DataStoreSettingsRepository
             dataStore.edit { it[Keys.DISCONNECT_ALERT] = minutes }
         }
 
+        override suspend fun setConnectOverVpn(allowed: Boolean) {
+            dataStore.edit { it[Keys.CONNECT_OVER_VPN] = allowed }
+        }
+
         override suspend fun changeHomeLayout(change: (HomeLayout) -> HomeLayout) {
             dataStore.edit {
                 val layout = change(it.homeLayout())
@@ -121,6 +129,7 @@ internal class DataStoreSettingsRepository
             val HOME_SECTIONS = stringPreferencesKey("home_sections")
             val HOME_ACTIONS = stringPreferencesKey("home_actions")
             val DISCONNECT_ALERT = intPreferencesKey("disconnect_alert_minutes")
+            val CONNECT_OVER_VPN = booleanPreferencesKey("connect_over_vpn")
             val CONNECTION_PAUSED = booleanPreferencesKey("connection_paused")
             val SKIPPED_PERMISSIONS = stringSetPreferencesKey("skipped_permissions")
             val THEME_MODE = stringPreferencesKey("theme_mode")

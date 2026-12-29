@@ -115,4 +115,7 @@
     <string name="news_text">Fenpo has been updated. See what it can do now.</string>
     <string name="news_open">See what’s new</string>
     <string name="news_close">Close</string>
+    <string name="link_vpn">VPN</string>
+    <string name="link_usb">USB</string>
+    <string name="link_hotspot">Hotspot</string>
 </resources>

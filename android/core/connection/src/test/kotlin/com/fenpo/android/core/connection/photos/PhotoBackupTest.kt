@@ -108,6 +108,19 @@ class PhotoBackupTest {
         }
 
     @Test
+    fun waitsWhileThePcIsOnlyReachedOverMobileData() =
+        test {
+            connect(Capability.CAPABILITY_PHOTO_BACKUP)
+            messenger.setMetered(true)
+            status(PhotoBackupStatus.WaitingForWifi)
+            library.add(1)
+            delay(100)
+            assertTrue(sent.isEmpty())
+            messenger.setMetered(false)
+            until { sent.size == 1 }
+        }
+
+    @Test
     fun anEditedPhotoDoesNotGoAgain() =
         test {
             library.add(1)

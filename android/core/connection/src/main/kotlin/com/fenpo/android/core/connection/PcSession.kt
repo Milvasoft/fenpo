@@ -3,11 +3,13 @@ package com.fenpo.android.core.connection
 import android.util.Log
 import com.fenpo.android.core.transport.session.Heartbeat
 import com.fenpo.android.core.transport.tls.DataConnection
+import com.fenpo.protocol.v1.Capability
 import com.fenpo.protocol.v1.Envelope
 import com.fenpo.protocol.v1.Hello
 import com.fenpo.protocol.v1.Pong
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -27,6 +29,8 @@ enum class LinkPath { BLUETOOTH, WIFI }
  *   the argument is `TransferAccept.data_port`, 0 for the control port.
  * @param onWifiWanted Called when the PC needs the Wi-Fi channel for something too large for
  *   Bluetooth (`WifiWanted`, sent only on Bluetooth), with its reason.
+ * @param onHelloAgain Called when the PC said `Hello` once more: it offers something else now, or has
+ *   another name.
  */
 internal class PcSession(
     val path: LinkPath,
@@ -36,14 +40,18 @@ internal class PcSession(
     private val onOther: (Envelope, LinkPath) -> Unit = { _, _ -> },
     val openData: (suspend (Int) -> DataConnection)? = null,
     private val onWifiWanted: (String) -> Unit = {},
+    private val onHelloAgain: () -> Unit = {},
 ) {
-    private val hello = CompletableDeferred<Hello>()
+    private val hello = MutableStateFlow<Hello?>(null)
+
+    /** What the phone last said about itself here. */
+    private var said: Hello? = null
 
     /** Started by the link once the PC's `Hello` arrived; only answered Pings keep the channel. */
     val heartbeat = Heartbeat { transport(it, 0) }
 
     /** Waits for the PC's `Hello` on this channel. */
-    suspend fun awaitHello(): Hello = hello.await()
+    suspend fun awaitHello(): Hello = hello.filterNotNull().first()
 
     /**
      * The PC's `Hello`, or `null` if it stayed silent for [limit]. A channel counts as connected
@@ -51,9 +59,21 @@ internal class PcSession(
      */
     suspend fun helloWithin(limit: Duration = HELLO_LIMIT): Hello? = withTimeoutOrNull(limit) { awaitHello() }
 
-    /** The PC's `Hello` on this channel, if it arrived. */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    fun helloOrNull(): Hello? = if (hello.isCompleted) hello.getCompleted() else null
+    /** The PC's last `Hello` on this channel, if one arrived. */
+    fun helloOrNull(): Hello? = hello.value
+
+    /** Tells the PC what this phone is and offers, unless it knows that already. */
+    suspend fun sayHello(local: Hello) {
+        if (local == said) return
+        said = local
+        transport(Envelope.Body.Hello(local), 0)
+    }
+
+    /**
+     * Whether the PC takes another `Hello` in a running session. Older ones ignore it; the rule came
+     * together with pausing.
+     */
+    val takesHelloAgain: Boolean get() = Capability.CAPABILITY_TRANSFER_PAUSE in hello.value?.capabilities.orEmpty()
 
     /** Sends [body] on this channel, answering [replyTo] (0 if none); returns the envelope id. */
     suspend fun send(
@@ -66,8 +86,10 @@ internal class PcSession(
             is Envelope.Body.Hello -> {
                 val offered = body.value.capabilities.joinToString { it.name.removePrefix("CAPABILITY_") }
                 Log.i(TAG, "Hello from the PC on $path: ${body.value.os_version}, offers $offered")
-                hello.complete(body.value)
+                val again = hello.value != null
+                hello.value = body.value
                 status.update { it.copy(remote = body.value) }
+                if (again) onHelloAgain()
             }
 
             is Envelope.Body.Ping -> {

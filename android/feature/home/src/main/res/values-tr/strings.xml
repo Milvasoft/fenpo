@@ -113,4 +113,7 @@
     <string name="news_text">Fenpo güncellendi. Artık neler yapabildiğine bak.</string>
     <string name="news_open">Yenilikleri gör</string>
     <string name="news_close">Kapat</string>
+    <string name="link_vpn">VPN</string>
+    <string name="link_usb">USB</string>
+    <string name="link_hotspot">Hotspot</string>
 </resources>

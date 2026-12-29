@@ -1,13 +1,18 @@
 package com.fenpo.android.core.connection
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.net.ConnectivityManager
+import android.net.LinkProperties
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import androidx.core.content.ContextCompat
 import com.fenpo.android.core.data.pc.PairedPc
 import com.fenpo.android.core.data.pc.PairedPcRepository
 import com.fenpo.android.core.transport.Endpoint
@@ -18,39 +23,55 @@ import com.fenpo.protocol.v1.Envelope
 import com.fenpo.protocol.v1.ErrorCode
 import com.fenpo.protocol.v1.Hello
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
 import okio.ByteString.Companion.decodeHex
+import java.net.NetworkInterface
+import java.net.SocketException
+import javax.net.SocketFactory
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /**
  * The ④ control channel over Wi-Fi: one long-lived TLS 1.3 connection to the paired PC, both
- * certificates pinned (docs/ARCHITECTURE.md). Runs while a Wi-Fi or Ethernet network is up, next to
+ * certificates pinned (docs/ARCHITECTURE.md). Runs while the phone has a [Route] to the PC, next to
  * the BLE link; either path alone keeps the phone connected.
  *
  * Addresses come from pairing, from the PC's `DeviceState` and, when none answers, from DNS-SD.
+ *
+ * @param localHello What the phone says about itself now.
+ * @param vpnAllowed Whether the user lets Fenpo use their VPN.
+ * @param onMetered Called when the traffic to the PC starts or stops costing mobile data.
  */
 internal class WifiLink(
-    context: Context,
+    private val context: Context,
     private val pc: PairedPc,
     private val connector: TlsConnector,
-    private val localHello: Hello,
+    private val localHello: () -> Hello,
     private val status: ConnectionStatus,
     private val pace: RetryPace,
     private val pairedPcRepository: PairedPcRepository,
+    private val vpnAllowed: Flow<Boolean>,
+    private val onMetered: (Boolean) -> Unit,
     private val onOther: (Envelope, LinkPath) -> Unit,
+    private val onHelloAgain: () -> Unit,
     private val onSession: (PcSession?) -> Unit,
 ) {
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
     private val discovery = PcDiscovery(context)
-    private val networks = NetworkChoice<Network>()
+    private val networks = NetworkChoice<Route>(Route::rank)
 
     @Volatile private var current: EnvelopeConnection? = null
 
@@ -69,26 +90,29 @@ internal class WifiLink(
     /** Runs until cancelled. */
     suspend fun run(): Unit =
         coroutineScope {
-            launch { watchNetworks() }
-            networks.current.collectLatest { network ->
-                if (network == null) {
+            launch { watch(LOCAL, Route::Local) }
+            launch { vpnAllowed.distinctUntilChanged().collectLatest { if (it) watch(VPN, Route::Vpn) } }
+            launch { watchOwnNetworks() }
+            networks.current.collectLatest { route ->
+                if (route == null) {
                     status.update { it.copy(wifi = it.wifi.ended()) }
                 } else {
-                    keepLinked(network)
+                    keepLinked(route)
                 }
             }
         }
 
-    private suspend fun keepLinked(network: Network) {
+    private suspend fun keepLinked(route: Route) {
         while (true) {
-            when (connectOnce(network)) {
+            when (connectOnce(route)) {
                 Outcome.ENDED -> {
                     pace.pause()
                 }
 
                 Outcome.UNREACHABLE -> {
-                    pace.pause()
-                    networks.tryNext(network)
+                    // Wait only when every way was tried.
+                    if (networks.isLast(route)) pace.pause()
+                    networks.tryNext(route)
                     // Lets a changed network end this loop before the next attempt.
                     yield()
                 }
@@ -108,13 +132,14 @@ internal class WifiLink(
         }
     }
 
-    private suspend fun connectOnce(network: Network): Outcome {
-        status.update { it.copy(wifi = it.wifi.trying()) }
-        val (endpoint, connection) =
-            open(network) ?: run {
+    private suspend fun connectOnce(route: Route): Outcome {
+        val opened =
+            open(route) ?: run {
                 status.update { it.copy(wifi = it.wifi.ended()) }
                 return Outcome.UNREACHABLE
             }
+        val (endpoint, connection, kind) = opened
+        val sockets = route.sockets()
         current = connection
         val pin = pc.certificateSha256.decodeHex()
         val session =
@@ -126,15 +151,16 @@ internal class WifiLink(
                     pairedPcRepository.saveAddresses(pc.pairing, addresses)
                 },
                 onOther = onOther,
+                onHelloAgain = onHelloAgain,
                 // File transfer data connections go to the same PC address (transfer.proto).
                 openData = { port ->
                     val target = if (port == 0) endpoint else Endpoint(endpoint.host, port)
-                    connector.connectData(target, pin, network.socketFactory)
+                    connector.connectData(target, pin, sockets)
                 },
             )
         var silent = false
         try {
-            connection.send(Envelope.Body.Hello(localHello))
+            session.sayHello(localHello())
             return coroutineScope {
                 // A blocking socket read does not see cancellation; closing the socket ends it.
                 val closer = launch { awaitCancellation() }
@@ -144,9 +170,11 @@ internal class WifiLink(
                         Log.w(TAG, "The PC did not answer over Wi-Fi")
                         silent = true
                     } else {
-                        status.update { it.copy(wifi = LinkState.CONNECTED) }
+                        followMetering(route)
+                        status.update { it.copy(wifi = LinkState.CONNECTED, wifiKind = kind) }
                         pace.reset()
                         onSession(session)
+                        this@coroutineScope.launch { lookForBetter(route) }
                         session.heartbeat.run()
                         Log.w(TAG, "PC stopped answering Ping over Wi-Fi, reconnecting")
                     }
@@ -164,6 +192,7 @@ internal class WifiLink(
         } finally {
             current = null
             onSession(null)
+            onMetered(false)
             connection.close()
             status.update { it.copy(wifi = it.wifi.ended()) }
         }
@@ -186,43 +215,81 @@ internal class WifiLink(
     }
 
     /** Tries the stored addresses, then whatever DNS-SD finds; remembers the one that answered first. */
-    private suspend fun open(network: Network): Pair<Endpoint, EnvelopeConnection>? {
-        val stored =
-            pairedPcRepository.pairedPc
-                .first()
-                ?.addresses
-                .orEmpty()
-        // The PC lists every adapter; the one on the phone's own subnet answers, virtual and link-local ones time out.
-        val local =
-            connectivity
-                .getLinkProperties(
-                    network,
-                )?.linkAddresses
-                .orEmpty()
-                .mapNotNull { it.address.hostAddress }
-        val known = AddressOrder.forNetwork(stored.mapNotNull(Endpoint::parse), local)
-        tryEach(known, network)?.let { opened ->
-            remember(opened.first, stored)
+    private suspend fun open(route: Route): Opened? {
+        val stored = storedAddresses()
+        val known = reachable(route, stored.mapNotNull(Endpoint::parse))
+        // DNS-SD does not cross a VPN; it would only find what the other networks find.
+        if (known.isEmpty() && route is Route.Vpn) return null
+        status.update { it.copy(wifi = it.wifi.trying()) }
+        tryEach(known, route)?.let { opened ->
+            remember(opened.endpoint, stored)
             return opened
         }
-        val discovered = discovery.find(pc.id, DISCOVERY_TIMEOUT).filter { it !in known }
-        tryEach(discovered, network)?.let { opened ->
-            remember(opened.first, discovered.map { it.toString() } + stored)
+        if (route is Route.Vpn) return null
+        val found = discovery.find(pc.id, DISCOVERY_TIMEOUT).filter { new -> known.none { it.first == new } }
+        val discovered = reachable(route, found)
+        tryEach(discovered, route)?.let { opened ->
+            remember(opened.endpoint, discovered.map { it.first.toString() } + stored)
             return opened
         }
         return null
     }
 
-    private suspend fun tryEach(
+    private suspend fun storedAddresses(): List<String> =
+        pairedPcRepository.pairedPc
+            .first()
+            ?.addresses
+            .orEmpty()
+
+    /** The ones of [endpoints] worth trying on [route], best first, with what the user calls the way there. */
+    private fun reachable(
+        route: Route,
         endpoints: List<Endpoint>,
-        network: Network,
-    ): Pair<Endpoint, EnvelopeConnection>? {
+    ): List<Pair<Endpoint, LinkKind>> =
+        when (route) {
+            // The PC lists every adapter; the one on the phone's own subnet answers, others time out.
+            is Route.Local -> {
+                AddressOrder.forNetwork(endpoints, addressesOn(route.network)).map { it to LinkKind.WIFI }
+            }
+
+            is Route.Vpn -> {
+                val routes =
+                    connectivity
+                        .getLinkProperties(route.network)
+                        ?.routes
+                        .orEmpty()
+                        .mapNotNull {
+                            IpPrefix.of(
+                                it.destination.address.hostAddress
+                                    .orEmpty(),
+                                it.destination.prefixLength,
+                            )
+                        }
+                VpnAddresses.reachable(endpoints, routes, addressesOn(route.network)).map { it to LinkKind.VPN }
+            }
+
+            Route.Own -> {
+                OwnNetworks.reachable(endpoints, ownNetworks())
+            }
+        }
+
+    private fun addressesOn(network: Network): List<String> =
+        connectivity
+            .getLinkProperties(network)
+            ?.linkAddresses
+            .orEmpty()
+            .mapNotNull { it.address.hostAddress }
+
+    private suspend fun tryEach(
+        endpoints: List<Pair<Endpoint, LinkKind>>,
+        route: Route,
+    ): Opened? {
         val pin = pc.certificateSha256.decodeHex()
-        for (endpoint in endpoints) {
+        for ((endpoint, kind) in endpoints) {
             try {
-                val connection = connector.connect(endpoint, pin, network.socketFactory)
-                Log.i(TAG, "Wi-Fi link open to $endpoint (${connection.protocol})")
-                return endpoint to connection
+                val connection = connector.connect(endpoint, pin, route.sockets())
+                Log.i(TAG, "$kind link open (${connection.protocol})")
+                return Opened(endpoint, connection, kind)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -231,6 +298,32 @@ internal class WifiLink(
             }
         }
         return null
+    }
+
+    /**
+     * While the PC is reached over a VPN or the phone's own network: looks whether a Wi-Fi leads to it
+     * as well, and moves there once it does. Just being on some Wi-Fi is no reason to give up a link.
+     */
+    private suspend fun lookForBetter(route: Route) {
+        while (networks
+                .betterThan(
+                    route,
+                ).isEmpty()
+        ) {
+            networks.available.first { networks.betterThan(route).isNotEmpty() }
+        }
+        while (true) {
+            for (better in networks.betterThan(route)) {
+                val there =
+                    tryEach(reachable(better, storedAddresses().mapNotNull(Endpoint::parse)), better) ?: continue
+                there.connection.close()
+                Log.i(TAG, "The PC is on the Wi-Fi too, moving there")
+                networks.prefer(better)
+                return
+            }
+            val seen = networks.available.value
+            withTimeoutOrNull(LOOK_AGAIN) { networks.available.first { it != seen } }
+        }
     }
 
     private suspend fun remember(
@@ -243,29 +336,157 @@ internal class WifiLink(
         }
     }
 
-    /** Follows the Wi-Fi and Ethernet networks, also those without internet access, until cancelled. */
-    private suspend fun watchNetworks() {
+    /** Follows the networks [request] asks for, also those without internet access, until cancelled. */
+    private suspend fun watch(
+        request: NetworkRequest,
+        route: (Network) -> Route,
+    ) {
+        val seen = mutableSetOf<Network>()
         val callback =
             object : ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: Network) {
+                    seen += network
                     pace.reset()
-                    networks.onAvailable(network, linked = current != null)
+                    networks.onAvailable(route(network), linked = current != null)
                 }
 
-                override fun onLost(network: Network) = networks.onLost(network)
+                override fun onLost(network: Network) {
+                    seen -= network
+                    networks.onLost(route(network))
+                }
+
+                override fun onCapabilitiesChanged(
+                    network: Network,
+                    networkCapabilities: NetworkCapabilities,
+                ) {
+                    if (current != null && networks.current.value == route(network)) followMetering(route(network))
+                }
+
+                override fun onLinkPropertiesChanged(
+                    network: Network,
+                    linkProperties: LinkProperties,
+                ) {
+                    // A VPN often learns its routes only after it is up.
+                    if (current == null) pace.hurry()
+                }
             }
-        val request =
-            NetworkRequest
-                .Builder()
-                .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
-                .addTransportType(NetworkCapabilities.TRANSPORT_ETHERNET)
-                .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-                .build()
         connectivity.registerNetworkCallback(request, callback, Handler(Looper.getMainLooper()))
         try {
             awaitCancellation()
         } finally {
             connectivity.unregisterNetworkCallback(callback)
+            seen.forEach { networks.onLost(route(it)) }
+        }
+    }
+
+    /**
+     * Notices when the phone shares its internet. No public message says so: the system's own one is
+     * only a hint here, and without a link the phone's interfaces are looked at now and then.
+     */
+    private suspend fun watchOwnNetworks() {
+        val hints = Channel<Unit>(Channel.CONFLATED)
+        val receiver =
+            object : BroadcastReceiver() {
+                override fun onReceive(
+                    context: Context,
+                    intent: Intent,
+                ) {
+                    hints.trySend(Unit)
+                }
+            }
+        // Comes from the network module, which is not the system's own uid.
+        val filter = IntentFilter(TETHER_STATE_CHANGED)
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
+        try {
+            while (true) {
+                val there = withContext(Dispatchers.IO) { ownNetworks().isNotEmpty() }
+                val known = Route.Own in networks.available.value
+                if (there && !known) {
+                    pace.reset()
+                    networks.onAvailable(Route.Own, linked = current != null)
+                } else if (!there && known) {
+                    networks.onLost(Route.Own)
+                }
+                val wait = if (pace.quiet || (current != null && !there)) LOOK_RARELY else LOOK_OFTEN
+                withTimeoutOrNull(wait) { hints.receive() }
+            }
+        } finally {
+            context.unregisterReceiver(receiver)
+            networks.onLost(Route.Own)
+        }
+    }
+
+    private fun ownNetworks(): List<PhoneInterface> {
+        @Suppress("DEPRECATION") // All of them now, not one after the other.
+        val reported =
+            connectivity.allNetworks.mapNotNull { connectivity.getLinkProperties(it)?.interfaceName }.toSet()
+        return OwnNetworks.of(phoneInterfaces(), reported)
+    }
+
+    private fun phoneInterfaces(): List<PhoneInterface> =
+        try {
+            NetworkInterface.getNetworkInterfaces()?.toList().orEmpty().map { own ->
+                PhoneInterface(
+                    name = own.name,
+                    networks =
+                        own.interfaceAddresses.mapNotNull { address ->
+                            address.address?.hostAddress?.let { it to address.networkPrefixLength.toInt() }
+                        },
+                    up = own.isUp,
+                    loopback = own.isLoopback,
+                )
+            }
+        } catch (e: SocketException) {
+            // One of them went away while it was read.
+            Log.d(TAG, "Interfaces not read: ${e.message}")
+            emptyList()
+        }
+
+    /** A VPN takes over what its own network costs; the way to a PC in the same house costs nothing. */
+    private fun followMetering(route: Route) {
+        val capabilities = (route as? Route.Vpn)?.let { connectivity.getNetworkCapabilities(it.network) }
+        onMetered(
+            route is Route.Vpn &&
+                capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) != true,
+        )
+    }
+
+    /** Makes sockets for [this] way; the phone's own networks are none that a socket could be bound to. */
+    private fun Route.sockets(): SocketFactory =
+        when (this) {
+            is Route.Local -> network.socketFactory
+            is Route.Vpn -> network.socketFactory
+            Route.Own -> SocketFactory.getDefault()
+        }
+
+    private data class Opened(
+        val endpoint: Endpoint,
+        val connection: EnvelopeConnection,
+        val kind: LinkKind,
+    )
+
+    /** A way to the PC. */
+    private sealed interface Route {
+        /** 0 for the ways to prefer. */
+        val rank: Int
+
+        /** Wi-Fi or Ethernet. */
+        data class Local(
+            val network: Network,
+        ) : Route {
+            override val rank get() = 0
+        }
+
+        /** The user's own VPN, from anywhere. */
+        data class Vpn(
+            val network: Network,
+        ) : Route {
+            override val rank get() = 1
+        }
+
+        /** The phone's hotspot or USB cable, see [OwnNetworks]. */
+        data object Own : Route {
+            override val rank get() = 1
         }
     }
 
@@ -277,6 +498,28 @@ internal class WifiLink(
 
         // Pings every 30 s keep traffic flowing; this only catches a socket that went silent.
         val READ_TIMEOUT: Duration = 2.minutes
+
+        /** While on a VPN: how often to look for the PC on the Wi-Fi the phone is on too. */
+        val LOOK_AGAIN = 2.minutes
+        val LOOK_OFTEN = 10.seconds
+        val LOOK_RARELY = 2.minutes
+        const val TETHER_STATE_CHANGED = "android.net.conn.TETHER_STATE_CHANGED"
+
+        val LOCAL: NetworkRequest =
+            NetworkRequest
+                .Builder()
+                .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                .addTransportType(NetworkCapabilities.TRANSPORT_ETHERNET)
+                .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .build()
+
+        val VPN: NetworkRequest =
+            NetworkRequest
+                .Builder()
+                .addTransportType(NetworkCapabilities.TRANSPORT_VPN)
+                .removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+                .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .build()
     }
 }
 
@@ -290,7 +533,8 @@ internal object AddressOrder {
 
     /**
      * [endpoints] in the order worth trying from a network where the phone has [phoneAddresses]:
-     * the phone's own /24 first, other private IPv4, then IPv6, link-local (169.254, fe80) last.
+     * the phone's own /24 first, other private IPv4, then IPv6, a VPN's (100.64.0.0/10) and link-local
+     * (169.254, fe80) last.
      */
     fun forNetwork(
         endpoints: List<Endpoint>,
@@ -303,6 +547,7 @@ internal object AddressOrder {
                 host.startsWith("169.254.") || host.lowercase().startsWith("fe80") -> LINK_LOCAL
                 ':' in host -> IPV6
                 host.substringBeforeLast('.') in subnets -> SAME_SUBNET
+                host in SHARED -> VPN
                 else -> OTHER_IPV4
             }
         }
@@ -312,5 +557,7 @@ internal object AddressOrder {
     private const val SAME_SUBNET = 0
     private const val OTHER_IPV4 = 1
     private const val IPV6 = 2
-    private const val LINK_LOCAL = 3
+    private const val VPN = 3
+    private const val LINK_LOCAL = 4
+    private val SHARED = checkNotNull(IpPrefix.of("100.64.0.0", 10))
 }

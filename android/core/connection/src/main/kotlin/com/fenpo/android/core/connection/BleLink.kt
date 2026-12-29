@@ -61,12 +61,13 @@ internal class BleLink(
     private val pcId: String,
     private val address: String,
     private val keys: BleKeys,
-    private val localHello: Hello,
+    private val localHello: () -> Hello,
     private val status: ConnectionStatus,
     private val pace: RetryPace,
     private val onAddresses: suspend (List<String>) -> Unit,
     private val onWifiWanted: () -> Unit,
     private val onOther: (Envelope, LinkPath) -> Unit,
+    private val onHelloAgain: () -> Unit,
     private val onWrongPc: () -> Unit,
     private val onSession: (PcSession?) -> Unit,
 ) {
@@ -141,6 +142,7 @@ internal class BleLink(
                 onOther = onOther,
                 // The PC has a file or a large clipboard item and waits 10 s for Wi-Fi.
                 onWifiWanted = { onWifiWanted() },
+                onHelloAgain = onHelloAgain,
             )
         status.update { it.copy(bluetooth = it.bluetooth.trying()) }
         try {
@@ -155,7 +157,7 @@ internal class BleLink(
                         gatt.state.first { it is GattState.Disconnected }
                         Outcome.ENDED
                     }
-                val talk = async { talk(channel, session) }
+                val talk = async { talk(session) }
                 val outcome =
                     select<Outcome> {
                         dropped.onAwait { it }
@@ -177,11 +179,8 @@ internal class BleLink(
     }
 
     /** Says `Hello`, then checks that the PC keeps answering; returns when it does not. */
-    private suspend fun talk(
-        channel: BleChannel,
-        session: PcSession,
-    ): Outcome {
-        channel.send(Envelope.Body.Hello(localHello))
+    private suspend fun talk(session: PcSession): Outcome {
+        session.sayHello(localHello())
         val answer = session.helloWithin()
         if (answer == null) {
             Log.w(TAG, "The PC did not answer on Bluetooth")

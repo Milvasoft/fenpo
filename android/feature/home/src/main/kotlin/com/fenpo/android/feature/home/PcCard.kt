@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.fenpo.android.core.connection.ConnectionProblem
+import com.fenpo.android.core.connection.LinkKind
 import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.LinkChip
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
@@ -92,13 +93,26 @@ internal fun PcCard(
                         icon = FenpoIcons.Bluetooth,
                         active = pc.bluetooth,
                     )
-                    LinkChip(label = stringResource(R.string.link_wifi), icon = FenpoIcons.Wifi, active = pc.wifi)
+                    WifiChip(pc)
                 }
             }
             if (pc.problem != null) Problem(pc.problem, pc.name, onPair, onOpenPermissions)
             if (!pc.connected && pc.problem !in NEEDS_PAIRING) Away(pc, onConnect, onWake)
         }
     }
+}
+
+/** The path over a network, called what the user calls it. */
+@Composable
+private fun WifiChip(pc: PcCardState) {
+    val (label, icon) =
+        when (pc.wifiKind.takeIf { pc.wifi }) {
+            LinkKind.VPN -> R.string.link_vpn to FenpoIcons.Lock
+            LinkKind.USB -> R.string.link_usb to FenpoIcons.Usb
+            LinkKind.HOTSPOT -> R.string.link_hotspot to FenpoIcons.Hotspot
+            LinkKind.WIFI, null -> R.string.link_wifi to FenpoIcons.Wifi
+        }
+    LinkChip(label = stringResource(label), icon = icon, active = pc.wifi)
 }
 
 /** What to tell after the wake signal was [sent] or could not be. */

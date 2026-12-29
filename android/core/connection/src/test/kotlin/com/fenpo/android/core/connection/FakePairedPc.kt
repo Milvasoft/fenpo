@@ -32,6 +32,13 @@ class FakePairedPc : PairedPcRepository {
         addresses: List<WakeAddress>,
     ) = Unit
 
+    override suspend fun saveName(
+        pairing: String,
+        name: String,
+    ) {
+        pairedPc.value = pairedPc.value?.copy(name = name)
+    }
+
     override suspend fun bleSecrets(pairing: String): BleSecrets? = null
 
     override suspend fun saveBleSendCounter(

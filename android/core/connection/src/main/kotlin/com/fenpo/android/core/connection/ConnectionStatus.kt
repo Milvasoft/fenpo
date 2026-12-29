@@ -37,12 +37,28 @@ enum class LinkState {
     internal fun ended(): LinkState = if (this == NOT_PAIRED) this else OFF
 }
 
+/** What the user calls the way of the Wi-Fi channel: the same connection, over different networks. */
+enum class LinkKind {
+    /** Wi-Fi, or a network cable. */
+    WIFI,
+
+    /** The user's own VPN, from outside the house. */
+    VPN,
+
+    /** The phone shares its internet with the PC over a USB cable. */
+    USB,
+
+    /** The PC is on the phone's hotspot. */
+    HOTSPOT,
+}
+
 /** What keeps the PC away, or one of its paths, when the user can do something about it. */
 enum class ConnectionProblem { NOT_PAIRED, NEARBY_DEVICES_OFF, BOND_LOST, NO_ANSWER }
 
 /**
  * What the UI shows about the connection: the two paths and the PC's last `Hello`.
  *
+ * @property wifiKind What the Wi-Fi channel runs over; means something only while [wifi] is connected.
  * @property rssi Last signal strength of the BLE link in dBm, if measured.
  * @property pcStatus What the PC last reported about its own links to the phone.
  * @property nearbyDevicesOff The "Nearby devices" permission is missing: Fenpo connects over Wi-Fi
@@ -52,6 +68,7 @@ enum class ConnectionProblem { NOT_PAIRED, NEARBY_DEVICES_OFF, BOND_LOST, NO_ANS
 data class ConnectionSnapshot(
     val bluetooth: LinkState = LinkState.OFF,
     val wifi: LinkState = LinkState.OFF,
+    val wifiKind: LinkKind = LinkKind.WIFI,
     val remote: Hello? = null,
     val rssi: Int? = null,
     val pcStatus: PcStatus? = null,

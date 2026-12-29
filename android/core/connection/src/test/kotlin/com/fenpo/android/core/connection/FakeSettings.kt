@@ -31,6 +31,8 @@ class FakeSettings : SettingsRepository {
 
     override suspend fun setDisconnectAlert(minutes: Int) = update { it.copy(disconnectAlertMinutes = minutes) }
 
+    override suspend fun setConnectOverVpn(allowed: Boolean) = update { it.copy(connectOverVpn = allowed) }
+
     override suspend fun changeHomeLayout(change: (HomeLayout) -> HomeLayout) =
         update { it.copy(homeLayout = change(it.homeLayout)) }
 }

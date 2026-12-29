@@ -76,6 +76,8 @@ import com.fenpo.android.feature.remote.PresenterKey
 import com.fenpo.android.feature.remote.PresenterRoute
 import com.fenpo.android.feature.remote.TouchpadKey
 import com.fenpo.android.feature.remote.TouchpadRoute
+import com.fenpo.android.feature.settings.ConnectionWaysKey
+import com.fenpo.android.feature.settings.ConnectionWaysRoute
 import com.fenpo.android.feature.settings.HotspotKey
 import com.fenpo.android.feature.settings.HotspotRoute
 import com.fenpo.android.feature.settings.NotificationAppsKey
@@ -213,6 +215,7 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                                 onOpenPhoneFolders = { backStack.add(PhoneFoldersKey) },
                                 onOpenReport = { backStack.add(ProblemReportKey) },
                                 onOpenNews = { backStack.add(WhatsNewKey) },
+                                onOpenConnectionWays = { backStack.add(ConnectionWaysKey) },
                                 onOpenPcControl = {
                                     context.startActivity(
                                         MirrorControlDisclosureActivity.intent(context),
@@ -227,6 +230,7 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                     entry<PhotoBackupKey> { Inset { PhotoBackupRoute(onBack = pop) } }
                     entry<ProblemReportKey> { Inset { ProblemReportRoute(onBack = pop) } }
                     entry<WhatsNewKey> { Inset { WhatsNewRoute(onBack = pop) } }
+                    entry<ConnectionWaysKey> { Inset { ConnectionWaysRoute(onBack = pop) } }
                     entry<HotspotKey> { Inset { HotspotRoute(onBack = pop) } }
                     entry<ScannerKey> {
                         ScannerRoute(

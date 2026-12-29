@@ -387,6 +387,11 @@ Kod, birim testleri ve ekran görüntüleri var; hiçbiri cihazda denenmedi. Win
 | C41 | Sekmeler arasında hızla geç, bir ekrana girip geri dön (düğmeyle ve kenardan kaydırarak); sonra Erişilebilirlik’ten animasyonları kaldırıp yinele | Kartlar sırayla gelir, hiçbiri görünmez kalmaz; geri dönünce yeniden oynamaz; animasyonlar kapalıyken her şey hemen yerindedir |
 | C42 | Her sekmede en alta kaydır; hareketle ve üç düğmeyle gezinmede, yazı en büyükken | Son satır yüzen çubuğun üstünde kalır, çubuğun yazıları taşmaz |
 | C43 | Ana ekran düzeninde bir satırı taşı; dosya gönderirken Aktarımlar’a bak; PC’nin bağlantısını kesip geri getir | Satır yeni yerine kayar, çubuk akarak dolar, kart yumuşakça büyüyüp küçülür |
+| C44 | Telefon ve PC’de Tailscale (sonra WireGuard) açıkken evde bir kez bağlan; Wi‑Fi’yi kapat, mobil veride bekle | Kart “VPN” der, bildirimler ve dosya gider, fotoğraf yedekleme “Wi‑Fi bekleniyor” der |
+| C45 | VPN’den bağlıyken evin Wi‑Fi’sine gir; sonra PC’nin olmadığı bir Wi‑Fi’ye gir | Evde bir iki dakika içinde Wi‑Fi’ye geçer; öteki Wi‑Fi’de VPN bağlantısı kopmaz |
+| C46 | Yalnız internet VPN’i (tam yönlendirme) açıkken evde ve dışarıda dene | Evde Wi‑Fi’den bağlanır; dışarıda boşuna denemez, kart bağlı değil der |
+| C47 | Wi‑Fi kapalı, telefon PC’ye USB kablosuyla bağlı: USB ile internet paylaşımını aç (Samsung ve Pixel) | 15 saniye içinde bağlanır, kart “USB” der; dosya gidip gelir |
+| C48 | PC telefonun hotspot’una bağlıyken aynısı | Kart “Hotspot” der |
 
 ### Sonuçlar (16 Ekim, Galaxy S10+ SM-G975F, Android 12 / API 31, One UI; PC'de S4 PeripheralSpike, MediaTek adaptör)
 
@@ -497,7 +502,7 @@ Kurulumdan sonraki "Paired with" kayıtları QR'ın elle yeniden okutulmasından
 
 ## 23. Aralık 2026 özellikleri (uygulandı, cihazda denenmedi)
 
-Yeni izin ve yeni kütüphane yok. Kararlar:
+Yeni kütüphane yok. Kararlar:
 
 | Özellik | Karar |
 |---|---|
@@ -519,5 +524,9 @@ Yeni izin ve yeni kütüphane yok. Kararlar:
 | PC için fotoğraf ve belge | Fotoğrafı telefonun kendi kamera uygulaması çeker (`ACTION_IMAGE_CAPTURE`), dosyayı yalnız Fenpo'nun klasörüne yazabilir. Kâğıdın köşeleri, düzleştirme, beyazlatma ve PDF Fenpo'nun kendi kodudur: ML Kit tarayıcısı Google hizmetleri ve yeni kütüphane isterdi. Köşe bulunamazsa kullanıcı sürükler. Çekilenler gönderilince, vazgeçilince ya da yeni istekte silinir. Bildirim izni yoksa ve Fenpo önde değilse PC'ye `FAILED` gider. |
 | Ana ekran düzeni | Ayarlar › Ana ekran. Kısayollar, bildirim satırı ve son aktarılanlar sıralanır ve gizlenir, dört kısayol da ayrı ayrı. PC kartı ve hatırlatmalar hep üstte. Yalnız görünüşü değiştirir, özelliği kapatmaz. Tek kalan kısayol satırı doldurur. Sonraki sürümde eklenen kart, kullanıcının sırasını bozmadan komşusunun yanına gelir. |
 | Görünüm ve hareket | Tasarım dosyasından ayrıldı (Sena’nın isteği; Windows’ta karar 70): bütün ekranların arkasında renk geçişi, satırlarda renkli simge kutucukları, Ayarlar ve alt ekranlar kart kart, altta yüzen gezinme çubuğu. Koyuda zemin artık düz siyah değil. Bir konu her ekranda aynı renktedir (`IconTone.of`). Hareketler `Motion.kt`’de: sekme ilk açılınca kartlar sırayla gelir, basılan kart küçülür, taşınan satır kayar; hepsi telefonun animasyon ayarına uyar. Yeni kütüphane yok, bu yüzden çubuğun arkası bulanık değil. |
+| VPN üzerinden bağlantı | Kullanıcının kendi VPN’i (Tailscale, WireGuard, ZeroTier); Fenpo’nun sunucusu yok. Evin ağı hep önce gelir, VPN yalnız başka yol kalmayınca denenir (`NetworkChoice` dereceleri). VPN’deyken yeni bir Wi‑Fi gelirse bağlantı hemen kesilmez: PC o ağda gerçekten cevap verirse taşınır. Yalnız VPN’in yönlendirdiği adresler (varsayılan rota sayılmaz), telefonun kendi VPN /24’ü ya da ikisi de 100.64.0.0/10’daysa o aralık denenir; böylece internet için kullanılan bir VPN’de yabancı bir cihaza gidilmez. VPN’de DNS‑SD yok. Fotoğraf yedekleme, VPN ölçülü bir ağın üstündeyken bekler; gerisi veri paketini kullanır. Ayarlar › Bağlanma yolları’ndan kapatılır. |
+| USB kablosu ve hotspot | Telefon internetini paylaşınca Android bu ağı uygulamalara `Network` olarak bildirmez. Bu yüzden telefonun kendi arayüzlerine bakılır (`OwnNetworks`): açık, hücresel ve VPN olmayan, Android’in bildirdiği ağlardan biri olmayanlar. Yalnız o alt ağdaki adresler denenir, soket bir ağa bağlanmaz. Paylaşımın başladığını `TETHER_STATE_CHANGED` duyurur (belgelenmemiş), gelmezse 10 saniyede bir bakılır. Kart USB ya da Hotspot der. |
+| Yeniden `Hello` | Telefonun sunduğu bir şey değişince (izin, anahtar, erişilebilirlik) yeni sürüm PC’ye aynı oturumda yeni `Hello` gider; eski PC bunu duymadığı için onda bağlantı yenilenir. Ayırt eden: `CAPABILITY_TRANSFER_PAUSE`. PC’nin yeni `Hello`’su yeteneklerini ve adını değiştirir. |
+| Bir kez oynayan açılış | Sekmenin kartları uygulama açıkken yalnız bir kez sırayla gelir; ekran, verisi okunana kadar bekler, böylece yarısı gelip sonra yeniden gelmez. |
 
 Erişilebilirlik açıklaması ilk açılışta kaldı: Play'in güncel kuralı doğrulanamadı.

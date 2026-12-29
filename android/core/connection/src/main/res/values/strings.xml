@@ -89,4 +89,10 @@
     </plurals>
     <string name="capture_photo_name">Photo %1$s</string>
     <string name="capture_document_name">Document %1$s</string>
+    <string name="connection_connected_vpn">Connected, VPN</string>
+    <string name="connection_connected_usb">Connected, USB</string>
+    <string name="connection_connected_hotspot">Connected, hotspot</string>
+    <string name="connection_connected_both_vpn">Connected, Bluetooth and VPN</string>
+    <string name="connection_connected_both_usb">Connected, Bluetooth and USB</string>
+    <string name="connection_connected_both_hotspot">Connected, Bluetooth and hotspot</string>
 </resources>

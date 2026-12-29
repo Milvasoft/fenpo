@@ -137,7 +137,7 @@ class DiagnosticReport
             section("Connection")
             val now = status.snapshot.value
             line("Bluetooth", "${now.bluetooth}${now.rssi?.let { ", $it dBm" }.orEmpty()}")
-            line("Wi-Fi", now.wifi)
+            line("Wi-Fi", if (now.wifi == LinkState.CONNECTED) "${now.wifi} over ${now.wifiKind}" else now.wifi)
             line("Problem", now.problem ?: "none")
             line("Waiting for the PC", now.quiet)
             line("Background service", ConnectionService.inForeground)
@@ -157,6 +157,7 @@ class DiagnosticReport
                 line("Photo library", photoLibrary)
             }
             line("Photo backup", photoBackup.settings.first().enabled)
+            line("May use a VPN", settings.connectOverVpn)
             line("Disconnected by the user", settings.connectionPaused)
         }
 

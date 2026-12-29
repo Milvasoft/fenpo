@@ -88,7 +88,7 @@ class DiagnosticReportTest {
                 "Fenpo on the PC: 1.4.0",
                 "System: Windows 11 26300",
                 "Known addresses: 1",
-                "Wi-Fi: CONNECTED",
+                "Wi-Fi: CONNECTED over WIFI",
                 "Permission CAMERA: yes",
                 "Permission BATTERY: no",
                 "Received, COMPLETED: 1",

@@ -36,6 +36,11 @@ class PcMessenger
         /** What the PC offers in its `Hello` on the open paths; empty while not connected. */
         val capabilities: StateFlow<Set<Capability>> = _capabilities.asStateFlow()
 
+        private val _metered = MutableStateFlow(false)
+
+        /** The Wi-Fi path costs mobile data now: it runs over a VPN while the phone is not on Wi-Fi. */
+        val metered: StateFlow<Boolean> = _metered.asStateFlow()
+
         private val _incoming = MutableSharedFlow<Envelope>(extraBufferCapacity = INCOMING_BUFFER)
 
         /** PC messages for features: clipboard, links, ring, transfers. */
@@ -127,11 +132,20 @@ class PcMessenger
             session: PcSession?,
         ): Map<LinkPath, PcSession> {
             val now = sessions.updateAndGet { if (session == null) it - path else it + (path to session) }
+            readCapabilities()
+            return now
+        }
+
+        /** The PC said `Hello` again: it offers something else now. */
+        internal fun readCapabilities() {
             _capabilities.value =
-                now.values
+                sessions.value.values
                     .flatMap { it.helloOrNull()?.capabilities.orEmpty() }
                     .toSet()
-            return now
+        }
+
+        internal fun setMetered(metered: Boolean) {
+            _metered.value = metered
         }
 
         internal fun clear() {

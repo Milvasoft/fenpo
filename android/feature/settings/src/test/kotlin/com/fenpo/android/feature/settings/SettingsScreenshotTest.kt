@@ -169,6 +169,10 @@ class SettingsScreenshotTest {
         }
 
     @Test
+    fun connectionWays() =
+        captureScreenVariants("settings_ways") { ConnectionWaysScreen(overVpn = true, onBack = {}, onOverVpn = {}) }
+
+    @Test
     fun whatsNew() = captureScreenVariants("settings_news") { WhatsNewScreen(onBack = {}) }
 
     @Test

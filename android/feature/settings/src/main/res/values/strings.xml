@@ -148,4 +148,22 @@
     <string name="news_connection">You decide about the connection</string>
     <string name="news_connection_text">Disconnect from the PC tab, or be told when the PC has been gone for a while.</string>
     <string name="news_pc_note">Some of this needs the latest Fenpo on Windows too.</string>
+    <string name="ways_title">Ways to connect</string>
+    <string name="ways_summary">Wi‑Fi, VPN, USB cable or hotspot</string>
+    <string name="ways_home">At home</string>
+    <string name="ways_wifi">Same Wi‑Fi</string>
+    <string name="ways_wifi_text">The usual way. Everything works.</string>
+    <string name="ways_bluetooth">Bluetooth</string>
+    <string name="ways_bluetooth_text">Near the PC, also without Wi‑Fi. Notifications, messages and the clipboard work; files and photos need one of the other ways.</string>
+    <string name="ways_away">Away from home</string>
+    <string name="ways_vpn">Connect over your VPN</string>
+    <string name="ways_vpn_summary">When no Wi‑Fi leads to the PC</string>
+    <string name="ways_vpn_text">Put the same VPN on the phone and the PC, for example Tailscale, WireGuard or ZeroTier, and turn it on. Then be connected once at home, so that Fenpo learns the PC’s address there. Fenpo has no server of its own: the VPN is yours. On mobile data photo backup waits for Wi‑Fi; the rest uses your data.</string>
+    <string name="ways_no_router">Without a router</string>
+    <string name="ways_usb">USB cable</string>
+    <string name="ways_usb_text">Connect the phone to the PC with a cable. Then turn on USB tethering in Android’s settings under Hotspot and tethering. Fenpo finds the PC by itself.</string>
+    <string name="ways_hotspot">This phone’s hotspot</string>
+    <string name="ways_hotspot_text">Turn on the hotspot and connect the PC to it. Fenpo finds the PC by itself.</string>
+    <string name="ways_data_note">With USB tethering or the hotspot the PC goes online through this phone too and can use your mobile data. What Fenpo sends between the two does not.</string>
+    <string name="photo_backup_wait_wifi">Waiting for Wi‑Fi. You are connected over your VPN on mobile data, and photos would use it up.</string>
 </resources>

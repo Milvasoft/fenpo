@@ -47,4 +47,44 @@ class NetworkChoiceTest {
         networks.tryNext("ethernet")
         assertEquals("wifi", networks.current.value)
     }
+
+    private val ranked = NetworkChoice<String> { if (it.startsWith("vpn")) 1 else 0 }
+
+    @Test
+    fun aVpnIsOnlyUsedWithoutAWifi() {
+        ranked.onAvailable("vpn", linked = false)
+        assertEquals("vpn", ranked.current.value)
+        ranked.onAvailable("wifi", linked = false)
+        assertEquals("wifi", ranked.current.value)
+        ranked.onAvailable("vpn2", linked = false)
+        assertEquals("wifi", ranked.current.value)
+        ranked.onLost("wifi")
+        assertEquals("vpn2", ranked.current.value)
+    }
+
+    @Test
+    fun aWifiWithoutThePcLeavesALinkOverTheVpnAlone() {
+        ranked.onAvailable("vpn", linked = false)
+        ranked.onAvailable("cafe", linked = true)
+        assertEquals("vpn", ranked.current.value)
+        assertEquals(listOf("cafe"), ranked.betterThan("vpn"))
+        assertEquals(emptyList(), ranked.betterThan("cafe"))
+
+        ranked.prefer("cafe")
+        assertEquals("cafe", ranked.current.value)
+        ranked.prefer("gone")
+        assertEquals("cafe", ranked.current.value)
+    }
+
+    @Test
+    fun everyWayHasItsTurnBeforeTheWait() {
+        ranked.onAvailable("wifi", linked = false)
+        ranked.onAvailable("vpn", linked = false)
+        assertEquals(false, ranked.isLast("wifi"))
+        ranked.tryNext("wifi")
+        assertEquals("vpn", ranked.current.value)
+        assertEquals(true, ranked.isLast("vpn"))
+        ranked.tryNext("vpn")
+        assertEquals("wifi", ranked.current.value)
+    }
 }

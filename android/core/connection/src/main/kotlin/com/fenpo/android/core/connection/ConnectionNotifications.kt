@@ -24,14 +24,47 @@ internal object ConnectionNotifications {
         val bluetooth = snapshot.bluetooth == LinkState.CONNECTED
         val wifi = snapshot.wifi == LinkState.CONNECTED
         return when {
-            bluetooth && wifi -> R.string.connection_connected_both
-            bluetooth -> R.string.connection_connected_bluetooth
-            wifi -> R.string.connection_connected_wifi
-            snapshot.problem == ConnectionProblem.NOT_PAIRED -> R.string.connection_not_paired
-            snapshot.problem == ConnectionProblem.BOND_LOST -> R.string.connection_bond_lost
-            snapshot.problem == ConnectionProblem.NO_ANSWER -> R.string.connection_no_answer
-            snapshot.quiet -> R.string.connection_waiting
-            else -> R.string.connection_connecting
+            bluetooth && wifi -> {
+                when (snapshot.wifiKind) {
+                    LinkKind.WIFI -> R.string.connection_connected_both
+                    LinkKind.VPN -> R.string.connection_connected_both_vpn
+                    LinkKind.USB -> R.string.connection_connected_both_usb
+                    LinkKind.HOTSPOT -> R.string.connection_connected_both_hotspot
+                }
+            }
+
+            bluetooth -> {
+                R.string.connection_connected_bluetooth
+            }
+
+            wifi -> {
+                when (snapshot.wifiKind) {
+                    LinkKind.WIFI -> R.string.connection_connected_wifi
+                    LinkKind.VPN -> R.string.connection_connected_vpn
+                    LinkKind.USB -> R.string.connection_connected_usb
+                    LinkKind.HOTSPOT -> R.string.connection_connected_hotspot
+                }
+            }
+
+            snapshot.problem == ConnectionProblem.NOT_PAIRED -> {
+                R.string.connection_not_paired
+            }
+
+            snapshot.problem == ConnectionProblem.BOND_LOST -> {
+                R.string.connection_bond_lost
+            }
+
+            snapshot.problem == ConnectionProblem.NO_ANSWER -> {
+                R.string.connection_no_answer
+            }
+
+            snapshot.quiet -> {
+                R.string.connection_waiting
+            }
+
+            else -> {
+                R.string.connection_connecting
+            }
         }
     }
 

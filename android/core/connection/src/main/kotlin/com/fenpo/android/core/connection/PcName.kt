@@ -10,6 +10,7 @@ import java.util.regex.Pattern
  */
 internal object PcName {
     private const val CUT_LENGTH = 15
+    private const val MAX_LENGTH = 64
 
     /** Windows and Android disagree about the capital of the Turkish "i", so all four count as one letter. */
     private const val ANY_I = "iIİı"
@@ -33,6 +34,10 @@ internal object PcName {
             }
         return Pattern.compile("^$expression$", Pattern.CASE_INSENSITIVE or Pattern.UNICODE_CASE)
     }
+
+    /** Whether the name the PC gives now can replace the stored one: short, and without control characters. */
+    fun isUsable(name: String): Boolean =
+        name.isNotBlank() && name.length <= MAX_LENGTH && name.none { it.isISOControl() }
 
     private fun letter(codePoint: Int): String {
         val text = String(Character.toChars(codePoint))

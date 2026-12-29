@@ -89,4 +89,10 @@
     </plurals>
     <string name="capture_photo_name">Foto %1$s</string>
     <string name="capture_document_name">Belge %1$s</string>
+    <string name="connection_connected_vpn">Bağlı, VPN</string>
+    <string name="connection_connected_usb">Bağlı, USB</string>
+    <string name="connection_connected_hotspot">Bağlı, hotspot</string>
+    <string name="connection_connected_both_vpn">Bağlı, Bluetooth ve VPN</string>
+    <string name="connection_connected_both_usb">Bağlı, Bluetooth ve USB</string>
+    <string name="connection_connected_both_hotspot">Bağlı, Bluetooth ve hotspot</string>
 </resources>

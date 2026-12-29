@@ -73,6 +73,7 @@ fun SettingsRoute(
     onOpenPhoneFolders: () -> Unit = {},
     onOpenReport: () -> Unit = {},
     onOpenNews: () -> Unit = {},
+    onOpenConnectionWays: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val stored by viewModel.uiState.collectAsStateWithLifecycle()
@@ -144,6 +145,7 @@ fun SettingsRoute(
         onOpenPhoneFolders = onOpenPhoneFolders,
         onOpenReport = onOpenReport,
         onOpenNews = onOpenNews,
+        onOpenConnectionWays = onOpenConnectionWays,
         onOpenPermissions = onOpenPermissions,
         onOpenNotificationApps = onOpenNotificationApps,
         onForgetPc = viewModel::forgetPc,
@@ -176,6 +178,7 @@ fun SettingsScreen(
     onOpenPhoneFolders: () -> Unit = {},
     onOpenReport: () -> Unit = {},
     onOpenNews: () -> Unit = {},
+    onOpenConnectionWays: () -> Unit = {},
     onForgetPc: () -> Unit = {},
     onDisconnectAlert: (Int) -> Unit = {},
     showLanguageDialog: Boolean = false,
@@ -366,11 +369,19 @@ fun SettingsScreen(
             SectionLabel(stringResource(R.string.section_pc), modifier = Modifier.appear(3))
             FenpoCard(modifier = Modifier.appear(3).padding(horizontal = 16.dp)) {
                 FenpoListRow(
+                    title = stringResource(R.string.ways_title),
+                    supporting = stringResource(R.string.ways_summary),
+                    leading = { IconTile(FenpoIcons.Wifi) },
+                    modifier = Modifier.clickable(onClick = onOpenConnectionWays),
+                )
+                RowDivider()
+                FenpoListRow(
                     title = stringResource(R.string.disconnect_alert),
                     supporting = disconnectAlertText(state.disconnectAlertMinutes),
                     leading = { IconTile(FenpoIcons.Bell) },
                     modifier = Modifier.clickable { alertDialog = true },
                 )
+                RowDivider()
                 FenpoListRow(
                     title = stringResource(R.string.forget_pc),
                     supporting = state.pcName,

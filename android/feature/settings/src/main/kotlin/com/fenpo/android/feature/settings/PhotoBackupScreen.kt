@@ -209,6 +209,10 @@ private fun statusText(state: PhotoBackupUiState): String =
             pluralStringResource(R.plurals.photo_backup_not_saved, status.count, status.count)
         }
 
+        PhotoBackupStatus.WaitingForWifi -> {
+            stringResource(R.string.photo_backup_wait_wifi)
+        }
+
         PhotoBackupStatus.RefusedByPc -> {
             stringResource(R.string.photo_backup_refused)
         }

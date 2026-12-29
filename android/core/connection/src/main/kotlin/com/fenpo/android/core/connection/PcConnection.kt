@@ -23,6 +23,7 @@ import com.fenpo.android.core.security.IdentityProvider
 import com.fenpo.android.core.transport.ble.BleChannelCrypto
 import com.fenpo.android.core.transport.session.LocalDevice
 import com.fenpo.android.core.transport.tls.TlsConnector
+import com.fenpo.android.core.transport.tls.TlsIdentity
 import com.fenpo.protocol.v1.Capability
 import com.fenpo.protocol.v1.Envelope
 import com.fenpo.protocol.v1.Hello
@@ -34,8 +35,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -100,6 +103,10 @@ class PcConnection
         private val nearbyAllowed = MutableStateFlow(false)
         private var bleKeys: BleKeys? = null
 
+        /** What the phone says about itself now; a session that began with something else hears it again. */
+        private var localHello: Hello? = null
+        private val offerChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
         val running: Boolean get() = job?.isActive == true
 
         /**
@@ -135,6 +142,11 @@ class PcConnection
         fun hurry() {
             hurries.update { it + 1 }
             retryNow()
+        }
+
+        /** Something outside the settings changed what the phone offers, e.g. the accessibility service. */
+        fun offerChanged() {
+            offerChanges.tryEmit(Unit)
         }
 
         /** The PC's advertisement went away. Only a hint, so Wi-Fi goes on and Bluetooth just waits longer. */
@@ -183,35 +195,76 @@ class PcConnection
                 launch { reportMedia() }
                 launch { rememberWakeAddresses(pc) }
 
-                launch {
-                    // A switch in Settings can change what the phone offers, and only a new Hello tells the PC.
-                    combine(settingsRepository.settings, hurries) { _, _ -> localDeviceRepository.localDevice() }
-                        .distinctUntilChanged()
-                        .collectLatest { runPaths(pc, it) }
-                }
+                launch { rememberName(pc) }
+                launch { keepPaths(pc) }
                 Unit
             }
 
-        /** The two paths, with [local] as what the phone says about itself. */
+        /**
+         * Runs the two paths. A switch in Settings can change what the phone offers, and only a new `Hello`
+         * tells the PC: in the running session where the PC takes it, else with a new connection.
+         */
+        private suspend fun keepPaths(pc: PairedPc) =
+            supervisorScope {
+                var paths: Job? = null
+                var identity: TlsIdentity? = null
+                combine(settingsRepository.settings, hurries, offerChanges.onStart { emit(Unit) }) { _, _, _ ->
+                    localDeviceRepository.localDevice()
+                }.distinctUntilChanged().collect { local ->
+                    val hello = local.hello().also { localHello = it }
+                    val open = messenger.sessions.value.values
+                    if (paths?.isActive == true && open.isNotEmpty() && open.all { it.takesHelloAgain }) {
+                        open.forEach { session -> launch { sayHello(session) } }
+                        return@collect
+                    }
+                    paths?.cancelAndJoin()
+                    val tls = identity ?: identityProvider.identity(local.id).also { identity = it }
+                    paths = launch { runPaths(pc, TlsConnector(tls)) { localHello ?: hello } }
+                }
+            }
+
+        private suspend fun sayHello(session: PcSession) {
+            val hello = localHello ?: return
+            try {
+                session.sayHello(hello)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.d(TAG, "Hello not sent on ${session.path}: ${e.message}")
+            }
+        }
+
+        /** The two paths; [hello] is what the phone says about itself. */
         private suspend fun runPaths(
             pc: PairedPc,
-            local: LocalDevice,
+            connector: TlsConnector,
+            hello: () -> Hello,
         ) = supervisorScope {
-            val hello = local.hello()
             val wifi =
                 WifiLink(
                     context,
                     pc,
-                    TlsConnector(identityProvider.identity(local.id)),
+                    connector,
                     hello,
                     status,
                     wifiPace,
                     pairedPcRepository,
+                    vpnAllowed = settingsRepository.settings.map { it.connectOverVpn },
+                    onMetered = messenger::setMetered,
                     onOther = messenger::deliver,
+                    onHelloAgain = messenger::readCapabilities,
                 ) { onSession(LinkPath.WIFI, it) }
             launch { wifi.run() }
             launch { runBluetooth(pc, hello, wifi) }
             Unit
+        }
+
+        /** The PC may have been renamed since it was paired. */
+        private suspend fun rememberName(pc: PairedPc) {
+            status.snapshot
+                .mapNotNull { it.remote?.device_name }
+                .distinctUntilChanged()
+                .collect { name -> if (PcName.isUsable(name)) pairedPcRepository.saveName(pc.pairing, name) }
         }
 
         /** Keeps how the PC can be woken, for when it sleeps; its last word counts. */
@@ -225,7 +278,7 @@ class PcConnection
         /** Runs the BLE link once pairing stored the PC's Bluetooth address, and again when that changes. */
         private suspend fun runBluetooth(
             pc: PairedPc,
-            hello: Hello,
+            hello: () -> Hello,
             wifi: WifiLink,
         ) {
             val stored =
@@ -254,6 +307,7 @@ class PcConnection
                         },
                         onWifiWanted = wifi::reconnectNow,
                         onOther = messenger::deliver,
+                        onHelloAgain = messenger::readCapabilities,
                         onWrongPc = { ConnectionNotifications.askToPairAgain(context, pc.name) },
                     ) { onSession(LinkPath.BLUETOOTH, it) }.run()
                 }
@@ -313,6 +367,8 @@ class PcConnection
             session: PcSession?,
         ) {
             val now = messenger.onSession(path, session)
+            // What the phone offers may have changed since this session began.
+            if (session != null && session.takesHelloAgain) scope.launch { sayHello(session) }
             if (now.isEmpty()) status.update { it.copy(remote = null, pcStatus = null) }
         }
 

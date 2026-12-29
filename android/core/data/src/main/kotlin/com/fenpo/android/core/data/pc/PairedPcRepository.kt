@@ -101,6 +101,12 @@ interface PairedPcRepository {
         addresses: List<WakeAddress>,
     )
 
+    /** Replaces the PC's name. */
+    suspend fun saveName(
+        pairing: String,
+        name: String,
+    )
+
     /**
      * The BLE channel key, decrypted, and its counters, read in one go so a key never meets the
      * counters of another pairing; `null` if [pairing] is not the current one or has no key.
@@ -199,6 +205,11 @@ internal class DataStorePairedPcRepository
                     SEPARATOR,
                 ) { "${it.mac}$PART_SEPARATOR${it.address}$PART_SEPARATOR${it.broadcast}" }
         }
+
+        override suspend fun saveName(
+            pairing: String,
+            name: String,
+        ) = editPairing(pairing) { it[PC_NAME] = name }
 
         override suspend fun bleSecrets(pairing: String): BleSecrets? {
             val prefs = dataStore.data.first()

@@ -146,4 +146,22 @@
     <string name="news_connection">Bağlantı senin elinde</string>
     <string name="news_connection_text">PC sekmesinden bağlantıyı kes ya da bağlantı uzun süre kopunca haber al.</string>
     <string name="news_pc_note">Bunların bir kısmı için Windows’taki Fenpo’nun da güncel olması gerekir.</string>
+    <string name="ways_title">Bağlanma yolları</string>
+    <string name="ways_summary">Wi‑Fi, VPN, USB kablosu ya da hotspot</string>
+    <string name="ways_home">Evde</string>
+    <string name="ways_wifi">Aynı Wi‑Fi</string>
+    <string name="ways_wifi_text">Olağan yol. Her şey çalışır.</string>
+    <string name="ways_bluetooth">Bluetooth</string>
+    <string name="ways_bluetooth_text">PC’nin yakınında, Wi‑Fi olmadan da çalışır. Bildirimler, mesajlar ve pano gider; dosyalar ve fotoğraflar için öteki yollardan biri gerekir.</string>
+    <string name="ways_away">Evin dışında</string>
+    <string name="ways_vpn">VPN’inden bağlan</string>
+    <string name="ways_vpn_summary">PC’ye giden bir Wi‑Fi yokken</string>
+    <string name="ways_vpn_text">Telefona ve PC’ye aynı VPN’i kur, örneğin Tailscale, WireGuard ya da ZeroTier, ve aç. Sonra evde bir kez bağlan, Fenpo PC’nin oradaki adresini öğrensin. Fenpo’nun kendi sunucusu yok, VPN senin. Mobil verideyken fotoğraf yedekleme Wi‑Fi bekler, geri kalanı veri paketini kullanır.</string>
+    <string name="ways_no_router">Modem olmadan</string>
+    <string name="ways_usb">USB kablosu</string>
+    <string name="ways_usb_text">Telefonu PC’ye kabloyla bağla. Sonra Android ayarlarında Hotspot ve internet paylaşımı altından USB ile paylaşımı aç. Fenpo PC’yi kendisi bulur.</string>
+    <string name="ways_hotspot">Bu telefonun hotspot’u</string>
+    <string name="ways_hotspot_text">Hotspot’u aç ve PC’yi ona bağla. Fenpo PC’yi kendisi bulur.</string>
+    <string name="ways_data_note">USB ile paylaşımda ve hotspot’ta PC de internete bu telefondan çıkar ve mobil verini kullanabilir. Fenpo’nun ikisi arasında gönderdikleri kullanmaz.</string>
+    <string name="photo_backup_wait_wifi">Wi‑Fi bekleniyor. Mobil veride VPN’inden bağlısın, fotoğraflar veri paketini bitirirdi.</string>
 </resources>

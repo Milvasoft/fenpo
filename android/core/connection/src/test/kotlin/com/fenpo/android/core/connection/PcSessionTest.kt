@@ -48,6 +48,39 @@ class PcSessionTest {
         }
 
     @Test
+    fun anotherHelloReplacesWhatThePcOffers() =
+        runTest {
+            var again = 0
+            val session =
+                PcSession(LinkPath.WIFI, status, { _, _ -> 1L }, onAddresses = {}, onHelloAgain = { again++ })
+            session.onEnvelope(Envelope(id = 1, body = Envelope.Body.Hello(Hello(device_name = "Old"))))
+            assertEquals(false, session.takesHelloAgain)
+            assertEquals(0, again)
+
+            val now = Hello(device_name = "New", capabilities = listOf(Capability.CAPABILITY_TRANSFER_PAUSE))
+            session.onEnvelope(Envelope(id = 2, body = Envelope.Body.Hello(now)))
+
+            assertEquals(1, again)
+            assertEquals(now, session.awaitHello())
+            assertEquals(
+                "New",
+                status.snapshot.value.remote
+                    ?.device_name,
+            )
+            assertEquals(true, session.takesHelloAgain)
+        }
+
+    @Test
+    fun saysHelloAgainOnlyWhenItChanged() =
+        runTest {
+            val hello = Hello(device_name = "Phone")
+            session.sayHello(hello)
+            session.sayHello(hello)
+            session.sayHello(hello.copy(capabilities = listOf(Capability.CAPABILITY_PHONE_INPUT)))
+            assertEquals(2, sent.size)
+        }
+
+    @Test
     fun answersPingWithTheSameNonce() =
         runTest {
             session.onEnvelope(Envelope(id = 7, body = Envelope.Body.Ping(Ping(nonce = 42))))
