@@ -167,6 +167,8 @@ Windows'ta bildirim, mesaj ve medya servisleri kaynaktan bağımsız arayüzler 
 
 **iPhone ekran yansıtma:** Yayını (ReplayKit) sadece iPhone'un kullanıcısı başlatabilir. iPhone `ScreenStart`'a `WAITING_FOR_CONSENT` ile cevap verip nasıl başlatılacağını gösterir; yayın uzantısı görüntü bağlantısını açar ve `ScreenStart` olmadan `STREAMING` bildirir. PC'den kontrol yok.
 
+**Kaldığı yerden devam, yedekleme, PC komutları, uyandırma:** Kopan aktarım aynı `transfer_id` ile yeniden önerilir; alan taraf `resume_from` ile elindeki bayt sayısını söyler ve akış oradan sürer. Fotoğraf yedeği telefonda açılır, her öğe `PHOTO_BACKUP` amaçlı ayrı bir aktarımdır, PC onu yıl ve aya göre saklar. PC komutlarında (`pc_command.proto`) telefon yalnızca kimlik ve adı görür; komutun kendisi PC'de tanımlanır ve orada kalır. PC, ağdan uyandırılabilen bağdaştırıcılarını `PcStatus.wake_targets` ile bildirir, telefon PC'ye ulaşamadığında uyandırma paketini gönderir. Ayrıntı `protocol/README.md`.
+
 **Android bildirimleri:** Android telefon bildirimlerini `NotificationListenerService` ile okur ve Fenpo kanalından gönderir (`CAPABILITY_NOTIFICATION_MIRROR`): `Hello`'dan sonra o kanalda mevcut bildirimlerin hepsi (`pre_existing`, sonunda `NotificationSnapshotDone`), sonra her yeni, güncellenen ve kalkan bildirim. İki kanal arasında sırayı `seq` korur; gelen arama `INCOMING_CALL` kategorisiyle Ada'ya gider. PC kapatma ve eylem (yazılı yanıt dahil) isteğini geri yollar; uygulama simgesini sadece önbelleğinde yoksa ister. Windows'ta bu kaynak `INotificationSource` arayüzüne ANCS'nin yanına bağlanır. Ayrıntı `protocol/README.md`.
 
 ### Çerçeveleme

@@ -20,6 +20,15 @@ message DeviceState {
 message PcStatus {
   bool notifications_subscribed = 1;     // The PC is subscribed to ANCS ("Share System Notifications" allowed).
   bool messages_available = 2;           // The PC is connected to the phone's message access service (MAP).
+  repeated WakeTarget wake_targets = 3;  // Network adapters that can wake the PC. The phone keeps them, for when the PC sleeps.
+}
+
+// One network adapter of the PC that Windows lets wake it. The phone sends the magic packet (6 bytes FF, then the
+// address 16 times) over UDP port 9 to each target.
+message WakeTarget {
+  bytes mac = 1;                         // 6 bytes.
+  string address = 2;                    // The PC's last IPv4 address on this adapter.
+  string broadcast = 3;                  // Broadcast address of that network, e.g. "192.168.1.255".
 }
 
 // Play a sound on the phone so it can be found.
