@@ -3,12 +3,10 @@ import FenpoCore
 import FenpoProtocol
 import Foundation
 import Photos
-import SwiftProtobuf
 import UIKit
-import UniformTypeIdentifiers
 
 /// The iPhone's photo library browsed from the PC (protocol/README.md, "Photo library from the PC"):
-/// pages of items newest first, thumbnails, and originals sent as one transfer with the PC's id.
+/// pages of items newest first, albums, thumbnails, and originals sent as one transfer with the PC's id.
 /// Lists and thumbnails only go over Wi-Fi; on Bluetooth the answer is `BUSY`.
 @MainActor
 public final class PhotoLibraryService {
@@ -16,9 +14,9 @@ public final class PhotoLibraryService {
     public var reply: ((Fenpo_V1_Envelope.OneOf_Body, UInt64, FenpoServices.Channel) -> Void)?
 
     private let transfers: FileTransferService
+    private let lister = PhotoLister()
     private let imageManager = PHCachingImageManager()
     private let log = FenpoLog("Photos")
-    private static let pageLimit = 200
     private static let thumbnailLimit = 60
     private static let maxThumbnailPixels = 512
 
@@ -34,7 +32,7 @@ public final class PhotoLibraryService {
     ///   - channel: Channel it came on.
     public func handle(_ envelope: Fenpo_V1_Envelope, from channel: FenpoServices.Channel) -> Bool {
         switch envelope.body {
-        case .photoListRequest, .photoThumbnailRequest, .photoFetch:
+        case .photoListRequest, .photoAlbumsRequest, .photoThumbnailRequest, .photoFetch:
             guard FeatureAccess.isAvailable(.photoLibrary) else {
                 var error = Fenpo_V1_Error()
                 error.code = .unsupported
@@ -50,7 +48,7 @@ public final class PhotoLibraryService {
 
     private func handleAvailable(_ envelope: Fenpo_V1_Envelope, from channel: FenpoServices.Channel) -> Bool {
         switch envelope.body {
-        case .photoListRequest, .photoThumbnailRequest:
+        case .photoListRequest, .photoAlbumsRequest, .photoThumbnailRequest:
             guard channel == .wifi else {
                 var error = Fenpo_V1_Error()
                 error.code = .busy
@@ -59,7 +57,18 @@ public final class PhotoLibraryService {
                 return true
             }
             if case .photoListRequest(let request) = envelope.body {
-                reply?(.photoList(list(request)), envelope.id, channel)
+                let search = lister.announceSearch()
+                Task {
+                    let list = await lister.page(request, search: search)
+                    log.info("Photo list: \(list.items.count) item(s), more: \(list.hasMore_p), access \(list.access)")
+                    reply?(.photoList(list), envelope.id, channel)
+                }
+            } else if case .photoAlbumsRequest = envelope.body {
+                Task {
+                    let albums = await lister.albums()
+                    log.info("Photo albums: \(albums.albums.count), access \(albums.access)")
+                    reply?(.photoAlbums(albums), envelope.id, channel)
+                }
             } else if case .photoThumbnailRequest(let request) = envelope.body {
                 Task {
                     await sendThumbnails(request, replyTo: envelope.id, on: channel)
@@ -78,7 +87,7 @@ public final class PhotoLibraryService {
 
     /// What the PC is told about access. Fenpo asks for it in the app; a request from the PC never
     /// shows a prompt.
-    public static var access: Fenpo_V1_PhotoAccess {
+    public nonisolated static var access: Fenpo_V1_PhotoAccess {
         switch PHPhotoLibrary.authorizationStatus(for: .readWrite) {
         case .authorized:
             .full
@@ -95,57 +104,6 @@ public final class PhotoLibraryService {
             return
         }
         _ = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
-    }
-
-    private func list(_ request: Fenpo_V1_PhotoListRequest) -> Fenpo_V1_PhotoList {
-        var list = Fenpo_V1_PhotoList()
-        list.access = Self.access
-        guard list.access != .denied else {
-            log.info("Photo list asked, access denied")
-            return list
-        }
-        let limit = min(Int(request.limit == 0 ? 100 : request.limit), Self.pageLimit)
-        let options = PHFetchOptions()
-        options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
-        if request.hasBefore {
-            options.predicate = NSPredicate(format: "creationDate < %@", request.before.date as NSDate)
-        }
-        options.fetchLimit = limit + 1
-        let assets = PHAsset.fetchAssets(with: options)
-        let count = min(assets.count, limit)
-        list.hasMore_p = assets.count > limit
-        list.items = (0..<count).map { index in
-            Self.item(for: assets.object(at: index))
-        }
-        log.info("Photo list: \(count) item(s), more: \(list.hasMore_p)")
-        return list
-    }
-
-    private static func item(for asset: PHAsset) -> Fenpo_V1_PhotoItem {
-        var item = Fenpo_V1_PhotoItem()
-        item.id = asset.localIdentifier
-        if let date = asset.creationDate {
-            item.takenAt = .init(date: date)
-        }
-        item.width = UInt32(asset.pixelWidth)
-        item.height = UInt32(asset.pixelHeight)
-        item.isVideo = asset.mediaType == .video
-        if item.isVideo {
-            item.durationMs = UInt32(max(0, asset.duration * 1000))
-        }
-        item.name = primaryResource(of: asset)?.originalFilename ?? ""
-        return item
-    }
-
-    private static func primaryResource(of asset: PHAsset) -> PHAssetResource? {
-        let resources = PHAssetResource.assetResources(for: asset)
-        let wanted: [PHAssetResourceType] = asset.mediaType == .video ? [.fullSizeVideo, .video] : [.fullSizePhoto, .photo]
-        for type in wanted {
-            if let resource = resources.first(where: { $0.type == type }) {
-                return resource
-            }
-        }
-        return resources.first
     }
 
     private func sendThumbnails(_ request: Fenpo_V1_PhotoThumbnailRequest, replyTo: UInt64, on channel: FenpoServices.Channel) async {
@@ -200,16 +158,9 @@ public final class PhotoLibraryService {
             var files: [OutgoingFile] = []
             var taken: Set<String> = []
             for asset in list {
-                guard let resource = Self.primaryResource(of: asset) else {
-                    continue
+                if let file = try await PhotoFiles.export(asset, to: folder, taken: &taken) {
+                    files.append(file)
                 }
-                let name = TransferPlan.safeFileName(resource.originalFilename, existing: taken)
-                taken.insert(name)
-                let url = folder.appendingPathComponent(name)
-                try await Self.write(resource, to: url)
-                let size = (try FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.uint64Value ?? 0
-                let type = UTType(resource.uniformTypeIdentifier)?.preferredMIMEType ?? TransferPlan.mimeType(forExtension: url.pathExtension)
-                files.append(OutgoingFile(name: name, size: size, mimeType: type, url: url))
             }
             guard !files.isEmpty else {
                 log.error("Photo fetch: none of \(fetch.ids.count) item(s) found")
@@ -220,12 +171,6 @@ public final class PhotoLibraryService {
         } catch {
             log.error("Photo fetch failed: \(String(describing: error))")
         }
-    }
-
-    private static func write(_ resource: PHAssetResource, to url: URL) async throws {
-        let options = PHAssetResourceRequestOptions()
-        options.isNetworkAccessAllowed = true
-        try await PHAssetResourceManager.default().writeData(for: resource, toFile: url, options: options)
     }
 }
 #endif

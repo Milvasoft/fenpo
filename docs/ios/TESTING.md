@@ -302,6 +302,8 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G9 | PC'yi kapatıp Fenpo'yu açın; sonra iPhone'da Wi‑Fi'ı, sonra Bluetooth'u da Ayarlar'dan kapatın | Önce "Bilgisayarın aranıyor", 5–10 saniye sonra sırayla "yanıt vermiyor", "iPhone Wi‑Fi’a bağlı değil", "Wi‑Fi ve Bluetooth kapalı" |
 | G10 | PC'yi açıp **Şimdi bağlan**'a dokunun | Düğme bekler, bağlantı gelince uyarı kalkar |
 | G11 | iOS Ayarlar → Fenpo → Yerel Ağ kapalı, Bluetooth bağlıyken Fenpo'yu açın | "Yerel ağ izni kapalı" ve **Ayarlar’ı aç** |
+| G12 | Yeni Windows sürümünde telefonun fotoğraflarında albüm seçin; Fotoğraflar/Videolar süzgecini deneyin | Fotoğraflar uygulamasındaki albümler aynı adlarla (boş olanlar yok), sayılar doğru; süzgeç ve albüm birlikte çalışır |
+| G13 | Dosya adının bir parçasıyla arayın (ör. `img_00`), kitaplıkta 10.000'den çok fotoğraf varken de | Büyük küçük harf fark etmez; yanıt 15 saniyeden önce gelir, aşağı kaydırınca devamı gelir |
 
 ## Pano, Fenpo'yu açmadan
 
