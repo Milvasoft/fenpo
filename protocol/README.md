@@ -19,7 +19,7 @@ Single source of truth for every message exchanged between Fenpo apps. Windows (
 | `fenpo/v1/screen.proto` | The phone's screen on the PC, with control (Android) |
 | `fenpo/v1/notification.proto` | Notification mirroring from Android phones |
 | `fenpo/v1/pc_notification.proto` | The PC's notifications on the phone |
-| `fenpo/v1/files.proto` | The PC's shared folders on the phone (Files app, Android file picker) |
+| `fenpo/v1/files.proto` | The PC's shared folders on the phone (Files app, Android file picker), and an Android phone's on the PC |
 | `fenpo/v1/photos.proto` | The phone's photo library browsed from the PC |
 | `fenpo/v1/hotspot.proto` | Joining the phone's hotspot from the PC |
 | `fenpo/v1/envelope.proto` | `Envelope`, field ranges per feature group |
@@ -215,6 +215,21 @@ Only Android phones send their notifications over the Fenpo channel (`CAPABILITY
   a `TransferOffer` carrying that id, the phone accepts it without asking and opens the data connection as for any PC
   to phone transfer. Upload: the phone's `TransferOffer` sets `destination_path`; a name that exists gets " (2)".
 - `FolderChanged` tells the phone that a folder it listed changed on the PC, so it lists it again.
+- One message holds at most 1 MiB. A folder that does not fit is cut and `FolderListing.truncated` says so.
+
+## The phone's folders on the PC
+
+- `CAPABILITY_PHONE_FOLDERS`, Android. The messages of the section above with the roles turned round, on the control
+  connection over Wi‑Fi only; on BLE the phone answers `Error` `BUSY`. An iPhone app cannot reach other apps' files.
+- `FolderListRequest` with `""` lists the folders the phone's user picked in Fenpo; an empty list means none is picked yet.
+  Every other `path` is one the phone gave out. The PC sends it back unchanged and never builds one: the names it shows
+  come from `FolderEntry.name`, the way back up from what it opened before.
+- The PC may only read unless the phone's user allowed changes; then nothing is `read_only`. A change that is not allowed
+  is answered with `FileChangeResult.ok` false, an upload with `accepted` false.
+- `FileFetch` with the PC's `transfer_id`, for one file or several (`more_paths`) → one `TransferOffer` with that id,
+  accepted without asking. A `TransferOffer` from
+  the PC with `destination_path` goes into that folder instead of `Download/Fenpo`.
+- `FILE_CHANGE_KIND_DELETE` cannot be undone on Android, so the PC asks its user first.
 
 ## Photo library from the PC
 

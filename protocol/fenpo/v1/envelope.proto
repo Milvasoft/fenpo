@@ -77,7 +77,7 @@ message Envelope {
     MediaStreamOpen media_stream_open = 64;
     RequestKeyFrame request_key_frame = 65;
 
-    // 70-79: the PC's shared folders on the phone
+    // 70-79: the PC's shared folders on the phone, and the phone's on the PC
     FolderListRequest folder_list_request = 70;
     FolderListing folder_listing = 71;
     FileFetch file_fetch = 72;
