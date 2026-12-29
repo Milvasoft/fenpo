@@ -171,11 +171,11 @@ internal class NotificationConverter(
             }
 
         /**
-         * Shrinks [notification] to fit the BLE channel: the large icon goes first, then the text
-         * and the conversation get shorter (protocol/README "Notification mirroring").
+         * Shrinks [notification] to fit the BLE channel: the picture never goes there, the large icon
+         * goes first, then the text and the conversation get shorter (protocol/README "Notification mirroring").
          */
         fun fitForBle(notification: PhoneNotification): PhoneNotification {
-            var fitted = notification
+            var fitted = notification.copy(picture_jpeg = ByteString.EMPTY)
             if (PhoneNotification.ADAPTER.encodedSize(fitted) <= BLE_BUDGET) return fitted
             fitted = fitted.copy(large_icon_png = ByteString.EMPTY)
             for ((text, messages, each) in listOf(Triple(1000, 3, 300), Triple(300, 2, 120), Triple(100, 1, 60))) {

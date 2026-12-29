@@ -73,6 +73,7 @@ class NotificationMirror
     ) {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         private val converter = NotificationConverter(context)
+        private val pictures = NotificationPictures(context)
         private val seq = AtomicLong()
         private val sentKeys = ConcurrentHashMap.newKeySet<String>()
         private val mirroredApps = ConcurrentHashMap.newKeySet<String>()
@@ -170,18 +171,24 @@ class NotificationMirror
             }
         }
 
-        private fun convert(
+        /** The picture is read only for Wi-Fi, and never for an app whose text is hidden: it says as much. */
+        private suspend fun convert(
             sbn: StatusBarNotification,
             rules: NotificationAppSettings,
             preExisting: Boolean,
             update: Boolean,
-        ): PhoneNotification =
-            NotificationRules.apply(
-                converter.convert(sbn, nextSeq(), preExisting, update),
-                rules,
-                LocalTime.now(),
-                context.getString(R.string.notification_new),
-            )
+            wifi: Boolean = messenger.wifiOpen,
+        ): PhoneNotification {
+            val notification =
+                NotificationRules.apply(
+                    converter.convert(sbn, nextSeq(), preExisting, update),
+                    rules,
+                    LocalTime.now(),
+                    context.getString(R.string.notification_new),
+                )
+            if (!wifi || rules.hidesText(sbn.packageName) || notification.content_hidden) return notification
+            return notification.copy(picture_jpeg = pictures.of(sbn.notification))
+        }
 
         /** What the PC has already follows a changed rule: an app turned off goes, a text hides or comes back. */
         private suspend fun rulesChanged(
@@ -226,8 +233,9 @@ class NotificationMirror
                 for (sbn in active) {
                     if (!shouldMirror(sbn) || !rules.isEnabled(sbn.packageName)) continue
                     mirroredApps += sbn.packageName
-                    val full = convert(sbn, rules, preExisting = true, update = false)
-                    val notification = if (path == LinkPath.WIFI) full else NotificationConverter.fitForBle(full)
+                    val wifi = path == LinkPath.WIFI
+                    val full = convert(sbn, rules, preExisting = true, update = false, wifi)
+                    val notification = if (wifi) full else NotificationConverter.fitForBle(full)
                     sendLock.withLock { session.send(Envelope.Body.PhoneNotification(notification)) }
                     sentKeys += sbn.key
                     sent++
@@ -243,9 +251,27 @@ class NotificationMirror
 
         private suspend fun sendBest(notification: PhoneNotification): Boolean =
             sendLock.withLock {
-                val body = if (messenger.wifiOpen) notification else NotificationConverter.fitForBle(notification)
-                messenger.send(Envelope.Body.PhoneNotification(body), Capability.CAPABILITY_NOTIFICATION_MIRROR)
+                // When Wi-Fi goes at this moment it moves to Bluetooth, so what does not fit there goes first.
+                sendOnWifi(notification) ||
+                    messenger.send(
+                        Envelope.Body.PhoneNotification(NotificationConverter.fitForBle(notification)),
+                        Capability.CAPABILITY_NOTIFICATION_MIRROR,
+                    )
             }
+
+        private suspend fun sendOnWifi(notification: PhoneNotification): Boolean {
+            val session = messenger.sessions.value[LinkPath.WIFI] ?: return false
+            if (Capability.CAPABILITY_NOTIFICATION_MIRROR !in messenger.capabilities.value) return false
+            return try {
+                session.send(Envelope.Body.PhoneNotification(notification))
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.d(TAG, "Not sent on Wi-Fi: ${e.message}")
+                false
+            }
+        }
 
         private fun shouldMirror(sbn: StatusBarNotification): Boolean {
             if (!enabled || sbn.packageName == context.packageName) return false

@@ -28,6 +28,7 @@ internal object NotificationRules {
                     messages = emptyList(),
                     actions = emptyList(),
                     large_icon_png = ByteString.EMPTY,
+                    picture_jpeg = ByteString.EMPTY,
                 )
         }
         if (settings.isQuiet(notification.app_id, time)) {
