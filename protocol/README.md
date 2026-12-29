@@ -233,6 +233,11 @@ Only Android phones send their notifications over the Fenpo channel (`CAPABILITY
   phone knows ids and names only; what a command does stays on the PC and is defined there.
 - `RunPcCommand` → `PcCommandResult` with the same `reply_to`. `STARTED` says that Windows started it, not that it ended.
 
+## Calling a number from the PC
+
+- `CAPABILITY_DIAL` is the phone's. `DialNumber` goes on the best open channel; the phone shows a notification and opens its
+  dialer with the number only when the user taps it. It never calls by itself, and accepts digits, `+`, `*` and `#` only.
+
 ## Waking the PC
 
 - `PcStatus.wake_targets` lists the network adapters that Windows lets wake the PC. The phone stores the last list with the

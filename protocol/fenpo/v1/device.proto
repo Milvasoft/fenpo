@@ -36,6 +36,13 @@ message RingDevice {
   bool stop = 1;                         // true stops a ring in progress.
 }
 
+// PC → phone: call this number (CAPABILITY_DIAL). The phone never calls by itself: it asks with a notification, and a
+// tap opens its dialer with the number.
+message DialNumber {
+  string number = 1;                     // Digits with + * # as needed; the phone ignores a message with anything else.
+  string name = 2;                       // Name the PC knows, shown to the user. May be empty.
+}
+
 // Ask the PC to lock its Windows session.
 message LockPc {
 }
