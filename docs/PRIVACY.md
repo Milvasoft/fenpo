@@ -1,6 +1,6 @@
 # Fenpo Privacy Policy / Gizlilik Politikası
 
-Last updated / Son güncelleme: 22 October 2026
+Last updated / Son güncelleme: 29 December 2026
 
 Published at / Yayınlandığı yer: <https://fenpo.milvasoft.com/privacy>. This file is its source; the two are
 updated together. / Bu dosya o sayfanın kaynağıdır; ikisi birlikte güncellenir.
@@ -29,6 +29,14 @@ enter them so the PC can join it (stored encrypted on the phone). This data:
 - is kept only on your devices, in Fenpo's own storage. Pairing keys are deleted when you unpair; received files and
   settings are deleted when you remove Fenpo.
 
+If you turn on photo backup, new photos and videos are copied to the folder you choose on your PC. They are yours: they
+stay there when you unpair or remove Fenpo. So that the phone can wake your PC, it keeps the PC's network adapter
+addresses with the pairing. Something you copy on an Android phone while the PC is away waits in the phone's memory for
+up to five minutes; what is marked as a password does not wait.
+
+If something goes wrong, you can create a problem report on your phone. Fenpo shows it to you first and it goes only where you share
+it; it holds no messages, names, keys or addresses.
+
 Pairing uses a QR code shown on your PC; the keys it creates never leave your devices.
 
 ### Permissions
@@ -46,7 +54,8 @@ sends nothing anywhere else.
 
 Fenpo for Windows uses the internet only to download app icons for phone notifications from Apple's public App Store
 lookup service; the request contains the app's identifier, nothing about you. Fenpo for iPhone does not use the
-internet at all. Fenpo has no analytics, advertising or tracking.
+internet at all. When you speak instead of typing on an Android phone, the speech app of your phone turns it into text;
+whether that app uses the internet is up to its own settings. Fenpo has no analytics, advertising or tracking.
 
 ### Crash reports
 
@@ -84,6 +93,14 @@ ve paylaşılan klasörler, ve bilgisayarın katılabilmesi için girersen Kişi
 - yalnızca cihazlarında, Fenpo'nun kendi alanında tutulur. Eşleşme anahtarları eşleşmeyi silince, gelen dosyalar ve
   ayarlar Fenpo'yu kaldırınca silinir.
 
+Fotoğraf yedeklemeyi açarsan yeni fotoğraf ve videoların bilgisayarında seçtiğin klasöre kopyalanır. Onlar senindir:
+eşleşmeyi silince ya da Fenpo'yu kaldırınca da orada kalır. Telefon bilgisayarını uyandırabilsin diye bilgisayarın ağ
+bağdaştırıcısı adreslerini eşleşmeyle birlikte saklar. Bilgisayar yokken Android telefonda kopyaladığın şey en çok beş
+dakika telefonun belleğinde bekler; parola olarak işaretlenmiş olan beklemez.
+
+Bir şey ters giderse telefonunda sorun raporu oluşturabilirsin. Fenpo raporu önce sana gösterir, rapor yalnızca senin paylaştığın
+yere gider; içinde mesaj, isim, anahtar ya da adres yoktur.
+
 Eşleşme bilgisayarında gösterilen bir QR koduyla yapılır; oluşan anahtarlar cihazlarından hiç çıkmaz.
 
 ### İzinler
@@ -100,7 +117,8 @@ yere göndermez.
 
 Fenpo for Windows interneti yalnızca telefon bildirimlerindeki uygulama simgelerini Apple'ın herkese açık App Store
 arama servisinden indirmek için kullanır; istekte uygulamanın kimliği vardır, seninle ilgili bir şey yoktur. Fenpo for
-iPhone interneti hiç kullanmaz. Fenpo'da analiz, reklam ya da takip yoktur.
+iPhone interneti hiç kullanmaz. Android telefonda yazmak yerine konuştuğunda sesini yazıya telefonunun konuşma
+uygulaması çevirir; interneti kullanıp kullanmadığı o uygulamanın kendi ayarlarına bağlıdır. Fenpo'da analiz, reklam ya da takip yoktur.
 
 ### Çökme raporları
 
