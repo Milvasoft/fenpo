@@ -375,6 +375,13 @@ Kod, birim testleri ve ekran görüntüleri var; hiçbiri cihazda denenmedi. Win
 | C29 | "PC değişiklik yapabilsin" açıkken PC'den aynı adlı dosya ekle, eklerken Wi‑Fi'yi kes ve geri aç; bir de telefonda iptal et | Eski dosya durur, yenisi numara alır; kaldığı yerden sürer; iptalde yarım dosya kalmaz |
 | C30 | Kartı çıkar, sonra Android ayarlarından Fenpo'nun klasör erişimini kaldır | Ayar ekranı "Klasör bulunamıyor" der, PC'de klasör görünmez, uygulama çökmez |
 | C31 | PC'ye dosya gönderirken Wi‑Fi'yi kes, telefonda iptal et, bağlan | PC'deki satır bağlanınca "İptal edildi" olur |
+| C32 | PC'den **Fotoğraf çek**: Fenpo önde, arkada, telefon kilitliyken; bildirim izni kapalıyken; kamera izni hiç verilmemişken | Öndeyken kamera hemen açılır, diğerlerinde bildirimle; fotoğraf PC'ye doğru yönde gelir; izin yoksa PC "gelmedi" der |
+| C33 | PC'den **Belge tara**: koyu masada beyaz kâğıt, açık masada kâğıt, gölgeli kâğıt; köşe sürükle, sayfa ekle, tekrar çek | Koyu masada köşeler kendiliğinden doğru bulunur; PDF düz ve beyaz çıkar, renkli yerler renkli kalır |
+| C34 | Geliştirici seçeneklerinde "Etkinlikleri saklama" açıkken C32 ve C33; kamera açıkken telefonu çevir | Çekilen kaybolmaz, kamera ikinci kez açılmaz |
+| C35 | Kamera açıkken PC'den vazgeç; PC'den ikinci bir istek yap; Wi‑Fi kapalıyken gönder ve 1 dakika içinde aç | Ekran kapanır ve söylenir; yalnız yeni istek geçerlidir; Wi‑Fi gelince dosya gider |
+| C36 | Üç sayfa çekince ana ekrana dön, Son uygulamalar'dan geri gel; bildirimi yana kaydır; bildirim kanalını kapatıp PC'den iste | Sayfalar durur; kaydırınca PC'de istek biter; kanal kapalıyken PC "gelmedi" der |
+| C37 | Kamera açıkken ana ekrana dön, PC'den vazgeç ve yeniden iste, yeni bildirime dokun | İlk kamera kapanır, yeni istek kendi kamerasıyla açılır |
+| C38 | Kamera izni sorulurken telefonu çevir | İzin bir kez sorulur, istek düşmez |
 
 ### Sonuçlar (16 Ekim, Galaxy S10+ SM-G975F, Android 12 / API 31, One UI; PC'de S4 PeripheralSpike, MediaTek adaptör)
 
@@ -504,5 +511,6 @@ Yeni izin ve yeni kütüphane yok. Kararlar:
 | PC'den arama | `DialNumber` yüksek öncelikli bildirim olur, dokununca `ACTION_DIAL`. Fenpo kendisi aramaz, `CALL_PHONE` istemez. Yalnız rakam, `+`, `*`, `#`, en çok 32 karakter. PC ad gönderse de çevrilecek numara bildirimde yazar. Yetenek yalnız telefon özelliği ve çevirici varsa sunulur. |
 | Kamera ışığı | Camera2'de `FLASH_MODE_TORCH`; hep kapalı başlar. Işığı olmayan merceğe geçince söner ve PC'ye söylenir. Yakınlaştırma PC'ye en çok 8 bildirilir. |
 | Yenilikler | `NEWS_EDITION` artınca bir kez ana ekranda. Yeni kurulumda çıkmaz. |
+| PC için fotoğraf ve belge | Fotoğrafı telefonun kendi kamera uygulaması çeker (`ACTION_IMAGE_CAPTURE`), dosyayı yalnız Fenpo'nun klasörüne yazabilir. Kâğıdın köşeleri, düzleştirme, beyazlatma ve PDF Fenpo'nun kendi kodudur: ML Kit tarayıcısı Google hizmetleri ve yeni kütüphane isterdi. Köşe bulunamazsa kullanıcı sürükler. Çekilenler gönderilince, vazgeçilince ya da yeni istekte silinir. Bildirim izni yoksa ve Fenpo önde değilse PC'ye `FAILED` gider. |
 
 Erişilebilirlik açıklaması ilk açılışta kaldı: Play'in güncel kuralı doğrulanamadı.
