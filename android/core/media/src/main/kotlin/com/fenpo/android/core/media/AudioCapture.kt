@@ -23,8 +23,11 @@ import kotlin.concurrent.thread
 class AudioCapture private constructor(
     private val record: AudioRecord,
     val codec: AudioCodec,
+    private val channels: Int,
     private val onPacket: (StreamPacket) -> Unit,
 ) {
+    private val frameBytes = frameBytes(channels)
+
     @Volatile private var running = false
     private var worker: Thread? = null
 
@@ -42,7 +45,7 @@ class AudioCapture private constructor(
     }
 
     private fun loopPcm() {
-        val buffer = ByteArray(FRAME_BYTES)
+        val buffer = ByteArray(frameBytes)
         while (running) {
             val read = record.read(buffer, 0, buffer.size)
             if (read <= 0) continue
@@ -53,14 +56,14 @@ class AudioCapture private constructor(
     private fun loopAac() {
         val encoder = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC)
         val format =
-            MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, SAMPLE_RATE, CHANNELS).apply {
+            MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, SAMPLE_RATE, channels).apply {
                 setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
                 setInteger(MediaFormat.KEY_BIT_RATE, AAC_BITRATE)
             }
         encoder.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
         encoder.start()
         val info = MediaCodec.BufferInfo()
-        val pcm = ByteArray(FRAME_BYTES)
+        val pcm = ByteArray(frameBytes)
         try {
             while (running) {
                 val input = encoder.dequeueInputBuffer(TIMEOUT_US)
@@ -101,7 +104,6 @@ class AudioCapture private constructor(
         private const val TAG = "FenpoMedia"
         const val SAMPLE_RATE = 48_000
         const val CHANNELS = 1
-        private const val FRAME_BYTES = SAMPLE_RATE / 50 * 2 * CHANNELS
         private const val AAC_BITRATE = 96_000
         private const val TIMEOUT_US = 20_000L
         private const val JOIN_MS = 500L
@@ -117,8 +119,10 @@ class AudioCapture private constructor(
         fun playback(
             projection: MediaProjection,
             codec: AudioCodec,
+            channels: Int,
             onPacket: (StreamPacket) -> Unit,
         ): AudioCapture {
+            val mask = if (channels == 2) AudioFormat.CHANNEL_IN_STEREO else AudioFormat.CHANNEL_IN_MONO
             val config =
                 AudioPlaybackCaptureConfiguration
                     .Builder(projection)
@@ -135,17 +139,22 @@ class AudioCapture private constructor(
                             .setEncoding(
                                 PCM_16,
                             ).setSampleRate(SAMPLE_RATE)
-                            .setChannelMask(MONO)
+                            .setChannelMask(mask)
                             .build(),
-                    ).setBufferSizeInBytes(bufferBytes())
+                    ).setBufferSizeInBytes(bufferBytes(mask, channels))
                     .setAudioPlaybackCaptureConfig(config)
                     .build()
-            return AudioCapture(record, codec, onPacket)
+            return AudioCapture(record, codec, channels, onPacket)
         }
 
-        private const val MONO = AudioFormat.CHANNEL_IN_MONO
         private const val PCM_16 = AudioFormat.ENCODING_PCM_16BIT
 
-        private fun bufferBytes() = maxOf(AudioRecord.getMinBufferSize(SAMPLE_RATE, MONO, PCM_16), FRAME_BYTES * 4)
+        /** 20 ms of 16-bit samples. */
+        private fun frameBytes(channels: Int) = SAMPLE_RATE / 50 * 2 * channels
+
+        private fun bufferBytes(
+            mask: Int,
+            channels: Int,
+        ) = maxOf(AudioRecord.getMinBufferSize(SAMPLE_RATE, mask, PCM_16), frameBytes(channels) * 4)
     }
 }

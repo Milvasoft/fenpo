@@ -18,4 +18,11 @@
     <string name="mirror_disclosure_how">Sonra Erişilebilirlik’te “Fenpo: PC’den kontrol”ü aç. İstediğin zaman oradan kapatabilirsin.</string>
     <string name="mirror_disclosure_accept">Kabul et ve ayarları aç</string>
     <string name="mirror_disclosure_decline">Şimdi değil</string>
+    <string name="phone_sound_request_channel">Ses istekleri</string>
+    <string name="phone_sound_request_title">PC bu telefonun sesini çalmak istiyor</string>
+    <string name="phone_sound_request_text">İzin vermek için dokun. Android ekran kaydını sorar ama Fenpo yalnız sesi alır.</string>
+    <string name="phone_sound_share">Sesi paylaş</string>
+    <string name="phone_sound_channel">PC’deki ses</string>
+    <string name="phone_sound_live_title">Bu telefonun sesi PC’de çalıyor</string>
+    <string name="phone_sound_live_text">Yalnız ses gider, ekran gitmez. Bazı uygulamalar buna izin vermez.</string>
 </resources>

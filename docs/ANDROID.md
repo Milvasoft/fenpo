@@ -395,6 +395,8 @@ Kod, birim testleri ve ekran görüntüleri var; hiçbiri cihazda denenmedi. Win
 | C49 | PC sekmesinden PC’nin sesini aç; ekranı kapat, 10 dakika müzik dinle; video ile dudak uyumuna bak | Ses kesilmez, gecikme rahatsız etmez, PC hoparlörü (ayarlıysa) susar ve bitince geri gelir |
 | C50 | Ses çalarken telefonu ara; kulaklığı çıkar; Wi‑Fi’yi kapat; bildirimi kilit ekranından durdur | Her birinde durur, kendiliğinden yeniden başlamaz |
 | C51 | Fenpo kapalıyken (yalnız servis çalışırken) sesi PC’den başlat, Android 14, 15 ve sonrası | Ya hemen çalar ya da “duymak için dokun” bildirimi gelir |
+| C52 | PC’den telefonun sesini iste, izin ver, telefonda video oynat; sonra kilitle | Ses PC’den gelir; telefon kilitlenince (Android 15 QPR1+) biter ve PC bunu söyler |
+| C53 | Aynı isteği reddet; mikrofon izni kapalıyken dene; ekran paylaşımı açıkken dene | PC hemen “durdu” ya da “olmadı” der, takılı kalmaz |
 
 ### Sonuçlar (16 Ekim, Galaxy S10+ SM-G975F, Android 12 / API 31, One UI; PC'de S4 PeripheralSpike, MediaTek adaptör)
 
@@ -532,5 +534,6 @@ Yeni kütüphane yok. Kararlar:
 | Yeniden `Hello` | Telefonun sunduğu bir şey değişince (izin, anahtar, erişilebilirlik) yeni sürüm PC’ye aynı oturumda yeni `Hello` gider; eski PC bunu duymadığı için onda bağlantı yenilenir. Ayırt eden: `CAPABILITY_NOTES`. PC’nin yeni `Hello`’su yeteneklerini ve adını değiştirir. |
 | Bir kez oynayan açılış | Sekmenin kartları uygulama açıkken yalnız bir kez sırayla gelir; ekran, verisi okunana kadar bekler, böylece yarısı gelip sonra yeniden gelmez. |
 | PC’nin sesi telefonda | Bağlantıyı telefon açar, PC yazar (`MediaStreamReceiver`, PC ekranıyla ortak). `mediaPlayback` ön plan servisi, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` izni kullanıcıya sorulmaz. Elde en çok 100 ms ses tutulur, sessizlikten sonra 40 ms beklenir, geride kalınca en eskisi atılır (`SoundBuffer`). Aramada, kulaklık çıkınca, bağlantı bitince ya da düğmeyle durur ve kendiliğinden yeniden başlamaz. Medya oturumu açılmaz: PC onu telefonda çalan şarkı sanırdı; durdurma düğmesi kilit ekranında da görünen bildirimdedir. Ses, ekran paylaşımında geri dönmesin diye yakalanamaz. PC başlattığında Android arka planda servis açtırmazsa “duymak için dokun” bildirimi çıkar. |
+| Telefonun sesi PC’de | Android başka uygulamaların sesini yalnız ekran yakalama onayının altında verir. Bu yüzden istek bildirim olur, onay ekran paylaşımınınkiyle aynı yoldan alınır ve `PhoneSoundService` görüntü üretmeden sesi gönderir (48 kHz stereo). Bildirim, Android’in “ekran kaydı” sorusunu önceden açıklar. Ekran paylaşımıyla birlikte çalışmaz; iki ses yönünden sonra başlayan öncekini bitirir (`SoundTurn`). Yeni Android sürümleri telefon kilitlenince yakalamayı bitirir, ses de biter. |
 
 Erişilebilirlik açıklaması ilk açılışta kaldı: Play'in güncel kuralı doğrulanamadı.

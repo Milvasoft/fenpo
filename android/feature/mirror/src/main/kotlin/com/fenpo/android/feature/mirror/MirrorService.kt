@@ -174,7 +174,14 @@ class MirrorService :
                 main,
             )
         if (audioCodec != AudioCodec.AUDIO_CODEC_UNSPECIFIED) {
-            audio = AudioCapture.playback(granted, audioCodec, mediaSender::offer).also { it.start() }
+            audio =
+                AudioCapture
+                    .playback(
+                        granted,
+                        audioCodec,
+                        AudioCapture.CHANNELS,
+                        mediaSender::offer,
+                    ).also { it.start() }
         }
         watchRotation()
         watchLock()

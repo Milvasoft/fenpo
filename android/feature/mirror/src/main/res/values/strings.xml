@@ -18,4 +18,11 @@
     <string name="mirror_disclosure_how">Next, turn on “Fenpo: control from the PC” in Accessibility. You can turn it off there at any time.</string>
     <string name="mirror_disclosure_accept">Agree and open settings</string>
     <string name="mirror_disclosure_decline">Not now</string>
+    <string name="phone_sound_request_channel">Sound requests</string>
+    <string name="phone_sound_request_title">Your PC wants to play this phone’s sound</string>
+    <string name="phone_sound_request_text">Tap to allow it. Android asks about recording the screen, but Fenpo takes only the sound.</string>
+    <string name="phone_sound_share">Share the sound</string>
+    <string name="phone_sound_channel">Sound on the PC</string>
+    <string name="phone_sound_live_title">This phone’s sound plays on your PC</string>
+    <string name="phone_sound_live_text">Only the sound goes, not the screen. Some apps do not allow it.</string>
 </resources>

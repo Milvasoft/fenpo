@@ -127,6 +127,7 @@ internal class AndroidLocalDeviceRepository
                     Capability.CAPABILITY_HOTSPOT,
                     Capability.CAPABILITY_PC_COMMANDS,
                     Capability.CAPABILITY_PC_SOUND,
+                    Capability.CAPABILITY_PHONE_SOUND,
                 )
         }
     }
