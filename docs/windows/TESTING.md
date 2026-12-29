@@ -65,6 +65,10 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W55 | Güncelleme | Eski sürümde mesaj gönder ve arama al, sonra bu sürümü üzerine kur | Gönderilen mesajlar ve son aramalar yerinde; uygulama klasöründe `sent-messages.json`, `calls.json`, `message-contacts.json` kalmaz | — |
 | W56 | PowerShell | Telefonda Fenpo açık ve bilgisayar bildirimleri açıkken `fenpo notify "Bitti" "Render tamam"` | Fenpo penceresi açılmaz, telefonda "Bitti" bildirimi çıkar; Fenpo kapalıyken komut sessizce biter | — |
 | W57 | Dosyalar | Dosya Gezgini'nde iki dosya kopyala, Dosyalar sayfasında Ctrl+V; bir de metin kopyalıyken dene | İki dosya telefona gider; metinde "Kopyalanmış dosya yok" yazar | — |
+| W58 | Aramalar | Telefonda Fenpo bağlıyken bir isim yaz, listeden seç, **Telefonla ara**; bir de son aramadaki telefon düğmesine bas | Telefonda isimli bildirim çıkar, dokununca çevirici numarayla açılır; arama kendiliğinden başlamaz | — |
+| W59 | Kamera | Önizlemeyi başlat, yakınlaştırmayı yavaşça sona kadar çek, ışığı aç, ön kameraya geç | Görüntü sıçramadan yakınlaşır, ışık yanar; ön kamerada ışık söner ve yakınlaştırma 1× olur | — |
+| W60 | Bildirimler, Android | WhatsApp'tan fotoğraf al (Wi‑Fi bağlıyken) | Fotoğraf Windows bildiriminde ve Bildirimler sayfasında görünür; "metni gizle" açık uygulamada Windows bildirimi resmi göstermez | — |
+| W61 | Tepsi paneli | Telefonda müzik çalarken ses düğmelerine bas (iPhone ve Android) | Telefonun medya sesi azalır ve artar | — |
 
 ## Aramalar
 

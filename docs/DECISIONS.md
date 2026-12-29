@@ -83,6 +83,9 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 60 | 29 Aralık | PC'deki mesaj, arama ve bildirim dosyaları Windows kullanıcısına bağlı şifrelenir (DPAPI); eski düz dosyalar ilk açılışta devralınır ve silinir | Aynı bilgisayardaki başka hesap ya da kopyalanan disk bunları okuyamasın |
 | 61 | 29 Aralık | Bildirim geçmişi kapalı gelir; açan için son 7 gün ve en çok 500 bildirim tutulur, doğrulama kodu ve gelen arama tutulmaz, kapatınca hepsi silinir | Temizlenen bildirime dönmek isteyen var; istemeyenin bilgisayarında iz kalmasın |
 | 62 | 29 Aralık | Uzun süren işin bittiğini telefona betik söyler: `fenpo notify "Başlık" "Metin"`; Fenpo programları kendisi izlemez | İzlemek için bütün süreçlere bakmak gerekirdi; tek satırlık komut her araçla çalışır |
+| 63 | 29 Aralık | PC'den arama: numara telefona gider, telefon bildirimle sorar ve dokununca çeviriciyi açar; aramayı kendisi başlatmaz | iOS'ta başka yol yok, Android'de arama izni istemek gerekmesin; yanlış numara kullanıcı görmeden aranmasın |
+| 64 | 29 Aralık | Kamera açıkken PC'den yakınlaştırma ve ışık; ikisi de her başlangıçta kapalı gelir, ayarlarda saklanmaz | Işığın beklenmedik anda yanmaması için; yakınlaştırma çekilen sahneye bağlı |
+| 65 | 29 Aralık | Android bildirimindeki resim PC'de de görünür; dosyası Fenpo her açıldığında silinir | Windows bildirimi resmi yalnız dosyadan gösterir, kişisel resimler birikmesin |
 
 ## Açık konular
 

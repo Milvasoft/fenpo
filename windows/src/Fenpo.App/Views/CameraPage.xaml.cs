@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Navigation;
 
 namespace Fenpo.App.Views;
@@ -22,6 +23,7 @@ public sealed partial class CameraPage : Page
     private readonly ILogger<CameraPage> _logger = App.GetService<ILogger<CameraPage>>();
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private LiveH264Player? _player;
+    private bool _applying;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CameraPage"/> class.
@@ -125,8 +127,42 @@ public sealed partial class CameraPage : Page
             : "VirtualCamera_Installed");
     }
 
+    private void OnZoomChanged(object sender, RangeBaseValueChangedEventArgs e)
+    {
+        ZoomText.Text = $"{e.NewValue.ToString("0.0", System.Globalization.CultureInfo.CurrentUICulture)}×";
+
+        if (!_applying)
+        {
+            _ = _camera.SetZoomAsync(e.NewValue);
+        }
+    }
+
+    private void OnLightToggled(object sender, RoutedEventArgs e)
+    {
+        if (!_applying)
+        {
+            _ = _camera.SetLightAsync(LightSwitch.IsOn);
+        }
+    }
+
+    private void ApplyLiveOptions()
+    {
+        var streaming = _camera.State == CameraState.Streaming;
+        var zooms = streaming && _camera.MaxZoom > 1 && ViewModel.LensIndex != 1;
+        var light = streaming && _camera.HasLight;
+        LiveOptions.Visibility = zooms || light ? Visibility.Visible : Visibility.Collapsed;
+        ZoomRow.Visibility = zooms ? Visibility.Visible : Visibility.Collapsed;
+        LightRow.Visibility = light ? Visibility.Visible : Visibility.Collapsed;
+        _applying = true;
+        ZoomSlider.Maximum = Math.Max(1.1, _camera.MaxZoom);
+        ZoomSlider.Value = _camera.Zoom;
+        LightSwitch.IsOn = _camera.Light;
+        _applying = false;
+    }
+
     private void ApplyState()
     {
+        ApplyLiveOptions();
         var state = _camera.State;
         var live = state == CameraState.Streaming;
         PreviewState.Visibility = live ? Visibility.Collapsed : Visibility.Visible;

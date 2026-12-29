@@ -120,6 +120,12 @@
                         <TextBlock Text="{x:Bind ViewModel.TrackArtist, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                        <Button Padding="8" Command="{x:Bind ViewModel.VolumeDownCommand}" Visibility="{x:Bind ViewModel.CanSetVolume, Mode=OneWay}" x:Uid="Media_VolumeDown">
+                            <FontIcon Glyph="&#xE993;" FontSize="14" />
+                        </Button>
+                        <Button Padding="8" Command="{x:Bind ViewModel.VolumeUpCommand}" Visibility="{x:Bind ViewModel.CanSetVolume, Mode=OneWay}" x:Uid="Media_VolumeUp">
+                            <FontIcon Glyph="&#xE995;" FontSize="14" />
+                        </Button>
                         <Button Padding="8" Command="{x:Bind ViewModel.PlayPauseCommand}" x:Uid="Media_PlayPause">
                             <FontIcon Glyph="{x:Bind ViewModel.PlayPauseGlyph, Mode=OneWay}" FontSize="14" />
                         </Button>

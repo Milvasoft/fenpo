@@ -82,7 +82,7 @@
     <value>Missed call</value>
   </data>
   <data name="Calls_OnPhoneNote.Text" xml:space="preserve">
-    <value>Calling from the PC and taking the audio to the PC wait for Windows to allow it.</value>
+    <value>Bringing the sound to the PC is waiting for Windows to allow it.</value>
   </data>
   <data name="Calls_OnPhoneText.Text" xml:space="preserve">
     <value>Incoming calls appear at the top of the screen. Answer and Decline go to the phone; the call continues on the phone.</value>
@@ -158,6 +158,18 @@
   </data>
   <data name="Camera_WaitingTap" xml:space="preserve">
     <value>On the phone, tap Fenpo's “Start camera” notification.</value>
+  </data>
+  <data name="Camera_Zoom.Text" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="Camera_ZoomSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="Camera_Light.Text" xml:space="preserve">
+    <value>Phone light</value>
+  </data>
+  <data name="Camera_LightToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Phone light</value>
   </data>
   <data name="CameraTitle.Text" xml:space="preserve">
     <value>Camera</value>
@@ -529,6 +541,12 @@
   </data>
   <data name="Media_Previous.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Previous</value>
+  </data>
+  <data name="Media_VolumeDown.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Turn the phone down</value>
+  </data>
+  <data name="Media_VolumeUp.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Turn the phone up</value>
   </data>
   <data name="Messages_ConnectingText" xml:space="preserve">
     <value>Asking the phone for the message list.</value>
@@ -1939,5 +1957,32 @@
   </data>
   <data name="Api_ScriptName" xml:space="preserve">
     <value>PC</value>
+  </data>
+  <data name="Dial_Title.Text" xml:space="preserve">
+    <value>Call a number</value>
+  </data>
+  <data name="Dial_Box.PlaceholderText" xml:space="preserve">
+    <value>Name or number</value>
+  </data>
+  <data name="Dial_Box.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Name or number to call</value>
+  </data>
+  <data name="Dial_Call.Content" xml:space="preserve">
+    <value>Call on phone</value>
+  </data>
+  <data name="Dial_NeedsPhone.Text" xml:space="preserve">
+    <value>Works when Fenpo on the phone is connected.</value>
+  </data>
+  <data name="Dial_Sent" xml:space="preserve">
+    <value>The number is on your phone. Tap the notification there to call.</value>
+  </data>
+  <data name="Dial_NotSent" xml:space="preserve">
+    <value>The phone could not be reached. Try again when it is connected.</value>
+  </data>
+  <data name="Dial_NotANumber" xml:space="preserve">
+    <value>Type a number or pick a person from the list.</value>
+  </data>
+  <data name="Dial_CallName" xml:space="preserve">
+    <value>Call {0}</value>
   </data>
 </root>

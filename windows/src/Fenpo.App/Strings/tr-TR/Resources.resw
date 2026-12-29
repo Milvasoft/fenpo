@@ -82,7 +82,7 @@
     <value>Cevapsız arama</value>
   </data>
   <data name="Calls_OnPhoneNote.Text" xml:space="preserve">
-    <value>Bilgisayardan arama yapmak ve sesi bilgisayara almak Windows’un izin vermesini bekliyor.</value>
+    <value>Sesi bilgisayara almak Windows’un izin vermesini bekliyor.</value>
   </data>
   <data name="Calls_OnPhoneText.Text" xml:space="preserve">
     <value>Gelen arama ekranın üstünde çıkar. Yanıtla ve Reddet telefona gider, görüşme telefonda sürer.</value>
@@ -158,6 +158,18 @@
   </data>
   <data name="Camera_WaitingTap" xml:space="preserve">
     <value>Telefonda Fenpo'nun “Kamerayı başlat” bildirimine dokun.</value>
+  </data>
+  <data name="Camera_Zoom.Text" xml:space="preserve">
+    <value>Yakınlaştır</value>
+  </data>
+  <data name="Camera_ZoomSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Yakınlaştır</value>
+  </data>
+  <data name="Camera_Light.Text" xml:space="preserve">
+    <value>Telefonun ışığı</value>
+  </data>
+  <data name="Camera_LightToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefonun ışığı</value>
   </data>
   <data name="CameraTitle.Text" xml:space="preserve">
     <value>Kamera</value>
@@ -529,6 +541,12 @@
   </data>
   <data name="Media_Previous.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Önceki</value>
+  </data>
+  <data name="Media_VolumeDown.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefonun sesini kıs</value>
+  </data>
+  <data name="Media_VolumeUp.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefonun sesini aç</value>
   </data>
   <data name="Messages_ConnectingText" xml:space="preserve">
     <value>Telefondan mesaj listesi isteniyor.</value>
@@ -1939,5 +1957,32 @@
   </data>
   <data name="Api_ScriptName" xml:space="preserve">
     <value>Bilgisayar</value>
+  </data>
+  <data name="Dial_Title.Text" xml:space="preserve">
+    <value>Numara çevir</value>
+  </data>
+  <data name="Dial_Box.PlaceholderText" xml:space="preserve">
+    <value>İsim ya da numara</value>
+  </data>
+  <data name="Dial_Box.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Aranacak isim ya da numara</value>
+  </data>
+  <data name="Dial_Call.Content" xml:space="preserve">
+    <value>Telefonla ara</value>
+  </data>
+  <data name="Dial_NeedsPhone.Text" xml:space="preserve">
+    <value>Telefonda Fenpo bağlanınca açılır.</value>
+  </data>
+  <data name="Dial_Sent" xml:space="preserve">
+    <value>Numara telefonunda. Aramak için telefondaki bildirime dokun.</value>
+  </data>
+  <data name="Dial_NotSent" xml:space="preserve">
+    <value>Telefona ulaşılamadı. Bağlanınca yeniden dene.</value>
+  </data>
+  <data name="Dial_NotANumber" xml:space="preserve">
+    <value>Bir numara yaz ya da listeden bir kişi seç.</value>
+  </data>
+  <data name="Dial_CallName" xml:space="preserve">
+    <value>{0} kişisini ara</value>
   </data>
 </root>

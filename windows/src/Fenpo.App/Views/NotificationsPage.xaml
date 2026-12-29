@@ -21,6 +21,7 @@
                 <StackPanel Grid.Column="1">
                     <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />
                     <TextBlock Text="{x:Bind Message}" FontSize="13" Foreground="{ThemeResource FenpoTextSecondaryBrush}" TextWrapping="Wrap" MaxLines="4" />
+                    <Image Source="{x:Bind Picture}" Visibility="{x:Bind HasPicture}" MaxHeight="140" MaxWidth="320" HorizontalAlignment="Left" Margin="0,8,0,0" AutomationProperties.AccessibilityView="Raw" />
                     <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,8,0,0" Visibility="{x:Bind HasButtons}">
                         <Button x:Uid="Notification_CopyCodeButton" Tag="{x:Bind Code}" Visibility="{x:Bind HasCode}" Click="OnCopyCodeClick" />
                         <Button Content="{x:Bind PositiveLabel}" Tag="{x:Bind Id}" Visibility="{x:Bind HasPositive}" Click="OnPositiveClick" />

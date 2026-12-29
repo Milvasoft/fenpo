@@ -30,6 +30,7 @@ public sealed class NotificationRowViewModel
         PositiveLabel = stored.Key is null ? null : notification.PositiveActionLabel;
         Code = OneTimeCode.Find(notification.Title, $"{notification.Subtitle}\n{notification.Message}");
         AppIcon = iconPath is null ? null : new BitmapImage(new Uri(iconPath));
+        Picture = ToImage(notification.PictureJpeg);
         AppInitial = Avatar.Initial(AppName);
         AppBrush = Avatar.Fill(AppId);
         SenderInitial = Avatar.Initial(Title);
@@ -81,6 +82,12 @@ public sealed class NotificationRowViewModel
     /// <summary>Gets a value indicating whether an icon image exists.</summary>
     public bool HasAppIcon => AppIcon is not null;
 
+    /// <summary>Gets the picture the notification shows, if any.</summary>
+    public ImageSource? Picture { get; }
+
+    /// <summary>Gets a value indicating whether there is a picture.</summary>
+    public bool HasPicture => Picture is not null;
+
     /// <summary>Gets the app initial for the fallback tile.</summary>
     public string AppInitial { get; }
 
@@ -92,6 +99,31 @@ public sealed class NotificationRowViewModel
 
     /// <summary>Gets the avatar color.</summary>
     public Brush SenderBrush { get; }
+
+    private static BitmapImage? ToImage(byte[]? jpeg)
+    {
+        if (jpeg is null)
+        {
+            return null;
+        }
+
+        var image = new BitmapImage { DecodePixelHeight = 280 };
+        _ = LoadAsync(image, jpeg);
+        return image;
+    }
+
+    private static async Task LoadAsync(BitmapImage image, byte[] jpeg)
+    {
+        try
+        {
+            using var stream = new MemoryStream(jpeg).AsRandomAccessStream();
+            await image.SetSourceAsync(stream);
+        }
+        catch (Exception exception) when (exception is System.Runtime.InteropServices.COMException or ArgumentException)
+        {
+            // Not a picture Windows can read: the row stays without it.
+        }
+    }
 
     /// <summary>
     /// Formats a time relative to now: "şimdi", "5 dk", "3 sa", "Dün", weekday, date.

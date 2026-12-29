@@ -28,6 +28,7 @@ public sealed class NotificationRouter(
     ILogger<NotificationRouter> logger) : IHostedService
 {
     private const string _group = "phone";
+    private const string _pictures = "notification-pictures";
 
     private readonly INotificationSource _source = source;
     private readonly NotificationStore _store = store;
@@ -53,6 +54,16 @@ public sealed class NotificationRouter(
     /// <inheritdoc/>
     public Task StartAsync(CancellationToken cancellationToken)
     {
+        // Pictures from messages are kept only as long as Fenpo runs.
+        try
+        {
+            Directory.Delete(Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, _pictures), recursive: true);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogDebug(exception, "No pictures of earlier notifications to delete");
+        }
+
         _source.Added += (_, notification) => _store.Add(notification);
         _source.Modified += (_, notification) => _store.Modify(notification);
         _source.Removed += (_, key) => _store.Remove(key);
@@ -197,6 +208,11 @@ public sealed class NotificationRouter(
                 builder.SetAppLogoOverride(new Uri(icon), AppNotificationImageCrop.Default);
             }
 
+            if (PicturePath(notification) is { } picture)
+            {
+                builder.SetInlineImage(new Uri(picture));
+            }
+
             if (code is not null)
             {
                 builder.AddButton(CopyButton(_localization.Format(_settings.Current.CopyCodes ? "Notification_CopiedCode" : "Notification_CopyCode", code), code));
@@ -283,29 +299,34 @@ public sealed class NotificationRouter(
         }
     }
 
-    private string? SenderPhotoPath(PhoneNotification notification)
+    private string? SenderPhotoPath(PhoneNotification notification) => SaveImage(notification.LargeIconPng, "people", ".png");
+
+    private string? PicturePath(PhoneNotification notification) => SaveImage(notification.PictureJpeg, _pictures, ".jpg");
+
+    // Windows shows images of a notification from files only.
+    private string? SaveImage(byte[]? image, string name, string extension)
     {
-        if (notification.LargeIconPng is not { Length: > 0 } png)
+        if (image is not { Length: > 0 })
         {
             return null;
         }
 
         try
         {
-            var folder = Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "people");
-            var path = Path.Combine(folder, Convert.ToHexStringLower(SHA256.HashData(png))[..16] + ".png");
+            var folder = Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, name);
+            var path = Path.Combine(folder, Convert.ToHexStringLower(SHA256.HashData(image))[..16] + extension);
 
             if (!File.Exists(path))
             {
                 Directory.CreateDirectory(folder);
-                File.WriteAllBytes(path, png);
+                File.WriteAllBytes(path, image);
             }
 
             return path;
         }
         catch (IOException exception)
         {
-            _logger.LogDebug(exception, "Saving a sender photo failed");
+            _logger.LogDebug(exception, "Saving an image of a notification failed");
             return null;
         }
     }

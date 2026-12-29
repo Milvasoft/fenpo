@@ -107,6 +107,10 @@ public sealed partial class TrayViewModel : ObservableObject
     [ObservableProperty]
     public partial string PlayPauseGlyph { get; set; } = "";
 
+    /// <summary>Gets or sets a value indicating whether the phone lets the PC change its volume.</summary>
+    [ObservableProperty]
+    public partial bool CanSetVolume { get; set; }
+
     /// <summary>Gets or sets a value indicating whether Fenpo on the phone can ring.</summary>
     [ObservableProperty]
     public partial bool CanRing { get; set; }
@@ -163,6 +167,12 @@ public sealed partial class TrayViewModel : ObservableObject
     private Task PlayPauseAsync() => _media.SendAsync(MediaCommand.TogglePlayPause);
 
     [RelayCommand]
+    private Task VolumeDownAsync() => _media.SendAsync(MediaCommand.VolumeDown);
+
+    [RelayCommand]
+    private Task VolumeUpAsync() => _media.SendAsync(MediaCommand.VolumeUp);
+
+    [RelayCommand]
     private Task NextAsync() => _media.SendAsync(MediaCommand.NextTrack);
 
     partial void OnShowNotificationsChanged(bool value) => Save(s => s with { ShowNotifications = value });
@@ -208,6 +218,7 @@ public sealed partial class TrayViewModel : ObservableObject
     {
         HasTrack = nowPlaying.HasTrack;
         TrackTitle = nowPlaying.Title;
+        CanSetVolume = nowPlaying.SupportedCommands.Contains(MediaCommand.VolumeUp) && nowPlaying.SupportedCommands.Contains(MediaCommand.VolumeDown);
         TrackArtist = nowPlaying.Artist;
         PlayPauseGlyph = nowPlaying.State == PlaybackState.Playing ? "" : "";
     }

@@ -62,6 +62,23 @@
                         </StackPanel>
                     </Border>
 
+                    <!-- While the camera runs, and only what the phone has. -->
+                    <Border x:Name="LiveOptions" Style="{StaticResource FenpoCardStyle}" Padding="14" Visibility="Collapsed">
+                        <StackPanel Spacing="12">
+                            <StackPanel x:Name="ZoomRow" Spacing="4">
+                                <Grid>
+                                    <TextBlock x:Uid="Camera_Zoom" Style="{StaticResource FenpoRowLabelStyle}" />
+                                    <TextBlock x:Name="ZoomText" HorizontalAlignment="Right" Style="{StaticResource FenpoCaptionTextStyle}" VerticalAlignment="Center" />
+                                </Grid>
+                                <Slider x:Name="ZoomSlider" x:Uid="Camera_ZoomSlider" Minimum="1" Maximum="2" StepFrequency="0.1" SmallChange="0.1" LargeChange="1" IsThumbToolTipEnabled="False" ValueChanged="OnZoomChanged" />
+                            </StackPanel>
+                            <Grid x:Name="LightRow">
+                                <TextBlock x:Uid="Camera_Light" Style="{StaticResource FenpoRowLabelStyle}" VerticalAlignment="Center" />
+                                <ToggleSwitch x:Name="LightSwitch" HorizontalAlignment="Right" OnContent="" OffContent="" MinWidth="0" x:Uid="Camera_LightToggle" Toggled="OnLightToggled" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
                     <!-- Mirroring is done on the PC, for the preview and Fenpo Kamera alike, and applies at once. -->
                     <Border Style="{StaticResource FenpoCardStyle}" Padding="14">
                         <Grid ColumnSpacing="12">

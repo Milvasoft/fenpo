@@ -152,6 +152,11 @@ public sealed record PhoneNotification
     public byte[]? LargeIconPng { get; init; }
 
     /// <summary>
+    /// Gets the picture the notification shows, as JPEG (Android), or null.
+    /// </summary>
+    public byte[]? PictureJpeg { get; init; }
+
+    /// <summary>
     /// Gets when Fenpo learned about it.
     /// </summary>
     public DateTimeOffset ReceivedAt { get; init; } = DateTimeOffset.Now;

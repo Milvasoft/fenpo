@@ -1,4 +1,5 @@
 using Fenpo.App.ViewModels;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 
@@ -22,6 +23,33 @@ public sealed partial class CallsPage : Page
     /// Gets the view model.
     /// </summary>
     public CallsViewModel ViewModel { get; }
+
+    private void OnNumberChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    {
+        if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
+        {
+            sender.ItemsSource = ViewModel.Suggest(sender.Text);
+        }
+    }
+
+    // Choosing a person only fills in the number; Enter or the button sends it.
+    private void OnNumberSubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+    {
+        if (args.ChosenSuggestion is null)
+        {
+            _ = ViewModel.DialAsync(args.QueryText);
+        }
+    }
+
+    private void OnCallClick(object sender, RoutedEventArgs e) => _ = ViewModel.DialAsync(NumberBox.Text);
+
+    private void OnCallBackClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: CallRowViewModel { Number: { } number } row })
+        {
+            _ = ViewModel.DialAsync(number, row.Name == number ? string.Empty : row.Name);
+        }
+    }
 
     /// <inheritdoc/>
     protected override void OnNavigatedFrom(NavigationEventArgs e)

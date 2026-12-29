@@ -280,6 +280,7 @@ public sealed class AndroidNotificationSource(PhoneChannel channel, AppIconServi
             NegativeActionLabel = wire.Dismissible || wire.Category == WireCategory.IncomingCall ? _localization.GetString("Notification_Dismiss") : null,
             Actions = [.. wire.Actions.Select(a => new NotificationButton((int)a.Index, a.Title, a.AcceptsReply))],
             LargeIconPng = wire.LargeIconPng.IsEmpty ? null : wire.LargeIconPng.ToByteArray(),
+            PictureJpeg = wire.PictureJpeg.IsEmpty || wire.ContentHidden ? null : wire.PictureJpeg.ToByteArray(),
         };
     }
 }
