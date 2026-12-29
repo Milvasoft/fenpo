@@ -30,7 +30,7 @@ enum CaptureState {
   CAPTURE_STATE_WAITING_FOR_TAP = 1;     // The phone asks its user.
   CAPTURE_STATE_OPEN = 2;                // The camera is open. The PC now sees to it that the phone is on Wi-Fi.
   CAPTURE_STATE_CANCELLED = 3;           // The phone's user does not want to, or another request came. No offer will come.
-  CAPTURE_STATE_FAILED = 4;              // No camera, no permission for it, or the file could not go. No offer will come.
+  CAPTURE_STATE_FAILED = 4;              // No camera, a permission is missing, or the file could not go. No offer will come.
 }
 
 // Phone → PC, on every change. The PC answers one for a request it gave up with CaptureCancel.
@@ -39,7 +39,7 @@ message CaptureStatus {
   CaptureState state = 2;
 }
 
-// PC → phone: not wanted any more. The phone closes the camera it opened for it and sends nothing.
+// PC → phone: not wanted any more. The phone closes what it opened for it and sends nothing.
 message CaptureCancel {
   string transfer_id = 1;
 }
