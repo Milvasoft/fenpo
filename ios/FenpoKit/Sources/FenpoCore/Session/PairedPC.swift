@@ -44,15 +44,20 @@ public struct ChannelLinks: Equatable, Sendable {
     /// USB data channel.
     public var usb: Bool
 
+    /// How the data channel goes while `wifi` is up; a VPN and the hotspot count as Wi-Fi everywhere else.
+    public var way: NetworkWay
+
     /// Creates a link set.
     /// - Parameters:
     ///   - bluetooth: Fenpo BLE channel is connected.
     ///   - wifi: Wi-Fi data channel is connected.
     ///   - usb: USB data channel is connected.
-    public init(bluetooth: Bool, wifi: Bool, usb: Bool) {
+    ///   - way: How the Wi-Fi data channel goes.
+    public init(bluetooth: Bool, wifi: Bool, usb: Bool, way: NetworkWay = .wifi) {
         self.bluetooth = bluetooth
         self.wifi = wifi
         self.usb = usb
+        self.way = way
     }
 
     /// No path is up.

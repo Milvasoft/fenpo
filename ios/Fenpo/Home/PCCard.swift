@@ -28,7 +28,7 @@ struct PCCard: View {
             }
             HStack(spacing: 6) {
                 LinkPill(title: "link.bluetooth", isUp: links.bluetooth)
-                LinkPill(title: "link.wifi", isUp: links.wifi)
+                LinkPill(title: links.way.title, isUp: links.wifi)
                 LinkPill(title: "link.usb", isUp: links.usb)
             }
         }
@@ -63,6 +63,20 @@ struct PCCard: View {
             Text("pc.place.away \(pc.systemName)")
         case .unknown:
             Text(verbatim: pc.systemName)
+        }
+    }
+}
+
+extension NetworkWay {
+    /// Its name on the pill and in the list of connection paths.
+    var title: LocalizedStringKey {
+        switch self {
+        case .wifi:
+            "link.wifi"
+        case .vpn:
+            "link.vpn"
+        case .hotspot:
+            "link.hotspot"
         }
     }
 }

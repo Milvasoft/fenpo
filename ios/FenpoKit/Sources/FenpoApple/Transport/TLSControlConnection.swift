@@ -154,6 +154,26 @@ public actor TLSControlConnection {
         return Endpoint(host: address.rawValue.map { String($0) }.joined(separator: "."), port: port.rawValue)
     }
 
+    /// How this connection goes, once it is ready.
+    public var way: NetworkWay {
+        let path = connection.currentPath
+        let local = Self.address(of: path?.localEndpoint)
+        return NetworkWay.find(
+            local: local?.text,
+            remote: Self.address(of: path?.remoteEndpoint)?.text,
+            interface: local?.interface,
+            usesWiFi: path?.usesInterfaceType(.wifi) == true,
+            usesOther: path?.usesInterfaceType(.other) == true
+        )
+    }
+
+    private static func address(of endpoint: NWEndpoint?) -> (text: String, interface: String?)? {
+        guard case .hostPort(let host, _)? = endpoint, case .ipv4(let address) = host else {
+            return nil
+        }
+        return (address.rawValue.map { String($0) }.joined(separator: "."), address.interface?.name)
+    }
+
     /// Sends one Envelope.
     /// - Parameter envelope: Message to send.
     public func send(_ envelope: Fenpo_V1_Envelope) async throws {

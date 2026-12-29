@@ -62,6 +62,12 @@ public struct DataChannelClient: Sendable {
         self.role = role
     }
 
+    /// What this phone says in its `Hello`.
+    @MainActor
+    var hello: Fenpo_V1_Hello {
+        LocalDevice.makeHello(role: role)
+    }
+
     /// Connects to the paired PC at whichever address answers first and exchanges `Hello`.
     /// - Parameter found: PCs Bonjour sees now; the paired one's services are tried like its
     ///   addresses. Empty in the extensions, which do not browse.
@@ -106,7 +112,7 @@ public struct DataChannelClient: Sendable {
     /// Exchanges `Hello` on a connection whose certificate matched.
     @MainActor
     private func greet(on connection: TLSControlConnection, record: PairedPCRecord) async throws -> DataChannel {
-        let hello = LocalDevice.makeHello(role: role)
+        let hello = hello
         var sequencer = EnvelopeSequencer()
         try await connection.send(sequencer.envelope(.hello(hello)))
         let answer = try await withTimeout(.seconds(5)) {

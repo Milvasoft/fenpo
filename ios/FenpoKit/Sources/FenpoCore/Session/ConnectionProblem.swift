@@ -26,8 +26,9 @@ public enum ConnectionProblem: Equatable, Sendable, CaseIterable {
     ///   - hasWiFi: The iPhone has a Wi-Fi network; `nil` while unknown.
     ///   - isBluetoothOff: Bluetooth is off or Fenpo may not use it.
     ///   - isPaused: The user disconnected on purpose.
+    ///   - hasVPN: A VPN is on, which can lead to the PC without Wi-Fi.
     /// - Returns: `nil` while the PC is reachable or Fenpo is still looking for it.
-    public static func find(links: ChannelLinks, failures: [AddressFailure]?, hasWiFi: Bool?, isBluetoothOff: Bool, isPaused: Bool = false) -> ConnectionProblem? {
+    public static func find(links: ChannelLinks, failures: [AddressFailure]?, hasWiFi: Bool?, isBluetoothOff: Bool, isPaused: Bool = false, hasVPN: Bool = false) -> ConnectionProblem? {
         guard !isPaused else {
             return .paused
         }
@@ -42,7 +43,7 @@ public enum ConnectionProblem: Equatable, Sendable, CaseIterable {
             // Normal: the two may be on different networks.
             return nil
         }
-        if hasWiFi == false {
+        if hasWiFi == false, !hasVPN {
             return isBluetoothOff ? .offline : .noWiFi
         }
         return failures.contains(.wrongCertificate) ? .otherDevice : .pcUnreachable

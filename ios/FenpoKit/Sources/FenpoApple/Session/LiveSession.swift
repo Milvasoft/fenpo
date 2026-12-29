@@ -14,6 +14,9 @@ public final class LiveSession: SessionProviding {
     /// Whether the iPhone has a Wi-Fi network; set by `FenpoServices`, which watches the network.
     var hasWiFi: () -> Bool? = { nil }
 
+    /// Whether a VPN is on; set by `FenpoServices` as well.
+    var hasVPN: () -> Bool = { false }
+
     /// Tries to reach the PC now; set by `FenpoServices`, which owns the attempts.
     var tryNow: () async -> Void = {}
 
@@ -81,7 +84,7 @@ public final class LiveSession: SessionProviding {
         guard let record = store.load() else {
             return .unpaired
         }
-        let links = ChannelLinks(bluetooth: central.state == .ready && central.problem == nil, wifi: wifi.state == .connected, usb: false)
+        let links = ChannelLinks(bluetooth: central.state == .ready && central.problem == nil, wifi: wifi.state == .connected, usb: false, way: wifi.state == .connected ? wifi.way : .wifi)
         let negotiated = links.wifi ? wifi.session : links.bluetooth ? central.session : nil
         return SessionSnapshot(
             pc: PairedPC(id: record.pcID, name: record.name, systemName: "Windows"),
@@ -101,7 +104,8 @@ public final class LiveSession: SessionProviding {
                 failures: wifi.lastFailures,
                 hasWiFi: hasWiFi(),
                 isBluetoothOff: central.state == .bluetoothOff || central.state == .unauthorized,
-                isPaused: ConnectionPause().isOn
+                isPaused: ConnectionPause().isOn,
+                hasVPN: hasVPN()
             ),
             commands: PCCommandStore().load(for: record.pcID),
             runsCommands: negotiated.map { $0.supports(.pcCommands) },
@@ -298,6 +302,9 @@ public final class FenpoServices {
         session.hasWiFi = { [weak self] in
             self?.network.hasWiFi
         }
+        session.hasVPN = { [weak self] in
+            self?.network.hasVPN ?? false
+        }
         session.tryNow = { [weak self] in
             await self?.connectNow()
         }
@@ -327,6 +334,10 @@ public final class FenpoServices {
             } else {
                 reconnectNow()
             }
+        }
+        wifi.onSessionChange = { [weak self] in
+            self?.keepPCName()
+            self?.publishStatus()
         }
         wifi.onStateChange = { [weak self] state in
             guard let self else {
@@ -607,6 +618,7 @@ public final class FenpoServices {
 
     /// The PC's `Hello` arrived on a channel: send what the PC forgets when the iPhone disconnects.
     private func channelGreeted(_ channel: Channel) {
+        keepPCName()
         actions.resendFocus(over: channel)
         hotspot.sendInfo(over: channel)
         capture.connected()
@@ -827,6 +839,20 @@ public final class FenpoServices {
         }
     }
 
+    /// The PC may have been renamed since the pairing.
+    private func keepPCName() {
+        guard var record = pairedStore.load(), let name = PCName.usable((wifi.session ?? central.session)?.peerName), record.name != name else {
+            return
+        }
+        record.name = name
+        do {
+            try pairedStore.update(record)
+            log.info("The PC has a new name")
+        } catch {
+            log.error("Saving the PC's new name failed: \(String(describing: error))")
+        }
+    }
+
     /// Remembers how to wake the PC, for when it sleeps and cannot say so any more.
     private func keepWakeTargets(of status: Fenpo_V1_PcStatus) {
         let targets = status.wakeTargets.compactMap(WakeTarget.init)
@@ -960,8 +986,9 @@ public final class FenpoServices {
         if state.hasBatteryPercent {
             pcBattery = (Int(state.batteryPercent), state.hasCharging && state.charging)
         }
-        if !state.addresses.isEmpty, var record = pairedStore.load(), record.endpoints != state.addresses {
-            record.endpoints = state.addresses
+        let addresses = PCAddresses.known(from: state.addresses)
+        if !addresses.isEmpty, var record = pairedStore.load(), record.endpoints != addresses {
+            record.endpoints = addresses
             try? pairedStore.update(record)
             if wifi.state != .connected {
                 reconnectNow()
@@ -1074,6 +1101,7 @@ public final class FenpoServices {
             Fact("Bluetooth channel", String(describing: central.state)),
             Fact("Bluetooth problem", central.problem.map { String(describing: $0) } ?? "none"),
             Fact("Wi-Fi channel", String(describing: wifi.state)),
+            Fact("Way to the PC", wifi.state == .connected ? wifi.way.rawValue : "none"),
             Fact("On Wi-Fi", network.hasWiFi.map { $0 ? "yes" : "no" } ?? "unknown"),
             Fact("Known addresses", String(record?.endpoints.count ?? 0)),
             Fact("Adapters that can wake the PC", String(record?.wakeTargets?.count ?? 0)),

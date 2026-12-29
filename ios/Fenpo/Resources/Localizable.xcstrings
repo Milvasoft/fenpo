@@ -2217,13 +2217,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect to the same network as %@. Over Bluetooth it doesn’t answer either; it may be off or too far away."
+            "value": "Connect to the same network as %@, let it join your iPhone’s hotspot, or turn on your own VPN on both. Over Bluetooth it doesn’t answer either; it may be off or too far away."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ile aynı ağa bağlan. Bluetooth’tan da yanıt gelmiyor; bilgisayar kapalı ya da uzakta olabilir."
+            "value": "%@ ile aynı ağa bağlan, onu iPhone’unun erişim noktasına al ya da ikisinde de kendi VPN’ini aç. Bluetooth’tan da yanıt gelmiyor; bilgisayar kapalı ya da uzakta olabilir."
           }
         }
       }
@@ -3839,6 +3839,23 @@
         }
       }
     },
+    "link.hotspot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hotspot"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hotspot"
+          }
+        }
+      }
+    },
     "link.usb": {
       "extractionState": "manual",
       "localizations": {
@@ -3852,6 +3869,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "USB"
+          }
+        }
+      }
+    },
+    "link.vpn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN"
           }
         }
       }
@@ -5569,6 +5603,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eşleşmiş bilgisayar yok"
+          }
+        }
+      }
+    },
+    "pc.links.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Away from home, your own VPN (such as Tailscale) on both devices connects them. Without Wi‑Fi, your PC can join your iPhone’s hotspot or use its cable. Photos are backed up only when your iPhone is on Wi‑Fi."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evden uzaktayken iki cihazda da kendi VPN’in (örneğin Tailscale) açıksa bağlanırlar. Wi‑Fi yoksa bilgisayarın iPhone’unun erişim noktasına katılabilir ya da kablosunu kullanabilir. Fotoğraflar yalnız iPhone Wi‑Fi’dayken yedeklenir."
           }
         }
       }

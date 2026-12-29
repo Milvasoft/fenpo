@@ -15,6 +15,9 @@ final class NetworkWatcher {
     /// The iPhone has a Wi-Fi network; `nil` until iOS said so.
     private(set) var hasWiFi: Bool?
 
+    /// The way out leads through a VPN; known only while Fenpo is in front.
+    private(set) var hasVPN = false
+
     private var monitor: NWPathMonitor?
     private var wifiMonitor: NWPathMonitor?
     private var last: String?
@@ -34,10 +37,12 @@ final class NetworkWatcher {
             let interfaces = path.availableInterfaces.map(\.name).joined(separator: ",")
             let gateways = path.gateways.map { String(describing: $0) }.joined(separator: ",")
             let state = "\(path.status) \(interfaces) \(gateways)"
+            let hasVPN = path.status == .satisfied && path.usesInterfaceType(.other)
             MainActor.assumeIsolated {
                 guard let self, self.monitor != nil, self.generation == current else {
                     return
                 }
+                self.hasVPN = hasVPN
                 self.changed(to: state)
             }
         }

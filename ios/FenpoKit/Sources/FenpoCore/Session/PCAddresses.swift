@@ -25,7 +25,14 @@ public struct FoundPC: Equatable, Hashable, Sendable {
 /// Which addresses belong to the paired PC.
 public enum PCAddresses {
     /// Addresses kept for one PC.
-    public static let limit = 6
+    public static let limit = 10
+
+    /// The addresses the PC says it has, in its order: a VPN's comes last.
+    /// - Parameter announced: `host:port` texts from its `DeviceState`.
+    public static func known(from announced: [String]) -> [String] {
+        var seen: Set<String> = []
+        return Array(announced.prefix(100).compactMap(Endpoint.init(parsing:)).map(\.description).filter { seen.insert($0).inserted }.prefix(limit))
+    }
 
     /// The found services that say they are the paired PC.
     /// - Parameters:

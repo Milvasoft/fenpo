@@ -340,6 +340,9 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G47 | Sekmeleri ilk kez açın, bir ekrana girip dönün; her sekmede aşağı kaydırın, açık ve koyu temada | Kartlar sırayla gelir, hiçbiri görünmez kalmaz, dönünce yeniden oynamaz; başlığın arkası kaydırınca belirir, renk geçişinde dikiş görünmez |
 | G48 | Karta, satıra ve düğmeye basılı tutup bırakın; Ana ekran düzeninde bir satırı taşıyın | Kart küçülüp döner, satır parlar, taşınan satır yeni yerine kayar; bağlı değilken kapalı satırlar soluktur |
 | G49 | Ayarlar → Erişilebilirlik → Hareket → Hareketi Azalt açıkken G47 ve G48’i yineleyin; PC’den telefonu çaldırın | Hiçbir şey hareket etmez, her şey hemen görünür |
+| G50 | PC’de ve iPhone’da Tailscale açıkken iPhone’u Wi‑Fi’dan çıkarıp mobil veriye geçirin; Fenpo’yu açın, bir dosya gönderin, sonra Wi‑Fi’a dönün | Kartta ve bağlantı yollarında **VPN** yazar, dosya gider; fotoğraf yedekleme bu sırada bekler. Eve dönünce **Wi‑Fi** yazar. Yanlış yazıyorsa Sorun raporu’ndaki `Way to the PC` satırını yazın |
+| G51 | iPhone’un Wi‑Fi’ı kapalıyken Kişisel Erişim Noktası’nı açıp PC’yi önce Wi‑Fi’dan, sonra USB kablosundan ona bağlayın | İkisinde de bağlanır ve **Hotspot** yazar; dosya gider |
+| G52 | Bağlıyken PC’de bir özelliği (örneğin PC ekranını telefonda göster) kapatıp açın; PC’nin adını değiştirip yeniden başlatın | Bağlantı kopmadan özellik telefonda kaybolur ve gelir; telefon PC’nin yeni adını gösterir |
 
 ## Pano, Fenpo'yu açmadan
 

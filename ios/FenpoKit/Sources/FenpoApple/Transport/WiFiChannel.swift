@@ -36,6 +36,9 @@ public final class WiFiChannel {
     /// What the PC agreed to on this connection.
     public private(set) var session: NegotiatedSession?
 
+    /// How this connection goes.
+    public private(set) var way = NetworkWay.wifi
+
     /// Address of the PC's control server on this connection; data and media connections go there too.
     public private(set) var endpoint: Endpoint?
 
@@ -52,6 +55,9 @@ public final class WiFiChannel {
 
     /// Called for every Envelope that is not a reply someone waits for and not a Ping.
     public var onEnvelope: ((Fenpo_V1_Envelope) -> Void)?
+
+    /// Called when the PC said `Hello` again: it offers something else now, or has another name.
+    public var onSessionChange: (() -> Void)?
 
     /// Called when the state changes.
     public var onStateChange: ((State) -> Void)?
@@ -96,6 +102,7 @@ public final class WiFiChannel {
             let attempt = generation
             do {
                 let channel = try await client.connect(found: foundPCs())
+                let way = await channel.connection.way
                 guard attempt == generation else {
                     await channel.connection.cancel()
                     throw FenpoActionError.notConnected
@@ -104,6 +111,7 @@ public final class WiFiChannel {
                 lastFailures = nil
                 connection = channel.connection
                 session = channel.session
+                self.way = way
                 sequencer = channel.sequencer
                 endpoint = channel.endpoint
                 state = .connected
@@ -330,8 +338,23 @@ public final class WiFiChannel {
         if case .pong = envelope.body {
             return
         }
+        if case .hello = envelope.body {
+            greetedAgain(envelope)
+            return
+        }
         log.info("Received \(envelope.bodyName) #\(envelope.id) over Wi-Fi")
         onEnvelope?(envelope)
+    }
+
+    /// The user turned something on or off on the PC: what both can do changes, the connection goes on.
+    private func greetedAgain(_ envelope: Fenpo_V1_Envelope) {
+        guard let current = session, let next = try? Handshake.negotiate(local: client.hello, remote: envelope), next.peerDeviceID == current.peerDeviceID else {
+            log.error("Ignored another Hello that does not fit this connection")
+            return
+        }
+        log.info("The PC said Hello again")
+        session = next
+        onSessionChange?()
     }
 
     private func fail(waiter id: UUID, with error: Swift.Error) {

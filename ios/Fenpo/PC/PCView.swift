@@ -30,10 +30,18 @@ struct PCView: View {
                                 .fenpoAppear(1)
                             CardRows {
                                 StatusRow(icon: .bluetooth, color: .blue, title: "link.bluetooth", isUp: model.snapshot.links.bluetooth)
-                                StatusRow(icon: .wifi, color: .green, title: "link.wifi", isUp: model.snapshot.links.wifi)
+                                StatusRow(icon: .wifi, color: .green, title: model.snapshot.links.way.title, isUp: model.snapshot.links.wifi)
                                 StatusRow(icon: .usb, color: .slate, title: "link.usb", isUp: model.snapshot.links.usb)
                             }
                             .fenpoAppear(1)
+
+                            Text("pc.links.hint")
+                                .font(.footnote)
+                                .foregroundStyle(.textSecondary)
+                                .padding(.horizontal, 16)
+                                .padding(.top, 6)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .fenpoAppear(1)
 
                             SectionCaption(title: "pc.section.remote")
                                 .fenpoAppear(2)
