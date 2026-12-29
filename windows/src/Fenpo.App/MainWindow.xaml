@@ -179,6 +179,6 @@
         </NavigationView>
 
         <!-- First-run pairing wizard over the content (title bar stays usable). -->
-        <ContentControl x:Name="PairingHost" controls:Motion.Appear="True" Grid.Row="1" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Visibility="Collapsed" />
+        <ContentControl x:Name="PairingHost" Grid.Row="1" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Visibility="Collapsed" />
     </Grid>
 </Window>

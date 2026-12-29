@@ -18,11 +18,27 @@
     <!-- A page's column: its parts come in one after another, and make room for each other. -->
     <Style x:Key="FenpoPageStyle" TargetType="StackPanel">
         <Setter Property="Padding" Value="32,20,32,32" />
-        <Setter Property="ChildrenTransitions">
+        <Setter Property="controls:Motion.Entrance" Value="True" />
+        <Setter Property="controls:Motion.MakesRoom" Value="True" />
+    </Style>
+
+    <!-- Lists without their own entrance: the page's parts already come in, and a list doing it again looks like it comes twice. -->
+    <Style TargetType="ListView">
+        <Setter Property="ItemContainerTransitions">
             <Setter.Value>
                 <TransitionCollection>
-                    <EntranceThemeTransition FromVerticalOffset="24" IsStaggeringEnabled="True" />
-                    <RepositionThemeTransition IsStaggeringEnabled="False" />
+                    <AddDeleteThemeTransition />
+                    <ReorderThemeTransition />
+                </TransitionCollection>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="GridView">
+        <Setter Property="ItemContainerTransitions">
+            <Setter.Value>
+                <TransitionCollection>
+                    <AddDeleteThemeTransition />
+                    <ReorderThemeTransition />
                 </TransitionCollection>
             </Setter.Value>
         </Setter>

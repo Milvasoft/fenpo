@@ -259,10 +259,7 @@
                 </Border>
                 </StackPanel>
 
-                <StackPanel x:Name="OtherCards" Grid.Column="1" Spacing="16">
-                    <StackPanel.ChildrenTransitions>
-                        <RepositionThemeTransition IsStaggeringEnabled="False" />
-                    </StackPanel.ChildrenTransitions>
+                <StackPanel x:Name="OtherCards" Grid.Column="1" Spacing="16" controls:Motion.MakesRoom="True">
                     <!-- Now playing -->
                     <Border x:Name="MediaCard" Style="{StaticResource FenpoCardStyle}" Padding="16">
                         <Grid ColumnSpacing="14">
