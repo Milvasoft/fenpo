@@ -36,8 +36,11 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okio.ByteString.Companion.toByteString
 import java.io.ByteArrayOutputStream
@@ -89,6 +92,9 @@ class ClipboardSync
 
         @Volatile private var held: Held? = null
 
+        /** Both paths can open at once, and it goes only on one of them. */
+        private val sendingHeld = Mutex()
+
         private fun fresh(): Held? =
             held?.takeIf { SystemClock.elapsedRealtime() - it.heldAt < HOLD_MS }.also { if (it == null) held = null }
 
@@ -108,22 +114,27 @@ class ClipboardSync
         suspend fun run(): Unit =
             coroutineScope {
                 launch {
-                    messenger.capabilities.collect { if (Capability.CAPABILITY_CLIPBOARD in it) sendHeld() }
+                    // Also when a second path opens: what is too large for Bluetooth waits for Wi-Fi.
+                    combine(messenger.capabilities, messenger.sessions) { offers, _ -> offers }.collect {
+                        if (Capability.CAPABILITY_CLIPBOARD in it) sendHeld()
+                    }
                 }
                 receiveAll()
             }
 
-        private suspend fun sendHeld() {
-            val waiting = fresh() ?: return
-            held = null
-            if (!sharingOn() ||
-                !messenger.send(Envelope.Body.Clipboard(waiting.item), Capability.CAPABILITY_CLIPBOARD)
-            ) {
-                return
+        private suspend fun sendHeld() =
+            sendingHeld.withLock {
+                val waiting = fresh() ?: return
+                if (!sharingOn()) {
+                    held = null
+                    return
+                }
+                if (!messenger.send(Envelope.Body.Clipboard(waiting.item), Capability.CAPABILITY_CLIPBOARD)) return
+                // Something newer may wait by now.
+                if (held === waiting) held = null
+                Log.i(TAG, "Sent what was copied while the PC was away")
+                sent(waiting.item, waiting.copiedAt)
             }
-            Log.i(TAG, "Sent what was copied while the PC was away")
-            sent(waiting.item, waiting.copiedAt)
-        }
 
         private suspend fun receiveAll() {
             messenger.incoming.collect { envelope ->
@@ -183,7 +194,7 @@ class ClipboardSync
             if (copiedAt <= lastSeen || System.currentTimeMillis() - copiedAt > AUTO_SEND_WINDOW_MS) return null
             if (description.extras?.getBoolean(EXTRA_IS_SENSITIVE) == true) return null
             // It waits already; reading it again would only show Android's message once more.
-            if (!messenger.connected && fresh()?.copiedAt == copiedAt) return null
+            if (fresh()?.copiedAt == copiedAt) return null
             return sendCurrent().takeIf { it == ClipboardSendResult.SENT }?.also {
                 Log.i(TAG, "Sent what was copied while Fenpo was in the background")
             }
@@ -213,12 +224,14 @@ class ClipboardSync
                 if (messenger.connected) sendHeld()
                 return if (held == null) ClipboardSendResult.SENT else ClipboardSendResult.HELD
             }
-            held = null
+            // A newer copy counts; the same one may still wait for Wi-Fi if it does not go now.
+            if (held?.copiedAt != copiedAt) held = null
             if (!messenger.send(Envelope.Body.Clipboard(item), Capability.CAPABILITY_CLIPBOARD)) {
                 // Connected but neither path took it: an image while only Bluetooth is up.
                 val image = item.content is ClipboardItem.Content.Image
                 return if (image) ClipboardSendResult.TOO_LARGE else ClipboardSendResult.NOT_CONNECTED
             }
+            held = null
             sent(item, copiedAt)
             return ClipboardSendResult.SENT
         }

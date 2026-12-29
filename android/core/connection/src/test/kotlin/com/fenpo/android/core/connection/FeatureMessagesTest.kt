@@ -6,6 +6,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fenpo.android.core.ble.TooLargeForBleException
 import com.fenpo.android.core.connection.clipboard.ClipboardSendResult
 import com.fenpo.android.core.connection.clipboard.ClipboardSync
 import com.fenpo.android.core.connection.remote.WebLink
@@ -17,6 +18,7 @@ import com.fenpo.protocol.v1.Envelope
 import com.fenpo.protocol.v1.ErrorCode
 import com.fenpo.protocol.v1.Hello
 import com.fenpo.protocol.v1.LockPc
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
@@ -157,6 +159,34 @@ class FeatureMessagesTest {
                 ClipboardItem.Content.Text("newer"),
                 assertIs<Envelope.Body.Clipboard>(sent.single().first).value.content,
             )
+            job.cancel()
+        }
+
+    @Test
+    fun whatIsTooLargeForBluetoothWaitsForWifi() =
+        runTest {
+            pcs.pairedPc.value = PairedPc(id = "pc", name = "BUGRA-PC")
+            val sync = ClipboardSync(context, messenger, settings, dataStore, pcs)
+            val job = launch { sync.run() }
+            runCurrent()
+            clipboard.setPrimaryClip(ClipData.newPlainText("t", "a long text"))
+            assertEquals(ClipboardSendResult.HELD, sync.sendCurrent())
+
+            val tried = CompletableDeferred<Unit>()
+            val bluetooth =
+                PcSession(LinkPath.BLUETOOTH, ConnectionStatus(), { _, _ ->
+                    tried.complete(Unit)
+                    throw TooLargeForBleException(9000)
+                }, {})
+            val hello = Hello(capabilities = listOf(Capability.CAPABILITY_CLIPBOARD))
+            bluetooth.onEnvelope(Envelope(id = 1, body = Envelope.Body.Hello(hello)))
+            messenger.onSession(LinkPath.BLUETOOTH, bluetooth)
+            tried.await()
+
+            connect(Capability.CAPABILITY_CLIPBOARD)
+            sync.toPc.first { it == "a long text" }
+            runCurrent()
+            assertEquals(1, sent.size)
             job.cancel()
         }
 
