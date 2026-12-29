@@ -76,7 +76,7 @@ Kaynaklar: [AOSP Bluetooth: MAP, PBAP, Config](https://android.googlesource.com/
 - **Tek kullanımlık kodlar (Android 15+):** Güvenilmeyen dinleyiciler OTP algılanan bildirimin sansürlü halini alıyor. Belge "companion device manager associations are exempt" diyor; ama basın ve izin tanımı muafiyetin `RECEIVE_SENSITIVE_NOTIFICATIONS` iznine bağlı olduğunu, bu iznin de üretici imzalı, varsayılan başlatıcı veya saat ve bilgisayar profilli eşlik uygulamalarına verildiğini gösteriyor. Fenpo bilgisayar profilini alamadığı için **muaf olmadığını varsayıyoruz**; profilsiz ilişkiyle cihazda denenecek (A5).
 - Play: bildirim dinleyiciye özel beyan formu yok; genel hassas veri kuralları (belirgin açıklama, gizlilik politikası).
 
-- **Kurallar (Aralık 2026):** Uygulama başına "Metni gizle" ve "Sessiz saatlerde de göster", bir de tek bir sessiz saat aralığı (varsayılan kapalı, 23:00–07:00). Gizli metinde PC'ye uygulama adı ve "Yeni bildirim" gider; düğmeler ve görsel de gitmez, çünkü düğme adı kodu taşıyabilir. `content_hidden` kullanılmaz: PC o zaman telefonun kilidini açmayı öneriyor. Sessiz saatlerde `silent` ile birlikte `pre_existing` da gönderilir, çünkü Windows `silent`'a bugün bakmıyor, `pre_existing` geleni ise göstermeden listeye ekliyor.
+- **Kurallar (Aralık 2026):** Uygulama başına "Metni gizle" ve "Sessiz saatlerde de göster", bir de tek bir sessiz saat aralığı (varsayılan kapalı, 23:00–07:00). Gizli metinde PC'ye uygulama adı ve "Yeni bildirim" gider; düğmeler ve görsel de gitmez, çünkü düğme adı kodu taşıyabilir. `content_hidden` kullanılmaz: PC o zaman telefonun kilidini açmayı öneriyor. Sessiz saatlerde `silent` ile birlikte `pre_existing` da gönderilir: Windows'un Aralık 2026'dan önceki sürümleri `silent`'a bakmıyor, `pre_existing` geleni ise göstermeden listeye ekliyor.
 - **Gönderilemeyen yanıt:** PC yalnızca yanıtın telefona ulaştığını bilir ve ulaşmayanı kendisi saklar. Telefona ulaşıp bildirimi kalmamış olan yanıt telefonda bir bildirimde durur: "Kopyala", dokununca uygulama açılır.
 
 Kaynaklar: [NotificationListenerService](https://developer.android.com/reference/android/service/notification/NotificationListenerService), [RemoteInput](https://developer.android.com/reference/android/app/RemoteInput), [Settings](https://developer.android.com/reference/android/provider/Settings), [Arka planda aktivite başlatma](https://developer.android.com/guide/components/activities/background-starts), [Android 15 (OTP sansürü)](https://developer.android.com/about/versions/15/behavior-changes-all), [Kısıtlanmış ayarlar](https://support.google.com/android/answer/12623953), [Android Authority: hassas bildirimler](https://www.androidauthority.com/android-15-sensitive-notifications-3416414), [Android Authority: Phone Link](https://www.androidauthority.com/phone-link-sensitive-notifications-fix-3540158)
@@ -97,7 +97,7 @@ Kaynaklar: [Play: SMS ve Call Log izinleri](https://support.google.com/googlepla
 - `TileService.startActivityAndCollapse(Intent)` API 34'te kaldırıldı, `PendingIntent` sürümü kullanılır. Kutucuk kendi başına odak almadığı için okuyamaz, aktivite şart.
 - iPhone'dan farkı: "PC'den yapıştır" ayrı bir iş değil, panoya zaten gelmiş oluyor. Ana ekrandaki kutu son gelen içeriği gösterir.
 
-- **PC yokken kopyalanan (Aralık 2026):** En yeni kopya bellekte 5 dakika bekler, PC bağlanınca gider. Hassas işaretli kopya beklemez, diske hiçbir şey yazılmaz.
+- **PC yokken kopyalanan (Aralık 2026):** En yeni kopya bellekte 5 dakika bekler, PC bağlanınca gider. Bluetooth'a sığmayan Wi‑Fi'yi bekler; kopya ancak gittikten sonra silinir. Hassas işaretli kopya beklemez, diske hiçbir şey yazılmaz.
 
 Kaynaklar: [Android 10 gizlilik](https://developer.android.com/about/versions/10/privacy/changes), [Kopyala ve yapıştır](https://developer.android.com/develop/ui/views/touch-and-input/copy-paste), [ClipboardManager](https://developer.android.com/reference/android/content/ClipboardManager), [TileService](https://developer.android.com/reference/android/service/quicksettings/TileService), [KDE Connect MR 145](https://invent.kde.org/network/kdeconnect-android/-/merge_requests/145)
 
@@ -108,7 +108,9 @@ Kaynaklar: [Android 10 gizlilik](https://developer.android.com/about/versions/10
 - `MediaStore.Downloads` (API 29) uygulamanın kendi eklediği dosyalar için izin istemiyor (`IS_PENDING` deseni).
 - İlerleme: API 36+ `Notification.ProgressStyle`, altında standart ilerleme çubuğu. Kullanıcının başlattığı aktarımlarda Live Update (durum çubuğu çipi) istenir: `setRequestPromotedOngoing`, `POST_PROMOTED_NOTIFICATIONS` (36.1), kısa metin `setShortCriticalText`. Tasarımdaki "%64" çipi bu.
 
-- **Yarım kalan aktarım (Aralık 2026):** protokoldeki `resume_from` ile iki yönde de sürer (`TransferResume`, `Download`, `OutgoingFile`); dosya değiştiyse baştan başlar.
+- **Yarım kalan aktarım (Aralık 2026):** protokoldeki `resume_from` ile iki yönde de sürer (`TransferResume`, `Download`, `OutgoingFile`); dosya değiştiyse, telefondaki yarım dosya silindiyse ya da boyu tutmuyorsa baştan başlar. Bütün baytlar gelince aktarım bitmiştir; PC "tamam" haberini alamazsa yeniden önerir, telefon hemen "hepsi bende" der. Telefonun depolamasından gelen hata bağlantı kopması sayılmaz, PC'ye hemen "başarısız" gider.
+- **İptal ve ayrılma (Aralık 2026):** *Bağlantıyı kes* ve *PC'yi kaldır*, süren ve bekleyen aktarımların hepsini iptal eder ve kanal kapanmadan PC'ye söyler (en çok 1 sn). PC bunu duymadıysa yeniden önerdiğinde reddedilir; aktarım geçmişi bir saat boyunca, Fenpo yeniden başlasa da bunu bilir. Servisi Android kapatırsa bekleme bildirimi biter, gelen baytlar bir saat kalır.
+- **Kesme (`DataConnection.abort`):** kontrol bağlantısı düşünce veri bağlantısının TCP soketi kapatılır. `SSLSocket.close()` yetmiyor: JSSE'de takılı kalan yazmanın bitmesini bekliyor (testte 20 sn'de dönmedi).
 
 Kaynaklar: [Doğrudan paylaşım](https://developer.android.com/training/sharing/direct-share-targets), [Live Updates](https://developer.android.com/develop/ui/views/notifications/live-update), [Notification.ProgressStyle](https://developer.android.com/reference/android/app/Notification.ProgressStyle), [MediaStore.Downloads](https://developer.android.com/reference/android/provider/MediaStore.Downloads)
 
@@ -343,7 +345,7 @@ Kod, birim testleri ve ekran görüntüleri var; hiçbiri cihazda denenmedi. Win
 |---|---|---|
 | C1 | Eşleştirme: PC'de *Eşleştir*'e basmadan bekle; reddet; başka kod okut; internetsiz Wi‑Fi'de eşleş | Her durumda doğru açıklama ve düğme; internetsiz ağda da eşleşir |
 | C2 | Xiaomi, Huawei, Oppo ve benzerinde otomatik başlatma satırı | Üreticinin ekranı açılır; başka telefonda satır yok |
-| C3 | 1 GB dosyada Wi‑Fi'yi yarıda kes ve aç; iki yönde. Bir de Fenpo'yu öldürerek | Kaldığı yerden sürer, dosya aynı |
+| C3 | 1 GB dosyada Wi‑Fi'yi yarıda kes ve aç; iki yönde. Bir de Fenpo'yu öldürerek, bir de PC'yi gönderim sırasında uyutarak | Kaldığı yerden sürer, dosya aynı; PC uyuyunca birkaç saniyede "bekliyor" yazar |
 | C4 | PC'den albüm, tür ve ad süzgeci | Liste telefondakiyle aynı |
 | C5 | Fotoğraf yedekleme: aç, fotoğraf ve video çek, telefonu yeniden başlat, Wi‑Fi'siz çek, sonra bağlan. Kısmi fotoğraf izniyle de | Yalnızca yeniler, birer kez, Wi‑Fi'de |
 | C6 | PC komutu, onay isteyen komut | Çalışır, sonucu görünür |
@@ -354,12 +356,17 @@ Kod, birim testleri ve ekran görüntüleri var; hiçbiri cihazda denenmedi. Win
 | C11 | Bağlantıyı kes, telefonu yeniden başlat, PC'ye yaklaş | "Şimdi bağlan"a kadar bağlanmaz |
 | C12 | Sessiz saatler ve gizli metin; ayarı PC'de bildirim dururken değiştir | Sessizde PC'de açılmaz; metin PC'de de gizlenir |
 | C13 | PC'den yanıt yazarken telefonda bildirimi kapat | Yanıt telefonda bildirim olur, kopyalanır |
-| C14 | Bağlantı uyarısı 5 dakika, ekran kapalı | 5–6 dakikada bir kez gelir, PC dönünce gider |
+| C14 | Bağlantı uyarısı 5 dakika, ekran kapalı; bir de telefon uzun süre masada dururken (Doze) | Bir kez gelir, PC dönünce gider. Doze'da birkaç dakika geç kalabilir |
 | C15 | Havada fare: yön, hız, el titremesi; dikey ve yatay tutuş | İmleç telefonun döndüğü yöne gider. Hız ve eşik tahmindir (`AirMouse`) |
 | C16 | Fare ekranındaki mikrofon, Türkçe | Telefonun konuşma ekranı açılır, metin PC'ye yazılır |
 | C17 | "Fotoğraflar PC'de"yi bağlıyken kapat ve aç | Bağlantı bir an yenilenir, PC değişikliği görür |
 | C18 | Sorun raporunu paylaş | İçinde ad, adres ya da metin yok |
 | C19 | 1.0.4'ün üstüne güncelle | Ana ekranda yenilikler kartı bir kez çıkar |
+| C20 | Yedekleme: PC'nin yedek sürücüsünü çıkar ya da diskini doldur, 5 fotoğraf çek, sonra düzelt | Ayar ekranı kaydedilemediğini yazar; düzelince beşi de gider |
+| C21 | Yedekleme: aynı anda çok fotoğraf ekle (başka uygulamadan toplu içe aktarma) | Hepsi gider, hiçbiri atlanmaz |
+| C22 | PC yokken resim kopyala, Bluetooth Wi‑Fi'den önce bağlansın | Resim Wi‑Fi açılınca gider |
+| C23 | Widget'tan "Dosya gönder": dosyayı seç, beklerken telefonu döndür ya da temayı değiştir | Dosya bir kez gider, ekranda görünmez pencere kalmaz |
+| C24 | Aktarım sürerken bağlantıyı kes; bir de PC'yi kaldır; bir de PC uzaktayken iptal et | PC iptali görür, aktarım kendiliğinden yeniden başlamaz |
 
 ### Sonuçlar (16 Ekim, Galaxy S10+ SM-G975F, Android 12 / API 31, One UI; PC'de S4 PeripheralSpike, MediaTek adaptör)
 
@@ -475,10 +482,11 @@ Yeni izin ve yeni kütüphane yok. Kararlar:
 | Özellik | Karar |
 |---|---|
 | Eşleştirme | PC'nin `NO_ANSWER` ve `OTHER_KEY` cevaplarının kendi metinleri var, `highest_failure` 6. PC'deki düğme metinde Windows'taki adıyla geçer: "Eşleştir". Eşleştirme artık Wi‑Fi ağının kendisini kullanır, varsayılan ağ hücresel olsa da çalışır. |
-| Fotoğraf yedekleme | Varsayılan kapalı. Sadece açıldıktan sonra eklenenler, `DCIM/` ve `Pictures/` altından, sadece Wi‑Fi'de, video ayrı seçenek. WorkManager değil bağlantı servisi: PC zaten ancak bağlıyken alabiliyor. Son `GENERATION_MODIFIED` ve bitenler saklanır. Fotoğraf konumu çıkarılmış gider, çünkü `ACCESS_MEDIA_LOCATION` istenmiyor. |
+| Fotoğraf yedekleme | Varsayılan kapalı. Sadece açıldıktan sonra eklenenler, `DCIM/` ve `Pictures/` altından, sadece Wi‑Fi'de, video ayrı seçenek. WorkManager değil bağlantı servisi: PC zaten ancak bağlıyken alabiliyor. Son `GENERATION_MODIFIED`, bitenler ve başarısız olanlar saklanır. Fotoğraf konumu çıkarılmış gider, çünkü `ACCESS_MEDIA_LOCATION` istenmiyor; ayar ekranı bunu söyler. |
+| Yedeklenemeyen fotoğraf | Hata hemen sayılmaz (`BackupRound`): sıradakine geçilir, arada başarı olmadan art arda 3 hatada tur biter ve hiçbiri sayılmaz. Sonraki bir fotoğraf kaydedilirse ondan önce başarısız olanlara birer deneme yazılır; 5 denemede fotoğraf atlanır. "PC'de zaten var" başarı sayılmaz, çünkü PC'nin yazabildiğini göstermez. Yeni tur: yeni bağlantı, kitaplıkta değişiklik ya da bir saat. Turda önce eskiler denenir ama en çok ikisi, yeni fotoğrafa hep sıra gelir. |
 | PC'yi uyandırma | `PcStatus.wake_targets` eşleşmeyle saklanır, sihirli paket yerel yayın adresine gider; düğme yalnız PC bunu bildirdiyse ve telefon ağdaysa görünür. |
 | Widget | Tek `AppWidgetProvider`, `RemoteViews` ile üç boy. Glance eklenmedi: ek kütüphane ve bu kadar düğme için kazancı yok. "Dosya al" PC'den gelen son dosyayı açar. Renkler `Color.kt`'deki rollerin kopyası (`widget_colors.xml`), biri değişince diğeri de değişmeli. |
-| Bağlantı uyarısı | Varsayılan kapalı; 1, 5, 15, 30 dakika. PC kapatılınca da gelir, protokolde "kapanıyorum" yok. |
+| Bağlantı uyarısı | Varsayılan kapalı; 1, 5, 15, 30 dakika. PC kapatılınca da gelir, protokolde "kapanıyorum" yok. Alarm `setAndAllowWhileIdle` ile kurulur, izin istemez; Android birkaç dakika kaydırabilir. |
 | Sorun raporu | Log'dan ya da saklanan veriden kopyalanmaz, sadece adı belli durum, sürüm ve sayılardan yazılır; bu yüzden ad, adres, metin içeremez (testli). Kullanıcı önce okur, sonra paylaşır. İngilizce. |
 | Hangi taraf eski | PC komutları ya da fotoğraf yedekleme yoksa PC eski; `Hello`'da bu sürümün bilmediği bir alan ya da yetenek varsa telefon eski. |
 | Havada fare | Jiroskop; parmak yüzeyde basılıyken oynar, bırakınca durur. |
