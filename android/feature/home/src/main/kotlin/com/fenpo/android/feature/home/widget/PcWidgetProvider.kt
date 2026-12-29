@@ -19,7 +19,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
-import com.fenpo.android.core.connection.R as ConnectionR
 
 /** The home screen widget; "Get clipboard" works right here, without any screen. */
 @AndroidEntryPoint
@@ -62,26 +61,18 @@ class PcWidgetProvider : AppWidgetProvider() {
 
     /** The PC's clipboard arrives through [ClipboardSync], which says so in a notification. */
     private suspend fun getClipboard(context: Context) {
-        val message =
-            if (!settingsRepository.settings
-                    .first()
-                    .features.clipboardSharing
-            ) {
-                ConnectionR.string.clipboard_turned_off
-            } else {
-                if (!messenger.connected) {
-                    connectionStarter.connectNow()
-                    withTimeoutOrNull(CONNECT_WAIT) {
-                        messenger.capabilities.first { Capability.CAPABILITY_CLIPBOARD in it }
-                    }
-                }
-                when {
-                    clipboardSync.requestFromPc() -> return
-                    messenger.connected -> ConnectionR.string.pc_update_needed
-                    else -> ConnectionR.string.pc_not_connected
-                }
+        val sharing =
+            settingsRepository.settings
+                .first()
+                .features.clipboardSharing
+        if (sharing && !messenger.connected) {
+            connectionStarter.connectNow()
+            withTimeoutOrNull(CONNECT_WAIT) {
+                messenger.capabilities.first { Capability.CAPABILITY_CLIPBOARD in it }
             }
-        Toast.makeText(context.applicationContext, message, Toast.LENGTH_SHORT).show()
+        }
+        val problem = clipboardSync.requestFromPc() ?: return
+        Toast.makeText(context.applicationContext, problem, Toast.LENGTH_SHORT).show()
     }
 
     internal companion object {

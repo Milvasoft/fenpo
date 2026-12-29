@@ -152,9 +152,20 @@ class ClipboardSync
             }
         }
 
-        /** Asks the PC for its latest item ("Paste from PC"); it arrives through [run]. */
-        suspend fun requestFromPc(): Boolean =
-            messenger.send(Envelope.Body.ClipboardRequest(ClipboardRequest()), Capability.CAPABILITY_CLIPBOARD)
+        /**
+         * Asks the PC for its latest item ("Paste from PC"); it arrives through [run].
+         *
+         * @return The text that says why it cannot be asked, or `null` when it was.
+         */
+        suspend fun requestFromPc(): Int? {
+            val request = Envelope.Body.ClipboardRequest(ClipboardRequest())
+            return when {
+                !sharingOn() -> R.string.clipboard_turned_off
+                messenger.send(request, Capability.CAPABILITY_CLIPBOARD) -> null
+                messenger.connected -> R.string.pc_update_needed
+                else -> R.string.pc_not_connected
+            }
+        }
 
         /**
          * Sends what the user copied elsewhere since the last item that went either way, when Fenpo

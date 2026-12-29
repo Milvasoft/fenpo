@@ -8,10 +8,12 @@ import com.fenpo.android.core.connection.ConnectionStatus
 import com.fenpo.android.core.connection.LinkState
 import com.fenpo.android.core.connection.LocalNetwork
 import com.fenpo.android.core.connection.PcWaker
+import com.fenpo.android.core.connection.VersionGap
 import com.fenpo.android.core.connection.clipboard.ClipboardSync
 import com.fenpo.android.core.connection.notifications.NotificationMirror
 import com.fenpo.android.core.connection.transfer.SendResult
 import com.fenpo.android.core.connection.transfer.TransferManager
+import com.fenpo.android.core.connection.versionGap
 import com.fenpo.android.core.data.notifications.NotificationAppsRepository
 import com.fenpo.android.core.data.pc.PairedPcRepository
 import com.fenpo.android.core.data.permissions.AppPermission
@@ -97,6 +99,9 @@ class HomeViewModel
                                     connection.bluetooth == LinkState.CONNECTING ||
                                         connection.wifi == LinkState.CONNECTING,
                                 phoneOnWifi = connection.wifi == LinkState.CONNECTED || localNetwork.available,
+                                versionGap =
+                                    connection.remote?.takeIf { connection.connected }?.versionGap()
+                                        ?: VersionGap.NONE,
                                 canWake = it.wakeAddresses.isNotEmpty() && localNetwork.available,
                             )
                         },
@@ -137,8 +142,8 @@ class HomeViewModel
 
         private fun readPermissions() = AppPermission.shown.filter(permissionChecker::isGranted).toSet()
 
-        /** "Paste from PC": asks the PC for its clipboard; `false` if it cannot be asked. */
-        suspend fun requestPcClipboard(): Boolean = clipboardSync.requestFromPc()
+        /** "Paste from PC": asks the PC for its clipboard; a text that says why it cannot be asked, or `null`. */
+        suspend fun requestPcClipboard(): Int? = clipboardSync.requestFromPc()
 
         /** "Send photos" with what the photo picker returned. */
         suspend fun sendPhotos(uris: List<Uri>): SendResult = transferManager.send(uris)

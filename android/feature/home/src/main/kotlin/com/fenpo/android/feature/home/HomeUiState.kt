@@ -1,6 +1,7 @@
 package com.fenpo.android.feature.home
 
 import com.fenpo.android.core.connection.ConnectionProblem
+import com.fenpo.android.core.connection.VersionGap
 import java.time.Instant
 
 /**
@@ -35,6 +36,7 @@ data class HomeUiState(
  * @property phoneOnWifi Whether the phone is on a Wi‑Fi or Ethernet network.
  * @property canWake The PC told how it can be woken, and the phone is on a network to do it.
  * @property paused The user disconnected; nothing looks for the PC.
+ * @property versionGap Which side has to be updated for everything to work; only while connected.
  * @property problem What the user can do something about, if anything; also while one path works.
  */
 data class PcCardState(
@@ -48,6 +50,7 @@ data class PcCardState(
     val phoneOnWifi: Boolean = true,
     val canWake: Boolean = false,
     val paused: Boolean = false,
+    val versionGap: VersionGap = VersionGap.NONE,
 )
 
 /** "Notifications go to your PC" row. */

@@ -14,7 +14,7 @@ import com.fenpo.protocol.v1.RingDevice
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
@@ -25,8 +25,6 @@ import javax.inject.Inject
  */
 data class PcTabState(
     val media: MediaState? = null,
-    val canRing: Boolean = false,
-    val canLock: Boolean = false,
 )
 
 /** What a PC tab action came to; the screen turns it into a short message. */
@@ -40,13 +38,9 @@ class PcViewModel
         private val mediaBridge: MediaBridge,
     ) : ViewModel() {
         val state: StateFlow<PcTabState> =
-            combine(mediaBridge.pcMedia, messenger.capabilities) { media, capabilities ->
-                PcTabState(
-                    media = media?.takeIf { it.active },
-                    canRing = Capability.CAPABILITY_RING in capabilities,
-                    canLock = Capability.CAPABILITY_LOCK_PC in capabilities,
-                )
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PcTabState())
+            mediaBridge.pcMedia
+                .map { media -> PcTabState(media = media?.takeIf { it.active }) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PcTabState())
 
         /** Makes the PC play a sound until stopped there or after half a minute (device.proto). */
         suspend fun ring(): PcActionResult =

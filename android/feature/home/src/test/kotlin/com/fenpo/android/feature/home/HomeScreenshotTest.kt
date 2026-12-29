@@ -1,6 +1,7 @@
 package com.fenpo.android.feature.home
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fenpo.android.core.connection.VersionGap
 import com.fenpo.android.core.testing.captureScreenVariants
 import com.fenpo.protocol.v1.MediaState
 import com.fenpo.protocol.v1.PcCommand
@@ -120,10 +121,14 @@ class HomeScreenshotTest {
                                 can_previous = true,
                                 volume_percent = 40,
                             ),
-                        canRing = true,
-                        canLock = true,
                     ),
             )
+        }
+
+    @Test
+    fun pcTabWithAnOlderPc() =
+        captureScreenVariants("pc_tab_older_pc") {
+            PcScreen(pc = paired.pc?.copy(versionGap = VersionGap.PC_OLDER), onPair = {})
         }
 
     @Test

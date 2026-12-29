@@ -12,18 +12,39 @@ class RemoteScreenshotTest {
     @Test
     fun touchpad() =
         captureScreenVariants("touchpad") {
-            TouchpadScreen(available = true, onBack = {}, onText = {}, onKey = {})
+            TouchpadScreen(availability = RemoteAvailability.AVAILABLE, onBack = {}, onText = {}, onKey = {})
+        }
+
+    @Test
+    fun touchpadWithoutPc() =
+        captureScreenVariants("touchpad_not_connected") {
+            TouchpadScreen(
+                availability = RemoteAvailability.NOT_CONNECTED,
+                onBack = {},
+                onText = {},
+                onKey = {},
+            )
         }
 
     @Test
     fun presenter() =
         captureScreenVariants("presenter") {
-            PresenterScreen(available = true, onBack = {}, onAction = {}, onLaser = { _, _, _ -> })
+            PresenterScreen(availability = RemoteAvailability.AVAILABLE, onBack = {}, onAction = {}, onLaser = {
+                _,
+                _,
+                _,
+                ->
+            })
         }
 
     @Test
     fun presenterWithoutPcSupport() =
         captureScreenVariants("presenter_unavailable") {
-            PresenterScreen(available = false, onBack = {}, onAction = {}, onLaser = { _, _, _ -> })
+            PresenterScreen(availability = RemoteAvailability.UNSUPPORTED, onBack = {}, onAction = {}, onLaser = {
+                _,
+                _,
+                _,
+                ->
+            })
         }
 }

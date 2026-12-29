@@ -29,11 +29,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fenpo.android.core.connection.VersionGap
 import com.fenpo.android.core.connection.clipboard.ClipboardSendActivity
 import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.FenpoListRow
 import com.fenpo.android.core.designsystem.component.FenpoRootTopBar
 import com.fenpo.android.core.designsystem.component.LeadingIcon
+import com.fenpo.android.core.designsystem.component.NoteBox
 import com.fenpo.android.core.designsystem.component.RowDivider
 import com.fenpo.android.core.designsystem.component.SectionLabel
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
@@ -136,6 +138,20 @@ fun PcScreen(
             }
         }
         if (pc == null) return@Column
+        val gap =
+            when (pc.versionGap) {
+                VersionGap.NONE -> null
+                VersionGap.PC_OLDER -> R.string.pc_older
+                VersionGap.PHONE_OLDER -> R.string.phone_older
+            }
+        if (gap != null) {
+            NoteBox(
+                text = stringResource(gap),
+                icon = FenpoIcons.Info,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                emphasized = false,
+            )
+        }
         tab.media?.let { media ->
             SectionLabel(stringResource(R.string.pc_now_playing))
             NowPlaying(media, onMedia, onVolume, Modifier.padding(horizontal = 16.dp))
@@ -146,7 +162,6 @@ fun PcScreen(
                 FenpoIcons.Bell,
                 R.string.pc_ring,
                 R.string.pc_ring_summary,
-                enabled = tab.canRing,
                 onClick = onRing,
             )
             RowDivider()
@@ -154,7 +169,6 @@ fun PcScreen(
                 FenpoIcons.Lock,
                 R.string.pc_lock,
                 R.string.pc_lock_summary,
-                enabled = tab.canLock,
                 onClick = onLock,
             )
             RowDivider()
@@ -256,13 +270,12 @@ private fun ActionRow(
     @DrawableRes icon: Int,
     title: Int,
     summary: Int,
-    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     FenpoListRow(
         title = stringResource(title),
         supporting = stringResource(summary),
         leading = { LeadingIcon(icon) },
-        modifier = Modifier.clickable(enabled = enabled, onClick = onClick),
+        modifier = Modifier.clickable(onClick = onClick),
     )
 }

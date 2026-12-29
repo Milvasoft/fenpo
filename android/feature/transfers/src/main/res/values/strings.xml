@@ -2,7 +2,7 @@
 <resources>
     <string name="transfers_title">Transfers</string>
     <string name="transfers_empty_title">Nothing transferred yet</string>
-    <string name="transfers_empty_body">Files and photos you send to your PC or receive from it show up here.</string>
+    <string name="transfers_empty_body">Files and photos you send to your PC or receive from it show up here. Send some from the Share button of any app, from “Send photos” on the first tab, or from the PC by dropping files on Fenpo.</string>
     <string name="share_send_to_pc">Send to PC</string>
     <string name="share_open_on_pc">Open on PC</string>
     <string name="share_sent_text">Sent to your PC’s clipboard</string>

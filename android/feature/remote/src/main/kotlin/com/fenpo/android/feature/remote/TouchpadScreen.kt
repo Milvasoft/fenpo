@@ -38,12 +38,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fenpo.android.core.designsystem.component.FenpoSubTopBar
-import com.fenpo.android.core.designsystem.component.NoteBox
-import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import com.fenpo.protocol.v1.PcButton
 import com.fenpo.protocol.v1.PcClickKind
 import com.fenpo.protocol.v1.PcKeyCode
-import com.fenpo.android.core.connection.R as ConnectionR
 
 /** Touchpad and keyboard with its view model. */
 @Composable
@@ -52,10 +49,10 @@ fun TouchpadRoute(
     modifier: Modifier = Modifier,
     viewModel: RemoteViewModel = hiltViewModel(),
 ) {
-    val available by viewModel.available.collectAsStateWithLifecycle()
+    val availability by viewModel.availability.collectAsStateWithLifecycle()
     val haptics = LocalHapticFeedback.current
     TouchpadScreen(
-        available = available,
+        availability = availability,
         onBack = onBack,
         pad =
             TouchpadActions(
@@ -92,7 +89,7 @@ class TouchpadActions(
  */
 @Composable
 fun TouchpadScreen(
-    available: Boolean,
+    availability: RemoteAvailability,
     onBack: () -> Unit,
     onText: (String) -> Unit,
     onKey: (PcKeyCode) -> Unit,
@@ -101,13 +98,7 @@ fun TouchpadScreen(
 ) {
     Column(modifier = modifier.fillMaxSize().imePadding()) {
         FenpoSubTopBar(title = stringResource(R.string.touchpad_title), onBack = onBack)
-        if (!available) {
-            NoteBox(
-                text = stringResource(ConnectionR.string.pc_update_needed),
-                icon = FenpoIcons.Info,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            )
-        }
+        AvailabilityNote(availability)
         Box(
             modifier =
                 Modifier

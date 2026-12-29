@@ -116,8 +116,8 @@ fun HomeRoute(
 
                 QuickAction.PASTE_FROM_PC -> {
                     scope.launch {
-                        if (!viewModel.requestPcClipboard()) {
-                            Toast.makeText(context, ConnectionR.string.pc_not_connected, Toast.LENGTH_SHORT).show()
+                        viewModel.requestPcClipboard()?.let { problem ->
+                            Toast.makeText(context, problem, Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
