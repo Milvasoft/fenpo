@@ -53,7 +53,11 @@ struct ShareView: View {
                         if let progress = model.progress, model.state == .sending {
                             ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1)))
                                 .tint(.bloom)
-                            if model.isWaiting {
+                            if model.isPaused {
+                                Text("share.paused")
+                                    .font(.footnote)
+                                    .foregroundStyle(.textSecondary)
+                            } else if model.isWaiting {
                                 Text("share.waiting")
                                     .font(.footnote)
                                     .foregroundStyle(.textSecondary)

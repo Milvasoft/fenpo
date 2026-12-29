@@ -1072,6 +1072,23 @@
         }
       }
     },
+    "live.paused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duraklatıldı"
+          }
+        }
+      }
+    },
     "live.receiving": {
       "extractionState": "manual",
       "localizations": {

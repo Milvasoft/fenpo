@@ -103,6 +103,19 @@ struct ActiveTransferRow: View {
         HStack(spacing: 4) {
             status
                 .accessibilityElement(children: .combine)
+            if transfer.canPause || transfer.isPaused {
+                Button {
+                    Task { await model.pauseTransfer(transfer) }
+                } label: {
+                    Image(systemName: transfer.isPaused ? "play.fill" : "pause.fill")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(transfer.isPaused ? Color.bloom : Color.textSecondary)
+                        .frame(width: 44, height: 44)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.fenpoPress)
+                .accessibilityLabel(Text(transfer.isPaused ? "transfer.resume" : "transfer.pause"))
+            }
             Button {
                 Task { await model.cancelTransfer(transfer.id) }
             } label: {
@@ -135,7 +148,7 @@ struct ActiveTransferRow: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
                 ProgressView(value: transfer.fraction)
-                    .tint(.bloom)
+                    .tint(transfer.isPaused ? Color.slate : Color.bloom)
                     .fenpoAnimation(value: transfer.fraction)
                 Text("transfer.progress \(sizeText(transfer.bytesDone)) \(sizeText(transfer.totalBytes))")
                     .font(.caption)
@@ -145,7 +158,11 @@ struct ActiveTransferRow: View {
                         .font(.caption)
                         .foregroundStyle(.textSecondary)
                 }
-                if transfer.isWaiting {
+                if transfer.isPaused {
+                    Text("transfer.paused")
+                        .font(.caption)
+                        .foregroundStyle(.textSecondary)
+                } else if transfer.isWaiting {
                     Text("transfer.waiting")
                         .font(.caption)
                         .foregroundStyle(.textSecondary)

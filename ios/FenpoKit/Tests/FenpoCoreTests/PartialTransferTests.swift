@@ -15,6 +15,11 @@ struct ResumeWindowTests {
         window.moved(to: 10, at: start + .seconds(500))
         #expect(!window.isOver(at: start + .seconds(1_099)))
         #expect(window.isOver(at: start + .seconds(1_100)))
+
+        // A pause takes no time from it.
+        window.restart(at: start + .seconds(9_000))
+        #expect(!window.isOver(at: start + .seconds(9_599)))
+        #expect(window.isOver(at: start + .seconds(9_600)))
     }
 
     /// Starting over from the beginning is not progress until it gets further than before.
@@ -123,6 +128,34 @@ struct PartialTransferStoreTests {
         try append([1, 2], to: try store.open(offer()).files[0])
         store.discard("7F3A")
         #expect(try store.open(offer()).resumeFrom == 0)
+    }
+
+    @Test
+    func aPausedTransferStaysForADay() throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = PartialTransferStore(folder: folder)
+        let start = Date()
+        let first = try store.open(offer(), now: start)
+        try append([1, 2, 3], to: first.files[0])
+        try append([4], to: first.files[2])
+        #expect(store.held(now: start).isEmpty)
+
+        store.hold("7F3A", since: start)
+        // Fenpo was started again.
+        let again = PartialTransferStore(folder: folder)
+        let held = try #require(again.held(now: start.addingTimeInterval(80_000)).first)
+        #expect(held.id == "7F3A")
+        #expect(held.names == ["a0.txt", "a1.txt", "a2.txt"])
+        #expect(held.sizes == [3, 0, 4])
+        #expect(held.bytesDone == 4)
+
+        again.hold("7F3A", since: nil)
+        #expect(again.held(now: Date()).isEmpty)
+        #expect(try again.open(offer()).resumeFrom == 4)
+
+        again.hold("7F3A", since: start)
+        #expect(again.held(now: start.addingTimeInterval(86_400)).isEmpty)
+        #expect(try again.open(offer()).resumeFrom == 0)
     }
 
     /// The PC repeats an offer when it did not hear that the user cancelled.

@@ -51,6 +51,9 @@ final class ShareModel {
     /// The connection broke while sending; it goes on by itself.
     private(set) var isWaiting = false
 
+    /// The user paused it on the PC.
+    private(set) var isPaused = false
+
     private let items: [NSExtensionItem]
     private let client = DataChannelClient(role: .share)
     private var wifi: WiFiChannel?
@@ -195,6 +198,7 @@ final class ShareModel {
             }
             self.progress = (active.bytesDone, active.totalBytes)
             self.isWaiting = active.isWaiting
+            self.isPaused = active.isPaused
         }
         self.wifi = wifi
         self.transfers = transfers

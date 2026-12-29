@@ -28,6 +28,11 @@ public final class FileTransferService {
         }
     }
 
+    /// Something moves or waits to go on by itself; what is paused does not count.
+    public var isMoving: Bool {
+        active.values.contains { !$0.isPaused }
+    }
+
     /// Called when a transfer starts, moves or ends.
     public var onChange: (() -> Void)?
 
@@ -41,6 +46,10 @@ public final class FileTransferService {
     private var incoming: [String: Incoming] = [:]
     /// Interrupted transfers from the PC: each ends by itself when the PC does not go on with it.
     private var givingUp: [String: Task<Void, Never>] = [:]
+    /// The paused transfers, and what the PC does not know about them yet.
+    private var holds = TransferHolds()
+    /// The files of paused transfers from the PC, for the history.
+    private var heldFiles: [String: (names: [String], sizes: [UInt64])] = [:]
     /// Files the phone asked for (`FileFetch`), by the transfer id it chose: where each goes and who
     /// waits for it.
     private var requested: [String: Requested] = [:]
@@ -68,6 +77,7 @@ public final class FileTransferService {
         self.store = store
         let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
         partials = PartialTransferStore(folder: caches.appendingPathComponent("Incoming", isDirectory: true))
+        restoreHeld()
     }
 
     // MARK: - Phone to PC
@@ -142,6 +152,143 @@ public final class FileTransferService {
         }
     }
 
+    // MARK: - Pausing
+
+    /// Pauses a transfer in either direction or lets it go on, because the user said so.
+    /// - Parameters:
+    ///   - transferID: Transfer id.
+    ///   - isPaused: Pause it, or let it go on.
+    public func setPaused(_ transferID: String, _ isPaused: Bool) {
+        guard let transfer = active[transferID], transfer.isPaused != isPaused, transfer.canPause || transfer.isPaused else {
+            return
+        }
+        log.info("Transfer \(isPaused ? "paused" : "goes on"), said the iPhone")
+        holds.set(transferID, isPaused: isPaused, byPC: false)
+        show(transferID, isPaused: isPaused)
+        Task {
+            // The PC hears it before the connection closes, so it does not look like a fault.
+            await tellPaused(transferID, isPaused)
+            apply(transferID, isPaused: isPaused)
+        }
+    }
+
+    /// The PC's `Hello` arrived: it hears what changed while it was away.
+    public func connected() {
+        restoreHeld()
+        for wish in holds.untold {
+            Task {
+                await tellPaused(wish.id, wish.isPaused)
+            }
+        }
+    }
+
+    /// The PC paused a transfer or lets it go on.
+    private func heard(_ pause: Fenpo_V1_TransferPause) {
+        let id = pause.transferID
+        guard let transfer = active[id], transfer.canPause || transfer.isPaused else {
+            return
+        }
+        log.info("Transfer \(pause.paused ? "paused" : "goes on"), said the PC")
+        holds.set(id, isPaused: pause.paused, byPC: true)
+        guard transfer.isPaused != pause.paused else {
+            return
+        }
+        show(id, isPaused: pause.paused)
+        apply(id, isPaused: pause.paused)
+    }
+
+    private func show(_ id: String, isPaused: Bool) {
+        active[id]?.isPaused = isPaused
+        if isPaused {
+            active[id]?.isWaiting = false
+        }
+    }
+
+    /// Closes the data connection of a paused transfer, or lets it go on: one to the PC is offered
+    /// again, one from the PC waits for its offer.
+    private func apply(_ id: String, isPaused: Bool) {
+        guard active[id] != nil, holds.isPaused(id) == isPaused else {
+            // The user changed it meanwhile, or it ended.
+            return
+        }
+        if let job = outgoing[id] {
+            if isPaused {
+                job.hold()
+            } else {
+                job.release()
+            }
+        } else if let job = incoming[id] {
+            if isPaused {
+                job.hold()
+            }
+        } else if isPaused {
+            keepHeld(id, since: .now)
+        } else {
+            partials.hold(id, since: nil)
+            active[id]?.isWaiting = true
+            giveUpLater(id)
+        }
+    }
+
+    private func tellPaused(_ id: String, _ isPaused: Bool) async {
+        var pause = Fenpo_V1_TransferPause()
+        pause.transferID = id
+        pause.paused = isPaused
+        if (try? await wifi.send(.transferPause(pause))) != nil {
+            holds.told(id, isPaused: isPaused)
+        }
+    }
+
+    /// Keeps what is here of a paused transfer from the PC, for at most a day.
+    private func keepHeld(_ id: String, since: Date) {
+        partials.hold(id, since: since)
+        givingUp.removeValue(forKey: id)?.cancel()
+        givingUp[id] = Task {
+            while !holds.isOver(id) {
+                try? await Task.sleep(for: .seconds(60))
+                guard !Task.isCancelled else {
+                    return
+                }
+            }
+            log.info("Paused for a day; the transfer ends")
+            tellCancelled(id)
+            stop(id)
+        }
+    }
+
+    /// Transfers from the PC that were paused before Fenpo was started again.
+    private func restoreHeld() {
+        for held in partials.held() where active[held.id] == nil && incoming[held.id] == nil {
+            var transfer = ActiveTransfer(id: held.id, firstFileName: held.names[0], fileCount: held.names.count, direction: .fromPC, bytesDone: held.bytesDone, totalBytes: held.sizes.reduce(0, +))
+            transfer.isPaused = true
+            transfer.canPause = true
+            holds.set(held.id, isPaused: true, byPC: true, since: held.since)
+            heldFiles[held.id] = (held.names, held.sizes)
+            active[held.id] = transfer
+            keepHeld(held.id, since: held.since)
+        }
+    }
+
+    /// Waits while a transfer to the PC is paused.
+    private func stayHeld(_ job: Outgoing) async throws {
+        let id = job.offer.transferID
+        active[id]?.isWaiting = false
+        while job.isHeld {
+            await job.pause(for: .seconds(60))
+            try Task.checkCancellation()
+            guard !cancelled.contains(id) else {
+                throw FenpoActionError.cancelled
+            }
+            if holds.isOver(id) {
+                log.info("Paused for a day; the transfer ends")
+                tellCancelled(id)
+                throw FenpoActionError.cancelled
+            }
+        }
+        job.window.restart(at: .now)
+        job.schedule.reset()
+    }
+
     /// Runs a transfer to its end, over as many connections as it takes.
     private func deliver(_ job: Outgoing) async throws -> BackupResult {
         let id = job.offer.transferID
@@ -157,6 +304,7 @@ public final class FileTransferService {
             outgoing[id] = nil
             active[id] = nil
             cancelled.remove(id)
+            holds.remove(id)
         }
         log.info("Offering \(job.files.count) file(s), \(job.offer.totalBytes) bytes")
         while true {
@@ -167,17 +315,22 @@ public final class FileTransferService {
                     throw FenpoActionError.cancelled
                 }
                 // Before the PC said yes there is nothing to go on with.
-                guard job.wasAccepted, Self.isInterruption(error) else {
+                guard job.wasAccepted, job.isHeld || Self.isInterruption(error) else {
                     if job.wasAccepted, job.verdict == nil {
                         // A file that cannot be read any more, for example; the PC would wait for the rest.
                         tellCancelled(id)
                     }
                     throw error
                 }
-                log.info("Sending was interrupted at \(job.bytesDone) bytes: \(String(describing: error))")
+                log.info("Sending \(job.isHeld ? "is paused" : "was interrupted") at \(job.bytesDone) bytes: \(String(describing: error))")
             }
-            active[id]?.isWaiting = true
-            try await reconnect(for: job)
+            repeat {
+                if job.isHeld {
+                    try await stayHeld(job)
+                }
+                active[id]?.isWaiting = true
+                try await reconnect(for: job)
+            } while job.isHeld
             guard job.isUnchanged else {
                 log.error("A file changed during the interruption")
                 tellCancelled(id)
@@ -187,13 +340,16 @@ public final class FileTransferService {
         }
     }
 
-    /// Connects to the PC again, for as long as the transfer may wait.
+    /// Connects to the PC again, for as long as the transfer may wait. Returns early when it is paused.
     private func reconnect(for job: Outgoing) async throws {
         while true {
             await job.pause(for: job.schedule.next())
             try Task.checkCancellation()
             guard !cancelled.contains(job.offer.transferID) else {
                 throw FenpoActionError.cancelled
+            }
+            guard !job.isHeld else {
+                return
             }
             guard !job.window.isOver(at: .now) else {
                 log.error("No new byte for too long; giving up")
@@ -247,6 +403,7 @@ public final class FileTransferService {
             throw FenpoActionError.transferFailed
         }
         job.wasAccepted = true
+        active[id]?.canPause = job.offer.canResume && job.offer.purpose != .photoBackup && wifi.session?.supports(.transferPause) == true
         if accept.resumeFrom > 0 {
             log.info("Going on at \(accept.resumeFrom) bytes")
         }
@@ -331,7 +488,7 @@ public final class FileTransferService {
                 try handle.seek(toOffset: start.inFile)
             }
             while let chunk = try handle.read(upToCount: Self.chunkSize), !chunk.isEmpty {
-                guard !cancelled.contains(id), job.verdict == nil else {
+                guard !cancelled.contains(id), !job.isHeld, job.verdict == nil else {
                     throw FenpoActionError.cancelled
                 }
                 try await stream.sendRaw(chunk)
@@ -428,6 +585,9 @@ public final class FileTransferService {
                 active[progress.transferID]?.bytesDone = progress.bytesDone
             }
             return true
+        case .transferPause(let pause):
+            heard(pause)
+            return true
         case .transferCancel(let cancel):
             log.info("Transfer cancelled on the PC")
             stop(cancel.transferID)
@@ -447,10 +607,12 @@ public final class FileTransferService {
             job.stop()
         } else {
             partials.cancel(id)
+            holds.remove(id)
+            let files = heldFiles.removeValue(forKey: id)
             if let transfer = active[id] {
                 givingUp.removeValue(forKey: id)?.cancel()
                 active[id] = nil
-                record([transfer.firstFileName], sizes: [transfer.totalBytes], direction: .fromPC, outcome: .cancelled)
+                record(files?.names ?? [transfer.firstFileName], sizes: files?.sizes ?? [transfer.totalBytes], direction: .fromPC, outcome: .cancelled)
             }
         }
     }
@@ -460,6 +622,16 @@ public final class FileTransferService {
         guard !offer.files.isEmpty else {
             return
         }
+        if holds.isPaused(id), holds.isUntold(id) {
+            // Paused here while the PC was away: it hears that now instead of a yes.
+            Task {
+                await tellPaused(id, true)
+            }
+            return
+        }
+        // An offer of a paused transfer means that it goes on.
+        holds.remove(id)
+        partials.hold(id, since: nil)
         // The PC noticed an interruption that this side has not seen yet: its new offer counts.
         let previous = incoming[id]
         previous?.isReplaced = true
@@ -488,7 +660,10 @@ public final class FileTransferService {
             _ = try? await wifi.send(.transferAccept(accept))
             return
         }
-        active[id] = ActiveTransfer(id: id, firstFileName: files[0].name, fileCount: files.count, direction: .fromPC, totalBytes: offer.totalBytes)
+        var transfer = ActiveTransfer(id: id, firstFileName: files[0].name, fileCount: files.count, direction: .fromPC, totalBytes: offer.totalBytes)
+        transfer.canPause = offer.canResume && requested[id] == nil && wifi.session?.supports(.transferPause) == true
+        active[id] = transfer
+        heldFiles[id] = nil
         requested[id]?.offered = true
         // A file the phone asked for goes where the asker wants it, and only that one file.
         let destination = requested[id]?.destination
@@ -518,6 +693,7 @@ public final class FileTransferService {
                 try await check(files, in: partial)
                 let names = try place(files, of: partial, at: destination)
                 partials.finish(id)
+                holds.remove(id)
                 try? await report(id, bytes: offer.totalBytes, state: .completed)
                 active[id] = nil
                 await received(files, names: names, destination: destination, transferID: id)
@@ -676,19 +852,24 @@ public final class FileTransferService {
             return
         }
         let isCancelled = cancelled.contains(id)
+        if job.isHeld || holds.isPaused(id), !isCancelled {
+            log.info("Receiving is paused")
+            heldFiles[id] = (offer.files.map(\.name), offer.files.map(\.size))
+            if holds.isPaused(id) {
+                active[id]?.isWaiting = false
+                keepHeld(id, since: .now)
+            } else {
+                // The user let it go on before the connection had closed.
+                active[id]?.isWaiting = true
+                giveUpLater(id)
+            }
+            return
+        }
         log.error("Receiving \(isCancelled ? "cancelled" : "failed"): \(String(describing: error))")
         if offer.canResume, requested[id] == nil, !isCancelled, Self.isInterruption(error) {
             active[id]?.isWaiting = true
-            givingUp[id] = Task {
-                try? await Task.sleep(for: ResumeWindow.limit)
-                guard !Task.isCancelled else {
-                    return
-                }
-                givingUp[id] = nil
-                active[id] = nil
-                log.info("The PC did not go on with an interrupted transfer")
-                record(offer.files.map(\.name), sizes: offer.files.map(\.size), direction: .fromPC, outcome: .failed)
-            }
+            heldFiles[id] = (offer.files.map(\.name), offer.files.map(\.size))
+            giveUpLater(id)
             return
         }
         let bytes = active[id]?.bytesDone ?? 0
@@ -706,6 +887,24 @@ public final class FileTransferService {
         }
         try? await report(id, bytes: bytes, state: isCancelled ? .cancelled : .failed)
         record(offer.files.map(\.name), sizes: offer.files.map(\.size), direction: .fromPC, outcome: isCancelled ? .cancelled : .failed)
+    }
+
+    /// Ends an interrupted transfer from the PC when the PC does not go on with it.
+    private func giveUpLater(_ id: String) {
+        givingUp.removeValue(forKey: id)?.cancel()
+        givingUp[id] = Task {
+            try? await Task.sleep(for: ResumeWindow.limit)
+            guard !Task.isCancelled else {
+                return
+            }
+            givingUp[id] = nil
+            active[id] = nil
+            holds.remove(id)
+            log.info("The PC did not go on with an interrupted transfer")
+            if let files = heldFiles.removeValue(forKey: id) {
+                record(files.names, sizes: files.sizes, direction: .fromPC, outcome: .failed)
+            }
+        }
     }
 
     private func report(_ id: String, bytes: UInt64, state: Fenpo_V1_TransferState) async throws {
@@ -744,6 +943,9 @@ private final class Outgoing {
 
     /// The PC said yes once: from here on an interruption is not the end.
     var wasAccepted = false
+
+    /// The transfer is paused.
+    private(set) var isHeld = false
 
     /// How the PC says the transfer ended.
     var verdict: Fenpo_V1_TransferState?
@@ -788,6 +990,17 @@ private final class Outgoing {
         }
     }
 
+    /// Closes the connection and waits for `release()`.
+    func hold() {
+        isHeld = true
+        stop()
+    }
+
+    func release() {
+        isHeld = false
+        pausing?.cancel()
+    }
+
     func stop() {
         wait?.cancel()
         pausing?.cancel()
@@ -808,6 +1021,14 @@ private final class Incoming {
     /// The PC offered the transfer again: that offer goes on, this one leaves no trace.
     var isReplaced = false
     private(set) var isStopped = false
+
+    /// The connection closed because the transfer is paused.
+    private(set) var isHeld = false
+
+    func hold() {
+        isHeld = true
+        stop()
+    }
 
     func stop() {
         isStopped = true

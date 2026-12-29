@@ -161,11 +161,17 @@ public struct ActiveTransfer: Equatable, Sendable, Identifiable {
     /// The connection broke; the transfer goes on by itself once it is back.
     public var isWaiting = false
 
+    /// The user paused it, here or on the PC.
+    public var isPaused = false
+
+    /// It can be paused: the PC can go on with it later.
+    public var canPause = false
+
     /// One item of the photo backup, which nobody started by hand.
     public var isBackup = false
 
     /// Creates a summary.
-    public init(id: String, firstFileName: String, fileCount: Int, direction: TransferRecord.Direction, bytesDone: UInt64 = 0, totalBytes: UInt64, filesDone: Int = 0) {
+    public init(id: String, firstFileName: String, fileCount: Int, direction: TransferRecord.Direction, bytesDone: UInt64 = 0, totalBytes: UInt64, filesDone: Int = 0, canPause: Bool = false) {
         self.id = id
         self.firstFileName = firstFileName
         self.fileCount = fileCount
@@ -173,6 +179,7 @@ public struct ActiveTransfer: Equatable, Sendable, Identifiable {
         self.bytesDone = bytesDone
         self.totalBytes = totalBytes
         self.filesDone = filesDone
+        self.canPause = canPause
     }
 
     /// Files not yet moved completely.
@@ -206,6 +213,12 @@ public protocol SessionProviding: Sendable {
     /// Stops a transfer that moves or waits for the connection.
     /// - Parameter id: Transfer id.
     func cancelTransfer(_ id: String) async
+
+    /// Pauses a transfer or lets it go on.
+    /// - Parameters:
+    ///   - id: Transfer id.
+    ///   - isPaused: Pause it, or let it go on.
+    func pauseTransfer(_ id: String, _ isPaused: Bool) async
 
     /// Forgets the paired PC.
     func unpair() async throws

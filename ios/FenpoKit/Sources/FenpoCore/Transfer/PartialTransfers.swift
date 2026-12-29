@@ -28,6 +28,12 @@ public struct ResumeWindow: Sendable {
         lastByte = now
     }
 
+    /// The transfer goes on after a pause, during which no time ran.
+    /// - Parameter now: Current time.
+    public mutating func restart(at now: ContinuousClock.Instant) {
+        lastByte = now
+    }
+
     /// It is time to give up.
     /// - Parameter now: Current time.
     public func isOver(at now: ContinuousClock.Instant) -> Bool {
@@ -67,6 +73,22 @@ public struct PartialTransfer: Sendable {
     public let isFinished: Bool
 }
 
+/// A transfer from the PC that is paused.
+public struct HeldTransfer: Equatable, Sendable {
+    /// Transfer id from the offer.
+    public let id: String
+
+    /// The offered files.
+    public let names: [String]
+    public let sizes: [UInt64]
+
+    /// Bytes that are here.
+    public let bytesDone: UInt64
+
+    /// When it was paused.
+    public let since: Date
+}
+
 /// Keeps what arrived of interrupted transfers, so the PC can continue them (protocol/README.md,
 /// "Resuming"). How much there is follows from the files themselves, so it also holds after Fenpo
 /// was stopped in the middle.
@@ -87,6 +109,10 @@ public struct PartialTransferStore: Sendable {
 
         /// The user does not want it; missing in what an earlier version wrote.
         var isCancelled: Bool?
+
+        /// Transfer id and time of the pause while it is paused.
+        var heldID: String?
+        var heldSince: Date?
     }
 
     private let folder: URL
@@ -126,6 +152,41 @@ public struct PartialTransferStore: Sendable {
             try Data().write(to: file)
         }
         return PartialTransfer(id: offer.transferID, files: files, resumeFrom: 0, isFinished: false)
+    }
+
+    /// The transfer is paused, or goes on. What is kept of a paused one stays for a day.
+    /// - Parameters:
+    ///   - transferID: Transfer id from the offer.
+    ///   - since: When it was paused; `nil` when it goes on.
+    public func hold(_ transferID: String, since: Date?) {
+        let place = place(of: transferID)
+        guard var description = read(place) else {
+            return
+        }
+        description.heldID = since == nil ? nil : transferID
+        description.heldSince = since
+        try? write(description, to: place)
+    }
+
+    /// The paused transfers, also from before Fenpo was started again.
+    /// - Parameter now: Current time.
+    public func held(now: Date = Date()) -> [HeldTransfer] {
+        removeExpired(now: now)
+        let places = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        return places.compactMap { place in
+            guard let description = read(place), let id = description.heldID, let since = description.heldSince, !description.isFinished, description.isCancelled != true, !description.files.isEmpty else {
+                return nil
+            }
+            var done: UInt64 = 0
+            for (index, file) in description.files.enumerated() {
+                let there = min((try? FileFingerprint(of: place.appendingPathComponent("\(index)")).size) ?? 0, file.size)
+                done += there
+                if there < file.size {
+                    break
+                }
+            }
+            return HeldTransfer(id: id, names: description.files.map(\.name), sizes: description.files.map(\.size), bytesDone: done, since: since)
+        }
     }
 
     /// The files were moved to where they belong. Remembers it for a while: the PC offers the transfer
@@ -178,6 +239,12 @@ public struct PartialTransferStore: Sendable {
     public func removeExpired(now: Date = Date()) {
         let places = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
         for place in places {
+            if let since = read(place)?.heldSince {
+                if now.timeIntervalSince(since) >= TransferHolds.limit {
+                    try? FileManager.default.removeItem(at: place)
+                }
+                continue
+            }
             let contents = (try? FileManager.default.contentsOfDirectory(at: place, includingPropertiesForKeys: nil)) ?? []
             let changes = contents.compactMap { try? FileFingerprint(of: $0).modified }
             guard let last = changes.max(), now.timeIntervalSince(last) < Self.keepTime else {

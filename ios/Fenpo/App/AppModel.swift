@@ -529,6 +529,12 @@ final class AppModel {
         try? await actions.testConnection()
     }
 
+    /// Pauses a transfer or lets it go on.
+    func pauseTransfer(_ transfer: ActiveTransfer) async {
+        await session.pauseTransfer(transfer.id, !transfer.isPaused)
+        await refresh()
+    }
+
     /// Stops a transfer that moves or waits for the connection.
     func cancelTransfer(_ id: String) async {
         await session.cancelTransfer(id)

@@ -37,6 +37,12 @@ public actor SampleSession: SessionProviding {
         current.activeTransfers.removeAll { $0.id == id }
     }
 
+    public func pauseTransfer(_ id: String, _ isPaused: Bool) async {
+        for index in current.activeTransfers.indices where current.activeTransfers[index].id == id {
+            current.activeTransfers[index].isPaused = isPaused
+        }
+    }
+
     public func unpair() async throws {
         current = .unpaired
     }
@@ -78,7 +84,7 @@ public actor SampleSession: SessionProviding {
                 TransferRecord(id: id(4), fileName: demo.files[2], direction: .toPC, date: now.addingTimeInterval(-172_800), folder: demo.documentsFolder),
             ],
             activeTransfers: [
-                ActiveTransfer(id: "sample", firstFileName: "IMG_4836.MOV", fileCount: 1, direction: .toPC, bytesDone: 123_731_968, totalBytes: 192_937_984),
+                ActiveTransfer(id: "sample", firstFileName: "IMG_4836.MOV", fileCount: 1, direction: .toPC, bytesDone: 123_731_968, totalBytes: 192_937_984, canPause: true),
             ],
             pcMedia: PCMedia(
                 appName: demo.player,

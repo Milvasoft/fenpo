@@ -64,8 +64,16 @@ public final class LiveSession: SessionProviding {
         await stopTransfer(id)
     }
 
+    public nonisolated func pauseTransfer(_ id: String, _ isPaused: Bool) async {
+        await setTransfer(id, isPaused: isPaused)
+    }
+
     public nonisolated func unpair() async throws {
         try await removePairing()
+    }
+
+    private func setTransfer(_ id: String, isPaused: Bool) {
+        transfers.setPaused(id, isPaused)
     }
 
     private func startAttempt() async {
@@ -318,6 +326,7 @@ public final class FenpoServices {
         session.onUnpaired = { [weak self] in
             self?.photoBackup.pairingRemoved()
             PCCommandStore().remove()
+            self?.transfers.cancelAll()
             ConnectionPause().set(false)
         }
         session.leave = { [weak self] in
@@ -483,7 +492,7 @@ public final class FenpoServices {
             camera.stopFromPhone(reason: "Fenpo went to the background")
         }
         pcScreen.appEnteredBackground()
-        if transfers.active.isEmpty, !pcSound.isOn {
+        if !transfers.isMoving, !pcSound.isOn {
             wifi.disconnect()
         } else {
             // Finish the transfer or the sound in the background, then close like a channel the PC asked for.
@@ -660,6 +669,7 @@ public final class FenpoServices {
         switch channel {
         case .wifi:
             photoBackup.connected()
+            transfers.connected()
             pcScreen.connected()
             notes.connected()
         case .bluetooth:
@@ -777,7 +787,7 @@ public final class FenpoServices {
                     endWifiTask()
                     return
                 }
-                if !transfers.active.isEmpty || photoBackup.isRunning || pcSound.isOn {
+                if transfers.isMoving || photoBackup.isRunning || pcSound.isOn {
                     lastWifiActivity = .now
                     continue
                 }

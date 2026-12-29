@@ -359,6 +359,11 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G66 | Wi‑Fi’ı kapatıp iPhone’da bir notu, PC’de aynı notu değiştirin; birini silin; Wi‑Fi’ı açın | Son değişiklik iki yanda da kalır, silinen iki yandan da gider |
 | G67 | Notu kopyalayın; silip **Geri al**’a dokunun; çok uzun bir yazı yapıştırın (4.000 karakterden fazla) | Kopya panoda olur. Geri alınan not PC’de de döner. Uzun yazıda uyarı çıkar, kaydetme kapalıdır |
 | G68 | Eşleştirmeyi kaldırıp yeniden eşleştirin; bir de iPhone’u yeniden başlatıp kilidi açmadan PC’yi yaklaştırın, sonra açın | Notlar yerindedir, hiçbiri kaybolmaz |
+| G69 | Büyük bir dosyayı (500 MB+) PC’ye gönderirken Aktarımlar’da duraklat düğmesine basın; PC’ye bakın; 1 dakika sonra sürdürün | İki yanda da duraklatıldı yazar, bayt ilerlemez. Sürdürünce kaldığı yerden gider, dosya sağlamdır, geçmişte bir kez görünür |
+| G70 | Aynısını PC’den gelen dosyayla ve PC’deki düğmeyle yapın: iPhone’da duraklatıp PC’den sürdürün, PC’de duraklatıp iPhone’dan sürdürün | Dört yolda da öteki yan 1–2 saniyede uyar |
+| G71 | Duraklatılmışken Wi‑Fi’ı 15 dakika kapatıp açın; bir de Wi‑Fi kapalıyken duraklatın ve sürdürün | Duraklatılan aktarım bitmez, bağlanınca durumu iki yanda aynıdır |
+| G72 | PC’den gelen dosya duraklatılmışken Fenpo’yu uygulama değiştiriciden kapatıp açın | Dosya listede duraklatılmış durur, sürdürünce kaldığı yerden gelir |
+| G73 | Büyük aktarımı duraklatıp iPhone’u kilitleyin; bir de Paylaş’tan gönderirken PC’de duraklatın | Canlı etkinlikte ve paylaşım penceresinde duraklatıldığı yazar; Fenpo arka planda pil harcamaz |
 
 ## Pano, Fenpo'yu açmadan
 
