@@ -11,10 +11,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -45,6 +48,7 @@ import com.fenpo.android.core.designsystem.component.SectionLabel
 import com.fenpo.android.core.designsystem.component.animateSize
 import com.fenpo.android.core.designsystem.component.appear
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
+import com.fenpo.android.core.media.PcSoundState
 import com.fenpo.protocol.v1.MediaAction
 import com.fenpo.protocol.v1.MediaState
 import kotlinx.coroutines.launch
@@ -91,6 +95,7 @@ fun PcRoute(
         onSendClipboard = { context.startActivity(ClipboardSendActivity.intent(context)) },
         onMedia = { action -> run(0) { pcViewModel.media(action) } },
         onVolume = { up -> run(0) { pcViewModel.volume(up) } },
+        onSound = pcViewModel::setSound,
         onOpenTouchpad = onOpenTouchpad,
         onOpenPresenter = onOpenPresenter,
         onOpenPermissions = onOpenPermissions,
@@ -122,6 +127,7 @@ fun PcScreen(
     onSendClipboard: () -> Unit = {},
     onMedia: (MediaAction) -> Unit = {},
     onVolume: (Boolean) -> Unit = {},
+    onSound: (Boolean) -> Unit = {},
     onOpenTouchpad: () -> Unit = {},
     onOpenPresenter: () -> Unit = {},
     onOpenPermissions: () -> Unit = {},
@@ -172,6 +178,16 @@ fun PcScreen(
                 }
             }
         }
+        var lastSound by remember { mutableStateOf(tab.sound) }
+        LaunchedEffect(tab.sound) { tab.sound?.let { lastSound = it } }
+        AnimatedVisibility(visible = tab.sound != null) {
+            (tab.sound ?: lastSound)?.let { sound ->
+                Column(Modifier.appear(1)) {
+                    SectionLabel(stringResource(R.string.pc_here))
+                    FenpoCard(modifier = Modifier.padding(horizontal = 16.dp)) { SoundRow(sound, onSound) }
+                }
+            }
+        }
         SectionLabel(stringResource(R.string.pc_actions), modifier = Modifier.appear(2))
         FenpoCard(modifier = Modifier.appear(2).padding(horizontal = 16.dp)) {
             ActionRow(
@@ -212,6 +228,29 @@ fun PcScreen(
         }
         BottomBarSpacer()
     }
+}
+
+/** The PC's sound on this phone, on and off. */
+@Composable
+private fun SoundRow(
+    sound: PcSoundState,
+    onSound: (Boolean) -> Unit,
+) {
+    val on = sound == PcSoundState.STARTING || sound == PcSoundState.PLAYING
+    val summary =
+        when (sound) {
+            PcSoundState.OFF -> R.string.pc_sound_off
+            PcSoundState.STARTING -> R.string.pc_sound_starting
+            PcSoundState.PLAYING -> R.string.pc_sound_on
+            PcSoundState.FAILED -> R.string.pc_sound_failed
+        }
+    FenpoListRow(
+        title = stringResource(R.string.pc_sound),
+        supporting = stringResource(summary),
+        leading = { IconTile(FenpoIcons.VolumeUp) },
+        trailing = { Switch(checked = on, onCheckedChange = null) },
+        modifier = Modifier.toggleable(value = on, role = Role.Switch, onValueChange = onSound),
+    )
 }
 
 @Composable

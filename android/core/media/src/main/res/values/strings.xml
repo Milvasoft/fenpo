@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pc_sound_channel">The PC’s sound</string>
+    <string name="pc_sound_playing">Your PC’s sound plays here</string>
+    <string name="pc_sound_playing_text">It stops at a call or when the connection ends.</string>
+    <string name="pc_sound_stop">Stop</string>
+    <string name="pc_sound_ask_channel">The PC wants to play sound</string>
+    <string name="pc_sound_ask">Your PC wants to play its sound here</string>
+    <string name="pc_sound_ask_text">Tap to hear it.</string>
+</resources>

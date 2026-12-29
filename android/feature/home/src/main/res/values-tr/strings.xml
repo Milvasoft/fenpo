@@ -116,4 +116,10 @@
     <string name="link_vpn">VPN</string>
     <string name="link_usb">USB</string>
     <string name="link_hotspot">Hotspot</string>
+    <string name="pc_here">PC burada</string>
+    <string name="pc_sound">PC’nin sesi burada</string>
+    <string name="pc_sound_off">PC’ni bu telefondan dinle</string>
+    <string name="pc_sound_starting">Başlıyor</string>
+    <string name="pc_sound_on">Çalıyor, ekran kapalıyken de</string>
+    <string name="pc_sound_failed">PC ses göndermedi. Yeniden dene.</string>
 </resources>

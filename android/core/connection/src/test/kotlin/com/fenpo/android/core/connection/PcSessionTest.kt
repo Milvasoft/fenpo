@@ -57,7 +57,7 @@ class PcSessionTest {
             assertEquals(false, session.takesHelloAgain)
             assertEquals(0, again)
 
-            val now = Hello(device_name = "New", capabilities = listOf(Capability.CAPABILITY_TRANSFER_PAUSE))
+            val now = Hello(device_name = "New", capabilities = listOf(Capability.CAPABILITY_NOTES))
             session.onEnvelope(Envelope(id = 2, body = Envelope.Body.Hello(now)))
 
             assertEquals(1, again)

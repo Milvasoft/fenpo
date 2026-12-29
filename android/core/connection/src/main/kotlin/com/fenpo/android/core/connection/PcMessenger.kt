@@ -7,12 +7,15 @@ import com.fenpo.protocol.v1.Capability
 import com.fenpo.protocol.v1.Envelope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
@@ -54,6 +57,9 @@ class PcMessenger
 
         /** `true` while the Wi-Fi path is open; files need it. */
         val wifiOpen: Boolean get() = sessions.value[LinkPath.WIFI] != null
+
+        /** Follows [wifiOpen]. */
+        val wifi: Flow<Boolean> = sessions.map { LinkPath.WIFI in it }.distinctUntilChanged()
 
         /**
          * Sends [body] on the best open path, if the PC offers [capability].

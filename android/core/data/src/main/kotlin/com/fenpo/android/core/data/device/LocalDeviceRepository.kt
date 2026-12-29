@@ -126,6 +126,7 @@ internal class AndroidLocalDeviceRepository
                     // Answered NOT_SET_UP until the user types the hotspot's name and password.
                     Capability.CAPABILITY_HOTSPOT,
                     Capability.CAPABILITY_PC_COMMANDS,
+                    Capability.CAPABILITY_PC_SOUND,
                 )
         }
     }

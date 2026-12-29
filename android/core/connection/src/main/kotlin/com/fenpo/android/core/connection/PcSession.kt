@@ -71,9 +71,9 @@ internal class PcSession(
 
     /**
      * Whether the PC takes another `Hello` in a running session. Older ones ignore it; the rule came
-     * together with pausing.
+     * together with the notes.
      */
-    val takesHelloAgain: Boolean get() = Capability.CAPABILITY_TRANSFER_PAUSE in hello.value?.capabilities.orEmpty()
+    val takesHelloAgain: Boolean get() = Capability.CAPABILITY_NOTES in hello.value?.capabilities.orEmpty()
 
     /** Sends [body] on this channel, answering [replyTo] (0 if none); returns the envelope id. */
     suspend fun send(

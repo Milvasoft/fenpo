@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fenpo.android.core.connection.PcMessenger
 import com.fenpo.android.core.connection.media.MediaBridge
+import com.fenpo.android.core.media.PcSound
+import com.fenpo.android.core.media.PcSoundState
 import com.fenpo.protocol.v1.Capability
 import com.fenpo.protocol.v1.Envelope
 import com.fenpo.protocol.v1.LockPc
@@ -14,7 +16,7 @@ import com.fenpo.protocol.v1.RingDevice
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
@@ -22,9 +24,11 @@ import javax.inject.Inject
  * The PC tab: what the PC plays, if it says, and what the phone can ask of it.
  *
  * @property media The PC's player, or `null` when nothing plays there or the PC does not report it.
+ * @property sound The PC's sound on this phone, or `null` while the PC cannot be asked for it.
  */
 data class PcTabState(
     val media: MediaState? = null,
+    val sound: PcSoundState? = null,
 )
 
 /** What a PC tab action came to; the screen turns it into a short message. */
@@ -36,13 +40,24 @@ class PcViewModel
     constructor(
         private val messenger: PcMessenger,
         private val mediaBridge: MediaBridge,
+        private val pcSound: PcSound,
     ) : ViewModel() {
         val state: StateFlow<PcTabState> =
-            mediaBridge.pcMedia
-                .map(::tabState)
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tabState(mediaBridge.pcMedia.value))
+            combine(mediaBridge.pcMedia, sound(), ::tabState)
+                .stateIn(
+                    viewModelScope,
+                    SharingStarted.WhileSubscribed(5_000),
+                    tabState(mediaBridge.pcMedia.value, null),
+                )
 
-        private fun tabState(media: MediaState?) = PcTabState(media = media?.takeIf { it.active })
+        private fun tabState(
+            media: MediaState?,
+            sound: PcSoundState?,
+        ) = PcTabState(media = media?.takeIf { it.active }, sound = sound)
+
+        private fun sound() = combine(pcSound.available, pcSound.state) { there, now -> now.takeIf { there } }
+
+        fun setSound(on: Boolean) = if (on) pcSound.start() else pcSound.stop()
 
         /** Makes the PC play a sound until stopped there or after half a minute (device.proto). */
         suspend fun ring(): PcActionResult =

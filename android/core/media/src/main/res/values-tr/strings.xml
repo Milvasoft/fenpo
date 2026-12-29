@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pc_sound_channel">PC’nin sesi</string>
+    <string name="pc_sound_playing">PC’nin sesi burada çalıyor</string>
+    <string name="pc_sound_playing_text">Arama gelince ya da bağlantı bitince durur.</string>
+    <string name="pc_sound_stop">Durdur</string>
+    <string name="pc_sound_ask_channel">PC ses çalmak istiyor</string>
+    <string name="pc_sound_ask">PC sesini burada çalmak istiyor</string>
+    <string name="pc_sound_ask_text">Duymak için dokun.</string>
+</resources>

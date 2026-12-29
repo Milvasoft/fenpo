@@ -16,6 +16,7 @@ import com.fenpo.android.core.designsystem.component.BottomBarItem
 import com.fenpo.android.core.designsystem.component.FenpoBottomBar
 import com.fenpo.android.core.designsystem.component.LocalBottomBarSpace
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
+import com.fenpo.android.core.media.PcSoundState
 import com.fenpo.android.core.testing.captureScreenVariants
 import com.fenpo.protocol.v1.MediaState
 import com.fenpo.protocol.v1.PcCommand
@@ -201,6 +202,7 @@ class HomeScreenshotTest {
                                 can_previous = true,
                                 volume_percent = 40,
                             ),
+                        sound = PcSoundState.PLAYING,
                     ),
             )
         }

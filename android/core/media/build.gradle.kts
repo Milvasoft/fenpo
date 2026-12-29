@@ -9,4 +9,6 @@ android {
 
 dependencies {
     api(project(":core:connection"))
+    implementation(project(":core:designsystem"))
+    implementation(libs.androidx.core.ktx)
 }
