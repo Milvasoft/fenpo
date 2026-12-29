@@ -405,7 +405,7 @@ public sealed class PhoneChannel(
 
     // Over Wi‑Fi first. While the phone owes an answer there, writing would still succeed and the message be lost, so
     // Bluetooth goes first until it answered or its session is closed.
-    private async Task<bool> SendToAsync(string deviceId, Envelope envelope, CancellationToken cancellationToken)
+    internal async Task<bool> SendToAsync(string deviceId, Envelope envelope, CancellationToken cancellationToken = default)
     {
         if (!_wifiHellos.ContainsKey(deviceId))
         {

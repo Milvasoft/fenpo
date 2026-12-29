@@ -369,6 +369,12 @@ public sealed class NotificationRouter(
             return;
         }
 
+        if (arguments.TryGetValue("copyfile", out var taken))
+        {
+            _ = _clipboard.CopyFileAsync(taken);
+            return;
+        }
+
         if (arguments.TryGetValue("page", out var page))
         {
             OpenRequested?.Invoke(this, page);

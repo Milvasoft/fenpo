@@ -23,11 +23,18 @@ public sealed class SearchService(
     FileTransferService transfers,
     ClipboardSync clipboard,
     PhoneActions actions,
+    PhoneCaptureService capture,
     LocalizationService localization,
     ILogger<SearchService> logger)
 {
     /// <summary>Target that rings the phone.</summary>
     public const string Ring = "ring";
+
+    /// <summary>Target that asks the phone for a photo.</summary>
+    public const string Photo = "photo";
+
+    /// <summary>Target that asks the phone for a scanned document.</summary>
+    public const string Document = "document";
 
     /// <summary>Target that opens the notifications of the last days.</summary>
     public const string History = "history";
@@ -120,6 +127,12 @@ public sealed class SearchService(
         if (actions.CanRing)
         {
             yield return new SearchItem(SearchGroup.Action, Text("Action_RingText/Text"), Target: Ring);
+        }
+
+        if (capture.Available)
+        {
+            yield return new SearchItem(SearchGroup.Action, Text("Capture_Photo/Content"), Text("Capture_Hint/Text"), Photo);
+            yield return new SearchItem(SearchGroup.Action, Text("Capture_Document/Content"), Text("Capture_Hint/Text"), Document);
         }
 
         var known = new HashSet<string>();

@@ -25,6 +25,7 @@ public sealed partial class FilesPage : Page
         Files = App.GetService<FilesViewModel>();
         Photos = App.GetService<PhotosViewModel>();
         Folders = App.GetService<PhoneFoldersViewModel>();
+        Capture = App.GetService<CaptureViewModel>();
         InitializeComponent();
     }
 
@@ -37,6 +38,11 @@ public sealed partial class FilesPage : Page
     /// Gets the phone's folders.
     /// </summary>
     public PhoneFoldersViewModel Folders { get; }
+
+    /// <summary>
+    /// Gets what the phone takes for the PC.
+    /// </summary>
+    public CaptureViewModel Capture { get; }
 
     /// <summary>
     /// Gets the view model (is the phone app connected).
@@ -68,6 +74,7 @@ public sealed partial class FilesPage : Page
         Files.Dispose();
         Photos.Dispose();
         Folders.Dispose();
+        Capture.Dispose();
     }
 
     private static async Task<IReadOnlyList<string>> PickFilesAsync()

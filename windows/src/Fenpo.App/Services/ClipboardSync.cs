@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Graphics.Imaging;
+using Windows.Storage;
 using Windows.Storage.Streams;
 
 namespace Fenpo.App.Services;
@@ -121,6 +122,17 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
     /// </summary>
     /// <param name="text">Text.</param>
     public void CopyPrivately(string text) => _dispatcher?.TryEnqueue(() => _ = SetPcClipboardAsync(text, null, isPrivate: true));
+
+    /// <summary>
+    /// Puts a file on the PC's clipboard, a picture also as a picture, without sending it to the phone it came from.
+    /// </summary>
+    /// <param name="path">File.</param>
+    /// <returns>False when the file is gone or the clipboard is in use.</returns>
+    public async Task<bool> CopyFileAsync(string path)
+    {
+        var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        return _dispatcher?.TryEnqueue(async () => done.TrySetResult(await SetPcClipboardFileAsync(path))) == true && await done.Task;
+    }
 
     private static string Fingerprint(string? text, byte[]? image) => text is not null ? "t:" + text : "i:" + Convert.ToHexString(SHA256.HashData(image ?? []));
 
@@ -397,6 +409,61 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
         }
 
         Remember(new ClipboardEntry(content.Value.Text, content.Value.Image, FromPhone: false, DateTimeOffset.Now));
+    }
+
+    // UI thread.
+    private async Task<bool> SetPcClipboardFileAsync(string path)
+    {
+        try
+        {
+            var file = await StorageFile.GetFileFromPathAsync(path);
+            var package = new DataPackage();
+            package.SetStorageItems([file]);
+
+            if (file.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+            {
+                package.SetBitmap(await UprightAsync(file));
+            }
+
+            _privateText = null;
+            _ownChangeUntil = DateTimeOffset.Now + _ownChangeWindow;
+            Clipboard.SetContent(package);
+            Clipboard.Flush();
+            return true;
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(exception, "Putting a file on the PC clipboard failed");
+            return false;
+        }
+    }
+
+    // Phones store a picture as the sensor sees it and note how to turn it; programs that paste pixels ignore the note.
+    internal static async Task<RandomAccessStreamReference> UprightAsync(StorageFile file)
+    {
+        try
+        {
+            using var picture = await file.OpenReadAsync();
+            var decoder = await BitmapDecoder.CreateAsync(picture);
+            var properties = await decoder.BitmapProperties.GetPropertiesAsync(["System.Photo.Orientation"]);
+
+            if (properties.TryGetValue("System.Photo.Orientation", out var orientation) && orientation.Value is ushort and not 1)
+            {
+                using var bitmap = await decoder.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore, new BitmapTransform(), ExifOrientationMode.RespectExifOrientation, ColorManagementMode.ColorManageToSRgb);
+                var upright = new InMemoryRandomAccessStream();
+                var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.JpegEncoderId, upright);
+                encoder.SetSoftwareBitmap(bitmap);
+                await encoder.FlushAsync();
+                upright.Seek(0);
+                return RandomAccessStreamReference.CreateFromStream(upright);
+            }
+        }
+        catch (Exception exception) when (exception is System.Runtime.InteropServices.COMException or IOException or ArgumentException)
+        {
+            // A kind of picture without such a note, or one Windows cannot read: as it is.
+        }
+
+        return RandomAccessStreamReference.CreateFromFile(file);
     }
 
     // UI thread.

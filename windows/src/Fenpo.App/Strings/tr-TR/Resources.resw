@@ -2117,4 +2117,64 @@
   <data name="Folders_ChangeSlow" xml:space="preserve">
     <value>Telefondan cevap gelmedi. İşlem telefonda sürüyor olabilir, biraz sonra Yenile’ye bas.</value>
   </data>
+  <data name="Capture_Title.Text" xml:space="preserve">
+    <value>Telefonla çek</value>
+  </data>
+  <data name="Capture_Hint.Text" xml:space="preserve">
+    <value>Telefonun kamerası açılır, çektiğin buraya gelir.</value>
+  </data>
+  <data name="Capture_Photo.Content" xml:space="preserve">
+    <value>Fotoğraf çek</value>
+  </data>
+  <data name="Capture_Document.Content" xml:space="preserve">
+    <value>Belge tara</value>
+  </data>
+  <data name="Capture_Cancel.Content" xml:space="preserve">
+    <value>Vazgeç</value>
+  </data>
+  <data name="Capture_Copy.Content" xml:space="preserve">
+    <value>Kopyala</value>
+  </data>
+  <data name="Capture_Open.Content" xml:space="preserve">
+    <value>Aç</value>
+  </data>
+  <data name="Capture_Asking" xml:space="preserve">
+    <value>Telefona soruluyor…</value>
+  </data>
+  <data name="Capture_WaitingForTap" xml:space="preserve">
+    <value>Telefondaki bildirime dokun.</value>
+  </data>
+  <data name="Capture_OpenPhoto" xml:space="preserve">
+    <value>Telefonun kamerası açık. Fotoğrafı çek.</value>
+  </data>
+  <data name="Capture_OpenDocument" xml:space="preserve">
+    <value>Telefonun kamerası açık. Sayfaları çek, bitince gönder.</value>
+  </data>
+  <data name="Capture_Coming" xml:space="preserve">
+    <value>Geliyor…</value>
+  </data>
+  <data name="Capture_PhotoCame" xml:space="preserve">
+    <value>Fotoğraf geldi</value>
+  </data>
+  <data name="Capture_DocumentCame" xml:space="preserve">
+    <value>Belge geldi</value>
+  </data>
+  <data name="Capture_Refused" xml:space="preserve">
+    <value>Vazgeçildi.</value>
+  </data>
+  <data name="Capture_Failed" xml:space="preserve">
+    <value>Telefondan gelmedi. Telefonda Fenpo'nun kamera ve bildirim izinlerine bak, telefonun Wi‑Fi'de olduğundan emin ol ve yeniden dene.</value>
+  </data>
+  <data name="Capture_TimedOut" xml:space="preserve">
+    <value>Uzun süre bir şey gelmedi.</value>
+  </data>
+  <data name="Capture_Copied" xml:space="preserve">
+    <value>Kopyalandı. Ctrl+V ile yapıştır.</value>
+  </data>
+  <data name="Capture_Gone" xml:space="preserve">
+    <value>Dosya açılamadı. Taşınmış ya da silinmiş olabilir.</value>
+  </data>
+  <data name="Capture_CameraBusy" xml:space="preserve">
+    <value>Telefon şu an web kamerası. Önce onu kapat.</value>
+  </data>
 </root>

@@ -42,6 +42,43 @@
 
                 <InfoBar IsOpen="{x:Bind Files.HasNotice, Mode=OneWay}" Message="{x:Bind Files.Notice, Mode=OneWay}" Severity="Informational" IsClosable="False" />
 
+                <!-- A photo or a scanned document from the phone's camera. The design does not draw it; it follows the cards around it. -->
+                <Border Style="{StaticResource FenpoCardStyle}" Visibility="{x:Bind Capture.IsShown, Mode=OneWay}">
+                    <StackPanel Padding="16,14" Spacing="10">
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Uid="Capture_Title" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />
+                                <TextBlock x:Uid="Capture_Hint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Button x:Uid="Capture_Photo" Command="{x:Bind Capture.TakePhotoCommand}" />
+                                <Button x:Uid="Capture_Document" Command="{x:Bind Capture.ScanCommand}" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid Visibility="{x:Bind Capture.HasStatus, Mode=OneWay}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ProgressRing IsActive="{x:Bind Capture.IsRunning, Mode=OneWay}" Width="16" Height="16" Margin="0,0,12,0" VerticalAlignment="Center" Visibility="{x:Bind Capture.IsRunning, Mode=OneWay}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind Capture.Status, Mode=OneWay}" Foreground="{ThemeResource FenpoTextBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                                <TextBlock Text="{x:Bind Capture.FileName, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextTrimming="CharacterEllipsis" Visibility="{x:Bind Capture.HasFile, Mode=OneWay}" />
+                            </StackPanel>
+                            <HyperlinkButton Grid.Column="2" x:Uid="Capture_Cancel" Margin="12,0,0,0" Padding="4,0" VerticalAlignment="Center" Command="{x:Bind Capture.CancelCommand}" Visibility="{x:Bind Capture.IsRunning, Mode=OneWay}" />
+                            <StackPanel Grid.Column="2" Margin="12,0,0,0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Visibility="{x:Bind Capture.HasFile, Mode=OneWay}">
+                                <Button x:Uid="Capture_Copy" Command="{x:Bind Capture.CopyCommand}" />
+                                <Button x:Uid="Capture_Open" Command="{x:Bind Capture.OpenCommand}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
                 <Border Style="{StaticResource FenpoCardStyle}">
                     <StackPanel Padding="16,14">
                         <Grid>

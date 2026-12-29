@@ -3,6 +3,7 @@ using Fenpo.App.ViewModels;
 using Fenpo.App.Views;
 using Fenpo.Core.Search;
 using Fenpo.Core.Settings;
+using Fenpo.Protocol.V1;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -204,6 +205,10 @@ public sealed partial class MainWindow : Window
                 break;
             case SearchGroup.Action when item.Target == SearchService.Ring:
                 await App.GetService<PhoneActions>().RingAsync();
+                break;
+            case SearchGroup.Action when item.Target is SearchService.Photo or SearchService.Document:
+                Navigate("Files");
+                await App.GetService<PhoneCaptureService>().TakeAsync(item.Target == SearchService.Photo ? CaptureKind.Photo : CaptureKind.Document);
                 break;
             case SearchGroup.Action when item.Target == SearchService.SendFile:
                 await SendFilesAsync();
