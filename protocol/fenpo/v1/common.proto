@@ -33,5 +33,8 @@ enum Capability {
   CAPABILITY_PC_NOTIFICATIONS = 14;  // The PC's notifications on the phone (pc_notification.proto).
   CAPABILITY_PHOTOS = 15;            // The phone's photo library browsed from the PC (photos.proto).
   CAPABILITY_HOTSPOT = 16;           // Joining the phone's hotspot from the PC (hotspot.proto).
+  CAPABILITY_PHOTO_ALBUMS = 18;      // Phone: albums, kind and name filters in the photo library (photos.proto).
+  CAPABILITY_PHOTO_BACKUP = 19;      // PC: takes the phone's new photos and videos by itself (transfer.proto).
+  CAPABILITY_PC_COMMANDS = 20;       // Commands the PC's user defined, run from the phone (pc_command.proto).
   reserved 17;                       // Was unlocking the PC with the phone; dropped (DECISIONS #40).
 }
