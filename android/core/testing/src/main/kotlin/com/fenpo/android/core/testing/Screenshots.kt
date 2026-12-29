@@ -1,11 +1,8 @@
 package com.fenpo.android.core.testing
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
+import com.fenpo.android.core.designsystem.component.FenpoBackdrop
 import com.fenpo.android.core.designsystem.theme.FenpoTheme
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziOptions
@@ -36,7 +33,7 @@ private val options =
 fun captureScreenVariants(
     name: String,
     fixedDark: Boolean = false,
-    content: @Composable () -> Unit,
+    content: @Composable BoxScope.() -> Unit,
 ) {
     val baseQualifiers = RuntimeEnvironment.getQualifiers()
     try {
@@ -48,9 +45,7 @@ fun captureScreenVariants(
                     roborazziOptions = options,
                 ) {
                     FenpoTheme(darkTheme = dark) {
-                        Surface(color = MaterialTheme.colorScheme.surface) {
-                            Box(Modifier.fillMaxSize()) { content() }
-                        }
+                        FenpoBackdrop { content() }
                     }
                 }
             }

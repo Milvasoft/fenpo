@@ -2,14 +2,14 @@ package com.fenpo.android.feature.home
 
 import android.widget.Toast
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -18,8 +18,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -31,13 +35,15 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fenpo.android.core.connection.VersionGap
 import com.fenpo.android.core.connection.clipboard.ClipboardSendActivity
+import com.fenpo.android.core.designsystem.component.BottomBarSpacer
 import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.FenpoListRow
 import com.fenpo.android.core.designsystem.component.FenpoRootTopBar
-import com.fenpo.android.core.designsystem.component.LeadingIcon
+import com.fenpo.android.core.designsystem.component.IconTile
 import com.fenpo.android.core.designsystem.component.NoteBox
 import com.fenpo.android.core.designsystem.component.RowDivider
 import com.fenpo.android.core.designsystem.component.SectionLabel
+import com.fenpo.android.core.designsystem.component.appear
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import com.fenpo.protocol.v1.MediaAction
 import com.fenpo.protocol.v1.MediaState
@@ -124,7 +130,7 @@ fun PcScreen(
 ) {
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         FenpoRootTopBar(title = stringResource(R.string.pc_title))
-        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+        Column(modifier = Modifier.appear(0).padding(horizontal = 16.dp).animateContentSize()) {
             if (pc != null) {
                 PcCard(
                     pc,
@@ -152,12 +158,19 @@ fun PcScreen(
                 emphasized = false,
             )
         }
-        tab.media?.let { media ->
-            SectionLabel(stringResource(R.string.pc_now_playing))
-            NowPlaying(media, onMedia, onVolume, Modifier.padding(horizontal = 16.dp))
+        // Kept while the card folds away after the PC has stopped playing.
+        var lastMedia by remember { mutableStateOf(tab.media) }
+        LaunchedEffect(tab.media) { tab.media?.let { lastMedia = it } }
+        AnimatedVisibility(visible = tab.media != null) {
+            (tab.media ?: lastMedia)?.let { media ->
+                Column(Modifier.appear(1)) {
+                    SectionLabel(stringResource(R.string.pc_now_playing))
+                    NowPlaying(media, onMedia, onVolume, Modifier.padding(horizontal = 16.dp))
+                }
+            }
         }
-        SectionLabel(stringResource(R.string.pc_actions))
-        FenpoCard(modifier = Modifier.padding(horizontal = 16.dp)) {
+        SectionLabel(stringResource(R.string.pc_actions), modifier = Modifier.appear(2))
+        FenpoCard(modifier = Modifier.appear(2).padding(horizontal = 16.dp)) {
             ActionRow(
                 FenpoIcons.Bell,
                 R.string.pc_ring,
@@ -194,7 +207,7 @@ fun PcScreen(
                 )
             }
         }
-        Spacer(Modifier.height(16.dp))
+        BottomBarSpacer()
     }
 }
 
@@ -275,7 +288,7 @@ private fun ActionRow(
     FenpoListRow(
         title = stringResource(title),
         supporting = stringResource(summary),
-        leading = { LeadingIcon(icon) },
+        leading = { IconTile(icon) },
         modifier = Modifier.clickable(onClick = onClick),
     )
 }

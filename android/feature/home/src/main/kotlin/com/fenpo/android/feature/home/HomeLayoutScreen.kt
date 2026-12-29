@@ -2,6 +2,7 @@ package com.fenpo.android.feature.home
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,11 +35,13 @@ import com.fenpo.android.core.data.settings.QuickAction
 import com.fenpo.android.core.data.settings.SettingsRepository
 import com.fenpo.android.core.data.settings.move
 import com.fenpo.android.core.data.settings.show
+import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.FenpoListRow
 import com.fenpo.android.core.designsystem.component.FenpoSubTopBar
-import com.fenpo.android.core.designsystem.component.LeadingIcon
+import com.fenpo.android.core.designsystem.component.IconTile
 import com.fenpo.android.core.designsystem.component.NoteBox
 import com.fenpo.android.core.designsystem.component.SectionLabel
+import com.fenpo.android.core.designsystem.component.animatePlacement
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -99,15 +102,17 @@ fun HomeLayoutScreen(
             onShow = { item, shown -> onChange { it.copy(sections = it.sections.show(item, shown)) } },
         )
         // With their card hidden there is nothing to see of the shortcuts.
-        if (layout.sections.any { it.item == HomeSection.QUICK_ACTIONS && it.shown }) {
-            SectionLabel(stringResource(R.string.home_layout_actions))
-            ArrangedRows(
-                list = layout.actions,
-                icon = QuickAction::icon,
-                title = QuickAction::title,
-                onMove = { item, up -> onChange { it.copy(actions = it.actions.move(item, up)) } },
-                onShow = { item, shown -> onChange { it.copy(actions = it.actions.show(item, shown)) } },
-            )
+        AnimatedVisibility(visible = layout.sections.any { it.item == HomeSection.QUICK_ACTIONS && it.shown }) {
+            Column {
+                SectionLabel(stringResource(R.string.home_layout_actions))
+                ArrangedRows(
+                    list = layout.actions,
+                    icon = QuickAction::icon,
+                    title = QuickAction::title,
+                    onMove = { item, up -> onChange { it.copy(actions = it.actions.move(item, up)) } },
+                    onShow = { item, shown -> onChange { it.copy(actions = it.actions.show(item, shown)) } },
+                )
+            }
         }
         NoteBox(
             text = stringResource(R.string.home_layout_note),
@@ -128,28 +133,31 @@ private fun <T : Enum<T>> ArrangedRows(
 ) {
     // With large text on a small phone the names need the icon's place.
     val roomy = with(LocalConfiguration.current) { screenWidthDp / fontScale } >= ROOMY_WIDTH
-    list.forEachIndexed { index, (item, shown) ->
-        key(item) {
-            val name = stringResource(title(item))
-            FenpoListRow(
-                title = name,
-                // The buttons leave little room on a small phone.
-                titleLines = 2,
-                leading = if (roomy) ({ LeadingIcon(icon(item)) }) else null,
-                trailing = {
-                    Row {
-                        MoveButton(R.string.home_layout_up, name, UP, enabled = index > 0) { onMove(item, true) }
-                        MoveButton(R.string.home_layout_down, name, DOWN, enabled = index < list.lastIndex) {
-                            onMove(item, false)
+    FenpoCard(modifier = Modifier.padding(horizontal = if (roomy) 16.dp else 4.dp)) {
+        list.forEachIndexed { index, (item, shown) ->
+            key(item) {
+                val name = stringResource(title(item))
+                FenpoListRow(
+                    title = name,
+                    modifier = Modifier.animatePlacement(),
+                    // The buttons leave little room on a small phone.
+                    titleLines = 2,
+                    leading = if (roomy) ({ IconTile(icon(item)) }) else null,
+                    trailing = {
+                        Row {
+                            MoveButton(R.string.home_layout_up, name, UP, enabled = index > 0) { onMove(item, true) }
+                            MoveButton(R.string.home_layout_down, name, DOWN, enabled = index < list.lastIndex) {
+                                onMove(item, false)
+                            }
                         }
-                    }
-                    Switch(
-                        checked = shown,
-                        onCheckedChange = { onShow(item, it) },
-                        modifier = Modifier.semantics { contentDescription = name },
-                    )
-                },
-            )
+                        Switch(
+                            checked = shown,
+                            onCheckedChange = { onShow(item, it) },
+                            modifier = Modifier.semantics { contentDescription = name },
+                        )
+                    },
+                )
+            }
         }
     }
 }

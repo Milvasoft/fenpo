@@ -11,8 +11,9 @@ import androidx.compose.ui.graphics.Color
 
 /**
  * Fenpo colours that Material 3 has no role for: the success (Yaprak) roles used for the
- * "connected" state, the card colour (white in light, a raised surface in dark) and the frame
- * of the laptop illustration on the PC card.
+ * "connected" state, the card colour (white in light, a raised surface in dark) with the hairline
+ * around it, the gradient of the page behind the cards, and the frame of the laptop illustration on
+ * the PC card.
  */
 @Immutable
 data class FenpoExtendedColors(
@@ -21,6 +22,8 @@ data class FenpoExtendedColors(
     val successContainer: Color,
     val onSuccessContainer: Color,
     val card: Color,
+    val cardBorder: Color,
+    val backdrop: List<Color>,
     val deviceFrame: Color,
 )
 

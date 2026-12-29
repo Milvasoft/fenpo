@@ -6,28 +6,24 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,8 +31,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -50,6 +44,7 @@ import com.fenpo.android.core.connection.clipboard.ClipboardSendActivity
 import com.fenpo.android.core.connection.transfer.SendResult
 import com.fenpo.android.core.data.settings.HomeSection
 import com.fenpo.android.core.data.settings.QuickAction
+import com.fenpo.android.core.designsystem.component.BottomBarSpacer
 import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.FenpoListRow
 import com.fenpo.android.core.designsystem.component.FenpoRootTopBar
@@ -57,9 +52,9 @@ import com.fenpo.android.core.designsystem.component.FileTypeBadge
 import com.fenpo.android.core.designsystem.component.IconTile
 import com.fenpo.android.core.designsystem.component.RowDivider
 import com.fenpo.android.core.designsystem.component.SectionLabel
+import com.fenpo.android.core.designsystem.component.appear
 import com.fenpo.android.core.designsystem.format.relativeTime
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
-import com.fenpo.android.core.designsystem.theme.FenpoTheme
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.util.Locale
@@ -170,7 +165,15 @@ fun HomeScreen(
                 Icon(painterResource(FenpoIcons.Plus), contentDescription = stringResource(R.string.home_add_pc))
             }
         }
-        Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            modifier =
+                Modifier
+                    .appear(0)
+                    .padding(horizontal = 16.dp)
+                    // The chips, "Connect now" and the reminders come and go with the connection.
+                    .animateContentSize(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             if (state.pc != null) {
                 PcCard(
                     state.pc,
@@ -206,9 +209,10 @@ fun HomeScreen(
             }
         }
         var afterTransfers = false
-        state.layout.shownSections.forEach { section ->
+        state.layout.shownSections.forEachIndexed { index, section ->
             // The transfers have a heading; what comes after them stands apart, so it does not look like one of them.
-            val place = Modifier.padding(start = 16.dp, end = 16.dp, top = if (afterTransfers) 22.dp else 8.dp)
+            val top = if (afterTransfers) 22.dp else 8.dp
+            val place = Modifier.appear(index + 1).padding(start = 16.dp, end = 16.dp, top = top)
             when (section) {
                 HomeSection.QUICK_ACTIONS -> {
                     QuickActions(state = state, onQuickAction = onQuickAction, modifier = place)
@@ -226,12 +230,14 @@ fun HomeScreen(
                 }
 
                 HomeSection.RECENT_TRANSFERS -> {
-                    if (state.transfers.isNotEmpty()) RecentTransfers(state = state, onOpen = onOpenTransfer)
+                    if (state.transfers.isNotEmpty()) {
+                        RecentTransfers(state, onOpen = onOpenTransfer, modifier = Modifier.appear(index + 1))
+                    }
                 }
             }
             afterTransfers = section == HomeSection.RECENT_TRANSFERS && state.transfers.isNotEmpty()
         }
-        Spacer(Modifier.height(16.dp))
+        BottomBarSpacer()
     }
 }
 
@@ -325,19 +331,6 @@ internal val QuickAction.title: Int
             QuickAction.CAMERA -> R.string.action_camera
         }
 
-/** Background and icon colour of an action's tile. */
-@Composable
-private fun QuickAction.colors(): Pair<Color, Color> {
-    val colors = MaterialTheme.colorScheme
-    val extended = FenpoTheme.extendedColors
-    return when (this) {
-        QuickAction.SEND_CLIPBOARD -> colors.primary to colors.onPrimary
-        QuickAction.PASTE_FROM_PC -> colors.tertiary to colors.onTertiary
-        QuickAction.SEND_PHOTOS -> extended.success to extended.onSuccess
-        QuickAction.CAMERA -> colors.inverseSurface to colors.inverseOnSurface
-    }
-}
-
 @Composable
 private fun QuickActionTile(
     action: QuickAction,
@@ -345,19 +338,13 @@ private fun QuickActionTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        modifier =
-            modifier
-                // At least the design's 104 dp, taller when the font is (Samsung's is): device test, 16 October.
-                .heightIn(min = 104.dp)
-                .fillMaxHeight()
-                .clip(RoundedCornerShape(24.dp))
-                .clickable(onClick = onClick),
-        color = FenpoTheme.extendedColors.card,
+    FenpoCard(
+        // At least the design's 104 dp, taller when the font is (Samsung's is): device test, 16 October.
+        modifier = modifier.heightIn(min = 104.dp).fillMaxHeight(),
+        onClick = onClick,
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            val (container, content) = action.colors()
-            IconTile(icon = action.icon, containerColor = container, contentColor = content)
+            IconTile(action.icon)
             Column {
                 Text(text = stringResource(action.title), style = MaterialTheme.typography.titleMedium)
                 Text(
@@ -386,20 +373,13 @@ private fun MirroringRow(
         } else {
             apps
         }
-    FenpoCard(modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).clickable(onClick = onClick)) {
+    FenpoCard(modifier = modifier.fillMaxWidth(), onClick = onClick) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Surface(
-                modifier = Modifier.size(40.dp),
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            ) {
-                Icon(painterResource(FenpoIcons.Bell), contentDescription = null, modifier = Modifier.padding(8.dp))
-            }
+            IconTile(FenpoIcons.Bell)
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = stringResource(R.string.mirroring_title), style = MaterialTheme.typography.titleMedium)
                 Text(
@@ -421,12 +401,15 @@ private fun MirroringRow(
 private fun RecentTransfers(
     state: HomeUiState,
     onOpen: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    SectionLabel(stringResource(R.string.recent_transfers))
-    FenpoCard(modifier = Modifier.padding(horizontal = 16.dp)) {
-        state.transfers.forEachIndexed { index, item ->
-            if (index > 0) RowDivider()
-            TransferRow(item = item, state = state, onOpen = onOpen)
+    Column(modifier) {
+        SectionLabel(stringResource(R.string.recent_transfers))
+        FenpoCard(modifier = Modifier.padding(horizontal = 16.dp)) {
+            state.transfers.forEachIndexed { index, item ->
+                if (index > 0) RowDivider()
+                TransferRow(item = item, state = state, onOpen = onOpen)
+            }
         }
     }
 }

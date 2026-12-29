@@ -1,6 +1,7 @@
 package com.fenpo.android.feature.settings
 
 import android.text.format.DateFormat
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -44,6 +45,7 @@ import com.fenpo.android.core.data.notifications.NotificationApp
 import com.fenpo.android.core.data.notifications.NotificationAppSettings
 import com.fenpo.android.core.data.notifications.NotificationAppsRepository
 import com.fenpo.android.core.data.notifications.QuietHours
+import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.FenpoListRow
 import com.fenpo.android.core.designsystem.component.FenpoSubTopBar
 import com.fenpo.android.core.designsystem.component.FileTypeBadge
@@ -149,24 +151,29 @@ fun NotificationAppsScreen(
     var rulesOf by rememberSaveable { mutableStateOf(openRules) }
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         FenpoSubTopBar(title = stringResource(R.string.notification_apps_title), onBack = onBack)
-        SwitchRow(
-            title = stringResource(R.string.notification_apps_new),
-            supporting = stringResource(R.string.notification_apps_new_summary),
-            checked = settings.mirrorNewApps,
-            onChange = onMirrorNewApps,
-        )
-        QuietHoursRows(settings.quietHours, onQuietHours)
-        if (settings.apps.isEmpty()) {
-            Text(
-                text = stringResource(R.string.notification_apps_empty),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        FenpoCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            SwitchRow(
+                title = stringResource(R.string.notification_apps_new),
+                supporting = stringResource(R.string.notification_apps_new_summary),
+                checked = settings.mirrorNewApps,
+                onChange = onMirrorNewApps,
             )
-        }
-        settings.apps.forEach { app ->
             RowDivider()
-            AppRow(app, onAppEnable, onOpen = { rulesOf = app.appId })
+            QuietHoursRows(settings.quietHours, onQuietHours)
+        }
+        FenpoCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth()) {
+            if (settings.apps.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.notification_apps_empty),
+                    modifier = Modifier.padding(16.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            settings.apps.forEachIndexed { index, app ->
+                if (index > 0) RowDivider()
+                AppRow(app, onAppEnable, onOpen = { rulesOf = app.appId })
+            }
         }
         NoteBox(
             text = stringResource(R.string.notification_apps_otp_note),
@@ -196,7 +203,7 @@ private fun ColumnScope.QuietHoursRows(
         checked = quietHours.enabled,
         onChange = { onChange(quietHours.copy(enabled = it)) },
     )
-    if (quietHours.enabled) {
+    AnimatedVisibility(visible = quietHours.enabled) {
         Row(
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),

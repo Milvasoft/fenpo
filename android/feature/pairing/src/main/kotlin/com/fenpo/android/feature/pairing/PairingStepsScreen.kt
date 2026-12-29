@@ -10,6 +10,7 @@ import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -43,6 +44,7 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fenpo.android.core.data.permissions.AppPermission
+import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.FenpoSubTopBar
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import com.fenpo.android.core.designsystem.theme.FenpoTheme
@@ -149,7 +151,7 @@ fun PairingStepsScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 4.dp),
         ) {
-            Steps(state)
+            FenpoCard { Steps(state) }
         }
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when {
@@ -357,15 +359,17 @@ private fun Step(
 ) {
     val colors = MaterialTheme.colorScheme
     val extended = FenpoTheme.extendedColors
-    val (container, content) =
+    val (containerNow, contentNow) =
         when (status) {
             StepStatus.DONE -> extended.successContainer to extended.onSuccessContainer
             StepStatus.ACTIVE -> colors.primaryContainer to colors.onPrimaryContainer
             StepStatus.QUEUED, StepStatus.SKIPPED -> colors.surfaceContainerHighest to colors.onSurfaceVariant
             StepStatus.FAILED -> colors.errorContainer to colors.onErrorContainer
         }
+    val container by animateColorAsState(containerNow, label = "step")
+    val content by animateColorAsState(contentNow, label = "step icon")
     Row(
-        modifier = Modifier.padding(vertical = 12.dp),
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {

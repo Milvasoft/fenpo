@@ -8,9 +8,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
@@ -47,10 +49,14 @@ import com.fenpo.android.core.data.permissions.PhotoPermissions
 import com.fenpo.android.core.data.settings.AppLanguage
 import com.fenpo.android.core.data.settings.Feature
 import com.fenpo.android.core.data.settings.ThemeMode
+import com.fenpo.android.core.designsystem.component.BottomBarSpacer
+import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.FenpoListRow
 import com.fenpo.android.core.designsystem.component.FenpoRootTopBar
-import com.fenpo.android.core.designsystem.component.LeadingIcon
+import com.fenpo.android.core.designsystem.component.IconTile
+import com.fenpo.android.core.designsystem.component.RowDivider
 import com.fenpo.android.core.designsystem.component.SectionLabel
+import com.fenpo.android.core.designsystem.component.appear
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import java.util.Locale
 
@@ -186,181 +192,209 @@ fun SettingsScreen(
     ) {
         FenpoRootTopBar(title = stringResource(R.string.settings_title))
 
-        SectionLabel(stringResource(R.string.section_appearance_language))
-        Row(modifier = Modifier.padding(start = 16.dp, end = 24.dp, top = 12.dp, bottom = 4.dp)) {
-            LeadingIcon(FenpoIcons.Palette, Modifier.padding(top = 2.dp, end = 16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.appearance), style = MaterialTheme.typography.bodyLarge)
-                ThemeSelector(
-                    selected = state.themeMode,
-                    onSelect = onThemeModeChange,
-                    modifier = Modifier.padding(top = 10.dp),
+        SectionLabel(stringResource(R.string.section_appearance_language), modifier = Modifier.appear(0))
+        FenpoCard(modifier = Modifier.appear(0).padding(horizontal = 16.dp)) {
+            Row(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                IconTile(FenpoIcons.Palette)
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.appearance), style = MaterialTheme.typography.bodyLarge)
+                    ThemeSelector(
+                        selected = state.themeMode,
+                        onSelect = onThemeModeChange,
+                        modifier = Modifier.padding(top = 10.dp),
+                    )
+                }
+            }
+            RowDivider()
+            FenpoListRow(
+                title = stringResource(R.string.language),
+                supporting = languageLabel(state.language, systemLanguageName),
+                leading = { IconTile(FenpoIcons.Globe) },
+                modifier = Modifier.clickable { languageDialog = true },
+            )
+            RowDivider()
+            FenpoListRow(
+                title = stringResource(R.string.home_layout_row),
+                supporting = stringResource(R.string.home_layout_summary),
+                leading = { IconTile(FenpoIcons.House) },
+                modifier = Modifier.clickable(onClick = onOpenHomeLayout),
+            )
+        }
+
+        SectionLabel(stringResource(R.string.section_features), modifier = Modifier.appear(1))
+        val checked = state.features.notificationMirroring
+        FenpoCard(modifier = Modifier.appear(1).padding(horizontal = 16.dp)) {
+            // Tapping the row opens the app list (design: "12 uygulama seçili"); the switch turns it all off.
+            FenpoListRow(
+                title = stringResource(R.string.feature_notifications),
+                supporting =
+                    state.mirroredApps?.let {
+                        pluralStringResource(R.plurals.feature_notifications_apps, it, it)
+                    },
+                leading = { IconTile(FenpoIcons.Bell) },
+                trailing = {
+                    Switch(
+                        checked = checked,
+                        onCheckedChange = { onFeatureChange(Feature.NOTIFICATION_MIRRORING, it) },
+                    )
+                },
+                modifier = Modifier.clickable(onClick = onOpenNotificationApps),
+            )
+            RowDivider()
+            FeatureRow(
+                Feature.MESSAGE_SYNC,
+                FenpoIcons.Message,
+                R.string.feature_messages,
+                R.string.feature_messages_summary,
+                state,
+                onFeatureChange,
+            )
+            RowDivider()
+            FeatureRow(
+                Feature.CLIPBOARD_SHARING,
+                FenpoIcons.Clipboard,
+                R.string.feature_clipboard,
+                null,
+                state,
+                onFeatureChange,
+            )
+            RowDivider()
+            FeatureRow(
+                Feature.SCREENSHOT_SHARING,
+                FenpoIcons.Screenshot,
+                R.string.feature_screenshots,
+                null,
+                state,
+                onFeatureChange,
+            )
+            RowDivider()
+            FeatureRow(
+                Feature.DO_NOT_DISTURB_SYNC,
+                FenpoIcons.DoNotDisturb,
+                R.string.feature_dnd,
+                R.string.feature_dnd_summary,
+                state,
+                onFeatureChange,
+            )
+            RowDivider()
+            FeatureRow(
+                Feature.PC_NOTIFICATIONS,
+                FenpoIcons.Pc,
+                R.string.feature_pc_notifications,
+                R.string.feature_pc_notifications_summary,
+                state,
+                onFeatureChange,
+            )
+            RowDivider()
+            FeatureRow(
+                Feature.PHOTO_LIBRARY,
+                FenpoIcons.Photo,
+                R.string.feature_photos,
+                R.string.feature_photos_summary,
+                state,
+                onFeatureChange,
+            )
+            RowDivider()
+            FenpoListRow(
+                title = stringResource(R.string.photo_backup_title),
+                supporting =
+                    stringResource(
+                        if (state.photoBackup) R.string.photo_backup_on else R.string.photo_backup_off,
+                    ),
+                leading = { IconTile(FenpoIcons.Photo) },
+                modifier = Modifier.clickable(onClick = onOpenPhotoBackup),
+            )
+            RowDivider()
+            FenpoListRow(
+                title = stringResource(R.string.phone_folders_title),
+                supporting =
+                    if (state.phoneFolders == 0) {
+                        stringResource(R.string.phone_folders_none)
+                    } else {
+                        pluralStringResource(R.plurals.phone_folders_count, state.phoneFolders, state.phoneFolders)
+                    },
+                leading = { IconTile(FenpoIcons.Folder) },
+                modifier = Modifier.clickable(onClick = onOpenPhoneFolders),
+            )
+            RowDivider()
+            FenpoListRow(
+                title = stringResource(R.string.hotspot_row),
+                supporting = state.hotspotName ?: stringResource(R.string.hotspot_not_set_up),
+                leading = { IconTile(FenpoIcons.Hotspot) },
+                modifier = Modifier.clickable(onClick = onOpenHotspot),
+            )
+            RowDivider()
+            // Control from the PC uses an accessibility service; its prominent disclosure opens from here as well as from
+            // a PC's screen request, so it can be read without a PC (Google Play rejected 1.0.1 for not finding it).
+            FenpoListRow(
+                title = stringResource(R.string.pc_control_row),
+                supporting = stringResource(R.string.pc_control_summary),
+                leading = { IconTile(FenpoIcons.Pc) },
+                modifier = Modifier.clickable(onClick = onOpenPcControl),
+            )
+        }
+
+        SectionLabel(stringResource(R.string.section_permissions), modifier = Modifier.appear(2))
+        FenpoCard(modifier = Modifier.appear(2).padding(horizontal = 16.dp)) {
+            FenpoListRow(
+                title = stringResource(R.string.permissions),
+                supporting =
+                    if (state.missingPermissions == 0) {
+                        stringResource(R.string.permissions_all_granted)
+                    } else {
+                        pluralStringResource(
+                            R.plurals.permissions_missing,
+                            state.missingPermissions,
+                            state.missingPermissions,
+                        )
+                    },
+                leading = { IconTile(FenpoIcons.Info) },
+                trailing = {
+                    if (state.missingPermissions > 0) {
+                        Badge(
+                            containerColor = MaterialTheme.colorScheme.error,
+                        ) { Text(state.missingPermissions.toString()) }
+                    }
+                },
+                modifier = Modifier.clickable(onClick = onOpenPermissions),
+            )
+        }
+
+        if (state.pcName != null) {
+            SectionLabel(stringResource(R.string.section_pc), modifier = Modifier.appear(3))
+            FenpoCard(modifier = Modifier.appear(3).padding(horizontal = 16.dp)) {
+                FenpoListRow(
+                    title = stringResource(R.string.disconnect_alert),
+                    supporting = disconnectAlertText(state.disconnectAlertMinutes),
+                    leading = { IconTile(FenpoIcons.Bell) },
+                    modifier = Modifier.clickable { alertDialog = true },
+                )
+                FenpoListRow(
+                    title = stringResource(R.string.forget_pc),
+                    supporting = state.pcName,
+                    leading = { IconTile(FenpoIcons.Pc) },
+                    modifier = Modifier.clickable { forgetDialog = true },
                 )
             }
         }
-        FenpoListRow(
-            title = stringResource(R.string.language),
-            supporting = languageLabel(state.language, systemLanguageName),
-            leading = { LeadingIcon(FenpoIcons.Globe) },
-            modifier = Modifier.clickable { languageDialog = true },
-        )
-        FenpoListRow(
-            title = stringResource(R.string.home_layout_row),
-            supporting = stringResource(R.string.home_layout_summary),
-            leading = { LeadingIcon(FenpoIcons.House) },
-            modifier = Modifier.clickable(onClick = onOpenHomeLayout),
-        )
 
-        SectionLabel(stringResource(R.string.section_features))
-        // Tapping the row opens the app list (design: "12 uygulama seçili"); the switch turns it all off.
-        val checked = state.features.notificationMirroring
-        FenpoListRow(
-            title = stringResource(R.string.feature_notifications),
-            supporting =
-                state.mirroredApps?.let {
-                    pluralStringResource(R.plurals.feature_notifications_apps, it, it)
-                },
-            leading = { LeadingIcon(FenpoIcons.Bell) },
-            trailing = {
-                Switch(
-                    checked = checked,
-                    onCheckedChange = { onFeatureChange(Feature.NOTIFICATION_MIRRORING, it) },
-                )
-            },
-            modifier = Modifier.clickable(onClick = onOpenNotificationApps),
-        )
-        FeatureRow(
-            Feature.MESSAGE_SYNC,
-            FenpoIcons.Message,
-            R.string.feature_messages,
-            R.string.feature_messages_summary,
-            state,
-            onFeatureChange,
-        )
-        FeatureRow(
-            Feature.CLIPBOARD_SHARING,
-            FenpoIcons.Clipboard,
-            R.string.feature_clipboard,
-            null,
-            state,
-            onFeatureChange,
-        )
-        FeatureRow(
-            Feature.SCREENSHOT_SHARING,
-            FenpoIcons.Screenshot,
-            R.string.feature_screenshots,
-            null,
-            state,
-            onFeatureChange,
-        )
-        FeatureRow(
-            Feature.DO_NOT_DISTURB_SYNC,
-            FenpoIcons.DoNotDisturb,
-            R.string.feature_dnd,
-            R.string.feature_dnd_summary,
-            state,
-            onFeatureChange,
-        )
-        FeatureRow(
-            Feature.PC_NOTIFICATIONS,
-            FenpoIcons.Pc,
-            R.string.feature_pc_notifications,
-            R.string.feature_pc_notifications_summary,
-            state,
-            onFeatureChange,
-        )
-        FeatureRow(
-            Feature.PHOTO_LIBRARY,
-            FenpoIcons.Photo,
-            R.string.feature_photos,
-            R.string.feature_photos_summary,
-            state,
-            onFeatureChange,
-        )
-        FenpoListRow(
-            title = stringResource(R.string.photo_backup_title),
-            supporting = stringResource(if (state.photoBackup) R.string.photo_backup_on else R.string.photo_backup_off),
-            leading = { LeadingIcon(FenpoIcons.Photo) },
-            modifier = Modifier.clickable(onClick = onOpenPhotoBackup),
-        )
-        FenpoListRow(
-            title = stringResource(R.string.phone_folders_title),
-            supporting =
-                if (state.phoneFolders == 0) {
-                    stringResource(R.string.phone_folders_none)
-                } else {
-                    pluralStringResource(R.plurals.phone_folders_count, state.phoneFolders, state.phoneFolders)
-                },
-            leading = { LeadingIcon(FenpoIcons.Folder) },
-            modifier = Modifier.clickable(onClick = onOpenPhoneFolders),
-        )
-        FenpoListRow(
-            title = stringResource(R.string.hotspot_row),
-            supporting = state.hotspotName ?: stringResource(R.string.hotspot_not_set_up),
-            leading = { LeadingIcon(FenpoIcons.Hotspot) },
-            modifier = Modifier.clickable(onClick = onOpenHotspot),
-        )
-        // Control from the PC uses an accessibility service; its prominent disclosure opens from here as well as from
-        // a PC's screen request, so it can be read without a PC (Google Play rejected 1.0.1 for not finding it).
-        FenpoListRow(
-            title = stringResource(R.string.pc_control_row),
-            supporting = stringResource(R.string.pc_control_summary),
-            leading = { LeadingIcon(FenpoIcons.Pc) },
-            modifier = Modifier.clickable(onClick = onOpenPcControl),
-        )
-
-        SectionLabel(stringResource(R.string.section_permissions))
-        FenpoListRow(
-            title = stringResource(R.string.permissions),
-            supporting =
-                if (state.missingPermissions == 0) {
-                    stringResource(R.string.permissions_all_granted)
-                } else {
-                    pluralStringResource(
-                        R.plurals.permissions_missing,
-                        state.missingPermissions,
-                        state.missingPermissions,
-                    )
-                },
-            leading = { LeadingIcon(FenpoIcons.Info) },
-            trailing = {
-                if (state.missingPermissions > 0) {
-                    Badge(
-                        containerColor = MaterialTheme.colorScheme.error,
-                    ) { Text(state.missingPermissions.toString()) }
-                }
-            },
-            modifier = Modifier.clickable(onClick = onOpenPermissions),
-        )
-
-        if (state.pcName != null) {
-            SectionLabel(stringResource(R.string.section_pc))
+        SectionLabel(stringResource(R.string.section_help), modifier = Modifier.appear(4))
+        FenpoCard(modifier = Modifier.appear(4).padding(horizontal = 16.dp)) {
             FenpoListRow(
-                title = stringResource(R.string.disconnect_alert),
-                supporting = disconnectAlertText(state.disconnectAlertMinutes),
-                leading = { LeadingIcon(FenpoIcons.Bell) },
-                modifier = Modifier.clickable { alertDialog = true },
+                title = stringResource(R.string.report_title),
+                supporting = stringResource(R.string.report_summary),
+                leading = { IconTile(FenpoIcons.Info) },
+                modifier = Modifier.clickable(onClick = onOpenReport),
             )
+            RowDivider()
             FenpoListRow(
-                title = stringResource(R.string.forget_pc),
-                supporting = state.pcName,
-                leading = { LeadingIcon(FenpoIcons.Pc) },
-                modifier = Modifier.clickable { forgetDialog = true },
+                title = stringResource(R.string.news_title),
+                leading = { IconTile(FenpoIcons.Plus) },
+                modifier = Modifier.clickable(onClick = onOpenNews),
             )
         }
-
-        SectionLabel(stringResource(R.string.section_help))
-        FenpoListRow(
-            title = stringResource(R.string.report_title),
-            supporting = stringResource(R.string.report_summary),
-            leading = { LeadingIcon(FenpoIcons.Info) },
-            modifier = Modifier.clickable(onClick = onOpenReport),
-        )
-        FenpoListRow(
-            title = stringResource(R.string.news_title),
-            leading = { LeadingIcon(FenpoIcons.Plus) },
-            modifier = Modifier.clickable(onClick = onOpenNews),
-        )
+        BottomBarSpacer()
     }
 
     if (alertDialog) {
@@ -472,7 +506,7 @@ private fun FeatureRow(
     FenpoListRow(
         title = stringResource(title),
         supporting = summary?.let { stringResource(it) },
-        leading = { LeadingIcon(icon) },
+        leading = { IconTile(icon) },
         trailing = { Switch(checked = checked, onCheckedChange = null) },
         modifier =
             Modifier.selectable(selected = checked, role = Role.Switch) { onFeatureChange(feature, !checked) },

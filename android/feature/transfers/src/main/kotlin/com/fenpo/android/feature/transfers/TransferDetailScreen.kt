@@ -15,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -152,11 +151,7 @@ fun TransferDetailScreen(
                 leading = { TransferBadge(fileName) },
             )
             if (active != null) {
-                val fraction = if (active.totalBytes > 0) active.bytesDone.toFloat() / active.totalBytes else 0f
-                LinearProgressIndicator(
-                    progress = { fraction },
-                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 24.dp, bottom = 16.dp),
-                )
+                TransferProgress(active, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp))
             }
         }
         FenpoCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {

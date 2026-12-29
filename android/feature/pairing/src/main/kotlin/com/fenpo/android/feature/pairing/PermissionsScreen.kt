@@ -11,6 +11,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,6 +27,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -44,10 +46,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fenpo.android.core.connection.notifications.FenpoNotificationListener
 import com.fenpo.android.core.data.permissions.AppPermission
 import com.fenpo.android.core.data.permissions.AutoStart
+import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.FenpoListRow
 import com.fenpo.android.core.designsystem.component.FenpoSubTopBar
-import com.fenpo.android.core.designsystem.component.LeadingIcon
+import com.fenpo.android.core.designsystem.component.IconTile
 import com.fenpo.android.core.designsystem.component.NoteBox
+import com.fenpo.android.core.designsystem.component.RowDivider
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import com.fenpo.android.core.designsystem.theme.FenpoTheme
 
@@ -159,38 +163,47 @@ fun PermissionsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            val ready by animateFloatAsState(
+                targetValue = if (items.isEmpty()) 0f else granted / items.size.toFloat(),
+                animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+                label = "ready",
+            )
             LinearProgressIndicator(
-                progress = { if (items.isEmpty()) 0f else granted / items.size.toFloat() },
+                progress = { ready },
                 modifier = Modifier.fillMaxWidth(),
                 drawStopIndicator = {},
             )
         }
-        items.forEach { item ->
-            val text = item.permission.text()
-            FenpoListRow(
-                title = stringResource(text.title),
-                supporting =
-                    stringResource(
-                        if (item.stopped) R.string.permission_notification_access_stopped else text.summary,
-                    ),
-                leading = { LeadingIcon(text.icon) },
-                trailing = {
-                    if (item.granted && !item.stopped) {
-                        Granted()
-                    } else {
-                        val action = if (item.stopped) R.string.permission_restart else text.action
-                        FixButton(action) { onFix(item.permission) }
-                    }
-                },
-            )
-        }
-        if (autoStartBrand != null) {
-            FenpoListRow(
-                title = stringResource(R.string.permission_auto_start),
-                supporting = stringResource(R.string.permission_auto_start_summary, autoStartBrand),
-                leading = { LeadingIcon(FenpoIcons.Play) },
-                trailing = { FixButton(R.string.permission_open, onOpenAutoStart) },
-            )
+        FenpoCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            items.forEachIndexed { index, item ->
+                if (index > 0) RowDivider()
+                val text = item.permission.text()
+                FenpoListRow(
+                    title = stringResource(text.title),
+                    supporting =
+                        stringResource(
+                            if (item.stopped) R.string.permission_notification_access_stopped else text.summary,
+                        ),
+                    leading = { IconTile(text.icon) },
+                    trailing = {
+                        if (item.granted && !item.stopped) {
+                            Granted()
+                        } else {
+                            val action = if (item.stopped) R.string.permission_restart else text.action
+                            FixButton(action) { onFix(item.permission) }
+                        }
+                    },
+                )
+            }
+            if (autoStartBrand != null) {
+                RowDivider()
+                FenpoListRow(
+                    title = stringResource(R.string.permission_auto_start),
+                    supporting = stringResource(R.string.permission_auto_start_summary, autoStartBrand),
+                    leading = { IconTile(FenpoIcons.Play) },
+                    trailing = { FixButton(R.string.permission_open, onOpenAutoStart) },
+                )
+            }
         }
         if (items.any { it.permission == AppPermission.NOTIFICATION_ACCESS && !it.granted }) {
             NoteBox(

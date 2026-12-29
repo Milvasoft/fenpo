@@ -32,7 +32,7 @@ import com.fenpo.android.core.connection.commands.PcCommands
 import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.FenpoListRow
 import com.fenpo.android.core.designsystem.component.FenpoSubTopBar
-import com.fenpo.android.core.designsystem.component.LeadingIcon
+import com.fenpo.android.core.designsystem.component.IconTile
 import com.fenpo.android.core.designsystem.component.NoteBox
 import com.fenpo.android.core.designsystem.component.RowDivider
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
@@ -190,7 +190,7 @@ private fun Commands(
             FenpoListRow(
                 title = command.name,
                 supporting = if (command.confirm) stringResource(R.string.commands_asks) else null,
-                leading = { LeadingIcon(FenpoIcons.Play) },
+                leading = { IconTile(FenpoIcons.Play) },
                 modifier = Modifier.clickable { onClick(command) },
             )
         }

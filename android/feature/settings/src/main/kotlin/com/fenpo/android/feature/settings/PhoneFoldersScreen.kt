@@ -5,6 +5,7 @@ import android.net.Uri
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -16,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -31,9 +33,10 @@ import com.fenpo.android.core.connection.PcMessenger
 import com.fenpo.android.core.connection.phonefolders.PhoneFolders
 import com.fenpo.android.core.connection.phonefolders.PickedFolder
 import com.fenpo.android.core.data.phonefolders.PhoneFoldersRepository
+import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.FenpoListRow
 import com.fenpo.android.core.designsystem.component.FenpoSubTopBar
-import com.fenpo.android.core.designsystem.component.LeadingIcon
+import com.fenpo.android.core.designsystem.component.IconTile
 import com.fenpo.android.core.designsystem.component.NoteBox
 import com.fenpo.android.core.designsystem.component.RowDivider
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
@@ -149,39 +152,33 @@ fun PhoneFoldersScreen(
 ) {
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         FenpoSubTopBar(title = stringResource(R.string.phone_folders_title), onBack = onBack)
-        if (state.folders.isEmpty()) {
-            Text(
-                text = stringResource(R.string.phone_folders_empty),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        FenpoCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).animateContentSize()) {
+            if (state.folders.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.phone_folders_empty),
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            state.folders.forEach { folder ->
+                key(folder.uri) {
+                    FolderRow(folder, onRemove)
+                    RowDivider()
+                }
+            }
+            Button(onClick = onAdd, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Text(stringResource(R.string.phone_folders_add))
+            }
+        }
+        FenpoCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+            SwitchRow(
+                title = stringResource(R.string.phone_folders_changes),
+                supporting = stringResource(R.string.phone_folders_changes_summary),
+                checked = state.changes,
+                onChange = onChanges,
             )
         }
-        state.folders.forEach { folder ->
-            val name = folder.name ?: stringResource(R.string.phone_folders_gone)
-            val remove = stringResource(R.string.phone_folders_remove_named, name)
-            FenpoListRow(
-                title = name,
-                supporting = if (folder.name == null) stringResource(R.string.phone_folders_gone_summary) else null,
-                leading = { LeadingIcon(FenpoIcons.Folder) },
-                trailing = {
-                    TextButton(
-                        onClick = { onRemove(folder.uri) },
-                        modifier = Modifier.semantics { contentDescription = remove },
-                    ) { Text(stringResource(R.string.phone_folders_remove)) }
-                },
-            )
-        }
-        Button(onClick = onAdd, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Text(stringResource(R.string.phone_folders_add))
-        }
-        RowDivider()
-        SwitchRow(
-            title = stringResource(R.string.phone_folders_changes),
-            supporting = stringResource(R.string.phone_folders_changes_summary),
-            checked = state.changes,
-            onChange = onChanges,
-        )
         if (state.pcTooOld) {
             NoteBox(
                 text = stringResource(R.string.phone_folders_pc_too_old),
@@ -196,4 +193,24 @@ fun PhoneFoldersScreen(
             emphasized = false,
         )
     }
+}
+
+@Composable
+private fun FolderRow(
+    folder: PickedFolder,
+    onRemove: (String) -> Unit,
+) {
+    val name = folder.name ?: stringResource(R.string.phone_folders_gone)
+    val remove = stringResource(R.string.phone_folders_remove_named, name)
+    FenpoListRow(
+        title = name,
+        supporting = if (folder.name == null) stringResource(R.string.phone_folders_gone_summary) else null,
+        leading = { IconTile(FenpoIcons.Folder) },
+        trailing = {
+            TextButton(
+                onClick = { onRemove(folder.uri) },
+                modifier = Modifier.semantics { contentDescription = remove },
+            ) { Text(stringResource(R.string.phone_folders_remove)) }
+        },
+    )
 }

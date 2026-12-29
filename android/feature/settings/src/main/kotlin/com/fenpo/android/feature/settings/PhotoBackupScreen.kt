@@ -2,6 +2,7 @@ package com.fenpo.android.feature.settings
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -32,6 +33,7 @@ import com.fenpo.android.core.connection.photos.PhotoBackupStatus
 import com.fenpo.android.core.data.permissions.PhotoLibraryAccess
 import com.fenpo.android.core.data.permissions.PhotoPermissions
 import com.fenpo.android.core.data.photobackup.PhotoBackupRepository
+import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.FenpoSubTopBar
 import com.fenpo.android.core.designsystem.component.NoteBox
 import com.fenpo.android.core.designsystem.component.RowDivider
@@ -155,32 +157,36 @@ fun PhotoBackupScreen(
     val on = state.enabled && access != PhotoLibraryAccess.DENIED
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         FenpoSubTopBar(title = stringResource(R.string.photo_backup_title), onBack = onBack)
-        SwitchRow(
-            title = stringResource(R.string.photo_backup_switch),
-            supporting = stringResource(R.string.photo_backup_switch_summary),
-            checked = on,
-            onChange = onEnable,
-        )
-        RowDivider()
-        SwitchRow(
-            title = stringResource(R.string.photo_backup_videos),
-            supporting = stringResource(R.string.photo_backup_videos_summary),
-            checked = state.videos,
-            onChange = onVideos,
-        )
-        if (on) {
-            Text(
-                text = statusText(state),
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
+        FenpoCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            SwitchRow(
+                title = stringResource(R.string.photo_backup_switch),
+                supporting = stringResource(R.string.photo_backup_switch_summary),
+                checked = on,
+                onChange = onEnable,
             )
-            if (access == PhotoLibraryAccess.LIMITED) {
-                NoteBox(
-                    text = stringResource(R.string.photo_backup_limited),
-                    icon = FenpoIcons.Info,
+            RowDivider()
+            SwitchRow(
+                title = stringResource(R.string.photo_backup_videos),
+                supporting = stringResource(R.string.photo_backup_videos_summary),
+                checked = state.videos,
+                onChange = onVideos,
+            )
+        }
+        AnimatedVisibility(visible = on) {
+            Column {
+                Text(
+                    text = statusText(state),
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
                 )
+                if (access == PhotoLibraryAccess.LIMITED) {
+                    NoteBox(
+                        text = stringResource(R.string.photo_backup_limited),
+                        icon = FenpoIcons.Info,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+                    )
+                }
             }
         }
         NoteBox(

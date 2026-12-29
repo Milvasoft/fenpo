@@ -1,5 +1,10 @@
 package com.fenpo.android.feature.home
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fenpo.android.core.connection.VersionGap
 import com.fenpo.android.core.data.settings.HomeLayout
@@ -7,6 +12,10 @@ import com.fenpo.android.core.data.settings.HomeSection
 import com.fenpo.android.core.data.settings.QuickAction
 import com.fenpo.android.core.data.settings.move
 import com.fenpo.android.core.data.settings.show
+import com.fenpo.android.core.designsystem.component.BottomBarItem
+import com.fenpo.android.core.designsystem.component.FenpoBottomBar
+import com.fenpo.android.core.designsystem.component.LocalBottomBarSpace
+import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import com.fenpo.android.core.testing.captureScreenVariants
 import com.fenpo.protocol.v1.MediaState
 import com.fenpo.protocol.v1.PcCommand
@@ -55,6 +64,27 @@ class HomeScreenshotTest {
     fun homePaired() =
         captureScreenVariants("home_paired") {
             HomeScreen(state = paired, onPair = {}, onOpenNotificationSettings = {})
+        }
+
+    /** As in the app: the floating bar over the end of the page, which can be scrolled above it. */
+    @Test
+    fun homeWithBar() =
+        captureScreenVariants("home_with_bar") {
+            CompositionLocalProvider(LocalBottomBarSpace provides 82.dp) {
+                HomeScreen(state = paired, onPair = {}, onOpenNotificationSettings = {})
+            }
+            FenpoBottomBar(
+                items =
+                    listOf(
+                        BottomBarItem(FenpoIcons.House, "Fenpo"),
+                        BottomBarItem(FenpoIcons.Arrows, "Aktarımlar"),
+                        BottomBarItem(FenpoIcons.Pc, "PC"),
+                        BottomBarItem(FenpoIcons.Gear, "Ayarlar"),
+                    ),
+                selected = 0,
+                onSelect = {},
+                modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 12.dp),
+            )
         }
 
     /** Transfers first, a shortcut and the notification row hidden. */

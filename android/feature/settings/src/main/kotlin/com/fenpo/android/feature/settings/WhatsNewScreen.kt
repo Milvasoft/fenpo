@@ -17,9 +17,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation3.runtime.NavKey
 import com.fenpo.android.core.data.entitlements.InstallRecord
+import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.FenpoListRow
 import com.fenpo.android.core.designsystem.component.FenpoSubTopBar
-import com.fenpo.android.core.designsystem.component.LeadingIcon
+import com.fenpo.android.core.designsystem.component.IconTile
+import com.fenpo.android.core.designsystem.component.RowDivider
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -73,12 +75,15 @@ fun WhatsNewScreen(
 ) {
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         FenpoSubTopBar(title = stringResource(R.string.news_title), onBack = onBack)
-        NEWS.forEach { (icon, title, text) ->
-            FenpoListRow(
-                title = stringResource(title),
-                supporting = stringResource(text),
-                leading = { LeadingIcon(icon) },
-            )
+        FenpoCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            NEWS.forEachIndexed { index, (icon, title, text) ->
+                if (index > 0) RowDivider()
+                FenpoListRow(
+                    title = stringResource(title),
+                    supporting = stringResource(text),
+                    leading = { IconTile(icon) },
+                )
+            }
         }
         Text(
             text = stringResource(R.string.news_pc_note),
