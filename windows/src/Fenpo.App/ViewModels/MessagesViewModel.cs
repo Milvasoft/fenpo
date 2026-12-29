@@ -29,7 +29,7 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private readonly DispatcherQueueTimer _reload;
     private readonly DispatcherQueueTimer _retry;
-    private readonly Task _firstLoad;
+    private readonly TaskCompletionSource _firstLoad = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly HashSet<string> _lookedUp = [];
     private List<PhoneMessage> _messages = [];
 
@@ -70,7 +70,7 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
         _notifications.Changed += OnContactsChanged;
         ApplyAvailability(_source.Availability);
         RetryIfSeen();
-        _firstLoad = LoadAsync();
+        _ = LoadFirstAsync();
     }
 
     /// <summary>Gets the conversations, newest first.</summary>
@@ -247,7 +247,7 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
     /// <returns>False when there is no conversation with that person.</returns>
     public async Task<bool> OpenAsync(string name, string number)
     {
-        await _firstLoad;
+        await _firstLoad.Task;
         var found = (number.Length > 0 ? Conversations.FirstOrDefault(c => PhoneNumbers.Normalize(c.Conversation.Address) == number) : null) ?? Conversations.FirstOrDefault(c => c.Name == name);
         Selected = found ?? Selected;
         return found is not null;
@@ -297,6 +297,18 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
         };
     }
 
+    private async Task LoadFirstAsync()
+    {
+        try
+        {
+            await LoadAsync();
+        }
+        finally
+        {
+            _firstLoad.TrySetResult();
+        }
+    }
+
     private async Task LoadAsync()
     {
         if (_source.Availability != MessagesAvailability.Ready)
@@ -311,6 +323,9 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
         _messages = [.. inbox, .. sent, .. local];
         Rebuild();
         IsLoaded = true;
+
+        // Names and numbers take a while longer; a conversation can be opened now.
+        _firstLoad.TrySetResult();
         await LearnContactsAsync();
     }
 

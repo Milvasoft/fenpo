@@ -168,6 +168,6 @@ public sealed class SearchService(
     private static string OneLine(string text)
     {
         var line = text.ReplaceLineEndings(" ").Trim();
-        return line.Length > 200 ? line[..200] : line;
+        return line.Length <= 200 ? line : line[..(char.IsHighSurrogate(line[199]) ? 199 : 200)];
     }
 }

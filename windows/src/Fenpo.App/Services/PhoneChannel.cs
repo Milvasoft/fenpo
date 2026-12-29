@@ -352,6 +352,23 @@ public sealed class PhoneChannel(
     }
 
     /// <summary>
+    /// Gets a value indicating whether a phone, in use or not, is on Wi‑Fi.
+    /// </summary>
+    /// <param name="deviceId">Phone id.</param>
+    /// <returns>True while it is.</returns>
+    public bool IsOnWifi(string deviceId) => _wifiHellos.ContainsKey(deviceId);
+
+    /// <summary>
+    /// Sends a message over Wi‑Fi to a certain phone: a transfer is reported to the phone it came from, also when the
+    /// other one is in use.
+    /// </summary>
+    /// <param name="deviceId">Phone id.</param>
+    /// <param name="envelope">Message.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>False when that phone is not on Wi‑Fi.</returns>
+    public Task<bool> SendOverWifiToAsync(string deviceId, Envelope envelope, CancellationToken cancellationToken = default) => Phone?.DeviceId == deviceId ? SendOverWifiAsync(envelope, cancellationToken) : _wifi.SendAsync(deviceId, envelope, cancellationToken);
+
+    /// <summary>
     /// Sends a message to every phone that is on Wi‑Fi now, without asking one to come there.
     /// </summary>
     /// <param name="envelope">Message.</param>

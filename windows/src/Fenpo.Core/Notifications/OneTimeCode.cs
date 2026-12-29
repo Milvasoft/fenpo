@@ -40,7 +40,7 @@ public static partial class OneTimeCode
             var distance = words.Count == 0 ? _reach : words.Min(w => Distance(w, match));
 
             // "Your 2026 report" next to a real code: years lose.
-            if (match.Length == 4 && int.Parse(match.ValueSpan, CultureInfo.InvariantCulture) is >= 1990 and <= 2099)
+            if (match.Length == 4 && int.TryParse(match.ValueSpan, CultureInfo.InvariantCulture, out var year) && year is >= 1990 and <= 2099)
             {
                 distance += _reach / 2;
             }

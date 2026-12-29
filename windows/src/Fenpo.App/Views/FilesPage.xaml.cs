@@ -113,7 +113,7 @@ public sealed partial class FilesPage : Page
 
     private void OnDragOver(object sender, DragEventArgs e)
     {
-        if (ViewModel.AppConnected && e.DataView.Contains(StandardDataFormats.StorageItems))
+        if (e.DataView.Contains(StandardDataFormats.StorageItems))
         {
             e.AcceptedOperation = DataPackageOperation.Copy;
         }

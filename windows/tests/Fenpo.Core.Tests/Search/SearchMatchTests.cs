@@ -47,6 +47,9 @@ public sealed class SearchMatchTests
         Assert.Equal("Mesaj 49", found[1].Detail);
     }
 
+    [Fact]
+    public void HalfAnEmojiIsNoProblem() => Assert.Single(SearchMatch.Find("selam", [new(SearchGroup.Message, "Ayşe", "Selam \ud83d")]));
+
     [Theory]
     [InlineData("0532111", true)]
     [InlineData("532111", true)]

@@ -88,6 +88,8 @@ public static class SearchMatch
     /// <returns>Letters and digits separated by single spaces.</returns>
     public static string Fold(string text)
     {
+        // Half an emoji, as a cut message has it, cannot be normalized.
+        text = text.Any(char.IsSurrogate) ? string.Concat(text.EnumerateRunes()) : text;
         var folded = new StringBuilder(text.Length);
 
         foreach (var c in text.Normalize(NormalizationForm.FormKD))

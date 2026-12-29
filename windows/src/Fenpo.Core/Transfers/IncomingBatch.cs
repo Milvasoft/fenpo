@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Security.Cryptography;
 using TransferFile = Fenpo.Protocol.V1.FileInfo;
 
@@ -14,7 +15,6 @@ public sealed class IncomingBatch : IDisposable
     private readonly IReadOnlyList<TransferFile> _files;
     private readonly string _folder;
     private readonly List<string> _saved = [];
-    private readonly byte[] _buffer = new byte[_bufferSize];
     private string? _partial;
     private ulong _inFile;
     private ulong _before;
@@ -59,15 +59,35 @@ public sealed class IncomingBatch : IDisposable
     /// <exception cref="InvalidDataException">A file did not check out or could not be written; going on is of no use.</exception>
     public async Task ReceiveAsync(Stream source, Action<ulong> progress, CancellationToken cancellationToken = default)
     {
-        Directory.CreateDirectory(_folder);
-
-        while (_saved.Count < _files.Count)
+        try
         {
-            var file = _files[_saved.Count];
-            _partial ??= IncomingFileNames.Unique(_folder, IncomingFileNames.Safe(file.Name)) + ".fenpo-part";
-            _hash ??= IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-            await ReceiveFileAsync(source, file, _partial, _hash, progress, cancellationToken);
-            Complete(file, _partial, _hash);
+            Directory.CreateDirectory(_folder);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // A drive that is not there is no broken connection.
+            throw new InvalidDataException($"{_folder} cannot be used: {exception.Message}", exception);
+        }
+
+        // Not kept with the batch: finished ones stay in memory for a while.
+        var buffer = ArrayPool<byte>.Shared.Rent(_bufferSize);
+
+        try
+        {
+            while (_saved.Count < _files.Count)
+            {
+                var file = _files[_saved.Count];
+
+                // Its own name, so another transfer of a file with the same name never writes into this one.
+                _partial ??= $"{IncomingFileNames.Unique(_folder, IncomingFileNames.Safe(file.Name))}.{Guid.NewGuid().ToString("N")[..8]}.fenpo-part";
+                _hash ??= IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+                await ReceiveFileAsync(source, file, _partial, _hash, buffer, progress, cancellationToken);
+                Complete(file, _partial, _hash);
+            }
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer);
         }
     }
 
@@ -97,13 +117,21 @@ public sealed class IncomingBatch : IDisposable
     /// <inheritdoc/>
     public void Dispose() => _hash?.Dispose();
 
-    private async Task ReceiveFileAsync(Stream source, TransferFile file, string partial, IncrementalHash hash, Action<ulong> progress, CancellationToken cancellationToken)
+    private async Task ReceiveFileAsync(Stream source, TransferFile file, string partial, IncrementalHash hash, byte[] buffer, Action<ulong> progress, CancellationToken cancellationToken)
     {
         FileStream target;
 
         try
         {
-            target = new FileStream(partial, FileMode.OpenOrCreate, FileAccess.Write, FileShare.None, _bufferSize, useAsync: true);
+            // What came before the interruption must still be there; the hash alone would not notice.
+            target = new FileStream(partial, _inFile > 0 ? FileMode.Open : FileMode.OpenOrCreate, FileAccess.Write, FileShare.None, _bufferSize, useAsync: true);
+
+            if (target.Length < (long)_inFile)
+            {
+                await target.DisposeAsync();
+                throw new InvalidDataException($"The first part of {file.Name} was changed");
+            }
+
             target.SetLength((long)_inFile);
             target.Position = (long)_inFile;
         }
@@ -116,7 +144,7 @@ public sealed class IncomingBatch : IDisposable
         {
             while (_inFile < file.Size)
             {
-                var read = await source.ReadAsync(_buffer.AsMemory(0, (int)Math.Min((ulong)_buffer.Length, file.Size - _inFile)), cancellationToken);
+                var read = await source.ReadAsync(buffer.AsMemory(0, (int)Math.Min((ulong)buffer.Length, file.Size - _inFile)), cancellationToken);
 
                 if (read == 0)
                 {
@@ -126,14 +154,14 @@ public sealed class IncomingBatch : IDisposable
                 try
                 {
                     // Not cancelled in the middle: file, hash and count stay together.
-                    await target.WriteAsync(_buffer.AsMemory(0, read), CancellationToken.None);
+                    await target.WriteAsync(buffer.AsMemory(0, read), CancellationToken.None);
                 }
                 catch (IOException exception)
                 {
                     throw new InvalidDataException($"{file.Name} cannot be written: {exception.Message}", exception);
                 }
 
-                hash.AppendData(_buffer, 0, read);
+                hash.AppendData(buffer, 0, read);
                 _inFile += (ulong)read;
                 progress(Kept);
             }

@@ -84,7 +84,7 @@ public sealed class WakeTargetService(IPhoneStatusSource status, LanWatcher netw
             var targets = WakeAdapters.Pick(Adapters(), armed);
 
             // Without a network there is nothing new to say; the phone keeps what it has for when the PC sleeps.
-            if (targets.Count == 0 && Adapters().Count <= 1)
+            if (targets.Count == 0 && _network.Addresses.Count == 0)
             {
                 return;
             }

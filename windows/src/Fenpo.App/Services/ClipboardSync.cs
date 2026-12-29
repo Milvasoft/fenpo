@@ -52,6 +52,9 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
     private readonly List<ClipboardEntry> _history = [];
     private DispatcherQueue? _dispatcher;
     private string? _lastFingerprint;
+
+    // Copied by Fenpo for this PC only (a verification code): not sent when the phone asks, not listed.
+    private string? _privateText;
     private DateTimeOffset _ownChangeUntil;
     private int _changeGeneration;
     private (string? Text, byte[]? Image, DateTimeOffset At)? _waiting;
@@ -167,7 +170,7 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
         if (view.Contains(StandardDataFormats.Text))
         {
             var text = await view.GetTextAsync();
-            return string.IsNullOrEmpty(text) ? null : (text, null);
+            return string.IsNullOrEmpty(text) || text == _privateText ? null : (text, null);
         }
 
         if (view.Contains(StandardDataFormats.Bitmap))
@@ -402,6 +405,7 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
                 package.SetBitmap(RandomAccessStreamReference.CreateFromStream(stream));
             }
 
+            _privateText = isPrivate ? text : null;
             _lastFingerprint = Fingerprint(text, image);
             _ownChangeUntil = DateTimeOffset.Now + _ownChangeWindow;
 

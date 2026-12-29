@@ -268,7 +268,8 @@ public sealed class FileTransferService(
 
         if (!await _channel.SendOverWifiAsync(new Envelope { TransferOffer = offer }))
         {
-            Finish(transfer, FileTransferState.Failed);
+            // Never left the PC; the caller says so or keeps it for later.
+            Untrack(transfer);
             return SendFilesResult.NeedsWifi;
         }
 
@@ -385,7 +386,7 @@ public sealed class FileTransferService(
             return;
         }
 
-        await _channel.SendOverWifiAsync(new Envelope { TransferCancel = new TransferCancel { TransferId = transfer.Id } });
+        await _channel.SendOverWifiToAsync(transfer.DeviceId, new Envelope { TransferCancel = new TransferCancel { TransferId = transfer.Id } });
     }
 
     /// <summary>
@@ -513,7 +514,7 @@ public sealed class FileTransferService(
         if (transfer.State == FileTransferState.Failed)
         {
             // The phone need not keep what it has.
-            await _channel.SendOverWifiAsync(new Envelope { TransferCancel = new TransferCancel { TransferId = transfer.Id } });
+            await _channel.SendOverWifiToAsync(transfer.DeviceId, new Envelope { TransferCancel = new TransferCancel { TransferId = transfer.Id } });
         }
     }
 
@@ -588,8 +589,15 @@ public sealed class FileTransferService(
 
         if (!attempt.DataDone.Task.IsCompleted && attempt.TryTake())
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            throw new TimeoutException("The phone did not open the data connection");
+            // Ended for everybody: a repeated offer waits for this one.
+            if (cancellationToken.IsCancellationRequested)
+            {
+                attempt.DataDone.TrySetCanceled(cancellationToken);
+            }
+            else
+            {
+                attempt.DataDone.TrySetException(new TimeoutException("The phone did not open the data connection"));
+            }
         }
 
         await attempt.DataDone.Task;
@@ -637,7 +645,7 @@ public sealed class FileTransferService(
 
         // Bytes only move over Wi‑Fi; an offer over Bluetooth alone cannot be served.
         var refused = offer.Files.Count == 0 ? "no files"
-            : !_channel.WifiConnected ? "no Wi-Fi"
+            : !_channel.IsOnWifi(message.Device.DeviceId) ? "no Wi-Fi"
             : !ours && _active.ContainsKey(offer.TransferId) ? "already running"
             : _unwanted.ContainsKey(offer.TransferId) ? "no longer wanted"
             : backup && (!_settings.Current.PhotoBackup || offer.Files.Count != 1) ? "photo backup is off"
@@ -715,7 +723,11 @@ public sealed class FileTransferService(
     {
         await attempt.Cancellation.CancelAsync();
 
-        if (!attempt.TryTake())
+        if (attempt.TryTake())
+        {
+            attempt.DataDone.TrySetCanceled();
+        }
+        else
         {
             // The end of the old data connection; how it ended was handled where it was awaited.
             await Task.WhenAny(attempt.DataDone.Task, Task.Delay(_connectWindow));
@@ -771,7 +783,7 @@ public sealed class FileTransferService(
             if (!cancelled)
             {
                 _logger.LogWarning("Receiving transfer {Id} failed: {Reason}", transfer.Id, exception.Message);
-                await _channel.SendOverWifiAsync(new Envelope { TransferProgress = new TransferProgress { TransferId = transfer.Id, BytesDone = transfer.BytesDone, State = TransferState.Failed } });
+                await _channel.SendOverWifiToAsync(transfer.DeviceId, new Envelope { TransferProgress = new TransferProgress { TransferId = transfer.Id, BytesDone = transfer.BytesDone, State = TransferState.Failed } });
             }
         }
     }
@@ -827,6 +839,7 @@ public sealed class FileTransferService(
 
         if (transfer.Incoming && (transfer.Attempt.TryTake() || transfer.Attempt.DataDone.Task.IsCompleted))
         {
+            transfer.Attempt.DataDone.TrySetCanceled();
             Drop(transfer, FileTransferState.Cancelled);
         }
         else
@@ -865,14 +878,14 @@ public sealed class FileTransferService(
             if (lastReport.Elapsed >= _progressInterval)
             {
                 lastReport.Restart();
-                _ = _channel.SendOverWifiAsync(new Envelope { TransferProgress = new TransferProgress { TransferId = transfer.Id, BytesDone = done, State = TransferState.InProgress } });
+                _ = _channel.SendOverWifiToAsync(transfer.DeviceId, new Envelope { TransferProgress = new TransferProgress { TransferId = transfer.Id, BytesDone = done, State = TransferState.InProgress } });
             }
         }
 
         var batch = transfer.Batch ?? throw new InvalidDataException("Not an incoming transfer");
         await batch.ReceiveAsync(stream, Progress, cancellationToken);
         transfer.SetSaved([.. batch.Saved]);
-        await _channel.SendOverWifiAsync(new Envelope { TransferProgress = new TransferProgress { TransferId = transfer.Id, BytesDone = transfer.TotalBytes, State = TransferState.Completed } }, CancellationToken.None);
+        await _channel.SendOverWifiToAsync(transfer.DeviceId, new Envelope { TransferProgress = new TransferProgress { TransferId = transfer.Id, BytesDone = transfer.TotalBytes, State = TransferState.Completed } }, CancellationToken.None);
         _logger.LogInformation("Received {Count} files ({Bytes} bytes) into {Folder}", batch.Saved.Count, transfer.TotalBytes, transfer.Folder);
     }
 

@@ -105,6 +105,10 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool SetupOpen { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether files can be sent; they wait while the phone is away.</summary>
+    [ObservableProperty]
+    public partial bool CanSendFiles { get; set; }
+
     /// <summary>Gets or sets a value indicating whether the card with the news of the last update shows.</summary>
     [ObservableProperty]
     public partial bool NewsOpen { get; set; }
@@ -346,6 +350,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
         UsbOn = status.UsbConnected;
         UsbText = _localization.GetString(status.UsbConnected ? "Chip_UsbOn" : "Chip_UsbOff");
         AppConnected = status.AppConnected;
+        CanSendFiles = status.AppConnected || status.HasAppPhone;
         NotificationsRefused = _status.Active == PhoneKind.Iphone && status.NotificationsRefused;
         CanRing = _actions.CanRing;
         CanMirror = _mirror.CanMirror;

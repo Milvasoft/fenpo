@@ -15,6 +15,7 @@ public sealed class OneTimeCodeTests
     [InlineData("Your code is 6120", "Do not share it", "6120")]
     [InlineData("Doğrulama kodu", "482 913", "482913")]
     [InlineData("Shop", "Your code: 7F3K9Q", "7F3K9Q")]
+    [InlineData("Shop", "Your code: ١٢٣٤", "١٢٣٤")]
     [InlineData("Shop", "In 2026 your code 88123 expires in 10 minutes", "88123")]
     [InlineData("Apple", "Your Apple Account Code is: 114223. Don't share it with anyone. @apple.com #114223", "114223")]
     public void FindsTheCode(string title, string text, string code) => Assert.Equal(code, OneTimeCode.Find(title, text));

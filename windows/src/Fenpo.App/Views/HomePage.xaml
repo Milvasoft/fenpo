@@ -212,7 +212,7 @@
                                         <TextBlock Text="{x:Bind ViewModel.HotspotText, Mode=OneWay}" FontSize="13" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Button>
-                                <Button Grid.Column="2" Style="{StaticResource ActionButtonStyle}" IsEnabled="{x:Bind ViewModel.AppConnected, Mode=OneWay}" Click="OnSendFileClick" x:Uid="Action_SendFile">
+                                <Button Grid.Column="2" Style="{StaticResource ActionButtonStyle}" IsEnabled="{x:Bind ViewModel.CanSendFiles, Mode=OneWay}" Click="OnSendFileClick" x:Uid="Action_SendFile">
                                     <StackPanel Spacing="18">
                                         <FontIcon Glyph="&#xE724;" FontSize="20" Foreground="{ThemeResource FenpoAccentBrush}" HorizontalAlignment="Left" />
                                         <TextBlock x:Uid="Action_SendFileText" FontSize="13" TextWrapping="Wrap" />

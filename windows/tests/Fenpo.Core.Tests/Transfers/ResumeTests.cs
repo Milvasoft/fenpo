@@ -64,6 +64,42 @@ public sealed class ResumeTests : IDisposable
     }
 
     [Fact]
+    public async Task AnotherFileWithTheSameNameDoesNotTouchAPausedOne()
+    {
+        var token = TestContext.Current.CancellationToken;
+        using var paused = new IncomingBatch([Offer("a.txt", "hello")], Incoming);
+        using var other = new IncomingBatch([Offer("a.txt", "WORLD!")], Incoming);
+        await Assert.ThrowsAsync<EndOfStreamException>(() => paused.ReceiveAsync(Wire("hel"), _ => { }, token));
+
+        await other.ReceiveAsync(Wire("WORLD!"), _ => { }, token);
+        await paused.ReceiveAsync(Wire("lo"), _ => { }, token);
+
+        Assert.Equal("WORLD!", File.ReadAllText(other.Saved[0]));
+        Assert.Equal("hello", File.ReadAllText(paused.Saved[0]));
+    }
+
+    [Fact]
+    public async Task DoesNotGoOnWithoutTheFirstPart()
+    {
+        var token = TestContext.Current.CancellationToken;
+        using var batch = new IncomingBatch([Offer("a.txt", "hello")], Incoming);
+        await Assert.ThrowsAsync<EndOfStreamException>(() => batch.ReceiveAsync(Wire("hel"), _ => { }, token));
+        File.Delete(Assert.Single(Directory.GetFiles(Incoming)));
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => batch.ReceiveAsync(Wire("lo"), _ => { }, token));
+        Assert.Empty(Directory.GetFiles(Incoming));
+    }
+
+    [Fact]
+    public async Task AFolderThatCannotBeUsedIsNoBrokenConnection()
+    {
+        var blocked = Write("file", "x");
+        using var batch = new IncomingBatch([Offer("a.txt", "hello")], Path.Combine(blocked, "in"));
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => batch.ReceiveAsync(Wire("hello"), _ => { }, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
     public async Task HashCoversThePartFromBeforeTheBreak()
     {
         var offer = Offer("a.txt", "hello");
