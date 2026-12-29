@@ -43,9 +43,27 @@
                     <RadioButton x:Name="FilterMessages" x:Uid="Filter_Messages" GroupName="Filter" Style="{StaticResource FenpoPillStyle}" Checked="OnFilterChecked" />
                     <RadioButton x:Name="FilterCalls" x:Uid="Filter_Calls" GroupName="Filter" Style="{StaticResource FenpoPillStyle}" Checked="OnFilterChecked" />
                     <RadioButton x:Name="FilterOther" x:Uid="Filter_Other" GroupName="Filter" Style="{StaticResource FenpoPillStyle}" Checked="OnFilterChecked" />
+                    <RadioButton x:Name="FilterHistory" x:Uid="Filter_History" GroupName="Filter" Style="{StaticResource FenpoPillStyle}" Checked="OnFilterChecked" />
                 </StackPanel>
                 <Button x:Uid="Notifications_ClearAll" HorizontalAlignment="Right" Command="{x:Bind ViewModel.ClearAllCommand}" />
             </Grid>
+
+            <!-- What was cleared stays here for a week, for those who turn it on. -->
+            <Border Style="{StaticResource FenpoCardStyle}" Margin="0,0,0,14" Visibility="{x:Bind ViewModel.ShowsHistory, Mode=OneWay}">
+                <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Glyph="&#xE81C;" Style="{StaticResource FenpoRowIconStyle}" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Uid="History_Keep" Style="{StaticResource FenpoRowLabelStyle}" />
+                        <TextBlock x:Uid="History_KeepHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.KeepsHistory, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="History_KeepToggle" />
+                </Grid>
+            </Border>
 
             <ItemsControl ItemsSource="{x:Bind ViewModel.Groups}">
                 <ItemsControl.ItemTemplate>
@@ -73,6 +91,7 @@
             </ItemsControl>
 
             <controls:EmptyNote x:Uid="Notifications_EmptyNote" Glyph="&#xEA8F;" Margin="0,32" Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}" />
+            <controls:EmptyNote x:Uid="History_EmptyNote" Glyph="&#xE81C;" Margin="0,32" Visibility="{x:Bind ViewModel.IsHistoryEmpty, Mode=OneWay}" />
 
             <TextBlock x:Uid="Notifications_Footnote" Style="{StaticResource FenpoCaptionTextStyle}" Margin="0,4,0,0" />
         </StackPanel>

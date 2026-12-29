@@ -37,6 +37,11 @@ public sealed class NotificationStore
     public event EventHandler<StoredNotification>? Arrived;
 
     /// <summary>
+    /// Raised for everything new, also what does not pop up: a quiet one, or one of the phone that is not in use.
+    /// </summary>
+    public event EventHandler<PhoneNotification>? Received;
+
+    /// <summary>
     /// Raised with the id of a notification removed on the phone.
     /// </summary>
     public event EventHandler<string>? Dismissed;
@@ -122,6 +127,11 @@ public sealed class NotificationStore
             }
         }
 
+        if (isNew && !notification.Flags.HasFlag(NotificationFlags.PreExisting))
+        {
+            Received?.Invoke(this, notification);
+        }
+
         if (isNew && (notification.Flags & (NotificationFlags.PreExisting | NotificationFlags.Quiet)) == 0 && IsShown(stored))
         {
             Arrived?.Invoke(this, stored);
@@ -156,6 +166,11 @@ public sealed class NotificationStore
 
                 _renamed.Remove(stored.Id);
             }
+        }
+
+        if (notification.Flags.HasFlag(NotificationFlags.NewMessage))
+        {
+            Received?.Invoke(this, notification);
         }
 
         if (notification.Flags.HasFlag(NotificationFlags.NewMessage) && IsShown(stored))

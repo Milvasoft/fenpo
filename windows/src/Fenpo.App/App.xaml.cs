@@ -111,6 +111,8 @@ public partial class App : Application
                 .AddHostedService(sp => sp.GetRequiredService<PcInputService>())
                 .AddSingleton<NotificationStore>()
                 .AddSingleton<AppIconService>()
+                .AddSingleton<PrivateStorage>()
+                .AddSingleton(sp => new NotificationHistory(sp.GetRequiredService<PrivateStorage>().Open<List<PastNotification>>("notification-history"), TimeProvider.System))
                 .AddSingleton<MessageContacts>()
                 .AddSingleton(settings)
                 .AddSingleton(sp => new JsonPairedAppDevices(
@@ -166,6 +168,7 @@ public partial class App : Application
                 })
                 .AddSingleton<CaptureGuard>()
                 .AddHostedService<MediaBridge>()
+                .AddSingleton<Fenpo.Core.Api.IApiPhone, ApiPhone>()
                 .AddHostedService<LocalApiServer>()
                 .AddSingleton<CallService>()
                 .AddHostedService(sp => sp.GetRequiredService<CallService>())

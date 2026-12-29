@@ -321,6 +321,15 @@
   <data name="Files_EmptyNote.Text" xml:space="preserve">
     <value>Yukarıya dosya bırak ya da telefonda Paylaş menüsünden Fenpo’yu seç. Bağlantı koparsa aktarım kaldığı yerden sürer.</value>
   </data>
+  <data name="Files_Paste.Content" xml:space="preserve">
+    <value>Kopyalananı gönder</value>
+  </data>
+  <data name="Files_Paste.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Dosya Gezgini'nde kopyaladığın dosyaları telefona gönderir (Ctrl+V)</value>
+  </data>
+  <data name="Files_NothingCopied" xml:space="preserve">
+    <value>Kopyalanmış dosya yok. Dosya Gezgini'nde dosyaları seçip Ctrl+C'ye bas, sonra buraya dön.</value>
+  </data>
   <data name="FilesTitle.Text" xml:space="preserve">
     <value>Dosyalar ve fotoğraflar</value>
   </data>
@@ -335,6 +344,9 @@
   </data>
   <data name="Filter_Other.Content" xml:space="preserve">
     <value>Diğer</value>
+  </data>
+  <data name="Filter_History.Content" xml:space="preserve">
+    <value>Geçmiş</value>
   </data>
   <data name="Choose_Button.Content" xml:space="preserve">
     <value>Telefonu seç</value>
@@ -1909,5 +1921,23 @@
   </data>
   <data name="News_Close.Content" xml:space="preserve">
     <value>Tamam</value>
+  </data>
+  <data name="History_Keep.Text" xml:space="preserve">
+    <value>Son 7 günün bildirimlerini sakla</value>
+  </data>
+  <data name="History_KeepHint.Text" xml:space="preserve">
+    <value>Telefonda kapatsan da burada kalır. Yalnızca bu bilgisayarda, şifreli durur; doğrulama kodları saklanmaz. Kapatınca hepsi silinir.</value>
+  </data>
+  <data name="History_KeepToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Son 7 günün bildirimlerini sakla</value>
+  </data>
+  <data name="History_EmptyNote.Title" xml:space="preserve">
+    <value>Henüz bir şey yok</value>
+  </data>
+  <data name="History_EmptyNote.Text" xml:space="preserve">
+    <value>Bundan sonra gelen bildirimler burada 7 gün kalır.</value>
+  </data>
+  <data name="Api_ScriptName" xml:space="preserve">
+    <value>Bilgisayar</value>
   </data>
 </root>

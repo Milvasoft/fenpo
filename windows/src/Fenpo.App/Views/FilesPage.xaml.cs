@@ -1,6 +1,7 @@
 using Fenpo.App.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Storage;
@@ -110,6 +111,44 @@ public sealed partial class FilesPage : Page
     }
 
     private void OnPickClick(object sender, RoutedEventArgs e) => _ = PickAndSendAsync();
+
+    private void OnPasteClick(object sender, RoutedEventArgs e) => _ = PasteAsync();
+
+    private void OnPasteInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        // Text goes into the text box that has the focus.
+        if (FocusManager.GetFocusedElement(XamlRoot) is TextBox)
+        {
+            return;
+        }
+
+        args.Handled = true;
+        _ = PasteAsync();
+    }
+
+    // Files copied in File Explorer.
+    private async Task PasteAsync()
+    {
+        try
+        {
+            var view = Clipboard.GetContent();
+            var items = view.Contains(StandardDataFormats.StorageItems) ? await view.GetStorageItemsAsync() : [];
+
+            if (items.Count == 0)
+            {
+                Files.SayNothingCopied();
+                return;
+            }
+
+            // A folder is answered as one that was dropped.
+            await Files.SendAsync([.. items.Select(i => i.Path).Where(p => p.Length > 0)]);
+        }
+        catch (Exception exception) when (exception is System.Runtime.InteropServices.COMException or UnauthorizedAccessException)
+        {
+            // Another program holds the clipboard.
+            Files.SayNothingCopied();
+        }
+    }
 
     private void OnDragOver(object sender, DragEventArgs e)
     {

@@ -24,6 +24,11 @@ public sealed partial class NotificationsPage : Page
     /// </summary>
     public NotificationsViewModel ViewModel { get; }
 
+    /// <summary>
+    /// Shows the notifications of the last days.
+    /// </summary>
+    public void ShowHistory() => FilterHistory.IsChecked = true;
+
     /// <inheritdoc/>
     protected override void OnNavigatedFrom(NavigationEventArgs e)
     {
@@ -38,7 +43,7 @@ public sealed partial class NotificationsPage : Page
             return;
         }
 
-        ViewModel.FilterIndex = ReferenceEquals(sender, FilterMessages) ? 1 : ReferenceEquals(sender, FilterCalls) ? 2 : ReferenceEquals(sender, FilterOther) ? 3 : 0;
+        ViewModel.FilterIndex = ReferenceEquals(sender, FilterMessages) ? 1 : ReferenceEquals(sender, FilterCalls) ? 2 : ReferenceEquals(sender, FilterOther) ? 3 : ReferenceEquals(sender, FilterHistory) ? NotificationsViewModel.HistoryFilter : 0;
     }
 
     private void OnDismissClick(object sender, RoutedEventArgs e) => ViewModel.DismissCommand.Execute((string)((FrameworkElement)sender).Tag);

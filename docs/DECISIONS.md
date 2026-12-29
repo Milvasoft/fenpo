@@ -80,6 +80,9 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 57 | 29 Aralık | Kenar çubuğundaki arama sayfa, işlem, ayar, kişi, mesaj, bildirim, arama, dosya ve pano geçmişini bulur (Ctrl+K). Yalnızca bilgisayarda aranır, hiçbir yere gönderilmez, aranan sözcük saklanmaz | Kutu tasarımda vardı ama bir şey yapmıyordu |
 | 58 | 29 Aralık | Bir güncellemenin getirdikleri ana sayfada bir kartla bir kere söylenir; yeni kuran görmez. Metinleri değişince `WhatsNew.Edition` bir artırılır | Yeni özellikler fark edilmiyordu |
 | 59 | 29 Aralık | Android'de aynı sohbete gelen yeni mesaj PC'de yeniden bildirim gösterir ve öncekinin yerini alır; kullanıcının kendi yanıtı ve telefonun `silent` dediği güncelleme göstermez | Android sohbet başına tek bildirim tutup günceller; PC yalnızca ilk mesajı gösteriyordu |
+| 60 | 29 Aralık | PC'deki mesaj, arama ve bildirim dosyaları Windows kullanıcısına bağlı şifrelenir (DPAPI); eski düz dosyalar ilk açılışta devralınır ve silinir | Aynı bilgisayardaki başka hesap ya da kopyalanan disk bunları okuyamasın |
+| 61 | 29 Aralık | Bildirim geçmişi kapalı gelir; açan için son 7 gün ve en çok 500 bildirim tutulur, doğrulama kodu ve gelen arama tutulmaz, kapatınca hepsi silinir | Temizlenen bildirime dönmek isteyen var; istemeyenin bilgisayarında iz kalmasın |
+| 62 | 29 Aralık | Uzun süren işin bittiğini telefona betik söyler: `fenpo notify "Başlık" "Metin"`; Fenpo programları kendisi izlemez | İzlemek için bütün süreçlere bakmak gerekirdi; tek satırlık komut her araçla çalışır |
 
 ## Açık konular
 

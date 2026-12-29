@@ -104,11 +104,14 @@ public sealed class NotificationStoreTests
     {
         var store = new NotificationStore();
         var arrived = 0;
+        var received = 0;
         store.Arrived += (sender, stored) => arrived++;
+        store.Received += (sender, notification) => received++;
 
         store.Add(Message("a:1") with { Flags = NotificationFlags.Quiet });
 
         Assert.Equal(0, arrived);
+        Assert.Equal(1, received);
         Assert.Single(store.Items);
     }
 

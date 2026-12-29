@@ -115,6 +115,18 @@ public static class SafeFile
         return (null, state);
     }
 
+    /// <summary>
+    /// Deletes a file with its copies.
+    /// </summary>
+    /// <param name="path">Full path.</param>
+    public static void Delete(string path)
+    {
+        foreach (var file in new[] { path, path + _copy, path + _temporary, path + _damaged })
+        {
+            File.Delete(file);
+        }
+    }
+
     // Virus scanners and backups hold a file for a moment.
     private static byte[]? TryReadAll(string path)
     {

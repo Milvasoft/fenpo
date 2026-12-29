@@ -321,6 +321,15 @@
   <data name="Files_EmptyNote.Text" xml:space="preserve">
     <value>Drop files above, or pick Fenpo in the phone’s Share menu. If the connection breaks, the transfer goes on where it stopped.</value>
   </data>
+  <data name="Files_Paste.Content" xml:space="preserve">
+    <value>Send copied files</value>
+  </data>
+  <data name="Files_Paste.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Sends the files you copied in File Explorer to the phone (Ctrl+V)</value>
+  </data>
+  <data name="Files_NothingCopied" xml:space="preserve">
+    <value>No files copied. Select files in File Explorer, press Ctrl+C and come back here.</value>
+  </data>
   <data name="FilesTitle.Text" xml:space="preserve">
     <value>Files and photos</value>
   </data>
@@ -335,6 +344,9 @@
   </data>
   <data name="Filter_Other.Content" xml:space="preserve">
     <value>Other</value>
+  </data>
+  <data name="Filter_History.Content" xml:space="preserve">
+    <value>History</value>
   </data>
   <data name="Choose_Button.Content" xml:space="preserve">
     <value>Choose the phone</value>
@@ -1909,5 +1921,23 @@
   </data>
   <data name="News_Close.Content" xml:space="preserve">
     <value>Got it</value>
+  </data>
+  <data name="History_Keep.Text" xml:space="preserve">
+    <value>Keep notifications for 7 days</value>
+  </data>
+  <data name="History_KeepHint.Text" xml:space="preserve">
+    <value>They stay here after you clear them on the phone. Kept on this PC only, encrypted, without verification codes. Turning this off deletes them all.</value>
+  </data>
+  <data name="History_KeepToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Keep notifications for 7 days</value>
+  </data>
+  <data name="History_EmptyNote.Title" xml:space="preserve">
+    <value>Nothing yet</value>
+  </data>
+  <data name="History_EmptyNote.Text" xml:space="preserve">
+    <value>Notifications that come from now on stay here for 7 days.</value>
+  </data>
+  <data name="Api_ScriptName" xml:space="preserve">
+    <value>PC</value>
   </data>
 </root>

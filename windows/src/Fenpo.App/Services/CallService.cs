@@ -1,7 +1,8 @@
-using System.Text.Json;
+using System.Security.Cryptography;
 using Fenpo.Core.Calls;
 using Fenpo.Core.Notifications;
 using Fenpo.Core.Settings;
+using Fenpo.Core.Storage;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
@@ -22,6 +23,7 @@ public sealed class CallService(
     NotificationRouter router,
     ISettingsStore settings,
     LocalizationService localization,
+    PrivateStorage storage,
     ILogger<CallService> logger) : IHostedService
 {
     private readonly NotificationStore _notifications = notifications;
@@ -29,7 +31,7 @@ public sealed class CallService(
     private readonly ISettingsStore _settings = settings;
     private readonly LocalizationService _localization = localization;
     private readonly ILogger<CallService> _logger = logger;
-    private readonly string _logPath = Path.Combine(ApplicationData.Current.LocalFolder.Path, "calls.json");
+    private readonly PrivateFile<List<CallEntry>> _logFile = storage.Open<List<CallEntry>>("calls");
     private DispatcherQueue? _dispatcher;
     private IslandWindow? _island;
     private string? _ringingId;
@@ -232,9 +234,9 @@ public sealed class CallService(
     {
         try
         {
-            return File.Exists(_logPath) ? JsonSerializer.Deserialize<List<CallEntry>>(File.ReadAllText(_logPath)) ?? [] : [];
+            return _logFile.Read() ?? [];
         }
-        catch (Exception exception) when (exception is IOException or JsonException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or CryptographicException)
         {
             _logger.LogWarning(exception, "Recent calls could not be read; starting empty");
             return [];
@@ -245,9 +247,9 @@ public sealed class CallService(
     {
         try
         {
-            File.WriteAllText(_logPath, JsonSerializer.Serialize(Log.Entries));
+            _logFile.Write([.. Log.Entries]);
         }
-        catch (IOException exception)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or CryptographicException)
         {
             _logger.LogWarning(exception, "Saving recent calls failed");
         }

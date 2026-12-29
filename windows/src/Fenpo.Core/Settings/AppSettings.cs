@@ -80,6 +80,11 @@ public sealed record AppSettings
     public bool CopyCodes { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether the notifications of the last days are kept on this PC after they were cleared.
+    /// </summary>
+    public bool KeepNotificationHistory { get; init; }
+
+    /// <summary>
     /// Gets a value indicating whether Fenpo says when the phone's battery is low.
     /// </summary>
     public bool LowBatteryAlert { get; init; } = true;

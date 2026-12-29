@@ -224,6 +224,10 @@ public sealed partial class MainWindow : Window
                 }
 
                 break;
+            case SearchGroup.Notification when item.Target == SearchService.History:
+                Navigate("Notifications");
+                (ContentFrame.Content as NotificationsPage)?.ShowHistory();
+                break;
             default:
                 Navigate(item.Group switch
                 {

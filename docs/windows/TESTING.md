@@ -61,6 +61,10 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W51 | Ana sayfa | Eski sürümün üzerine kur | "Fenpo'da yenilikler" kartı çıkar, **Tamam** deyince bir daha çıkmaz; ilk kurulumda hiç çıkmaz | — |
 | W52 | Windows bildirimi, Android | Aynı kişiden art arda üç WhatsApp mesajı al, sonra bildirimden yanıtla | Her mesaj bildirim gösterir, öncekinin yerini alır; yanıt gider ve kendi yanıtın bildirim olarak çıkmaz | — |
 | W53 | Gelen arama, Android | Telefon çalarken PC'den aç ya da reddet; bir de telefondan kapat | Düğmeler çalışır, arama kartı her durumda kapanır | — |
+| W54 | Bildirimler › Geçmiş | Aç; telefondan birkaç bildirim al (biri doğrulama kodu), hepsini temizle, Fenpo'yu yeniden başlat | Kod dışındakiler Geçmiş'te durur, arama kutusu da bulur; ayarı kapatınca liste boşalır | — |
+| W55 | Güncelleme | Eski sürümde mesaj gönder ve arama al, sonra bu sürümü üzerine kur | Gönderilen mesajlar ve son aramalar yerinde; uygulama klasöründe `sent-messages.json`, `calls.json`, `message-contacts.json` kalmaz | — |
+| W56 | PowerShell | Telefonda Fenpo açık ve bilgisayar bildirimleri açıkken `fenpo notify "Bitti" "Render tamam"` | Fenpo penceresi açılmaz, telefonda "Bitti" bildirimi çıkar; Fenpo kapalıyken komut sessizce biter | — |
+| W57 | Dosyalar | Dosya Gezgini'nde iki dosya kopyala, Dosyalar sayfasında Ctrl+V; bir de metin kopyalıyken dene | İki dosya telefona gider; metinde "Kopyalanmış dosya yok" yazar | — |
 
 ## Aramalar
 

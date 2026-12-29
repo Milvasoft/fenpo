@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Fenpo.App.Services;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Notifications;
+using Fenpo.Core.Settings;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml.Media;
 
@@ -29,6 +30,9 @@ public sealed record NotificationGroupViewModel(string AppName, ImageSource? App
 /// </summary>
 public sealed partial class NotificationsViewModel : ObservableObject, IDisposable
 {
+    /// <summary>The filter that shows the last days.</summary>
+    public const int HistoryFilter = 4;
+
     private readonly NotificationStore _store;
     private readonly NotificationRouter _router;
     private readonly AppIconService _icons;
@@ -36,6 +40,8 @@ public sealed partial class NotificationsViewModel : ObservableObject, IDisposab
     private readonly ClipboardSync _clipboard;
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private readonly IPhoneStatusSource _status;
+    private readonly NotificationHistory _history;
+    private readonly ISettingsStore _settings;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="NotificationsViewModel"/> class.
@@ -46,8 +52,13 @@ public sealed partial class NotificationsViewModel : ObservableObject, IDisposab
     /// <param name="localization">Strings.</param>
     /// <param name="clipboard">Takes copied codes.</param>
     /// <param name="status">Phone status, for the notice when the iPhone refuses notification access.</param>
-    public NotificationsViewModel(NotificationStore store, NotificationRouter router, AppIconService icons, LocalizationService localization, ClipboardSync clipboard, IPhoneStatusSource status)
+    /// <param name="history">Notifications of the last days.</param>
+    /// <param name="settings">Whether they are kept.</param>
+    public NotificationsViewModel(NotificationStore store, NotificationRouter router, AppIconService icons, LocalizationService localization, ClipboardSync clipboard, IPhoneStatusSource status, NotificationHistory history, ISettingsStore settings)
     {
+        _history = history;
+        _settings = settings;
+        KeepsHistory = settings.Current.KeepNotificationHistory;
         _clipboard = clipboard;
         _status = status;
         _status.Changed += OnStatusChanged;
@@ -63,17 +74,29 @@ public sealed partial class NotificationsViewModel : ObservableObject, IDisposab
     /// <summary>Gets the groups to show.</summary>
     public ObservableCollection<NotificationGroupViewModel> Groups { get; } = [];
 
-    /// <summary>Gets or sets the filter: 0 all, 1 messages, 2 calls, 3 other.</summary>
+    /// <summary>Gets or sets the filter: 0 all, 1 messages, 2 calls, 3 other, 4 the last days.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsHistory))]
     public partial int FilterIndex { get; set; }
 
     /// <summary>Gets or sets a value indicating whether the iPhone in use refuses to share its notifications.</summary>
     [ObservableProperty]
     public partial bool NotificationsRefused { get; set; }
 
-    /// <summary>Gets or sets a value indicating whether the list is empty.</summary>
+    /// <summary>Gets a value indicating whether the notifications of the last days show instead of those on the phone.</summary>
+    public bool ShowsHistory => FilterIndex == HistoryFilter;
+
+    /// <summary>Gets or sets a value indicating whether notifications are kept after they were cleared.</summary>
+    [ObservableProperty]
+    public partial bool KeepsHistory { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the phone has no notifications.</summary>
     [ObservableProperty]
     public partial bool IsEmpty { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the kept list is on, but has nothing yet.</summary>
+    [ObservableProperty]
+    public partial bool IsHistoryEmpty { get; set; }
 
     /// <inheritdoc/>
     public void Dispose()
@@ -88,6 +111,24 @@ public sealed partial class NotificationsViewModel : ObservableObject, IDisposab
 
     partial void OnFilterIndexChanged(int value) => Refresh();
 
+    // Off means gone: nothing that was kept stays behind.
+    partial void OnKeepsHistoryChanged(bool value)
+    {
+        if (value == _settings.Current.KeepNotificationHistory)
+        {
+            return;
+        }
+
+        _settings.Update(s => s with { KeepNotificationHistory = value });
+
+        if (!value)
+        {
+            _history.Clear();
+        }
+
+        Refresh();
+    }
+
     [RelayCommand]
     private Task DismissAsync(string id) => _router.PerformActionAsync(id, positive: false);
 
@@ -100,6 +141,13 @@ public sealed partial class NotificationsViewModel : ObservableObject, IDisposab
     [RelayCommand]
     private async Task ClearAllAsync()
     {
+        if (ShowsHistory)
+        {
+            _history.Clear();
+            Refresh();
+            return;
+        }
+
         foreach (var row in Groups.SelectMany(g => g.Rows).Where(r => r.CanDismiss).ToList())
         {
             await _router.PerformActionAsync(row.Id, positive: false);
@@ -110,7 +158,9 @@ public sealed partial class NotificationsViewModel : ObservableObject, IDisposab
 
     private void Refresh()
     {
-        var items = _store.Items.Where(i => Matches(i.Notification.Category)).ToList();
+        IReadOnlyList<StoredNotification> items = ShowsHistory
+            ? KeepsHistory ? [.. _history.Items.Select(ToStored)] : []
+            : [.. _store.Items.Where(i => Matches(i.Notification.Category))];
         Groups.Clear();
 
         foreach (var group in items.GroupBy(i => i.Notification.AppId).OrderByDescending(g => g.Max(i => i.Notification.Date ?? i.Notification.ReceivedAt)))
@@ -121,8 +171,22 @@ public sealed partial class NotificationsViewModel : ObservableObject, IDisposab
             Groups.Add(new NotificationGroupViewModel(first.AppName, first.AppIcon, first.AppInitial, first.AppBrush, _localization.Format("Notifications_Count", rows.Count), rows));
         }
 
-        IsEmpty = Groups.Count == 0;
+        IsEmpty = Groups.Count == 0 && !ShowsHistory;
+        IsHistoryEmpty = Groups.Count == 0 && ShowsHistory && KeepsHistory;
     }
+
+    // Without a key there is nothing on the phone to clear or to answer.
+    private static StoredNotification ToStored(PastNotification past) => new(string.Empty, null, new PhoneNotification
+    {
+        Key = string.Empty,
+        AppId = past.AppId,
+        AppName = past.AppName,
+        Title = past.Title,
+        Subtitle = past.Subtitle,
+        Message = past.Message,
+        Date = past.At,
+        Category = past.Category,
+    });
 
     private bool Matches(NotificationCategory category) => FilterIndex switch
     {

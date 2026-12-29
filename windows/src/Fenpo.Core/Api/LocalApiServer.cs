@@ -19,6 +19,7 @@ public sealed class LocalApiServer(
     IPhoneStatusSource status,
     IMediaSource media,
     NotificationStore notifications,
+    IApiPhone phone,
     ILogger<LocalApiServer> logger) : IHostedService, IAsyncDisposable
 {
     private const int _maxNotifications = 100;
@@ -26,6 +27,7 @@ public sealed class LocalApiServer(
     private readonly IPhoneStatusSource _status = status;
     private readonly IMediaSource _media = media;
     private readonly NotificationStore _notifications = notifications;
+    private readonly IApiPhone _phone = phone;
     private readonly ILogger<LocalApiServer> _logger = logger;
     private readonly Lock _clientsLock = new();
     private readonly List<ApiConnection> _clients = [];
@@ -147,23 +149,29 @@ public sealed class LocalApiServer(
 
                 return Serialize(_notifications.Items.Take(Math.Min(limit, _maxNotifications)).Select(ToInfo).ToList());
             case FenpoApi.ClipboardSendToPhone:
-                if (parameters?["text"]?.GetValueKind() != JsonValueKind.String)
-                {
-                    throw new ApiError(FenpoErrorCodes.InvalidParams, "text is required");
-                }
-
-                throw NeedsPhoneApp();
+                return Check(await _phone.SendTextAsync(Text(parameters, "text") ?? throw new ApiError(FenpoErrorCodes.InvalidParams, "text is required")));
+            case FenpoApi.NotifyPhone:
+                return Check(await _phone.NotifyAsync(Text(parameters, "title") ?? throw new ApiError(FenpoErrorCodes.InvalidParams, "title is required"), Text(parameters, "text") ?? string.Empty));
             case FenpoApi.Ring:
-                throw NeedsPhoneApp();
+                return Check(await _phone.RingAsync());
             default:
                 throw new ApiError(FenpoErrorCodes.MethodNotFound, $"Unknown method {method}");
         }
     }
 
-    // Clipboard and ring go through the Fenpo channel to the iPhone app, which is not connected yet.
+    private static string? Text(JsonObject? parameters, string name) => parameters?[name] is { } value && value.GetValueKind() == JsonValueKind.String && value.GetValue<string>() is { Length: > 0 } text ? text : null;
+
+    private JsonNode? Check(bool? done) => done switch
+    {
+        true => null,
+        false => throw new ApiError(FenpoErrorCodes.PhoneUnavailable, "The phone did not take it"),
+        null => throw NeedsPhoneApp(),
+    };
+
+    // These go through the Fenpo channel to the phone's app.
     private ApiError NeedsPhoneApp() => _status.Current.State != PhoneConnectionState.Connected
         ? new ApiError(FenpoErrorCodes.PhoneUnavailable, "No phone connected")
-        : new ApiError(FenpoErrorCodes.NeedsPhoneApp, "Needs Fenpo on the iPhone");
+        : new ApiError(FenpoErrorCodes.NeedsPhoneApp, "Needs Fenpo open on the phone, with this feature on");
 
     private async Task<JsonNode?> SendMediaAsync(MediaCommand command, CancellationToken cancellationToken)
     {

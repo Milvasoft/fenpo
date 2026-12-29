@@ -29,6 +29,12 @@ public static class Program
             return 0;
         }
 
+        // For scripts: tells the running Fenpo and ends.
+        if (Helpers.ScriptCommand.Run([.. Environment.GetCommandLineArgs().Skip(1)]) is { } exitCode)
+        {
+            return exitCode;
+        }
+
         WinRT.ComWrappersSupport.InitializeComWrappers();
 
         if (RedirectedToRunningInstance())

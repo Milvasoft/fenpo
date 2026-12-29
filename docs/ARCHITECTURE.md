@@ -199,9 +199,14 @@ Windows'ta bildirim, mesaj ve medya servisleri kaynaktan bağımsız arayüzler 
 fenpo.status()                        → { connected, deviceName, battery, links[] }
 fenpo.media.state() / play / pause / next
 fenpo.notifications.recent(limit)
+fenpo.notifications.sendToPhone(title, text)
 fenpo.clipboard.sendToPhone(text)
 fenpo.ring()
 olaylar: status.changed, notification.added, media.changed, call.incoming
 ```
+
+Telefona giden üç çağrı (`sendToPhone` ikisi ve `ring`) telefonda Fenpo bağlı değilse ya da özellik kapalıysa -32002 döner.
+Betikler için kısa yol: `fenpo notify "Başlık" "Metin"` çalışan Fenpo'ya iletir ve pencere açmadan biter. Çıkış kodu: 0 gitti,
+1 gitmedi, 2 yanlış kullanım.
 
 `Fenpo.Sdk` bunu tipli bir C# istemcisi olarak sarmalar; kabuk bar'ı pil, şu an çalıyor ve bildirim sayısını buradan çeker.

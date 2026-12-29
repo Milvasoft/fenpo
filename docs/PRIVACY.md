@@ -34,6 +34,10 @@ stay there when you unpair or remove Fenpo. So that the phone can wake your PC, 
 addresses with the pairing. Something you copy on an Android phone while the PC is away waits in the phone's memory for
 up to five minutes; what is marked as a password does not wait.
 
+On your PC, the messages you sent from Fenpo and your recent calls are stored encrypted for your Windows account. If you turn on
+notification history, the notifications of the last 7 days are kept there in the same way, without verification codes; turning it
+off deletes them.
+
 If something goes wrong, you can create a problem report on your phone. Fenpo shows it to you first and it goes only where you share
 it; it holds no messages, names, keys or addresses.
 
@@ -97,6 +101,9 @@ Fotoğraf yedeklemeyi açarsan yeni fotoğraf ve videoların bilgisayarında se�
 eşleşmeyi silince ya da Fenpo'yu kaldırınca da orada kalır. Telefon bilgisayarını uyandırabilsin diye bilgisayarın ağ
 bağdaştırıcısı adreslerini eşleşmeyle birlikte saklar. Bilgisayar yokken Android telefonda kopyaladığın şey en çok beş
 dakika telefonun belleğinde bekler; parola olarak işaretlenmiş olan beklemez.
+
+Bilgisayarında Fenpo'dan gönderdiğin mesajlar ve son aramaların Windows hesabına bağlı şifreli saklanır. Bildirim geçmişini
+açarsan son 7 günün bildirimleri de aynı şekilde orada tutulur, doğrulama kodları tutulmaz; kapatınca hepsi silinir.
 
 Bir şey ters giderse telefonunda sorun raporu oluşturabilirsin. Fenpo raporu önce sana gösterir, rapor yalnızca senin paylaştığın
 yere gider; içinde mesaj, isim, anahtar ya da adres yoktur.

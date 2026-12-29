@@ -85,6 +85,11 @@ public sealed partial class FilesViewModel : ObservableObject, IDisposable
         await _transfers.SendAsync(paths);
     }
 
+    /// <summary>
+    /// Says that there are no copied files to send.
+    /// </summary>
+    public void SayNothingCopied() => Notice = _localization.GetString("Files_NothingCopied");
+
     /// <inheritdoc/>
     public void Dispose()
     {

@@ -14,6 +14,7 @@ public sealed class LocalApiServerTests : IAsyncLifetime
     private readonly IPhoneStatusSource _status = Substitute.For<IPhoneStatusSource>();
     private readonly IMediaSource _media = Substitute.For<IMediaSource>();
     private readonly NotificationStore _notifications = new();
+    private readonly IApiPhone _phone = Substitute.For<IApiPhone>();
     private readonly string _pipeName = $"fenpo-test-{Guid.NewGuid():N}";
     private LocalApiServer _server = null!;
 
@@ -21,7 +22,7 @@ public sealed class LocalApiServerTests : IAsyncLifetime
     {
         _status.Current.Returns(new PhoneStatus { State = PhoneConnectionState.Connected, Name = "bugiphone", BatteryPercent = 78, BluetoothConnected = true });
         _media.Current.Returns(new NowPlaying { Title = "Gece Yolculuğu", Artist = "Kara Bulut", State = PlaybackState.Playing, Duration = TimeSpan.FromMinutes(3) });
-        _server = new LocalApiServer(_status, _media, _notifications, NullLogger<LocalApiServer>.Instance) { PipeName = _pipeName };
+        _server = new LocalApiServer(_status, _media, _notifications, _phone, NullLogger<LocalApiServer>.Instance) { PipeName = _pipeName };
         return new ValueTask(_server.StartAsync(TestContext.Current.CancellationToken));
     }
 
@@ -63,8 +64,27 @@ public sealed class LocalApiServerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ScriptsReachThePhone()
+    {
+        _phone.NotifyAsync("Render bitti", "3 dakika").Returns(true);
+        _phone.SendTextAsync("merhaba").Returns(true);
+        _phone.RingAsync().Returns(false);
+        await using var client = await FenpoClient.ConnectAsync(TimeSpan.FromSeconds(5), _pipeName, TestContext.Current.CancellationToken);
+
+        await client.NotifyPhoneAsync("Render bitti", "3 dakika", TestContext.Current.CancellationToken);
+        await client.SendClipboardToPhoneAsync("merhaba", TestContext.Current.CancellationToken);
+        var ring = await Assert.ThrowsAsync<FenpoException>(() => client.RingAsync(TestContext.Current.CancellationToken));
+        var empty = await Assert.ThrowsAsync<FenpoException>(() => client.NotifyPhoneAsync(string.Empty, "x", TestContext.Current.CancellationToken));
+
+        await _phone.Received(1).NotifyAsync("Render bitti", "3 dakika");
+        Assert.Equal(FenpoErrorCodes.PhoneUnavailable, ring.Code);
+        Assert.Equal(FenpoErrorCodes.InvalidParams, empty.Code);
+    }
+
+    [Fact]
     public async Task AppOnlyMethodsSayWhatTheyNeed()
     {
+        _phone.RingAsync().Returns((bool?)null);
         await using var client = await FenpoClient.ConnectAsync(TimeSpan.FromSeconds(5), _pipeName, TestContext.Current.CancellationToken);
 
         var ring = await Assert.ThrowsAsync<FenpoException>(() => client.RingAsync(TestContext.Current.CancellationToken));

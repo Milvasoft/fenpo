@@ -182,6 +182,13 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
         return null;
     }
 
+    /// <summary>
+    /// Sends text to the phone's clipboard; the PC's own stays as it is.
+    /// </summary>
+    /// <param name="text">Text.</param>
+    /// <returns>False when it could not be sent.</returns>
+    public Task<bool> SendTextAsync(string text) => _channel.SendAsync(ItemEnvelope(text, null));
+
     private static Envelope ItemEnvelope(string? text, byte[]? image)
     {
         var item = new ClipboardItem { ItemId = Guid.NewGuid().ToString(), CreatedAt = Timestamp.FromDateTimeOffset(DateTimeOffset.UtcNow) };
@@ -286,6 +293,11 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
             {
                 _logger.LogInformation("Clipboard item from before the phone came back sent");
                 Remember(new ClipboardEntry(waiting.Text, waiting.Image, FromPhone: false, waiting.At));
+            }
+            else
+            {
+                // Too large for Bluetooth, which often comes first: Wi‑Fi gets another chance.
+                _waiting ??= waiting;
             }
         }
         catch (Exception exception)

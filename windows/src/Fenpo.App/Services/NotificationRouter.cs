@@ -24,6 +24,7 @@ public sealed class NotificationRouter(
     LocalizationService localization,
     IPhoneStatusSource status,
     ClipboardSync clipboard,
+    NotificationHistory history,
     ILogger<NotificationRouter> logger) : IHostedService
 {
     private const string _group = "phone";
@@ -35,6 +36,7 @@ public sealed class NotificationRouter(
     private readonly LocalizationService _localization = localization;
     private readonly IPhoneStatusSource _status = status;
     private readonly ClipboardSync _clipboard = clipboard;
+    private readonly NotificationHistory _history = history;
     private readonly ILogger<NotificationRouter> _logger = logger;
     private CancellationTokenSource? _dropDetached;
 
@@ -55,6 +57,7 @@ public sealed class NotificationRouter(
         _source.Modified += (_, notification) => _store.Modify(notification);
         _source.Removed += (_, key) => _store.Remove(key);
         _source.Reset += (_, keyPrefix) => OnReset(keyPrefix);
+        _store.Received += (sender, notification) => Keep(notification);
         _store.Arrived += (sender, stored) => _ = ShowAsync(stored);
         _store.Dismissed += (sender, id) => _ = AppNotificationManager.Default.RemoveByTagAndGroupAsync(id, _group).AsTask();
 
@@ -95,6 +98,23 @@ public sealed class NotificationRouter(
         }
 
         return await _source.PerformActionAsync(key, positive);
+    }
+
+    private void Keep(PhoneNotification notification)
+    {
+        if (!_settings.Current.KeepNotificationHistory)
+        {
+            return;
+        }
+
+        try
+        {
+            _history.Add(notification);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or CryptographicException)
+        {
+            _logger.LogWarning(exception, "Keeping a notification in the history failed");
+        }
     }
 
     private void OnReset(string keyPrefix)

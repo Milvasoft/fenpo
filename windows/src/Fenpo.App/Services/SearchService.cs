@@ -2,6 +2,7 @@ using Fenpo.Core.Contacts;
 using Fenpo.Core.Messages;
 using Fenpo.Core.Notifications;
 using Fenpo.Core.Search;
+using Fenpo.Core.Settings;
 using Microsoft.Extensions.Logging;
 
 namespace Fenpo.App.Services;
@@ -16,6 +17,8 @@ public sealed class SearchService(
     SentMessages sentMessages,
     IContactSource phoneBook,
     NotificationStore notifications,
+    NotificationHistory history,
+    ISettingsStore settings,
     CallService calls,
     FileTransferService transfers,
     ClipboardSync clipboard,
@@ -25,6 +28,9 @@ public sealed class SearchService(
 {
     /// <summary>Target that rings the phone.</summary>
     public const string Ring = "ring";
+
+    /// <summary>Target that opens the notifications of the last days.</summary>
+    public const string History = "history";
 
     /// <summary>Target that picks files to send.</summary>
     public const string SendFile = "send";
@@ -141,6 +147,16 @@ public sealed class SearchService(
         foreach (var notification in notifications.Items.Select(i => i.Notification))
         {
             yield return new SearchItem(SearchGroup.Notification, notification.Title.Length > 0 ? notification.Title : notification.AppName, OneLine($"{notification.AppName} · {notification.Message}"), At: notification.Date ?? notification.ReceivedAt);
+        }
+
+        if (settings.Current.KeepNotificationHistory)
+        {
+            var listed = notifications.Items.Select(i => (i.Notification.Title, i.Notification.Message)).ToHashSet();
+
+            foreach (var past in history.Items.Where(p => !listed.Contains((p.Title, p.Message))))
+            {
+                yield return new SearchItem(SearchGroup.Notification, past.Title.Length > 0 ? past.Title : past.AppName, OneLine($"{past.AppName} · {past.Message}"), History, past.At);
+            }
         }
 
         foreach (var call in calls.Log.Entries)
