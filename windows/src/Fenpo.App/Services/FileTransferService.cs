@@ -378,6 +378,13 @@ public sealed class FileTransferService(
         }
 
         var queued = transfer.State == FileTransferState.Queued;
+
+        if (transfer.Incoming)
+        {
+            // The phone may be away and offer it once more when it is back.
+            _unwanted[transfer.Id] = 0;
+        }
+
         Abandon(transfer);
 
         if (queued)
