@@ -26,8 +26,8 @@ import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * The picture a notification shows, as a JPEG for the PC: the big picture, else the newest one in
- * the conversation. Android lets a notification listener read what the notification points to, so
+ * The picture a notification shows, as a JPEG for the PC: the big picture, else the newest message
+ * of the conversation when it is one. Android lets a notification listener read what the notification points to, so
  * this needs no permission; what cannot be read is left out.
  */
 internal class NotificationPictures(
@@ -98,12 +98,13 @@ internal class NotificationPictures(
         private val LIMIT = 3.seconds
         private val QUALITIES = listOf(80, 60, 40)
 
-        /** The newest message in the conversation that is a picture. */
+        /** The newest message in the conversation, if it is a picture: an older one would show again with every text after it. */
         fun messagePicture(notification: Notification): Uri? =
             NotificationCompat.MessagingStyle
                 .extractMessagingStyleFromNotification(notification)
                 ?.messages
-                ?.lastOrNull { it.dataMimeType?.startsWith("image/") == true && it.dataUri != null }
+                ?.lastOrNull()
+                ?.takeIf { it.dataMimeType?.startsWith("image/") == true }
                 ?.dataUri
 
         /** @return the size with the longest side at most [MAX_SIDE], never larger than it is. */

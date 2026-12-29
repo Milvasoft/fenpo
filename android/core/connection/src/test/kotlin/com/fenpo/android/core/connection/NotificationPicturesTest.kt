@@ -68,10 +68,12 @@ class NotificationPicturesTest {
                 .MessagingStyle(Person.Builder().setName("Ben").build())
                 .addMessage(picture(Uri.parse("content://com.chat.files/1")))
                 .addMessage(picture(newest))
-                .addMessage("Nasıl?", 3, mert)
         val notification = builder().setStyle(style).build()
         assertEquals(newest, NotificationPictures.messagePicture(notification))
         assertEquals(300 to 100, of(notification).measures())
+
+        style.addMessage("Nasıl?", 3, mert)
+        assertEquals(ByteString.EMPTY, of(builder().setStyle(style).build()), "Not again with the text after it")
     }
 
     @Test
