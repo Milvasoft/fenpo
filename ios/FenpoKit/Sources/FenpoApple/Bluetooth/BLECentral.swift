@@ -415,11 +415,11 @@ public final class BLECentral: NSObject {
             do {
                 let negotiated = try Handshake.negotiate(local: localHello, remote: envelope)
                 if let expectedPC, BluetoothPCCheck.afterHello(peerID: negotiated.peerDeviceID, pairedID: expectedPC.id) == .otherPC {
-                    leaveWrongPC(.helloID, reason: "Hello came from another PC (\(negotiated.peerName))")
+                    leaveWrongPC(.helloID, reason: "Hello came from another PC \(LogRedactor.mark(negotiated.peerName))")
                     return
                 }
                 session = negotiated
-                log.info("BLE Hello from \(negotiated.peerName)")
+                log.info("BLE Hello from \(LogRedactor.mark(negotiated.peerName))")
                 onHello?()
             } catch {
                 log.error("BLE handshake failed: \(String(describing: error))")
@@ -552,7 +552,7 @@ public final class BLECentral: NSObject {
 
     /// Drops a link that reached another Fenpo PC and stops reconnecting to it.
     private func leaveWrongPC(_ wrongPC: WrongPC, reason: String) {
-        log.error("Left the Bluetooth link: \(reason); expected \(self.expectedPC?.name ?? "")")
+        log.error("Left the Bluetooth link: \(reason); expected \(LogRedactor.mark(self.expectedPC?.name))")
         reachedWrongPC = true
         disconnect()
         notifyChange()
@@ -726,7 +726,7 @@ extension BLECentral: @preconcurrency CBPeripheralDelegate {
             return
         }
         if mayBeAnotherPC(peripheral) {
-            leaveWrongPC(.name, reason: "Bluetooth name \(peripheral.name ?? "") does not fit the paired PC")
+            leaveWrongPC(.name, reason: "Bluetooth name \(LogRedactor.mark(peripheral.name)) does not fit the paired PC")
             return
         }
         if tx.isNotifying {

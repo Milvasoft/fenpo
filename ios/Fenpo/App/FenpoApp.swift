@@ -48,6 +48,9 @@ struct FenpoApp: App {
         services.onChange = {
             model.scheduleRefresh()
         }
+        model.makeReport = { permissions in
+            await services.diagnosticReport(permissions: permissions)
+        }
         services.ringer.onChange = { isRinging in
             model.isRinging = isRinging
         }

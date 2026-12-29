@@ -966,6 +966,52 @@ public final class FenpoServices {
         try identityStore.delete()
     }
 
+    /// What the diagnostic report says about the connection and this phone: versions, states and
+    /// counts. Names go along only to be taken out of the log.
+    /// - Parameter permissions: What iOS allows Fenpo.
+    public func diagnosticReport(permissions: PermissionsSnapshot) async -> DiagnosticReport {
+        typealias Fact = DiagnosticReport.Fact
+        let record = pairedStore.load()
+        let snapshot = await session.snapshot()
+        let peer = wifi.session ?? central.session
+        let app = DiagnosticReport.Section(title: "App", facts: [
+            Fact("Version", "\(LocalDevice.appVersion) (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"))"),
+            Fact("System", LocalDevice.osVersion),
+            Fact("Model", LocalDevice.model),
+            Fact("Language", Bundle.main.preferredLocalizations.first ?? "?"),
+            Fact("Bluetooth permission", String(describing: permissions.bluetooth)),
+            Fact("Local network permission", String(describing: permissions.localNetwork)),
+            Fact("Photos permission", String(describing: permissions.photos)),
+        ])
+        let connection = DiagnosticReport.Section(title: "Connection", facts: [
+            Fact("Paired", record == nil ? "no" : "yes"),
+            Fact("Bluetooth channel", String(describing: central.state)),
+            Fact("Bluetooth problem", central.problem.map { String(describing: $0) } ?? "none"),
+            Fact("Wi-Fi channel", String(describing: wifi.state)),
+            Fact("On Wi-Fi", network.hasWiFi.map { $0 ? "yes" : "no" } ?? "unknown"),
+            Fact("Known addresses", String(record?.endpoints.count ?? 0)),
+            Fact("Adapters that can wake the PC", String(record?.wakeTargets?.count ?? 0)),
+            Fact("Problem", snapshot.connectionProblem.map { String(describing: $0) } ?? "none"),
+        ])
+        let pc = DiagnosticReport.Section(title: "PC", facts: [
+            Fact("Fenpo", peer?.peerAppVersion ?? "not connected"),
+            Fact("Protocol", peer.map { String($0.protocolVersion) } ?? "not connected"),
+            Fact("Both support", peer.map { $0.capabilities.map { String(describing: $0) }.sorted().joined(separator: ", ") } ?? "not connected"),
+            Fact("Older side", snapshot.versionGap.map { String(describing: $0) } ?? "none"),
+        ])
+        let use = DiagnosticReport.Section(title: "Use", facts: [
+            Fact("Transfers now", String(snapshot.activeTransfers.count)),
+            Fact("Transfers completed", String(snapshot.transfers.count(where: { $0.outcome == .completed }))),
+            Fact("Transfers failed", String(snapshot.transfers.count(where: { $0.outcome == .failed }))),
+            Fact("Commands", String(snapshot.commands.count)),
+            Fact("Photo backup", String(describing: photoBackup.status.phase)),
+        ])
+        // iOS gives most apps only "iPhone" here, which says nothing about its owner.
+        let phoneName = UIDevice.current.name == "iPhone" ? nil : UIDevice.current.name
+        let names = [record?.name, peer?.peerName, hotspot.details?.ssid, phoneName].compactMap { $0 }
+        return DiagnosticReport(sections: [app, connection, pc, use], names: names)
+    }
+
     /// What the Developer menu shows.
     public func diagnostics() -> Diagnostics {
         let record = pairedStore.load()

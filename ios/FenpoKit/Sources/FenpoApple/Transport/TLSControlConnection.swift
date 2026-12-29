@@ -67,7 +67,7 @@ public actor TLSControlConnection {
         let opening = Once<Void>()
         self.opening = opening
         endpoint = nil
-        name = "Bonjour service \(service.serviceName)"
+        name = "Bonjour service \(LogRedactor.mark(service.serviceName))"
         let parameters = Self.makeParameters(pinnedServerSHA256: pinnedServerSHA256, identity: identity, opening: opening)
         if let options = parameters.defaultProtocolStack.internetProtocol as? NWProtocolIP.Options {
             options.version = .v4

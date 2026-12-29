@@ -79,6 +79,9 @@ final class AppModel {
     /// Permissions shown in Settings.
     var permissions: PermissionsSnapshot = .sample
 
+    /// Makes the facts of the diagnostic report; set by the app, `nil` in previews.
+    var makeReport: (@MainActor (PermissionsSnapshot) async -> DiagnosticReport)?
+
     /// The photo backup, as Settings shows it.
     private(set) var photoBackupStatus = PhotoBackupStatus(phase: .off)
 
@@ -543,6 +546,11 @@ final class AppModel {
             show(Toast(message: "settings.savePhotos.denied", isError: true))
         }
         return allowed
+    }
+
+    /// The facts of the diagnostic report.
+    func diagnosticReport() async -> DiagnosticReport {
+        await makeReport?(permissions) ?? DiagnosticReport(sections: [], names: [])
     }
 
     /// Turns the photo backup on or off.

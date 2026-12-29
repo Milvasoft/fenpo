@@ -177,7 +177,7 @@ public final class LivePairing: PairingProviding {
         // its counters over the new key's. Without an await in between, nothing can.
         central.disconnect()
         try store.save(record, bleChannelKey: Array(result.bleChannelKey))
-        log.info("Paired with \(name)")
+        log.info("Paired with \(LogRedactor.mark(name))")
         onPaired?()
     }
 

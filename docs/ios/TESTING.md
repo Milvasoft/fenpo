@@ -322,6 +322,7 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G29 | Widget'ta **Panoyu gönder**, **Fotoğraf gönder**, **Dosya gönder**, **Son dosya**; Fenpo kapalıyken ve açıkken | Panoyu gönder yarım saniye Fenpo'yu açar ve gönderir; seçiciler doğrudan açılır; son gelen dosya önizlemede açılır |
 | G30 | Aktarımlar'da dosya düğmesiyle iCloud Drive'dan indirilmemiş büyük bir dosya ve üç yerel dosya seçin | Hepsi gider; okunamayan varsa söylenir |
 | G31 | Denetim Merkezi'nden **PC'yi kilitle**, Fenpo kapalıyken | PC kilitlenir (önceden "uygulamayı aç" hatası verebiliyordu) |
+| G32 | Ayarlar → **Sorun raporu**; bir süre kullandıktan sonra açıp paylaşın | Birkaç saniyede açılır; metinde PC adı, IP, Wi‑Fi adı, dosya adı ya da numara yok (gördüğünüz varsa satırı yazın); `.txt` olarak paylaşılır |
 
 ## Pano, Fenpo'yu açmadan
 

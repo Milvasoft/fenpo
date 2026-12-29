@@ -101,7 +101,7 @@ public final class PCBrowser {
         let new = pcs.filter { !found.contains($0) }
         found = pcs
         for pc in new {
-            log.info("Found \(pc.serviceName) with id \(pc.id)")
+            log.info("Found \(LogRedactor.mark(pc.serviceName)) with id \(pc.id)")
             onFound?(pc)
         }
     }

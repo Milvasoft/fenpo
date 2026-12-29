@@ -157,6 +157,19 @@ struct SettingsView: View {
                         .padding(.top, 6)
                         .frame(maxWidth: .infinity, alignment: .leading)
 
+                    SectionCaption(title: "settings.section.help")
+                    CardRows {
+                        NavigationLink {
+                            DiagnosticReportView()
+                        } label: {
+                            SettingsRowLayout(icon: .symbol("stethoscope"), color: .slate, title: "settings.report") {
+                                chevron
+                            }
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                    }
+
                     #if DEBUG
                     if isDeveloperUnlocked {
                         SectionCaption(title: "developer.title")

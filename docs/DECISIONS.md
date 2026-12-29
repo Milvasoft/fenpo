@@ -75,6 +75,7 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 70 | 29 Aralık | PC komutları iPhone'da adlarıyla App Group'ta durur, Kestirmeler'den de seçilir. Çalıştırmak kilidi açık bir iPhone ister; PC'de "önce sor" seçiliyse Kestirmeler de sorar | Kilitli bir telefon bulan kişi bilgisayarda bir şey başlatamamalı; listeyi seçmek için PC'nin o an bağlı olması gerekmemeli |
 | 71 | 29 Aralık | iPhone bilgisayarı uyandırırken paketi yalnızca bilgisayarın son IP adresine gönderir; Apple'ın multicast izni istenmez. Ekran, bunun uykudan sonra bir süre işe yaradığını yazar | İzin ayrı başvuru ve gerekçe ister. Yönlendirici adresi unutunca tek adrese giden paket ulaşmaz; kullanıcı bunu hata sanmamalı |
 | 72 | 29 Aralık | Hızlı işlem widget'ında yalnızca *Panoyu al* Fenpo'yu açmadan çalışır; panoyu göndermek ve seçiciler uygulamayı açar. Widget sürecinde çalışan bir düğme kısa bir Wi‑Fi bağlantısı kurar, Bluetooth'a dokunmaz; yalnız Bluetooth varken ulaşamadığını söyler | iOS panoyu yalnızca öndeki uygulamaya okutur, seçiciyi widget açamaz. Bluetooth kanalının sayaçları iki süreçten birden kullanılırsa aynı nonce iki kez geçer |
+| 73 | 29 Aralık | Sorun raporu telefonda hazırlanır, kullanıcı tamamını görür ve kendisi paylaşır. Adlar, adresler, bağlantılar, dosya yolları, numaralar ve anahtarlar "<address 1>" gibi işaretlerle değişir; rapor İngilizcedir | Fenpo'nun sunucusu yok. Aynı değer aynı numarayı aldığı için iki satırın aynı bilgisayardan söz ettiği yine görülür |
 
 ## Açık konular
 

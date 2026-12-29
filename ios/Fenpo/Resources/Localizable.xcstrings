@@ -6086,6 +6086,74 @@
         }
       }
     },
+    "report.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If something doesn’t work, share this report with whoever helps you. It holds versions, connection states and the last log lines."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir şey çalışmıyorsa bu raporu sana yardım eden kişiyle paylaş. İçinde sürümler, bağlantı durumları ve son kayıt satırları var."
+          }
+        }
+      }
+    },
+    "report.privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo sends it nowhere by itself. Names, addresses, links, file paths, phone numbers and keys are taken out, and what you copy or send never gets into the log. You can read all of it below first."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo onu kendiliğinden hiçbir yere göndermez. Adlar, adresler, bağlantılar, dosya yolları, telefon numaraları ve anahtarlar çıkarılır; kopyaladıkların ve gönderdiklerin kayda zaten yazılmaz. Paylaşmadan önce tamamını aşağıda okuyabilirsin."
+          }
+        }
+      }
+    },
+    "report.section.content": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What’s in it"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İçindekiler"
+          }
+        }
+      }
+    },
+    "report.share": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share report"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raporu paylaş"
+          }
+        }
+      }
+    },
     "ring.message %@": {
       "extractionState": "manual",
       "localizations": {
@@ -6664,6 +6732,23 @@
         }
       }
     },
+    "settings.report": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnostic report"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sorun raporu"
+          }
+        }
+      }
+    },
     "settings.savePhotos": {
       "extractionState": "manual",
       "localizations": {
@@ -6728,6 +6813,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Özellikler"
+          }
+        }
+      }
+    },
+    "settings.section.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yardım"
           }
         }
       }
