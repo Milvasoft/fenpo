@@ -36,5 +36,6 @@ enum Capability {
   CAPABILITY_PHOTO_ALBUMS = 18;      // Phone: albums, kind and name filters in the photo library (photos.proto).
   CAPABILITY_PHOTO_BACKUP = 19;      // PC: takes the phone's new photos and videos by itself (transfer.proto).
   CAPABILITY_PC_COMMANDS = 20;       // Commands the PC's user defined, run from the phone (pc_command.proto).
+  CAPABILITY_DIAL = 21;              // Phone: offers its dialer with a number from the PC (DialNumber).
   reserved 17;                       // Was unlocking the PC with the phone; dropped (DECISIONS #40).
 }

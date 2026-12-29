@@ -62,6 +62,7 @@ message Envelope {
     PcCommandList pc_command_list = 44;
     RunPcCommand run_pc_command = 45;
     PcCommandResult pc_command_result = 46;
+    DialNumber dial_number = 47;
 
     // 50-59: device state
     DeviceState device_state = 50;
