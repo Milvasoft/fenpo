@@ -18,12 +18,15 @@ struct PCView: View {
                             PCCard(pc: pc, isConnected: model.snapshot.isConnected, proximity: model.snapshot.proximity, links: model.snapshot.links, isLooking: model.snapshot.isLookingForPC)
                                 .fenpoAppear(0)
                             versionNotice(pcName: pc.name)
+                                .fenpoAppear(1)
 
                             if let media = model.snapshot.pcMedia, FeatureAccess.isAvailable(.pcMedia) {
                                 SectionCaption(title: "pc.section.nowPlaying")
+                                    .fenpoAppear(1)
                                 NowPlayingCard(media: media) { command in
                                     model.pcMedia(command)
                                 }
+                                .fenpoAppear(1)
                             }
 
                             SectionCaption(title: "pc.section.links")
@@ -71,6 +74,7 @@ struct PCView: View {
                                 .padding(.horizontal, 16)
                                 .padding(.top, 6)
                                 .frame(maxWidth: .infinity, alignment: .leading)
+                                .fenpoAppear(2)
 
                             SectionCaption(title: "pc.section.actions")
                                 .fenpoAppear(3)
@@ -114,6 +118,8 @@ struct PCView: View {
                     } message: {
                         Text("pc.unpair.confirm.message")
                     }
+                } else if !model.isLoaded {
+                    Color.clear
                 } else {
                     ContentUnavailableView {
                         Label("pc.empty.title", systemImage: "display")

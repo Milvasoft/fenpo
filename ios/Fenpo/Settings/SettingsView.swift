@@ -142,6 +142,7 @@ struct SettingsView: View {
                             .padding(.horizontal, 16)
                             .padding(.top, 6)
                             .frame(maxWidth: .infinity, alignment: .leading)
+                            .fenpoAppear(1)
                     }
                     Text("settings.focus.hint")
                         .font(.footnote)
@@ -149,6 +150,7 @@ struct SettingsView: View {
                         .padding(.horizontal, 16)
                         .padding(.top, 6)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .fenpoAppear(1)
 
                     SectionCaption(title: "settings.section.permissions")
                         .fenpoAppear(2)
@@ -171,6 +173,7 @@ struct SettingsView: View {
                         .padding(.horizontal, 16)
                         .padding(.top, 6)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .fenpoAppear(2)
 
                     SectionCaption(title: "settings.section.help")
                         .fenpoAppear(3)
@@ -190,13 +193,14 @@ struct SettingsView: View {
                     #if DEBUG
                     if isDeveloperUnlocked {
                         SectionCaption(title: "developer.title")
+                            .fenpoAppear(4)
                         CardRows {
                             DisclosureRow(icon: .symbol("hammer"), color: .ink, title: "developer.title", value: Text(verbatim: "")) {
                                 isDeveloperPresented = true
                             }
                         }
+                        .fenpoAppear(4)
                     }
-                    .fenpoAppear(4)
                     #endif
 
                     versionFooter

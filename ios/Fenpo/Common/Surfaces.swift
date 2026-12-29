@@ -12,12 +12,13 @@ extension View {
             }
     }
 
-    /// Screen background used behind every list and card.
+    /// Screen background used behind every list and card; the screen's parts come in over it once.
     func fenpoScreenBackground() -> some View {
         frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background {
                 FenpoBackdrop()
             }
+            .fenpoEntrance()
     }
 
     /// Liquid Glass on iOS 26, a thin material before that.

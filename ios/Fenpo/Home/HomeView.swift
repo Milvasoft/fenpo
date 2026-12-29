@@ -25,27 +25,33 @@ struct HomeView: View {
                                 model.pairingEntry = .scan
                             }
                             .padding(.top, 12)
+                            .fenpoAppear(1)
                         } else {
                             if let problem = model.snapshot.connectionProblem {
                                 connectionNotice(problem, pcName: pc.name)
                                     .padding(.top, 12)
+                                    .fenpoAppear(1)
                             }
                             if let problem = model.snapshot.bluetoothProblem {
                                 bluetoothNotice(problem, pcName: pc.name)
                                     .padding(.top, 12)
+                                    .fenpoAppear(1)
                             }
                         }
                         if model.snapshot.notificationsShared == false {
                             NoticeBanner(title: "home.notificationsOff.title", message: Text("home.notificationsOff.message \(pc.name)"))
                                 .padding(.top, 12)
+                                .fenpoAppear(1)
                         }
                         if let offer = model.clipboardOffer {
                             ClipboardOfferCard(offer: offer, send: { model.sendPasted($0) }, dismiss: { model.dismissClipboardOffer() })
                                 .padding(.top, 12)
+                                .fenpoAppear(1)
                         }
                         if model.isWhatsNewDue {
                             WhatsNewCard { model.closeWhatsNew() }
                                 .padding(.top, 12)
+                                .fenpoAppear(1)
                         }
                         ForEach(sections.shown, id: \.self) { section in
                             switch section {
@@ -62,7 +68,7 @@ struct HomeView: View {
                                 }
                             }
                         }
-                    } else {
+                    } else if model.isLoaded {
                         WelcomeCard {
                             model.pairingEntry = .scan
                         }

@@ -11,7 +11,9 @@ struct TransfersView: View {
 
         NavigationStack(path: $model.transfersPath) {
             Group {
-                if model.snapshot.transfers.isEmpty && model.snapshot.activeTransfers.isEmpty {
+                if !model.isLoaded {
+                    Color.clear
+                } else if model.snapshot.transfers.isEmpty && model.snapshot.activeTransfers.isEmpty {
                     ContentUnavailableView {
                         Label("transfers.empty.title", systemImage: "arrow.up.arrow.down")
                     } description: {

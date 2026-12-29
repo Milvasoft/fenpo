@@ -75,7 +75,17 @@ final class AppModel {
     private let log = FenpoLog("AppModel")
 
     /// Latest state of the session.
-    var snapshot: SessionSnapshot = .unpaired
+    var snapshot: SessionSnapshot = .unpaired {
+        didSet {
+            if !isLoaded {
+                isLoaded = true
+            }
+        }
+    }
+
+    /// The pairing was read. Until then the tabs show neither "no PC" nor a PC: one of them would
+    /// come in and be replaced at once.
+    private(set) var isLoaded = false
 
     /// Permissions shown in Settings.
     var permissions: PermissionsSnapshot = .sample

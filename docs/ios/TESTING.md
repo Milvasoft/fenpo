@@ -343,6 +343,7 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G50 | PC’de ve iPhone’da Tailscale açıkken iPhone’u Wi‑Fi’dan çıkarıp mobil veriye geçirin; Fenpo’yu açın, bir dosya gönderin, sonra Wi‑Fi’a dönün | Kartta ve bağlantı yollarında **VPN** yazar, dosya gider; fotoğraf yedekleme bu sırada bekler. Eve dönünce **Wi‑Fi** yazar. Yanlış yazıyorsa Sorun raporu’ndaki `Way to the PC` satırını yazın |
 | G51 | iPhone’un Wi‑Fi’ı kapalıyken Kişisel Erişim Noktası’nı açıp PC’yi önce Wi‑Fi’dan, sonra USB kablosundan ona bağlayın | İkisinde de bağlanır ve **Hotspot** yazar; dosya gider |
 | G52 | Bağlıyken PC’de bir özelliği (örneğin PC ekranını telefonda göster) kapatıp açın; PC’nin adını değiştirip yeniden başlatın | Bağlantı kopmadan özellik telefonda kaybolur ve gelir; telefon PC’nin yeni adını gösterir |
+| G53 | Fenpo’yu kapatıp eşleşmiş telefonda açın; bağlantı kurulurken Ana ekran’a bakın. Bütün sekmeleri birer kez açın, bir sekmedeyken PC’de müzik başlatın, Bluetooth’u kapatıp açın | Kartlar bir kez gelir: açılışta önce “Bilgisayarımı bağla” kartı görünüp kaybolmaz, bağlantı kurulunca kartlar ikinci kez kaymaz. Sonradan gelen uyarı ve müzik kartı yalnız belirir, altındakiler yerine kayar |
 
 ## Pano, Fenpo'yu açmadan
 
