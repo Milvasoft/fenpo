@@ -76,4 +76,10 @@
     <string name="unsent_reply_channel">Replies that were not sent</string>
     <string name="unsent_reply_title">Your reply was not sent</string>
     <string name="unsent_reply_copy">Copy</string>
+    <string name="away_channel_name">PC disconnected</string>
+    <string name="away_title">%1$s is not connected</string>
+    <plurals name="away_text">
+        <item quantity="one">The connection has been gone for %1$d minute.</item>
+        <item quantity="other">The connection has been gone for %1$d minutes.</item>
+    </plurals>
 </resources>

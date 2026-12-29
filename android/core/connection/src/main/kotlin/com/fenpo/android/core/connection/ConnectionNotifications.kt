@@ -14,7 +14,9 @@ import com.fenpo.android.core.designsystem.R as DesignR
 internal object ConnectionNotifications {
     const val PERSISTENT_ID = 1
     private const val REPAIR_ID = 7
+    private const val AWAY_ID = 8
     private const val CHANNEL_ID = "connection"
+    private const val AWAY_CHANNEL_ID = "away"
 
     /** What the persistent notification says: the open paths, else why there is none. */
     @StringRes
@@ -93,6 +95,36 @@ internal object ConnectionNotifications {
                 .build()
         context.getSystemService(NotificationManager::class.java).notify(REPAIR_ID, notification)
     }
+
+    /** "Tell me when the PC is gone": [DisconnectAlert]. */
+    fun tellAway(
+        context: Context,
+        pcName: String,
+        minutes: Int,
+    ) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(
+            NotificationChannel(
+                AWAY_CHANNEL_ID,
+                context.getString(R.string.away_channel_name),
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ),
+        )
+        val text = context.resources.getQuantityString(R.plurals.away_text, minutes, minutes)
+        manager.notify(
+            AWAY_ID,
+            NotificationCompat
+                .Builder(context, AWAY_CHANNEL_ID)
+                .setSmallIcon(DesignR.drawable.ic_notification)
+                .setContentTitle(context.getString(R.string.away_title, pcName))
+                .setContentText(text)
+                .setContentIntent(openApp(context, AWAY_ID))
+                .setAutoCancel(true)
+                .build(),
+        )
+    }
+
+    fun cancelAway(context: Context) = context.getSystemService(NotificationManager::class.java).cancel(AWAY_ID)
 
     private fun openApp(
         context: Context,

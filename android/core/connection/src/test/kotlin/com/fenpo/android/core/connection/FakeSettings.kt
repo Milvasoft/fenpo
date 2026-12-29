@@ -27,4 +27,6 @@ class FakeSettings : SettingsRepository {
         update { it.copy(skippedPermissions = permissions) }
 
     override suspend fun setConnectionPaused(paused: Boolean) = update { it.copy(connectionPaused = paused) }
+
+    override suspend fun setDisconnectAlert(minutes: Int) = update { it.copy(disconnectAlertMinutes = minutes) }
 }

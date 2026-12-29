@@ -93,4 +93,10 @@
     <string name="rule_loud">Show in quiet hours too</string>
     <string name="rule_loud_summary">Pops up on the PC at any time</string>
     <string name="done">Done</string>
+    <string name="disconnect_alert">Alert when the PC disconnects</string>
+    <string name="disconnect_alert_off">Off</string>
+    <plurals name="disconnect_alert_after">
+        <item quantity="one">After %1$d minute</item>
+        <item quantity="other">After %1$d minutes</item>
+    </plurals>
 </resources>

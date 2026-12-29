@@ -91,4 +91,10 @@
     <string name="rule_loud">Sessiz saatlerde de göster</string>
     <string name="rule_loud_summary">PC’de her saatte ekrana çıkar</string>
     <string name="done">Tamam</string>
+    <string name="disconnect_alert">PC bağlantısı kopunca haber ver</string>
+    <string name="disconnect_alert_off">Kapalı</string>
+    <plurals name="disconnect_alert_after">
+        <item quantity="one">%1$d dakika sonra</item>
+        <item quantity="other">%1$d dakika sonra</item>
+    </plurals>
 </resources>

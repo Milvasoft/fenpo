@@ -76,4 +76,10 @@
     <string name="unsent_reply_channel">Gönderilemeyen yanıtlar</string>
     <string name="unsent_reply_title">Yanıtın gönderilemedi</string>
     <string name="unsent_reply_copy">Kopyala</string>
+    <string name="away_channel_name">PC bağlantısı koptu</string>
+    <string name="away_title">%1$s bağlı değil</string>
+    <plurals name="away_text">
+        <item quantity="one">Bağlantı %1$d dakikadır yok.</item>
+        <item quantity="other">Bağlantı %1$d dakikadır yok.</item>
+    </plurals>
 </resources>

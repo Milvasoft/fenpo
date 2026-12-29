@@ -133,6 +133,7 @@ fun SettingsRoute(
         onOpenPermissions = onOpenPermissions,
         onOpenNotificationApps = onOpenNotificationApps,
         onForgetPc = viewModel::forgetPc,
+        onDisconnectAlert = viewModel::setDisconnectAlert,
         modifier = modifier,
     )
 }
@@ -142,7 +143,7 @@ fun SettingsRoute(
  * permissions. Feature switches are stored now and take effect as each feature is built.
  *
  * @param systemLanguageName Name of the system language in itself, shown as "System language (Türkçe)".
- * @param showLanguageDialog Opens the language dialog initially; used by screenshot tests.
+ * @param showLanguageDialog Opens the language dialog initially; used by screenshot tests, as is [showAlertDialog].
  */
 @Composable
 fun SettingsScreen(
@@ -158,9 +159,12 @@ fun SettingsScreen(
     onOpenPcControl: () -> Unit = {},
     onOpenPhotoBackup: () -> Unit = {},
     onForgetPc: () -> Unit = {},
+    onDisconnectAlert: (Int) -> Unit = {},
     showLanguageDialog: Boolean = false,
+    showAlertDialog: Boolean = false,
 ) {
     var languageDialog by rememberSaveable { mutableStateOf(showLanguageDialog) }
+    var alertDialog by rememberSaveable { mutableStateOf(showAlertDialog) }
     var forgetDialog by rememberSaveable { mutableStateOf(false) }
     Column(
         modifier =
@@ -303,12 +307,31 @@ fun SettingsScreen(
         if (state.pcName != null) {
             SectionLabel(stringResource(R.string.section_pc))
             FenpoListRow(
+                title = stringResource(R.string.disconnect_alert),
+                supporting = disconnectAlertText(state.disconnectAlertMinutes),
+                leading = { LeadingIcon(FenpoIcons.Bell) },
+                modifier = Modifier.clickable { alertDialog = true },
+            )
+            FenpoListRow(
                 title = stringResource(R.string.forget_pc),
                 supporting = state.pcName,
                 leading = { LeadingIcon(FenpoIcons.Pc) },
                 modifier = Modifier.clickable { forgetDialog = true },
             )
         }
+    }
+
+    if (alertDialog) {
+        ChoiceDialog(
+            title = stringResource(R.string.disconnect_alert),
+            options = DISCONNECT_ALERTS.map { it to disconnectAlertText(it) },
+            current = state.disconnectAlertMinutes,
+            onDismiss = { alertDialog = false },
+            onApply = {
+                alertDialog = false
+                onDisconnectAlert(it)
+            },
+        )
     }
 
     if (forgetDialog && state.pcName != null) {
@@ -323,9 +346,11 @@ fun SettingsScreen(
     }
 
     if (languageDialog) {
-        LanguageDialog(
+        ChoiceDialog(
+            title = stringResource(R.string.language),
+            options = AppLanguage.entries.map { it to languageLabel(it, systemLanguageName) },
             current = state.language,
-            systemLanguageName = systemLanguageName,
+            note = stringResource(R.string.language_dialog_note),
             onDismiss = { languageDialog = false },
             onApply = {
                 languageDialog = false
@@ -413,43 +438,56 @@ private fun FeatureRow(
 }
 
 @Composable
-private fun LanguageDialog(
-    current: AppLanguage,
-    systemLanguageName: String,
+private fun disconnectAlertText(minutes: Int): String =
+    if (minutes == 0) {
+        stringResource(R.string.disconnect_alert_off)
+    } else {
+        pluralStringResource(R.plurals.disconnect_alert_after, minutes, minutes)
+    }
+
+/** One of [options] with a radio button each, and an optional [note] below. */
+@Composable
+private fun <T : Any> ChoiceDialog(
+    title: String,
+    options: List<Pair<T, String>>,
+    current: T,
     onDismiss: () -> Unit,
-    onApply: (AppLanguage) -> Unit,
+    onApply: (T) -> Unit,
+    note: String? = null,
 ) {
     var choice by rememberSaveable { mutableStateOf(current) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.language)) },
+        title = { Text(title) },
         text = {
             Column {
-                AppLanguage.entries.forEach { language ->
+                options.forEach { (option, label) ->
                     Row(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
                                 .selectable(
-                                    selected = language == choice,
+                                    selected = option == choice,
                                     role = Role.RadioButton,
-                                ) { choice = language }
+                                ) { choice = option }
                                 .padding(vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        RadioButton(selected = language == choice, onClick = null)
+                        RadioButton(selected = option == choice, onClick = null)
                         Text(
-                            text = languageLabel(language, systemLanguageName),
+                            text = label,
                             modifier = Modifier.padding(start = 16.dp),
                             style = MaterialTheme.typography.bodyLarge,
                         )
                     }
                 }
-                Text(
-                    text = stringResource(R.string.language_dialog_note),
-                    modifier = Modifier.padding(top = 12.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                if (note != null) {
+                    Text(
+                        text = note,
+                        modifier = Modifier.padding(top = 12.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
             }
         },
         confirmButton = { TextButton(onClick = { onApply(choice) }) { Text(stringResource(R.string.apply)) } },
@@ -485,3 +523,4 @@ private fun screenshotPermission(): String =
     }
 
 private const val ANDROID_13 = 33
+private val DISCONNECT_ALERTS = listOf(0, 1, 5, 15, 30)

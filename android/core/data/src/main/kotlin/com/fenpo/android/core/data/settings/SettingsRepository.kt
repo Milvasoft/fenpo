@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.fenpo.android.core.data.permissions.AppPermission
@@ -31,6 +32,9 @@ interface SettingsRepository {
 
     /** Remembers that the user disconnected, or connected again. */
     suspend fun setConnectionPaused(paused: Boolean)
+
+    /** Stores when to tell that the PC is gone; 0 turns it off. */
+    suspend fun setDisconnectAlert(minutes: Int)
 }
 
 /** [SettingsRepository] backed by Preferences DataStore. */
@@ -68,6 +72,7 @@ internal class DataStoreSettingsRepository
                             .let { stored -> AppPermission.entries.filter { it.name in stored } }
                             .toSet(),
                     connectionPaused = prefs[Keys.CONNECTION_PAUSED] ?: false,
+                    disconnectAlertMinutes = prefs[Keys.DISCONNECT_ALERT] ?: 0,
                 )
             }
 
@@ -90,7 +95,12 @@ internal class DataStoreSettingsRepository
             dataStore.edit { it[Keys.CONNECTION_PAUSED] = paused }
         }
 
+        override suspend fun setDisconnectAlert(minutes: Int) {
+            dataStore.edit { it[Keys.DISCONNECT_ALERT] = minutes }
+        }
+
         private object Keys {
+            val DISCONNECT_ALERT = intPreferencesKey("disconnect_alert_minutes")
             val CONNECTION_PAUSED = booleanPreferencesKey("connection_paused")
             val SKIPPED_PERMISSIONS = stringSetPreferencesKey("skipped_permissions")
             val THEME_MODE = stringPreferencesKey("theme_mode")

@@ -26,12 +26,14 @@ data class FeatureSettings(
  *
  * @property skippedPermissions Missing permissions the user decided to live without.
  * @property connectionPaused The user disconnected; it stays so until they connect again.
+ * @property disconnectAlertMinutes After how long without the PC a notification says so; 0 is never.
  */
 data class UserSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val features: FeatureSettings = FeatureSettings(),
     val skippedPermissions: Set<AppPermission> = emptySet(),
     val connectionPaused: Boolean = false,
+    val disconnectAlertMinutes: Int = 0,
 )
 
 /** A switch in [FeatureSettings]. */

@@ -37,6 +37,7 @@ data class SettingsUiState(
     val hotspotName: String? = null,
     val pcName: String? = null,
     val photoBackup: Boolean = false,
+    val disconnectAlertMinutes: Int = 0,
 )
 
 @HiltViewModel
@@ -70,6 +71,7 @@ class SettingsViewModel
                     mirroredApps = apps.apps.count { it.enabled }.takeIf { apps.apps.isNotEmpty() },
                     hotspotName = hotspotDetails?.ssid,
                     pcName = pc?.name,
+                    disconnectAlertMinutes = settings.disconnectAlertMinutes,
                 )
             }.combine(photoBackup.settings) { state, backup -> state.copy(photoBackup = backup.enabled) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
@@ -93,6 +95,10 @@ class SettingsViewModel
             enabled: Boolean,
         ) {
             viewModelScope.launch { settingsRepository.setFeatureEnabled(feature, enabled) }
+        }
+
+        fun setDisconnectAlert(minutes: Int) {
+            viewModelScope.launch { settingsRepository.setDisconnectAlert(minutes) }
         }
 
         fun forgetPc() {

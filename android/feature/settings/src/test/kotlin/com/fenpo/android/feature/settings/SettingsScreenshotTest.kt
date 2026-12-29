@@ -33,6 +33,20 @@ class SettingsScreenshotTest {
         }
 
     @Test
+    fun disconnectAlert() =
+        captureScreenVariants("settings_disconnect_alert") {
+            SettingsScreen(
+                state = state.copy(pcName = "BUGRA-PC", disconnectAlertMinutes = 5),
+                systemLanguageName = "Türkçe",
+                onThemeModeChange = {},
+                onLanguageChange = {},
+                onFeatureChange = { _, _ -> },
+                onOpenPermissions = {},
+                showAlertDialog = true,
+            )
+        }
+
+    @Test
     fun languageDialog() =
         captureScreenVariants("settings_language") {
             SettingsScreen(
