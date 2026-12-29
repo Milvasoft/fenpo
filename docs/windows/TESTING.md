@@ -73,6 +73,11 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W63 | Dosyalar, Android | Bir dosyayı çift tıkla; birkaç dosyayı ve içinde klasör olan bir klasörü **PC'ye kopyala**; bir klasörü masaüstüne sürükle; büyük bir klasörün kopyasını ortada iptal et | Dosya açılır; klasör yapısı aynen gelir; iptalden sonra yarım dosya kalmaz | — |
 | W64 | Dosyalar, Android | Telefonda "PC değişiklik yapabilsin" kapalıyken bak; açıp yeni klasör yap, dosya bırak, ad değiştir, sil | Kapalıyken ekleme ve silme görünmez; açıkken hepsi telefonda da olur, silmeden önce sorulur | — |
 | W65 | Dosyalar | Etkin telefonu iPhone ile Android arasında değiştir | Klasör bölümü yalnız Android'de görünür | — |
+| W66 | Dosyalar › Telefonla çek | **Fotoğraf çek**, telefonda bildirime dokun, çek; sonra **Kopyala** ve Paint'e yapıştır, **Aç** | Durum satırı adım adım değişir, fotoğraf Aktarımlar'da ve gelen klasöründedir, bildirim çıkar | — |
+| W67 | Dosyalar › Telefonla çek | **Belge tara**, üç sayfa çek, gönder | Tek PDF gelir, üç sayfa düz ve okunaklıdır | — |
+| W68 | Dosyalar › Telefonla çek | Telefonda vazgeç; PC'de vazgeç; istedikten sonra Wi‑Fi'yi kapatıp aç; kamera izni kapalıyken dene | Her durumda satır ne olduğunu söyler, telefonda kamera kapanır, eski istek yeniden açılmaz | — |
+| W69 | Dosyalar › Telefonla çek | Telefon web kamerasıyken bak | Düğmeler kapalıdır, nedeni yazar | — |
+| W70 | Dosyalar › Telefonla çek | Dik çekilen fotoğrafı **Kopyala**, Paint'e ve Word'e yapıştır | İkisinde de dik durur | — |
 
 ## Aramalar
 
