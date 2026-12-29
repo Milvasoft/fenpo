@@ -3,7 +3,9 @@ import FenpoProtocol
 /// The features that show only while the connected PC has them.
 public enum OfferedFeatures {
     private static let needs: [(feature: Feature, capability: Fenpo_V1_Capability, needsWiFi: Bool)] = [
-        (.pcSound, .pcSound, true),
+        // Playing the PC's sound is the phone's capability; a PC that sends it is known by the notes, which
+        // came with it.
+        (.pcSound, .notes, true),
         (.pcScreen, .pcScreen, true),
         (.notes, .notes, true),
         (.pcLoad, .pcLoad, false),

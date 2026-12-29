@@ -187,10 +187,14 @@ struct OfferedFeaturesTests {
         remote.capabilities = [.clipboard]
         #expect(OfferedFeatures.find(in: nil, hasWiFi: true).isEmpty)
         #expect(OfferedFeatures.find(in: try Handshake.negotiate(local: local, remote: remote), hasWiFi: true).isEmpty)
-        remote.capabilities = [.clipboard, .pcSound]
-        let session = try Handshake.negotiate(local: local, remote: remote)
-        #expect(OfferedFeatures.find(in: session, hasWiFi: true) == [.pcSound])
-        #expect(OfferedFeatures.find(in: session, hasWiFi: false).isEmpty)
+        // What Fenpo for Windows sends: it never lists the sound itself, and its screen only while allowed.
+        remote.capabilities = [.clipboard, .notes, .pcLoad, .transferPause]
+        var session = try Handshake.negotiate(local: local, remote: remote)
+        #expect(OfferedFeatures.find(in: session, hasWiFi: true) == [.pcSound, .notes, .pcLoad])
+        #expect(OfferedFeatures.find(in: session, hasWiFi: false) == [.pcLoad])
+        remote.capabilities.append(.pcScreen)
+        session = try Handshake.negotiate(local: local, remote: remote)
+        #expect(OfferedFeatures.find(in: session, hasWiFi: true).contains(.pcScreen))
     }
 
     @Test
