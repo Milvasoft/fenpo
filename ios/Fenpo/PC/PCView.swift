@@ -83,7 +83,7 @@ struct PCView: View {
                     ContentUnavailableView {
                         Label("pc.empty.title", systemImage: "display")
                     } description: {
-                        Text("home.addPC.message")
+                        Text("pc.empty.message")
                     } actions: {
                         Button("home.addPC.button") {
                             model.pairingEntry = .scan

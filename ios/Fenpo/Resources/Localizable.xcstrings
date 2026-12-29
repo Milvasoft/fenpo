@@ -5114,6 +5114,23 @@
         }
       }
     },
+    "pc.empty.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Once your PC is connected, you can use your iPhone as its mouse and keyboard, step through slides, run your own commands, show your screen on it and lock it from here."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarını bağlayınca buradan iPhone’unu fare ve klavye olarak kullanabilir, slaytları ilerletebilir, kendi komutlarını çalıştırabilir, ekranını bilgisayarda gösterebilir ve bilgisayarı kilitleyebilirsin."
+          }
+        }
+      }
+    },
     "pc.empty.title": {
       "extractionState": "manual",
       "localizations": {
@@ -7556,13 +7573,30 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pick your PC in the share menu, or send a file from the PC."
+            "value": "Photos and files you send to your PC, and what your PC sends you, show up here. You can also send from other apps: tap Share and pick Fenpo."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paylaşım menüsünde bilgisayarını seç ya da PC’den bir dosya gönder."
+            "value": "Bilgisayarına gönderdiğin ve bilgisayarından gelen fotoğraf ve dosyalar burada görünür. Başka uygulamalardan da gönderebilirsin: Paylaş’a dokunup Fenpo’yu seç."
+          }
+        }
+      }
+    },
+    "transfers.empty.notPaired": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Once your PC is connected, photos and files travel both ways and show up here."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarını bağlayınca fotoğraf ve dosyalar iki yöne de gider, hepsi burada görünür."
           }
         }
       }

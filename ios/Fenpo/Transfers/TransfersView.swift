@@ -15,7 +15,27 @@ struct TransfersView: View {
                     ContentUnavailableView {
                         Label("transfers.empty.title", systemImage: "arrow.up.arrow.down")
                     } description: {
-                        Text("transfers.empty.message")
+                        Text(model.snapshot.pc == nil ? "transfers.empty.notPaired" : "transfers.empty.message")
+                    } actions: {
+                        if model.snapshot.pc == nil {
+                            Button("home.addPC.button") {
+                                model.pairingEntry = .scan
+                            }
+                            .buttonStyle(PrimaryPillButtonStyle())
+                            .padding(.horizontal, 40)
+                        } else {
+                            VStack(spacing: 10) {
+                                Button("home.sendPhotos") {
+                                    model.sendPhotos()
+                                }
+                                .buttonStyle(PrimaryPillButtonStyle())
+                                Button("transfers.sendFiles") {
+                                    model.pickFiles()
+                                }
+                                .buttonStyle(SecondaryPillButtonStyle())
+                            }
+                            .padding(.horizontal, 40)
+                        }
                     }
                     .foregroundStyle(.textPrimary)
                 } else {
