@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 namespace Fenpo.App.Views;
 
 /// <summary>
-/// First-run pairing wizard shown over the main window's content.
+/// The pairing wizard, shown over the main window's content.
 /// </summary>
 public sealed partial class PairingView : UserControl
 {
@@ -17,6 +17,8 @@ public sealed partial class PairingView : UserControl
     {
         ViewModel = viewModel;
         InitializeComponent();
+        ProblemList.Fix = ViewModel.FixAsync;
+        PairCodeButton.IsChecked = true;
     }
 
     /// <summary>
@@ -24,7 +26,15 @@ public sealed partial class PairingView : UserControl
     /// </summary>
     public PairingViewModel ViewModel { get; }
 
+    private void OnCodeChecked(object sender, RoutedEventArgs e) => ViewModel.ShowsStore = ReferenceEquals(sender, StoreCodeButton);
+
     private async void OnRepairClick(object sender, RoutedEventArgs e) => await PhoneDialogs.RepairAsync(this);
 
     private async void OnChoosePhoneClick(object sender, RoutedEventArgs e) => await PhoneDialogs.ChooseAsync(this);
+
+    private void OnCheckClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.LaterCommand.Execute(null);
+        App.GetService<MainWindow>().Navigate("Connection");
+    }
 }

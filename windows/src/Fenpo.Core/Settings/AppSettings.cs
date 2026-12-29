@@ -181,6 +181,12 @@ public sealed record AppSettings
     public bool SetupCompleted { get; init; }
 
     /// <summary>
+    /// Gets where the user put off connecting a phone; the home page offers to go on from there. Null when nothing was
+    /// put off.
+    /// </summary>
+    public Pairing.PairingPlace? PairingLeftAt { get; init; }
+
+    /// <summary>
     /// Gets the Fenpo version this PC first ran, kept so that people who used Fenpo while it was free keep what they
     /// had if features become paid later.
     /// </summary>

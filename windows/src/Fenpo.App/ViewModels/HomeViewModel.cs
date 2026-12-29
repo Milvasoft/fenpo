@@ -6,6 +6,7 @@ using Fenpo.App.Services;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Media;
 using Fenpo.Core.Notifications;
+using Fenpo.Core.Settings;
 using Microsoft.UI.Dispatching;
 
 namespace Fenpo.App.ViewModels;
@@ -17,6 +18,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
 {
     private readonly IPhoneStatusSource _status;
     private readonly HotspotService _hotspot;
+    private readonly ISettingsStore _settings;
     private readonly NotificationStore _notifications;
     private readonly IMediaSource _media;
     private readonly AppIconService _icons;
@@ -40,8 +42,11 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     /// <param name="transfers">File transfers (recent transfers card).</param>
     /// <param name="mirror">Screen mirroring (Android).</param>
     /// <param name="hotspot">The phone's hotspot.</param>
-    public HomeViewModel(IPhoneStatusSource status, NotificationStore notifications, IMediaSource media, AppIconService icons, LocalizationService localization, PhoneActions actions, FileTransferService transfers, ScreenMirrorService mirror, HotspotService hotspot)
+    /// <param name="settings">Settings (a connection put off).</param>
+    public HomeViewModel(IPhoneStatusSource status, NotificationStore notifications, IMediaSource media, AppIconService icons, LocalizationService localization, PhoneActions actions, FileTransferService transfers, ScreenMirrorService mirror, HotspotService hotspot, ISettingsStore settings)
     {
+        _settings = settings;
+        _settings.Changed += OnSettingsChanged;
         _actions = actions;
         _hotspot = hotspot;
         _hotspot.Changed += OnHotspotChanged;
@@ -90,6 +95,14 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     /// <summary>Gets or sets a value indicating whether a phone is paired.</summary>
     [ObservableProperty]
     public partial bool IsPaired { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether a paired phone is not connected, so the check is offered.</summary>
+    [ObservableProperty]
+    public partial bool IsAway { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether connecting a phone was put off and can be finished.</summary>
+    [ObservableProperty]
+    public partial bool SetupOpen { get; set; }
 
     /// <summary>Gets or sets the connection caption ("Bağlı").</summary>
     [ObservableProperty]
@@ -226,6 +239,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
         _transfersRefresh.Stop();
         _transfers.Changed -= OnTransfersChanged;
         _status.Changed -= OnStatusChanged;
+        _settings.Changed -= OnSettingsChanged;
         _hotspot.Changed -= OnHotspotChanged;
         _notifications.Changed -= OnNotificationsChanged;
         _media.Changed -= OnMediaChanged;
@@ -315,6 +329,8 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     private void ApplyStatus(PhoneStatus status)
     {
         IsPaired = status.State != PhoneConnectionState.NotPaired;
+        IsAway = IsPaired && !status.AppConnected && !status.BluetoothConnected;
+        ApplySetup();
         DeviceName = PhoneStatusText.Name(status, _localization);
         StatusText = PhoneStatusText.State(status, _localization);
         BatteryText = PhoneStatusText.Battery(status, _localization);
@@ -330,6 +346,29 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
         CanMirror = _mirror.CanMirror;
         var other = _status.StatusOf(_status.Active == PhoneKind.Iphone ? PhoneKind.Android : PhoneKind.Iphone);
         OtherPhoneText = other.State == PhoneConnectionState.NotPaired ? string.Empty : _localization.Format("Phone_SwitchTo", PhoneStatusText.Name(other, _localization));
+    }
+
+    private void OnSettingsChanged(object? sender, AppSettings settings) => _dispatcher.TryEnqueue(() => SetupOpen = settings.PairingLeftAt is not null);
+
+    // Connected in the meantime, there is nothing left to finish.
+    private void ApplySetup()
+    {
+        var left = _settings.Current.PairingLeftAt;
+
+        if (left?.Kind is { } kind && _status.StatusOf(kind) is { State: PhoneConnectionState.Connected })
+        {
+            _settings.Update(s => s with { PairingLeftAt = null });
+            left = null;
+        }
+
+        SetupOpen = left is not null;
+    }
+
+    [RelayCommand]
+    private void DismissSetup()
+    {
+        _settings.Update(s => s with { PairingLeftAt = null });
+        SetupOpen = false;
     }
 
     private void ApplyNotifications()

@@ -79,50 +79,17 @@ public sealed partial class MainWindow : Window
     /// <summary>
     /// Shows the pairing wizard over the content until it is finished or postponed.
     /// </summary>
-    public void ShowPairing()
-    {
-        if (PairingHost.Content is not null)
-        {
-            return;
-        }
-
-        var viewModel = App.GetService<PairingViewModel>();
-        viewModel.AppPairingRequested += (_, _) => DispatcherQueue.TryEnqueue(() =>
-        {
-            viewModel.Dispose();
-            PairingHost.Content = null;
-            ShowAppPairing();
-        });
-        viewModel.Closed += (_, _) => DispatcherQueue.TryEnqueue(() =>
-        {
-            viewModel.Dispose();
-            PairingHost.Content = null;
-            PairingHost.Visibility = Visibility.Collapsed;
-        });
-        PairingHost.Content = new PairingView(viewModel);
-        PairingHost.Visibility = Visibility.Visible;
-    }
+    public void ShowPairing() => ShowPairing(viewModel => { });
 
     /// <summary>
-    /// Shows pairing with the Fenpo iPhone app (QR code) over the content.
+    /// Shows the pairing wizard at the QR code, for features that need Fenpo on the phone.
     /// </summary>
-    public void ShowAppPairing()
-    {
-        if (PairingHost.Content is AppPairingView)
-        {
-            return;
-        }
+    public void ShowAppPairing() => ShowPairing(viewModel => viewModel.StartWithApp());
 
-        var viewModel = App.GetService<AppPairingViewModel>();
-        viewModel.Closed += (_, _) => DispatcherQueue.TryEnqueue(() =>
-        {
-            viewModel.Dispose();
-            PairingHost.Content = null;
-            PairingHost.Visibility = Visibility.Collapsed;
-        });
-        PairingHost.Content = new AppPairingView(viewModel);
-        PairingHost.Visibility = Visibility.Visible;
-    }
+    /// <summary>
+    /// Shows the pairing wizard where a broken iPhone pairing is made again.
+    /// </summary>
+    public void ShowRepair() => ShowPairing(viewModel => viewModel.StartRepair());
 
     /// <summary>
     /// Shows the page registered under <paramref name="tag"/> and selects its menu item.
@@ -142,12 +109,40 @@ public sealed partial class MainWindow : Window
             return;
         }
 
+        // The connection check has no place in the menu; it opens from the settings and the home page.
+        if (tag == "Connection")
+        {
+            Navigation.SelectedItem = null;
+            ContentFrame.Navigate(typeof(ConnectionPage), null, new EntranceNavigationTransitionInfo());
+            return;
+        }
+
         var item = Navigation.MenuItems.Concat(Navigation.FooterMenuItems).OfType<NavigationViewItem>().FirstOrDefault(i => (string)i.Tag == tag);
 
         if (item is not null)
         {
             Navigation.SelectedItem = item;
         }
+    }
+
+    private void ShowPairing(Action<PairingViewModel> start)
+    {
+        if (PairingHost.Content is PairingView open)
+        {
+            start(open.ViewModel);
+            return;
+        }
+
+        var viewModel = App.GetService<PairingViewModel>();
+        start(viewModel);
+        viewModel.Closed += (_, _) => DispatcherQueue.TryEnqueue(() =>
+        {
+            viewModel.Dispose();
+            PairingHost.Content = null;
+            PairingHost.Visibility = Visibility.Collapsed;
+        });
+        PairingHost.Content = new PairingView(viewModel);
+        PairingHost.Visibility = Visibility.Visible;
     }
 
     private void OnSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)

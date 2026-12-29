@@ -51,6 +51,25 @@
             <InfoBar x:Uid="Notifications_Refused" IsOpen="{x:Bind ViewModel.NotificationsRefused, Mode=OneWay}" Severity="Warning" IsClosable="False" />
             <InfoBar IsOpen="{x:Bind ViewModel.HasHotspotNotice, Mode=OneWay}" Message="{x:Bind ViewModel.HotspotNotice, Mode=OneWay}" Severity="Informational" IsClosable="False" />
 
+            <!-- Connecting a phone was put off: go on where it stopped. -->
+            <Border Style="{StaticResource FenpoNoticeStyle}" Visibility="{x:Bind ViewModel.SetupOpen, Mode=OneWay}">
+                <Grid ColumnSpacing="14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Glyph="&#xE8EA;" FontSize="18" Foreground="{ThemeResource FenpoAccentBrush}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center" Foreground="{ThemeResource FenpoTextBrush}">
+                        <Run x:Uid="Home_SetupTitle" FontWeight="SemiBold" />
+                        <Run x:Uid="Home_SetupText" />
+                    </TextBlock>
+                    <Button Grid.Column="2" x:Uid="Home_SetupContinue" Style="{StaticResource AccentButtonStyle}" VerticalAlignment="Center" Click="OnPairClick" />
+                    <Button Grid.Column="3" x:Uid="Home_SetupDismiss" VerticalAlignment="Center" Command="{x:Bind ViewModel.DismissSetupCommand}" />
+                </Grid>
+            </Border>
+
             <!-- Hero: phone illustration, status, actions -->
             <Border Style="{StaticResource FenpoCardStyle}" Padding="28,20">
                 <Grid ColumnSpacing="28">
@@ -91,12 +110,13 @@
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock Text="{x:Bind ViewModel.StatusText, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" />
                         <TextBlock Text="{x:Bind ViewModel.DeviceName, Mode=OneWay}" FontSize="24" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />
+                        <HyperlinkButton x:Uid="Home_WhyNotConnected" Click="OnCheckClick" Visibility="{x:Bind ViewModel.IsAway, Mode=OneWay}" Padding="0" FontSize="13" Margin="0,2,0,0" />
                         <HyperlinkButton Content="{x:Bind ViewModel.OtherPhoneText, Mode=OneWay}" Command="{x:Bind ViewModel.UseOtherPhoneCommand}" Visibility="{x:Bind ViewModel.HasOtherPhone, Mode=OneWay}" Padding="0" FontSize="13" Margin="0,2,0,0" />
 
                         <!-- Not paired: one clear way forward -->
                         <StackPanel Visibility="{x:Bind helpers:BindHelpers.CollapsedWhen(ViewModel.IsPaired), Mode=OneWay}" Margin="0,12,0,0" Spacing="12">
                             <TextBlock x:Uid="Home_PairHint" Style="{StaticResource FenpoSecondaryTextStyle}" />
-                            <Button x:Uid="Home_PairButton" Style="{StaticResource AccentButtonStyle}" Click="OnPairClick" />
+                            <Button x:Uid="Home_PairButton" Style="{StaticResource AccentButtonStyle}" Click="OnPairClick" Visibility="{x:Bind helpers:BindHelpers.CollapsedWhen(ViewModel.SetupOpen), Mode=OneWay}" />
                         </StackPanel>
 
                         <StackPanel Visibility="{x:Bind ViewModel.IsPaired, Mode=OneWay}">

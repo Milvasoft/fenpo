@@ -58,12 +58,27 @@ public sealed class SessionLiveness(TimeProvider time, SessionRole role = Sessio
     private bool _waiting;
     private bool _quick;
     private int _misses;
+    private TimeSpan? _roundTrip;
 
     /// <summary>
     /// Gets a value indicating whether the session belongs to an extension of the phone's app (share sheet, Files,
     /// broadcast). Such a session gets the PC's own messages only when the app has none.
     /// </summary>
     public bool IsExtension { get; } = role is SessionRole.Share or SessionRole.Files or SessionRole.Broadcast;
+
+    /// <summary>
+    /// Gets how long the phone took to say something after it was last asked, or null before that.
+    /// </summary>
+    public TimeSpan? RoundTrip
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _roundTrip;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether a ping has been without an answer for longer than an answer normally takes.
@@ -89,6 +104,7 @@ public sealed class SessionLiveness(TimeProvider time, SessionRole role = Sessio
         lock (_lock)
         {
             _heard = _time.GetTimestamp();
+            _roundTrip = _waiting ? _time.GetElapsedTime(_asked) : _roundTrip;
             _unansweredSince = null;
             _waiting = false;
             _quick = false;

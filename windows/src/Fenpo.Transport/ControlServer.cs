@@ -373,6 +373,13 @@ public sealed class ControlServer(
     public bool IsAnswering(string deviceId) => SessionsOf(deviceId).Any(s => !s.Liveness.IsDoubtful);
 
     /// <summary>
+    /// Gets how long a phone took to answer the last time it was asked over Wi‑Fi (<see cref="PingAll"/> asks).
+    /// </summary>
+    /// <param name="deviceId">Phone id.</param>
+    /// <returns>The time, or null when it is not known.</returns>
+    public TimeSpan? RoundTrip(string deviceId) => BestFirst(deviceId).FirstOrDefault()?.Liveness.RoundTrip;
+
+    /// <summary>
     /// Gets the LAN IPv4 addresses phones can reach: adapters that are up, not loopback, tunnels or virtual switches
     /// (Hyper-V, WSL), no link-local addresses; the adapter with a default gateway first, Wi‑Fi before Ethernet.
     /// </summary>
@@ -677,7 +684,7 @@ public sealed class ControlServer(
     {
         var pairing = request.PairingRequest;
         _logger.LogInformation("Pairing from {Name} ({Platform}) failed: {Reason}", pairing.DeviceName, pairing.Platform, reason);
-        PairingFailed?.Invoke(this, new FailedPairing(pairing.DeviceName, pairing.Platform, reason, knownAs));
+        PairingFailed?.Invoke(this, new FailedPairing(pairing.DeviceName, pairing.Platform, reason, knownAs, knownAs is null ? null : pairing.DeviceId));
         var result = new PairingResult { Accepted = false, Failure = PairingFailures.ToWire(reason, pairing.HighestFailure) };
         await EnvelopeFraming.WriteAsync(ssl, new Envelope { Version = 1, Id = 1, ReplyTo = request.Id, PairingResult = result }, cancellationToken);
         return null;

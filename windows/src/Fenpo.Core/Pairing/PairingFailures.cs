@@ -33,7 +33,8 @@ public enum PairingFailureReason
 /// <param name="Platform">Phone's platform as it reported it.</param>
 /// <param name="Reason">Why it failed.</param>
 /// <param name="KnownAs">Name of the phone that is paired with the same id, for <see cref="PairingFailureReason.OtherKey"/>.</param>
-public sealed record FailedPairing(string DeviceName, DevicePlatform Platform, PairingFailureReason Reason, string? KnownAs = null);
+/// <param name="KnownId">That phone's id, so the user can remove it from the failure itself.</param>
+public sealed record FailedPairing(string DeviceName, DevicePlatform Platform, PairingFailureReason Reason, string? KnownAs = null, string? KnownId = null);
 
 /// <summary>
 /// Turns the PC's reason into the value the phone gets.

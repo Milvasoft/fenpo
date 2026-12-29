@@ -139,6 +139,8 @@ public partial class App : Application
                 .AddSingleton(_ => new LanWatcher())
                 .AddHostedService<TransportHostedService>()
                 .AddHostedService<WakeService>()
+                .AddSingleton<ConnectionCheckService>()
+                .AddHostedService(sp => sp.GetRequiredService<ConnectionCheckService>())
                 .AddSingleton<PhoneActions>()
                 .AddHostedService(sp => sp.GetRequiredService<PhoneActions>())
                 .AddSingleton<ClipboardSync>()
@@ -167,7 +169,7 @@ public partial class App : Application
                 .AddTransient<SharingSettingsViewModel>()
                 .AddTransient<PhotosViewModel>()
                 .AddTransient<PairingViewModel>()
-                .AddTransient<AppPairingViewModel>()
+                .AddTransient<ConnectionCheckViewModel>()
                 .AddTransient<SettingsViewModel>())
             .Build();
 

@@ -54,9 +54,6 @@
   <data name="AppDescription" xml:space="preserve">
     <value>Your phone and Windows, at the same desk.</value>
   </data>
-  <data name="AppPair_AudioDone.Content" xml:space="preserve">
-    <value>OK</value>
-  </data>
   <data name="AppPair_AudioSettings.Content" xml:space="preserve">
     <value>Open Bluetooth settings</value>
   </data>
@@ -66,62 +63,14 @@
   <data name="AppPair_AudioTitle.Text" xml:space="preserve">
     <value>The phone's sound may come to this PC.</value>
   </data>
-  <data name="AppPair_BluetoothHint" xml:space="preserve">
-    <value>The phone asks to pair, allow it</value>
-  </data>
-  <data name="AppPair_BluetoothHintAndroid" xml:space="preserve">
-    <value>The phone asks to pair with this PC, allow it</value>
-  </data>
-  <data name="AppPair_BluetoothHintIphone" xml:space="preserve">
-    <value>The iPhone asks to pair and to share notifications, allow both</value>
-  </data>
   <data name="AppPair_Finish.Content" xml:space="preserve">
     <value>Done</value>
-  </data>
-  <data name="AppPair_ResultOpen" xml:space="preserve">
-    <value>You can use Fenpo now. The steps still open can be done now or later.</value>
-  </data>
-  <data name="AppPair_ResultReady" xml:space="preserve">
-    <value>Everything is set. Fenpo connects by itself from now on.</value>
-  </data>
-  <data name="AppPair_ResultTitle" xml:space="preserve">
-    <value>Connected to {0}</value>
-  </data>
-  <data name="AppPair_Intro.Text" xml:space="preserve">
-    <value>Pair once and Fenpo connects whenever the phone is near.</value>
   </data>
   <data name="AppPair_NoNetworkText.Text" xml:space="preserve">
     <value>Connect this PC to the same Wi‑Fi as the phone and the code shows up.</value>
   </data>
   <data name="AppPair_NoNetworkTitle.Text" xml:space="preserve">
     <value>This PC is not on a network</value>
-  </data>
-  <data name="AppPair_QrHint.Text" xml:space="preserve">
-    <value>The code is valid for 5 minutes, then renews itself</value>
-  </data>
-  <data name="AppPair_Step1.Hint" xml:space="preserve">
-    <value>Search for “Fenpo” in the App Store on iPhone, on Google Play on Android</value>
-  </data>
-  <data name="AppPair_Step1.Title" xml:space="preserve">
-    <value>Install Fenpo on the phone</value>
-  </data>
-  <data name="AppPair_Step2.Hint" xml:space="preserve">
-    <value>The phone and this PC need to be on the same Wi‑Fi</value>
-  </data>
-  <data name="AppPair_Step2.Title" xml:space="preserve">
-    <value>Scan the code with Fenpo on the phone</value>
-  </data>
-  <data name="AppPair_Step3.Title" xml:space="preserve">
-    <value>Confirm the Bluetooth pairing</value>
-  </data>
-  <data name="AppPair_Step4.Hint" xml:space="preserve">
-    <value>Allow access to messages and calls if the phone asks</value>
-  </data>
-  <data name="AppPair_Step4.Title" xml:space="preserve">
-    <value>Allow messages and calls</value>
-  </data>
-  <data name="AppPair_Title.Text" xml:space="preserve">
-    <value>Connect your phone</value>
   </data>
   <data name="Battery_Percent" xml:space="preserve">
     <value>{0}%</value>
@@ -416,9 +365,6 @@
   <data name="PairApprove_Title" xml:space="preserve">
     <value>Pair {0}?</value>
   </data>
-  <data name="PairApprove_Text" xml:space="preserve">
-    <value>This phone read the QR code. Choose “Pair” only if it is your own phone. Once paired, it can use this PC.</value>
-  </data>
   <data name="PairFail_CodeExpired" xml:space="preserve">
     <value>{0} scanned a code that had run out.</value>
   </data>
@@ -428,23 +374,14 @@
   <data name="PairFail_CodeUsed" xml:space="preserve">
     <value>{0} scanned a code that was already used.</value>
   </data>
-  <data name="PairFail_NewCode" xml:space="preserve">
-    <value>Scan the code on this screen.</value>
-  </data>
   <data name="PairFail_NoAnswer" xml:space="preserve">
     <value>{0} asked to pair, but nobody answered on this PC.</value>
   </data>
   <data name="PairFail_OtherKey" xml:space="preserve">
-    <value>{0} is already paired here as {1}, but its Fenpo was set up again. Remove {1} under Settings › Device, then scan the code again.</value>
+    <value>{0} is already paired here as {1}, but its Fenpo was set up again. If this is your phone, remove the old pairing, then scan the new code.</value>
   </data>
   <data name="PairFail_Refused" xml:space="preserve">
     <value>You refused {0}.</value>
-  </data>
-  <data name="PairApprove_Allow" xml:space="preserve">
-    <value>Pair</value>
-  </data>
-  <data name="PairApprove_Deny" xml:space="preserve">
-    <value>Deny</value>
   </data>
   <data name="Home_Files.Content" xml:space="preserve">
     <value>Files</value>
@@ -779,89 +716,11 @@
   <data name="Pair_BrokenTitle.Text" xml:space="preserve">
     <value>The pairing looks broken.</value>
   </data>
-  <data name="Pair_CheckBluetooth.Hint" xml:space="preserve">
-    <value>This PC can pair with the phone</value>
-  </data>
-  <data name="Pair_CheckBluetooth.Title" xml:space="preserve">
-    <value>Bluetooth is on</value>
-  </data>
-  <data name="Pair_CheckMessages.Hint" xml:space="preserve">
-    <value>Optional, can be turned on later</value>
-  </data>
-  <data name="Pair_CheckMessages.Title" xml:space="preserve">
-    <value>Messages</value>
-  </data>
-  <data name="Pair_CheckNotifications.Hint" xml:space="preserve">
-    <value>Checks itself once allowed</value>
-  </data>
-  <data name="Pair_CheckNotifications.Title" xml:space="preserve">
-    <value>Notifications</value>
-  </data>
-  <data name="Pair_CheckPhone.Hint" xml:space="preserve">
-    <value>Shows up here once paired</value>
-  </data>
-  <data name="Pair_CheckPhone.Title" xml:space="preserve">
-    <value>iPhone</value>
-  </data>
-  <data name="Pair_Intro.Text" xml:space="preserve">
-    <value>There are two ways. On iPhone you can start without installing anything; on Android, and for every feature, pair with Fenpo on the phone.</value>
-  </data>
   <data name="Pair_Later.Content" xml:space="preserve">
     <value>Do it later</value>
   </data>
   <data name="Pair_OpenSettings.Content" xml:space="preserve">
     <value>Open Bluetooth settings</value>
-  </data>
-  <data name="Pair_PhoneLinkClose.Content" xml:space="preserve">
-    <value>Close it</value>
-  </data>
-  <data name="Pair_PhoneLinkText.Text" xml:space="preserve">
-    <value>Notifications may not arrive while both run.</value>
-  </data>
-  <data name="Pair_PhoneLinkTitle.Text" xml:space="preserve">
-    <value>Phone Link is running.</value>
-  </data>
-  <data name="Pair_NoAppHeader.Text" xml:space="preserve">
-    <value>Without the app (iPhone only)</value>
-  </data>
-  <data name="Pair_WithAppHeader.Text" xml:space="preserve">
-    <value>With Fenpo on the phone (iPhone and Android)</value>
-  </data>
-  <data name="Pair_WithAppText.Text" xml:space="preserve">
-    <value>Install Fenpo on the phone, then scan the QR code with it. Android pairs this way. On iPhone it also turns on files, clipboard, camera and screen mirroring.</value>
-  </data>
-  <data name="Pair_StatusHeader.Text" xml:space="preserve">
-    <value>Connection status</value>
-  </data>
-  <data name="Pair_Step1.Hint" xml:space="preserve">
-    <value>Stay on Settings &gt; Bluetooth so the iPhone stays visible</value>
-  </data>
-  <data name="Pair_Step1.Title" xml:space="preserve">
-    <value>Open Bluetooth settings on the iPhone</value>
-  </data>
-  <data name="Pair_Step2.Hint" xml:space="preserve">
-    <value>Add device &gt; Bluetooth &gt; pick your iPhone, confirm the code on both screens</value>
-  </data>
-  <data name="Pair_Step2.Title" xml:space="preserve">
-    <value>Pair on this PC</value>
-  </data>
-  <data name="Pair_Step3.Hint" xml:space="preserve">
-    <value>The iPhone asks to share notifications, tap Allow</value>
-  </data>
-  <data name="Pair_Step3.Title" xml:space="preserve">
-    <value>Allow notification sharing</value>
-  </data>
-  <data name="Pair_Step4.Hint" xml:space="preserve">
-    <value>Settings &gt; Bluetooth &gt; (i) next to this PC &gt; Show Message Notifications</value>
-  </data>
-  <data name="Pair_Step4.Title" xml:space="preserve">
-    <value>Allow messages</value>
-  </data>
-  <data name="Pair_Title.Text" xml:space="preserve">
-    <value>Connect your phone</value>
-  </data>
-  <data name="Pair_WithApp.Content" xml:space="preserve">
-    <value>Show QR code</value>
   </data>
   <data name="Phone_SwitchTo" xml:space="preserve">
     <value>Switch to {0}</value>
@@ -1252,5 +1111,476 @@
   </data>
   <data name="VirtualCamera_Update" xml:space="preserve">
     <value>Update</value>
+  </data>
+  <data name="Check_Title.Text" xml:space="preserve">
+    <value>Connection check</value>
+  </data>
+  <data name="Check_Again.Content" xml:space="preserve">
+    <value>Check again</value>
+  </data>
+  <data name="Check_CopyReport.Content" xml:space="preserve">
+    <value>Copy report</value>
+  </data>
+  <data name="Check_Copied.Text" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="Check_ReportHint.Text" xml:space="preserve">
+    <value>The report only has states: no messages, notifications, phone numbers, names or network addresses.</value>
+  </data>
+  <data name="Check_Open.Content" xml:space="preserve">
+    <value>Check the connection</value>
+  </data>
+  <data name="Check_LastGood" xml:space="preserve">
+    <value>Last worked: {0}</value>
+  </data>
+  <data name="Check_FirewallNotChanged" xml:space="preserve">
+    <value>The firewall was not changed. If the administrator approval was not given, you can try again.</value>
+  </data>
+  <data name="Check_FixFailed" xml:space="preserve">
+    <value>This could not be done. You can do it yourself in Windows Settings.</value>
+  </data>
+  <data name="Check_Storage" xml:space="preserve">
+    <value>Fenpo’s own files</value>
+  </data>
+  <data name="Check_Network" xml:space="preserve">
+    <value>Network</value>
+  </data>
+  <data name="Check_Firewall" xml:space="preserve">
+    <value>Firewall</value>
+  </data>
+  <data name="Check_Bluetooth" xml:space="preserve">
+    <value>Bluetooth on this PC</value>
+  </data>
+  <data name="Check_PhoneLink" xml:space="preserve">
+    <value>Phone Link</value>
+  </data>
+  <data name="Check_PhoneBluetooth" xml:space="preserve">
+    <value>The iPhone’s Bluetooth connection</value>
+  </data>
+  <data name="Check_PhoneApp" xml:space="preserve">
+    <value>Fenpo on the phone</value>
+  </data>
+  <data name="Check_Notifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="Check_Messages" xml:space="preserve">
+    <value>Messages</value>
+  </data>
+  <data name="CheckVerdict_NoPhone" xml:space="preserve">
+    <value>No paired phone</value>
+  </data>
+  <data name="CheckVerdict_NoPhoneText" xml:space="preserve">
+    <value>Below you see whether this PC is ready to connect a phone.</value>
+  </data>
+  <data name="CheckVerdict_Good" xml:space="preserve">
+    <value>Everything works</value>
+  </data>
+  <data name="CheckVerdict_GoodText" xml:space="preserve">
+    <value>Your phone is connected and nothing is in the way.</value>
+  </data>
+  <data name="CheckVerdict_Partly" xml:space="preserve">
+    <value>The phone is connected, but something is missing</value>
+  </data>
+  <data name="CheckVerdict_PartlyText" xml:space="preserve">
+    <value>Look at the marked lines; most are fixed with one button.</value>
+  </data>
+  <data name="CheckVerdict_NotConnected" xml:space="preserve">
+    <value>The phone is not connected</value>
+  </data>
+  <data name="CheckVerdict_NotConnectedText" xml:space="preserve">
+    <value>The red lines show why. If all are fine, the phone may be away or turned off.</value>
+  </data>
+  <data name="CheckFix_OpenNetworkSettings" xml:space="preserve">
+    <value>Open network settings</value>
+  </data>
+  <data name="CheckFix_AllowInFirewall" xml:space="preserve">
+    <value>Allow</value>
+  </data>
+  <data name="CheckFix_TurnOnBluetooth" xml:space="preserve">
+    <value>Turn on Bluetooth</value>
+  </data>
+  <data name="CheckFix_ClosePhoneLink" xml:space="preserve">
+    <value>Close it</value>
+  </data>
+  <data name="CheckFix_Repair" xml:space="preserve">
+    <value>Repair the pairing</value>
+  </data>
+  <data name="CheckFix_Pair" xml:space="preserve">
+    <value>Connect the phone</value>
+  </data>
+  <data name="CheckResult_SettingsLost" xml:space="preserve">
+    <value>The settings file was damaged and Fenpo started with the defaults. Have a look at your settings.</value>
+  </data>
+  <data name="CheckResult_IdentityLost" xml:space="preserve">
+    <value>This PC’s Fenpo identity cannot be read. Paired phones do not know it any more; connect your phone again.</value>
+  </data>
+  <data name="CheckResult_PhonesLost" xml:space="preserve">
+    <value>A paired phone’s record was damaged. Connect that phone again.</value>
+  </data>
+  <data name="CheckResult_CountersLost" xml:space="preserve">
+    <value>The Bluetooth channel’s security counters are lost. Connect the phone again; until then only Wi‑Fi works.</value>
+  </data>
+  <data name="CheckResult_NetworkGood" xml:space="preserve">
+    <value>This PC is on a local network.</value>
+  </data>
+  <data name="CheckResult_NetworkMissing" xml:space="preserve">
+    <value>This PC is not on a network. Connect it to the same Wi‑Fi as the phone.</value>
+  </data>
+  <data name="CheckResult_FirewallGood" xml:space="preserve">
+    <value>Phones can reach Fenpo.</value>
+  </data>
+  <data name="CheckResult_FirewallNoRule" xml:space="preserve">
+    <value>The firewall has no permission for Fenpo, so the phone may not get through over Wi‑Fi. Allow opens it for the local network and for Fenpo only; Windows asks for an administrator.</value>
+  </data>
+  <data name="CheckResult_FirewallPublic" xml:space="preserve">
+    <value>Windows treats this network as “Public” and closes it for connections to Fenpo. If this is your home or office you can allow it; it opens for the local network and for Fenpo only.</value>
+  </data>
+  <data name="CheckResult_FirewallBlocked" xml:space="preserve">
+    <value>A firewall rule blocks Fenpo. Allow removes that rule and opens Fenpo for the local network only; Windows asks for an administrator.</value>
+  </data>
+  <data name="CheckResult_FirewallUnknown" xml:space="preserve">
+    <value>The firewall’s state could not be read. If the phone connects over Wi‑Fi, all is well.</value>
+  </data>
+  <data name="CheckResult_BluetoothGood" xml:space="preserve">
+    <value>Bluetooth is on and phones can find this PC.</value>
+  </data>
+  <data name="CheckResult_BluetoothStarting" xml:space="preserve">
+    <value>Bluetooth is starting.</value>
+  </data>
+  <data name="CheckResult_BluetoothOff" xml:space="preserve">
+    <value>Bluetooth is off.</value>
+  </data>
+  <data name="CheckResult_BluetoothMissing" xml:space="preserve">
+    <value>This PC has no Bluetooth. Fenpo on the phone works on the same Wi‑Fi; an iPhone’s notifications, messages and calls do not arrive without Bluetooth.</value>
+  </data>
+  <data name="CheckResult_BluetoothUnsuitable" xml:space="preserve">
+    <value>Phones cannot find this Bluetooth adapter by themselves. Fenpo on the phone works on the same Wi‑Fi only.</value>
+  </data>
+  <data name="CheckResult_PhoneLinkRunning" xml:space="preserve">
+    <value>Phone Link is running. While both run, the iPhone’s notifications may not arrive.</value>
+  </data>
+  <data name="CheckResult_PhoneBluetoothGood" xml:space="preserve">
+    <value>The iPhone is connected over Bluetooth.</value>
+  </data>
+  <data name="CheckResult_PhoneBluetoothAway" xml:space="preserve">
+    <value>The iPhone is not connected over Bluetooth. It has to be near, with Bluetooth on.</value>
+  </data>
+  <data name="CheckResult_PhoneBluetoothUnstable" xml:space="preserve">
+    <value>The connection keeps dropping. Bring the iPhone closer to the PC.</value>
+  </data>
+  <data name="CheckResult_PhoneBluetoothBroken" xml:space="preserve">
+    <value>The iPhone no longer accepts this PC’s pairing. It has to be removed on both sides and made again.</value>
+  </data>
+  <data name="CheckResult_AppOnWifi" xml:space="preserve">
+    <value>Connected over Wi‑Fi.</value>
+  </data>
+  <data name="CheckResult_AppOnWifiTime" xml:space="preserve">
+    <value>Connected over Wi‑Fi, answered in {0} ms.</value>
+  </data>
+  <data name="CheckResult_AppOnBluetooth" xml:space="preserve">
+    <value>Connected over Bluetooth. Large files, the camera and the screen need the same Wi‑Fi.</value>
+  </data>
+  <data name="CheckResult_AppAway" xml:space="preserve">
+    <value>Not connected. Open Fenpo on the phone, with the phone and this PC on the same Wi‑Fi (a guest network or a VPN can get in the way).</value>
+  </data>
+  <data name="CheckResult_AppNotUsed" xml:space="preserve">
+    <value>You use it without the app. For files, clipboard, camera and photos you can install Fenpo on the phone and connect it.</value>
+  </data>
+  <data name="CheckResult_NotificationsGood" xml:space="preserve">
+    <value>Notifications arrive.</value>
+  </data>
+  <data name="CheckResult_NotificationsRefused" xml:space="preserve">
+    <value>The iPhone does not share its notifications. On the iPhone, turn on Settings › Bluetooth › (i) next to this PC › Share System Notifications.</value>
+  </data>
+  <data name="CheckResult_NotificationsWaiting" xml:space="preserve">
+    <value>They arrive once the phone is connected.</value>
+  </data>
+  <data name="CheckResult_MessagesGood" xml:space="preserve">
+    <value>Messages are accessible.</value>
+  </data>
+  <data name="CheckResult_MessagesOff" xml:space="preserve">
+    <value>Messages are not shared. Optional; allow it on the phone to turn it on.</value>
+  </data>
+  <data name="Settings_Check.Text" xml:space="preserve">
+    <value>Connection check</value>
+  </data>
+  <data name="Settings_CheckHint.Text" xml:space="preserve">
+    <value>Shows the state of the network, firewall, Bluetooth and phone</value>
+  </data>
+  <data name="Home_WhyNotConnected.Content" xml:space="preserve">
+    <value>Why is it not connected?</value>
+  </data>
+  <data name="Home_SetupTitle.Text" xml:space="preserve">
+    <value>Finish connecting your phone.</value>
+  </data>
+  <data name="Home_SetupText.Text" xml:space="preserve">
+    <value>You can go on where you stopped.</value>
+  </data>
+  <data name="Home_SetupContinue.Content" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="Home_SetupDismiss.Content" xml:space="preserve">
+    <value>Do not remind me</value>
+  </data>
+  <data name="Pair_Back.Content" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="PairPage_WelcomeTitle" xml:space="preserve">
+    <value>Your phone and your PC, together</value>
+  </data>
+  <data name="PairPage_WelcomeIntro" xml:space="preserve">
+    <value>Fenpo brings your phone’s notifications, messages, files and clipboard to this PC. Connect once, and it connects by itself from then on.</value>
+  </data>
+  <data name="PairWelcome_Begin.Content" xml:space="preserve">
+    <value>Connect my phone</value>
+  </data>
+  <data name="PairPage_PhoneTypeTitle" xml:space="preserve">
+    <value>Which phone do you use?</value>
+  </data>
+  <data name="PairPage_PhoneTypeIntro" xml:space="preserve">
+    <value>The steps depend on the phone. You can come back and change this.</value>
+  </data>
+  <data name="PairType_Iphone.Text" xml:space="preserve">
+    <value>With the app, or without installing anything</value>
+  </data>
+  <data name="PairType_Android.Text" xml:space="preserve">
+    <value>With Fenpo from Google Play</value>
+  </data>
+  <data name="PairPage_ReadyTitle" xml:space="preserve">
+    <value>First, a look at this PC</value>
+  </data>
+  <data name="PairPage_ReadyIntro" xml:space="preserve">
+    <value>These can get in the way. A line you fix is ticked by itself.</value>
+  </data>
+  <data name="PairReady_Continue.Content" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="PairReady_Hint.Text" xml:space="preserve">
+    <value>You can go on without fixing them; your phone may not need all of it.</value>
+  </data>
+  <data name="PairPage_IphoneWayTitle" xml:space="preserve">
+    <value>How much of Fenpo do you want?</value>
+  </data>
+  <data name="PairPage_IphoneWayIntro" xml:space="preserve">
+    <value>Both ways are free, and both stay between the PC and the phone.</value>
+  </data>
+  <data name="PairWay_WithApp.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>With Fenpo on the iPhone</value>
+  </data>
+  <data name="PairWay_WithAppTitle.Text" xml:space="preserve">
+    <value>With Fenpo on the iPhone</value>
+  </data>
+  <data name="PairWay_Recommended.Text" xml:space="preserve">
+    <value>Recommended</value>
+  </data>
+  <data name="PairWay_WithAppText.Text" xml:space="preserve">
+    <value>Files, clipboard, camera, photos and shared folders, besides notifications, messages, calls, music and battery.</value>
+  </data>
+  <data name="PairWay_WithoutApp.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Without installing anything</value>
+  </data>
+  <data name="PairWay_WithoutAppTitle.Text" xml:space="preserve">
+    <value>Without installing anything</value>
+  </data>
+  <data name="PairWay_WithoutAppText.Text" xml:space="preserve">
+    <value>Notifications, messages, calls on screen, music and battery. Connects with Windows Bluetooth.</value>
+  </data>
+  <data name="PairWay_Later.Text" xml:space="preserve">
+    <value>You can start without the app and add it later.</value>
+  </data>
+  <data name="PairPage_CodeTitle" xml:space="preserve">
+    <value>Scan the code with Fenpo on the phone</value>
+  </data>
+  <data name="PairPage_CodeIntro" xml:space="preserve">
+    <value>The phone and this PC need to be on the same Wi‑Fi.</value>
+  </data>
+  <data name="PairCode_Pair.Content" xml:space="preserve">
+    <value>Pair</value>
+  </data>
+  <data name="PairCode_Store.Content" xml:space="preserve">
+    <value>Get the app</value>
+  </data>
+  <data name="PairCode_Image.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Pairing code</value>
+  </data>
+  <data name="PairCode_StoreImage.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Code that opens the app’s page</value>
+  </data>
+  <data name="PairCode_StoreAndroid" xml:space="preserve">
+    <value>Scan it with the phone’s camera to open Fenpo on Google Play.</value>
+  </data>
+  <data name="PairCode_StoreIphone" xml:space="preserve">
+    <value>Scan it with the iPhone’s camera to open Fenpo’s website. You can also search for “Fenpo” in the App Store.</value>
+  </data>
+  <data name="PairCode_Renews.Text" xml:space="preserve">
+    <value>The code renews itself</value>
+  </data>
+  <data name="PairCode_New.Content" xml:space="preserve">
+    <value>Show a new code</value>
+  </data>
+  <data name="PairCode_Linking.Text" xml:space="preserve">
+    <value>Paired, waiting for the phone to connect</value>
+  </data>
+  <data name="PairCode_Step1.Text" xml:space="preserve">
+    <value>1. Install Fenpo on the phone and open it</value>
+  </data>
+  <data name="PairCode_Step1Text.Text" xml:space="preserve">
+    <value>If it is not installed, choose “Get the app” on the left.</value>
+  </data>
+  <data name="PairCode_Step2.Text" xml:space="preserve">
+    <value>2. Scan this code with Fenpo on the phone</value>
+  </data>
+  <data name="PairCode_Step2Text.Text" xml:space="preserve">
+    <value>Open the screen for connecting a PC in Fenpo; allow the camera and the local network if it asks.</value>
+  </data>
+  <data name="PairCode_Step3.Text" xml:space="preserve">
+    <value>3. Choose “Pair” on this screen</value>
+  </data>
+  <data name="PairCode_Step3Text.Text" xml:space="preserve">
+    <value>The phone’s name shows up here. Deny it if it is not yours.</value>
+  </data>
+  <data name="PairWait_ScanIphone" xml:space="preserve">
+    <value>Waiting for the iPhone to scan the code</value>
+  </data>
+  <data name="PairWait_ScanAndroid" xml:space="preserve">
+    <value>Waiting for the phone to scan the code</value>
+  </data>
+  <data name="PairWait_Answer" xml:space="preserve">
+    <value>Waiting for your answer on this PC</value>
+  </data>
+  <data name="PairWait_Linking" xml:space="preserve">
+    <value>Waiting for Fenpo on the phone to connect</value>
+  </data>
+  <data name="PairApprove_Countdown" xml:space="preserve">
+    <value>Without an answer the phone is refused in {0} seconds</value>
+  </data>
+  <data name="PairFail_ReplaceOld" xml:space="preserve">
+    <value>Remove {0} and try again</value>
+  </data>
+  <data name="PairHelp_Code" xml:space="preserve">
+    <value>Did the phone scan the code, but nothing happens here? Check that both are on the same Wi‑Fi, without a guest network or a VPN. The firewall may be in the way too.</value>
+  </data>
+  <data name="PairPage_PhoneBluetoothTitle" xml:space="preserve">
+    <value>Open the Bluetooth page on the iPhone</value>
+  </data>
+  <data name="PairPage_PhoneBluetoothIntro" xml:space="preserve">
+    <value>On the iPhone, go to Settings › Bluetooth and stay on that page. The iPhone can only be found while it is open.</value>
+  </data>
+  <data name="PairStep_PageOpen.Content" xml:space="preserve">
+    <value>It is open, go on</value>
+  </data>
+  <data name="PairPage_PcBluetoothTitle" xml:space="preserve">
+    <value>Pair on this PC</value>
+  </data>
+  <data name="PairPage_PcBluetoothIntro" xml:space="preserve">
+    <value>In the Windows page that opens, choose Add device › Bluetooth, click your iPhone in the list and confirm that both screens show the same number. Then come back here.</value>
+  </data>
+  <data name="PairStep_WaitingPair.Text" xml:space="preserve">
+    <value>Waiting for the iPhone to be paired</value>
+  </data>
+  <data name="PairHelp_PcBluetooth" xml:space="preserve">
+    <value>Is the iPhone not in the list? Keep its Bluetooth page open and bring it closer. If it was paired before, choose (i) next to this PC › Forget This Device on the iPhone and try again.</value>
+  </data>
+  <data name="PairPage_NotificationsTitle" xml:space="preserve">
+    <value>Allow notification sharing</value>
+  </data>
+  <data name="PairPage_NotificationsIntro" xml:space="preserve">
+    <value>The iPhone asks to share its notifications with this PC, tap Allow.</value>
+  </data>
+  <data name="PairStep_WaitingNotifications.Text" xml:space="preserve">
+    <value>Waiting for the permission on the iPhone</value>
+  </data>
+  <data name="PairStep_Skip.Content" xml:space="preserve">
+    <value>Skip for now</value>
+  </data>
+  <data name="PairHelp_Notifications" xml:space="preserve">
+    <value>No question? On the iPhone, turn on Settings › Bluetooth › (i) next to this PC › Share System Notifications.</value>
+  </data>
+  <data name="PairPage_ResultTitle" xml:space="preserve">
+    <value>Connected to {0}</value>
+  </data>
+  <data name="PairPage_ResultPairedTitle" xml:space="preserve">
+    <value>{0} is paired</value>
+  </data>
+  <data name="PairResult_Ready" xml:space="preserve">
+    <value>Fenpo connects by itself from now on. What works right now:</value>
+  </data>
+  <data name="PairResult_Waiting" xml:space="preserve">
+    <value>The pairing is saved. The permissions that are left can be given on the phone later.</value>
+  </data>
+  <data name="PairResult_ConfirmAndroid" xml:space="preserve">
+    <value>You can use Fenpo now. If the phone asks to pair over Bluetooth, allow it: it then connects without Wi‑Fi too.</value>
+  </data>
+  <data name="PairResult_ConfirmIphone" xml:space="preserve">
+    <value>You can use Fenpo now. If the iPhone asks to pair over Bluetooth and to share notifications, allow both.</value>
+  </data>
+  <data name="PairResult_Test.Content" xml:space="preserve">
+    <value>Try it: ring the phone</value>
+  </data>
+  <data name="PairResult_TestSent" xml:space="preserve">
+    <value>The phone rings for a few seconds</value>
+  </data>
+  <data name="PairResult_TestFailed" xml:space="preserve">
+    <value>The phone could not be reached</value>
+  </data>
+  <data name="Feature_Notifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="Feature_Messages" xml:space="preserve">
+    <value>Messages</value>
+  </data>
+  <data name="Feature_Calls" xml:space="preserve">
+    <value>Calls on screen</value>
+  </data>
+  <data name="Feature_Media" xml:space="preserve">
+    <value>Music</value>
+  </data>
+  <data name="Feature_Files" xml:space="preserve">
+    <value>Sending and receiving files</value>
+  </data>
+  <data name="Feature_Clipboard" xml:space="preserve">
+    <value>Shared clipboard</value>
+  </data>
+  <data name="Feature_Photos" xml:space="preserve">
+    <value>The phone’s photos</value>
+  </data>
+  <data name="Feature_Camera" xml:space="preserve">
+    <value>The phone as a camera</value>
+  </data>
+  <data name="Feature_Screen" xml:space="preserve">
+    <value>The phone’s screen</value>
+  </data>
+  <data name="FeatureState_Works" xml:space="preserve">
+    <value>Works</value>
+  </data>
+  <data name="FeatureState_NeedsApp" xml:space="preserve">
+    <value>Needs Fenpo on the phone</value>
+  </data>
+  <data name="FeatureState_NotPossible" xml:space="preserve">
+    <value>Not supported by this phone or PC</value>
+  </data>
+  <data name="FeatureStep_Iphone_Notifications" xml:space="preserve">
+    <value>On the iPhone, turn on Settings › Bluetooth › (i) › Share System Notifications</value>
+  </data>
+  <data name="FeatureStep_Iphone_Messages" xml:space="preserve">
+    <value>On the iPhone, turn on Settings › Bluetooth › (i) › Show Message Notifications</value>
+  </data>
+  <data name="FeatureStep_Android_Notifications" xml:space="preserve">
+    <value>Allow notification access in Fenpo on the phone</value>
+  </data>
+  <data name="FeatureStep_Android_Messages" xml:space="preserve">
+    <value>Allow SMS in Fenpo on the phone</value>
+  </data>
+  <data name="FeatureStep_Android_Media" xml:space="preserve">
+    <value>Allow notification access in Fenpo on the phone</value>
+  </data>
+  <data name="PairApprove_Text.Text" xml:space="preserve">
+    <value>This phone read the QR code. Choose “Pair” only if it is your own phone. Once paired, it can use this PC.</value>
+  </data>
+  <data name="PairApprove_Allow.Content" xml:space="preserve">
+    <value>Pair</value>
+  </data>
+  <data name="PairApprove_Deny.Content" xml:space="preserve">
+    <value>Not my phone</value>
   </data>
 </root>

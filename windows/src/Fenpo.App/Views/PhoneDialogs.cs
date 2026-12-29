@@ -24,7 +24,7 @@ internal static class PhoneDialogs
         if (await ShowAsync(dialog))
         {
             await App.GetService<BluetoothHostedService>().ForgetIphoneAsync();
-            App.GetService<MainWindow>().ShowPairing();
+            App.GetService<MainWindow>().ShowRepair();
         }
     }
 

@@ -46,5 +46,7 @@ public sealed partial class HomePage : Page
         _ = App.GetService<Services.CameraService>().StartCameraAsync("Fenpo");
     }
 
+    private void OnCheckClick(object sender, RoutedEventArgs e) => App.GetService<MainWindow>().Navigate("Connection");
+
     private void OnPairClick(object sender, RoutedEventArgs e) => App.GetService<MainWindow>().ShowPairing();
 }

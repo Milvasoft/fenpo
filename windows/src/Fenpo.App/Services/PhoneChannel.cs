@@ -273,6 +273,49 @@ public sealed class PhoneChannel(
     public Task ForgetAndroidAsync() => ForgetAsync(PhoneKind.Android);
 
     /// <summary>
+    /// Removes one phone's Fenpo pairing, so that its reinstalled app can pair again. The iPhone's Bluetooth pairing stays.
+    /// </summary>
+    /// <param name="deviceId">Phone id.</param>
+    /// <returns>A task that completes when the phone is removed.</returns>
+    public async Task ForgetDeviceAsync(string deviceId)
+    {
+        if (_devices.All.FirstOrDefault(d => d.DeviceId == deviceId) is not { } device)
+        {
+            return;
+        }
+
+        var kind = device.Platform == DevicePlatform.Android ? PhoneKind.Android : PhoneKind.Iphone;
+
+        if (_devices.All.Count(d => d.Platform == device.Platform) == 1)
+        {
+            await ForgetAsync(kind);
+            return;
+        }
+
+        await RemoveAsync(device);
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
+    /// Gets what Fenpo on a phone announced, whether or not the phone is the one in use.
+    /// </summary>
+    /// <param name="kind">Phone.</param>
+    /// <returns>Its capabilities; empty while it is not connected.</returns>
+    public IReadOnlyCollection<Capability> Offered(PhoneKind kind) => _connected.Values.Select(d => HelloOf(d.DeviceId)).FirstOrDefault(hello => KindOf(hello) == kind)?.Capabilities ?? (IReadOnlyCollection<Capability>)[];
+
+    /// <summary>
+    /// Gets how long a phone took to answer over Wi‑Fi the last time it was asked.
+    /// </summary>
+    /// <param name="kind">Phone.</param>
+    /// <returns>The time, or null when it is not on Wi‑Fi or was not asked.</returns>
+    public TimeSpan? RoundTrip(PhoneKind kind) => _connected.Values.FirstOrDefault(d => KindOf(HelloOf(d.DeviceId)) == kind) is { } phone ? _wifi.RoundTrip(phone.DeviceId) : null;
+
+    /// <summary>
+    /// Asks every phone on Wi‑Fi for an answer, so <see cref="RoundTrip"/> is current.
+    /// </summary>
+    public void Ask() => _wifi.PingAll();
+
+    /// <summary>
     /// Forgets Fenpo on the phone of <paramref name="kind"/>: its pairing record and its connections. Bluetooth pairings
     /// are removed by the caller.
     /// </summary>
@@ -284,13 +327,7 @@ public sealed class PhoneChannel(
 
         foreach (var device in _devices.All.Where(d => d.Platform == platform || KindOf(HelloOf(d.DeviceId)) == kind).ToList())
         {
-            _logger.LogInformation("Forgetting {Phone}", device.Name);
-            _devices.Remove(device.DeviceId);
-            await _wifi.DisconnectAsync(device.DeviceId);
-            _ble.Forget(device.DeviceId);
-            _connected.TryRemove(device.DeviceId, out _);
-            _wifiHellos.TryRemove(device.DeviceId, out _);
-            _bleHellos.TryRemove(device.DeviceId, out _);
+            await RemoveAsync(device);
         }
 
         _status.Update(kind, s => kind == PhoneKind.Android ? PhoneStatus.Unknown : s with { AppConnected = false, HasAppPhone = false });
@@ -345,6 +382,17 @@ public sealed class PhoneChannel(
         }
 
         return await _wifi.SendAsync(deviceId, envelope, cancellationToken) || _ble.Send(deviceId, envelope);
+    }
+
+    private async Task RemoveAsync(PairedAppDevice device)
+    {
+        _logger.LogInformation("Forgetting {Phone}", device.Name);
+        _devices.Remove(device.DeviceId);
+        await _wifi.DisconnectAsync(device.DeviceId);
+        _ble.Forget(device.DeviceId);
+        _connected.TryRemove(device.DeviceId, out _);
+        _wifiHellos.TryRemove(device.DeviceId, out _);
+        _bleHellos.TryRemove(device.DeviceId, out _);
     }
 
     private static bool IsExtension(Hello hello) => hello.SessionRole is SessionRole.Share or SessionRole.Files or SessionRole.Broadcast;

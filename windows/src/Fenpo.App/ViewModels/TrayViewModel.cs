@@ -51,6 +51,10 @@ public sealed partial class TrayViewModel : ObservableObject
         ApplySettings(_settings.Current);
     }
 
+    /// <summary>Gets or sets a value indicating whether the phone is connected (the icon is faded while it is not).</summary>
+    [ObservableProperty]
+    public partial bool IsConnected { get; set; }
+
     /// <summary>Gets or sets the tray icon tooltip.</summary>
     [ObservableProperty]
     public partial string ToolTip { get; set; } = "Fenpo";
@@ -192,6 +196,7 @@ public sealed partial class TrayViewModel : ObservableObject
         DeviceName = PhoneStatusText.Name(status, _localization);
         Summary = PhoneStatusText.Summary(status, _localization);
         StatusText = PhoneStatusText.State(status, _localization);
+        IsConnected = status.AppConnected || status.BluetoothConnected;
         AppConnected = status.AppConnected;
         CanRing = _actions.CanRing;
         var other = _status.StatusOf(_status.Active == PhoneKind.Iphone ? PhoneKind.Android : PhoneKind.Iphone);

@@ -54,9 +54,6 @@
   <data name="AppDescription" xml:space="preserve">
     <value>Telefonun ve Windows, aynı masada.</value>
   </data>
-  <data name="AppPair_AudioDone.Content" xml:space="preserve">
-    <value>Tamam</value>
-  </data>
   <data name="AppPair_AudioSettings.Content" xml:space="preserve">
     <value>Bluetooth ayarlarını aç</value>
   </data>
@@ -66,62 +63,14 @@
   <data name="AppPair_AudioTitle.Text" xml:space="preserve">
     <value>Telefonun sesi bu bilgisayara gelebilir.</value>
   </data>
-  <data name="AppPair_BluetoothHint" xml:space="preserve">
-    <value>Telefon eşleşmek için soracak, onayla</value>
-  </data>
-  <data name="AppPair_BluetoothHintAndroid" xml:space="preserve">
-    <value>Telefon bu bilgisayarla eşleşmek için soracak, onayla</value>
-  </data>
-  <data name="AppPair_BluetoothHintIphone" xml:space="preserve">
-    <value>iPhone eşleşmeyi ve bildirim paylaşımını soracak, ikisini de onayla</value>
-  </data>
   <data name="AppPair_Finish.Content" xml:space="preserve">
     <value>Bitti</value>
-  </data>
-  <data name="AppPair_ResultOpen" xml:space="preserve">
-    <value>Fenpo’yu kullanmaya başlayabilirsin. Açık kalan adımları şimdi ya da sonra tamamlayabilirsin.</value>
-  </data>
-  <data name="AppPair_ResultReady" xml:space="preserve">
-    <value>Her şey hazır. Fenpo bundan sonra kendiliğinden bağlanır.</value>
-  </data>
-  <data name="AppPair_ResultTitle" xml:space="preserve">
-    <value>{0} bağlandı</value>
-  </data>
-  <data name="AppPair_Intro.Text" xml:space="preserve">
-    <value>Bir kere eşleştir, sonra telefon yanına geldiğinde Fenpo kendiliğinden bağlanır.</value>
   </data>
   <data name="AppPair_NoNetworkText.Text" xml:space="preserve">
     <value>Bilgisayarı telefonla aynı Wi‑Fi ağına bağla, kod kendiliğinden çıkar.</value>
   </data>
   <data name="AppPair_NoNetworkTitle.Text" xml:space="preserve">
     <value>Bu bilgisayar bir ağa bağlı değil</value>
-  </data>
-  <data name="AppPair_QrHint.Text" xml:space="preserve">
-    <value>Kod 5 dakika geçerli, sonra kendiliğinden yenilenir</value>
-  </data>
-  <data name="AppPair_Step1.Hint" xml:space="preserve">
-    <value>iPhone’da App Store’da, Android’de Google Play’de “Fenpo” ara</value>
-  </data>
-  <data name="AppPair_Step1.Title" xml:space="preserve">
-    <value>Telefona Fenpo’yu yükle</value>
-  </data>
-  <data name="AppPair_Step2.Hint" xml:space="preserve">
-    <value>Telefon ve bilgisayar aynı Wi‑Fi ağında olmalı</value>
-  </data>
-  <data name="AppPair_Step2.Title" xml:space="preserve">
-    <value>Kodu telefondaki Fenpo ile okut</value>
-  </data>
-  <data name="AppPair_Step3.Title" xml:space="preserve">
-    <value>Bluetooth eşleşmesini onayla</value>
-  </data>
-  <data name="AppPair_Step4.Hint" xml:space="preserve">
-    <value>Telefon mesajlara ve aramalara erişim isterse izin ver</value>
-  </data>
-  <data name="AppPair_Step4.Title" xml:space="preserve">
-    <value>Mesajlar ve aramalar için izin ver</value>
-  </data>
-  <data name="AppPair_Title.Text" xml:space="preserve">
-    <value>Telefonunu bağla</value>
   </data>
   <data name="Battery_Percent" xml:space="preserve">
     <value>%{0}</value>
@@ -416,9 +365,6 @@
   <data name="PairApprove_Title" xml:space="preserve">
     <value>{0} eşleştirilsin mi?</value>
   </data>
-  <data name="PairApprove_Text" xml:space="preserve">
-    <value>Bu telefon QR kodunu okuttu. Yalnızca kendi telefonunsa “Eşleştir”i seç. Eşleşince bu bilgisayarı kullanabilir.</value>
-  </data>
   <data name="PairFail_CodeExpired" xml:space="preserve">
     <value>{0} süresi dolmuş bir kod okuttu.</value>
   </data>
@@ -428,23 +374,14 @@
   <data name="PairFail_CodeUsed" xml:space="preserve">
     <value>{0} daha önce kullanılmış bir kod okuttu.</value>
   </data>
-  <data name="PairFail_NewCode" xml:space="preserve">
-    <value>Bu ekrandaki kodu okut.</value>
-  </data>
   <data name="PairFail_NoAnswer" xml:space="preserve">
     <value>{0} eşleşmek istedi ama bu bilgisayarda yanıt verilmedi.</value>
   </data>
   <data name="PairFail_OtherKey" xml:space="preserve">
-    <value>{0} burada {1} adıyla zaten eşleşmiş ama telefondaki Fenpo yeniden kurulmuş. Ayarlar › Cihaz bölümünde {1} eşleşmesini kaldır, sonra kodu yeniden okut.</value>
+    <value>{0} burada {1} adıyla zaten eşleşmiş ama telefondaki Fenpo yeniden kurulmuş. Bu senin telefonunsa eski eşleşmeyi kaldır, sonra yeni kodu okut.</value>
   </data>
   <data name="PairFail_Refused" xml:space="preserve">
     <value>{0} isteğini reddettin.</value>
-  </data>
-  <data name="PairApprove_Allow" xml:space="preserve">
-    <value>Eşleştir</value>
-  </data>
-  <data name="PairApprove_Deny" xml:space="preserve">
-    <value>Reddet</value>
   </data>
   <data name="Home_Files.Content" xml:space="preserve">
     <value>Dosyalar</value>
@@ -779,89 +716,11 @@
   <data name="Pair_BrokenTitle.Text" xml:space="preserve">
     <value>Eşleşme bozuk görünüyor.</value>
   </data>
-  <data name="Pair_CheckBluetooth.Hint" xml:space="preserve">
-    <value>Bu bilgisayar telefonla eşleşebilir</value>
-  </data>
-  <data name="Pair_CheckBluetooth.Title" xml:space="preserve">
-    <value>Bluetooth açık</value>
-  </data>
-  <data name="Pair_CheckMessages.Hint" xml:space="preserve">
-    <value>İsteğe bağlı, sonra da açılabilir</value>
-  </data>
-  <data name="Pair_CheckMessages.Title" xml:space="preserve">
-    <value>Mesajlar</value>
-  </data>
-  <data name="Pair_CheckNotifications.Hint" xml:space="preserve">
-    <value>İzin verince kendiliğinden işaretlenir</value>
-  </data>
-  <data name="Pair_CheckNotifications.Title" xml:space="preserve">
-    <value>Bildirimler</value>
-  </data>
-  <data name="Pair_CheckPhone.Hint" xml:space="preserve">
-    <value>Eşleşme bitince burada görünür</value>
-  </data>
-  <data name="Pair_CheckPhone.Title" xml:space="preserve">
-    <value>iPhone</value>
-  </data>
-  <data name="Pair_Intro.Text" xml:space="preserve">
-    <value>İki yol var. iPhone’da uygulama yüklemeden başlayabilirsin; Android’de ve tüm özellikler için telefondaki Fenpo ile eşleştir.</value>
-  </data>
   <data name="Pair_Later.Content" xml:space="preserve">
     <value>Sonra yap</value>
   </data>
   <data name="Pair_OpenSettings.Content" xml:space="preserve">
     <value>Bluetooth ayarlarını aç</value>
-  </data>
-  <data name="Pair_PhoneLinkClose.Content" xml:space="preserve">
-    <value>Kapat</value>
-  </data>
-  <data name="Pair_PhoneLinkText.Text" xml:space="preserve">
-    <value>Aynı anda çalışırsa bildirimler gelmeyebilir.</value>
-  </data>
-  <data name="Pair_PhoneLinkTitle.Text" xml:space="preserve">
-    <value>Telefon Bağlantısı açık.</value>
-  </data>
-  <data name="Pair_NoAppHeader.Text" xml:space="preserve">
-    <value>Uygulama olmadan (yalnızca iPhone)</value>
-  </data>
-  <data name="Pair_WithAppHeader.Text" xml:space="preserve">
-    <value>Telefondaki Fenpo ile (iPhone ve Android)</value>
-  </data>
-  <data name="Pair_WithAppText.Text" xml:space="preserve">
-    <value>Telefona Fenpo’yu yükle, sonra QR kodunu onunla okut. Android bu yolla eşleşir. iPhone’da dosya, pano, kamera ve ekran yansıtma da açılır.</value>
-  </data>
-  <data name="Pair_StatusHeader.Text" xml:space="preserve">
-    <value>Bağlantı durumu</value>
-  </data>
-  <data name="Pair_Step1.Hint" xml:space="preserve">
-    <value>Ayarlar &gt; Bluetooth ekranında kal, iPhone böylece görünür olur</value>
-  </data>
-  <data name="Pair_Step1.Title" xml:space="preserve">
-    <value>iPhone’da Bluetooth ayarlarını aç</value>
-  </data>
-  <data name="Pair_Step2.Hint" xml:space="preserve">
-    <value>Cihaz ekle &gt; Bluetooth &gt; iPhone’unu seç, iki ekrandaki kodu onayla</value>
-  </data>
-  <data name="Pair_Step2.Title" xml:space="preserve">
-    <value>Bu bilgisayarda eşleştir</value>
-  </data>
-  <data name="Pair_Step3.Hint" xml:space="preserve">
-    <value>iPhone “Bildirimleri paylaş” diye soracak, İzin Ver’e dokun</value>
-  </data>
-  <data name="Pair_Step3.Title" xml:space="preserve">
-    <value>Bildirimleri paylaşmaya izin ver</value>
-  </data>
-  <data name="Pair_Step4.Hint" xml:space="preserve">
-    <value>Ayarlar &gt; Bluetooth &gt; bu bilgisayarın yanındaki (i) &gt; Mesaj bildirimlerini göster</value>
-  </data>
-  <data name="Pair_Step4.Title" xml:space="preserve">
-    <value>Mesajlara izin ver</value>
-  </data>
-  <data name="Pair_Title.Text" xml:space="preserve">
-    <value>Telefonunu bağla</value>
-  </data>
-  <data name="Pair_WithApp.Content" xml:space="preserve">
-    <value>QR kodunu göster</value>
   </data>
   <data name="Phone_SwitchTo" xml:space="preserve">
     <value>{0} telefonuna geç</value>
@@ -1252,5 +1111,476 @@
   </data>
   <data name="VirtualCamera_Update" xml:space="preserve">
     <value>Güncelle</value>
+  </data>
+  <data name="Check_Title.Text" xml:space="preserve">
+    <value>Bağlantı kontrolü</value>
+  </data>
+  <data name="Check_Again.Content" xml:space="preserve">
+    <value>Yeniden kontrol et</value>
+  </data>
+  <data name="Check_CopyReport.Content" xml:space="preserve">
+    <value>Raporu kopyala</value>
+  </data>
+  <data name="Check_Copied.Text" xml:space="preserve">
+    <value>Kopyalandı</value>
+  </data>
+  <data name="Check_ReportHint.Text" xml:space="preserve">
+    <value>Raporda yalnızca durumlar var: mesaj, bildirim, telefon numarası, ad ve ağ adresi yazmaz.</value>
+  </data>
+  <data name="Check_Open.Content" xml:space="preserve">
+    <value>Bağlantıyı kontrol et</value>
+  </data>
+  <data name="Check_LastGood" xml:space="preserve">
+    <value>Son çalıştığı an: {0}</value>
+  </data>
+  <data name="Check_FirewallNotChanged" xml:space="preserve">
+    <value>Güvenlik duvarı değişmedi. Yönetici onayı verilmediyse yeniden deneyebilirsin.</value>
+  </data>
+  <data name="Check_FixFailed" xml:space="preserve">
+    <value>Bu işlem yapılamadı. Windows ayarlarından kendin yapabilirsin.</value>
+  </data>
+  <data name="Check_Storage" xml:space="preserve">
+    <value>Fenpo’nun kayıtları</value>
+  </data>
+  <data name="Check_Network" xml:space="preserve">
+    <value>Ağ</value>
+  </data>
+  <data name="Check_Firewall" xml:space="preserve">
+    <value>Güvenlik duvarı</value>
+  </data>
+  <data name="Check_Bluetooth" xml:space="preserve">
+    <value>Bilgisayarın Bluetooth’u</value>
+  </data>
+  <data name="Check_PhoneLink" xml:space="preserve">
+    <value>Telefon Bağlantısı</value>
+  </data>
+  <data name="Check_PhoneBluetooth" xml:space="preserve">
+    <value>iPhone’un Bluetooth bağlantısı</value>
+  </data>
+  <data name="Check_PhoneApp" xml:space="preserve">
+    <value>Telefondaki Fenpo</value>
+  </data>
+  <data name="Check_Notifications" xml:space="preserve">
+    <value>Bildirimler</value>
+  </data>
+  <data name="Check_Messages" xml:space="preserve">
+    <value>Mesajlar</value>
+  </data>
+  <data name="CheckVerdict_NoPhone" xml:space="preserve">
+    <value>Eşleşmiş telefon yok</value>
+  </data>
+  <data name="CheckVerdict_NoPhoneText" xml:space="preserve">
+    <value>Aşağıda bu bilgisayarın bir telefonu bağlamaya hazır olup olmadığını görürsün.</value>
+  </data>
+  <data name="CheckVerdict_Good" xml:space="preserve">
+    <value>Her şey çalışıyor</value>
+  </data>
+  <data name="CheckVerdict_GoodText" xml:space="preserve">
+    <value>Telefonun bağlı, yolda bir engel yok.</value>
+  </data>
+  <data name="CheckVerdict_Partly" xml:space="preserve">
+    <value>Telefon bağlı ama bir şey eksik</value>
+  </data>
+  <data name="CheckVerdict_PartlyText" xml:space="preserve">
+    <value>İşaretli satırlara bak; çoğu tek düğmeyle düzelir.</value>
+  </data>
+  <data name="CheckVerdict_NotConnected" xml:space="preserve">
+    <value>Telefon bağlı değil</value>
+  </data>
+  <data name="CheckVerdict_NotConnectedText" xml:space="preserve">
+    <value>Kırmızı satırlar nedenini gösterir. Hepsi iyiyse telefon uzakta ya da kapalı olabilir.</value>
+  </data>
+  <data name="CheckFix_OpenNetworkSettings" xml:space="preserve">
+    <value>Ağ ayarlarını aç</value>
+  </data>
+  <data name="CheckFix_AllowInFirewall" xml:space="preserve">
+    <value>İzin ver</value>
+  </data>
+  <data name="CheckFix_TurnOnBluetooth" xml:space="preserve">
+    <value>Bluetooth’u aç</value>
+  </data>
+  <data name="CheckFix_ClosePhoneLink" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="CheckFix_Repair" xml:space="preserve">
+    <value>Eşleşmeyi onar</value>
+  </data>
+  <data name="CheckFix_Pair" xml:space="preserve">
+    <value>Telefonu bağla</value>
+  </data>
+  <data name="CheckResult_SettingsLost" xml:space="preserve">
+    <value>Ayar dosyası bozulmuştu, Fenpo varsayılan ayarlarla başladı. Ayarlarına bir göz at.</value>
+  </data>
+  <data name="CheckResult_IdentityLost" xml:space="preserve">
+    <value>Bu bilgisayarın Fenpo kimliği okunamıyor. Eşleşmiş telefonlar onu tanımaz; telefonunu yeniden bağla.</value>
+  </data>
+  <data name="CheckResult_PhonesLost" xml:space="preserve">
+    <value>Eşleşmiş bir telefonun kaydı bozulmuş. O telefonu yeniden bağla.</value>
+  </data>
+  <data name="CheckResult_CountersLost" xml:space="preserve">
+    <value>Bluetooth kanalının güvenlik sayaçları kaybolmuş. Telefonu yeniden bağla; o zamana kadar yalnızca Wi‑Fi çalışır.</value>
+  </data>
+  <data name="CheckResult_NetworkGood" xml:space="preserve">
+    <value>Bu bilgisayar yerel ağa bağlı.</value>
+  </data>
+  <data name="CheckResult_NetworkMissing" xml:space="preserve">
+    <value>Bu bilgisayar bir ağa bağlı değil. Telefonla aynı Wi‑Fi’ye bağlan.</value>
+  </data>
+  <data name="CheckResult_FirewallGood" xml:space="preserve">
+    <value>Telefonlar Fenpo’ya ulaşabiliyor.</value>
+  </data>
+  <data name="CheckResult_FirewallNoRule" xml:space="preserve">
+    <value>Güvenlik duvarında Fenpo için izin yok, telefon Wi‑Fi üzerinden ulaşamayabilir. İzin ver dersen yalnızca yerel ağa ve yalnızca Fenpo’ya açılır; Windows yönetici onayı ister.</value>
+  </data>
+  <data name="CheckResult_FirewallPublic" xml:space="preserve">
+    <value>Windows bu ağı “Ortak” sayıyor ve Fenpo’ya gelen bağlantıları kapatıyor. Burası evin ya da işyerin ise izin verebilirsin; yalnızca yerel ağa ve yalnızca Fenpo’ya açılır.</value>
+  </data>
+  <data name="CheckResult_FirewallBlocked" xml:space="preserve">
+    <value>Güvenlik duvarında Fenpo’yu engelleyen bir kural var. İzin ver dersen o kural kaldırılır ve Fenpo yalnızca yerel ağa açılır; Windows yönetici onayı ister.</value>
+  </data>
+  <data name="CheckResult_FirewallUnknown" xml:space="preserve">
+    <value>Güvenlik duvarının durumu okunamadı. Telefon Wi‑Fi’den bağlanıyorsa sorun yok.</value>
+  </data>
+  <data name="CheckResult_BluetoothGood" xml:space="preserve">
+    <value>Bluetooth açık, telefonlar bu bilgisayarı bulabiliyor.</value>
+  </data>
+  <data name="CheckResult_BluetoothStarting" xml:space="preserve">
+    <value>Bluetooth başlatılıyor.</value>
+  </data>
+  <data name="CheckResult_BluetoothOff" xml:space="preserve">
+    <value>Bluetooth kapalı.</value>
+  </data>
+  <data name="CheckResult_BluetoothMissing" xml:space="preserve">
+    <value>Bu bilgisayarda Bluetooth yok. Telefondaki Fenpo aynı Wi‑Fi’de çalışır; iPhone’un bildirimleri, mesajları ve aramaları Bluetooth olmadan gelmez.</value>
+  </data>
+  <data name="CheckResult_BluetoothUnsuitable" xml:space="preserve">
+    <value>Bu Bluetooth kartını telefonlar kendiliğinden bulamıyor. Telefondaki Fenpo yalnızca aynı Wi‑Fi’de çalışır.</value>
+  </data>
+  <data name="CheckResult_PhoneLinkRunning" xml:space="preserve">
+    <value>Telefon Bağlantısı açık. Aynı anda çalışırsa iPhone’un bildirimleri gelmeyebilir.</value>
+  </data>
+  <data name="CheckResult_PhoneBluetoothGood" xml:space="preserve">
+    <value>iPhone Bluetooth’tan bağlı.</value>
+  </data>
+  <data name="CheckResult_PhoneBluetoothAway" xml:space="preserve">
+    <value>iPhone Bluetooth’tan bağlı değil. Yakında ve Bluetooth’u açık olmalı.</value>
+  </data>
+  <data name="CheckResult_PhoneBluetoothUnstable" xml:space="preserve">
+    <value>Bağlantı sık kopuyor. iPhone’u bilgisayara yaklaştır.</value>
+  </data>
+  <data name="CheckResult_PhoneBluetoothBroken" xml:space="preserve">
+    <value>iPhone bu bilgisayarın eşleşmesini artık kabul etmiyor. İki tarafta da kaldırıp yeniden eşleştirmek gerekiyor.</value>
+  </data>
+  <data name="CheckResult_AppOnWifi" xml:space="preserve">
+    <value>Wi‑Fi üzerinden bağlı.</value>
+  </data>
+  <data name="CheckResult_AppOnWifiTime" xml:space="preserve">
+    <value>Wi‑Fi üzerinden bağlı, {0} ms’de yanıt verdi.</value>
+  </data>
+  <data name="CheckResult_AppOnBluetooth" xml:space="preserve">
+    <value>Bluetooth üzerinden bağlı. Büyük dosyalar, kamera ve ekran için aynı Wi‑Fi’de olmalı.</value>
+  </data>
+  <data name="CheckResult_AppAway" xml:space="preserve">
+    <value>Bağlı değil. Telefonda Fenpo’yu aç; telefon ve bilgisayar aynı Wi‑Fi’de olsun (misafir ağı ve VPN bağlantıyı engelleyebilir).</value>
+  </data>
+  <data name="CheckResult_AppNotUsed" xml:space="preserve">
+    <value>Uygulama olmadan kullanıyorsun. Dosya, pano, kamera ve fotoğraflar için telefona Fenpo’yu yükleyip bağlayabilirsin.</value>
+  </data>
+  <data name="CheckResult_NotificationsGood" xml:space="preserve">
+    <value>Bildirimler geliyor.</value>
+  </data>
+  <data name="CheckResult_NotificationsRefused" xml:space="preserve">
+    <value>iPhone bildirimlerini paylaşmıyor. iPhone’da Ayarlar › Bluetooth › bu bilgisayarın yanındaki (i) › Sistem Bildirimlerini Paylaş’ı aç.</value>
+  </data>
+  <data name="CheckResult_NotificationsWaiting" xml:space="preserve">
+    <value>Telefon bağlanınca gelmeye başlar.</value>
+  </data>
+  <data name="CheckResult_MessagesGood" xml:space="preserve">
+    <value>Mesajlara ulaşılıyor.</value>
+  </data>
+  <data name="CheckResult_MessagesOff" xml:space="preserve">
+    <value>Mesajlar paylaşılmıyor. İsteğe bağlı; telefonda izin verince açılır.</value>
+  </data>
+  <data name="Settings_Check.Text" xml:space="preserve">
+    <value>Bağlantı kontrolü</value>
+  </data>
+  <data name="Settings_CheckHint.Text" xml:space="preserve">
+    <value>Ağ, güvenlik duvarı, Bluetooth ve telefonun durumunu gösterir</value>
+  </data>
+  <data name="Home_WhyNotConnected.Content" xml:space="preserve">
+    <value>Neden bağlı değil?</value>
+  </data>
+  <data name="Home_SetupTitle.Text" xml:space="preserve">
+    <value>Telefonunu bağlamayı bitir.</value>
+  </data>
+  <data name="Home_SetupText.Text" xml:space="preserve">
+    <value>Kaldığın yerden devam edebilirsin.</value>
+  </data>
+  <data name="Home_SetupContinue.Content" xml:space="preserve">
+    <value>Devam et</value>
+  </data>
+  <data name="Home_SetupDismiss.Content" xml:space="preserve">
+    <value>Hatırlatma</value>
+  </data>
+  <data name="Pair_Back.Content" xml:space="preserve">
+    <value>Geri</value>
+  </data>
+  <data name="PairPage_WelcomeTitle" xml:space="preserve">
+    <value>Telefonun ve bilgisayarın bir arada</value>
+  </data>
+  <data name="PairPage_WelcomeIntro" xml:space="preserve">
+    <value>Fenpo telefonunun bildirimlerini, mesajlarını, dosyalarını ve panosunu bu bilgisayara getirir. Bir kere bağla, sonra kendiliğinden bağlanır.</value>
+  </data>
+  <data name="PairWelcome_Begin.Content" xml:space="preserve">
+    <value>Telefonumu bağla</value>
+  </data>
+  <data name="PairPage_PhoneTypeTitle" xml:space="preserve">
+    <value>Hangi telefonu kullanıyorsun?</value>
+  </data>
+  <data name="PairPage_PhoneTypeIntro" xml:space="preserve">
+    <value>Adımlar telefona göre değişir. Sonra geri dönüp değiştirebilirsin.</value>
+  </data>
+  <data name="PairType_Iphone.Text" xml:space="preserve">
+    <value>Uygulamayla ya da uygulama yüklemeden</value>
+  </data>
+  <data name="PairType_Android.Text" xml:space="preserve">
+    <value>Google Play’deki Fenpo ile</value>
+  </data>
+  <data name="PairPage_ReadyTitle" xml:space="preserve">
+    <value>Önce bu bilgisayara bakalım</value>
+  </data>
+  <data name="PairPage_ReadyIntro" xml:space="preserve">
+    <value>Aşağıdakiler bağlantıyı zorlaştırabilir. Düzelttiğin satır kendiliğinden işaretlenir.</value>
+  </data>
+  <data name="PairReady_Continue.Content" xml:space="preserve">
+    <value>Devam et</value>
+  </data>
+  <data name="PairReady_Hint.Text" xml:space="preserve">
+    <value>Düzeltmeden de devam edebilirsin; bir kısmı telefonuna gerekmeyebilir.</value>
+  </data>
+  <data name="PairPage_IphoneWayTitle" xml:space="preserve">
+    <value>Fenpo’dan ne kadarını istiyorsun?</value>
+  </data>
+  <data name="PairPage_IphoneWayIntro" xml:space="preserve">
+    <value>İki yol da ücretsiz ve ikisi de bilgisayarla telefonun arasında kalır.</value>
+  </data>
+  <data name="PairWay_WithApp.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>iPhone’daki Fenpo ile</value>
+  </data>
+  <data name="PairWay_WithAppTitle.Text" xml:space="preserve">
+    <value>iPhone’daki Fenpo ile</value>
+  </data>
+  <data name="PairWay_Recommended.Text" xml:space="preserve">
+    <value>Önerilen</value>
+  </data>
+  <data name="PairWay_WithAppText.Text" xml:space="preserve">
+    <value>Bildirimler, mesajlar, aramalar, müzik ve pilin yanında dosyalar, pano, kamera, fotoğraflar ve paylaşılan klasörler.</value>
+  </data>
+  <data name="PairWay_WithoutApp.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Hiçbir şey yüklemeden</value>
+  </data>
+  <data name="PairWay_WithoutAppTitle.Text" xml:space="preserve">
+    <value>Hiçbir şey yüklemeden</value>
+  </data>
+  <data name="PairWay_WithoutAppText.Text" xml:space="preserve">
+    <value>Bildirimler, mesajlar, ekranda aramalar, müzik ve pil. Windows’un Bluetooth’u ile bağlanır.</value>
+  </data>
+  <data name="PairWay_Later.Text" xml:space="preserve">
+    <value>Uygulamasız başlayıp uygulamayı sonra ekleyebilirsin.</value>
+  </data>
+  <data name="PairPage_CodeTitle" xml:space="preserve">
+    <value>Kodu telefondaki Fenpo ile okut</value>
+  </data>
+  <data name="PairPage_CodeIntro" xml:space="preserve">
+    <value>Telefon ve bilgisayar aynı Wi‑Fi ağında olmalı.</value>
+  </data>
+  <data name="PairCode_Pair.Content" xml:space="preserve">
+    <value>Eşleştir</value>
+  </data>
+  <data name="PairCode_Store.Content" xml:space="preserve">
+    <value>Uygulamayı yükle</value>
+  </data>
+  <data name="PairCode_Image.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Eşleştirme kodu</value>
+  </data>
+  <data name="PairCode_StoreImage.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Uygulamanın sayfasını açan kod</value>
+  </data>
+  <data name="PairCode_StoreAndroid" xml:space="preserve">
+    <value>Telefonun kamerasıyla okut, Google Play’de Fenpo açılır.</value>
+  </data>
+  <data name="PairCode_StoreIphone" xml:space="preserve">
+    <value>iPhone’un kamerasıyla okut, Fenpo’nun sitesi açılır. App Store’da “Fenpo” diye de arayabilirsin.</value>
+  </data>
+  <data name="PairCode_Renews.Text" xml:space="preserve">
+    <value>Kod kendiliğinden yenilenir</value>
+  </data>
+  <data name="PairCode_New.Content" xml:space="preserve">
+    <value>Yeni kod göster</value>
+  </data>
+  <data name="PairCode_Linking.Text" xml:space="preserve">
+    <value>Eşleşti, telefonun bağlanması bekleniyor</value>
+  </data>
+  <data name="PairCode_Step1.Text" xml:space="preserve">
+    <value>1. Telefona Fenpo’yu yükle ve aç</value>
+  </data>
+  <data name="PairCode_Step1Text.Text" xml:space="preserve">
+    <value>Yüklü değilse soldan “Uygulamayı yükle”yi seç.</value>
+  </data>
+  <data name="PairCode_Step2.Text" xml:space="preserve">
+    <value>2. Telefondaki Fenpo ile bu kodu okut</value>
+  </data>
+  <data name="PairCode_Step2Text.Text" xml:space="preserve">
+    <value>Fenpo’da bilgisayar bağlama ekranını aç; kamera ve yerel ağ izni isterse izin ver.</value>
+  </data>
+  <data name="PairCode_Step3.Text" xml:space="preserve">
+    <value>3. Bu ekranda “Eşleştir”i seç</value>
+  </data>
+  <data name="PairCode_Step3Text.Text" xml:space="preserve">
+    <value>Telefonun adı burada görünür. Kendi telefonun değilse reddet.</value>
+  </data>
+  <data name="PairWait_ScanIphone" xml:space="preserve">
+    <value>iPhone’un kodu okutması bekleniyor</value>
+  </data>
+  <data name="PairWait_ScanAndroid" xml:space="preserve">
+    <value>Telefonun kodu okutması bekleniyor</value>
+  </data>
+  <data name="PairWait_Answer" xml:space="preserve">
+    <value>Bu bilgisayarda yanıtın bekleniyor</value>
+  </data>
+  <data name="PairWait_Linking" xml:space="preserve">
+    <value>Telefondaki Fenpo’nun bağlanması bekleniyor</value>
+  </data>
+  <data name="PairApprove_Countdown" xml:space="preserve">
+    <value>{0} saniye içinde yanıt vermezsen telefon reddedilir</value>
+  </data>
+  <data name="PairFail_ReplaceOld" xml:space="preserve">
+    <value>{0} eşleşmesini kaldır ve yeniden dene</value>
+  </data>
+  <data name="PairHelp_Code" xml:space="preserve">
+    <value>Telefon kodu okuttu ama burada bir şey olmadıysa: ikisi de aynı Wi‑Fi’de mi, misafir ağı ya da VPN açık mı, bir bak. Güvenlik duvarı da engelliyor olabilir.</value>
+  </data>
+  <data name="PairPage_PhoneBluetoothTitle" xml:space="preserve">
+    <value>iPhone’da Bluetooth ekranını aç</value>
+  </data>
+  <data name="PairPage_PhoneBluetoothIntro" xml:space="preserve">
+    <value>iPhone’da Ayarlar › Bluetooth’a gir ve o ekranda kal. iPhone yalnızca bu ekran açıkken görünür.</value>
+  </data>
+  <data name="PairStep_PageOpen.Content" xml:space="preserve">
+    <value>Açtım, devam et</value>
+  </data>
+  <data name="PairPage_PcBluetoothTitle" xml:space="preserve">
+    <value>Bu bilgisayarda eşleştir</value>
+  </data>
+  <data name="PairPage_PcBluetoothIntro" xml:space="preserve">
+    <value>Açılan Windows ekranında Cihaz ekle › Bluetooth’u seç, listeden iPhone’una tıkla ve iki ekrandaki sayının aynı olduğunu onayla. Sonra buraya dön.</value>
+  </data>
+  <data name="PairStep_WaitingPair.Text" xml:space="preserve">
+    <value>iPhone’un eşleşmesi bekleniyor</value>
+  </data>
+  <data name="PairHelp_PcBluetooth" xml:space="preserve">
+    <value>iPhone listede yok mu? iPhone’da Bluetooth ekranı açık kalsın, iPhone’u bilgisayara yaklaştır. Daha önce eşleştiyse iPhone’da bu bilgisayarın yanındaki (i) › Bu Aygıtı Unut’u seç ve yeniden dene.</value>
+  </data>
+  <data name="PairPage_NotificationsTitle" xml:space="preserve">
+    <value>Bildirimleri paylaşmaya izin ver</value>
+  </data>
+  <data name="PairPage_NotificationsIntro" xml:space="preserve">
+    <value>iPhone bu bilgisayarla bildirimleri paylaşmak için soracak, İzin Ver’e dokun.</value>
+  </data>
+  <data name="PairStep_WaitingNotifications.Text" xml:space="preserve">
+    <value>iPhone’da izin bekleniyor</value>
+  </data>
+  <data name="PairStep_Skip.Content" xml:space="preserve">
+    <value>Şimdilik geç</value>
+  </data>
+  <data name="PairHelp_Notifications" xml:space="preserve">
+    <value>Soru çıkmadıysa: iPhone’da Ayarlar › Bluetooth › bu bilgisayarın yanındaki (i) › Sistem Bildirimlerini Paylaş’ı aç.</value>
+  </data>
+  <data name="PairPage_ResultTitle" xml:space="preserve">
+    <value>{0} bağlandı</value>
+  </data>
+  <data name="PairPage_ResultPairedTitle" xml:space="preserve">
+    <value>{0} eşleşti</value>
+  </data>
+  <data name="PairResult_Ready" xml:space="preserve">
+    <value>Fenpo bundan sonra kendiliğinden bağlanır. Şu anda çalışanlar:</value>
+  </data>
+  <data name="PairResult_Waiting" xml:space="preserve">
+    <value>Eşleşme kaydedildi. Kalan izinleri telefonda sonra da verebilirsin.</value>
+  </data>
+  <data name="PairResult_ConfirmAndroid" xml:space="preserve">
+    <value>Fenpo’yu kullanabilirsin. Telefon şimdi Bluetooth eşleşmesini soruyorsa onayla: Wi‑Fi olmayan yerde de bağlanır.</value>
+  </data>
+  <data name="PairResult_ConfirmIphone" xml:space="preserve">
+    <value>Fenpo’yu kullanabilirsin. iPhone şimdi Bluetooth eşleşmesini ve bildirim paylaşımını soruyorsa ikisini de onayla.</value>
+  </data>
+  <data name="PairResult_Test.Content" xml:space="preserve">
+    <value>Dene: telefonu çaldır</value>
+  </data>
+  <data name="PairResult_TestSent" xml:space="preserve">
+    <value>Telefon birkaç saniye çalıyor</value>
+  </data>
+  <data name="PairResult_TestFailed" xml:space="preserve">
+    <value>Telefona ulaşılamadı</value>
+  </data>
+  <data name="Feature_Notifications" xml:space="preserve">
+    <value>Bildirimler</value>
+  </data>
+  <data name="Feature_Messages" xml:space="preserve">
+    <value>Mesajlar</value>
+  </data>
+  <data name="Feature_Calls" xml:space="preserve">
+    <value>Ekranda aramalar</value>
+  </data>
+  <data name="Feature_Media" xml:space="preserve">
+    <value>Müzik</value>
+  </data>
+  <data name="Feature_Files" xml:space="preserve">
+    <value>Dosya gönderip alma</value>
+  </data>
+  <data name="Feature_Clipboard" xml:space="preserve">
+    <value>Ortak pano</value>
+  </data>
+  <data name="Feature_Photos" xml:space="preserve">
+    <value>Telefonun fotoğrafları</value>
+  </data>
+  <data name="Feature_Camera" xml:space="preserve">
+    <value>Telefon kamera olarak</value>
+  </data>
+  <data name="Feature_Screen" xml:space="preserve">
+    <value>Telefonun ekranı</value>
+  </data>
+  <data name="FeatureState_Works" xml:space="preserve">
+    <value>Çalışıyor</value>
+  </data>
+  <data name="FeatureState_NeedsApp" xml:space="preserve">
+    <value>Telefonda Fenpo gerekiyor</value>
+  </data>
+  <data name="FeatureState_NotPossible" xml:space="preserve">
+    <value>Bu telefon ya da bilgisayar desteklemiyor</value>
+  </data>
+  <data name="FeatureStep_Iphone_Notifications" xml:space="preserve">
+    <value>iPhone’da Ayarlar › Bluetooth › (i) › Sistem Bildirimlerini Paylaş’ı aç</value>
+  </data>
+  <data name="FeatureStep_Iphone_Messages" xml:space="preserve">
+    <value>iPhone’da Ayarlar › Bluetooth › (i) › Mesaj Bildirimlerini Göster’i aç</value>
+  </data>
+  <data name="FeatureStep_Android_Notifications" xml:space="preserve">
+    <value>Telefondaki Fenpo’da bildirim erişimine izin ver</value>
+  </data>
+  <data name="FeatureStep_Android_Messages" xml:space="preserve">
+    <value>Telefondaki Fenpo’da SMS iznini ver</value>
+  </data>
+  <data name="FeatureStep_Android_Media" xml:space="preserve">
+    <value>Telefondaki Fenpo’da bildirim erişimine izin ver</value>
+  </data>
+  <data name="PairApprove_Text.Text" xml:space="preserve">
+    <value>Bu telefon QR kodunu okuttu. Yalnızca kendi telefonunsa “Eşleştir”i seç. Eşleşince bu bilgisayarı kullanabilir.</value>
+  </data>
+  <data name="PairApprove_Allow.Content" xml:space="preserve">
+    <value>Eşleştir</value>
+  </data>
+  <data name="PairApprove_Deny.Content" xml:space="preserve">
+    <value>Benim telefonum değil</value>
   </data>
 </root>

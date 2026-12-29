@@ -36,6 +36,14 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W26 | Temiz kurulum | Paketi kur, ağ "Özel" iken telefonu eşleştir | Windows güvenlik duvarı sorusu çıkmaz, telefon bağlanır. Güncellemeden sonra kural bir tane, kaldırınca yok | — |
 | W27 | — | Bilgisayar adı 15 harften uzunken Android ve iPhone eşleştir | Telefonda tam ad görünür, Bluetooth adımı PC'yi bulur; önceden kısa adla eşleşmiş telefon da bağlanmaya devam eder | — |
 | W28 | — | Fenpo kapalıyken `paired-apps.json`'ı yarıda kes, başlat; sonra `ble-counters.json`'ı sil, başlat | İlkinde telefonlar kaybolmaz; ikincisinde Fenpo kapanmaz, bağlantı kontrolü yeniden eşleştirmeyi söyler, eşleşince Bluetooth kanalı çalışır | — |
+| W29 | İlk açılış | Android seç, telefonla kodu okut, ekranda **Eşleştir** | Soru kodun yerinde çıkar; bağlanınca "bağlandı" ekranı ve özellik listesi | — |
+| W30 | İlk açılış | iPhone › **Hiçbir şey yüklemeden** | Her ekranda tek adım; Windows'ta eşleşince kendiliğinden bildirim adımına, izin verince sonuca geçer | — |
+| W31 | Kod ekranı | **Sonra yap**, sonra ana sayfada **Devam et** | Sihirbaz aynı ekranda açılır; bağlanınca hatırlatma kaybolur | — |
+| W32 | Kod ekranı | Telefonda Fenpo'yu silip yeniden kur, kodu okut | "… eşleşmesini kaldır ve yeniden dene"; basınca yeni kodla eşleşir | — |
+| W33 | Ayarlar › Bağlantı kontrolü | Telefonun Wi‑Fi ve Bluetooth'unu kapat | "Telefon bağlı değil", ilgili satırda son çalıştığı an | — |
+| W34 | Bağlantı kontrolü, "Ortak" ağ | **İzin ver**, yönetici onayı | Satır yeşile döner, telefon Wi‑Fi'den bağlanır; kural yalnızca yerel ağa açıktır | — |
+| W35 | Sonuç ekranı | **Dene: telefonu çaldır** | Telefon birkaç saniye çalar ve durur | — |
+| W36 | Görev çubuğu | Telefonu uzaklaştır | Simge soluklaşır, dönünce eski hâline gelir | — |
 
 ## Aramalar
 

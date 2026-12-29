@@ -226,7 +226,7 @@ public sealed class ControlServerTests : IAsyncLifetime
         request.HighestFailure = highestKnown;
 
         Assert.Equal(expected, await FailureOfAsync(other, request));
-        Assert.Equal(new FailedPairing("new phone", DevicePlatform.Ios, PairingFailureReason.OtherKey, "bugiphone"), Assert.Single(_failures));
+        Assert.Equal(new FailedPairing("new phone", DevicePlatform.Ios, PairingFailureReason.OtherKey, "bugiphone", request.DeviceId), Assert.Single(_failures));
     }
 
     [Fact]
