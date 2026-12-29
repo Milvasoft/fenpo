@@ -20,6 +20,10 @@ import "fenpo/v1/files.proto";
 import "fenpo/v1/photos.proto";
 import "fenpo/v1/hotspot.proto";
 import "fenpo/v1/pc_command.proto";
+import "fenpo/v1/sound.proto";
+import "fenpo/v1/pc_screen.proto";
+import "fenpo/v1/phone_input.proto";
+import "fenpo/v1/note.proto";
 
 option csharp_namespace = "Fenpo.Protocol.V1";
 option java_package = "com.fenpo.protocol.v1";
@@ -54,6 +58,7 @@ message Envelope {
     TransferAccept transfer_accept = 31;
     TransferProgress transfer_progress = 32;
     TransferCancel transfer_cancel = 33;
+    TransferPause transfer_pause = 34;
 
     // 40-49: device control
     RingDevice ring = 40;
@@ -64,11 +69,20 @@ message Envelope {
     RunPcCommand run_pc_command = 45;
     PcCommandResult pc_command_result = 46;
     DialNumber dial_number = 47;
+    PhoneSettings phone_settings = 48;
+    PhoneSettingsChange phone_settings_change = 49;
 
     // 50-59: device state
     DeviceState device_state = 50;
     PcStatus pc_status = 51;
     MediaState media_state = 52;
+    PcLoadRequest pc_load_request = 53;
+    PcLoad pc_load = 54;
+    Notes notes = 55;
+    PcSound pc_sound = 56;
+    PcSoundRequest pc_sound_request = 57;
+    PhoneSoundStatus phone_sound_status = 58;
+    PhoneSoundRequest phone_sound_request = 59;
 
     // 60-69: camera, and the first frame of every media connection
     CameraStart camera_start = 60;
@@ -98,6 +112,9 @@ message Envelope {
     ScreenStop screen_stop = 81;
     ScreenStatus screen_status = 82;
     ScreenInput screen_input = 83;
+    PcScreenStart pc_screen_start = 84;
+    PcScreenStop pc_screen_stop = 85;
+    PcScreenStatus pc_screen_status = 86;
 
     // 90-99: notification mirror (Android)
     PhoneNotification phone_notification = 90;
@@ -134,18 +151,26 @@ message Envelope {
     HotspotInfo hotspot_info = 120;
     HotspotRequest hotspot_request = 121;
     HotspotStatus hotspot_status = 122;
+
+    // The PC's mouse and keyboard on the phone (phone_input.proto)
+    PhoneInputStart phone_input_start = 124;
+    PhoneInputStop phone_input_stop = 125;
+    PhoneInputState phone_input_state = 126;
+    PhoneInput phone_input = 127;
   }
 
-  // 69 camera additions, 78-79 folder additions, 84-89 screen mirror additions, 99 notification additions,
-  // 107-109 message additions, 117-119 photo additions, 123-129 hotspot additions.
+  // 69 camera additions, 78-79 folder additions, 87-89 screen additions, 99 notification additions,
+  // 107-109 message additions, 117-119 photo additions, 123 hotspot additions,
+  // 128-129 mouse and keyboard additions.
   // 130-139 were unlocking the PC with the phone, dropped (DECISIONS #40); never reuse them.
   // Defined in later phases.
   reserved 69;
   reserved 78 to 79;
-  reserved 84 to 89;
+  reserved 87 to 89;
   reserved 99;
   reserved 107 to 109;
   reserved 117 to 119;
-  reserved 123 to 129;
+  reserved 123;
+  reserved 128 to 129;
   reserved 130 to 139;
 }

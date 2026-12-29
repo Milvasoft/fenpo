@@ -18,6 +18,10 @@ Single source of truth for every message exchanged between Fenpo apps. Windows (
 | `fenpo/v1/camera.proto` | The phone as a webcam |
 | `fenpo/v1/capture.proto` | A photo or a scanned document the PC asks for |
 | `fenpo/v1/screen.proto` | The phone's screen on the PC, with control (Android) |
+| `fenpo/v1/pc_screen.proto` | The PC's screen on the phone |
+| `fenpo/v1/sound.proto` | The PC's sound on the phone, and the phone's on the PC |
+| `fenpo/v1/phone_input.proto` | The PC's mouse and keyboard on the phone (Android) |
+| `fenpo/v1/note.proto` | Notes to yourself, kept on both devices |
 | `fenpo/v1/notification.proto` | Notification mirroring from Android phones |
 | `fenpo/v1/pc_notification.proto` | The PC's notifications on the phone |
 | `fenpo/v1/files.proto` | The PC's shared folders on the phone (Files app, Android file picker), and an Android phone's on the PC |
@@ -134,6 +138,16 @@ A phone in the background often keeps only the BLE channel (iOS suspends the app
   goes on to the next item. A PC that turned the backup off answers `accepted` false, and the phone waits for the next
   connection.
 
+### Pausing
+
+- `CAPABILITY_TRANSFER_PAUSE`, both sides, for transfers whose offer has `can_resume`. `TransferPause` `paused` true may
+  come from either side; the data connection closes, neither side reports `FAILED`, and both keep what they have. The
+  limits of 10 minutes and an hour do not run while paused; after a day the transfer ends as cancelled.
+- `paused` false may come from either side too. The sender then offers the transfer again as after an interruption. A
+  sender with other transfers waiting may start those first.
+- The state is sent once more after `Hello` when a side changed it while the two were apart. The newer wish wins: a side
+  that gets the opposite of what it holds takes the other's.
+
 ## Notification mirroring (Android)
 
 Only Android phones send their notifications over the Fenpo channel (`CAPABILITY_NOTIFICATION_MIRROR`); the iPhone's come through ANCS.
@@ -153,13 +167,16 @@ Only Android phones send their notifications over the Fenpo channel (`CAPABILITY
 - `artwork_jpeg` is left out on BLE; the same state is sent again with artwork once Wi‑Fi is up.
 - A `MediaCommand` with nothing to control is answered with `Error` `UNSUPPORTED`.
 
-## Media connections (camera and screen)
+## Media connections (camera, screen and sound)
 
 - Video and audio never travel on the control connection. The phone opens a separate TLS connection to the PC's control server port, with the same pinned certificates, when it reports `STARTING` with a `stream_id`.
 - First frame: `[uint32 length][Envelope]` whose body is `media_stream_open` (so the PC tells it from `Hello` and from `TransferStreamHeader`). Then every frame is `[uint32 length][StreamPacket]` until the phone closes the connection.
 - The PC lists what it can decode in `accepted` (`CameraStart`, `ScreenStart`), in its order of preference; the phone takes the first it can encode. H.264 (Annex-B, Baseline or Main, no B-frames, so presentation and decode order match) is the default; HEVC only when listed, because many PCs lack its decoder. For audio the PC prefers `PCM_S16LE` 48 kHz on a LAN, `AAC` (raw access units, config in `codec_config`) otherwise.
 - Key frames about every 2 seconds, and at once when the PC sends `RequestKeyFrame` (after a decode error or a resize). Camera 1080p30 aims at 6 Mbps with a 1.5 Mbps floor; the screen 4 to 8 Mbps, at most 1920 px on the long side. The phone lowers the bitrate when the connection falls behind.
 - `codec_config` comes before the first key frame and again before every later key frame, so the PC can join after a loss. When the connection falls behind, the phone drops video frames instead of queueing them; audio is never dropped.
+- With `STREAM_KIND_PC_SOUND` and `STREAM_KIND_PC_SCREEN` the roles turn around on the same connection: after the phone's
+  first frame the PC writes the `StreamPacket` frames, the timestamps are the PC's, and `RequestKeyFrame` goes to the PC.
+  The PC closes a connection whose `stream_id` it did not give out.
 - Timestamps are the phone's monotonic microseconds; the PC uses them only relative to each other.
 
 ## Camera
@@ -268,6 +285,64 @@ Only Android phones send their notifications over the Fenpo channel (`CAPABILITY
 - `CAPABILITY_PC_COMMANDS`. The PC sends `PcCommandList` after `Hello` and on every change, on the best open channel. The
   phone knows ids and names only; what a command does stays on the PC and is defined there.
 - `RunPcCommand` → `PcCommandResult` with the same `reply_to`. `STARTED` says that Windows started it, not that it ended.
+
+- `icon` is one of `terminal`, `play`, `stop`, `folder`, `globe`, `music`, `volume`, `mic`, `screen`, `lock`, `moon`,
+  `power`, `camera`, `game`, `mail`, `chat`, `code`, `print`, `star`, `home`, `light`, `keyboard`. `color` is 1 pink,
+  2 orange, 3 green, 4 blue, 5 indigo, 6 violet, 7 slate, 8 amber. The phone shows the commands as a board of buttons in
+  the order of the list. What a command does stays on the PC.
+
+## Sound
+
+- `CAPABILITY_PC_SOUND` is the phone's. Either side starts it: the phone with `PcSoundRequest`, the PC on its own. The PC
+  answers with `PcSound` `on` and a `stream_id`, and the phone opens the media connection. The sound is `PCM_S16LE` 48 kHz
+  stereo in packets of 20 ms; the phone says so in its `MediaStreamOpen`. A PC that plays nothing sends nothing.
+- The phone keeps about 100 ms in hand and drops the oldest sound when it falls behind. It stops at a phone call, and when
+  its user stops it from the notification or the lock screen. It never starts by itself after a reconnect.
+- The PC may turn its own speakers down meanwhile, and turns them up again when the connection ends for any reason.
+- `CAPABILITY_PHONE_SOUND` is an Android phone's: `PhoneSoundRequest`, the phone asks its user, `PhoneSoundStatus`
+  `STREAMING` with a `stream_id`, and the phone writes on the connection. Apps that forbid capture stay silent. It does not
+  run together with screen mirroring, which has its own sound.
+- Both directions never run at once: the later one ends the earlier.
+
+## The PC's screen on the phone
+
+- `CAPABILITY_PC_SCREEN` is the PC's and offered only while its user allows it. When that changes the PC sends its `Hello`
+  again. The PC shows that a phone is looking for as long as it does.
+- `PcScreenStart`, `PcScreenStatus` `STREAMING`, then the media connection within 10 seconds. H.264, at most 1920 px on the
+  long side, 30 frames a second, 8 Mbps. A still screen sends nothing; the PC sends a key frame when the phone asks.
+- One phone at a time. `LOCKED` ends the stream; the PC's lock screen and the questions for administrator rights cannot be
+  shown.
+- Touches go back as `PcInput`: `point` puts the pointer on a place of the shown monitor, then `click`, `scroll`, `key` and
+  `text` as always. The PC's own switch for phone input counts here too.
+
+## The PC's mouse and keyboard on the phone (Android)
+
+- `CAPABILITY_PHONE_INPUT` is the phone's and offered while Fenpo's accessibility service is on. When that changes the phone
+  sends its `Hello` again.
+- The PC keeps the pointer at the edge, sends `PhoneInputStart` and, once `active` came, everything its mouse and keyboard
+  do as `PhoneInput`, summed to at most 60 moves a second. Nothing reaches the PC's own windows meanwhile.
+- The phone draws the pointer. `LEFT` down and up is a tap, held without moving a long press, moved a swipe; `RIGHT` is
+  back, `MIDDLE` home. A wheel turn scrolls under the pointer.
+- It ends when the pointer leaves over the edge it came in at (`left_over_edge`), with `PhoneInputStop`, or when the
+  connection ends. The PC always lets its mouse go within a second then, and Ctrl+Alt+Esc on the PC lets it go at once.
+
+## Notes to yourself
+
+- `CAPABILITY_NOTES`, both sides, only over Wi‑Fi. After `Hello` each side sends all its notes, at most 200, the last
+  edited first, then the changed ones as they change. `edited_at` decides; at the same time the greater `text`
+  (compared by UTF-8 bytes) wins, and `deleted` wins over any text.
+- A side with more than 200 notes drops the oldest from its message, never from its list.
+- Notes are kept encrypted on the PC like its other lists, and in the app's own storage on the phone.
+
+## The phone's brightness and volumes from the PC (Android)
+
+- `CAPABILITY_PHONE_SETTINGS`: `PhoneSettings` after `Hello` and on every change, `PhoneSettingsChange` back. Brightness needs
+  Android's permission to change system settings and silence access to Do Not Disturb; without them the phone says so and
+  its user is led there from Fenpo on the phone.
+
+## How busy the PC is
+
+- `CAPABILITY_PC_LOAD` is the PC's. The phone sends `PcLoadRequest` while its user looks at it. Nothing is measured otherwise.
 
 ## Calling a number from the PC
 
