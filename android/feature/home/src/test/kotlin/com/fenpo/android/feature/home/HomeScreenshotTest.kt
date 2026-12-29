@@ -1,12 +1,15 @@
 package com.fenpo.android.feature.home
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fenpo.android.core.connection.VersionGap
+import com.fenpo.android.core.connection.pcload.PcLoadState
 import com.fenpo.android.core.data.settings.HomeLayout
 import com.fenpo.android.core.data.settings.HomeSection
 import com.fenpo.android.core.data.settings.QuickAction
@@ -207,6 +210,30 @@ class HomeScreenshotTest {
                         notes = true,
                     ),
             )
+        }
+
+    @Test
+    fun pcLoad() =
+        captureScreenVariants("pc_load") {
+            val gigabyte = 1024L * 1024 * 1024
+            val load =
+                PcLoadState(
+                    processorPercent = 23,
+                    memoryUsed = gigabyte * 94 / 10,
+                    memoryTotal = gigabyte * 16,
+                    drives =
+                        listOf(
+                            PcLoadState.Drive("C:", free = 18 * gigabyte, total = 476 * gigabyte),
+                            PcLoadState.Drive("D:", free = 1331 * gigabyte, total = 1863 * gigabyte),
+                        ),
+                    batteryPercent = 80,
+                    charging = true,
+                    uptimeMinutes = 60 * 27 + 12,
+                )
+            Column(modifier = Modifier.padding(16.dp)) {
+                PcLoadCard(load)
+                Text(uptimeText(load.uptimeMinutes))
+            }
         }
 
     @Test

@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.fenpo.android.core.connection.PcMessenger
 import com.fenpo.android.core.connection.media.MediaBridge
 import com.fenpo.android.core.connection.notes.NotesSync
+import com.fenpo.android.core.connection.pcload.PcLoadState
+import com.fenpo.android.core.connection.pcload.PcLoads
 import com.fenpo.android.core.media.PcSound
 import com.fenpo.android.core.media.PcSoundState
 import com.fenpo.protocol.v1.Capability
@@ -48,6 +50,7 @@ class PcViewModel
         private val mediaBridge: MediaBridge,
         private val pcSound: PcSound,
         private val notesSync: NotesSync,
+        pcLoads: PcLoads,
     ) : ViewModel() {
         val state: StateFlow<PcTabState> =
             combine(mediaBridge.pcMedia, sound(), screen(), notes(), ::tabState)
@@ -56,6 +59,10 @@ class PcViewModel
                     SharingStarted.WhileSubscribed(5_000),
                     tabState(mediaBridge.pcMedia.value, null, false, false),
                 )
+
+        /** How busy the PC is; asked for only while somebody collects this. */
+        val load: StateFlow<PcLoadState?> =
+            pcLoads.watch().stateIn(viewModelScope, SharingStarted.WhileSubscribed(LOOKS_AWAY, 0), null)
 
         private fun tabState(
             media: MediaState?,
@@ -104,6 +111,8 @@ class PcViewModel
             }
 
         private companion object {
+            /** Turning the phone is not looking away. */
+            const val LOOKS_AWAY = 1_500L
             const val VOLUME_STEP = 10
             const val MAX_VOLUME = 100
         }

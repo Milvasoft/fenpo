@@ -37,6 +37,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fenpo.android.core.connection.VersionGap
 import com.fenpo.android.core.connection.clipboard.ClipboardSendActivity
+import com.fenpo.android.core.connection.pcload.PcLoadState
 import com.fenpo.android.core.designsystem.component.BottomBarSpacer
 import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.FenpoListRow
@@ -70,6 +71,8 @@ fun PcRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val tab by pcViewModel.state.collectAsStateWithLifecycle()
+    // Only while this tab is on the screen; the PC measures as long as it is collected.
+    val load by pcViewModel.load.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -91,6 +94,7 @@ fun PcRoute(
         pc = state.pc,
         ready = state.ready,
         tab = tab,
+        load = load,
         onPair = onPair,
         onRing = { run(R.string.pc_ringing) { pcViewModel.ring() } },
         onLock = { run(ConnectionR.string.lock_pc_sent) { pcViewModel.lock() } },
@@ -126,6 +130,7 @@ fun PcScreen(
     modifier: Modifier = Modifier,
     ready: Boolean = true,
     tab: PcTabState = PcTabState(),
+    load: PcLoadState? = null,
     onRing: () -> Unit = {},
     onLock: () -> Unit = {},
     onSendClipboard: () -> Unit = {},
@@ -244,6 +249,22 @@ fun PcScreen(
                     R.string.pc_disconnect_summary,
                     onClick = onDisconnect,
                 )
+            }
+        }
+        var lastLoad by remember { mutableStateOf(load) }
+        LaunchedEffect(load) { load?.let { lastLoad = it } }
+        AnimatedVisibility(visible = load != null) {
+            (load ?: lastLoad)?.let {
+                Column {
+                    SectionLabel(stringResource(R.string.pc_load_title))
+                    PcLoadCard(it, Modifier.padding(horizontal = 16.dp))
+                    Text(
+                        text = uptimeText(it.uptimeMinutes),
+                        modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 10.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
         BottomBarSpacer()

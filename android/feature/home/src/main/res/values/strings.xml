@@ -128,4 +128,18 @@
     <string name="pc_screen_summary">See your PC and use it by touch</string>
     <string name="pc_notes">Notes</string>
     <string name="pc_notes_summary">Your notes to yourself, on both devices</string>
+    <string name="pc_load_title">How your PC is doing</string>
+    <string name="pc_load_processor">Processor</string>
+    <string name="pc_load_memory">Memory</string>
+    <string name="pc_load_drive">Drive %1$s</string>
+    <string name="pc_load_battery">Battery</string>
+    <string name="pc_load_charging">Charging</string>
+    <string name="pc_load_of">%1$s of %2$s</string>
+    <string name="pc_load_free">%1$s free</string>
+    <string name="pc_load_gb">%1$s GB</string>
+    <string name="pc_load_tb">%1$s TB</string>
+    <string name="pc_load_percent">%1$d%%</string>
+    <string name="pc_load_on_days">On for %1$d d %2$d h</string>
+    <string name="pc_load_on_hours">On for %1$d h %2$d min</string>
+    <string name="pc_load_on_minutes">On for %1$d min</string>
 </resources>
