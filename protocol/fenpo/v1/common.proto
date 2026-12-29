@@ -38,5 +38,6 @@ enum Capability {
   CAPABILITY_PC_COMMANDS = 20;       // Commands the PC's user defined, run from the phone (pc_command.proto).
   CAPABILITY_DIAL = 21;              // Phone: offers its dialer with a number from the PC (DialNumber).
   CAPABILITY_PHONE_FOLDERS = 22;     // Phone: folders its user picked, browsed from the PC (files.proto).
+  CAPABILITY_CAPTURE = 23;           // Phone: takes a photo or scans a document the PC asks for (capture.proto).
   reserved 17;                       // Was unlocking the PC with the phone; dropped (DECISIONS #40).
 }
