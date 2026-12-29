@@ -77,6 +77,7 @@ Kaynaklar: [AOSP Bluetooth: MAP, PBAP, Config](https://android.googlesource.com/
 - Play: bildirim dinleyiciye özel beyan formu yok; genel hassas veri kuralları (belirgin açıklama, gizlilik politikası).
 
 - **Kurallar (Aralık 2026):** Uygulama başına "Metni gizle" ve "Sessiz saatlerde de göster", bir de tek bir sessiz saat aralığı (varsayılan kapalı, 23:00–07:00). Gizli metinde PC'ye uygulama adı ve "Yeni bildirim" gider; düğmeler ve görsel de gitmez, çünkü düğme adı kodu taşıyabilir. `content_hidden` kullanılmaz: PC o zaman telefonun kilidini açmayı öneriyor. Sessiz saatlerde `silent` ile birlikte `pre_existing` da gönderilir: Windows'un Aralık 2026'dan önceki sürümleri `silent`'a bakmıyor, `pre_existing` geleni ise göstermeden listeye ekliyor.
+- **Bildirimdeki resim (Aralık 2026):** `EXTRA_PICTURE`, `EXTRA_PICTURE_ICON` ya da sohbetteki en yeni resimli mesaj JPEG olarak `picture_jpeg`'e girer (en uzun kenar 720, kalite 80, en çok 200 KB). Yalnız Wi‑Fi'de; metni gizlenen uygulamanın resmi de gitmez. Resmi başka uygulamanın sağlayıcısı verdiği için 3 saniye beklenir, gelmezse bildirim resimsiz gider. Fenpo'nun kendi dosyasını ya da `file:` yolunu gösteren adres okunmaz.
 - **Gönderilemeyen yanıt:** PC yalnızca yanıtın telefona ulaştığını bilir ve ulaşmayanı kendisi saklar. Telefona ulaşıp bildirimi kalmamış olan yanıt telefonda bir bildirimde durur: "Kopyala", dokununca uygulama açılır.
 
 Kaynaklar: [NotificationListenerService](https://developer.android.com/reference/android/service/notification/NotificationListenerService), [RemoteInput](https://developer.android.com/reference/android/app/RemoteInput), [Settings](https://developer.android.com/reference/android/provider/Settings), [Arka planda aktivite başlatma](https://developer.android.com/guide/components/activities/background-starts), [Android 15 (OTP sansürü)](https://developer.android.com/about/versions/15/behavior-changes-all), [Kısıtlanmış ayarlar](https://support.google.com/android/answer/12623953), [Android Authority: hassas bildirimler](https://www.androidauthority.com/android-15-sensitive-notifications-3416414), [Android Authority: Phone Link](https://www.androidauthority.com/phone-link-sensitive-notifications-fix-3540158)
@@ -367,6 +368,9 @@ Kod, birim testleri ve ekran görüntüleri var; hiçbiri cihazda denenmedi. Win
 | C22 | PC yokken resim kopyala, Bluetooth Wi‑Fi'den önce bağlansın | Resim Wi‑Fi açılınca gider |
 | C23 | Widget'tan "Dosya gönder": dosyayı seç, beklerken telefonu döndür ya da temayı değiştir | Dosya bir kez gider, ekranda görünmez pencere kalmaz |
 | C24 | Aktarım sürerken bağlantıyı kes; bir de PC'yi kaldır; bir de PC uzaktayken iptal et | PC iptali görür, aktarım kendiliğinden yeniden başlamaz |
+| C25 | PC'de bir numarayı ara: adla, adsız, `*100#`, telefon kilitliyken | Tek bildirim çıkar, dokununca çevirici numarayla açılır, kendiliğinden aramaz |
+| C26 | Kamera ışığı: PC'den ve telefondan aç, öne çevir, durdur, telefonu dik ve yatay tut. PC'den 1,7 yakınlaştırma | Işık iki tarafta aynı görünür; önde ve durunca söner. Dik tutunca geniş açının ışığı yoksa düğme kaybolur |
+| C27 | Resimli bildirim: WhatsApp ya da Telegram'da resim, ekran görüntüsü bildirimi; Wi‑Fi'de ve yalnız Bluetooth'ta | Wi‑Fi'de resim PC'de görünür, Bluetooth'ta bildirim resimsiz gelir |
 
 ### Sonuçlar (16 Ekim, Galaxy S10+ SM-G975F, Android 12 / API 31, One UI; PC'de S4 PeripheralSpike, MediaTek adaptör)
 
@@ -491,6 +495,8 @@ Yeni izin ve yeni kütüphane yok. Kararlar:
 | Hangi taraf eski | PC komutları ya da fotoğraf yedekleme yoksa PC eski; `Hello`'da bu sürümün bilmediği bir alan ya da yetenek varsa telefon eski. |
 | Havada fare | Jiroskop; parmak yüzeyde basılıyken oynar, bırakınca durur. |
 | Konuşarak yazma | Telefonun `ACTION_RECOGNIZE_SPEECH` ekranı; Fenpo sesi duymaz, mikrofon izni istemez. |
+| PC'den arama | `DialNumber` yüksek öncelikli bildirim olur, dokununca `ACTION_DIAL`. Fenpo kendisi aramaz, `CALL_PHONE` istemez. Yalnız rakam, `+`, `*`, `#`, en çok 32 karakter. PC ad gönderse de çevrilecek numara bildirimde yazar. Yetenek yalnız telefon özelliği ve çevirici varsa sunulur. |
+| Kamera ışığı | Camera2'de `FLASH_MODE_TORCH`; hep kapalı başlar. Işığı olmayan merceğe geçince söner ve PC'ye söylenir. Yakınlaştırma PC'ye en çok 8 bildirilir. |
 | Yenilikler | `NEWS_EDITION` artınca bir kez ana ekranda. Yeni kurulumda çıkmaz. |
 
 Erişilebilirlik açıklaması ilk açılışta kaldı: Play'in güncel kuralı doğrulanamadı.
