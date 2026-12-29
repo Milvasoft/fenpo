@@ -6,7 +6,6 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -52,6 +51,7 @@ import com.fenpo.android.core.designsystem.component.FileTypeBadge
 import com.fenpo.android.core.designsystem.component.IconTile
 import com.fenpo.android.core.designsystem.component.RowDivider
 import com.fenpo.android.core.designsystem.component.SectionLabel
+import com.fenpo.android.core.designsystem.component.animateSize
 import com.fenpo.android.core.designsystem.component.appear
 import com.fenpo.android.core.designsystem.format.relativeTime
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
@@ -165,13 +165,14 @@ fun HomeScreen(
                 Icon(painterResource(FenpoIcons.Plus), contentDescription = stringResource(R.string.home_add_pc))
             }
         }
+        if (!state.ready) return@Column
         Column(
             modifier =
                 Modifier
                     .appear(0)
                     .padding(horizontal = 16.dp)
                     // The chips, "Connect now" and the reminders come and go with the connection.
-                    .animateContentSize(),
+                    .animateSize(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (state.pc != null) {

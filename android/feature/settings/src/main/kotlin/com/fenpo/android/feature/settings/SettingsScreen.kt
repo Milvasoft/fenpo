@@ -191,6 +191,7 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState()),
     ) {
         FenpoRootTopBar(title = stringResource(R.string.settings_title))
+        if (!state.ready) return@Column
 
         SectionLabel(stringResource(R.string.section_appearance_language), modifier = Modifier.appear(0))
         FenpoCard(modifier = Modifier.appear(0).padding(horizontal = 16.dp)) {

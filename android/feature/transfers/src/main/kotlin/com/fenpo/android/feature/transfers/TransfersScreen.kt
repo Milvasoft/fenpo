@@ -1,6 +1,5 @@
 package com.fenpo.android.feature.transfers
 
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +34,7 @@ import com.fenpo.android.core.designsystem.component.FenpoRootTopBar
 import com.fenpo.android.core.designsystem.component.FileTypeBadge
 import com.fenpo.android.core.designsystem.component.RowDivider
 import com.fenpo.android.core.designsystem.component.SectionLabel
+import com.fenpo.android.core.designsystem.component.animateSize
 import com.fenpo.android.core.designsystem.component.appear
 import com.fenpo.android.core.designsystem.format.relativeTime
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
@@ -71,13 +71,14 @@ fun TransfersScreen(
 ) {
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         FenpoRootTopBar(title = stringResource(R.string.transfers_title))
+        if (!state.ready) return@Column
         if (state.active.isEmpty() && state.history.isEmpty()) {
             EmptyCard()
             return@Column
         }
         if (state.active.isNotEmpty()) {
             SectionLabel(stringResource(R.string.transfers_now), modifier = Modifier.appear(0))
-            FenpoCard(modifier = Modifier.appear(0).padding(horizontal = 16.dp).animateContentSize()) {
+            FenpoCard(modifier = Modifier.appear(0).padding(horizontal = 16.dp).animateSize()) {
                 state.active.forEachIndexed { index, transfer ->
                     if (index > 0) RowDivider()
                     ActiveRow(transfer, onCancel, onOpen)
@@ -86,7 +87,7 @@ fun TransfersScreen(
         }
         if (state.history.isNotEmpty()) {
             SectionLabel(stringResource(R.string.transfers_history), modifier = Modifier.appear(1))
-            FenpoCard(modifier = Modifier.appear(1).padding(horizontal = 16.dp).animateContentSize()) {
+            FenpoCard(modifier = Modifier.appear(1).padding(horizontal = 16.dp).animateSize()) {
                 state.history.forEachIndexed { index, record ->
                     if (index > 0) RowDivider()
                     HistoryRow(record, state.now, onOpen)

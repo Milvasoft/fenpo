@@ -124,7 +124,7 @@ class HomeViewModel
             }.combine(mirroring) { state, summary -> state.copy(mirroring = summary) }
                 .combine(missingPermissions) { state, missing -> state.copy(missingPermissions = missing) }
                 .combine(installRecord.hasNews) { state, news -> state.copy(hasNews = news) }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState(ready = false))
 
         /** Permissions can change while the screen is away. */
         fun refresh() {

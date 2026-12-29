@@ -3,7 +3,6 @@ package com.fenpo.android.feature.home
 import android.widget.Toast
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,6 +42,7 @@ import com.fenpo.android.core.designsystem.component.IconTile
 import com.fenpo.android.core.designsystem.component.NoteBox
 import com.fenpo.android.core.designsystem.component.RowDivider
 import com.fenpo.android.core.designsystem.component.SectionLabel
+import com.fenpo.android.core.designsystem.component.animateSize
 import com.fenpo.android.core.designsystem.component.appear
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import com.fenpo.protocol.v1.MediaAction
@@ -83,6 +83,7 @@ fun PcRoute(
     }
     PcScreen(
         pc = state.pc,
+        ready = state.ready,
         tab = tab,
         onPair = onPair,
         onRing = { run(R.string.pc_ringing) { pcViewModel.ring() } },
@@ -114,6 +115,7 @@ fun PcScreen(
     pc: PcCardState?,
     onPair: () -> Unit,
     modifier: Modifier = Modifier,
+    ready: Boolean = true,
     tab: PcTabState = PcTabState(),
     onRing: () -> Unit = {},
     onLock: () -> Unit = {},
@@ -130,7 +132,8 @@ fun PcScreen(
 ) {
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         FenpoRootTopBar(title = stringResource(R.string.pc_title))
-        Column(modifier = Modifier.appear(0).padding(horizontal = 16.dp).animateContentSize()) {
+        if (!ready) return@Column
+        Column(modifier = Modifier.appear(0).padding(horizontal = 16.dp).animateSize()) {
             if (pc != null) {
                 PcCard(
                     pc,

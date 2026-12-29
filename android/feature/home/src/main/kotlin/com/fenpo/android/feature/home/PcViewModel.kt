@@ -39,8 +39,10 @@ class PcViewModel
     ) : ViewModel() {
         val state: StateFlow<PcTabState> =
             mediaBridge.pcMedia
-                .map { media -> PcTabState(media = media?.takeIf { it.active }) }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PcTabState())
+                .map(::tabState)
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tabState(mediaBridge.pcMedia.value))
+
+        private fun tabState(media: MediaState?) = PcTabState(media = media?.takeIf { it.active })
 
         /** Makes the PC play a sound until stopped there or after half a minute (device.proto). */
         suspend fun ring(): PcActionResult =

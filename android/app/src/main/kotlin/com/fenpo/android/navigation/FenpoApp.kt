@@ -140,6 +140,17 @@ fun FenpoApp(modifier: Modifier = Modifier) {
     }
 
     var barHeight by remember { mutableStateOf(0.dp) }
+    // Leaving a tab throws its state away, so which ones have come in already is kept here, a bit for each.
+    var playedTabs by rememberSaveable { mutableIntStateOf(0) }
+    val tabInset: @Composable (NavKey, @Composable () -> Unit) -> Unit = { key, content ->
+        val bit = 1 shl topLevelDestinations.indexOfFirst { it.key == key }
+        TabInset(
+            barHeight = barHeight,
+            played = playedTabs and bit != 0,
+            onPlay = { playedTabs = playedTabs or bit },
+            content = content,
+        )
+    }
     FenpoBackdrop(modifier) {
         NavDisplay(
             backStack = backStack,
@@ -156,7 +167,7 @@ fun FenpoApp(modifier: Modifier = Modifier) {
             entryProvider =
                 entryProvider {
                     entry<HomeKey>(metadata = TAB) {
-                        TabInset(barHeight) {
+                        tabInset(HomeKey) {
                             HomeRoute(
                                 onPair = { backStack.add(ScannerKey) },
                                 onOpenNotificationSettings = { backStack.add(NotificationAppsKey) },
@@ -168,7 +179,7 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                         }
                     }
                     entry<TransfersKey>(metadata = TAB) {
-                        TabInset(barHeight) {
+                        tabInset(TransfersKey) {
                             TransfersRoute(
                                 onOpenTransfer = { backStack.add(TransferDetailKey(it)) },
                             )
@@ -178,7 +189,7 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                         Inset { TransferDetailRoute(id = key.id, onBack = pop) }
                     }
                     entry<PcKey>(metadata = TAB) {
-                        TabInset(barHeight) {
+                        tabInset(PcKey) {
                             PcRoute(
                                 onPair = { backStack.add(ScannerKey) },
                                 onOpenTouchpad = { backStack.add(TouchpadKey) },
@@ -192,7 +203,7 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                     entry<TouchpadKey> { Inset { TouchpadRoute(onBack = pop) } }
                     entry<PresenterKey> { Inset { PresenterRoute(onBack = pop) } }
                     entry<SettingsKey>(metadata = TAB) {
-                        TabInset(barHeight) {
+                        tabInset(SettingsKey) {
                             SettingsRoute(
                                 onOpenPermissions = { backStack.add(PermissionsKey) },
                                 onOpenNotificationApps = { backStack.add(NotificationAppsKey) },
@@ -265,10 +276,12 @@ fun FenpoApp(modifier: Modifier = Modifier) {
 @Composable
 private fun TabInset(
     barHeight: Dp,
+    played: Boolean,
+    onPlay: () -> Unit,
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(LocalBottomBarSpace provides barHeight) {
-        StaggeredEntrance { Box(Modifier.fillMaxSize().statusBarsPadding()) { content() } }
+        StaggeredEntrance(played, onPlay) { Box(Modifier.fillMaxSize().statusBarsPadding()) { content() } }
     }
 }
 

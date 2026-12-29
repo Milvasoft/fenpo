@@ -27,9 +27,11 @@ import javax.inject.Inject
 /**
  * Everything the Settings screen shows.
  *
+ * @property ready `false` until the settings were read; before that every switch would show its default and flip.
  * @property pcName The paired PC, or `null` without one.
  */
 data class SettingsUiState(
+    val ready: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val language: AppLanguage = AppLanguage.SYSTEM,
     val features: FeatureSettings = FeatureSettings(),
@@ -78,7 +80,7 @@ class SettingsViewModel
                 )
             }.combine(photoBackup.settings) { state, backup -> state.copy(photoBackup = backup.enabled) }
                 .combine(phoneFolders.settings) { state, folders -> state.copy(phoneFolders = folders.folders.size) }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState(ready = false))
 
         /** Re-reads the language and permissions, which can change in system Settings. */
         fun refresh() {

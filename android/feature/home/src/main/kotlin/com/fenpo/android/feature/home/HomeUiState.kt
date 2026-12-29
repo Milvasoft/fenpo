@@ -8,6 +8,8 @@ import java.time.Instant
 /**
  * Everything the home screen shows.
  *
+ * @property ready `false` until everything here was read once; the screen waits for it, so it comes in
+ *   whole instead of filling up piece by piece.
  * @property pc The paired PC, or `null` before pairing.
  * @property phoneClipboardPreview Start of the text "Send clipboard" sent last. The current
  *   clipboard is not read for this: Android announces every read with a message.
@@ -21,6 +23,7 @@ import java.time.Instant
  * @property now Reference time for relative times ("2 min ago"); injected so screenshots are stable.
  */
 data class HomeUiState(
+    val ready: Boolean = true,
     val pc: PcCardState? = null,
     val phoneClipboardPreview: String? = null,
     val pcClipboardPreview: String? = null,
