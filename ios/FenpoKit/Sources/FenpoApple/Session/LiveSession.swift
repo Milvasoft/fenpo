@@ -11,6 +11,12 @@ public final class LiveSession: SessionProviding {
     /// What plays on the PC, from its `MediaState`; set by `FenpoServices`.
     public var pcMedia: PCMedia?
 
+    /// Whether the iPhone has a Wi-Fi network; set by `FenpoServices`, which watches the network.
+    var hasWiFi: () -> Bool? = { nil }
+
+    /// Tries to reach the PC now; set by `FenpoServices`, which owns the attempts.
+    var tryNow: () async -> Void = {}
+
     private let store: PairedPCStore
     private let central: BLECentral
     private let wifi: WiFiChannel
@@ -37,12 +43,20 @@ public final class LiveSession: SessionProviding {
         try await sendLock()
     }
 
+    public nonisolated func connectNow() async {
+        await startAttempt()
+    }
+
     public nonisolated func cancelTransfer(_ id: String) async {
         await stopTransfer(id)
     }
 
     public nonisolated func unpair() async throws {
         try await removePairing()
+    }
+
+    private func startAttempt() async {
+        await tryNow()
     }
 
     private func stopTransfer(_ id: String) {
@@ -53,9 +67,10 @@ public final class LiveSession: SessionProviding {
         guard let record = store.load() else {
             return .unpaired
         }
+        let links = ChannelLinks(bluetooth: central.state == .ready && central.problem == nil, wifi: wifi.state == .connected, usb: false)
         return SessionSnapshot(
             pc: PairedPC(id: record.pcID, name: record.name, systemName: "Windows"),
-            links: ChannelLinks(bluetooth: central.state == .ready && central.problem == nil, wifi: wifi.state == .connected, usb: false),
+            links: links,
             notificationsShared: central.state == .ready ? central.pcStatus?.notificationsSubscribed : nil,
             proximity: .unknown,
             phoneClipboardPreview: nil,
@@ -65,7 +80,13 @@ public final class LiveSession: SessionProviding {
             activeTransfers: transfers.active.values.sorted { $0.id < $1.id },
             pcMedia: pcMedia,
             bluetoothProblem: bluetoothProblem(of: record),
-            pairingRemovedOnPC: wifi.isForgottenByPC
+            pairingRemovedOnPC: wifi.isForgottenByPC,
+            connectionProblem: ConnectionProblem.find(
+                links: links,
+                failures: wifi.lastFailures,
+                hasWiFi: hasWiFi(),
+                isBluetoothOff: central.state == .bluetoothOff || central.state == .unauthorized
+            )
         )
     }
 
@@ -244,6 +265,12 @@ public final class FenpoServices {
             }
             reconnectNow()
         }
+        session.hasWiFi = { [weak self] in
+            self?.network.hasWiFi
+        }
+        session.tryNow = { [weak self] in
+            await self?.connectNow()
+        }
         network.onChange = { [weak self] in
             guard let self else {
                 return
@@ -410,6 +437,17 @@ public final class FenpoServices {
     private func reconnectNow() {
         schedule.reset()
         reconnect(after: nil)
+    }
+
+    /// The user asked for an attempt: starts one on both ways and waits until the one over Wi-Fi ended.
+    private func connectNow() async {
+        log.info("Connect now")
+        central.tryAgainIfStopped()
+        reconnectNow()
+        let limit = ContinuousClock.now + .seconds(8)
+        repeat {
+            try? await Task.sleep(for: .milliseconds(200))
+        } while wifi.state == .connecting && ContinuousClock.now < limit && !Task.isCancelled
     }
 
     /// Tries to open the Wi-Fi channel until it is up or Fenpo leaves the front.

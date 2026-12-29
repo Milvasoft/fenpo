@@ -28,7 +28,7 @@ struct PairingFlowView: View {
         case .scanning:
             ScannerView(onCode: { flow.accept($0) }, onClose: close)
         case .setup:
-            SetupStepsView(flow: flow, onClose: close)
+            SetupStepsView(flow: flow, testConnection: { await model.testConnection() }, onClose: close)
         }
     }
 

@@ -5,6 +5,8 @@ struct NoticeBanner: View {
     let title: LocalizedStringResource
     let message: Text
     var actionTitle: LocalizedStringResource?
+    /// The action runs: the button waits and shows it.
+    var isBusy = false
     var action: () -> Void = {}
 
     var body: some View {
@@ -24,13 +26,20 @@ struct NoticeBanner: View {
                 .accessibilityElement(children: .combine)
                 if let actionTitle {
                     Button(action: action) {
-                        Text(actionTitle)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.accent)
-                            .frame(minHeight: 44)
-                            .contentShape(.rect)
+                        HStack(spacing: 8) {
+                            Text(actionTitle)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.accent)
+                            if isBusy {
+                                ProgressView()
+                                    .controlSize(.small)
+                            }
+                        }
+                        .frame(minHeight: 44)
+                        .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
+                    .disabled(isBusy)
                 }
             }
             .foregroundStyle(.textPrimary)

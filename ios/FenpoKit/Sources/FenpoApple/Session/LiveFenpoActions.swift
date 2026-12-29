@@ -55,8 +55,53 @@ public final class LiveFenpoActions: FenpoActions {
         try await performPresenter(command)
     }
 
+    public nonisolated func testConnection() async throws -> ChannelLinks {
+        try await performTestConnection()
+    }
+
     public nonisolated func pcMedia(_ command: PCMediaCommand) async throws {
         try await performPCMedia(command)
+    }
+
+    private func performTestConnection() async throws -> ChannelLinks {
+        guard store.load() != nil else {
+            throw FenpoActionError.notPaired
+        }
+        async let bluetooth = answersOverBluetooth()
+        async let wifi = answersOverWiFi()
+        let links = ChannelLinks(bluetooth: await bluetooth, wifi: await wifi, usb: false)
+        log.info("Connection test: BLE \(links.bluetooth), Wi-Fi \(links.wifi)")
+        guard links.isConnected else {
+            throw FenpoActionError.notConnected
+        }
+        return links
+    }
+
+    private func answersOverBluetooth() async -> Bool {
+        guard central.isConfigured, await bluetoothReady() else {
+            return false
+        }
+        let central = central
+        let ping = makePing()
+        return (try? await withTimeout(.seconds(5)) {
+            try await central.request(ping)
+        }) != nil
+    }
+
+    private func answersOverWiFi() async -> Bool {
+        do {
+            try await wifi.connectIfNeeded()
+            _ = try await wifi.request(makePing(), timeout: .seconds(5))
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    private func makePing() -> Fenpo_V1_Envelope.OneOf_Body {
+        var ping = Fenpo_V1_Ping()
+        ping.nonce = UInt64.random(in: 1...UInt64.max)
+        return .ping(ping)
     }
 
     private func performPCMedia(_ command: PCMediaCommand) async throws {

@@ -7,13 +7,15 @@ struct PCCard: View {
     let isConnected: Bool
     let proximity: Proximity
     let links: ChannelLinks
+    /// Fenpo does not know yet whether the PC is there.
+    var isLooking = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 14) {
                 LaptopIllustration()
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(isConnected ? "pc.status.connected" : "pc.status.disconnected")
+                    Text(status)
                         .font(.footnote)
                         .foregroundStyle(.textSecondary)
                     Text(verbatim: pc.name)
@@ -41,6 +43,14 @@ struct PCCard: View {
         .fenpoCard()
         .clipShape(.rect(cornerRadius: 26, style: .continuous))
         .accessibilityElement(children: .combine)
+    }
+
+    private var status: LocalizedStringKey {
+        if isConnected {
+            "pc.status.connected"
+        } else {
+            isLooking ? "pc.status.looking" : "pc.status.disconnected"
+        }
     }
 
     private var placeLine: Text {

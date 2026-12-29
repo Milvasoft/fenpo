@@ -24,6 +24,9 @@ extension LocalDevice {
 public enum DataChannelError: Error, Equatable, Sendable {
     /// The PC, proved by its certificate, does not know this iPhone any more.
     case forgottenByPC
+
+    /// No address of the PC led to a session.
+    case unreachable([AddressFailure])
 }
 
 /// An open control connection after `Hello`.
@@ -62,7 +65,7 @@ public struct DataChannelClient: Sendable {
     /// Connects to the paired PC at whichever address answers first and exchanges `Hello`.
     /// - Parameter found: PCs Bonjour sees now; the paired one's services are tried like its
     ///   addresses. Empty in the extensions, which do not browse.
-    /// - Throws: `DataChannelError.forgottenByPC`, or a `FenpoActionError`.
+    /// - Throws: A `DataChannelError`, or `FenpoActionError.notPaired`.
     @MainActor
     public func connect(found: [FoundPC] = []) async throws -> DataChannel {
         guard let record = store.load() else {
@@ -71,15 +74,19 @@ public struct DataChannelClient: Sendable {
         let endpoints = record.endpoints.compactMap(Endpoint.init(parsing:))
         let services = PCAddresses.services(in: found, of: record.pcID)
         guard !endpoints.isEmpty || !services.isEmpty, !record.certificateSHA256.isEmpty else {
-            throw FenpoActionError.notConnected
+            throw DataChannelError.unreachable([])
         }
         let identity = try identityStore.loadOrCreate()
         let connections = endpoints.map { TLSControlConnection(endpoint: $0, pinnedServerSHA256: record.certificateSHA256, identity: identity) }
             + services.map { TLSControlConnection(service: $0, pinnedServerSHA256: record.certificateSHA256, identity: identity) }
 
         let patience = ConnectPatience(limit: .seconds(5), permissionLimit: .seconds(5))
-        guard case .connected(let connection) = await ConnectionRace.run(connections, patience: patience) else {
-            throw FenpoActionError.notConnected
+        let connection: TLSControlConnection
+        switch await ConnectionRace.run(connections, patience: patience) {
+        case .connected(let winner):
+            connection = winner
+        case .failed(let failures):
+            throw DataChannelError.unreachable(failures)
         }
         do {
             return try await greet(on: connection, record: record)
@@ -89,7 +96,7 @@ public struct DataChannelClient: Sendable {
             if case Handshake.Error.peerError(.notPaired, _) = error {
                 throw DataChannelError.forgottenByPC
             }
-            throw FenpoActionError.notConnected
+            throw DataChannelError.unreachable([.unreachable])
         }
     }
 

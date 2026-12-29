@@ -37,6 +37,10 @@ public struct SampleActions: FenpoActions {
     public func presenter(_ command: PresenterCommand) async throws {
     }
 
+    public func testConnection() async throws -> ChannelLinks {
+        ChannelLinks(bluetooth: true, wifi: true, usb: false)
+    }
+
     public func pcMedia(_ command: PCMediaCommand) async throws {
     }
 }

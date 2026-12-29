@@ -1395,23 +1395,6 @@
         }
       }
     },
-    "home.addPC.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add your computer"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bilgisayarını ekle"
-          }
-        }
-      }
-    },
     "home.bluetoothLost.message %@": {
       "extractionState": "manual",
       "localizations": {
@@ -1684,6 +1667,23 @@
         }
       }
     },
+    "home.connectNow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect now"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şimdi bağlan"
+          }
+        }
+      }
+    },
     "home.keyLost.message %@": {
       "extractionState": "manual",
       "localizations": {
@@ -1718,6 +1718,40 @@
         }
       }
     },
+    "home.localNetwork.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files, photos and the camera don’t work without it. Turn on Local Network for Fenpo in Settings."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosyalar, fotoğraflar ve kamera bu izin olmadan çalışmaz. Ayarlar’da Fenpo için Yerel Ağ’ı aç."
+          }
+        }
+      }
+    },
+    "home.noWiFi.message %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect to the same network as %@. Over Bluetooth it doesn’t answer either; it may be off or too far away."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ile aynı ağa bağlan. Bluetooth’tan da yanıt gelmiyor; bilgisayar kapalı ya da uzakta olabilir."
+          }
+        }
+      }
+    },
     "home.notificationsOff.message %@": {
       "extractionState": "manual",
       "localizations": {
@@ -1748,6 +1782,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC, iPhone’un bildirimlerini almıyor"
+          }
+        }
+      }
+    },
+    "home.offline.message %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on at least one of them on your iPhone, so Fenpo can reach %@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo’nun %@ ile konuşabilmesi için iPhone’da en az birini aç."
+          }
+        }
+      }
+    },
+    "home.offline.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi‑Fi and Bluetooth are off"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi‑Fi ve Bluetooth kapalı"
+          }
+        }
+      }
+    },
+    "home.otherDevice.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The network may have given your PC a new address. If this stays, open Fenpo on your PC and check that both are on the same network."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ağ, bilgisayarına yeni bir adres vermiş olabilir. Düzelmezse bilgisayarında Fenpo’yu aç ve ikisinin aynı ağda olduğuna bak."
+          }
+        }
+      }
+    },
+    "home.otherDevice.title %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another device answered instead of %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ yerine başka bir cihaz yanıt verdi"
           }
         }
       }
@@ -2033,6 +2135,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pano PC’ye gitti."
+          }
+        }
+      }
+    },
+    "home.unreachable.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make sure it’s on and awake, that Fenpo runs on it and that both are on the same Wi‑Fi. Fenpo keeps trying by itself."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açık ve uyanık olduğuna, üzerinde Fenpo’nun çalıştığına ve ikisinin aynı Wi‑Fi’da olduğuna bak. Fenpo kendiliğinden denemeyi sürdürür."
+          }
+        }
+      }
+    },
+    "home.unreachable.title %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ doesn’t answer"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ yanıt vermiyor"
           }
         }
       }
@@ -3737,6 +3873,176 @@
         }
       }
     },
+    "pairing.result.background": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clipboard, lock and remote"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pano, kilitleme ve kumanda"
+          }
+        }
+      }
+    },
+    "pairing.result.background.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Over Bluetooth, also without Wi‑Fi"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth’tan, Wi‑Fi olmasa da"
+          }
+        }
+      }
+    },
+    "pairing.result.background.later": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Over Bluetooth. Set it up on Home whenever you like."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth’tan. İstediğin zaman Ana Sayfa’dan kurabilirsin."
+          }
+        }
+      }
+    },
+    "pairing.result.files": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files, photos and the camera"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosyalar, fotoğraflar ve kamera"
+          }
+        }
+      }
+    },
+    "pairing.result.files.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the same Wi‑Fi, while Fenpo is open"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aynı Wi‑Fi’da, Fenpo açıkken"
+          }
+        }
+      }
+    },
+    "pairing.result.later": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not yet"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz değil"
+          }
+        }
+      }
+    },
+    "pairing.result.notifications": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone notifications on your PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone bildirimleri bilgisayarında"
+          }
+        }
+      }
+    },
+    "pairing.result.notifications.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shown by Fenpo on your PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarındaki Fenpo gösterir"
+          }
+        }
+      }
+    },
+    "pairing.result.notifications.later": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needs Bluetooth and Share System Notifications in the iPhone’s Bluetooth settings."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth ve iPhone’un Bluetooth ayarlarında Sistem Bildirimlerini Paylaş gerekir."
+          }
+        }
+      }
+    },
+    "pairing.result.works": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Works now"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şimdi çalışanlar"
+          }
+        }
+      }
+    },
     "pairing.scan.hint": {
       "extractionState": "manual",
       "localizations": {
@@ -4060,6 +4366,108 @@
         }
       }
     },
+    "pairing.test": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test the connection"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantıyı dene"
+          }
+        }
+      }
+    },
+    "pairing.test.bluetooth": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC answered over Bluetooth, but not over Wi‑Fi. Check that both are on the same network."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarın Bluetooth’tan yanıt verdi, Wi‑Fi’dan vermedi. İkisinin aynı ağda olduğuna bak."
+          }
+        }
+      }
+    },
+    "pairing.test.both": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC answered over Wi‑Fi and Bluetooth."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarın Wi‑Fi’dan ve Bluetooth’tan yanıt verdi."
+          }
+        }
+      }
+    },
+    "pairing.test.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC didn’t answer. Check that Fenpo is open on it, then try again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarından yanıt gelmedi. Fenpo’nun orada açık olduğuna bakıp yeniden dene."
+          }
+        }
+      }
+    },
+    "pairing.test.running": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asking your PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarına soruluyor"
+          }
+        }
+      }
+    },
+    "pairing.test.wifi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC answered over Wi‑Fi."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarın Wi‑Fi’dan yanıt verdi."
+          }
+        }
+      }
+    },
     "pairing.thisIsMyPC": {
       "extractionState": "manual",
       "localizations": {
@@ -4311,6 +4719,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bağlı değil"
+          }
+        }
+      }
+    },
+    "pc.status.looking": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking for your PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarın aranıyor"
           }
         }
       }
@@ -5979,6 +6404,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "Biten"
+          }
+        }
+      }
+    },
+    "welcome.connect": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect my PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarımı bağla"
+          }
+        }
+      }
+    },
+    "welcome.install.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On your PC, open fenpo.milvasoft.com or search for Fenpo in the Microsoft Store. When it’s installed, Fenpo shows a code to scan."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarında fenpo.milvasoft.com adresini aç ya da Microsoft Store’da Fenpo’yu ara. Kurulunca Fenpo, okutacağın bir kod gösterir."
+          }
+        }
+      }
+    },
+    "welcome.install.share": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send the link to your PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantıyı bilgisayarına gönder"
+          }
+        }
+      }
+    },
+    "welcome.install.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Fenpo on your PC yet?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarında Fenpo yok mu?"
+          }
+        }
+      }
+    },
+    "welcome.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share the clipboard, files and notifications, and use your iPhone as a webcam. The two talk directly to each other; you don’t need an account."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panoyu, dosyaları ve bildirimleri paylaş, iPhone’unu web kamerası yap. İkisi doğrudan birbiriyle konuşur, hesap gerekmez."
+          }
+        }
+      }
+    },
+    "welcome.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your iPhone and your Windows PC, together"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone’un ve Windows bilgisayarın bir arada"
           }
         }
       }

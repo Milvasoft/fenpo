@@ -43,6 +43,10 @@ public final class WiFiChannel {
     /// the next connection that works and by a new pairing.
     public private(set) var isForgottenByPC = false
 
+    /// What went wrong at each address when the last attempt failed; `nil` before one did and after
+    /// one worked.
+    public private(set) var lastFailures: [AddressFailure]?
+
     /// PCs Bonjour sees now, tried next to the known addresses; empty when nothing browses.
     public var foundPCs: () -> [FoundPC] = { [] }
 
@@ -97,6 +101,7 @@ public final class WiFiChannel {
                     throw FenpoActionError.notConnected
                 }
                 isForgottenByPC = false
+                lastFailures = nil
                 connection = channel.connection
                 session = channel.session
                 sequencer = channel.sequencer
@@ -115,6 +120,11 @@ public final class WiFiChannel {
                     state = .idle
                     throw FenpoActionError.notConnected
                 }
+                if case .unreachable(let failures) = error as? DataChannelError {
+                    lastFailures = failures
+                    state = .idle
+                    throw FenpoActionError.notConnected
+                }
                 state = .idle
                 throw error
             }
@@ -124,6 +134,7 @@ public final class WiFiChannel {
     /// Closes the connection, or gives up one that is being opened.
     public func disconnect() {
         generation += 1
+        lastFailures = nil
         closed()
     }
 

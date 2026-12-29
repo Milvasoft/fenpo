@@ -1,24 +1,32 @@
 import FenpoCore
 import SwiftUI
+import UIKit
 
 /// First tab: the paired PC, its connection paths, four quick actions and the latest transfers.
 struct HomeView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 0) {
                     if let pc = model.snapshot.pc {
-                        PCCard(pc: pc, isConnected: model.snapshot.isConnected, proximity: model.snapshot.proximity, links: model.snapshot.links)
+                        PCCard(pc: pc, isConnected: model.snapshot.isConnected, proximity: model.snapshot.proximity, links: model.snapshot.links, isLooking: model.snapshot.isLookingForPC)
                         if model.snapshot.pairingRemovedOnPC {
                             NoticeBanner(title: "home.pairingRemoved.title", message: Text("home.pairingRemoved.message \(pc.name)"), actionTitle: "home.addPC.button") {
                                 model.pairingEntry = .scan
                             }
                             .padding(.top, 12)
-                        } else if let problem = model.snapshot.bluetoothProblem {
-                            bluetoothNotice(problem, pcName: pc.name)
-                                .padding(.top, 12)
+                        } else {
+                            if let problem = model.snapshot.connectionProblem {
+                                connectionNotice(problem, pcName: pc.name)
+                                    .padding(.top, 12)
+                            }
+                            if let problem = model.snapshot.bluetoothProblem {
+                                bluetoothNotice(problem, pcName: pc.name)
+                                    .padding(.top, 12)
+                            }
                         }
                         if model.snapshot.notificationsShared == false {
                             NoticeBanner(title: "home.notificationsOff.title", message: Text("home.notificationsOff.message \(pc.name)"))
@@ -43,9 +51,11 @@ struct HomeView: View {
                             }
                         }
                     } else {
-                        AddPCCard {
+                        WelcomeCard {
                             model.pairingEntry = .scan
                         }
+                        InstallOnPCCard()
+                            .padding(.top, 12)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -63,6 +73,29 @@ struct HomeView: View {
             .refreshable {
                 await model.refresh()
             }
+        }
+    }
+
+    /// Why the PC is not connected, with the way forward.
+    private func connectionNotice(_ problem: ConnectionProblem, pcName: String) -> NoticeBanner {
+        let connect: () -> Void = {
+            Task { await model.connectNow() }
+        }
+        return switch problem {
+        case .offline:
+            NoticeBanner(title: "home.offline.title", message: Text("home.offline.message \(pcName)"), actionTitle: "home.connectNow", isBusy: model.isConnecting, action: connect)
+        case .noWiFi:
+            NoticeBanner(title: "pairing.failure.noWiFi.title", message: Text("home.noWiFi.message \(pcName)"), actionTitle: "home.connectNow", isBusy: model.isConnecting, action: connect)
+        case .localNetworkDenied:
+            NoticeBanner(title: "pairing.failure.localNetwork.title", message: Text("home.localNetwork.message"), actionTitle: "common.openSettings") {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    openURL(url)
+                }
+            }
+        case .otherDevice:
+            NoticeBanner(title: "home.otherDevice.title \(pcName)", message: Text("home.otherDevice.message"), actionTitle: "home.connectNow", isBusy: model.isConnecting, action: connect)
+        case .pcUnreachable:
+            NoticeBanner(title: "home.unreachable.title \(pcName)", message: Text("home.unreachable.message"), actionTitle: "home.connectNow", isBusy: model.isConnecting, action: connect)
         }
     }
 
@@ -142,27 +175,62 @@ struct HomeView: View {
     }
 }
 
-/// Shown on the home screen until a PC is paired.
-struct AddPCCard: View {
+/// Shown on the home screen until a PC is paired: what Fenpo is for and the one thing to do now.
+struct WelcomeCard: View {
     let action: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 14) {
-                LaptopIllustration()
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("home.addPC.title")
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(.textPrimary)
-                    Text("home.addPC.message")
-                        .font(.footnote)
-                        .foregroundStyle(.textSecondary)
-                }
+        VStack(alignment: .leading, spacing: 18) {
+            LaptopIllustration()
+            VStack(alignment: .leading, spacing: 6) {
+                Text("welcome.title")
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                Text("welcome.message")
+                    .font(.subheadline)
+                    .foregroundStyle(.textSecondary)
             }
-            Button("home.addPC.button", action: action)
+            .fixedSize(horizontal: false, vertical: true)
+            Button("welcome.connect", action: action)
                 .buttonStyle(PrimaryPillButtonStyle())
         }
         .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fenpoCard()
+    }
+}
+
+/// Where to get Fenpo for the PC, for people who found the iPhone app first.
+struct InstallOnPCCard: View {
+    /// Where Fenpo for Windows is, for the PC's browser.
+    private static let storePage = URL(string: "https://apps.microsoft.com/detail/9MTTKJ8BV1LG")!
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("welcome.install.title")
+                    .font(.headline)
+                    .foregroundStyle(.textPrimary)
+                Text("welcome.install.message")
+                    .font(.footnote)
+                    .foregroundStyle(.textSecondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+            ShareLink(item: Self.storePage) {
+                Label("welcome.install.share", systemImage: "square.and.arrow.up")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.accent)
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 18)
+        .padding(.top, 16)
+        .padding(.bottom, 6)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .fenpoCard()
     }
 }
@@ -181,4 +249,8 @@ struct AddPCCard: View {
 
 #Preview("Dark · English, not paired") {
     HomeView().sampleModel(paired: false).preview(.dark, "en")
+}
+
+#Preview("Light · Türkçe, not paired") {
+    HomeView().sampleModel(paired: false).preview(.light, "tr")
 }

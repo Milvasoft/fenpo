@@ -297,6 +297,11 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G4 | Aktarım sürerken ve bağlantı kopukken satırdaki **X** | İki yanda da "İptal edildi"; PC'de yarım dosya kalmaz |
 | G5 | Paylaş → Fenpo ile büyük bir video gönderirken Wi‑Fi'ı 30 saniye kapatın, sayfayı açık tutun | "Bağlantı koptu. Burayı açık tut…"; sonra kendiliğinden tamamlanır |
 | G6 | G1'i Microsoft Store'daki (eski) Windows sürümüyle yapın | Baştan başlayarak tamamlanır ya da "Tamamlanmadı" der; PC'de bozuk dosya kalmaz |
+| G7 | Eşleşmemiş iPhone'da Fenpo'yu açın; **Bağlantıyı bilgisayarına gönder**'i deneyin | Tek cümlelik tanıtım, **Bilgisayarımı bağla** ve Windows'a nereden kurulacağı; paylaşılan bağlantı Microsoft Store sayfasını açar |
+| G8 | Eşleştirmeyi bitirin (bir kez Bluetooth ile, bir kez **Sonra yap** ile), **Bağlantıyı dene**'ye dokunun | "Şimdi çalışanlar" ve kalan varsa "Henüz değil"; deneme hangi yoldan yanıt geldiğini söyler; ekran **Bitti**'ye kadar kapanmaz |
+| G9 | PC'yi kapatıp Fenpo'yu açın; sonra iPhone'da Wi‑Fi'ı, sonra Bluetooth'u da Ayarlar'dan kapatın | Önce "Bilgisayarın aranıyor", 5–10 saniye sonra sırayla "yanıt vermiyor", "iPhone Wi‑Fi’a bağlı değil", "Wi‑Fi ve Bluetooth kapalı" |
+| G10 | PC'yi açıp **Şimdi bağlan**'a dokunun | Düğme bekler, bağlantı gelince uyarı kalkar |
+| G11 | iOS Ayarlar → Fenpo → Yerel Ağ kapalı, Bluetooth bağlıyken Fenpo'yu açın | "Yerel ağ izni kapalı" ve **Ayarlar’ı aç** |
 
 ## Pano, Fenpo'yu açmadan
 

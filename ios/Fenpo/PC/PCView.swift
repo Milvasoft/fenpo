@@ -14,7 +14,7 @@ struct PCView: View {
                 if let pc = model.snapshot.pc {
                     ScrollView {
                         VStack(spacing: 0) {
-                            PCCard(pc: pc, isConnected: model.snapshot.isConnected, proximity: model.snapshot.proximity, links: model.snapshot.links)
+                            PCCard(pc: pc, isConnected: model.snapshot.isConnected, proximity: model.snapshot.proximity, links: model.snapshot.links, isLooking: model.snapshot.isLookingForPC)
 
                             if let media = model.snapshot.pcMedia, FeatureAccess.isAvailable(.pcMedia) {
                                 SectionCaption(title: "pc.section.nowPlaying")

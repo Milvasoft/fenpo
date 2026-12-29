@@ -9,7 +9,11 @@ final class NetworkWatcher {
     /// Called after a change, not for the state at the start.
     var onChange: (() -> Void)?
 
+    /// The iPhone has a Wi-Fi network; `nil` until iOS said so.
+    private(set) var hasWiFi: Bool?
+
     private var monitor: NWPathMonitor?
+    private var wifiMonitor: NWPathMonitor?
     private var last: String?
     /// Tells a late callback of a stopped monitor from one of the current.
     private var generation = 0
@@ -36,12 +40,28 @@ final class NetworkWatcher {
         }
         self.monitor = monitor
         monitor.start(queue: .main)
+
+        // The general path leaves Wi-Fi out when mobile data is the better way to the internet.
+        let wifiMonitor = NWPathMonitor(requiredInterfaceType: .wifi)
+        wifiMonitor.pathUpdateHandler = { [weak self] path in
+            let hasWiFi = path.status == .satisfied
+            MainActor.assumeIsolated {
+                guard let self, self.wifiMonitor != nil, self.generation == current else {
+                    return
+                }
+                self.hasWiFi = hasWiFi
+            }
+        }
+        self.wifiMonitor = wifiMonitor
+        wifiMonitor.start(queue: .main)
     }
 
     /// Stops watching.
     func stop() {
         monitor?.cancel()
         monitor = nil
+        wifiMonitor?.cancel()
+        wifiMonitor = nil
     }
 
     private func changed(to state: String) {

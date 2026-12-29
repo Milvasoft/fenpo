@@ -39,6 +39,9 @@ public struct SessionSnapshot: Equatable, Sendable {
     /// The PC does not know this iPhone any more: only pairing again helps.
     public var pairingRemovedOnPC: Bool
 
+    /// Why the PC is not reachable; `nil` while it is, or while Fenpo is still looking for it.
+    public var connectionProblem: ConnectionProblem?
+
     /// Creates a snapshot.
     public init(
         pc: PairedPC?,
@@ -52,7 +55,8 @@ public struct SessionSnapshot: Equatable, Sendable {
         activeTransfers: [ActiveTransfer] = [],
         pcMedia: PCMedia? = nil,
         bluetoothProblem: BluetoothProblem? = nil,
-        pairingRemovedOnPC: Bool = false
+        pairingRemovedOnPC: Bool = false,
+        connectionProblem: ConnectionProblem? = nil
     ) {
         self.pc = pc
         self.links = links
@@ -66,6 +70,7 @@ public struct SessionSnapshot: Equatable, Sendable {
         self.pcMedia = pcMedia
         self.bluetoothProblem = bluetoothProblem
         self.pairingRemovedOnPC = pairingRemovedOnPC
+        self.connectionProblem = connectionProblem
     }
 
     /// State before any pairing.
@@ -82,6 +87,11 @@ public struct SessionSnapshot: Equatable, Sendable {
     /// The PC is paired and at least one path is up.
     public var isConnected: Bool {
         pc != nil && links.isConnected
+    }
+
+    /// Fenpo is still trying the first time and does not know yet whether the PC is there.
+    public var isLookingForPC: Bool {
+        pc != nil && !isConnected && connectionProblem == nil && !pairingRemovedOnPC
     }
 }
 
@@ -157,6 +167,9 @@ public protocol SessionProviding: Sendable {
 
     /// Asks the PC to lock its Windows session.
     func lockPC() async throws
+
+    /// Tries to reach the PC now instead of at the next planned attempt; returns once that ended.
+    func connectNow() async
 
     /// Stops a transfer that moves or waits for the connection.
     /// - Parameter id: Transfer id.

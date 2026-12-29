@@ -5,13 +5,24 @@ import UIKit
 /// The steps after the scan: data channel, Bluetooth bond and notification sharing, each with its
 /// state. A failed step says why and what to do; Close and "Scan again" are always there.
 struct SetupStepsView: View {
+    /// Where the connection test on the result screen stands.
+    private enum Test: Equatable {
+        case notRun
+        case running
+        case answered(ChannelLinks)
+        case failed
+    }
+
     let flow: PairingFlowModel
+    /// Asks the PC for an answer on every path; `nil` when it does not answer.
+    var testConnection: @MainActor () async -> ChannelLinks? = { nil }
     let onClose: () -> Void
 
     /// A step that takes longer than this gets help.
     private static let helpDelay: Duration = .seconds(20)
 
     @State private var showsHelp = false
+    @State private var test = Test.notRun
     @Environment(\.openURL) private var openURL
 
     private var progress: PairingProgress {
@@ -54,7 +65,88 @@ struct SetupStepsView: View {
         }
     }
 
+    @ViewBuilder
     private var content: some View {
+        if progress.isFinished {
+            result
+        } else {
+            steps
+        }
+    }
+
+    /// What works now and what a step left for later would bring. Stays until the user leaves it.
+    private var result: some View {
+        VStack(spacing: 0) {
+            SectionCaption(title: "pairing.result.works")
+            CardRows(separatorInset: 64) {
+                ForEach(progress.working, id: \.self) { ability in
+                    AbilityRow(ability: ability, works: true)
+                }
+            }
+            if !progress.missing.isEmpty {
+                SectionCaption(title: "pairing.result.later")
+                CardRows(separatorInset: 64) {
+                    ForEach(progress.missing, id: \.self) { ability in
+                        AbilityRow(ability: ability, works: false)
+                    }
+                }
+            }
+            if let testText {
+                Text(testText)
+                    .font(.footnote)
+                    .foregroundStyle(.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            Spacer(minLength: 24)
+
+            VStack(spacing: 4) {
+                Button("pairing.done", action: onClose)
+                    .buttonStyle(PrimaryPillButtonStyle())
+                Button("pairing.test", action: runTest)
+                    .buttonStyle(SecondaryPillButtonStyle())
+                    .disabled(test == .running)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 16)
+    }
+
+    private var testText: LocalizedStringResource? {
+        switch test {
+        case .notRun:
+            nil
+        case .running:
+            "pairing.test.running"
+        case .answered(let links):
+            if links.wifi {
+                links.bluetooth ? "pairing.test.both" : "pairing.test.wifi"
+            } else {
+                "pairing.test.bluetooth"
+            }
+        case .failed:
+            "pairing.test.failed"
+        }
+    }
+
+    private func runTest() {
+        test = .running
+        Task {
+            if let links = await testConnection() {
+                test = .answered(links)
+            } else {
+                test = .failed
+            }
+            if let testText {
+                AccessibilityNotification.Announcement(String(localized: testText)).post()
+            }
+        }
+    }
+
+    private var steps: some View {
         VStack(spacing: 0) {
             CardRows(separatorInset: 64) {
                 StepRow(icon: .wifi, color: .leaf, title: "pairing.step.wifi", subtitle: subtitle(for: .dataChannel), state: progress.state(of: .dataChannel))
@@ -124,9 +216,6 @@ struct SetupStepsView: View {
     private var actions: some View {
         if let failure = progress.failure {
             failureActions(failure)
-        } else if progress.isFinished {
-            Button("pairing.done", action: onClose)
-                .buttonStyle(PrimaryPillButtonStyle())
         } else if progress.state(of: .bluetooth) == .ready {
             Button("pairing.connectBluetooth") {
                 flow.connectBluetooth(.automatic)
@@ -209,6 +298,93 @@ struct SetupStepsView: View {
     }
 }
 
+/// One thing Fenpo does, on the result screen.
+private struct AbilityRow: View {
+    let ability: SetupAbility
+    let works: Bool
+
+    var body: some View {
+        HStack(spacing: 12) {
+            IconBadge(icon: icon, color: works ? color : .slate, size: 36, cornerRadius: 9)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(.textPrimary)
+                Text(works ? hint : laterHint)
+                    .font(.footnote)
+                    .foregroundStyle(.textSecondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if works {
+                Image(systemName: "checkmark")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.green)
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 11)
+        .frame(minHeight: 52)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var icon: FenpoIcon {
+        switch ability {
+        case .files:
+            .wifi
+        case .background:
+            .bluetooth
+        case .notifications:
+            .bell
+        }
+    }
+
+    private var color: Color {
+        switch ability {
+        case .files:
+            .leaf
+        case .background:
+            .blue
+        case .notifications:
+            .dusk
+        }
+    }
+
+    private var title: LocalizedStringKey {
+        switch ability {
+        case .files:
+            "pairing.result.files"
+        case .background:
+            "pairing.result.background"
+        case .notifications:
+            "pairing.result.notifications"
+        }
+    }
+
+    private var hint: LocalizedStringKey {
+        switch ability {
+        case .files:
+            "pairing.result.files.hint"
+        case .background:
+            "pairing.result.background.hint"
+        case .notifications:
+            "pairing.result.notifications.hint"
+        }
+    }
+
+    private var laterHint: LocalizedStringKey {
+        switch ability {
+        case .files:
+            "pairing.result.files.hint"
+        case .background:
+            "pairing.result.background.later"
+        case .notifications:
+            "pairing.result.notifications.later"
+        }
+    }
+}
+
 /// One pairing step: 36 pt icon, title, state text and a trailing state mark.
 struct StepRow: View {
     let icon: FenpoIcon
@@ -262,4 +438,11 @@ struct StepRow: View {
 #Preview("Dark · English, another PC") {
     SetupStepsView(flow: PairingFlowModel(entry: .bluetooth(isQuestioned: true), pairing: SamplePairing(), pcName: "BUGRA-PC"), onClose: {})
         .preview(.dark, "en")
+}
+
+#Preview("Dark · Türkçe, result") {
+    let flow = PairingFlowModel(entry: .bluetooth(isQuestioned: false), pairing: SamplePairing(), pcName: "BUGRA-PC")
+    flow.skip()
+    return SetupStepsView(flow: flow, onClose: {})
+        .preview(.dark, "tr")
 }

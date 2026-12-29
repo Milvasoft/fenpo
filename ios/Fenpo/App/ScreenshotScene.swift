@@ -13,6 +13,8 @@ enum ScreenshotScene: String {
     case homeBluetoothLost = "home-bluetooth-lost"
     /// Home after the PC forgot this iPhone.
     case homePairingRemoved = "home-pairing-removed"
+    /// Home while the PC does not answer.
+    case homeUnreachable = "home-unreachable"
     case transfers
     case pc
     case settings
@@ -40,7 +42,7 @@ enum ScreenshotScene: String {
     func makeModel() -> AppModel {
         let model = AppModel(session: makeSession())
         switch self {
-        case .home, .homeUnpaired, .homeBluetoothOtherPC, .homeBluetoothLost, .homePairingRemoved:
+        case .home, .homeUnpaired, .homeBluetoothOtherPC, .homeBluetoothLost, .homePairingRemoved, .homeUnreachable:
             model.selectedTab = .home
         case .transfers:
             model.selectedTab = .transfers
@@ -90,6 +92,13 @@ enum ScreenshotScene: String {
             var snapshot = SampleSession.pairedSnapshot()
             snapshot.links = .none
             snapshot.pairingRemovedOnPC = true
+            return SampleSession(snapshot: snapshot)
+        case .homeUnreachable:
+            var snapshot = SampleSession.pairedSnapshot()
+            snapshot.links = .none
+            snapshot.connectionProblem = .pcUnreachable
+            snapshot.activeTransfers = []
+            snapshot.pcMedia = nil
             return SampleSession(snapshot: snapshot)
         default:
             return SampleSession()

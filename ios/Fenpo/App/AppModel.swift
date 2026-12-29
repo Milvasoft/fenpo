@@ -76,6 +76,9 @@ final class AppModel {
     /// Permissions shown in Settings.
     var permissions: PermissionsSnapshot = .sample
 
+    /// An attempt the user asked for is running.
+    private(set) var isConnecting = false
+
     /// Selected tab.
     var selectedTab: Tab = .home
 
@@ -303,6 +306,23 @@ final class AppModel {
                 show(Toast(message: "action.error.generic", isError: true))
             }
         }
+    }
+
+    /// Tries to reach the PC now, because the user asked for it.
+    func connectNow() async {
+        guard !isConnecting else {
+            return
+        }
+        isConnecting = true
+        await session.connectNow()
+        isConnecting = false
+        await refresh()
+    }
+
+    /// Asks the PC for an answer on every path.
+    /// - Returns: The paths it answered on, or `nil` when it did not.
+    func testConnection() async -> ChannelLinks? {
+        try? await actions.testConnection()
     }
 
     /// Stops a transfer that moves or waits for the connection.

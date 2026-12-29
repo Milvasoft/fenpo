@@ -37,6 +37,10 @@ public protocol FenpoActions: Sendable {
     /// - Parameter command: Next or previous slide.
     func presenter(_ command: PresenterCommand) async throws
 
+    /// Asks the PC for an answer on every path, to show that the connection works.
+    /// - Returns: The paths the PC answered on, at least one.
+    func testConnection() async throws -> ChannelLinks
+
     /// Controls what plays on the PC.
     /// - Parameter command: Play/pause, next, previous or a volume.
     func pcMedia(_ command: PCMediaCommand) async throws
