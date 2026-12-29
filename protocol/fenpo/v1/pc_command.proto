@@ -20,6 +20,8 @@ message PcCommand {
   string id = 1;                         // Stable while the command exists.
   string name = 2;                       // What the user called it.
   bool confirm = 3;                      // The phone asks before it sends RunPcCommand.
+  string icon = 4;                       // Name from the list in protocol/README.md; the phone shows a plain one for any other.
+  uint32 color = 5;                      // 1-8, from the same list; 0 lets the phone pick.
 }
 
 // Phone → PC. Answered with PcCommandResult.

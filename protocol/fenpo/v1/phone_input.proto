@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package fenpo.v1;
+
+option csharp_namespace = "Fenpo.Protocol.V1";
+option java_package = "com.fenpo.protocol.v1";
+option java_multiple_files = true;
+
+import "fenpo/v1/pc_input.proto";
+import "fenpo/v1/screen.proto";
+
+// The PC's mouse and keyboard on the phone (CAPABILITY_PHONE_INPUT, the phone's, Android with Fenpo's accessibility
+// service on). The mouse leaves the PC's screen at the edge its user picked and goes on as a pointer the phone draws.
+//
+// The PC sends PhoneInputStart, the phone answers PhoneInputState `active`. Then come PhoneInput messages until the
+// pointer leaves the phone over the same edge or either side stops. The phone hides its pointer when the connection ends
+// or nothing came for a minute.
+
+enum PhoneEdge {
+  PHONE_EDGE_UNSPECIFIED = 0;
+  PHONE_EDGE_LEFT = 1;                   // The phone's left side: it lies to the right of the PC's screen.
+  PHONE_EDGE_RIGHT = 2;
+}
+
+message PhoneInputStart {
+  PhoneEdge edge = 1;                    // The phone's side the pointer comes in at.
+  float y = 2;                           // 0..1 from the top.
+}
+
+message PhoneInputStop {
+}
+
+// Phone → PC, as the answer to PhoneInputStart and when it ends.
+message PhoneInputState {
+  bool active = 1;
+  bool left_over_edge = 2;               // With active false: the pointer went back to the PC at height y.
+  float y = 3;                           // 0..1 from the top.
+  string reason = 4;                     // Developer facing, when the phone could not start.
+}
+
+message PhoneButton {
+  PcButton button = 1;                   // LEFT touches, held it swipes or long-presses; RIGHT is back; MIDDLE is home.
+  bool down = 2;
+}
+
+enum PhoneKey {
+  PHONE_KEY_UNSPECIFIED = 0;
+  PHONE_KEY_ENTER = 1;
+  PHONE_KEY_BACKSPACE = 2;
+  PHONE_KEY_DELETE = 3;
+  PHONE_KEY_LEFT = 4;
+  PHONE_KEY_RIGHT = 5;
+  PHONE_KEY_HOME = 6;
+  PHONE_KEY_END = 7;
+  PHONE_KEY_SELECT_ALL = 8;
+  PHONE_KEY_COPY = 9;
+  PHONE_KEY_CUT = 10;
+  PHONE_KEY_PASTE = 11;
+}
+
+message PhoneInput {
+  oneof action {
+    PcPointerMove move = 1;              // In the PC's pixels after its own acceleration; the phone scales to its density.
+    PhoneButton button = 2;
+    PcScroll scroll = 3;
+    string text = 4;                     // Typed into the focused field.
+    PhoneKey key = 5;
+    ScreenGlobalAction global = 6;
+  }
+}

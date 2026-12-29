@@ -140,8 +140,8 @@ Taslak v1 dosyaları hazır: `protocol/fenpo/v1/` (ayrıntı `protocol/README.md
 | `hello.proto` | `Hello` (işletim sistemi sürümü, model ve oturumun rolü dahil), `Ping`, `Pong`, `Error` |
 | `pairing.proto` | QR biçimi, `PairingRequest`, `PairingResult` (BLE kanal anahtarı ve ret nedeni dahil) |
 | `content.proto` | `ClipboardItem` (hassas işaretiyle), `ClipboardRequest`, `OpenUrl` |
-| `transfer.proto` | `TransferOffer`, `TransferAccept`, `TransferStreamHeader`, `TransferProgress`, `TransferCancel` |
-| `device.proto` | `DeviceState` (Android'in ölçtüğü BLE RSSI dahil), `PcStatus`, `RingDevice`, `LockPc`, `DialNumber` (telefon numarayı bildirimle sorar, dokununca çeviriciyi açar) |
+| `transfer.proto` | `TransferOffer`, `TransferAccept`, `TransferStreamHeader`, `TransferProgress`, `TransferCancel`, `TransferPause` |
+| `device.proto` | `DeviceState` (Android'in ölçtüğü BLE RSSI dahil), `PcStatus`, `PhoneSettings` ve `PhoneSettingsChange` (Android'in parlaklığı ve sesleri), `PcLoadRequest` ve `PcLoad` (PC'nin yükü), `RingDevice`, `LockPc`, `DialNumber` (telefon numarayı bildirimle sorar, dokununca çeviriciyi açar) |
 | `media.proto` | `MediaState`, `MediaCommand`: Android'in ve PC'nin şu an çalanı ve kontrolü; iPhone yalnızca PC'ninkini alır ve kontrol eder (kendi çalanı AMS'ten gelir) |
 | `messages.proto` | MAP'i olmayan Android telefonlarda SMS: konuşmalar, mesajlar, gönderme |
 | `pc_input.proto` | Telefonun PC'ye dokunmatik yüzey, klavye ve sunum kumandası olması: `PcInput` |
@@ -149,6 +149,10 @@ Taslak v1 dosyaları hazır: `protocol/fenpo/v1/` (ayrıntı `protocol/README.md
 | `camera.proto` | Telefonun web kamerası olması: `CameraStart`, `CameraStop`, `CameraStatus`, `CameraSettingsChange` |
 | `capture.proto` | PC'nin istediği fotoğraf ya da taranmış belge: `CaptureRequest`, `CaptureStatus`, `CaptureCancel` |
 | `screen.proto` | Android ekranının PC'de görünmesi ve PC'den kontrolü: `ScreenStart`, `ScreenStop`, `ScreenStatus`, `ScreenInput` |
+| `pc_screen.proto` | PC ekranının telefonda görünmesi (PC'de izin verilirse): `PcScreenStart`, `PcScreenStop`, `PcScreenStatus`. Dokunuşlar `PcInput` ile döner |
+| `sound.proto` | PC'nin sesi telefonda (`PcSound`, `PcSoundRequest`), Android'in sesi PC'de (`PhoneSoundRequest`, `PhoneSoundStatus`) |
+| `phone_input.proto` | PC'nin faresi ve klavyesi Android telefonda: `PhoneInputStart`, `PhoneInputStop`, `PhoneInputState`, `PhoneInput` |
+| `note.proto` | İki cihazda birden duran notlar: `Notes` |
 | `notification.proto` | Android bildirim aynalama: `PhoneNotification` (kategori ve sıra numarasıyla), `NotificationRemoved`, `NotificationSnapshotDone`, `DismissNotification`, `RunNotificationAction`, `AppIconRequest`, `AppIcon` |
 | `pc_notification.proto` | PC'nin seçilen uygulamalarının bildirimleri telefonda: `PcNotification`, `PcNotificationRemoved` |
 | `files.proto` | PC'nin paylaşılan klasörleri telefonda (iPhone Dosyalar, Android dosya seçici): `FolderListRequest`, `FolderListing`, `FileFetch`, `FileThumbnailRequest`, `FileThumbnail`, `FileChange`, `FileChangeResult`, `FolderChanged`. İçerik normal dosya aktarımıyla; yükleme `TransferOffer.destination_path` ile. Aynı mesajlar ters yönde Android telefonun seçilen klasörlerini PC'de gösterir (`CAPABILITY_PHONE_FOLDERS`); orada yollar telefonun verdiği anahtarlardır, PC onları çözmez |
@@ -200,9 +204,14 @@ Windows'ta bildirim, mesaj ve medya servisleri kaynaktan bağımsız arayüzler 
 fenpo.status()                        → { connected, deviceName, battery, links[] }
 fenpo.media.state() / play / pause / next
 fenpo.notifications.recent(limit)
+fenpo.notifications.sendToPhone(title, text)
 fenpo.clipboard.sendToPhone(text)
 fenpo.ring()
 olaylar: status.changed, notification.added, media.changed, call.incoming
 ```
+
+Telefona giden üç çağrı (`sendToPhone` ikisi ve `ring`) telefonda Fenpo bağlı değilse ya da özellik kapalıysa -32002 döner.
+Betikler için kısa yol: `fenpo notify "Başlık" "Metin"` çalışan Fenpo'ya iletir ve pencere açmadan biter. Çıkış kodu: 0 gitti,
+1 gitmedi, 2 yanlış kullanım.
 
 `Fenpo.Sdk` bunu tipli bir C# istemcisi olarak sarmalar; kabuk bar'ı pil, şu an çalıyor ve bildirim sayısını buradan çeker.

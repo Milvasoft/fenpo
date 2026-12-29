@@ -39,5 +39,13 @@ enum Capability {
   CAPABILITY_DIAL = 21;              // Phone: offers its dialer with a number from the PC (DialNumber).
   CAPABILITY_PHONE_FOLDERS = 22;     // Phone: folders its user picked, browsed from the PC (files.proto).
   CAPABILITY_CAPTURE = 23;           // Phone: takes a photo or scans a document the PC asks for (capture.proto).
+  CAPABILITY_PC_SOUND = 24;          // Phone: plays the PC's sound (sound.proto).
+  CAPABILITY_PHONE_SOUND = 25;       // Phone: sends its sound without its screen (sound.proto).
+  CAPABILITY_PC_SCREEN = 26;         // PC: its screen on the phone, while its user allows it (pc_screen.proto).
+  CAPABILITY_PHONE_INPUT = 27;       // Phone: takes the PC's mouse and keyboard (phone_input.proto).
+  CAPABILITY_NOTES = 28;             // Notes to yourself, kept on both devices (note.proto).
+  CAPABILITY_PHONE_SETTINGS = 29;    // Phone: brightness, volumes and ringing set from the PC (device.proto).
+  CAPABILITY_PC_LOAD = 30;           // PC: how busy it is, on the phone (device.proto).
+  CAPABILITY_TRANSFER_PAUSE = 31;    // Pausing a transfer that can resume (transfer.proto).
   reserved 17;                       // Was unlocking the PC with the phone; dropped (DECISIONS #40).
 }
