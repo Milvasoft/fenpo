@@ -1,6 +1,7 @@
 using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.App.ViewModels;
+using Fenpo.Core.Settings;
 using Fenpo.Protocol.V1;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
@@ -23,7 +24,9 @@ public sealed partial class CameraPage : Page
     private readonly ILogger<CameraPage> _logger = App.GetService<ILogger<CameraPage>>();
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private LiveH264Player? _player;
-    private bool _applying;
+
+    // Until the first ApplyLiveOptions: the controls report their first values while the page is built.
+    private bool _applying = true;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CameraPage"/> class.
@@ -32,13 +35,6 @@ public sealed partial class CameraPage : Page
     {
         ViewModel = App.GetService<AppFeatureViewModel>();
         InitializeComponent();
-        (ViewModel.LensIndex switch
-        {
-            1 => LensUltraWide,
-            2 => LensFront,
-            _ => LensWide,
-        }).IsChecked = true;
-
         _camera.Changed += OnCameraChanged;
         _camera.StreamOpened += OnStreamOpened;
         _virtualCamera.Changed += OnVirtualCameraChanged;
@@ -147,8 +143,16 @@ public sealed partial class CameraPage : Page
 
     private void ApplyLiveOptions()
     {
+        // Also after a change on the phone.
+        (_camera.Lens switch
+        {
+            CameraLens.UltraWide => LensUltraWide,
+            CameraLens.Front => LensFront,
+            _ => LensWide,
+        }).IsChecked = true;
+
         var streaming = _camera.State == CameraState.Streaming;
-        var zooms = streaming && _camera.MaxZoom > 1 && ViewModel.LensIndex != 1;
+        var zooms = streaming && _camera.MaxZoom > 1 && _camera.Lens != CameraLens.UltraWide;
         var light = streaming && _camera.HasLight;
         LiveOptions.Visibility = zooms || light ? Visibility.Visible : Visibility.Collapsed;
         ZoomRow.Visibility = zooms ? Visibility.Visible : Visibility.Collapsed;

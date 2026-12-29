@@ -54,14 +54,12 @@ public sealed class NotificationRouter(
     /// <inheritdoc/>
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        // Pictures from messages are kept only as long as Fenpo runs.
-        try
+        DeletePictures();
+
+        // Turned off while another program held the file: off means gone.
+        if (!_settings.Current.KeepNotificationHistory && !_history.Clear())
         {
-            Directory.Delete(Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, _pictures), recursive: true);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            _logger.LogDebug(exception, "No pictures of earlier notifications to delete");
+            _logger.LogWarning("The notification history could not be deleted; the next start tries again");
         }
 
         _source.Added += (_, notification) => _store.Add(notification);
@@ -91,6 +89,7 @@ public sealed class NotificationRouter(
     public Task StopAsync(CancellationToken cancellationToken)
     {
         AppNotificationManager.Default.Unregister();
+        DeletePictures();
         return Task.CompletedTask;
     }
 
@@ -111,6 +110,19 @@ public sealed class NotificationRouter(
         return await _source.PerformActionAsync(key, positive);
     }
 
+    // Pictures from messages are kept only as long as Fenpo runs.
+    private void DeletePictures()
+    {
+        try
+        {
+            Directory.Delete(Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, _pictures), recursive: true);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogDebug(exception, "No pictures of earlier notifications to delete");
+        }
+    }
+
     private void Keep(PhoneNotification notification)
     {
         if (!_settings.Current.KeepNotificationHistory)
@@ -120,7 +132,7 @@ public sealed class NotificationRouter(
 
         try
         {
-            _history.Add(notification);
+            _history.Add(notification, () => _settings.Current.KeepNotificationHistory);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or CryptographicException)
         {

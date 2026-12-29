@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace Fenpo.Core.Storage;
@@ -17,6 +18,7 @@ public sealed class PrivateFile<T>(string path, Func<byte[], byte[]> protect, Fu
     private readonly Func<byte[], byte[]> _protect = protect;
     private readonly Func<byte[], byte[]> _unprotect = unprotect;
     private readonly string? _plainPath = plainPath;
+    private bool _unknown;
 
     /// <summary>
     /// Reads the file.
@@ -26,36 +28,77 @@ public sealed class PrivateFile<T>(string path, Func<byte[], byte[]> protect, Fu
     {
         var (value, state) = SafeFile.Read(_path, content => JsonSerializer.Deserialize<T>(_unprotect(content)));
 
-        // One that cannot be opened now may be fine: nothing is replaced.
-        if (_plainPath is null || state == StoredFileState.Unreadable || !File.Exists(_plainPath))
-        {
-            return value;
-        }
+        // One that cannot be opened now may be fine: nothing is replaced until it could be read.
+        _unknown = state == StoredFileState.Unreadable && value is null;
 
-        if (value is null)
-        {
-            value = SafeFile.Read(_plainPath, content => JsonSerializer.Deserialize<T>(content), useCopy: false).Value;
-
-            if (value is null)
-            {
-                return null;
-            }
-
-            Write(value);
-        }
-
-        File.Delete(_plainPath);
-        return value;
+        return _plainPath is null || state == StoredFileState.Unreadable || !File.Exists(_plainPath) ? value : TakeOver(value, _plainPath);
     }
 
     /// <summary>
     /// Writes the file.
     /// </summary>
     /// <param name="value">New content.</param>
-    public void Write(T value) => SafeFile.Write(_path, _protect(JsonSerializer.SerializeToUtf8Bytes(value)));
+    /// <exception cref="IOException">Also when an existing file could not be opened: what it holds would be lost.</exception>
+    public void Write(T value)
+    {
+        if (_unknown)
+        {
+            throw new IOException("The file from before could not be opened, so it is not replaced.");
+        }
+
+        SafeFile.Write(_path, _protect(JsonSerializer.SerializeToUtf8Bytes(value)));
+    }
 
     /// <summary>
     /// Deletes the file and its copy.
     /// </summary>
-    public void Delete() => SafeFile.Delete(_path);
+    public void Delete()
+    {
+        SafeFile.Delete(_path);
+        _unknown = false;
+    }
+
+    // The unencrypted file goes only once its content is in the encrypted one; until then the next start tries again.
+    private T? TakeOver(T? value, string plainPath)
+    {
+        try
+        {
+            if (value is null)
+            {
+                byte[] content = [];
+                (value, var state) = SafeFile.Read(
+                    plainPath,
+                    read =>
+                    {
+                        content = read;
+                        return JsonSerializer.Deserialize<T>(read);
+                    },
+                    useCopy: false);
+
+                if (state == StoredFileState.Unreadable)
+                {
+                    _unknown = true;
+                    return null;
+                }
+
+                if (value is null)
+                {
+                    // Damaged: set aside like any other, but not readable for everyone.
+                    SafeFile.Write(_path + ".damaged", _protect(content), keepCopy: false);
+                }
+                else
+                {
+                    Write(value);
+                }
+            }
+
+            SafeFile.Delete(plainPath);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or CryptographicException)
+        {
+            // Held by another program for now.
+        }
+
+        return value;
+    }
 }

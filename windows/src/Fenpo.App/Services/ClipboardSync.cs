@@ -281,6 +281,7 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
         }
 
         _waiting = null;
+        var generation = _changeGeneration;
 
         if (!_settings.Current.ShareClipboard || DateTimeOffset.Now - waiting.At > _waitsFor)
         {
@@ -296,8 +297,8 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
             }
             else
             {
-                // Too large for Bluetooth, which often comes first: Wi‑Fi gets another chance.
-                _waiting ??= waiting;
+                // Too large for Bluetooth, which often comes first: Wi‑Fi gets another chance, unless something newer was copied.
+                _waiting ??= generation == _changeGeneration ? waiting : null;
             }
         }
         catch (Exception exception)

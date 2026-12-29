@@ -26,6 +26,7 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
     private float _zoom = 1;
     private DateTimeOffset _changedAt;
     private bool _sendingChange;
+    private CameraSettings? _unsettled;
 
     /// <summary>
     /// Raised from a background thread when the state or what the camera offers changed.
@@ -46,6 +47,11 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
     /// Gets the size and codec as encoded, or null before streaming.
     /// </summary>
     public VideoFormat? Video { get; private set; }
+
+    /// <summary>
+    /// Gets the lens in use, also when it was changed on the phone.
+    /// </summary>
+    public CameraLens Lens => _settings.Current.CameraLens;
 
     /// <summary>
     /// Gets the zoom of the wide and the front lens, from 1.
@@ -110,6 +116,7 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
         Unsupported = false;
         _zoom = 1;
         Light = false;
+        _unsettled = null;
         _sent = ToWire(_settings.Current);
         var start = new CameraStart
         {
@@ -222,7 +229,11 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
     // A slider moves faster than the phone needs to know: one message at a time, the last value always goes.
     private async Task SendChangeAsync()
     {
-        _changedAt = DateTimeOffset.Now;
+        // Every setting of Fenpo comes by here; only one of the camera starts the wait for the phone's answer.
+        if (!ToWire(_settings.Current).Equals(_sent))
+        {
+            _changedAt = DateTimeOffset.Now;
+        }
 
         if (_sendingChange)
         {
@@ -279,11 +290,22 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
 
     private void Adopt(CameraSettings applied)
     {
-        // The answer to an earlier step of the slider must not pull it back.
-        if (_sendingChange || DateTimeOffset.Now - _changedAt < _settles)
+        // The answer to an earlier step of the slider must not pull it back. The last one counts once the slider rests:
+        // the phone may have refused, or something was changed there.
+        if (IsSettling)
         {
+            var waits = _unsettled is not null;
+            _unsettled = applied;
+
+            if (!waits)
+            {
+                _ = AdoptLaterAsync();
+            }
+
             return;
         }
+
+        _unsettled = null;
 
         _zoom = Math.Max(1, applied.Zoom);
         Light = applied.Light;
@@ -300,6 +322,22 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
 
         // What the phone applied, in the PC's own terms, so the next real change is compared against it.
         _sent = ToWire(_settings.Current);
+    }
+
+    private bool IsSettling => _sendingChange || DateTimeOffset.Now - _changedAt < _settles;
+
+    private async Task AdoptLaterAsync()
+    {
+        while (IsSettling)
+        {
+            await Task.Delay(_changeInterval);
+        }
+
+        if (_unsettled is { } last)
+        {
+            Adopt(last);
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     private void SetState(CameraState state)

@@ -28,6 +28,7 @@ public sealed class NotificationHistory(PrivateFile<List<PastNotification>> file
     private readonly TimeProvider _time = time;
     private readonly Lock _lock = new();
     private List<PastNotification>? _items;
+    private bool _leftBehind;
 
     /// <summary>
     /// Gets how long a notification is kept.
@@ -52,8 +53,9 @@ public sealed class NotificationHistory(PrivateFile<List<PastNotification>> file
     /// Keeps a notification that came.
     /// </summary>
     /// <param name="notification">Notification.</param>
+    /// <param name="wanted">Whether the user still wants this; asked again right before writing.</param>
     /// <returns>False when it is one that is not kept.</returns>
-    public bool Add(PhoneNotification notification)
+    public bool Add(PhoneNotification notification, Func<bool>? wanted = null)
     {
         if (notification.Category is NotificationCategory.IncomingCall || OneTimeCode.Find(notification.Title, $"{notification.Subtitle}\n{notification.Message}") is not null)
         {
@@ -62,6 +64,17 @@ public sealed class NotificationHistory(PrivateFile<List<PastNotification>> file
 
         lock (_lock)
         {
+            // Turned off in the meantime: a file written now would stay behind.
+            if (wanted?.Invoke() == false)
+            {
+                return false;
+            }
+
+            if (_leftBehind)
+            {
+                TryDelete();
+            }
+
             var items = Current();
             items.Add(new PastNotification(notification.AppId, notification.AppName, notification.Title, notification.Subtitle, notification.Message, notification.Date ?? notification.ReceivedAt, notification.Category));
 
@@ -78,13 +91,29 @@ public sealed class NotificationHistory(PrivateFile<List<PastNotification>> file
     /// <summary>
     /// Forgets everything.
     /// </summary>
-    public void Clear()
+    /// <returns>False when another program holds the file, so it is still there; call this again later.</returns>
+    public bool Clear()
     {
         lock (_lock)
         {
             _items = [];
-            _file.Delete();
+            return TryDelete();
         }
+    }
+
+    private bool TryDelete()
+    {
+        try
+        {
+            _file.Delete();
+            _leftBehind = false;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            _leftBehind = true;
+        }
+
+        return !_leftBehind;
     }
 
     private List<PastNotification> Current()

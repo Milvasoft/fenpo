@@ -788,6 +788,9 @@
   <data name="Notifications_EmptyNote.Text" xml:space="preserve">
     <value>Telefonuna gelen bildirimler burada uygulamaya göre toplanır ve buradan kapatılır. Android’de yanıt da yazabilirsin; bunun için telefonda Fenpo’ya bildirim erişimi ver.</value>
   </data>
+  <data name="Notifications_One" xml:space="preserve">
+    <value>1 bildirim</value>
+  </data>
   <data name="NotificationsTitle.Text" xml:space="preserve">
     <value>Bildirimler</value>
   </data>

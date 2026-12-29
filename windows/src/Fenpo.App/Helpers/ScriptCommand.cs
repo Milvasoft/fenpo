@@ -14,11 +14,18 @@ internal static class ScriptCommand
     /// </summary>
     /// <param name="arguments">Command line without the program.</param>
     /// <returns>The exit code: 0 sent, 1 not sent, 2 wrong use; null when Fenpo should start as usual.</returns>
-    public static int? Run(IReadOnlyList<string> arguments) => arguments.Count == 0 || !arguments[0].Equals("notify", StringComparison.OrdinalIgnoreCase)
+    public static int? Run(IReadOnlyList<string> arguments) => !IsIn(arguments)
         ? null
         : arguments.Count is 2 or 3 && !string.IsNullOrWhiteSpace(arguments[1])
             ? Task.Run(() => NotifyAsync(arguments[1], arguments.Count == 3 ? arguments[2] : string.Empty)).GetAwaiter().GetResult()
             : 2;
+
+    /// <summary>
+    /// Whether the arguments are a command for scripts.
+    /// </summary>
+    /// <param name="arguments">Command line without the program.</param>
+    /// <returns>True when Fenpo should not open.</returns>
+    public static bool IsIn(IReadOnlyList<string> arguments) => arguments.Count > 0 && arguments[0].Equals("notify", StringComparison.OrdinalIgnoreCase);
 
     private static async Task<int> NotifyAsync(string title, string text)
     {

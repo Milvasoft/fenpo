@@ -62,12 +62,63 @@ public sealed class NotificationHistoryTests : IDisposable
     }
 
     [Fact]
-    public void AnUnreadableEarlierFileStays()
+    public void ADamagedEarlierFileIsSetAsideEncrypted()
     {
         System.IO.File.WriteAllText(Plain, "not json");
 
         Assert.Null(File<List<string>>().Read());
-        Assert.True(System.IO.File.Exists(Plain));
+        Assert.False(System.IO.File.Exists(Plain));
+        Assert.False(System.IO.File.Exists(Plain + ".damaged"));
+        Assert.Equal("not json", Encoding.UTF8.GetString(Flip(System.IO.File.ReadAllBytes(Encrypted + ".damaged"))));
+    }
+
+    [Fact]
+    public void AnEarlierFileHeldByAnotherProgramIsTakenOverLater()
+    {
+        System.IO.File.WriteAllText(Plain, "[\"a\"]");
+        var file = File<List<string>>();
+
+        using (System.IO.File.Open(Plain, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Assert.Null(file.Read());
+            Assert.Throws<IOException>(() => file.Write(["new"]));
+        }
+
+        Assert.Equal(["a"], File<List<string>>().Read());
+        Assert.False(System.IO.File.Exists(Plain));
+    }
+
+    [Fact]
+    public void AnEarlierFileThatCannotBeDeletedYetIsStillTakenOver()
+    {
+        System.IO.File.WriteAllText(Plain, "[\"a\"]");
+        var file = File<List<string>>();
+
+        using (System.IO.File.Open(Plain, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            Assert.Equal(["a"], file.Read());
+            file.Write(["a", "b"]);
+        }
+
+        Assert.Equal(["a", "b"], File<List<string>>().Read());
+        Assert.False(System.IO.File.Exists(Plain));
+    }
+
+    [Fact]
+    public void TurningTheHistoryOffWhileTheFileIsHeldDeletesItLater()
+    {
+        var history = Open();
+        Assert.True(history.Add(Message("one", 0)));
+
+        using (System.IO.File.Open(Encrypted, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            Assert.False(history.Clear());
+        }
+
+        Assert.False(history.Add(Message("two", 0), () => false));
+        Assert.True(history.Clear());
+        Assert.False(System.IO.File.Exists(Encrypted));
+        Assert.Empty(Open().Items);
     }
 
     private static byte[] Flip(byte[] content) => [.. content.Select(b => (byte)~b)];

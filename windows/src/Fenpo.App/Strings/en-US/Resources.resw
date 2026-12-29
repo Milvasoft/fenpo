@@ -788,6 +788,9 @@
   <data name="Notifications_EmptyNote.Text" xml:space="preserve">
     <value>Your phone’s notifications gather here by app, and you can dismiss them from here. On Android you can reply too; give Fenpo notification access on the phone.</value>
   </data>
+  <data name="Notifications_One" xml:space="preserve">
+    <value>1 notification</value>
+  </data>
   <data name="NotificationsTitle.Text" xml:space="preserve">
     <value>Notifications</value>
   </data>
