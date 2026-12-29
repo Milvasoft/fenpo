@@ -37,6 +37,7 @@ public sealed class ControlServer(
     // Below this the timer would only spin on rounding.
     private static readonly TimeSpan _shortestCheckWait = TimeSpan.FromMilliseconds(50);
     private static readonly int _maxConnections = 128;
+    private const int _portAttempts = 5;
     private readonly SemaphoreSlim _connectionSlots = new(_maxConnections, _maxConnections);
     private static readonly string[] _virtualAdapters = ["Hyper-V", "vEthernet", "WSL", "VirtualBox", "VMware", "Virtual Adapter", "Wi-Fi Direct"];
 
@@ -141,16 +142,7 @@ public sealed class ControlServer(
             return;
         }
 
-        try
-        {
-            _listener = new TcpListener(IPAddress.Any, preferredPort);
-            _listener.Start();
-        }
-        catch (SocketException) when (preferredPort != 0)
-        {
-            _listener = new TcpListener(IPAddress.Any, 0);
-            _listener.Start();
-        }
+        _listener = Listen(preferredPort);
 
         Port = ((IPEndPoint)_listener.LocalEndpoint).Port;
         _stop = new CancellationTokenSource();
@@ -159,6 +151,30 @@ public sealed class ControlServer(
         _checkTimer = new Timer(_ => OnCheckTimer(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
         _ = Task.Run(() => AcceptLoopAsync(_listener, _stop.Token));
         _logger.LogInformation("Fenpo control server listening on port {Port}", Port);
+    }
+
+    // When another program holds the port, the ones right after it come first: with the same program there every time
+    // phones find Fenpo again without asking.
+    private static TcpListener Listen(int preferredPort)
+    {
+        for (var port = preferredPort; preferredPort != 0 && port <= Math.Min(preferredPort + _portAttempts, IPEndPoint.MaxPort); port++)
+        {
+            var listener = new TcpListener(IPAddress.Any, port);
+
+            try
+            {
+                listener.Start();
+                return listener;
+            }
+            catch (SocketException)
+            {
+                listener.Dispose();
+            }
+        }
+
+        var any = new TcpListener(IPAddress.Any, 0);
+        any.Start();
+        return any;
     }
 
     /// <summary>

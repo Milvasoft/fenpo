@@ -5,11 +5,12 @@
   xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
   xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
   xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:desktop2="http://schemas.microsoft.com/appx/manifest/desktop/windows10/2"
   xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
   xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
   xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  IgnorableNamespaces="uap uap3 uap10 desktop desktop4 desktop5 com rescap">
+  IgnorableNamespaces="uap uap3 uap10 desktop desktop2 desktop4 desktop5 com rescap">
 
   <!-- Development builds are signed with the self-signed "CN=Fenpo Development" certificate (DECISIONS #37). -->
   <Identity Name="Milvasoft.Fenpo" Publisher="CN=Fenpo Development" Version="1.0.14.0" />
@@ -78,6 +79,17 @@
       </Extensions>
     </Application>
   </Applications>
+
+  <!-- Phones reach Fenpo on home and work networks without Windows' question. On networks marked public nothing opens by
+       itself: the connection check offers it there (DECISIONS #46). -->
+  <Extensions>
+    <desktop2:Extension Category="windows.firewallRules">
+      <desktop2:FirewallRules Executable="Fenpo.exe">
+        <desktop2:Rule Direction="in" IPProtocol="TCP" Profile="domainAndPrivate" />
+        <desktop2:Rule Direction="in" IPProtocol="UDP" Profile="domainAndPrivate" />
+      </desktop2:FirewallRules>
+    </desktop2:Extension>
+  </Extensions>
 
   <Capabilities>
     <rescap:Capability Name="runFullTrust" />

@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Net.NetworkInformation;
 using Fenpo.Bluetooth.AppChannel;
 using Fenpo.Bluetooth.Status;
 using Fenpo.Core.Channel;
@@ -32,6 +31,7 @@ public sealed class PhoneChannel(
     FenpoGattServer ble,
     PhoneStatusTracker status,
     IPairedAppDevices devices,
+    LanWatcher network,
     ILogger<PhoneChannel> logger) : IHostedService
 {
     private readonly System.Collections.Concurrent.ConcurrentDictionary<Envelope, TaskCompletionSource<Envelope>> _requests = new(ReferenceEqualityComparer.Instance);
@@ -43,6 +43,7 @@ public sealed class PhoneChannel(
     private readonly FenpoGattServer _ble = ble;
     private readonly PhoneStatusTracker _status = status;
     private readonly IPairedAppDevices _devices = devices;
+    private readonly LanWatcher _network = network;
     private readonly ILogger<PhoneChannel> _logger = logger;
     private readonly ConcurrentDictionary<string, Hello> _wifiHellos = new();
     private readonly ConcurrentDictionary<string, Hello> _bleHellos = new();
@@ -122,7 +123,7 @@ public sealed class PhoneChannel(
         _ble.HelloReceived += (sender, e) => OnHello(e.Device, e.Hello, overWifi: false);
         _ble.SessionClosed += (sender, device) => OnLeft(device, overWifi: false);
         _ble.MessageReceived += (sender, e) => OnMessage(new ChannelMessage(e.Device, e.Envelope, OverWifi: false));
-        NetworkChange.NetworkAddressChanged += OnNetworkAddressChanged;
+        _network.Changed += OnNetworkChanged;
 
         // An Android phone is paired as long as its record is; the iPhone is paired in Windows Bluetooth settings.
         if (_devices.All.LastOrDefault(d => d.Platform == DevicePlatform.Android) is { } android)
@@ -136,7 +137,7 @@ public sealed class PhoneChannel(
     /// <inheritdoc/>
     public Task StopAsync(CancellationToken cancellationToken)
     {
-        NetworkChange.NetworkAddressChanged -= OnNetworkAddressChanged;
+        _network.Changed -= OnNetworkChanged;
         return Task.CompletedTask;
     }
 
@@ -442,7 +443,7 @@ public sealed class PhoneChannel(
         // The phone keeps these and tries Wi‑Fi again right away, which helps after the PC's address changed.
         if (!overWifi)
         {
-            SendAddresses(device);
+            _ = SendAddressesAsync(device, overWifi: false);
         }
 
         HelloReceived?.Invoke(this, new ChannelMessage(device, new Envelope { Hello = hello }, overWifi));
@@ -573,7 +574,8 @@ public sealed class PhoneChannel(
         }
     }
 
-    private void SendAddresses(PairedAppDevice device)
+    // Over Bluetooth, or over a Wi‑Fi connection that lives on through the change (a cable plugged in next to Wi‑Fi).
+    private async Task SendAddressesAsync(PairedAppDevice device, bool overWifi)
     {
         if (_wifi.Port == 0)
         {
@@ -583,17 +585,31 @@ public sealed class PhoneChannel(
         var deviceState = new DeviceState();
         deviceState.Addresses.AddRange(ControlServer.LanAddresses().Select(a => $"{a}:{_wifi.Port}"));
 
-        if (deviceState.Addresses.Count > 0)
+        if (deviceState.Addresses.Count == 0)
         {
-            _ble.Send(device.DeviceId, new Envelope { DeviceState = deviceState });
+            return;
+        }
+
+        var envelope = new Envelope { DeviceState = deviceState };
+
+        if (overWifi)
+        {
+            await _wifi.SendAsync(device.DeviceId, envelope);
+        }
+        else
+        {
+            _ble.Send(device.DeviceId, envelope);
         }
     }
 
-    private void OnNetworkAddressChanged(object? sender, EventArgs e)
+    // A Wi‑Fi connection over the old address is dead without knowing it; the ping finds out.
+    private void OnNetworkChanged(object? sender, IReadOnlyList<System.Net.IPAddress> addresses)
     {
-        foreach (var device in _connected.Values.Where(d => _bleHellos.ContainsKey(d.DeviceId)))
+        foreach (var device in _connected.Values)
         {
-            SendAddresses(device);
+            _ = SendAddressesAsync(device, overWifi: !_bleHellos.ContainsKey(device.DeviceId));
         }
+
+        _wifi.PingAll();
     }
 }

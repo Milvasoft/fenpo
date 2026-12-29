@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using Fenpo.Core.Channel;
 using Fenpo.Core.Pairing;
+using Fenpo.Core.Storage;
 using Fenpo.Core.Transfers;
 using Fenpo.Protocol.V1;
 using Google.Protobuf;
@@ -60,6 +61,40 @@ public sealed class ControlServerTests : IAsyncLifetime
         await _server.DisposeAsync();
         _pcCertificate.Dispose();
         Directory.Delete(_folder, recursive: true);
+    }
+
+    [Fact]
+    public async Task PortHeldByAnotherProgramIsReplacedByOneClosely()
+    {
+        await using var second = new ControlServer(_pcCertificate, _tokens, _devices, new NoCounters(), new PcIdentity("pc-2", "TEST-PC", "0.1.0", "Windows test", string.Empty), NullLogger<ControlServer>.Instance, _clock);
+
+        second.Start(_server.Port);
+
+        Assert.NotEqual(_server.Port, second.Port);
+        Assert.InRange(second.Port, 1, 65535);
+    }
+
+    [Fact]
+    public async Task ADamagedCertificateStaysUntilAPhonePairsWithTheNewOne()
+    {
+        var path = Path.Combine(_folder, "damaged.pfx");
+        File.WriteAllText(path, "not a certificate");
+        using var identity = PcCertificate.LoadOrCreate(path, "TEST-PC");
+
+        Assert.Equal(StoredFileState.Damaged, identity.State);
+        Assert.Equal("not a certificate", File.ReadAllText(path));
+
+        await using var server = new ControlServer(identity, _tokens, _devices, new NoCounters(), new PcIdentity("pc-2", "TEST-PC", "0.1.0", "Windows test", string.Empty), NullLogger<ControlServer>.Instance, _clock);
+        server.PairingApprovalRequested += (_, approval) => approval.Decide(true);
+        server.Start(0);
+        using var phoneCertificate = PhoneCertificate();
+        await using var phone = await ConnectAsync(phoneCertificate, identity.Fingerprint, server.Port);
+        var result = await RequestAsync(phone, new Envelope { Id = 1, PairingRequest = Request(server.PairingUri().Token) });
+
+        Assert.True(result.PairingResult.Accepted);
+        using var again = PcCertificate.LoadOrCreate(path, "TEST-PC");
+        Assert.Equal(StoredFileState.Good, again.State);
+        Assert.Equal(identity.Fingerprint, again.Fingerprint);
     }
 
     [Fact]
@@ -426,7 +461,7 @@ public sealed class ControlServerTests : IAsyncLifetime
 
         await Assert.ThrowsAnyAsync<Exception>(async () =>
         {
-            await using var phone = await ConnectAsync(phoneCertificate, _server.PairingUri().Fingerprint, SslProtocols.Tls12);
+            await using var phone = await ConnectAsync(phoneCertificate, _server.PairingUri().Fingerprint, protocols: SslProtocols.Tls12);
             await RequestAsync(phone, new Envelope { Id = 1, Hello = new Hello() });
         });
     }
@@ -528,10 +563,10 @@ public sealed class ControlServerTests : IAsyncLifetime
         return X509CertificateLoader.LoadPkcs12(created.Export(X509ContentType.Pfx), null, X509KeyStorageFlags.UserKeySet);
     }
 
-    private async Task<SslStream> ConnectAsync(X509Certificate2 phoneCertificate, byte[] expectedFingerprint, SslProtocols protocols = SslProtocols.Tls13)
+    private async Task<SslStream> ConnectAsync(X509Certificate2 phoneCertificate, byte[] expectedFingerprint, int? port = null, SslProtocols protocols = SslProtocols.Tls13)
     {
         var tcp = new TcpClient();
-        await tcp.ConnectAsync("127.0.0.1", _server.Port);
+        await tcp.ConnectAsync("127.0.0.1", port ?? _server.Port);
         var ssl = new SslStream(tcp.GetStream(), false, (sender, certificate, chain, errors) => certificate is not null && SHA256.HashData(certificate.GetRawCertData()).AsSpan().SequenceEqual(expectedFingerprint));
         await ssl.AuthenticateAsClientAsync(new SslClientAuthenticationOptions
         {

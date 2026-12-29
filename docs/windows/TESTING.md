@@ -31,6 +31,11 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W21 | Telefonum | iPhone'u kapsama sınırında (birkaç oda ötede) 15 dakika tut, sonra yaklaş | "Bağlantı kararsız" görünebilir, "bozuk" görünmez; yaklaşınca kendiliğinden bağlanır | — |
 | W22 | Ayarlar › Cihaz | İki iPhone eşleştir; sonra adı değiştirilmiş ve tanınmayan tek iPhone ile dene | **Telefonu seç** çıkar, seçilen telefon kullanılır ve yeniden başlatınca da öyle kalır | — |
 | W23 | — | 1.0.14'ten güncelle | iPhone daha önce yanlışlıkla dışlandıysa kendiliğinden geri gelir; Android telefon iPhone yerine geçmez | — |
+| W24 | — | Fenpo açıkken bilgisayarı başka bir Wi‑Fi ağına geçir, telefonu da | Kayıtta DNS-SD kaydı yenilenir; telefon 1 dakika içinde yeniden kod okutmadan bağlanır; `dns-sd -B _fenpo._tcp` tek kayıt gösterir | — |
+| W25 | — | Fenpo'nun portunu (`settings.json`, ControlPort) başka bir programa tuttur, Fenpo'yu başlat; sonra programı kapatıp yeniden başlat | İlkinde yakın bir portla çalışır ve telefon bağlanır, ikincisinde eski porta döner | — |
+| W26 | Temiz kurulum | Paketi kur, ağ "Özel" iken telefonu eşleştir | Windows güvenlik duvarı sorusu çıkmaz, telefon bağlanır. Güncellemeden sonra kural bir tane, kaldırınca yok | — |
+| W27 | — | Bilgisayar adı 15 harften uzunken Android ve iPhone eşleştir | Telefonda tam ad görünür, Bluetooth adımı PC'yi bulur; önceden kısa adla eşleşmiş telefon da bağlanmaya devam eder | — |
+| W28 | — | Fenpo kapalıyken `paired-apps.json`'ı yarıda kes, başlat; sonra `ble-counters.json`'ı sil, başlat | İlkinde telefonlar kaybolmaz; ikincisinde Fenpo kapanmaz, bağlantı kontrolü yeniden eşleştirmeyi söyler, eşleşince Bluetooth kanalı çalışır | — |
 
 ## Aramalar
 

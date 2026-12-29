@@ -11,13 +11,14 @@ namespace Fenpo.App.Services;
 /// and every Wi‑Fi session has to answer or is closed. A phone that comes back says Hello on the new Bluetooth channel
 /// and gets the PC's current addresses with it (<see cref="PhoneChannel"/>).
 /// </summary>
-public sealed class WakeService(BluetoothHostedService bluetooth, ControlServer wifi, ILogger<WakeService> logger) : IHostedService
+public sealed class WakeService(BluetoothHostedService bluetooth, ControlServer wifi, LanWatcher network, ILogger<WakeService> logger) : IHostedService
 {
     // Windows reports a wake twice, once by itself and once more when the user is there.
     private static readonly TimeSpan _sameWake = TimeSpan.FromSeconds(20);
 
     private readonly BluetoothHostedService _bluetooth = bluetooth;
     private readonly ControlServer _wifi = wifi;
+    private readonly LanWatcher _network = network;
     private readonly ILogger<WakeService> _logger = logger;
     private readonly Lock _lock = new();
     private DateTimeOffset _lastWake;
@@ -67,5 +68,6 @@ public sealed class WakeService(BluetoothHostedService bluetooth, ControlServer 
         _logger.LogInformation("The PC woke up ({Status}); renewing the connections", status);
         _bluetooth.OnWake();
         _wifi.PingAll();
+        _network.Renew();
     }
 }
