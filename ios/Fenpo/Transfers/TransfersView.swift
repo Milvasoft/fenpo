@@ -110,6 +110,11 @@ struct ActiveTransferRow: View {
                 Text("transfer.progress \(sizeText(transfer.bytesDone)) \(sizeText(transfer.totalBytes))")
                     .font(.caption)
                     .foregroundStyle(.textSecondary)
+                if transfer.isBackup {
+                    Text("transfer.backup")
+                        .font(.caption)
+                        .foregroundStyle(.textSecondary)
+                }
                 if transfer.isWaiting {
                     Text("transfer.waiting")
                         .font(.caption)

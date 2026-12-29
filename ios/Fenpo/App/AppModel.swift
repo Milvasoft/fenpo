@@ -66,6 +66,8 @@ final class AppModel {
     /// Sends new screenshots to the PC; `nil` in previews.
     let screenshots: ScreenshotSender?
 
+    private let photoBackup: PhotoBackup?
+
     /// Runs the pairing steps.
     let pairing: any PairingProviding
     private let log = FenpoLog("AppModel")
@@ -75,6 +77,9 @@ final class AppModel {
 
     /// Permissions shown in Settings.
     var permissions: PermissionsSnapshot = .sample
+
+    /// The photo backup, as Settings shows it.
+    private(set) var photoBackupStatus = PhotoBackupStatus(phase: .off)
 
     /// An attempt the user asked for is running.
     private(set) var isConnecting = false
@@ -121,6 +126,7 @@ final class AppModel {
     ///   - pcInput: Touchpad and presentation remote; `nil` in previews.
     ///   - hotspot: Personal Hotspot details; `nil` in previews.
     ///   - screenshots: Screenshot sending; `nil` in previews.
+    ///   - photoBackup: Photo backup to the PC; `nil` in previews.
     ///   - watchesClipboard: Offers or sends a new clipboard when Fenpo comes to the front; off in
     ///     previews and screenshot scenes.
     init(
@@ -134,6 +140,7 @@ final class AppModel {
         pcInput: PcInputService? = nil,
         hotspot: HotspotService? = nil,
         screenshots: ScreenshotSender? = nil,
+        photoBackup: PhotoBackup? = nil,
         watchesClipboard: Bool = false
     ) {
         self.session = session
@@ -146,6 +153,7 @@ final class AppModel {
         self.pcInput = pcInput
         self.hotspot = hotspot
         self.screenshots = screenshots
+        self.photoBackup = photoBackup
         self.watchesClipboard = watchesClipboard
         if watchesClipboard {
             PhoneClipboard.onHandled = { [weak self] in
@@ -214,6 +222,9 @@ final class AppModel {
         snapshot = await session.snapshot()
         if let camera {
             cameraState = camera.state
+        }
+        if let photoBackup, photoBackupStatus != photoBackup.status {
+            photoBackupStatus = photoBackup.status
         }
         transferActivities?.update(snapshot.activeTransfers, pcName: snapshot.pc?.name ?? "")
         if isClipboardCheckWaiting, snapshot.isConnected, UIApplication.shared.applicationState == .active {
@@ -461,6 +472,20 @@ final class AppModel {
             show(Toast(message: "settings.savePhotos.denied", isError: true))
         }
         return allowed
+    }
+
+    /// Turns the photo backup on or off.
+    /// - Returns: The state it has now: off when Fenpo may not read photos.
+    func setPhotoBackup(_ isOn: Bool) async -> Bool {
+        guard let photoBackup else {
+            return isOn
+        }
+        let result = await photoBackup.setEnabled(isOn)
+        photoBackupStatus = photoBackup.status
+        if isOn, !result {
+            show(Toast(message: "photoBackup.denied", isError: true))
+        }
+        return result
     }
 
     /// Sends picked or shared files to the PC and removes the temporary copies afterwards.

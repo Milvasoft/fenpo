@@ -136,6 +136,9 @@ public struct ActiveTransfer: Equatable, Sendable, Identifiable {
     /// The connection broke; the transfer goes on by itself once it is back.
     public var isWaiting = false
 
+    /// One item of the photo backup, which nobody started by hand.
+    public var isBackup = false
+
     /// Creates a summary.
     public init(id: String, firstFileName: String, fileCount: Int, direction: TransferRecord.Direction, bytesDone: UInt64 = 0, totalBytes: UInt64, filesDone: Int = 0) {
         self.id = id

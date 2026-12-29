@@ -4859,6 +4859,400 @@
         }
       }
     },
+    "photoBackup.declined": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ara verildi"
+          }
+        }
+      }
+    },
+    "photoBackup.declined.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup is off in Fenpo on your PC, or you stopped it. It starts again with the next connection."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yedekleme bilgisayarındaki Fenpo’da kapalı ya da sen durdurdun. Bir sonraki bağlantıda yeniden başlar."
+          }
+        }
+      }
+    },
+    "photoBackup.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo can’t see your photos. Allow it in iPhone Settings, under Fenpo > Photos."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo fotoğraflarını göremiyor. iPhone Ayarları’nda Fenpo > Fotoğraflar’dan izin ver."
+          }
+        }
+      }
+    },
+    "photoBackup.explanation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you take from the moment you turn this on goes to your PC over Wi‑Fi, never over mobile data. Fenpo on your PC sorts it into folders by year and month. Older photos stay where they are; you can fetch those from your PC. Deleting a photo on one side doesn’t delete it on the other."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunu açtığın andan sonra çektiklerin Wi‑Fi üzerinden bilgisayarına gider, mobil veri kullanılmaz. Bilgisayarındaki Fenpo bunları yıl ve aya göre klasörlere koyar. Daha eski fotoğraflar yerinde kalır, onları bilgisayarından alabilirsin. Bir tarafta silmen öbür tarafta silmez."
+          }
+        }
+      }
+    },
+    "photoBackup.ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS decides when Fenpo may run in the background, so photos can wait until you open Fenpo. For a backup you can rely on, keep iCloud or another one as well."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo’nun arka planda ne zaman çalışacağına iOS karar verir; fotoğraflar, sen Fenpo’yu açana kadar bekleyebilir. Yalnız buna güvenme, iCloud gibi başka bir yedeğin de olsun."
+          }
+        }
+      }
+    },
+    "photoBackup.last %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last one: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonuncusu: %@"
+          }
+        }
+      }
+    },
+    "photoBackup.needsAccess": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo can’t see your photos"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo fotoğraflarını göremiyor"
+          }
+        }
+      }
+    },
+    "photoBackup.needsAccess.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow access to all photos for Fenpo in Settings, under Photos."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarlar’da Fenpo için Fotoğraflar’dan tüm fotoğraflara izin ver."
+          }
+        }
+      }
+    },
+    "photoBackup.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup is off"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yedekleme kapalı"
+          }
+        }
+      }
+    },
+    "photoBackup.off.noPC": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect your PC first."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önce bilgisayarını bağla."
+          }
+        }
+      }
+    },
+    "photoBackup.running": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backing up"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yedekleniyor"
+          }
+        }
+      }
+    },
+    "photoBackup.saved %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item saved so far"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items saved so far"
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Şimdiye kadar %lld öğe kaydedildi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "photoBackup.section.status": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durum"
+          }
+        }
+      }
+    },
+    "photoBackup.skipped %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item couldn’t be sent after several tries"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items couldn’t be sent after several tries"
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld öğe birkaç denemeye rağmen gönderilemedi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "photoBackup.toggle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back up new photos and videos"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni fotoğraf ve videoları yedekle"
+          }
+        }
+      }
+    },
+    "photoBackup.unsupported": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo on your PC is too old for this"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarındaki Fenpo bunun için eski"
+          }
+        }
+      }
+    },
+    "photoBackup.unsupported.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update Fenpo on your PC. What you take meanwhile waits here."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarında Fenpo’yu güncelle. O zamana kadar çektiklerin burada bekler."
+          }
+        }
+      }
+    },
+    "photoBackup.upToDate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything new is on your PC"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni çektiklerinin hepsi bilgisayarında"
+          }
+        }
+      }
+    },
+    "photoBackup.waiting %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item is waiting"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items are waiting"
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld öğe bekliyor"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "photoBackup.waiting.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They go as soon as Fenpo runs and your PC is on the same Wi‑Fi."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo çalışırken bilgisayarın aynı Wi‑Fi’da olduğunda giderler."
+          }
+        }
+      }
+    },
     "presenter.black": {
       "extractionState": "manual",
       "localizations": {
@@ -5573,6 +5967,57 @@
         }
       }
     },
+    "settings.photoBackup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo backup"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraf yedekleme"
+          }
+        }
+      }
+    },
+    "settings.photoBackup.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapalı"
+          }
+        }
+      }
+    },
+    "settings.photoBackup.on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açık"
+          }
+        }
+      }
+    },
     "settings.savePhotos": {
       "extractionState": "manual",
       "localizations": {
@@ -5790,6 +6235,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "PC’ye yaz"
+          }
+        }
+      }
+    },
+    "transfer.backup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo backup"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraf yedekleme"
           }
         }
       }

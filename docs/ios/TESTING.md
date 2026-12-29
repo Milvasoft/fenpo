@@ -304,6 +304,11 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G11 | iOS Ayarlar → Fenpo → Yerel Ağ kapalı, Bluetooth bağlıyken Fenpo'yu açın | "Yerel ağ izni kapalı" ve **Ayarlar’ı aç** |
 | G12 | Yeni Windows sürümünde telefonun fotoğraflarında albüm seçin; Fotoğraflar/Videolar süzgecini deneyin | Fotoğraflar uygulamasındaki albümler aynı adlarla (boş olanlar yok), sayılar doğru; süzgeç ve albüm birlikte çalışır |
 | G13 | Dosya adının bir parçasıyla arayın (ör. `img_00`), kitaplıkta 10.000'den çok fotoğraf varken de | Büyük küçük harf fark etmez; yanıt 15 saniyeden önce gelir, aşağı kaydırınca devamı gelir |
+| G14 | Ayarlar → **Fotoğraf yedekleme**'yi açın, bir fotoğraf ve bir video çekin, Fenpo'ya dönün | İkisi de PC'nin yedek klasöründe yıl/ay altında; durum "Yeni çektiklerinin hepsi bilgisayarında". Açmadan önceki fotoğraflar gitmez, Aktarımlar geçmişi dolmaz |
+| G15 | Fenpo kapatılmadan arka plandayken 3 fotoğraf çekin, PC'den uzaklaşıp yaklaşın | Kayıtta `Opening Wi-Fi for the photo backup`; giden olursa kaç tane? Hiçbiri gitmezse Fenpo'yu açınca hepsi gider |
+| G16 | PC'de yedeklemeyi kapatın, bir fotoğraf çekin | "Ara verildi"; PC'de açıp yeniden bağlanınca gider |
+| G17 | Aynı PC'den eşleşmeyi kaldırıp yeniden eşleşin | Yedekleme kapalı gelir |
+| G18 | iPhone mobil verideyken VPN ile PC'ye ulaşılıyorsa bir fotoğraf çekin | Yedekleme beklemede kalır, mobil veri kullanılmaz |
 
 ## Pano, Fenpo'yu açmadan
 

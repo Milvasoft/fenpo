@@ -77,6 +77,7 @@ public enum Handshake {
         .pcNotifications,
         .photos,
         .photoAlbums,
+        .photoBackup,
         .hotspot,
         .fileProvider,
         .screenMirror,

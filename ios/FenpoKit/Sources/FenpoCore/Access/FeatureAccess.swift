@@ -4,6 +4,7 @@ public enum Feature: String, CaseIterable, Sendable {
     case fileTransfer
     case filesApp
     case photoLibrary
+    case photoBackup
     case screenshots
     case camera
     case screenMirror

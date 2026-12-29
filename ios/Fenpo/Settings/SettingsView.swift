@@ -103,6 +103,17 @@ struct SettingsView: View {
                             .onChange(of: sendsScreenshots) { _, isOn in
                                 model.screenshots?.setEnabled(isOn)
                             }
+                        NavigationLink {
+                            PhotoBackupView()
+                        } label: {
+                            SettingsRowLayout(icon: .symbol("photo.badge.arrow.down"), color: .leaf, title: "settings.photoBackup") {
+                                Text(model.photoBackupStatus.phase == .off ? "settings.photoBackup.off" : "settings.photoBackup.on")
+                                    .foregroundStyle(.textSecondary)
+                                chevron
+                            }
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
                         ToggleRow(icon: .symbol("square.and.arrow.down"), color: .green, title: "settings.savePhotos", isOn: $savesPhotos)
                             .onChange(of: savesPhotos) { _, isOn in
                                 guard isOn else {

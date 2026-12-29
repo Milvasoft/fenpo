@@ -140,7 +140,9 @@ public final class FileTransferService {
             throw FenpoActionError.unsupportedByPC
         }
         outgoing[id] = job
-        active[id] = ActiveTransfer(id: id, firstFileName: job.files[0].name, fileCount: job.files.count, direction: .toPC, totalBytes: job.offer.totalBytes)
+        var transfer = ActiveTransfer(id: id, firstFileName: job.files[0].name, fileCount: job.files.count, direction: .toPC, totalBytes: job.offer.totalBytes)
+        transfer.isBackup = job.offer.purpose == .photoBackup
+        active[id] = transfer
         defer {
             outgoing[id] = nil
             active[id] = nil

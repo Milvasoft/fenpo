@@ -42,7 +42,7 @@ final class TransferActivities {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else {
             return
         }
-        for transfer in transfers where transfer.totalBytes >= Self.minimumBytes {
+        for transfer in transfers where transfer.totalBytes >= Self.minimumBytes && !transfer.isBackup {
             let state = TransferActivityAttributes.ContentState(bytesDone: transfer.bytesDone, totalBytes: transfer.totalBytes, filesLeft: transfer.filesLeft, isWaiting: transfer.isWaiting)
             if let activityID = activityIDs[transfer.id] {
                 // The system limits how often an activity may change; once a second is plenty.

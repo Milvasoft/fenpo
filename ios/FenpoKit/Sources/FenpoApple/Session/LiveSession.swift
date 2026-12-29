@@ -17,6 +17,9 @@ public final class LiveSession: SessionProviding {
     /// Tries to reach the PC now; set by `FenpoServices`, which owns the attempts.
     var tryNow: () async -> Void = {}
 
+    /// The pairing was removed here; set by `FenpoServices`.
+    var onUnpaired: () -> Void = {}
+
     private let store: PairedPCStore
     private let central: BLECentral
     private let wifi: WiFiChannel
@@ -117,6 +120,7 @@ public final class LiveSession: SessionProviding {
         central.disconnect()
         wifi.pairingChanged()
         try store.remove()
+        onUnpaired()
         if let identifier {
             do {
                 try await accessories.remove(bluetoothIdentifier: identifier)
@@ -158,6 +162,7 @@ public final class FenpoServices {
     public let hotspot: HotspotService
     public let photos: PhotoLibraryService
     public let screenshots: ScreenshotSender
+    public let photoBackup: PhotoBackup
     public let browser = PCBrowser()
 
     /// Called whenever the channel state, the PC's status or a transfer changes.
@@ -214,6 +219,7 @@ public final class FenpoServices {
         hotspot = HotspotService()
         photos = PhotoLibraryService(transfers: transfers)
         screenshots = ScreenshotSender(transfers: transfers)
+        photoBackup = PhotoBackup(wifi: wifi, transfers: transfers, store: pairedStore)
 
         central.onEnvelope = { [weak self] envelope in
             self?.route(envelope, from: .bluetooth)
@@ -270,6 +276,15 @@ public final class FenpoServices {
         }
         session.tryNow = { [weak self] in
             await self?.connectNow()
+        }
+        session.onUnpaired = { [weak self] in
+            self?.photoBackup.pairingRemoved()
+        }
+        photoBackup.hasWiFi = { [weak self] in
+            self?.network.hasWiFi
+        }
+        photoBackup.onChange = { [weak self] in
+            self?.onChange?()
         }
         network.onChange = { [weak self] in
             guard let self else {
@@ -362,6 +377,7 @@ public final class FenpoServices {
         central.tryAgainIfStopped()
         camera.appBecameActive()
         screenshots.check()
+        photoBackup.check()
     }
 
     /// Fenpo went to the background: iOS suspends sockets, so close the channel unless a transfer runs.
@@ -522,6 +538,32 @@ public final class FenpoServices {
     private func channelGreeted(_ channel: Channel) {
         actions.resendFocus(over: channel)
         hotspot.sendInfo(over: channel)
+        switch channel {
+        case .wifi:
+            photoBackup.connected()
+        case .bluetooth:
+            backUpPhotosInBackground()
+        }
+    }
+
+    /// The PC came near and woke Fenpo: use the time iOS gives for photos that wait for it.
+    private func backUpPhotosInBackground() {
+        guard !isActive, wifi.state == .idle, central.session?.supports(.photoBackup) == true, photoBackup.hasPending else {
+            return
+        }
+        log.info("Opening Wi-Fi for the photo backup")
+        lastWifiActivity = .now
+        beginWifiTask()
+        Task {
+            do {
+                try await wifi.connectIfNeeded()
+            } catch {
+                log.info("No Wi-Fi channel for the photo backup: \(String(describing: error))")
+                endWifiTask()
+                return
+            }
+            watchWifiIdle()
+        }
     }
 
     /// Sends a message that is not a reply.
