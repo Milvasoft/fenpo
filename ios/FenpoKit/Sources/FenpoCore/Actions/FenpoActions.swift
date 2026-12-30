@@ -32,6 +32,13 @@ public protocol FenpoActions: Sendable {
     /// - Parameter files: Files in the order to send.
     func sendFiles(_ files: [OutgoingFile]) async throws
 
+    /// Sends a photo the user threw off the screen. A PC that cannot show it fly in gets it like any other file.
+    /// - Parameters:
+    ///   - file: The photo.
+    ///   - flick: How it left the screen.
+    ///   - preview: A small JPEG of it.
+    func throwPhoto(_ file: OutgoingFile, flick: PhotoFlick, preview: Data) async throws
+
     /// Tells the PC whether a Focus is on, so it can silence Fenpo notifications.
     /// - Parameter isActive: The Focus filter's state; the Settings switch is applied on top.
     func reportFocus(_ isActive: Bool) async throws

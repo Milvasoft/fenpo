@@ -97,12 +97,13 @@ public final class FileTransferService {
     ///   - destinationPath: A folder in the PC's shared folders instead of its download folder.
     ///   - pcID: The PC they are meant for, when that was decided before; the active one otherwise. They
     ///     never go to another.
-    public func send(_ files: [OutgoingFile], transferID: String? = nil, destinationPath: String? = nil, to pcID: String? = nil) async throws {
+    ///   - thrown: How the user threw them, for a PC that shows it.
+    public func send(_ files: [OutgoingFile], transferID: String? = nil, destinationPath: String? = nil, to pcID: String? = nil, thrown: Fenpo_V1_PhotoThrow? = nil) async throws {
         guard !files.isEmpty else {
             throw FenpoActionError.emptyText
         }
         let id = transferID ?? UUID().uuidString
-        var offer = TransferPlan.offer(transferID: id, files: files)
+        var offer = TransferPlan.offer(transferID: id, files: files, thrown: thrown)
         if let destinationPath {
             offer.destinationPath = destinationPath
         }

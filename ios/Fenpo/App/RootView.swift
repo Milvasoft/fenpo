@@ -55,6 +55,9 @@ struct RootView: View {
         .fullScreenCover(isPresented: $model.isPCScreenOpen) {
             PCScreenView()
         }
+        .fullScreenCover(isPresented: $model.isThrowOpen, onDismiss: { model.throwScreenClosed() }) {
+            ThrowPhotosView()
+        }
         .fullScreenCover(isPresented: $model.isPadOpen) {
             PadView()
         }

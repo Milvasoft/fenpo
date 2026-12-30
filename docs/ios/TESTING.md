@@ -289,6 +289,8 @@ Geri bildirim kilometre taşı 1'deki gibi: tablo, iPhone kaydı (Geliştirici �
 
 Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derlenmeden yazıldı; önce CI yeşil olmalı. Windows'un da bu özellikleri taşıyan sürümü gerekir; hangi satırda eskisiyle deneneceği ayrıca yazıyor.
 
+**G111'den sonrası için Mac derlemesinde bakılacaklar:** Bu bölüm Windows'ta yalnız sözdizimi denetiminden geçti; tür denetimi ilk kez Mac'te yapılır. `xcodegen generate`'ten sonra `FenpoShare` hedefinde `PageInfo.js` **Copy Bundle Resources**'ta olmalı, **Compile Sources**'ta olmamalı. En çok değişen dosyalar: `WiFiChannel.swift`, `CameraService.swift`, `H264Encoder.swift`, `ThrowPhotosView.swift`, `LatestPhotos.swift`. `ios/scripts/screenshots.sh` yeni `throw-photos` ekranını da çeker.
+
 | # | Adım | Beklenen |
 |---|---|---|
 | G1 | iPhone'dan 500 MB'tan büyük bir video gönderirken yönlendiricinin Wi‑Fi'ını 1 dakika kapatıp açın | Aktarımlar'da "Bağlantı koptu…"; bağlantı gelince kaldığı yerden sürer (kayıtta `Going on at … bytes`), PC'de dosya tam ve açılır |
@@ -414,6 +416,11 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G121 | 4K’da 15 dakika bırakın; telefonu dik ve yan tutun. Fenpo Kayıt’taki `Camera bitrate`, `frames dropped` ve `Thermal state` satırlarını gönderin | Dikken de akıcıdır (ortası kırpılır). Isınınca 1080p’ye iner, ekranda nedeni yazar; soğuyunca yeniden seçilebilir |
 | G122 | 4K’dayken ön kameraya geçip dönün; 4K’sı olmayan bir iPhone’da da bakın (ör. ön kamerası 4K olmayan) | 4K’sı olmayan kamerada 1080p gönderilir ve seçim görünmez, geri dönünce 4K sürer. Hiç 4K’sı yoksa seçim hiç görünmez |
 | G123 | 4K’da telefonu yönlendiriciden uzaklaştırın, sonra yaklaşın | Görüntü takılmak yerine yumuşar, 10 Mbps’in altına inmez; yaklaşınca yarım dakikada düzelir |
+| G124 | Ana ekran › **Fotoğraf gönder** (ilk kez): izin verin; bir de yalnız seçtiğiniz fotoğraflara izin verin, bir de reddedin | Açıklama, sonra iOS sorusu; en yeni fotoğraflar kart olur. Sınırlı izinde yalnız seçilenler. Reddedince düğme doğrudan fotoğraf seçiciyi açar |
+| G125 | Bir fotoğrafı düz yukarı, sağa ve sola çapraz, hızlı ve orta hızda fırlatın; yavaşça yukarı çekip bırakın; yana kaydırın | Kart parmağın yönünde ve hızında çıkar, hafif titreşim olur, sıradaki öne gelir; PC’de aynı yerden, aynı yönde uçarak girer. Yavaş bırakılan yaylanıp döner, yana kaydırma göndermez |
+| G126 | Art arda beş fotoğraf fırlatın; birinde PC’nin Wi‑Fi’ını kapatın; iCloud’da duran (telefonda olmayan) bir fotoğrafı da deneyin | Hepsi asıl boyutuyla PC’de. Ulaşmayan bir mesajla öne geri gelir. iCloud’daki inince gider |
+| G127 | G125’i `CAPABILITY_THROW` bilmeyen eski Windows sürümüyle, VoiceOver açıkken ve Hareketi Azalt açıkken yapın | Eski sürümde sıradan aktarım gibi gelir. VoiceOver kartı “Fotoğraf, tarih, kaçıncı” diye okur, yukarı/aşağı kaydırınca değişir, **Bilgisayarına gönder** eylemi gönderir. Hareketi Azalt’ta kart uçmaz, solar |
+| G128 | **Kitaplıktan seç**’e dokunun; ayrıca koyu tema, en büyük yazı ve yatay/dikey uzun fotoğraflar (panorama, ekran görüntüsü) | Kart ekranı kapanır, seçici açılır. Kartlar fotoğrafın biçiminde ve düğmelerin arasında kalır |
 
 ## Pano, Fenpo'yu açmadan
 

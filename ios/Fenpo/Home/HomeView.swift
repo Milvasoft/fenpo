@@ -216,7 +216,7 @@ struct HomeView: View {
         case .pasteFromPC:
             model.pasteFromPC()
         case .sendPhotos:
-            model.sendPhotos()
+            model.throwPhotos()
         case .camera:
             // The PC starts the camera; until it does, the screen says how.
             model.isCameraReadyPresented = true

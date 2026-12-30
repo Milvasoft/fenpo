@@ -47,6 +47,8 @@ enum ScreenshotScene: String {
     case pcOlder = "pc-older"
     case transferDetail = "transfer-detail"
     case cameraReady = "camera-ready"
+    /// The newest photos, to throw one to the PC.
+    case throwPhotos = "throw-photos"
     /// The App Store preview: the screens one after the other, recorded from the simulator.
     case demo
 
@@ -108,6 +110,8 @@ enum ScreenshotScene: String {
             model.pcPath = [.notes]
         case .cameraReady:
             model.isCameraReadyPresented = true
+        case .throwPhotos:
+            model.isThrowOpen = true
         case .demo:
             model.selectedTab = .home
             Self.runDemoTour(model)

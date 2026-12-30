@@ -757,6 +757,7 @@ final class AppModel {
     private func leftPC() {
         isPCScreenOpen = false
         isPadOpen = false
+        isThrowOpen = false
         isCameraReadyPresented = false
         pcPath.removeAll { $0 != .notes }
         pcPage = nil
@@ -862,6 +863,71 @@ final class AppModel {
 
     /// The photo picker is on screen.
     var isPhotoPickerPresented = false
+
+    /// The screen for throwing photos is open.
+    var isThrowOpen = false
+
+    @ObservationIgnored private var picksAfterThrow = false
+
+    /// Opens the newest photos for throwing one to the PC, or the picker when Fenpo may not see them.
+    func throwPhotos() {
+        if permissions.photos == .denied {
+            sendPhotos()
+        } else {
+            isThrowOpen = true
+        }
+    }
+
+    /// Goes from the throwing screen to the picker, which can open only once that screen is gone.
+    func pickInsteadOfThrow() {
+        picksAfterThrow = true
+        isThrowOpen = false
+    }
+
+    /// The throwing screen is gone.
+    func throwScreenClosed() {
+        if picksAfterThrow {
+            picksAfterThrow = false
+            sendPhotos()
+        }
+    }
+
+    /// The newest photos of the library.
+    func latestPhotos() -> [LatestPhotos.Photo] {
+        guard readsPermissions else {
+            return [1.5, 0.75, 1].enumerated().map { LatestPhotos.Photo(id: "sample-\($0.offset)", shape: $0.element, takenAt: .now) }
+        }
+        return permissions.photos == .allowed ? LatestPhotos.load() : []
+    }
+
+    /// A photo for its card.
+    func picture(of id: String) async -> UIImage? {
+        readsPermissions ? await LatestPhotos.picture(of: id, side: 1_600) : nil
+    }
+
+    /// Sends a photo that was thrown.
+    /// - Returns: Whether it arrived.
+    func throwPhoto(_ id: String, flick: PhotoFlick, picture: UIImage?) async -> Bool {
+        guard readsPermissions else {
+            return true
+        }
+        let pcID = snapshot.pc?.id
+        var hasArrived = false
+        await run(success: "throw.sent") {
+            let file = try await LatestPhotos.file(of: id)
+            defer {
+                try? FileManager.default.removeItem(at: file.url.deletingLastPathComponent())
+            }
+            guard pcID == self.snapshot.pc?.id else {
+                throw FenpoActionError.pcChanged
+            }
+            let preview = picture.map { LatestPhotos.preview(of: $0) } ?? Data()
+            try await self.actions.throwPhoto(file, flick: flick, preview: preview)
+            hasArrived = true
+        }
+        await refresh()
+        return hasArrived
+    }
 
     /// Opens the photo picker.
     func sendPhotos() {

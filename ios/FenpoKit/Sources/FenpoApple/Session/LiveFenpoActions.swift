@@ -66,6 +66,10 @@ public final class LiveFenpoActions: FenpoActions {
         try await performSendFiles(files)
     }
 
+    public nonisolated func throwPhoto(_ file: OutgoingFile, flick: PhotoFlick, preview: Data) async throws {
+        try await performThrowPhoto(file, flick: flick, preview: preview)
+    }
+
     public nonisolated func reportFocus(_ isActive: Bool) async throws {
         try await performReportFocus(isActive)
     }
@@ -293,6 +297,17 @@ public final class LiveFenpoActions: FenpoActions {
             throw FenpoActionError.paused
         }
         try await transfers.send(files, to: pcID)
+    }
+
+    private func performThrowPhoto(_ file: OutgoingFile, flick: PhotoFlick, preview: Data) async throws {
+        let pcID = try pairedPC()
+        guard !ConnectionPause().isOn else {
+            throw FenpoActionError.paused
+        }
+        // Only the connected PC says whether it shows a throw. Without a connection the transfer waits for one itself.
+        try? await wifi.connectIfNeeded()
+        let showsIt = wifi.session?.peerCapabilities.contains(.throw) == true
+        try await transfers.send([file], to: pcID, thrown: showsIt ? flick.message(preview: preview) : nil)
     }
 
     private func performSendText(_ text: String) async throws {

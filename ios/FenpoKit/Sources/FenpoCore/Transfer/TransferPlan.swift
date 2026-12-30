@@ -39,11 +39,15 @@ public enum TransferPlan {
     ///   - transferID: Unique id of the transfer.
     ///   - files: Files in the order their bytes will be written.
     ///   - purpose: What the transfer is for; files the user sent when left out.
-    public static func offer(transferID: String, files: [OutgoingFile], purpose: Fenpo_V1_TransferPurpose = .unspecified) -> Fenpo_V1_TransferOffer {
+    ///   - thrown: How the user threw these photos, for a PC that shows it.
+    public static func offer(transferID: String, files: [OutgoingFile], purpose: Fenpo_V1_TransferPurpose = .unspecified, thrown: Fenpo_V1_PhotoThrow? = nil) -> Fenpo_V1_TransferOffer {
         var offer = Fenpo_V1_TransferOffer()
         offer.transferID = transferID
         offer.canResume = true
         offer.purpose = purpose
+        if let thrown {
+            offer.thrown = thrown
+        }
         offer.files = files.map { file in
             var info = Fenpo_V1_FileInfo()
             info.fileID = file.fileID

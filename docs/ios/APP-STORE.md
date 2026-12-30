@@ -144,16 +144,17 @@ metinlerinde başka bir uygulama mağazasının adı geçmez.
 | Bilgisayarı kumanda et | • iPhone'unu oyun kolu olarak kullan. | • Play your PC's games with your iPhone as the controller. |
 | Bilgisayarı kumanda et | • Bilgisayarda çalan sesi iPhone'undan dinle, telefon kilitliyken de. | • Listen to your PC's sound on your iPhone, also while it's locked. |
 | Bilgisayarı kumanda et | • Kendi komutlarını renkli düğmelerle çalıştır; işlemci, bellek ve diskin durumuna bak. | • Run your own commands from coloured buttons, and see how busy processor, memory and drives are. |
+| Dosya ve fotoğraf | • Fotoğrafı ekrandan yukarı fırlat, bilgisayarına uçsun. | • Flick a photo off the screen and it flies to your PC. |
 | Dosya ve fotoğraf | • Aktarımı duraklat, sonra kaldığı yerden sürdür. | • Pause a transfer and continue where it stopped. |
 | Bilgisayarı kumanda et | • Birden fazla bilgisayar eşleştir, birinden öbürüne dokunarak geç. | • Pair more than one PC and change between them with a tap. |
 | Bilgisayarı kumanda et | • Bilgisayarında açık olan sayfayı ya da videoyu iPhone'unda sürdür. | • Go on with the page or video from your PC on your iPhone. |
 | Yeni bölüm: Notlar | • Kendine not yaz; iPhone'unda ve bilgisayarında aynı liste durur. | • Write notes to yourself; your iPhone and your PC keep the same list. |
 
 **Bu sürümdeki yenilikler:**
-> Bilgisayarının ekranı ve sesi artık iPhone'unda. iPhone'un da bilgisayarına ikinci ekran, mikrofon ve oyun kolu olur. İki cihazda aynı duran notlar, duraklatılıp sürdürülen aktarımlar, renkli komut düğmeleri, bilgisayarının durumu ve birden fazla bilgisayar da bu sürümde.
+> Bilgisayarının ekranı ve sesi artık iPhone'unda. iPhone'un da bilgisayarına ikinci ekran, mikrofon ve oyun kolu olur. İki cihazda aynı duran notlar, duraklatılıp sürdürülen aktarımlar, renkli komut düğmeleri, bilgisayarının durumu ve birden fazla bilgisayar da bu sürümde. Fotoğrafı yukarı fırlat, bilgisayarına uçsun; bilgisayarında açık olan sayfayı iPhone'unda sürdür; web kamerası olarak 4K görüntü gönder. Wi‑Fi değişince bağlantı kesilmeden sürer.
 
 **What's new:**
-> Your PC's screen and sound are now on your iPhone, and your iPhone can be your PC's second screen, microphone and game controller. Also new: notes that stay the same on both, transfers you can pause, coloured command buttons, how your PC is doing, and more than one PC.
+> Your PC's screen and sound are now on your iPhone, and your iPhone can be your PC's second screen, microphone and game controller. Also new: notes that stay the same on both, transfers you can pause, coloured command buttons, how your PC is doing, and more than one PC. Flick a photo up and it flies to your PC, go on with your PC's page on your iPhone, send a 4K picture as its webcam, and stay connected when the Wi‑Fi changes.
 
 Gizlilik sayfasının "Cihazlarının arasında kalanlar" listesine eklenecek: bilgisayarın ekranı ve sesi (saklanmaz), kendine
 yazdığın notlar (iki cihazda durur, eşleştirme kaldırılınca silinmez, Fenpo'yu kaldırınca iPhone'dan silinir), iPhone'un
@@ -164,6 +165,8 @@ notlarında. "Veri toplanmıyor" yanıtı değişmez: ses geliştiriciye gitmez.
 Aynı listeye: **açık sayfa** (PC sekmesini açınca ya da Kestirme'yi çalıştırınca iPhone bilgisayarına hangi sayfanın açık
 olduğunu sorar; yalnız adres, başlık ve videonun kaldığı yer gelir, gizli pencere hiç gelmez, iPhone'da saklanmaz) ve
 **Safari'den paylaşınca** gidenler (sayfanın adresi ve varsa videonun kaldığı yer; sayfanın başka hiçbir yeri okunmaz).
+Fotoğraf fırlatma için: **en yeni fotoğraflar** iPhone'da gösterilir (izin isteğinin metni bunu da söyler), yalnız
+fırlatılan ya da **Gönder**'e basılan, küçük bir önizlemesiyle birlikte eşleşmiş bilgisayara gider.
 Bu ağaçta `docs/PRIVACY.md` yok, metin `main`'deki dosyaya eklenmeli.
 
 İkinci ekran ve oyun kolu bilgisayarda sürücü ister; mikrofonun Zoom gibi uygulamalarda seçilmesi sanal ses kablosu

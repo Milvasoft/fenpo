@@ -17,6 +17,7 @@ struct WhatsNewCard: View {
                 item("headphones", "whatsNew.pcSound")
                 item("mic", "whatsNew.phoneMic")
                 item("gamecontroller", "whatsNew.pad")
+                item("photo.stack", "whatsNew.throw")
                 item("safari", "whatsNew.goOn")
                 item("wifi", "whatsNew.staysConnected")
                 item("video", "whatsNew.camera4K")

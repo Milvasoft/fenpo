@@ -272,49 +272,49 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fenpo zeigt deine Fotos auf dem PC, wenn du sie dort durchsiehst, und sendet neue Screenshots oder sichert neue Fotos und Videos, wenn du das aktivierst."
+            "value": "Fenpo zeigt deine neuesten Fotos, damit du sie an den PC werfen kannst, zeigt deine Fotos auf dem PC, wenn du sie dort durchsiehst, und sendet neue Screenshots oder sichert neue Fotos und Videos, wenn du das aktivierst."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fenpo shows your photos on your PC when you browse them there, and sends new screenshots or backs up new photos and videos if you turn that on."
+            "value": "Fenpo shows your newest photos so you can throw them to your PC, shows your photos on your PC when you browse them there, and sends new screenshots or backs up new photos and videos if you turn that on."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fenpo muestra tus fotos en tu PC cuando las exploras allí y, si lo activas, envía las capturas nuevas o guarda copia de fotos y vídeos nuevos."
+            "value": "Fenpo muestra tus fotos más recientes para que las lances al PC, muestra tus fotos en tu PC cuando las exploras allí y, si lo activas, envía las capturas nuevas o guarda copia de fotos y vídeos nuevos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fenpo affiche vos photos sur votre PC quand vous les y parcourez et, si vous l’activez, envoie les nouvelles captures d’écran ou sauvegarde les nouvelles photos et vidéos."
+            "value": "Fenpo montre vos dernières photos pour que vous les lanciez vers le PC, affiche vos photos sur votre PC quand vous les y parcourez et, si vous l’activez, envoie les nouvelles captures d’écran ou sauvegarde les nouvelles photos et vidéos."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fenpo mostra le tue foto sul PC quando le sfogli lì e, se lo attivi, invia i nuovi screenshot o fa il backup di nuove foto e video."
+            "value": "Fenpo mostra le tue ultime foto per lanciarle sul PC, mostra le tue foto sul PC quando le sfogli lì e, se lo attivi, invia i nuovi screenshot o fa il backup di nuove foto e video."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Fenpo mostra suas fotos no PC quando você as navega lá, e envia capturas de tela novas ou faz backup de fotos e vídeos novos, se você ativar."
+            "value": "O Fenpo mostra suas fotos mais recentes para você lançá-las ao PC, mostra suas fotos no PC quando você as navega lá, e envia capturas de tela novas ou faz backup de fotos e vídeos novos, se você ativar."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fenpo показывает ваши фото на ПК, когда вы смотрите их там, а если включить, отправляет новые снимки экрана и копирует новые фото и видео."
+            "value": "Fenpo показывает новые фото, чтобы вы могли бросить их на ПК, показывает ваши фото на ПК, когда вы смотрите их там, а если включить, отправляет новые снимки экрана и копирует новые фото и видео."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fenpo, bilgisayarından göz attığında fotoğraflarını orada gösterir; açarsan yeni ekran görüntülerini gönderir, yeni fotoğraf ve videolarını yedekler."
+            "value": "Fenpo, bilgisayarına fırlatabilmen için en yeni fotoğraflarını gösterir; bilgisayarından göz attığında fotoğraflarını orada gösterir; açarsan yeni ekran görüntülerini gönderir, yeni fotoğraf ve videolarını yedekler."
           }
         }
       }

@@ -24,7 +24,7 @@ public struct PermissionsSnapshot: Equatable, Sendable {
     /// Paste from other apps.
     public var paste: PermissionState
 
-    /// The photo library, for the PC's photo browser and sending screenshots.
+    /// The photo library, for the PC's photo browser, sending screenshots and throwing photos.
     public var photos: PermissionState
 
     /// Creates a snapshot.
