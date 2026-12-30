@@ -218,6 +218,7 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                                 onOpenPermissions = { backStack.add(PermissionsKey) },
                                 onOpenNotificationApps = { backStack.add(NotificationAppsKey) },
                                 onOpenHomeLayout = { backStack.add(HomeLayoutKey) },
+                                onAddPc = { backStack.add(ScannerKey) },
                                 onOpenHotspot = { backStack.add(HotspotKey) },
                                 onOpenPhotoBackup = { backStack.add(PhotoBackupKey) },
                                 onOpenPhoneFolders = { backStack.add(PhoneFoldersKey) },

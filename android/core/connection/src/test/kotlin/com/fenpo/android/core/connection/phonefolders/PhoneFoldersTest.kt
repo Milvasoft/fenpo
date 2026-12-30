@@ -46,6 +46,7 @@ import com.fenpo.protocol.v1.FolderListing
 import com.fenpo.protocol.v1.Hello
 import com.fenpo.protocol.v1.TransferAccept
 import com.fenpo.protocol.v1.TransferOffer
+import com.fenpo.protocol.v1.TransferState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -363,6 +364,53 @@ class PhoneFoldersTest {
                     assertEquals(TransferOutcome.COMPLETED, record.outcome)
                     assertContentEquals(bytes, File(storage, "Belgeler/not (1).txt").readBytes())
                     assertEquals("merhaba", File(storage, "Belgeler/not.txt").readText(), "The old one stays")
+                }
+            }
+    }
+
+    /** How the PC keeps a folder the same on both: the old file steps aside until the new one is there. */
+    @Test
+    fun aNewVersionTakesTheNameOfTheOneThatStepsAside() {
+        val bytes = Random.nextBytes(300_000)
+        TestTls
+            .startDataServer(pc) { data ->
+                TransferStream.readHeader(data.source)
+                data.sink.write(bytes)
+                data.sink.flush()
+            }.use { server ->
+                session {
+                    connect(server)
+                    pick("Belgeler")
+                    repository.setChanges(true)
+                    val top = list("").entries.single().path
+                    val before = list(top).named("not.txt")
+                    val old = change(FileChangeKind.FILE_CHANGE_KIND_RENAME, before.path, "not.txt.fenpo-old").entry!!
+                    assertEquals("not.txt.fenpo-old", old.name)
+                    assertEquals(old, list(top).named("not.txt.fenpo-old"), "Known by the path the answer gave")
+                    assertEquals(before.modified_at, old.modified_at)
+
+                    val started = System.currentTimeMillis()
+                    val file = FileInfo(name = "not.txt", size = bytes.size.toLong(), mime_type = "text/plain")
+                    fromPc(
+                        Envelope.Body.TransferOffer(
+                            TransferOffer("up", listOf(file), bytes.size.toLong(), destination_path = top),
+                        ),
+                    )
+                    until {
+                        fromPhone.any {
+                            (it.first as? Envelope.Body.TransferProgress)?.value?.state ==
+                                TransferState.TRANSFER_STATE_COMPLETED
+                        }
+                    }
+                    val new = list(top).named("not.txt")
+                    assertEquals(before.path, new.path)
+                    assertEquals(bytes.size.toLong(), new.size)
+                    // Files keep whole seconds in some places.
+                    assertTrue(new.modified_at!!.toEpochMilli() >= started - 2_000, "When it was written here")
+
+                    assertTrue(change(FileChangeKind.FILE_CHANGE_KIND_DELETE, old.path).ok)
+                    assertEquals(new, list(top).named("not.txt"))
+                    assertTrue(list(top).entries.none { it.name.endsWith(".fenpo-old") })
                 }
             }
     }

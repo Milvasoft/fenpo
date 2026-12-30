@@ -58,6 +58,9 @@ class PcNotifications
             }
         }
 
+        override suspend fun leavePc() =
+            manager.activeNotifications.filter { it.tag == TAG }.forEach { manager.cancel(TAG, it.id) }
+
         private suspend fun show(notification: PcNotification) {
             if (!settingsRepository.settings
                     .first()

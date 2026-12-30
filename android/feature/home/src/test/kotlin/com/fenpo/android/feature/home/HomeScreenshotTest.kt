@@ -1,7 +1,11 @@
 package com.fenpo.android.feature.home
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -18,6 +22,7 @@ import com.fenpo.android.core.data.settings.show
 import com.fenpo.android.core.designsystem.component.BottomBarItem
 import com.fenpo.android.core.designsystem.component.FenpoBottomBar
 import com.fenpo.android.core.designsystem.component.LocalBottomBarSpace
+import com.fenpo.android.core.designsystem.component.PcChoice
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import com.fenpo.android.core.media.PcSoundState
 import com.fenpo.android.core.testing.captureScreenVariants
@@ -68,6 +73,23 @@ class HomeScreenshotTest {
     fun homePaired() =
         captureScreenVariants("home_paired") {
             HomeScreen(state = paired, onPair = {}, onOpenNotificationSettings = {})
+        }
+
+    private val pcs =
+        listOf(PcChoice("a", "BUGRA-PC", inUse = true), PcChoice("b", "BUGRA-LAPTOP", inUse = false))
+
+    @Test
+    fun homeSeveralPcs() =
+        captureScreenVariants("home_several_pcs") {
+            HomeScreen(state = paired.copy(pcs = pcs), onPair = {}, onOpenNotificationSettings = {})
+        }
+
+    @Test
+    fun pcMenu() =
+        captureScreenVariants("home_pc_menu") {
+            Surface(modifier = Modifier.padding(16.dp), shape = MaterialTheme.shapes.small) {
+                Column(Modifier.width(IntrinsicSize.Max)) { PcMenuItems(pcs, onClose = {}, onUse = {}, onAdd = {}) }
+            }
         }
 
     /** As in the app: the floating bar over the end of the page, which can be scrolled above it. */

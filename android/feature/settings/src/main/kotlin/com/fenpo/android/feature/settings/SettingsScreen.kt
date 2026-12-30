@@ -18,6 +18,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButton
@@ -35,9 +37,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.app.LocaleManagerCompat
 import androidx.core.content.ContextCompat
@@ -54,9 +59,11 @@ import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.FenpoListRow
 import com.fenpo.android.core.designsystem.component.FenpoRootTopBar
 import com.fenpo.android.core.designsystem.component.IconTile
+import com.fenpo.android.core.designsystem.component.PcChoice
 import com.fenpo.android.core.designsystem.component.RowDivider
 import com.fenpo.android.core.designsystem.component.SectionLabel
 import com.fenpo.android.core.designsystem.component.appear
+import com.fenpo.android.core.designsystem.component.rememberPcChange
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import java.util.Locale
 
@@ -75,6 +82,7 @@ fun SettingsRoute(
     onOpenNews: () -> Unit = {},
     onOpenConnectionWays: () -> Unit = {},
     onOpenFromPc: () -> Unit = {},
+    onAddPc: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val stored by viewModel.uiState.collectAsStateWithLifecycle()
@@ -150,6 +158,8 @@ fun SettingsRoute(
         onOpenFromPc = onOpenFromPc,
         onOpenPermissions = onOpenPermissions,
         onOpenNotificationApps = onOpenNotificationApps,
+        onAddPc = onAddPc,
+        onUsePc = rememberPcChange(stored.transferring, viewModel::usePc),
         onForgetPc = viewModel::forgetPc,
         onDisconnectAlert = viewModel::setDisconnectAlert,
         modifier = modifier,
@@ -182,14 +192,16 @@ fun SettingsScreen(
     onOpenNews: () -> Unit = {},
     onOpenConnectionWays: () -> Unit = {},
     onOpenFromPc: () -> Unit = {},
-    onForgetPc: () -> Unit = {},
+    onAddPc: () -> Unit = {},
+    onUsePc: (PcChoice) -> Unit = {},
+    onForgetPc: (String) -> Unit = {},
     onDisconnectAlert: (Int) -> Unit = {},
     showLanguageDialog: Boolean = false,
     showAlertDialog: Boolean = false,
 ) {
     var languageDialog by rememberSaveable { mutableStateOf(showLanguageDialog) }
     var alertDialog by rememberSaveable { mutableStateOf(showAlertDialog) }
-    var forgetDialog by rememberSaveable { mutableStateOf(false) }
+    var forget by rememberSaveable { mutableStateOf<String?>(null) }
     Column(
         modifier =
             modifier
@@ -375,6 +387,17 @@ fun SettingsScreen(
             )
         }
 
+        if (state.pcs.size > 1) {
+            SectionLabel(stringResource(R.string.section_pcs), modifier = Modifier.appear(3))
+            PcList(
+                pcs = state.pcs,
+                onUse = onUsePc,
+                onForget = { forget = it.id },
+                onAdd = onAddPc,
+                modifier = Modifier.appear(3).padding(horizontal = 16.dp),
+            )
+        }
+
         if (state.pcName != null) {
             SectionLabel(stringResource(R.string.section_pc), modifier = Modifier.appear(3))
             FenpoCard(modifier = Modifier.appear(3).padding(horizontal = 16.dp)) {
@@ -391,13 +414,16 @@ fun SettingsScreen(
                     leading = { IconTile(FenpoIcons.Bell) },
                     modifier = Modifier.clickable { alertDialog = true },
                 )
-                RowDivider()
-                FenpoListRow(
-                    title = stringResource(R.string.forget_pc),
-                    supporting = state.pcName,
-                    leading = { IconTile(FenpoIcons.Pc) },
-                    modifier = Modifier.clickable { forgetDialog = true },
-                )
+                val only = state.pcs.singleOrNull()
+                if (only != null) {
+                    RowDivider()
+                    FenpoListRow(
+                        title = stringResource(R.string.forget_pc),
+                        supporting = only.name,
+                        leading = { IconTile(FenpoIcons.Pc) },
+                        modifier = Modifier.clickable { forget = only.id },
+                    )
+                }
             }
         }
 
@@ -432,13 +458,14 @@ fun SettingsScreen(
         )
     }
 
-    if (forgetDialog && state.pcName != null) {
+    state.pcs.firstOrNull { it.id == forget }?.let { pc ->
         ForgetPcDialog(
-            pcName = state.pcName,
-            onDismiss = { forgetDialog = false },
+            pcName = pc.name,
+            hasOthers = state.pcs.size > 1,
+            onDismiss = { forget = null },
             onForget = {
-                forgetDialog = false
-                onForgetPc()
+                forget = null
+                onForgetPc(pc.id)
             },
         )
     }
@@ -458,10 +485,55 @@ fun SettingsScreen(
     }
 }
 
+/** The paired PCs: which one is in use, the others to use instead, and a new one. */
+@Composable
+internal fun PcList(
+    pcs: List<PcChoice>,
+    onUse: (PcChoice) -> Unit,
+    onForget: (PcChoice) -> Unit,
+    onAdd: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FenpoCard(modifier = modifier) {
+        pcs.forEach { pc ->
+            FenpoListRow(
+                title = pc.name,
+                supporting = if (pc.inUse) stringResource(R.string.pcs_in_use) else null,
+                leading = { IconTile(FenpoIcons.Pc) },
+                trailing = {
+                    if (!pc.inUse) {
+                        val label = stringResource(R.string.pcs_use_this, pc.name)
+                        TextButton(
+                            onClick = { onUse(pc) },
+                            modifier = Modifier.semantics { contentDescription = label },
+                        ) {
+                            Text(stringResource(R.string.pcs_use))
+                        }
+                    }
+                    IconButton(onClick = { onForget(pc) }) {
+                        Icon(
+                            painterResource(FenpoIcons.Trash),
+                            contentDescription = stringResource(R.string.pcs_forget_this, pc.name),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+            )
+            RowDivider()
+        }
+        FenpoListRow(
+            title = stringResource(R.string.pcs_add),
+            leading = { IconTile(FenpoIcons.Plus) },
+            modifier = Modifier.clickable(onClick = onAdd),
+        )
+    }
+}
+
 /** Asks before the PC is forgotten and says what stays to do on the PC and in Android's settings. */
 @Composable
 private fun ForgetPcDialog(
     pcName: String,
+    hasOthers: Boolean,
     onDismiss: () -> Unit,
     onForget: () -> Unit,
 ) {
@@ -470,7 +542,7 @@ private fun ForgetPcDialog(
         title = { Text(stringResource(R.string.forget_pc_title, pcName)) },
         text = {
             Text(
-                text = stringResource(R.string.forget_pc_text, pcName),
+                text = stringResource(if (hasOthers) R.string.pcs_forget_text else R.string.forget_pc_text, pcName),
                 modifier = Modifier.verticalScroll(rememberScrollState()),
             )
         },

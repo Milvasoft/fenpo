@@ -140,4 +140,5 @@
     <string name="pc_load_on_days">%1$d gün %2$d saattir açık</string>
     <string name="pc_load_on_hours">%1$d saat %2$d dakikadır açık</string>
     <string name="pc_load_on_minutes">%1$d dakikadır açık</string>
+    <string name="pc_menu_open">Bilgisayarlarını göster</string>
 </resources>

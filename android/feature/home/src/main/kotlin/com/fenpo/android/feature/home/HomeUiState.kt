@@ -4,6 +4,7 @@ import com.fenpo.android.core.connection.ConnectionProblem
 import com.fenpo.android.core.connection.LinkKind
 import com.fenpo.android.core.connection.VersionGap
 import com.fenpo.android.core.data.settings.HomeLayout
+import com.fenpo.android.core.designsystem.component.PcChoice
 import java.time.Instant
 
 /**
@@ -12,6 +13,8 @@ import java.time.Instant
  * @property ready `false` until everything here was read once; the screen waits for it, so it comes in
  *   whole instead of filling up piece by piece.
  * @property pc The paired PC, or `null` before pairing.
+ * @property pcs All paired PCs, to change between.
+ * @property transferring A transfer is running; going to another PC stops it.
  * @property phoneClipboardPreview Start of the text "Send clipboard" sent last. The current
  *   clipboard is not read for this: Android announces every read with a message.
  * @property pcClipboardPreview Start of the PC's latest clipboard item.
@@ -26,6 +29,8 @@ import java.time.Instant
 data class HomeUiState(
     val ready: Boolean = true,
     val pc: PcCardState? = null,
+    val pcs: List<PcChoice> = emptyList(),
+    val transferring: Boolean = false,
     val phoneClipboardPreview: String? = null,
     val pcClipboardPreview: String? = null,
     val recentPhotoCount: Int = 0,
@@ -62,6 +67,7 @@ data class PcCardState(
     val canWake: Boolean = false,
     val paused: Boolean = false,
     val versionGap: VersionGap = VersionGap.NONE,
+    val id: String = "",
 )
 
 /** "Notifications go to your PC" row. */

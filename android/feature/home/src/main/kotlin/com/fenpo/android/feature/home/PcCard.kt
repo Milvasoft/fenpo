@@ -4,9 +4,11 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,25 +18,38 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.fenpo.android.core.connection.ConnectionProblem
 import com.fenpo.android.core.connection.LinkKind
 import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.LinkChip
+import com.fenpo.android.core.designsystem.component.PcChoice
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import com.fenpo.android.core.designsystem.theme.FenpoTheme
 
@@ -47,6 +62,8 @@ internal fun PcCard(
     onOpenPermissions: () -> Unit = {},
     onConnect: () -> Unit = {},
     onWake: () -> Unit = {},
+    pcs: List<PcChoice> = emptyList(),
+    onUsePc: (PcChoice) -> Unit = {},
 ) {
     val glow = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
     FenpoCard(modifier = modifier.fillMaxWidth()) {
@@ -72,7 +89,11 @@ internal fun PcCard(
                 LaptopIllustration()
                 Column {
                     ConnectionState(connected = pc.connected)
-                    Text(text = pc.name, style = MaterialTheme.typography.titleLarge)
+                    if (pcs.size > 1) {
+                        PcNameMenu(pc.name, pcs, onUsePc, onPair)
+                    } else {
+                        Text(text = pc.name, style = MaterialTheme.typography.titleLarge)
+                    }
                     Text(
                         text =
                             when {
@@ -101,6 +122,79 @@ internal fun PcCard(
         }
     }
 }
+
+/** The name as a button: the paired PCs, the one in use with a tick, and "Add a PC". */
+@Composable
+private fun PcNameMenu(
+    name: String,
+    pcs: List<PcChoice>,
+    onUse: (PcChoice) -> Unit,
+    onAdd: () -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            modifier =
+                Modifier
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable(onClickLabel = stringResource(R.string.pc_menu_open), role = Role.DropdownList) {
+                        open = true
+                    }.padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = name,
+                modifier = Modifier.weight(1f, fill = false),
+                style = MaterialTheme.typography.titleLarge,
+            )
+            Icon(
+                painterResource(FenpoIcons.Chevron),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp).rotate(DOWN),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        DropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+        ) { PcMenuItems(pcs, { open = false }, onUse, onAdd) }
+    }
+}
+
+@Composable
+internal fun ColumnScope.PcMenuItems(
+    pcs: List<PcChoice>,
+    onClose: () -> Unit,
+    onUse: (PcChoice) -> Unit,
+    onAdd: () -> Unit,
+) {
+    pcs.forEach { pc ->
+        DropdownMenuItem(
+            text = { Text(pc.name) },
+            leadingIcon = {
+                if (pc.inUse) Icon(painterResource(FenpoIcons.Check), contentDescription = null)
+            },
+            modifier = Modifier.semantics { selected = pc.inUse },
+            onClick = {
+                onClose()
+                onUse(pc)
+            },
+        )
+    }
+    HorizontalDivider()
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.home_add_pc)) },
+        leadingIcon = { Icon(painterResource(FenpoIcons.Plus), contentDescription = null) },
+        onClick = {
+            onClose()
+            onAdd()
+        },
+    )
+}
+
+/** Turns the chevron, which points right. */
+private const val DOWN = 90f
 
 /** The path over a network, called what the user calls it. */
 @Composable

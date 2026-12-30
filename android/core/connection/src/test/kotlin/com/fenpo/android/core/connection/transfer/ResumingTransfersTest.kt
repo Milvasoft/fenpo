@@ -604,6 +604,31 @@ class ResumingTransfersTest {
         }
 
     @Test
+    fun whatThisPcDidNotHearIsNotForTheNextOne() =
+        runBlocking {
+            breakingOnce().use { server ->
+                connect(server)
+                val handler = launch(Dispatchers.Default) { manager.run() }
+                messenger.awaitListener()
+                fromPc(Envelope.Body.TransferOffer(offer))
+                untilWaiting()
+                messenger.clear()
+                manager.leavePc()
+                assertEquals(TransferOutcome.CANCELLED, record().outcome)
+                assertTrue(manager.active.value.isEmpty())
+                handler.cancelAndJoin()
+
+                val another = launch(Dispatchers.Default) { manager.run() }
+                fromPhone.clear()
+                connect(server)
+                messenger.awaitListener()
+                delay(200)
+                assertTrue(fromPhone.none { it is Envelope.Body.TransferCancel })
+                another.cancel()
+            }
+        }
+
+    @Test
     fun aPhotoThatDisconnectingInterruptsIsStillWanted() =
         runBlocking {
             val file = File(context.cacheDir, "photo.jpg").apply { writeText("photo") }

@@ -50,6 +50,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.withTimeoutOrNull
 import okio.ByteString
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -131,6 +132,28 @@ class PcConnection
 
         /** Ends the transfers and tells the PC, before [stop] for good: the user disconnects or removes it. */
         suspend fun leave() = transferManager.leave()
+
+        /**
+         * Ends everything with the PC in use, so that nothing meant for it can reach the next one: streams,
+         * transfers, what waits for it and what is known of it. Then another one may be stored as in use.
+         */
+        suspend fun leavePc() {
+            features.forEach { feature ->
+                try {
+                    feature.leavePc()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "${feature.javaClass.simpleName} did not let go of the PC: ${e.message}")
+                }
+            }
+            clipboardSync.leavePc()
+            transferManager.leavePc()
+            val running = job
+            stop()
+            // What still stores something about this PC gets to the end of it.
+            withTimeoutOrNull(LEAVE_TIMEOUT) { running?.join() }
+        }
 
         fun stop() {
             job?.cancel()
@@ -434,6 +457,7 @@ class PcConnection
 
         private companion object {
             const val TAG = "FenpoConnection"
+            val LEAVE_TIMEOUT = 1.seconds
             val RSSI_INTERVAL = 5.seconds
             val QUIET_AFTER = 15.minutes
         }

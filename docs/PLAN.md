@@ -150,7 +150,7 @@ Android, iPhone ile paralel ayrı bir oturumda geliştiriliyor (DECISIONS #10, #
 
 Kararlaşmış her şey [DECISIONS.md](DECISIONS.md) içinde. Açık kalanlar:
 
-1. **Birden fazla cihaz:** bir PC'ye birden fazla telefon, bir telefona birden fazla PC (KDE Connect karşılaştırması, S4).
+1. **Birden fazla cihaz:** bir PC'ye birden fazla telefon, bir telefona birden fazla PC (KDE Connect karşılaştırması, S4). İkinci kısım Android dalında yanıtlandı ve onay bekliyor: birden fazla PC eşlenir, aynı anda biri kullanılır (ANDROID.md §23). Bir PC’ye birden fazla telefon açık.
 2. **Android'in en düşük sürümü:** Android oturumu önerir.
 3. **HFP (aramalar PC'den):** kararlı Windows 11'de deneme ve Microsoft'a `phonelinetransportdevice_v1` LAF talebi (DECISIONS #34).
 4. **Antivirüs yanlış alarmları:** S5'te Windows Defender kendi derlediğimiz TLS sunucusunu `Backdoor:Win32/Farfli!pz` sandı. Yayından önce kod imzalama, her sürümü Microsoft'a önceden gönderme ve CI'da Defender taraması gerekiyor.

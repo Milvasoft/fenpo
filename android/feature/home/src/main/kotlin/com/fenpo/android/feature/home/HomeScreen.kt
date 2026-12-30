@@ -49,10 +49,12 @@ import com.fenpo.android.core.designsystem.component.FenpoListRow
 import com.fenpo.android.core.designsystem.component.FenpoRootTopBar
 import com.fenpo.android.core.designsystem.component.FileTypeBadge
 import com.fenpo.android.core.designsystem.component.IconTile
+import com.fenpo.android.core.designsystem.component.PcChoice
 import com.fenpo.android.core.designsystem.component.RowDivider
 import com.fenpo.android.core.designsystem.component.SectionLabel
 import com.fenpo.android.core.designsystem.component.animateSize
 import com.fenpo.android.core.designsystem.component.appear
+import com.fenpo.android.core.designsystem.component.rememberPcChange
 import com.fenpo.android.core.designsystem.format.relativeTime
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import kotlinx.coroutines.launch
@@ -101,6 +103,7 @@ fun HomeRoute(
         onOpenTransfer = onOpenTransfer,
         onOpenPermissions = onOpenPermissions,
         onConnect = viewModel::connectNow,
+        onUsePc = rememberPcChange(state.transferring, viewModel::usePc),
         onWake = {
             scope.launch {
                 Toast.makeText(context, wakeMessage(viewModel.wake()), Toast.LENGTH_LONG).show()
@@ -150,6 +153,7 @@ fun HomeScreen(
     onOpenPermissions: () -> Unit = {},
     onConnect: () -> Unit = {},
     onWake: () -> Unit = {},
+    onUsePc: (PcChoice) -> Unit = {},
     onSkipPermissions: () -> Unit = {},
     onOpenNews: () -> Unit = {},
     onCloseNews: () -> Unit = {},
@@ -182,6 +186,8 @@ fun HomeScreen(
                     onOpenPermissions = onOpenPermissions,
                     onConnect = onConnect,
                     onWake = onWake,
+                    pcs = state.pcs,
+                    onUsePc = onUsePc,
                 )
                 if (state.missingPermissions > 0) {
                     ReminderCard(

@@ -177,4 +177,11 @@
     <string name="from_pc_allow">İzin ver</string>
     <string name="from_pc_allowed">İzin verildi</string>
     <string name="from_pc_note">Fenpo bu izinleri yalnız sen PC’nden bir şey değiştirince kullanır.</string>
+    <string name="section_pcs">Bilgisayarlar</string>
+    <string name="pcs_add">Bilgisayar ekle</string>
+    <string name="pcs_in_use">Kullanılıyor</string>
+    <string name="pcs_use">Kullan</string>
+    <string name="pcs_use_this">%1$s bilgisayarını kullan</string>
+    <string name="pcs_forget_this">%1$s bilgisayarını unut</string>
+    <string name="pcs_forget_text">Fenpo bu bilgisayara bağlanmayı bırakır. Diğer bilgisayarların kalır.\n\nSonra iki tarafta da tamamla:\n• PC’de Fenpo’nun ayarlarını aç ve bu telefon için Eşleşmeyi kaldır’ı seç.\n• Bu telefonda Android’in Bluetooth ayarlarını aç ve %1$s cihazını orada da unut.\n\nYeniden bağlanmak için PC’deki kodu okut.</string>
 </resources>

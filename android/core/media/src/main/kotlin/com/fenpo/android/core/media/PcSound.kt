@@ -59,6 +59,10 @@ class PcSound
             }
         }
 
+        override suspend fun leavePc() {
+            if (_state.value == PcSoundState.STARTING || _state.value == PcSoundState.PLAYING) stop()
+        }
+
         /** The user wants to hear the PC here. */
         fun start() {
             if (_state.value == PcSoundState.STARTING || _state.value == PcSoundState.PLAYING) return

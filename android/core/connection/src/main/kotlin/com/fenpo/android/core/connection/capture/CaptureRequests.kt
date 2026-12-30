@@ -110,6 +110,14 @@ class CaptureRequests
                 }
             }
 
+        override suspend fun leavePc() =
+            lock.withLock {
+                sending?.second?.cancel()
+                sending = null
+                _pending.value?.let { finish(it.id, CaptureState.CAPTURE_STATE_CANCELLED) }
+                Unit
+            }
+
         /** The PC may have given up while the phone was away; it says so when it hears of the request. */
         private suspend fun repeatAfterHello() {
             combine(messenger.sessions, messenger.capabilities) { sessions, offered ->

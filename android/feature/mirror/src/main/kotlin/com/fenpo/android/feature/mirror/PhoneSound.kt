@@ -59,6 +59,11 @@ class PhoneSound
             }
         }
 
+        override suspend fun leavePc() {
+            dismiss()
+            stop?.invoke()
+        }
+
         private suspend fun onStart(request: PhoneSoundRequest) {
             if (stop != null) return
             if (mirror.get().streaming) {

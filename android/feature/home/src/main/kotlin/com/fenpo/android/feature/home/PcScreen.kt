@@ -44,10 +44,12 @@ import com.fenpo.android.core.designsystem.component.FenpoListRow
 import com.fenpo.android.core.designsystem.component.FenpoRootTopBar
 import com.fenpo.android.core.designsystem.component.IconTile
 import com.fenpo.android.core.designsystem.component.NoteBox
+import com.fenpo.android.core.designsystem.component.PcChoice
 import com.fenpo.android.core.designsystem.component.RowDivider
 import com.fenpo.android.core.designsystem.component.SectionLabel
 import com.fenpo.android.core.designsystem.component.animateSize
 import com.fenpo.android.core.designsystem.component.appear
+import com.fenpo.android.core.designsystem.component.rememberPcChange
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import com.fenpo.android.core.media.PcSoundState
 import com.fenpo.protocol.v1.MediaAction
@@ -93,6 +95,8 @@ fun PcRoute(
     PcScreen(
         pc = state.pc,
         ready = state.ready,
+        pcs = state.pcs,
+        onUsePc = rememberPcChange(state.transferring, viewModel::usePc),
         tab = tab,
         load = load,
         onPair = onPair,
@@ -129,6 +133,8 @@ fun PcScreen(
     onPair: () -> Unit,
     modifier: Modifier = Modifier,
     ready: Boolean = true,
+    pcs: List<PcChoice> = emptyList(),
+    onUsePc: (PcChoice) -> Unit = {},
     tab: PcTabState = PcTabState(),
     load: PcLoadState? = null,
     onRing: () -> Unit = {},
@@ -158,6 +164,8 @@ fun PcScreen(
                     onOpenPermissions = onOpenPermissions,
                     onConnect = onConnect,
                     onWake = onWake,
+                    pcs = pcs,
+                    onUsePc = onUsePc,
                 )
             } else {
                 NotPairedCard(onPair = onPair)

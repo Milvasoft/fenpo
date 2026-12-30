@@ -16,4 +16,8 @@
     </plurals>
 
     <string name="navigate_back">Geri</string>
+    <string name="pc_change_title">%1$s bilgisayarına geçilsin mi?</string>
+    <string name="pc_change_text">Diğer bilgisayarla süren bir aktarım var. Aktarım durur.</string>
+    <string name="pc_change_confirm">Durdur ve geç</string>
+    <string name="pc_change_cancel">İptal</string>
 </resources>

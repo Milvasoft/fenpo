@@ -86,6 +86,12 @@ class CameraCoordinator
 
         @Volatile private var stream: CameraStream? = null
 
+        override suspend fun leavePc() {
+            stream?.stopStream()
+            // A question the user has not answered was this PC's.
+            if (request != null) cancelRequest()
+        }
+
         override suspend fun run() {
             messenger.incoming.collect { onMessage(it.body) }
         }

@@ -179,4 +179,11 @@
     <string name="from_pc_allow">Allow</string>
     <string name="from_pc_allowed">Allowed</string>
     <string name="from_pc_note">Fenpo uses these permissions only when you change something on your PC.</string>
+    <string name="section_pcs">Computers</string>
+    <string name="pcs_add">Add a computer</string>
+    <string name="pcs_in_use">In use</string>
+    <string name="pcs_use">Use</string>
+    <string name="pcs_use_this">Use %1$s</string>
+    <string name="pcs_forget_this">Forget %1$s</string>
+    <string name="pcs_forget_text">Fenpo stops connecting to this PC. Your other PCs stay.\n\nThen finish on both sides:\n• On the PC, open Fenpo’s settings and choose Remove pairing for this phone.\n• On this phone, open Android’s Bluetooth settings and forget %1$s there too.\n\nTo connect again, scan the code on the PC.</string>
 </resources>

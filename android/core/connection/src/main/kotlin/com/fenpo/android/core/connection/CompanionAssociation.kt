@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.ParcelUuid
 import android.util.Log
 import androidx.annotation.RequiresApi
+import com.fenpo.android.core.data.pc.PairedPc
 import com.fenpo.android.core.transport.ble.FenpoBleUuids
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CompletableDeferred
@@ -221,17 +222,16 @@ class CompanionAssociation
             }
         }
 
-        /** Removes this app's associations except the given one, all of them for `null`. */
-        fun forgetAllBut(
-            associationId: Int?,
-            address: String?,
-        ) {
+        /** Removes this app's associations that none of [pcs] uses. */
+        fun forgetAllBut(pcs: List<PairedPc>) {
             if (Build.VERSION.SDK_INT >= ANDROID_13) {
-                manager.myAssociations.filter { it.id != associationId }.forEach { manager.disassociate(it.id) }
+                manager.myAssociations
+                    .filterNot { isUsed(pcs, it.id, it.deviceMacAddress?.toString()) }
+                    .forEach { manager.disassociate(it.id) }
             } else {
                 @Suppress("DEPRECATION")
                 manager.associations
-                    .filterNot { it.equals(address, ignoreCase = true) }
+                    .filterNot { isUsed(pcs, 0, it) }
                     .forEach { manager.disassociate(it) }
             }
         }
@@ -254,5 +254,22 @@ class CompanionAssociation
             const val RESULT_DISCOVERY_TIMEOUT = 2
             const val DISCOVERY_TIMEOUT = "discovery_timeout"
             val SEARCH_LIMIT = 15.seconds
+        }
+    }
+
+/**
+ * Whether one of [pcs] uses this association. Android 12 has no ids; a PC from then is known by its address,
+ * also after the phone got a newer Android.
+ */
+internal fun isUsed(
+    pcs: List<PairedPc>,
+    associationId: Int,
+    address: String?,
+): Boolean =
+    pcs.any {
+        if (it.associationId != 0 && associationId != 0) {
+            it.associationId == associationId
+        } else {
+            it.bleAddress.isNotEmpty() && it.bleAddress.equals(address, ignoreCase = true)
         }
     }

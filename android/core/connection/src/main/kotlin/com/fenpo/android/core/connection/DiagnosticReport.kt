@@ -117,6 +117,7 @@ class DiagnosticReport
             section("PC")
             val pc = pairedPcRepository.pairedPc.first()
             line("Paired", pc != null)
+            line("Paired PCs", pairedPcRepository.pcs.first().size)
             if (pc != null) {
                 line("Known over Bluetooth", pc.bleAddress.isNotEmpty())
                 line("Known addresses", pc.addresses.size)

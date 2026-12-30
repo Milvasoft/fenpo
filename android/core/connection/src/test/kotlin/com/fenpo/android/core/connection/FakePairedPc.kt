@@ -5,10 +5,14 @@ import com.fenpo.android.core.data.pc.PairedPc
 import com.fenpo.android.core.data.pc.PairedPcRepository
 import com.fenpo.android.core.data.pc.WakeAddress
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 
 /** The paired PC in memory; set [pairedPc] to pair one. */
 class FakePairedPc : PairedPcRepository {
     override val pairedPc = MutableStateFlow<PairedPc?>(null)
+    override val pcs = pairedPc.map { listOfNotNull(it) }
+
+    override suspend fun use(id: String) = Unit
 
     override suspend fun save(
         pc: PairedPc,
@@ -51,7 +55,7 @@ class FakePairedPc : PairedPcRepository {
         lastReceived: Long,
     ) = Unit
 
-    override suspend fun clear() {
+    override suspend fun remove(id: String) {
         pairedPc.value = null
     }
 }

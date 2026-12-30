@@ -238,6 +238,7 @@ internal class WifiLink(
     private suspend fun storedAddresses(): List<String> =
         pairedPcRepository.pairedPc
             .first()
+            ?.takeIf { it.pairing == pc.pairing }
             ?.addresses
             .orEmpty()
 
@@ -331,7 +332,7 @@ internal class WifiLink(
         candidates: List<String>,
     ) {
         val ordered = AddressOrder.withFirst(working.toString(), candidates)
-        if (ordered != pairedPcRepository.pairedPc.first()?.addresses) {
+        if (ordered != storedAddresses()) {
             pairedPcRepository.saveAddresses(pc.pairing, ordered)
         }
     }

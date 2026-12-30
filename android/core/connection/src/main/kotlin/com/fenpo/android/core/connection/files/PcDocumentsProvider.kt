@@ -60,7 +60,7 @@ class PcDocumentsProvider : DocumentsProvider() {
     private val folders get() = dependencies.folders()
     private val uploads = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    /** Documents created here and not written yet: the PC has no such file until the upload. */
+    /** Documents created here and not written yet, by id: the PC has no such file until the upload. */
     private val created = HashMap<String, String>()
 
     override fun onCreate(): Boolean = true
@@ -71,7 +71,7 @@ class PcDocumentsProvider : DocumentsProvider() {
         val pc = runBlocking { dependencies.pairedPcRepository().pairedPc.first() } ?: return cursor
         cursor.newRow().apply {
             add(Root.COLUMN_ROOT_ID, ROOT_ID)
-            add(Root.COLUMN_DOCUMENT_ID, documentId(""))
+            add(Root.COLUMN_DOCUMENT_ID, PcDocumentId(pc.number, "").toString())
             add(Root.COLUMN_TITLE, pc.name.ifEmpty { context.getString(R.string.files_root_title) })
             add(Root.COLUMN_SUMMARY, context.getString(R.string.files_root_summary))
             add(Root.COLUMN_ICON, DesignR.drawable.ic_pc)
@@ -95,12 +95,12 @@ class PcDocumentsProvider : DocumentsProvider() {
             }
             return cursor
         }
-        synchronized(created) { created[path] }?.let { mime ->
-            addRow(cursor, FolderEntry(name = PcPaths.name(path), path = path, mime_type = mime))
+        synchronized(created) { created[documentId] }?.let { mime ->
+            addRow(cursor, documentId, FolderEntry(name = PcPaths.name(path), path = path, mime_type = mime))
             return cursor
         }
         val entry = blocking(null) { folders.entry(path) } ?: throw FileNotFoundException(path)
-        addRow(cursor, entry)
+        addRow(cursor, documentId, entry)
         return cursor
     }
 
@@ -110,12 +110,13 @@ class PcDocumentsProvider : DocumentsProvider() {
         sortOrder: String?,
     ): Cursor {
         val context = requireNotNull(context)
-        val path = pathOf(parentDocumentId)
+        val parent = known(parentDocumentId)
+        val path = parent.path
         val cursor = MatrixCursor(projection ?: DOCUMENT_COLUMNS)
-        cursor.setNotificationUri(context.contentResolver, childrenUri(context, path))
+        cursor.setNotificationUri(context.contentResolver, childrenUri(context, parent.pc, path))
         try {
             val listing = blocking(null) { folders.list(path) }
-            listing.entries.forEach { addRow(cursor, it) }
+            listing.entries.forEach { addRow(cursor, parent.copy(path = it.path).toString(), it) }
             if (listing.truncated) {
                 val message = context.getString(R.string.files_truncated)
                 cursor.extras = Bundle().apply { putString(DocumentsContract.EXTRA_INFO, message) }
@@ -131,7 +132,11 @@ class PcDocumentsProvider : DocumentsProvider() {
     override fun isChildDocument(
         parentDocumentId: String,
         documentId: String,
-    ): Boolean = PcPaths.isInside(pathOf(documentId), pathOf(parentDocumentId))
+    ): Boolean {
+        val parent = PcDocumentId.of(parentDocumentId) ?: return false
+        val child = PcDocumentId.of(documentId) ?: return false
+        return parent.pc == child.pc && PcPaths.isInside(child.path, parent.path)
+    }
 
     override fun openDocument(
         documentId: String,
@@ -140,7 +145,7 @@ class PcDocumentsProvider : DocumentsProvider() {
     ): ParcelFileDescriptor {
         val path = pathOf(documentId)
         val access = ParcelFileDescriptor.parseMode(mode)
-        if (mode.contains('w')) return openForUpload(path, access)
+        if (mode.contains('w')) return openForUpload(documentId, access)
         val entry = blocking(signal) { folders.entry(path) } ?: throw FileNotFoundException(path)
         val folder = File(requireNotNull(context).cacheDir, CACHE_FOLDER)
         val file = File(folder, cacheName(entry))
@@ -150,11 +155,15 @@ class PcDocumentsProvider : DocumentsProvider() {
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
     }
 
-    /** The writing app gets a cache file; when it closes it, the file goes into its PC folder. */
+    /**
+     * The writing app gets a cache file; when it closes it, the file goes into its PC folder, unless the
+     * user went to another PC meanwhile.
+     */
     private fun openForUpload(
-        path: String,
+        documentId: String,
         access: Int,
     ): ParcelFileDescriptor {
+        val path = pathOf(documentId)
         val folder =
             File(File(requireNotNull(context).cacheDir, UPLOAD_FOLDER), UUID.randomUUID().toString()).apply {
                 mkdirs()
@@ -165,8 +174,8 @@ class PcDocumentsProvider : DocumentsProvider() {
             access or ParcelFileDescriptor.MODE_CREATE,
             Handler(Looper.getMainLooper()),
         ) { error ->
-            synchronized(created) { created.remove(path) }
-            if (error != null) {
+            synchronized(created) { created.remove(documentId) }
+            if (error != null || !isInUse(documentId)) {
                 folder.deleteRecursively()
                 return@open
             }
@@ -207,16 +216,17 @@ class PcDocumentsProvider : DocumentsProvider() {
         mimeType: String,
         displayName: String,
     ): String {
-        val parent = pathOf(parentDocumentId)
+        val folder = known(parentDocumentId)
+        val parent = folder.path
         if (mimeType == Document.MIME_TYPE_DIR) {
             val entry =
                 blocking(null) { folders.change(FileChangeKind.FILE_CHANGE_KIND_CREATE_FOLDER, parent, displayName) }
                     ?: throw FileNotFoundException("Folder not created")
-            return documentId(entry.path)
+            return folder.copy(path = entry.path).toString()
         }
-        val path = PcPaths.child(parent, displayName)
-        synchronized(created) { created[path] = mimeType }
-        return documentId(path)
+        val document = folder.copy(path = PcPaths.child(parent, displayName)).toString()
+        synchronized(created) { created[document] = mimeType }
+        return document
     }
 
     override fun deleteDocument(documentId: String) {
@@ -227,20 +237,22 @@ class PcDocumentsProvider : DocumentsProvider() {
         documentId: String,
         displayName: String,
     ): String? {
+        val document = known(documentId)
         val entry =
-            blocking(null) { folders.change(FileChangeKind.FILE_CHANGE_KIND_RENAME, pathOf(documentId), displayName) }
-        return entry?.let { documentId(it.path) }
+            blocking(null) { folders.change(FileChangeKind.FILE_CHANGE_KIND_RENAME, document.path, displayName) }
+        return entry?.let { document.copy(path = it.path).toString() }
     }
 
     override fun getDocumentType(documentId: String): String {
         val path = pathOf(documentId)
         if (path.isEmpty()) return Document.MIME_TYPE_DIR
-        synchronized(created) { created[path] }?.let { return it }
+        synchronized(created) { created[documentId] }?.let { return it }
         return blocking(null) { folders.entry(path) }?.let(::mimeOf) ?: throw FileNotFoundException(path)
     }
 
     private fun addRow(
         cursor: MatrixCursor,
+        documentId: String,
         entry: FolderEntry,
     ) {
         val topLevel = PcPaths.parent(entry.path).isEmpty()
@@ -262,7 +274,7 @@ class PcDocumentsProvider : DocumentsProvider() {
             flags = flags or Document.FLAG_SUPPORTS_THUMBNAIL
         }
         cursor.newRow().apply {
-            add(Document.COLUMN_DOCUMENT_ID, documentId(entry.path))
+            add(Document.COLUMN_DOCUMENT_ID, documentId)
             add(Document.COLUMN_DISPLAY_NAME, entry.name)
             add(Document.COLUMN_MIME_TYPE, mime)
             add(Document.COLUMN_SIZE, if (entry.is_folder) null else entry.size)
@@ -294,6 +306,23 @@ class PcDocumentsProvider : DocumentsProvider() {
     private fun cacheName(entry: FolderEntry): String =
         digest("${entry.path}|${entry.size}|${entry.modified_at?.toEpochMilli()}")
 
+    private fun numberInUse(): Int? =
+        runBlocking {
+            dependencies
+                .pairedPcRepository()
+                .pairedPc
+                .first()
+                ?.number
+        }
+
+    private fun isInUse(documentId: String): Boolean = PcDocumentId.of(documentId)?.pc == numberInUse()
+
+    /** The document, if it is on the PC in use: only that one is asked. */
+    private fun known(documentId: String): PcDocumentId =
+        PcDocumentId.of(documentId)?.takeIf { it.pc == numberInUse() } ?: throw FileNotFoundException(documentId)
+
+    private fun pathOf(documentId: String): String = known(documentId).path
+
     /** Runs a request to the PC on this binder thread; the picker's cancel ends it. */
     private fun <T> blocking(
         signal: CancellationSignal?,
@@ -314,7 +343,6 @@ class PcDocumentsProvider : DocumentsProvider() {
     companion object {
         private const val TAG = "FenpoPcFolders"
         private const val ROOT_ID = "pc"
-        private const val PREFIX = "pc:"
         private const val CACHE_FOLDER = "pc_files"
         private const val UPLOAD_FOLDER = "pc_upload"
         private const val THUMBNAIL_FOLDER = "pc_thumbnails"
@@ -345,15 +373,15 @@ class PcDocumentsProvider : DocumentsProvider() {
 
         fun childrenUri(
             context: Context,
+            pc: Int,
             path: String,
-        ): Uri = DocumentsContract.buildChildDocumentsUri(authority(context), documentId(path))
+        ): Uri = DocumentsContract.buildChildDocumentsUri(authority(context), PcDocumentId(pc, path).toString())
 
-        private fun documentId(path: String) = PREFIX + path
-
-        private fun pathOf(documentId: String): String {
-            if (!documentId.startsWith(PREFIX)) throw FileNotFoundException(documentId)
-            return documentId.removePrefix(PREFIX)
-        }
+        /** Forgets the copies of the PC's files; an app that has one open keeps reading it. */
+        internal fun clearCache(context: Context) =
+            listOf(CACHE_FOLDER, THUMBNAIL_FOLDER).forEach { name ->
+                File(context.cacheDir, name).listFiles()?.forEach { it.delete() }
+            }
 
         private fun digest(text: String): String =
             MessageDigest

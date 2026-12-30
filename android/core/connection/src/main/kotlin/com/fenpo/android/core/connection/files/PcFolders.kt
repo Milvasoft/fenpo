@@ -8,6 +8,7 @@ import com.fenpo.android.core.connection.PcFeature
 import com.fenpo.android.core.connection.PcMessenger
 import com.fenpo.android.core.connection.transfer.SendResult
 import com.fenpo.android.core.connection.transfer.TransferManager
+import com.fenpo.android.core.data.pc.PairedPcRepository
 import com.fenpo.protocol.v1.Capability
 import com.fenpo.protocol.v1.Envelope
 import com.fenpo.protocol.v1.FileChange
@@ -23,10 +24,13 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.io.IOException
@@ -55,6 +59,7 @@ class PcFolders
         @param:ApplicationContext private val context: Context,
         private val messenger: PcMessenger,
         private val transferManager: TransferManager,
+        private val pairedPcRepository: PairedPcRepository,
     ) : PcFeature {
         private val entries = ConcurrentHashMap<String, FolderEntry>()
 
@@ -73,9 +78,20 @@ class PcFolders
                 }
                 messenger.incoming.collect { envelope ->
                     val changed = (envelope.body as? Envelope.Body.FolderChanged)?.value ?: return@collect
-                    notify(PcDocumentsProvider.childrenUri(context, changed.path))
+                    notify(childrenOf(changed.path))
                 }
             }
+
+        /** Nothing of what is known of this PC's files may stand in for the next one's. */
+        override suspend fun leavePc() {
+            entries.clear()
+            withContext(Dispatchers.IO) { PcDocumentsProvider.clearCache(context) }
+        }
+
+        private suspend fun childrenOf(path: String): Uri {
+            val pc = pairedPcRepository.pairedPc.first()?.number ?: 0
+            return PcDocumentsProvider.childrenUri(context, pc, path)
+        }
 
         /** What is in [path] ("" for the shared folders). */
         suspend fun list(path: String): FolderListing {
@@ -149,18 +165,8 @@ class PcFolders
             ) {
                 entries.remove(path)
             }
-            notify(
-                PcDocumentsProvider.childrenUri(
-                    context,
-                    if (kind ==
-                        FileChangeKind.FILE_CHANGE_KIND_CREATE_FOLDER
-                    ) {
-                        path
-                    } else {
-                        PcPaths.parent(path)
-                    },
-                ),
-            )
+            val created = kind == FileChangeKind.FILE_CHANGE_KIND_CREATE_FOLDER
+            notify(childrenOf(if (created) path else PcPaths.parent(path)))
             return result.entry?.also { entries[it.path] = it }
         }
 

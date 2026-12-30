@@ -207,6 +207,24 @@ class FeatureMessagesTest {
         }
 
     @Test
+    fun aHeldCopyIsNotForAnotherPc() =
+        runTest {
+            pcs.pairedPc.value = PairedPc(id = "pc", name = "BUGRA-PC")
+            val sync = ClipboardSync(context, messenger, settings, dataStore, pcs)
+            val job = launch { sync.run() }
+            runCurrent()
+            clipboard.setPrimaryClip(ClipData.newPlainText("t", "for this one"))
+            assertEquals(ClipboardSendResult.HELD, sync.sendCurrent())
+
+            sync.leavePc()
+            messenger.clear()
+            connect(Capability.CAPABILITY_CLIPBOARD)
+            runCurrent()
+            assertTrue(sent.isEmpty())
+            job.cancel()
+        }
+
+    @Test
     fun aPasswordDoesNotWaitForThePc() =
         runTest {
             pcs.pairedPc.value = PairedPc(id = "pc", name = "BUGRA-PC")

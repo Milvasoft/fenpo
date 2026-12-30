@@ -126,17 +126,18 @@ class PairingViewModel
                     // The connection service reconnects on its own; this socket has done its job.
                     outcome.connection.close()
                     val pc = outcome.pc
-                    pairedPcRepository.save(
+                    val paired =
                         PairedPc(
                             id = pc.pcId,
                             name = pc.pcName,
                             certificateSha256 = pc.certificateSha256.hex(),
                             addresses = pc.addresses.map { it.toString() },
-                        ),
-                        bleChannelKey = pc.bleChannelKey.toByteArray(),
-                    )
-                    // Wi‑Fi works from here on, even if the Bluetooth steps are never finished.
-                    connectionStarter.pairingChanged()
+                        )
+                    // Wi‑Fi works from here on, even if the Bluetooth steps are never finished. Another PC
+                    // that was in use until now stays paired.
+                    connectionStarter.changePc {
+                        pairedPcRepository.save(paired, bleChannelKey = pc.bleChannelKey.toByteArray())
+                    }
                     _state.update { it.wifiDone(pc.pcName, bluetoothAllowed) }
                 }
 

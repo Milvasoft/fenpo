@@ -22,6 +22,7 @@ import com.fenpo.android.core.data.permissions.PermissionChecker
 import com.fenpo.android.core.data.settings.SettingsRepository
 import com.fenpo.android.core.data.transfer.TransferHistory
 import com.fenpo.android.core.data.transfer.TransferOutcome
+import com.fenpo.android.core.designsystem.component.PcChoice
 import com.fenpo.protocol.v1.DevicePlatform
 import com.fenpo.protocol.v1.Hello
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -91,6 +92,7 @@ class HomeViewModel
                     pc =
                         pc?.let {
                             PcCardState(
+                                id = it.id,
                                 name = it.name,
                                 osLabel = connection.remote?.osLabel(),
                                 connected = connection.connected,
@@ -125,6 +127,9 @@ class HomeViewModel
             }.combine(mirroring) { state, summary -> state.copy(mirroring = summary) }
                 .combine(missingPermissions) { state, missing -> state.copy(missingPermissions = missing) }
                 .combine(installRecord.hasNews) { state, news -> state.copy(hasNews = news) }
+                .combine(pairedPcRepository.pcs) { state, pcs ->
+                    state.copy(pcs = pcs.map { PcChoice(it.id, it.name, it.id == state.pc?.id) })
+                }.combine(transferManager.active) { state, active -> state.copy(transferring = active.isNotEmpty()) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState(ready = false))
 
         /** Permissions can change while the screen is away. */
@@ -134,6 +139,8 @@ class HomeViewModel
 
         /** "Connect now": both paths try at once instead of after their wait. */
         fun connectNow() = connectionStarter.connectNow()
+
+        fun usePc(id: String) = connectionStarter.usePc(id)
 
         /** "Disconnect": stays so until "Connect now". */
         fun disconnect() = connectionStarter.disconnect()

@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.os.Bundle
 import android.util.Log
+import com.fenpo.android.core.connection.transfer.PcShareShortcut
 import com.fenpo.android.core.data.pc.PairedPcRepository
 import com.fenpo.android.core.data.settings.SettingsRepository
 import dagger.Lazy
@@ -18,12 +19,14 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.seconds
@@ -80,6 +83,28 @@ class ConnectionStarter
                 if (settingsRepository.settings.first().connectionPaused) onEvent(ConnectionEvent.PAUSED)
             }
         }
+
+        /** Uses another paired PC; what runs with the one until now ends first. */
+        fun usePc(id: String) {
+            scope.launch {
+                if (pairedPcRepository.pairedPc.first()?.id != id) changePc { pairedPcRepository.use(id) }
+            }
+        }
+
+        /**
+         * Lets go of the PC in use, then lets [change] store another one or none, and connects to what is in
+         * use then. No event can start the connection to the old one in between.
+         */
+        suspend fun changePc(change: suspend () -> Unit) =
+            withContext(NonCancellable + Dispatchers.Main.immediate) {
+                turn.withLock {
+                    connection.get().leavePc()
+                    change()
+                }
+                pairedPcRepository.pairedPc.first()?.let { PcShareShortcut.publish(context, it.name) }
+                    ?: PcShareShortcut.remove(context)
+                pairingChanged()
+            }
 
         /** See [PcConnection.leave]; takes a second at most. */
         internal suspend fun leave() = connection.get().leave()

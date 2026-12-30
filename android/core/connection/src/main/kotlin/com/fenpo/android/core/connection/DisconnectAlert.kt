@@ -42,6 +42,8 @@ internal class DisconnectAlert
         /** Waits this many minutes; tests shorten it. */
         internal var wait: suspend (Int) -> Unit = ::sleep
 
+        override suspend fun leavePc() = ConnectionNotifications.cancelAway(context)
+
         override suspend fun run() {
             var wasThere = false
             combine(

@@ -1,5 +1,8 @@
 package com.fenpo.android.feature.settings
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fenpo.android.core.connection.phonefolders.PickedFolder
 import com.fenpo.android.core.connection.photos.PhotoBackupStatus
@@ -8,6 +11,8 @@ import com.fenpo.android.core.data.notifications.NotificationApp
 import com.fenpo.android.core.data.notifications.NotificationAppSettings
 import com.fenpo.android.core.data.notifications.QuietHours
 import com.fenpo.android.core.data.permissions.PhotoLibraryAccess
+import com.fenpo.android.core.designsystem.component.PcChangeDialog
+import com.fenpo.android.core.designsystem.component.PcChoice
 import com.fenpo.android.core.testing.captureScreenVariants
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,7 +42,7 @@ class SettingsScreenshotTest {
     fun disconnectAlert() =
         captureScreenVariants("settings_disconnect_alert") {
             SettingsScreen(
-                state = state.copy(pcName = "BUGRA-PC", disconnectAlertMinutes = 5),
+                state = state.copy(pcName = "BUGRA-PC", pcs = pcs.take(1), disconnectAlertMinutes = 5),
                 systemLanguageName = "Türkçe",
                 onThemeModeChange = {},
                 onLanguageChange = {},
@@ -45,6 +50,26 @@ class SettingsScreenshotTest {
                 onOpenPermissions = {},
                 showAlertDialog = true,
             )
+        }
+
+    private val pcs =
+        listOf(
+            PcChoice("a", "BUGRA-PC", inUse = true),
+            PcChoice("b", "BUGRA-LAPTOP", inUse = false),
+            PcChoice("c", "OFIS-MASAUSTU", inUse = false),
+        )
+
+    /** Only this card: the list is far down the page. */
+    @Test
+    fun severalPcs() =
+        captureScreenVariants("settings_pcs") {
+            PcList(pcs = pcs, onUse = {}, onForget = {}, onAdd = {}, modifier = Modifier.padding(16.dp))
+        }
+
+    @Test
+    fun changePc() =
+        captureScreenVariants("settings_pc_change") {
+            PcChangeDialog(pcName = "BUGRA-LAPTOP", onDismiss = {}, onChange = {})
         }
 
     @Test

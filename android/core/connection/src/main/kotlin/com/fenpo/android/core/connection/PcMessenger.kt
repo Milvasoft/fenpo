@@ -184,6 +184,8 @@ class PcMessenger
         internal fun clear() {
             sessions.value = emptyMap()
             _capabilities.value = emptySet()
+            // The next PC counts its messages from the start too.
+            synchronized(waiting) { earlyAnswers.clear() }
         }
 
         internal fun deliver(

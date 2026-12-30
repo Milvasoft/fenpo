@@ -329,7 +329,7 @@ Kod yazıldı, birim testleri var; aşağıdakilerin hiçbiri cihazda denenmedi.
 | B3 | PC masadayken 8 saat log: "PC disappeared" geliyor mu | Gelse de Wi‑Fi bağlantısı kopmaz |
 | B4 | Bluetooth adımını iptal et, eşleştirme ekranından çık | Wi‑Fi ile bağlı kalır |
 | B5 | "Yakındaki cihazlar" iznini kapat, Fenpo'yu aç, kapat, izni geri ver. Android 12 ve 17 | Açıkken Wi‑Fi (17'de belki değil), ana ekranda nedeni; izin gelince servis başlar; çökme yok |
-| B6 | Servis çalışırken aynı PC ile ve başka bir PC ile yeniden eşleş | Yeni anahtar hemen kullanılır, eski ilişki silinir |
+| B6 | Servis çalışırken aynı PC ile ve başka bir PC ile yeniden eşleş | Yeni anahtar hemen kullanılır; aynı PC’nin eski ilişkisi silinir, öbür PC’ninki durur |
 | B7 | PC'de telefonun eşleşmesini kaldır | Telefon iki yolda da "bağlı" demez, *Yeniden eşleştir* gösterir |
 | B8 | Android'in Bluetooth ayarlarında PC'yi unut | BLE denemeleri durur, onarım gösterilir, Wi‑Fi sürer. Android dönen adresle `ACTION_BOND_STATE_CHANGED` gönderiyor mu |
 | B9 | *Bu bilgisayarı unut*, sonra yeniden eşleş | Bildirim ve CDM ilişkisi gider; yeniden eşleşme çalışır |
@@ -410,6 +410,13 @@ Kod, birim testleri ve ekran görüntüleri var; hiçbiri cihazda denenmedi. Win
 | C64 | İki izni geri al, PC’den parlaklığı ve sessizi dene | Telefonda bir şey değişmez, PC izin gerektiğini söyler; sesler çalışır |
 | C65 | PC sekmesini aç, sona in; PC’de Görev Yöneticisi ile karşılaştır; sonra başka sekmeye geç | Sayılar yakındır ve 2 saniyede bir yenilenir; sekmeden çıkınca PC ölçmeyi bırakır |
 | C66 | PC’de komutlara simge ve renk ver, sırasını değiştir; telefonda PC > Komutlar | Pano aynı sıra, simge ve renkte; “önce sor” işaretli komut dokununca sorar |
+| C67 | Eşleşmiş bir telefonda Fenpo’yu bu sürüme güncelle, aç | PC yeniden eşleştirme istemeden iki yoldan da bağlanır; fotoğraf yedekleme olduğu gibi sürer, ekranlar aynıdır |
+| C68 | Ana ekrandaki artıdan ikinci PC’yi eşleştir; adın yanındaki menüden ve Ayarlar > Bilgisayarlar’dan iki PC arasında gidip gel, bir kez de Wi‑Fi kapalıyken | Birkaç saniyede seçilen PC’ye bağlanır, öbürü telefonun gittiğini görür, kod yeniden sorulmaz; kutucuk, widget ve paylaş menüsü seçilen PC’ye gider |
+| C69 | Büyük bir dosya giderken, PC’nin sesi çalarken, web kamerası ve ekran yansıtma açıkken (ayrı ayrı) öbür PC’ye geç | Aktarımda önce sorar; hepsi biter, yeni PC’de hiçbiri kendiliğinden başlamaz ve ona bir şey gitmez |
+| C70 | Fotoğraf yedeklemeyi A için aç, B’ye geç, fotoğraf çek, A’ya dön | B’de anahtar kapalıdır ve fotoğraf B’ye gitmez; A’ya dönünce A’ya gider |
+| C71 | İki PC varken kullanılanı unut, yeniden ekle, sonra kullanılmayanı unut (Android 12 ve 13+) | İlkinde öbür PC ile sürer; ikincisinde bağlantı kesilmez. Kalan PC’nin Android’deki ilişkisi durur, uzaklaşıp gelince yine bağlanır |
+| C72 | Dosya seçicide A’nın bir belgesini açık tut, B’ye geç, belgeyi kaydet | Belge B’ye gitmez; seçici B’nin klasörlerini gösterir |
+| C73 | PC’de bir klasörü telefonun bir klasörüyle eşitle; dosyayı iki tarafta sırayla değiştir (dahili depo ve SD kart) | Yeni dosya aynı adla gelir, “.fenpo-old” dosyası kalmaz |
 
 ### Sonuçlar (16 Ekim, Galaxy S10+ SM-G975F, Android 12 / API 31, One UI; PC'de S4 PeripheralSpike, MediaTek adaptör)
 
@@ -555,5 +562,6 @@ Yeni kütüphane yok. Kararlar:
 | PC’den parlaklık, zil ve alarm sesi, zil modu | Sesler ve titreşim izin istemez. Parlaklık için “sistem ayarlarını değiştirme”, sessiz için “Rahatsız Etmeyin” erişimi gerekir; ikisi de isteğe bağlıdır, Ayarlar > PC’den parlaklık ve ses sayfasında verilir ve eksik izin sayılmaz. İzin yoksa PC bunu görür. Parlaklık yüzdesi Android’in kendi çubuğundaki yerdir (HLG eğrisi), ham değer değil. Yalnız `CAPABILITY_NOTES` sunan PC’ye gönderilir: PC’nin bu iş için ayrı bir yeteneği yok |
 | PC’nin durumu (işlemci, bellek, sürücüler, pil) | PC sekmesinin sonunda, yalnız sekme ekrandayken; sekmeden çıkınca ya da ekran kapanınca PC’ye “dur” denir. 8 saniye haber gelmezse kart kaybolur, eski sayı gösterilmez. GB 1024 tabanlı: Windows’un Dosya Gezgini ile aynı sayı görünsün |
 | PC komutları bir pano | Liste yerine renkli düğmeler, bir telefonda yan yana üç; sıra, simge ve renk PC’den. PC renk seçmediyse komutun kimliğinden hesaplanır, böylece liste değişince renk değişmez. Bilinmeyen simge yerine “oynat” |
+| Birden fazla PC | Bir telefon birden fazla PC ile eşleşir, aynı anda yalnız biri kullanılır. PLAN’daki 1. açık konunun bu yarısının bu daldaki yanıtı; **ürün sahibinin onayını bekler.** Protokol değişmedi: bırakılan PC yalnız telefonun gittiğini görür. Her PC’nin listede bir numarası var; ilk PC’nin (0) kayıtları eski adlarında durur, bu yüzden eski eşleşme taşınmaz ve kaybolamaz, sonrakiler aynı adları `_1`, `_2` ekiyle kullanır. PC değiştirmek (`ConnectionStarter.changePc`) önce görüntüyü, sesi ve aktarımları bitirir, duyulmamış iptalleri, bekleyen panoyu ve PC’nin klasörlerinden kalanları siler, sonra bağlanır; süren aktarım varsa önce sorar. Duraklatılmış aktarımlar da biter (iPhone’da kendi PC’sini bekler). Fotoğraf yedekleme her PC için ayrıdır; notlar tek listedir ve hangi PC kullanılıyorsa onunla eşitlenir. Aktarım geçmişi, bildirim kuralları, hotspot ve PC’ye açılan telefon klasörleri ortaktır: PC’ye açılan klasörü eşleşmiş her PC kullanıldığı sırada görür. Dosya seçicideki belge kimliği PC’nin numarasını taşır, başka uygulamada açık kalan bir belge öbür PC’ye yazılmaz. Tek PC ile ekranlar aynı kalır. Bir PC’ye birden fazla telefon açık konu olarak durur |
 
 Erişilebilirlik açıklaması ilk açılışta kaldı: Play'in güncel kuralı doğrulanamadı.

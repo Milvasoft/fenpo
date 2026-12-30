@@ -422,6 +422,13 @@ class TransferManager
             }
         }
 
+        /** [leave], and what this PC did not hear is not for the next one. */
+        internal suspend fun leavePc() {
+            leave()
+            fetches.values.toList().forEach { it.done.complete(false) }
+            untold.clear()
+        }
+
         private suspend fun sendFiles(
             offer: TransferOffer,
             files: List<OutgoingFile>,

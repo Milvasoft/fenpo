@@ -7,7 +7,6 @@ import android.content.Intent
 import android.content.IntentSender
 import android.util.Log
 import com.fenpo.android.core.ble.GattConnection
-import com.fenpo.android.core.connection.transfer.PcShareShortcut
 import com.fenpo.android.core.data.pc.PairedPcRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.NonCancellable
@@ -66,24 +65,26 @@ class PcLinkSetup
             // Stored only now: before, the connection would reach for the PC next to this first attempt.
             pairedPcRepository.saveBleLink(associationId, address)
             // Earlier attempts and earlier pairings leave outdated associations behind.
-            attempt("drop old associations") { association.forgetAllBut(associationId, address) }
+            val paired = pairedPcRepository.pcs.first()
+            attempt("drop old associations") { association.forgetAllBut(paired) }
             attempt("observe the PC's presence") { association.observePresence(associationId, address) }
             starter.pairingChanged()
             return true
         }
 
         /**
-         * Forgets the PC on this phone: ends the links and removes the keys, the association and the
-         * share target. The PC's side and Android's Bluetooth pairing are left to the user.
+         * Forgets the PC with [id] on this phone: ends the links and removes the keys and the association.
+         * The PC's side and Android's Bluetooth pairing are left to the user.
          */
-        suspend fun forget() =
+        suspend fun forget(id: String) =
             withContext(NonCancellable) {
-                // With the pairing the connection goes, and the PC could not be told any more.
-                starter.leave()
-                pairedPcRepository.clear()
-                starter.pairingChanged()
-                attempt("remove the association") { association.forgetAllBut(null, null) }
-                PcShareShortcut.remove(context)
+                if (pairedPcRepository.pairedPc.first()?.id == id) {
+                    starter.changePc { pairedPcRepository.remove(id) }
+                } else {
+                    pairedPcRepository.remove(id)
+                }
+                val left = pairedPcRepository.pcs.first()
+                attempt("remove the association") { association.forgetAllBut(left) }
             }
 
         private suspend fun bond(address: String): Boolean {

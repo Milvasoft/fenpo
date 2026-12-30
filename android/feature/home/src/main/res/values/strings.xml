@@ -142,4 +142,5 @@
     <string name="pc_load_on_days">On for %1$d d %2$d h</string>
     <string name="pc_load_on_hours">On for %1$d h %2$d min</string>
     <string name="pc_load_on_minutes">On for %1$d min</string>
+    <string name="pc_menu_open">Show your PCs</string>
 </resources>

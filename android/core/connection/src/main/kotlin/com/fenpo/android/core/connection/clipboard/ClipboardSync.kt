@@ -122,6 +122,14 @@ class ClipboardSync
                 receiveAll()
             }
 
+        /** What waits is for the PC the user had in mind, and the previews are about that one. */
+        internal suspend fun leavePc() =
+            sendingHeld.withLock {
+                held = null
+                _fromPc.value = null
+                _toPc.value = null
+            }
+
         private suspend fun sendHeld() =
             sendingHeld.withLock {
                 val waiting = fresh() ?: return
