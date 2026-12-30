@@ -44,6 +44,15 @@ struct EnvelopeFramingTests {
             try EnvelopeFraming.frame([UInt8](repeating: 0, count: EnvelopeFraming.maxFrameLength + 1))
         }
     }
+
+    @Test
+    func aPictureMayBeLongerThanAMessage() throws {
+        let picture = [UInt8](repeating: 0, count: EnvelopeFraming.maxFrameLength + 1)
+        #expect(try EnvelopeFraming.frame(picture, limit: EnvelopeFraming.maxMediaFrameLength).count == picture.count + EnvelopeFraming.headerLength)
+        #expect(throws: EnvelopeFraming.Error.frameTooLarge(EnvelopeFraming.maxMediaFrameLength + 1)) {
+            try EnvelopeFraming.frame([UInt8](repeating: 0, count: EnvelopeFraming.maxMediaFrameLength + 1), limit: EnvelopeFraming.maxMediaFrameLength)
+        }
+    }
 }
 
 struct BLEChunkingTests {

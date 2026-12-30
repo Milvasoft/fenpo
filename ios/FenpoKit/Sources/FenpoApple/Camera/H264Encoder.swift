@@ -89,7 +89,7 @@ final class H264Encoder: @unchecked Sendable {
 
     /// The average alone lets motion after a still picture burst far above it (2 to 8.7 Mbit/s seen
     /// on the PC); no second may carry more than 1.5 times the average. At a high rate a tenth of a second is
-    /// limited too, so that a 4K key frame fits into one frame of the connection.
+    /// limited too, so that a 4K key frame does not hold up the pictures after it.
     private static func limitBursts(_ session: VTCompressionSession, bitrateKbps: Int) {
         let bytesPerSecond = bitrateKbps * 1000 / 8 * 3 / 2
         var limits = [NSNumber(value: bytesPerSecond), NSNumber(value: 1)]
