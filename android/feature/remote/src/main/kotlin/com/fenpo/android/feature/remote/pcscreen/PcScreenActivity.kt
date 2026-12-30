@@ -2,6 +2,7 @@ package com.fenpo.android.feature.remote.pcscreen
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.graphics.SurfaceTexture
 import android.os.Bundle
 import android.view.Surface
@@ -12,6 +13,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -25,7 +27,10 @@ import com.fenpo.protocol.v1.PcButton
 import com.fenpo.protocol.v1.PcClickKind
 import dagger.hilt.android.AndroidEntryPoint
 
-/** The PC's screen over the whole phone, sideways; the PC sends it only while this is in front. */
+/**
+ * The PC's screen over the whole phone, sideways; the PC sends it only while this is in front. As a second
+ * screen of the PC it lies as the phone is held.
+ */
 @AndroidEntryPoint
 class PcScreenActivity : ComponentActivity() {
     private val viewModel: PcScreenViewModel by viewModels()
@@ -33,6 +38,9 @@ class PcScreenActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(SystemBarStyle.dark(TRANSPARENT), SystemBarStyle.dark(TRANSPARENT))
         super.onCreate(savedInstanceState)
+        // Before the first picture is asked for; later the choice on the screen counts.
+        if (savedInstanceState == null) viewModel.choose(intent.getBooleanExtra(EXTRA_SECOND, false))
+        turnFor(viewModel.state.value.extra)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.getInsetsController(window, window.decorView).apply {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -41,6 +49,7 @@ class PcScreenActivity : ComponentActivity() {
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
             val haptics = LocalHapticFeedback.current
+            LaunchedEffect(state.extra) { turnFor(state.extra) }
             FenpoTheme(darkTheme = true) {
                 PcScreenView(
                     state = state,
@@ -57,8 +66,10 @@ class PcScreenActivity : ComponentActivity() {
                             key = viewModel::key,
                         ),
                     onClose = ::finish,
-                    onMonitor = viewModel::show,
+                    onMonitor = { viewModel.show(it, extra = false) },
                     onRetry = { viewModel.show() },
+                    onExtra = { viewModel.show(extra = it) },
+                    onArea = viewModel::onArea,
                 ) { modifier ->
                     AndroidView(
                         factory = { context -> TextureView(context).apply { surfaceTextureListener = textures } },
@@ -67,6 +78,11 @@ class PcScreenActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun turnFor(extra: Boolean) {
+        requestedOrientation =
+            if (extra) ActivityInfo.SCREEN_ORIENTATION_FULL_USER else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
     }
 
     override fun onStart() {
@@ -110,6 +126,12 @@ class PcScreenActivity : ComponentActivity() {
     companion object {
         private const val TRANSPARENT = 0
 
-        fun intent(context: Context): Intent = Intent(context, PcScreenActivity::class.java)
+        private const val EXTRA_SECOND = "second"
+
+        /** @param second As a screen of its own beside the PC's. */
+        fun intent(
+            context: Context,
+            second: Boolean = false,
+        ): Intent = Intent(context, PcScreenActivity::class.java).putExtra(EXTRA_SECOND, second)
     }
 }

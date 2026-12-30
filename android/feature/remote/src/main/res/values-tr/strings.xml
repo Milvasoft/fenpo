@@ -66,4 +66,8 @@
     <string name="pad_down">Aşağı</string>
     <string name="pad_left">Sol</string>
     <string name="pad_right">Sağ</string>
+    <string name="pc_screen_own">PC’nin ekranı</string>
+    <string name="pc_screen_extra">İkinci ekran</string>
+    <string name="pc_screen_extra_opening">Telefon ikinci ekran olarak ekleniyor</string>
+    <string name="pc_screen_no_extra">PC ikinci ekranı ekleyemedi. Yeniden deneyebilir ya da PC’nin kendi ekranına bakabilirsin.</string>
 </resources>

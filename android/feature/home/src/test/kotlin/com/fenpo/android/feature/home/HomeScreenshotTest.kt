@@ -263,6 +263,7 @@ class HomeScreenshotTest {
                     PcTabState(
                         sound = PcSoundState.OFF,
                         screen = true,
+                        extra = true,
                         notes = true,
                         pad = true,
                         mic = PhoneMicState(),

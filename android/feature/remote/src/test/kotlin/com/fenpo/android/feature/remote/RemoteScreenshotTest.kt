@@ -108,4 +108,16 @@ class RemoteScreenshotTest {
     @Test
     @Config(qualifiers = "w892dp-h412dp-land")
     fun pcScreenNotAllowed() = pcScreen("pc_screen_not_allowed", PcScreenUiState(phase = PcScreenPhase.NOT_ALLOWED))
+
+    private val second = PcScreenUiState(PcScreenPhase.SHOWING, 720, 1600, extra = true, extraOffered = true)
+
+    @Test
+    fun secondScreen() = pcScreen("pc_second_screen", second)
+
+    @Test
+    @Config(qualifiers = "w892dp-h412dp-land")
+    fun pcScreenWithAChoice() = pcScreen("pc_screen_choice", showing.copy(monitors = emptyList(), extraOffered = true))
+
+    @Test
+    fun secondScreenFailed() = pcScreen("pc_second_screen_failed", second.copy(phase = PcScreenPhase.NO_EXTRA))
 }

@@ -58,7 +58,7 @@ enum class IconTone(
                 FenpoIcons.Game,
                 -> LEAF
 
-                FenpoIcons.Bluetooth, FenpoIcons.Wifi, FenpoIcons.Globe, FenpoIcons.Pc -> SKY
+                FenpoIcons.Bluetooth, FenpoIcons.Wifi, FenpoIcons.Globe, FenpoIcons.Pc, FenpoIcons.Screens -> SKY
 
                 FenpoIcons.Folder, FenpoIcons.DoNotDisturb, FenpoIcons.Sun, FenpoIcons.Paste, FenpoIcons.Next -> DUSK
 

@@ -66,4 +66,8 @@
     <string name="pad_down">Down</string>
     <string name="pad_left">Left</string>
     <string name="pad_right">Right</string>
+    <string name="pc_screen_own">This PC’s screen</string>
+    <string name="pc_screen_extra">Second screen</string>
+    <string name="pc_screen_extra_opening">Adding this phone as a second screen</string>
+    <string name="pc_screen_no_extra">Your PC could not add a second screen. You can try again, or look at the PC’s own screen.</string>
 </resources>

@@ -64,6 +64,7 @@ fun PcRoute(
     modifier: Modifier = Modifier,
     onOpenTouchpad: () -> Unit = {},
     onOpenPcScreen: () -> Unit = {},
+    onOpenSecondScreen: () -> Unit = {},
     onOpenPresenter: () -> Unit = {},
     onOpenPad: () -> Unit = {},
     onOpenPermissions: () -> Unit = {},
@@ -112,6 +113,7 @@ fun PcRoute(
         micActions = pcViewModel.micActions,
         onOpenTouchpad = onOpenTouchpad,
         onOpenPcScreen = onOpenPcScreen,
+        onOpenSecondScreen = onOpenSecondScreen,
         onOpenPresenter = onOpenPresenter,
         onOpenPad = onOpenPad,
         onOpenPermissions = onOpenPermissions,
@@ -152,6 +154,7 @@ fun PcScreen(
     micActions: PhoneMicActions = PhoneMicActions(),
     onOpenTouchpad: () -> Unit = {},
     onOpenPcScreen: () -> Unit = {},
+    onOpenSecondScreen: () -> Unit = {},
     onOpenPresenter: () -> Unit = {},
     onOpenPad: () -> Unit = {},
     onOpenPermissions: () -> Unit = {},
@@ -219,6 +222,15 @@ fun PcScreen(
                             R.string.pc_screen,
                             R.string.pc_screen_summary,
                             onClick = onOpenPcScreen,
+                        )
+                    }
+                    if (tab.extra) {
+                        RowDivider()
+                        ActionRow(
+                            FenpoIcons.Screens,
+                            R.string.pc_second_screen,
+                            R.string.pc_second_screen_summary,
+                            onClick = onOpenSecondScreen,
                         )
                     }
                     val sound = tab.sound ?: lastSound

@@ -72,6 +72,8 @@ object FenpoIcons {
 
     @DrawableRes val Message = R.drawable.ic_msg
 
+    @DrawableRes val Screens = R.drawable.ic_screens
+
     @DrawableRes val Microphone = R.drawable.ic_mic
 
     @DrawableRes val Open = R.drawable.ic_open

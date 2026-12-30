@@ -1,5 +1,6 @@
 package com.fenpo.android.feature.remote.pcscreen
 
+import android.os.SystemClock
 import android.util.Log
 import android.view.Surface
 import androidx.lifecycle.ViewModel
@@ -33,12 +34,16 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
 
 /** Where the PC's screen on the phone stands. */
 enum class PcScreenPhase {
@@ -57,6 +62,9 @@ enum class PcScreenPhase {
 
     /** No Wi-Fi path to the PC. */
     NO_WIFI,
+
+    /** The PC cannot add a screen for this phone; its own ones can still be shown. */
+    NO_EXTRA,
 }
 
 /** One of the PC's monitors as the phone lists it; [name] may be empty. */
@@ -71,6 +79,8 @@ data class MonitorChoice(
  * @property width Size of the picture as the PC sends it; 0 until known.
  * @property monitor Number of the shown monitor.
  * @property canControl The PC takes this phone's touches and typing.
+ * @property extra The phone is a screen of its own beside the PC's (or is to become one).
+ * @property extraOffered The PC can add such a screen.
  */
 data class PcScreenUiState(
     val phase: PcScreenPhase = PcScreenPhase.CONNECTING,
@@ -79,6 +89,8 @@ data class PcScreenUiState(
     val monitors: List<MonitorChoice> = emptyList(),
     val monitor: Int = 0,
     val canControl: Boolean = true,
+    val extra: Boolean = false,
+    val extraOffered: Boolean = false,
 )
 
 /** The PC's screen (pc_screen.proto): asks for it, plays the stream and sends touches back. */
@@ -98,65 +110,116 @@ class PcScreenViewModel
         private var player: VideoPlayer? = null
         private var surface: Surface? = null
 
+        /** The phone's own drawing area as it is held, and the one the added screen was asked for with. */
+        private var area: ScreenArea? = null
+        private var asked: ScreenArea? = null
+        private var areaSince = 0L
+        private var turning: Job? = null
+
         init {
             viewModelScope.launch {
                 messenger.incoming.collect { envelope ->
                     val status = (envelope.body as? Envelope.Body.PcScreenStatus)?.value ?: return@collect
-                    if (status.state != PcScreenState.PC_SCREEN_STATE_STREAMING) ended(phaseOf(status.state))
+                    if (status.state != PcScreenState.PC_SCREEN_STATE_STREAMING) {
+                        val opening = _state.value.phase == PcScreenPhase.CONNECTING
+                        ended(phaseOf(status.state, _state.value.extra && opening))
+                    }
                 }
             }
             viewModelScope.launch {
                 messenger.capabilities.collect { offered ->
-                    _state.update { it.copy(canControl = Capability.CAPABILITY_PC_INPUT in offered) }
+                    _state.update {
+                        it.copy(
+                            canControl = Capability.CAPABILITY_PC_INPUT in offered,
+                            extraOffered = Capability.CAPABILITY_EXTRA_SCREEN in offered,
+                        )
+                    }
                 }
             }
         }
 
-        /** Shows [monitor], or the one before when 0; also after an end, and to change the monitor. */
-        fun show(monitor: Int = 0) {
+        /** What the first [show] is for. */
+        fun choose(extra: Boolean) = _state.update { it.copy(extra = extra) }
+
+        /**
+         * Shows [monitor], or the one before when 0; also after an end, and to change the monitor.
+         *
+         * @param extra Adds a screen for this phone and shows that one.
+         */
+        fun show(
+            monitor: Int = 0,
+            extra: Boolean = _state.value.extra,
+        ) {
+            turning?.cancel()
+            // The page turns with the phone as a second screen and not otherwise, so its size may change now.
+            if (extra != _state.value.extra) areaSince = SystemClock.elapsedRealtime()
             val number = if (monitor > 0) monitor else _state.value.monitor
             val before = job
             receiver?.close()
             job =
                 viewModelScope.launch {
                     before?.cancelAndJoin()
-                    _state.update { it.copy(phase = PcScreenPhase.CONNECTING) }
-                    val phase = stream(number)
+                    _state.update { it.copy(phase = PcScreenPhase.CONNECTING, extra = extra) }
+                    val phase = if (extra) streamExtra() else stream(startOf(MAX_SIDE, MAX_SIDE, monitor = number))
                     // What the PC said about the end counts, not that the connection went with it.
                     _state.update { if (it.phase in RUNNING) it.copy(phase = phase) else it }
                 }
         }
 
-        private suspend fun stream(monitor: Int): PcScreenPhase {
+        /** The phone was laid out, or turned: an added screen has the shape of the phone. */
+        fun onArea(
+            width: Int,
+            height: Int,
+        ) {
+            area = ScreenArea.of(width, height) ?: return
+            areaSince = SystemClock.elapsedRealtime()
+            turning?.cancel()
+            turning =
+                viewModelScope.launch {
+                    // Turning goes through sizes in between; each new one is a new screen for Windows.
+                    delay(TURN_RESTS)
+                    val now = _state.first { it.phase != PcScreenPhase.CONNECTING }
+                    if (now.extra && now.phase == PcScreenPhase.SHOWING && area != asked) show()
+                }
+        }
+
+        private suspend fun streamExtra(): PcScreenPhase {
             if (!messenger.wifiOpen) return PcScreenPhase.NO_WIFI
-            val start =
-                PcScreenStart(
-                    max =
-                        VideoFormat(
-                            codec = VideoCodec.VIDEO_CODEC_H264,
-                            width = MAX_SIDE,
-                            height = MAX_SIDE,
-                            fps = MAX_FPS,
-                            bitrate_kbps = MAX_KBPS,
-                        ),
-                    monitor = monitor,
-                )
+            if (Capability.CAPABILITY_EXTRA_SCREEN !in messenger.capabilities.value) return PcScreenPhase.NO_EXTRA
+            // The first start comes before the first layout, and the page may still turn.
+            val size =
+                withTimeoutOrNull(LAYOUT_TAKES) {
+                    while (area == null || SystemClock.elapsedRealtime() - areaSince < TURN_RESTS) delay(LAYOUT_LOOK)
+                    area
+                } ?: return PcScreenPhase.FAILED
+            asked = size
+            return stream(startOf(size.width, size.height, extra = true))
+        }
+
+        private suspend fun stream(start: PcScreenStart): PcScreenPhase {
+            if (!messenger.wifiOpen) return PcScreenPhase.NO_WIFI
             val answer = messenger.request(Envelope.Body.PcScreenStart(start), Capability.CAPABILITY_PC_SCREEN)
             if (answer == null) {
                 // The PC takes the feature back as soon as its user turns it off.
                 val offered = Capability.CAPABILITY_PC_SCREEN in messenger.capabilities.value
-                return if (offered || !messenger.connected) PcScreenPhase.FAILED else PcScreenPhase.NOT_ALLOWED
+                return when {
+                    !messenger.connected -> PcScreenPhase.FAILED
+                    !offered -> PcScreenPhase.NOT_ALLOWED
+                    else -> phaseOf(PcScreenState.PC_SCREEN_STATE_FAILED, start.extra)
+                }
             }
-            val status = (answer.body as? Envelope.Body.PcScreenStatus)?.value ?: return PcScreenPhase.FAILED
-            if (status.state != PcScreenState.PC_SCREEN_STATE_STREAMING) return phaseOf(status.state)
+            val failed = phaseOf(PcScreenState.PC_SCREEN_STATE_FAILED, start.extra)
+            val status = (answer.body as? Envelope.Body.PcScreenStatus)?.value ?: return failed
+            if (status.state != PcScreenState.PC_SCREEN_STATE_STREAMING) return phaseOf(status.state, start.extra)
             val video = status.video
-            if (video == null || !video.usable() || status.stream_id.isBlank()) return PcScreenPhase.FAILED
+            if (video == null || !video.usable() || status.stream_id.isBlank()) return failed
             _state.update {
                 it.copy(
                     width = video.width,
                     height = video.height,
-                    monitors = monitorsOf(status),
-                    monitor = status.monitor.coerceAtLeast(0),
+                    // The PC's own monitors stay as they were, for the way back to them.
+                    monitors = if (start.extra) it.monitors else monitorsOf(status),
+                    monitor = if (start.extra) it.monitor else status.monitor.coerceAtLeast(0),
                 )
             }
             return play(status.stream_id, video)
@@ -204,6 +267,7 @@ class PcScreenViewModel
 
         /** The viewer is no longer looked at: the PC stops at once. */
         fun hide() {
+            turning?.cancel()
             job?.cancel()
             job = null
             receiver?.close()
@@ -244,18 +308,43 @@ class PcScreenViewModel
             private const val MAX_SIDE = 1920
             private const val MIN_SIDE = 16
             private const val MAX_FPS = 30
+            private const val TURN_RESTS = 500L
+            private val LAYOUT_TAKES = 3.seconds
+            private const val LAYOUT_LOOK = 20L
             private const val MAX_KBPS = 8000
             private const val MAX_MONITORS = 16
             private const val MAX_NAME = 40
             private const val NOTCH_PX = 40f
             private val RUNNING = setOf(PcScreenPhase.CONNECTING, PcScreenPhase.SHOWING)
 
-            fun phaseOf(state: PcScreenState): PcScreenPhase =
+            fun startOf(
+                width: Int,
+                height: Int,
+                monitor: Int = 0,
+                extra: Boolean = false,
+            ) = PcScreenStart(
+                max =
+                    VideoFormat(
+                        codec = VideoCodec.VIDEO_CODEC_H264,
+                        width = width,
+                        height = height,
+                        fps = MAX_FPS,
+                        bitrate_kbps = MAX_KBPS,
+                    ),
+                monitor = monitor,
+                extra = extra,
+            )
+
+            /** @param extra An added screen was asked for and has not come yet. */
+            fun phaseOf(
+                state: PcScreenState,
+                extra: Boolean = false,
+            ): PcScreenPhase =
                 when (state) {
                     PcScreenState.PC_SCREEN_STATE_LOCKED -> PcScreenPhase.LOCKED
                     PcScreenState.PC_SCREEN_STATE_NOT_ALLOWED -> PcScreenPhase.NOT_ALLOWED
                     PcScreenState.PC_SCREEN_STATE_STOPPED -> PcScreenPhase.ENDED
-                    else -> PcScreenPhase.FAILED
+                    else -> if (extra) PcScreenPhase.NO_EXTRA else PcScreenPhase.FAILED
                 }
 
             /** A size this phone can be asked to decode, whatever the PC says. */

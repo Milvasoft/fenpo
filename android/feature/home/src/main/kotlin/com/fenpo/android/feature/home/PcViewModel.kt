@@ -34,6 +34,7 @@ import javax.inject.Inject
  * @property media The PC's player, or `null` when nothing plays there or the PC does not report it.
  * @property notes The PC keeps notes too, or there are some on the phone.
  * @property screen The PC lets this phone look at its screen.
+ * @property extra The PC can add a screen of its own for this phone.
  * @property pad The PC takes this phone as a game controller.
  * @property mic This phone as the PC's microphone, or `null` while that cannot be.
  * @property rawMic Its sound goes as it is, for music.
@@ -43,6 +44,7 @@ data class PcTabState(
     val media: MediaState? = null,
     val sound: PcSoundState? = null,
     val screen: Boolean = false,
+    val extra: Boolean = false,
     val notes: Boolean = false,
     val pad: Boolean = false,
     val mic: PhoneMicState? = null,
@@ -67,7 +69,12 @@ class PcViewModel
         val state: StateFlow<PcTabState> =
             combine(mediaBridge.pcMedia, sound(), screen(), notes(), pad(), ::tabState)
                 .combine(microphone()) { tab, (mic, raw) -> tab.copy(mic = mic, rawMic = raw) }
-                .stateIn(
+                .combine(onWifi(Capability.CAPABILITY_EXTRA_SCREEN)) { tab, extra ->
+                    tab.copy(
+                        extra =
+                            extra && tab.screen,
+                    )
+                }.stateIn(
                     viewModelScope,
                     SharingStarted.WhileSubscribed(5_000),
                     tabState(mediaBridge.pcMedia.value, null, false, false, false),

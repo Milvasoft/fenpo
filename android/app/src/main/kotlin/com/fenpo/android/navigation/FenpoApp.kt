@@ -202,6 +202,9 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                                 onPair = { backStack.add(ScannerKey) },
                                 onOpenTouchpad = { backStack.add(TouchpadKey) },
                                 onOpenPcScreen = { context.startActivity(PcScreenActivity.intent(context)) },
+                                onOpenSecondScreen = {
+                                    context.startActivity(PcScreenActivity.intent(context, second = true))
+                                },
                                 onOpenPresenter = { backStack.add(PresenterKey) },
                                 onOpenPad = { context.startActivity(PadActivity.intent(context)) },
                                 onOpenPermissions = { backStack.add(PermissionsKey) },

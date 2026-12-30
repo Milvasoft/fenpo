@@ -24,6 +24,13 @@ class PcScreenStatusTest {
     }
 
     @Test
+    fun aSecondScreenThatDoesNotComeHasItsOwnWords() {
+        assertEquals(PcScreenPhase.NO_EXTRA, phaseOf(PcScreenState.PC_SCREEN_STATE_FAILED, extra = true))
+        assertEquals(PcScreenPhase.LOCKED, phaseOf(PcScreenState.PC_SCREEN_STATE_LOCKED, extra = true))
+        assertEquals(PcScreenPhase.NOT_ALLOWED, phaseOf(PcScreenState.PC_SCREEN_STATE_NOT_ALLOWED, extra = true))
+    }
+
+    @Test
     fun onlySizesInReasonAreDecoded() {
         assertTrue(VideoFormat(width = 1920, height = 1080).usable())
         assertTrue(VideoFormat(width = 1080, height = 1920).usable())

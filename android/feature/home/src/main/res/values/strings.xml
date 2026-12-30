@@ -160,4 +160,6 @@
     <string name="pc_mic_no_cable">Your PC has no virtual cable yet, so its apps cannot hear you. Fenpo on your PC says how to get one.</string>
     <string name="pc_mic_raw">Raw sound</string>
     <string name="pc_mic_raw_summary">For music: without echo and noise suppression</string>
+    <string name="pc_second_screen">Second screen</string>
+    <string name="pc_second_screen_summary">Give your PC one more screen</string>
 </resources>

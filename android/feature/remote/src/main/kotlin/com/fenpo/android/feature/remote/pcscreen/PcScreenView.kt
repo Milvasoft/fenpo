@@ -86,6 +86,8 @@ class PcScreenActions(
  * right, or drags when it moves on; two fingers scroll or, spread, enlarge, and one moves the enlarged
  * picture. The buttons fade to a small handle.
  *
+ * @param onExtra Makes the phone a screen of its own beside the PC's, or shows the PC's own again.
+ * @param onArea The size of the whole view in pixels, whenever it changes; the keyboard does not count.
  * @param picture The surface the PC's picture is drawn on.
  */
 @Composable
@@ -97,6 +99,8 @@ fun PcScreenView(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     startWithKeyboard: Boolean = false,
+    onExtra: (Boolean) -> Unit = {},
+    onArea: (Int, Int) -> Unit = { _, _ -> },
     picture: @Composable (Modifier) -> Unit,
 ) {
     var typing by rememberSaveable { mutableStateOf(startWithKeyboard) }
@@ -107,7 +111,13 @@ fun PcScreenView(
             controls = false
         }
     }
-    Column(modifier.fillMaxSize().background(Color.Black).imePadding()) {
+    Column(
+        modifier
+            .fillMaxSize()
+            .onSizeChanged { onArea(it.width, it.height) }
+            .background(Color.Black)
+            .imePadding(),
+    ) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (state.width > 0) Picture(state, actions, picture)
             if (state.phase == PcScreenPhase.SHOWING) {
@@ -117,10 +127,11 @@ fun PcScreenView(
                     onShow = { controls = true },
                     onClose = onClose,
                     onMonitor = onMonitor,
+                    onExtra = onExtra,
                     onKeyboard = { typing = !typing },
                 )
             } else {
-                Notice(state.phase, onRetry, onClose)
+                Notice(state, onRetry, onClose, onOwn = { onExtra(false) })
             }
         }
         if (typing && state.canControl && state.phase == PcScreenPhase.SHOWING) {
@@ -145,8 +156,16 @@ private fun Picture(
             Modifier
                 .fillMaxSize()
                 .clipToBounds()
-                .onSizeChanged { view = view.inView(it.width.toFloat(), it.height.toFloat()) }
-                .pointerInput(state.width, state.height) {
+                .onSizeChanged {
+                    // A screen made for this phone reaches every edge.
+                    val fills = state.extra && ScreenArea.alike(state.width, state.height, it.width, it.height)
+                    val seen =
+                        view.copy(
+                            pictureWidth = if (fills) it.width.toFloat() else state.width.toFloat(),
+                            pictureHeight = if (fills) it.height.toFloat() else state.height.toFloat(),
+                        )
+                    view = seen.inView(it.width.toFloat(), it.height.toFloat())
+                }.pointerInput(state.width, state.height) {
                     touches({ view }, { view = it }, { control }, actions)
                 },
         contentAlignment = Alignment.Center,
@@ -172,6 +191,7 @@ private fun BoxScope.Controls(
     onShow: () -> Unit,
     onClose: () -> Unit,
     onMonitor: (Int) -> Unit,
+    onExtra: (Boolean) -> Unit,
     onKeyboard: () -> Unit,
 ) {
     val show = stringResource(R.string.pc_screen_controls)
@@ -213,7 +233,7 @@ private fun BoxScope.Controls(
             FilledTonalIconButton(onClick = onClose) {
                 Icon(painterResource(FenpoIcons.Back), stringResource(R.string.pc_screen_close))
             }
-            if (state.monitors.size > 1) Monitors(state, onMonitor)
+            if (state.monitors.size > 1 || state.extraOffered || state.extra) Screens(state, onMonitor, onExtra)
             if (state.canControl) {
                 FilledTonalIconButton(onClick = onKeyboard) {
                     Icon(painterResource(FenpoIcons.Keyboard), stringResource(R.string.pc_screen_keyboard))
@@ -223,24 +243,50 @@ private fun BoxScope.Controls(
     }
 }
 
+/** Which of the PC's screens is shown, or the added one. */
 @Composable
-private fun Monitors(
+private fun Screens(
     state: PcScreenUiState,
     onMonitor: (Int) -> Unit,
+    onExtra: (Boolean) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
     Box {
         TextButton(onClick = { open = true }) {
-            Text(stringResource(R.string.pc_screen_monitor, state.monitor))
+            Text(
+                when {
+                    state.extra -> stringResource(R.string.pc_screen_extra)
+                    state.monitors.size > 1 -> stringResource(R.string.pc_screen_monitor, state.monitor)
+                    else -> stringResource(R.string.pc_screen_own)
+                },
+            )
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            state.monitors.forEach { monitor ->
+            if (state.monitors.size <= 1) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.pc_screen_own)) },
+                    onClick = {
+                        open = false
+                        if (state.extra) onExtra(false)
+                    },
+                )
+            }
+            state.monitors.takeIf { it.size > 1 }.orEmpty().forEach { monitor ->
                 val number = stringResource(R.string.pc_screen_monitor, monitor.number)
                 DropdownMenuItem(
                     text = { Text(if (monitor.name.isEmpty()) number else "$number · ${monitor.name}") },
                     onClick = {
                         open = false
-                        if (monitor.number != state.monitor) onMonitor(monitor.number)
+                        if (state.extra || monitor.number != state.monitor) onMonitor(monitor.number)
+                    },
+                )
+            }
+            if (state.extraOffered || state.extra) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.pc_screen_extra)) },
+                    onClick = {
+                        open = false
+                        if (!state.extra) onExtra(true)
                     },
                 )
             }
@@ -251,18 +297,41 @@ private fun Monitors(
 /** What is wrong, in words that say what to do, or that it is on its way. */
 @Composable
 private fun Notice(
-    phase: PcScreenPhase,
+    state: PcScreenUiState,
     onRetry: () -> Unit,
     onClose: () -> Unit,
+    onOwn: () -> Unit,
 ) {
+    val phase = state.phase
     val text =
         when (phase) {
-            PcScreenPhase.CONNECTING, PcScreenPhase.SHOWING -> R.string.pc_screen_connecting
-            PcScreenPhase.LOCKED -> R.string.pc_screen_locked
-            PcScreenPhase.NOT_ALLOWED -> R.string.pc_screen_not_allowed
-            PcScreenPhase.ENDED -> R.string.pc_screen_ended
-            PcScreenPhase.FAILED -> R.string.pc_screen_failed
-            PcScreenPhase.NO_WIFI -> R.string.pc_screen_no_wifi
+            PcScreenPhase.CONNECTING, PcScreenPhase.SHOWING -> {
+                if (state.extra) R.string.pc_screen_extra_opening else R.string.pc_screen_connecting
+            }
+
+            PcScreenPhase.NO_EXTRA -> {
+                R.string.pc_screen_no_extra
+            }
+
+            PcScreenPhase.LOCKED -> {
+                R.string.pc_screen_locked
+            }
+
+            PcScreenPhase.NOT_ALLOWED -> {
+                R.string.pc_screen_not_allowed
+            }
+
+            PcScreenPhase.ENDED -> {
+                R.string.pc_screen_ended
+            }
+
+            PcScreenPhase.FAILED -> {
+                R.string.pc_screen_failed
+            }
+
+            PcScreenPhase.NO_WIFI -> {
+                R.string.pc_screen_no_wifi
+            }
         }
     val connecting = phase == PcScreenPhase.CONNECTING
     FullScreenNotice(
@@ -270,6 +339,12 @@ private fun Notice(
         onClose = onClose,
         busy = connecting,
         main = if (connecting) null else NoticeAction(stringResource(R.string.pc_screen_retry), onRetry),
+        other =
+            if (phase == PcScreenPhase.NO_EXTRA) {
+                NoticeAction(stringResource(R.string.pc_screen_own), onOwn)
+            } else {
+                null
+            },
     )
 }
 
