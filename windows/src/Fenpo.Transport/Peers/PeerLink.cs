@@ -28,6 +28,7 @@ public sealed class PeerLink(ControlServer server, PcCertificate certificate, Pc
     private static readonly TimeSpan _connectWithin = TimeSpan.FromSeconds(4);
     private static readonly TimeSpan _answerWithin = TimeSpan.FromSeconds(8);
     private static readonly TimeSpan _pairWithin = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan _refusalReadWithin = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan _firstRetry = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan _lastRetry = TimeSpan.FromSeconds(60);
 
@@ -444,6 +445,16 @@ public sealed class PeerLink(ControlServer server, PcCertificate certificate, Pc
 
                 // Until the other side has read the answer.
                 await Task.Delay(TimeSpan.FromMilliseconds(200), CancellationToken.None);
+            }
+            else if (!ours)
+            {
+                // Closing with their answer unread resets the connection, and this one's no is lost with it. They close once they have it.
+                limit.CancelAfter(_refusalReadWithin);
+
+                while (await theirs is not null)
+                {
+                    theirs = EnvelopeFraming.ReadAsync(stream, limit.Token);
+                }
             }
         }
         catch (Exception exception) when (IsBroken(exception))
