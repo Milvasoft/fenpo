@@ -53,7 +53,7 @@ public sealed partial class PcInputService(PhoneChannel channel, ISettingsStore 
         {
             if (message.Envelope.BodyCase == Envelope.BodyOneofCase.PcInput)
             {
-                Handle(message.Envelope.PcInput);
+                Handle(message.Envelope.PcInput, message.Device.Name);
             }
         };
 
@@ -116,11 +116,17 @@ public sealed partial class PcInputService(PhoneChannel channel, ISettingsStore 
     [LibraryImport("kernel32.dll")]
     private static partial uint SetThreadExecutionState(uint flags);
 
-    private void Handle(PcInput input)
+    private void Handle(PcInput input, string phone)
     {
-        // Off by default: a phone may only drive the keyboard and mouse once the user allowed it (FNP-WIN-05).
+        // A phone may only drive the keyboard and mouse once the user allowed it (FNP-WIN-05). What it does before that
+        // brings the question up instead of being lost without a word.
         if (!_settings.Current.PcInputEnabled)
         {
+            if (input.ActionCase is not (PcInput.ActionOneofCase.None or PcInput.ActionOneofCase.KeepAwake) && _settings.Current.IsOn(AppPart.Control) && !NativeMethods.IsLocked())
+            {
+                _ = _permission.AskForInputAsync(phone);
+            }
+
             return;
         }
 

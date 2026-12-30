@@ -352,10 +352,25 @@
     <value>Удалённое управление</value>
   </data>
   <data name="Control_Screen.Text" xml:space="preserve">
-    <value>Разрешить смотреть мой экран с телефона</value>
+    <value>Управление с телефона</value>
   </data>
   <data name="Control_ScreenHint.Text" xml:space="preserve">
     <value>Если включено, сопряжённый телефон видит экран и управляет им касаниями. Пока кто-то смотрит, сверху остаётся полоска. Когда ПК заблокирован, ничего не показывается.</value>
+  </data>
+  <data name="Control_ScreenMode.Text" xml:space="preserve">
+    <value>Что может телефон</value>
+  </data>
+  <data name="Control_ScreenModeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Что может телефон</value>
+  </data>
+  <data name="Control_ScreenMode_Use.Content" xml:space="preserve">
+    <value>Видеть и управлять</value>
+  </data>
+  <data name="Control_ScreenMode_Watch.Content" xml:space="preserve">
+    <value>Только смотреть</value>
+  </data>
+  <data name="Control_ScreenMode_Input.Content" xml:space="preserve">
+    <value>Только мышь и клавиатура</value>
   </data>
   <data name="Control_Watching" xml:space="preserve">
     <value>{0}: идёт просмотр этого экрана</value>
@@ -442,7 +457,7 @@
     <value>Воспроизводить звук телефона на ПК</value>
   </data>
   <data name="Control_ScreenToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Разрешить смотреть мой экран с телефона</value>
+    <value>Управление с телефона</value>
   </data>
   <data name="Control_SideBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Где телефон</value>
@@ -1399,15 +1414,6 @@
   </data>
   <data name="Settings_MediaToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Управление медиа</value>
-  </data>
-  <data name="Settings_PcInput.Text" xml:space="preserve">
-    <value>Принимать клавиатуру и мышь с телефона</value>
-  </data>
-  <data name="Settings_PcInputHint.Text" xml:space="preserve">
-    <value>Телефон может двигать указатель и печатать на этом ПК.</value>
-  </data>
-  <data name="Settings_PcInputToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Принимать клавиатуру и мышь с телефона</value>
   </data>
   <data name="Settings_NoDevice" xml:space="preserve">
     <value>Нет сопряжённых телефонов</value>

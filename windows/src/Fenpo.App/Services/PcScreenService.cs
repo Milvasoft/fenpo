@@ -236,6 +236,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
 
     private async Task BeginAsync(ChannelMessage message)
     {
+        _permission.Renew();
         var asked = CanAsk();
 
         if (asked && !await AskAsync(message))

@@ -73,7 +73,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         RingForCalls = current.RingForCalls;
         ShareClipboard = current.ShareClipboard;
         MediaControl = current.MediaControl;
-        PcInputEnabled = current.PcInputEnabled;
         TellsOpenPage = current.TellsOpenPage;
         ProximityLock = current.ProximityLock;
         FocusSync = current.FocusSync;
@@ -252,12 +251,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool MediaControl { get; set; }
 
-    /// <summary>
-    /// Gets or sets a value indicating whether a paired phone may move the pointer and type on this PC (off by default).
-    /// </summary>
-    [ObservableProperty]
-    public partial bool PcInputEnabled { get; set; }
-
     /// <summary>Gets or sets a value indicating whether the phone may ask which page is open here.</summary>
     [ObservableProperty]
     public partial bool TellsOpenPage { get; set; }
@@ -317,8 +310,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     partial void OnMediaControlChanged(bool value) => _settings.Update(s => s with { MediaControl = value });
 
     partial void OnTellsOpenPageChanged(bool value) => _settings.Update(s => s with { TellsOpenPage = value });
-
-    partial void OnPcInputEnabledChanged(bool value) => _settings.Update(s => s with { PcInputEnabled = value });
 
     partial void OnProximityLockChanged(bool value)
     {

@@ -352,10 +352,25 @@
     <value>Remote control</value>
   </data>
   <data name="Control_Screen.Text" xml:space="preserve">
-    <value>Let the phone look at my screen</value>
+    <value>Control from the phone</value>
   </data>
   <data name="Control_ScreenHint.Text" xml:space="preserve">
     <value>When on, your paired phone sees the screen and uses it by touch. A line stays on top while someone looks. Nothing is shown while the PC is locked.</value>
+  </data>
+  <data name="Control_ScreenMode.Text" xml:space="preserve">
+    <value>What the phone may do</value>
+  </data>
+  <data name="Control_ScreenModeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>What the phone may do</value>
+  </data>
+  <data name="Control_ScreenMode_Use.Content" xml:space="preserve">
+    <value>See and use</value>
+  </data>
+  <data name="Control_ScreenMode_Watch.Content" xml:space="preserve">
+    <value>Only watch</value>
+  </data>
+  <data name="Control_ScreenMode_Input.Content" xml:space="preserve">
+    <value>Only mouse and keyboard</value>
   </data>
   <data name="Control_Watching" xml:space="preserve">
     <value>{0} is looking at this screen</value>
@@ -442,7 +457,7 @@
     <value>Play the phone's sound on the PC</value>
   </data>
   <data name="Control_ScreenToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Let the phone look at my screen</value>
+    <value>Control from the phone</value>
   </data>
   <data name="Control_SideBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Where the phone is</value>
@@ -1399,15 +1414,6 @@
   </data>
   <data name="Settings_MediaToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Media control</value>
-  </data>
-  <data name="Settings_PcInput.Text" xml:space="preserve">
-    <value>Accept keyboard and mouse from the phone</value>
-  </data>
-  <data name="Settings_PcInputHint.Text" xml:space="preserve">
-    <value>The phone can move the pointer and type on this PC.</value>
-  </data>
-  <data name="Settings_PcInputToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Accept keyboard and mouse from the phone</value>
   </data>
   <data name="Settings_NoDevice" xml:space="preserve">
     <value>No paired phone</value>

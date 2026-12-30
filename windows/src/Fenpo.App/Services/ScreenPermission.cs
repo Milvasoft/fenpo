@@ -7,8 +7,7 @@ using Microsoft.Windows.AppNotifications.Builder;
 namespace Fenpo.App.Services;
 
 /// <summary>
-/// Asks this PC's user with a Windows notification whether a phone may see and use the screen, and turns the setting on
-/// when they say yes.
+/// Asks this PC's user with a Windows notification whether a phone may see and use the screen. One yes allows both.
 /// </summary>
 public sealed class ScreenPermission
 {
@@ -23,6 +22,8 @@ public sealed class ScreenPermission
     private readonly LocalizationService _localization;
     private readonly ILogger<ScreenPermission> _logger;
     private readonly ScreenQuestion _question = new(TimeProvider.System);
+    private volatile bool _forInput;
+    private volatile bool _inputRefused;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ScreenPermission"/> class.
@@ -41,7 +42,7 @@ public sealed class ScreenPermission
         // Turned on in Fenpo's own window while the question stands: that is a yes too.
         settings.Changed += (sender, current) =>
         {
-            if (current.PcScreenOnPhone)
+            if (IsAllowed(current))
             {
                 _question.Allow();
             }
@@ -54,16 +55,38 @@ public sealed class ScreenPermission
     public bool IsAsking => _question.IsOpen;
 
     /// <summary>
+    /// Shows the question because the phone touched or typed and may not. After a no it is not shown again before the phone
+    /// opens the screen anew.
+    /// </summary>
+    /// <param name="phone">Name of the phone.</param>
+    /// <returns>A task that ends with the answer.</returns>
+    public async Task AskForInputAsync(string phone)
+    {
+        if (!_inputRefused && Ask(phone, forInput: true) is { } id)
+        {
+            _inputRefused = await WaitAsync(id) == false;
+        }
+    }
+
+    /// <summary>
+    /// The phone opened the screen: its touches may ask again.
+    /// </summary>
+    public void Renew() => _inputRefused = false;
+
+    /// <summary>
     /// Shows the question.
     /// </summary>
     /// <param name="phone">Name of the phone that asks.</param>
+    /// <param name="forInput">It wants to touch and type, not only to see.</param>
     /// <returns>Its id for <see cref="WaitAsync"/>, or null when the user cannot be asked now.</returns>
-    public string? Ask(string phone)
+    public string? Ask(string phone, bool forInput = false)
     {
         if (_question.Open() is not { } id)
         {
             return null;
         }
+
+        _forInput = forInput;
 
         try
         {
@@ -99,9 +122,10 @@ public sealed class ScreenPermission
         _ = AppNotificationManager.Default.RemoveByTagAsync(_tag).AsTask();
         _logger.LogInformation("The question about the screen: {Answer}", answer switch { true => "allowed", false => "not allowed", null => "taken back" });
 
-        if (answer == true && !_settings.Current.PcScreenOnPhone)
+        // Allowed in Fenpo's window meanwhile: what the user chose there stays as it is.
+        if (answer == true && !IsAllowed(_settings.Current))
         {
-            _settings.Update(s => s with { PcScreenOnPhone = true });
+            _settings.Update(s => s.WithPhone(PhoneControl.SeeAndUse));
         }
 
         return answer;
@@ -111,4 +135,6 @@ public sealed class ScreenPermission
     /// The phone does not ask any more.
     /// </summary>
     public void TakeBack() => _question.TakeBack();
+
+    private bool IsAllowed(AppSettings settings) => _forInput ? settings.PcInputEnabled : settings.PcScreenOnPhone;
 }

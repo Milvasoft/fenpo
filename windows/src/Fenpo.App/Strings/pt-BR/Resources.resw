@@ -352,10 +352,25 @@
     <value>Controle remoto</value>
   </data>
   <data name="Control_Screen.Text" xml:space="preserve">
-    <value>Permitir que o celular veja minha tela</value>
+    <value>Controle pelo celular</value>
   </data>
   <data name="Control_ScreenHint.Text" xml:space="preserve">
     <value>Quando ativado, o celular pareado vê a tela e a usa pelo toque. Um aviso fica no topo enquanto alguém olha. Nada é mostrado com o PC bloqueado.</value>
+  </data>
+  <data name="Control_ScreenMode.Text" xml:space="preserve">
+    <value>O que o celular pode fazer</value>
+  </data>
+  <data name="Control_ScreenModeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>O que o celular pode fazer</value>
+  </data>
+  <data name="Control_ScreenMode_Use.Content" xml:space="preserve">
+    <value>Ver e usar</value>
+  </data>
+  <data name="Control_ScreenMode_Watch.Content" xml:space="preserve">
+    <value>Só assistir</value>
+  </data>
+  <data name="Control_ScreenMode_Input.Content" xml:space="preserve">
+    <value>Só mouse e teclado</value>
   </data>
   <data name="Control_Watching" xml:space="preserve">
     <value>{0} está vendo esta tela</value>
@@ -442,7 +457,7 @@
     <value>Tocar o som do celular no PC</value>
   </data>
   <data name="Control_ScreenToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Permitir que o celular veja minha tela</value>
+    <value>Controle pelo celular</value>
   </data>
   <data name="Control_SideBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Onde o celular está</value>
@@ -1399,15 +1414,6 @@
   </data>
   <data name="Settings_MediaToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Controle de mídia</value>
-  </data>
-  <data name="Settings_PcInput.Text" xml:space="preserve">
-    <value>Aceitar teclado e mouse do celular</value>
-  </data>
-  <data name="Settings_PcInputHint.Text" xml:space="preserve">
-    <value>O celular pode mover o ponteiro e digitar neste PC.</value>
-  </data>
-  <data name="Settings_PcInputToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Aceitar teclado e mouse do celular</value>
   </data>
   <data name="Settings_NoDevice" xml:space="preserve">
     <value>Nenhum celular pareado</value>
