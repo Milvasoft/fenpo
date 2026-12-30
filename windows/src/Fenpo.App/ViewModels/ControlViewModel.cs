@@ -109,9 +109,13 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial string SoundOnPcHint { get; set; } = string.Empty;
 
-    /// <summary>Gets or sets a value indicating whether the phone may look at the PC's screen.</summary>
+    /// <summary>Gets or sets a value indicating whether the phone may control this PC.</summary>
     [ObservableProperty]
     public partial bool ScreenAllowed { get; set; }
+
+    /// <summary>Gets or sets how far, as the number of a <see cref="PhoneControl"/>.</summary>
+    [ObservableProperty]
+    public partial int ScreenMode { get; set; }
 
     /// <summary>Gets or sets who looks at it now.</summary>
     [ObservableProperty]
@@ -280,7 +284,19 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
 
     partial void OnQuietChanged(bool value) => Save(s => s with { QuietWhileOnPhone = value });
 
-    partial void OnScreenAllowedChanged(bool value) => Save(s => s with { PcScreenOnPhone = value });
+    partial void OnScreenAllowedChanged(bool value)
+    {
+        Save(s => s.WithPhone(value ? PhoneControl.SeeAndUse : PhoneControl.Off));
+        Follow();
+    }
+
+    partial void OnScreenModeChanged(int value)
+    {
+        if (value >= 0)
+        {
+            Save(s => s.WithPhone((PhoneControl)value));
+        }
+    }
 
     partial void OnSideChanged(int value)
     {
@@ -464,7 +480,9 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
             CanSoundOnPc = _sound.CanPlayOnPc;
             SoundOnPc = direction == SoundDirection.ToPc;
             SoundOnPcHint = Hint(CanSoundOnPc, onIphone: false, SoundText(direction == SoundDirection.ToPc, "Control_SoundOnPcHint"));
-            ScreenAllowed = settings.PcScreenOnPhone;
+            var control = settings.OfPhone();
+            ScreenAllowed = control != PhoneControl.Off;
+            ScreenMode = control == PhoneControl.Off ? ScreenMode : (int)control;
             Watching = _screen.Viewer is { } viewer ? _localization.Format("Control_Watching", viewer) : string.Empty;
             Side = (int)settings.PhoneSide;
             CanPoint = _pointer.Available;

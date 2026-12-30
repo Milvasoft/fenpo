@@ -352,10 +352,25 @@
     <value>Control remoto</value>
   </data>
   <data name="Control_Screen.Text" xml:space="preserve">
-    <value>Permitir que el teléfono vea mi pantalla</value>
+    <value>Control desde el teléfono</value>
   </data>
   <data name="Control_ScreenHint.Text" xml:space="preserve">
     <value>Si está activado, tu teléfono vinculado ve la pantalla y la maneja al tocarla. Arriba queda un aviso mientras alguien mira. No se muestra nada con el PC bloqueado.</value>
+  </data>
+  <data name="Control_ScreenMode.Text" xml:space="preserve">
+    <value>Qué puede hacer el teléfono</value>
+  </data>
+  <data name="Control_ScreenModeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Qué puede hacer el teléfono</value>
+  </data>
+  <data name="Control_ScreenMode_Use.Content" xml:space="preserve">
+    <value>Ver y usar</value>
+  </data>
+  <data name="Control_ScreenMode_Watch.Content" xml:space="preserve">
+    <value>Solo ver</value>
+  </data>
+  <data name="Control_ScreenMode_Input.Content" xml:space="preserve">
+    <value>Solo ratón y teclado</value>
   </data>
   <data name="Control_Watching" xml:space="preserve">
     <value>{0} está viendo esta pantalla</value>
@@ -442,7 +457,7 @@
     <value>Oír el sonido del teléfono en el PC</value>
   </data>
   <data name="Control_ScreenToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Permitir que el teléfono vea mi pantalla</value>
+    <value>Control desde el teléfono</value>
   </data>
   <data name="Control_SideBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Dónde está el teléfono</value>
@@ -1399,15 +1414,6 @@
   </data>
   <data name="Settings_MediaToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Control multimedia</value>
-  </data>
-  <data name="Settings_PcInput.Text" xml:space="preserve">
-    <value>Aceptar teclado y ratón del teléfono</value>
-  </data>
-  <data name="Settings_PcInputHint.Text" xml:space="preserve">
-    <value>El teléfono puede mover el puntero y escribir en este PC.</value>
-  </data>
-  <data name="Settings_PcInputToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Aceptar teclado y ratón del teléfono</value>
   </data>
   <data name="Settings_NoDevice" xml:space="preserve">
     <value>Ningún teléfono vinculado</value>

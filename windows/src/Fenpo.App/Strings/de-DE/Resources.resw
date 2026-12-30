@@ -352,10 +352,25 @@
     <value>Fernsteuerung</value>
   </data>
   <data name="Control_Screen.Text" xml:space="preserve">
-    <value>Handy darf meinen Bildschirm sehen</value>
+    <value>Steuerung vom Handy</value>
   </data>
   <data name="Control_ScreenHint.Text" xml:space="preserve">
     <value>Ist das an, sieht dein gekoppeltes Handy den Bildschirm und bedient ihn per Touch. Solange jemand zusieht, bleibt oben eine Leiste. Bei gesperrtem PC wird nichts angezeigt.</value>
+  </data>
+  <data name="Control_ScreenMode.Text" xml:space="preserve">
+    <value>Was das Handy darf</value>
+  </data>
+  <data name="Control_ScreenModeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Was das Handy darf</value>
+  </data>
+  <data name="Control_ScreenMode_Use.Content" xml:space="preserve">
+    <value>Sehen und bedienen</value>
+  </data>
+  <data name="Control_ScreenMode_Watch.Content" xml:space="preserve">
+    <value>Nur zusehen</value>
+  </data>
+  <data name="Control_ScreenMode_Input.Content" xml:space="preserve">
+    <value>Nur Maus und Tastatur</value>
   </data>
   <data name="Control_Watching" xml:space="preserve">
     <value>{0} sieht diesen Bildschirm</value>
@@ -442,7 +457,7 @@
     <value>Handyton auf dem PC abspielen</value>
   </data>
   <data name="Control_ScreenToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Handy darf meinen Bildschirm sehen</value>
+    <value>Steuerung vom Handy</value>
   </data>
   <data name="Control_SideBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Wo das Handy liegt</value>
@@ -1399,15 +1414,6 @@
   </data>
   <data name="Settings_MediaToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Mediensteuerung</value>
-  </data>
-  <data name="Settings_PcInput.Text" xml:space="preserve">
-    <value>Tastatur und Maus vom Handy annehmen</value>
-  </data>
-  <data name="Settings_PcInputHint.Text" xml:space="preserve">
-    <value>Das Handy kann den Zeiger bewegen und auf diesem PC tippen.</value>
-  </data>
-  <data name="Settings_PcInputToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Tastatur und Maus vom Handy annehmen</value>
   </data>
   <data name="Settings_NoDevice" xml:space="preserve">
     <value>Kein gekoppeltes Handy</value>

@@ -274,7 +274,7 @@ public sealed record AppSettings
 
     /// <summary>
     /// Gets a value indicating whether a paired phone may move the pointer, press keys and type text on this PC
-    /// (touchpad and keyboard). Off until the user turns it on.
+    /// (touchpad and keyboard). Off until the user allows it; with <see cref="PcScreenOnPhone"/> it is one <see cref="PhoneControl"/>.
     /// </summary>
     public bool PcInputEnabled { get; init; }
 

@@ -31,6 +31,21 @@
                             </StackPanel>
                             <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.ScreenAllowed, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Control_ScreenToggle" />
                         </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" Visibility="{x:Bind ViewModel.ScreenAllowed, Mode=OneWay}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}" Visibility="{x:Bind ViewModel.ScreenAllowed, Mode=OneWay}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xE765;" Tone="Slate" />
+                            <TextBlock Grid.Column="1" x:Uid="Control_ScreenMode" VerticalAlignment="Center" Style="{StaticResource FenpoRowLabelStyle}" />
+                            <ComboBox Grid.Column="2" MinWidth="170" VerticalAlignment="Center" SelectedIndex="{x:Bind ViewModel.ScreenMode, Mode=TwoWay}" x:Uid="Control_ScreenModeBox">
+                                <ComboBoxItem x:Uid="Control_ScreenMode_Use" />
+                                <ComboBoxItem x:Uid="Control_ScreenMode_Watch" />
+                                <ComboBoxItem x:Uid="Control_ScreenMode_Input" />
+                            </ComboBox>
+                        </Grid>
                         <Border Style="{StaticResource FenpoNoticeStyle}" Margin="16,0,16,14" Visibility="{x:Bind ViewModel.IsWatched, Mode=OneWay}">
                             <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>

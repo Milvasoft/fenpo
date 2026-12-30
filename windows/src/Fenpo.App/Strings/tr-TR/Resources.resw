@@ -352,10 +352,25 @@
     <value>Uzaktan kontrol</value>
   </data>
   <data name="Control_Screen.Text" xml:space="preserve">
-    <value>Telefondan ekranıma bakılabilsin</value>
+    <value>Telefondan kontrol</value>
   </data>
   <data name="Control_ScreenHint.Text" xml:space="preserve">
     <value>Açıkken eşleştirdiğin telefon ekranı görür ve dokunarak kullanır. Biri bakarken üstte bir yazı durur. Bilgisayar kilitliyken görüntü gitmez.</value>
+  </data>
+  <data name="Control_ScreenMode.Text" xml:space="preserve">
+    <value>Telefon ne yapabilsin</value>
+  </data>
+  <data name="Control_ScreenModeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefon ne yapabilsin</value>
+  </data>
+  <data name="Control_ScreenMode_Use.Content" xml:space="preserve">
+    <value>Görsün ve kullansın</value>
+  </data>
+  <data name="Control_ScreenMode_Watch.Content" xml:space="preserve">
+    <value>Yalnız izlesin</value>
+  </data>
+  <data name="Control_ScreenMode_Input.Content" xml:space="preserve">
+    <value>Yalnız fare ve klavye</value>
   </data>
   <data name="Control_Watching" xml:space="preserve">
     <value>{0} bu ekrana bakıyor</value>
@@ -442,7 +457,7 @@
     <value>Telefonun sesi bilgisayarda çalsın</value>
   </data>
   <data name="Control_ScreenToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Telefondan ekranıma bakılabilsin</value>
+    <value>Telefondan kontrol</value>
   </data>
   <data name="Control_SideBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Telefonun yeri</value>
@@ -1399,15 +1414,6 @@
   </data>
   <data name="Settings_MediaToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Medya kontrolü</value>
-  </data>
-  <data name="Settings_PcInput.Text" xml:space="preserve">
-    <value>Telefondan klavye ve fareyi kabul et</value>
-  </data>
-  <data name="Settings_PcInputHint.Text" xml:space="preserve">
-    <value>Telefon bu bilgisayarın imlecini oynatabilir ve yazabilir.</value>
-  </data>
-  <data name="Settings_PcInputToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Telefondan klavye ve fareyi kabul et</value>
   </data>
   <data name="Settings_NoDevice" xml:space="preserve">
     <value>Eşleşmiş telefon yok</value>

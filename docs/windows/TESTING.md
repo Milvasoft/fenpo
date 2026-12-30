@@ -131,6 +131,8 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W121 | Aynısı | Telefonu ağın zayıf olduğu yere götür, geri getir | Görüntü bulanıklaşır ama geriden gelmez; geri gelince netleşir | — |
 | W122 | Kontrol › Uzaktan kontrol, telefonda PC'nin ekranı | Bir video oynatırken kaydı aç; aynısını Tailscale üzerinden yap; bir kere de telefonu Wi-Fi'dan hücresele geçir | Kayıtta "The screen's pictures go as datagrams" yazar, görüntü takılmaz; ağ değişince görüntü sürer | — |
 | W123 | Aynısı | Bilgisayarda giden UDP'yi engelleyen bir güvenlik duvarı kuralı ekle | Görüntü yine gelir; kayıtta datagram satırı çıkmaz | — |
+| W124 | Kontrol sayfasında Telefondan kontrol kapalı | Telefonda Uzaktan kontrol'e dokun, bilgisayarda **İzin ver** de | Ekran gelir ve ilk dokunuş tıklar; Kontrol sayfasında “Görsün ve kullansın” yazar | — |
+| W125 | Kontrol sayfasında “Yalnız izlesin” seçili | Telefonda ekranı aç ve dokun; soruya **Şimdi değil** de, dokunmayı sürdür | Görüntü sürer, bir soru çıkar, ekran yeniden açılana kadar bir daha çıkmaz | — |
 
 ## Aramalar
 
