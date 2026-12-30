@@ -15,8 +15,15 @@ final class H264Encoder: @unchecked Sendable {
 
     private let session: VTCompressionSession
     private let output: Output
+    private let onFailure: @Sendable () -> Void
+    private let width: Int
+    private let height: Int
     private let forceKeyFrame = Mutex(true)
     private let failures = Mutex(0)
+    /// So many frames in a row without a picture mean that the encoder does not work.
+    private static let failureLimit = 15
+    /// No packet leaves once another encoder took over: its first frame must not be followed by one of this one.
+    private let isOpen = Mutex(true)
     private let log = FenpoLog("Camera")
 
     /// Creates an encoder.
@@ -26,7 +33,8 @@ final class H264Encoder: @unchecked Sendable {
     ///   - fps: Expected frame rate.
     ///   - bitrateKbps: Average bitrate.
     ///   - output: Receives packets.
-    init(width: Int, height: Int, fps: Int, bitrateKbps: Int, output: @escaping Output) throws {
+    ///   - onFailure: Called once, on any thread, when it keeps failing.
+    init(width: Int, height: Int, fps: Int, bitrateKbps: Int, output: @escaping Output, onFailure: @escaping @Sendable () -> Void = {}) throws {
         var created: VTCompressionSession?
         let status = VTCompressionSessionCreate(
             allocator: nil,
@@ -45,19 +53,31 @@ final class H264Encoder: @unchecked Sendable {
         }
         session = created
         self.output = output
+        self.onFailure = onFailure
+        self.width = width
+        self.height = height
 
         VTSessionSetProperty(created, key: kVTCompressionPropertyKey_RealTime, value: kCFBooleanTrue)
-        VTSessionSetProperty(created, key: kVTCompressionPropertyKey_ProfileLevel, value: kVTProfileLevel_H264_Main_AutoLevel)
+        VTSessionSetProperty(created, key: kVTCompressionPropertyKey_ProfileLevel, value: height >= CameraPicture.ultraHD ? kVTProfileLevel_H264_Main_5_1 : kVTProfileLevel_H264_Main_AutoLevel)
         VTSessionSetProperty(created, key: kVTCompressionPropertyKey_AllowFrameReordering, value: kCFBooleanFalse)
         VTSessionSetProperty(created, key: kVTCompressionPropertyKey_AverageBitRate, value: NSNumber(value: bitrateKbps * 1000))
         Self.limitBursts(created, bitrateKbps: bitrateKbps)
         VTSessionSetProperty(created, key: kVTCompressionPropertyKey_ExpectedFrameRate, value: NSNumber(value: fps))
         VTSessionSetProperty(created, key: kVTCompressionPropertyKey_MaxKeyFrameIntervalDuration, value: NSNumber(value: 2))
-        VTCompressionSessionPrepareToEncodeFrames(created)
+        let prepared = VTCompressionSessionPrepareToEncodeFrames(created)
+        // Smaller pictures go on as before: their first frame would show a real fault.
+        guard prepared == noErr || height < CameraPicture.ultraHD else {
+            throw CameraError.encoderUnavailable(prepared)
+        }
     }
 
     deinit {
         VTCompressionSessionInvalidate(session)
+    }
+
+    /// Nothing comes out of this encoder any more.
+    func close() {
+        isOpen.withLock { $0 = false }
     }
 
     /// Changes the bitrate, for example when the connection falls behind.
@@ -68,10 +88,15 @@ final class H264Encoder: @unchecked Sendable {
     }
 
     /// The average alone lets motion after a still picture burst far above it (2 to 8.7 Mbit/s seen
-    /// on the PC); no second may carry more than 1.5 times the average.
+    /// on the PC); no second may carry more than 1.5 times the average. At a high rate a tenth of a second is
+    /// limited too, so that a 4K key frame does not hold up the pictures after it.
     private static func limitBursts(_ session: VTCompressionSession, bitrateKbps: Int) {
         let bytesPerSecond = bitrateKbps * 1000 / 8 * 3 / 2
-        VTSessionSetProperty(session, key: kVTCompressionPropertyKey_DataRateLimits, value: [NSNumber(value: bytesPerSecond), NSNumber(value: 1)] as CFArray)
+        var limits = [NSNumber(value: bytesPerSecond), NSNumber(value: 1)]
+        if bytesPerSecond > EnvelopeFraming.maxFrameLength {
+            limits += [NSNumber(value: EnvelopeFraming.maxFrameLength * 9 / 10), NSNumber(value: 0.1)]
+        }
+        VTSessionSetProperty(session, key: kVTCompressionPropertyKey_DataRateLimits, value: limits as CFArray)
     }
 
     /// The next frame becomes a key frame (after `RequestKeyFrame` or a lost connection).
@@ -81,9 +106,12 @@ final class H264Encoder: @unchecked Sendable {
 
     /// Encodes one camera frame.
     /// - Parameters:
-    ///   - image: Frame at the encoder's size.
+    ///   - image: Frame at the encoder's size; one of another size, from before a change, is left out.
     ///   - presentationTime: When it was captured.
     func encode(_ image: CVPixelBuffer, at presentationTime: CMTime) {
+        guard CVPixelBufferGetWidth(image) == width, CVPixelBufferGetHeight(image) == height else {
+            return
+        }
         let key = forceKeyFrame.withLock { value in
             defer { value = false }
             return value
@@ -101,6 +129,7 @@ final class H264Encoder: @unchecked Sendable {
                 self?.failed(status)
                 return
             }
+            self?.failures.withLock { $0 = 0 }
             self?.emit(buffer)
         }
     }
@@ -112,7 +141,10 @@ final class H264Encoder: @unchecked Sendable {
             return count
         }
         if count == 1 || count % 30 == 0 {
-            log.error("Encoding failed (\(status)), \(count) frame(s) so far")
+            log.error("Encoding failed (\(status)), \(count) frame(s) in a row")
+        }
+        if count == Self.failureLimit {
+            onFailure()
         }
     }
 
@@ -133,7 +165,7 @@ final class H264Encoder: @unchecked Sendable {
                 packet.keyFrame = true
                 packet.codecConfig = true
                 packet.data = Data(config)
-                output(packet)
+                send(packet)
             }
         }
 
@@ -151,7 +183,15 @@ final class H264Encoder: @unchecked Sendable {
         packet.ptsUs = ptsMicroseconds
         packet.keyFrame = isKeyFrame
         packet.data = Data(AnnexB.from(avcc: avcc, lengthSize: headerLength))
-        output(packet)
+        send(packet)
+    }
+
+    private func send(_ packet: Fenpo_V1_StreamPacket) {
+        isOpen.withLock { isOpen in
+            if isOpen {
+                output(packet)
+            }
+        }
     }
 
     /// SPS and PPS in Annex-B, and the AVCC NAL length size.
@@ -193,5 +233,6 @@ enum CameraError: Error {
     case encoderUnavailable(OSStatus)
     case noCamera
     case cannotAddInput
+    case noSuchPicture
 }
 #endif

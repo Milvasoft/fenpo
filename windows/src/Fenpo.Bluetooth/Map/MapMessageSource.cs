@@ -23,7 +23,6 @@ public sealed class MapMessageSource(
     ILogger<MapMessageSource> logger) : IMessageSource, IAsyncDisposable
 {
     private static readonly TimeSpan _operationTimeout = TimeSpan.FromSeconds(45);
-    private static readonly TimeSpan _permissionRetry = TimeSpan.FromSeconds(20);
 
     private readonly IphoneLink _link = link;
     private readonly PhoneStatusTracker _status = status;
@@ -34,7 +33,10 @@ public sealed class MapMessageSource(
     private string? _classicDeviceId;
     private PhoneKind _kind = PhoneKind.Iphone;
     private MasClient? _session;
+    private readonly MapRetrySchedule _retries = new();
     private CancellationTokenSource? _retry;
+    private bool _androidConnected;
+    private volatile bool _off;
 
     /// <inheritdoc/>
     public event EventHandler<MessagesAvailability>? AvailabilityChanged;
@@ -64,6 +66,18 @@ public sealed class MapMessageSource(
                 _ = DropAsync(MessagesAvailability.Unavailable);
             }
         };
+        _status.Changed += (sender, current) =>
+        {
+            var connected = _status.StatusOf(PhoneKind.Android).AppConnected;
+            var came = connected && !_androidConnected;
+            _androidConnected = connected;
+
+            // An Android phone has no link to follow; Fenpo on it coming back says it is in reach again.
+            if (came && _kind == PhoneKind.Android)
+            {
+                RetryNow();
+            }
+        };
         _notifications.EventReceived += (sender, mapEvent) => MessagesChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -80,6 +94,41 @@ public sealed class MapMessageSource(
         }
 
         _ = SwitchAsync(classicDeviceId, kind);
+    }
+
+    /// <summary>
+    /// Turns reading messages off or on again. Off, the phone's message access is left alone.
+    /// </summary>
+    /// <param name="on">Whether the user wants messages.</param>
+    public void TurnOn(bool on)
+    {
+        if (on != _off)
+        {
+            return;
+        }
+
+        _off = !on;
+
+        if (on)
+        {
+            RetryNow();
+        }
+        else
+        {
+            _ = EndAsync();
+        }
+    }
+
+    /// <inheritdoc/>
+    public void RetryNow()
+    {
+        if (_session is not null || Availability == MessagesAvailability.Connecting || !Reachable)
+        {
+            return;
+        }
+
+        _retries.Reset();
+        _ = ConnectAsync();
     }
 
     /// <inheritdoc/>
@@ -113,7 +162,7 @@ public sealed class MapMessageSource(
 
     private async Task ConnectAsync()
     {
-        if (_classicDeviceId is null)
+        if (_classicDeviceId is null || _off)
         {
             return;
         }
@@ -122,12 +171,17 @@ public sealed class MapMessageSource(
 
         try
         {
-            if (_session is not null)
+            if (_session is not null || _off)
             {
                 return;
             }
 
-            SetAvailability(MessagesAvailability.Connecting);
+            // While the phone refuses, a try in the background is not news; the page keeps saying what to turn on.
+            if (Availability != MessagesAvailability.NeedsPermission)
+            {
+                SetAvailability(MessagesAvailability.Connecting);
+            }
+
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
             var device = await BluetoothDevice.FromIdAsync(_classicDeviceId).AsTask(timeout.Token);
 
@@ -153,6 +207,8 @@ public sealed class MapMessageSource(
             }
 
             _session = session;
+            _retry?.Cancel();
+            _retries.Reset();
             await _notifications.StartAsync();
             await session.SetNotificationsAsync(true, timeout.Token);
             SetAvailability(MessagesAvailability.Ready);
@@ -172,12 +228,25 @@ public sealed class MapMessageSource(
 
     private bool Reachable => _kind == PhoneKind.Android || _link.IsConnected;
 
+    // Turned on again while the session was still ending: that found it there and did nothing.
+    private async Task EndAsync()
+    {
+        await DropAsync(MessagesAvailability.Unavailable);
+
+        if (!_off && Reachable)
+        {
+            _retries.Reset();
+            await ConnectAsync();
+        }
+    }
+
     private async Task SwitchAsync(string? classicDeviceId, PhoneKind kind)
     {
         // The other phone's session and its "messages available" end first.
         await DropAsync(MessagesAvailability.Unavailable);
         _classicDeviceId = classicDeviceId;
         _kind = kind;
+        _retries.Reset();
 
         if (Reachable)
         {
@@ -190,7 +259,7 @@ public sealed class MapMessageSource(
         _retry?.Cancel();
         _retry = new CancellationTokenSource();
         var token = _retry.Token;
-        _ = Task.Delay(_permissionRetry, token).ContinueWith(
+        _ = Task.Delay(_retries.Next(), token).ContinueWith(
             _ =>
             {
                 if (Reachable)

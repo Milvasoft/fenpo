@@ -40,6 +40,12 @@ public struct NegotiatedSession: Equatable, Sendable {
     /// The other side's platform.
     public let peerPlatform: Fenpo_V1_DevicePlatform
 
+    /// Everything the other side offers, also what this app does not know.
+    public let peerCapabilities: Set<Fenpo_V1_Capability>
+
+    /// The other side's version of Fenpo.
+    public let peerAppVersion: String
+
     /// The feature is on for this connection.
     /// - Parameter capability: Feature to check.
     public func supports(_ capability: Fenpo_V1_Capability) -> Bool {
@@ -64,7 +70,8 @@ public enum Handshake {
     /// Protocol versions this build speaks.
     public static let supportedVersions: [UInt32] = [FenpoProtocolVersion.current]
 
-    /// Capabilities the iPhone app offers today.
+    /// Capabilities the iPhone app offers today. What is the PC's alone (commands, its screen, the controller) stands
+    /// here too: it says that this app can use it.
     public static let phoneCapabilities: [Fenpo_V1_Capability] = [
         .clipboard,
         .fileTransfer,
@@ -76,10 +83,24 @@ public enum Handshake {
         .pcInput,
         .pcNotifications,
         .photos,
+        .photoAlbums,
+        .photoBackup,
         .hotspot,
         .fileProvider,
         .screenMirror,
         .media,
+        .pcCommands,
+        .dial,
+        .capture,
+        .pcSound,
+        .pcScreen,
+        .notes,
+        .transferPause,
+        .pcLoad,
+        .pad,
+        .phoneMic,
+        .extraScreen,
+        .sessionResume,
     ]
 
     /// Builds this device's `Hello`.
@@ -90,13 +111,15 @@ public enum Handshake {
     ///   - osVersion: e.g. "iOS 27.0.1".
     ///   - model: Hardware model identifier, e.g. "iPhone14,5".
     ///   - capabilities: Offered features.
+    ///   - role: Which part of the app opens the session. The PC sends its own messages to the app's.
     public static func makeHello(
         deviceID: String,
         deviceName: String,
         appVersion: String,
         osVersion: String = "",
         model: String = "",
-        capabilities: [Fenpo_V1_Capability] = phoneCapabilities
+        capabilities: [Fenpo_V1_Capability] = phoneCapabilities,
+        role: Fenpo_V1_SessionRole = .app
     ) -> Fenpo_V1_Hello {
         var hello = Fenpo_V1_Hello()
         hello.deviceID = deviceID
@@ -104,9 +127,11 @@ public enum Handshake {
         hello.platform = .ios
         hello.appVersion = appVersion
         hello.protocolVersions = supportedVersions
-        hello.capabilities = capabilities
+        // Only the app's session goes on; an extension's is over with its one job.
+        hello.capabilities = role == .app ? capabilities : capabilities.filter { $0 != .sessionResume }
         hello.osVersion = osVersion
         hello.model = model
+        hello.sessionRole = role
         return hello
     }
 
@@ -142,7 +167,9 @@ public enum Handshake {
             capabilities: capabilities,
             peerDeviceID: remote.deviceID,
             peerName: remote.deviceName,
-            peerPlatform: remote.platform
+            peerPlatform: remote.platform,
+            peerCapabilities: Set(remote.capabilities),
+            peerAppVersion: remote.appVersion
         )
     }
 

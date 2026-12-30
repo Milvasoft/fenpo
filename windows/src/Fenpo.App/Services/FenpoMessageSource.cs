@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Messages;
+using Fenpo.Core.Settings;
 using Fenpo.Protocol.V1;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -13,13 +14,14 @@ namespace Fenpo.App.Services;
 /// message access: conversations and their messages are asked for, new and changed messages arrive by themselves,
 /// and texts are sent through the phone. Android does not let Fenpo mark messages read.
 /// </summary>
-public sealed class FenpoMessageSource(PhoneChannel channel, IPhoneStatusSource status, ILogger<FenpoMessageSource> logger) : IMessageSource, IHostedService
+public sealed class FenpoMessageSource(PhoneChannel channel, IPhoneStatusSource status, ISettingsStore settings, ILogger<FenpoMessageSource> logger) : IMessageSource, IHostedService
 {
     private const int _conversations = 30;
     private static readonly TimeSpan _answerTimeout = TimeSpan.FromSeconds(10);
 
     private readonly PhoneChannel _channel = channel;
     private readonly IPhoneStatusSource _status = status;
+    private readonly ISettingsStore _settings = settings;
     private readonly ILogger<FenpoMessageSource> _logger = logger;
     private readonly ConcurrentDictionary<long, SmsMessage> _messages = new();
     private readonly ConcurrentDictionary<long, TaskCompletionSource<SmsMessages>> _threadRequests = new();
@@ -43,6 +45,7 @@ public sealed class FenpoMessageSource(PhoneChannel channel, IPhoneStatusSource 
         _channel.MessageReceived += (sender, message) => OnMessage(message);
         _channel.Changed += (sender, e) => UpdateAvailability();
         _status.ActiveChanged += (sender, kind) => UpdateAvailability();
+        _settings.Changed += (sender, current) => UpdateAvailability();
         return Task.CompletedTask;
     }
 
@@ -156,10 +159,11 @@ public sealed class FenpoMessageSource(PhoneChannel channel, IPhoneStatusSource 
         _logger.LogInformation("SMS over Fenpo: {Conversations} conversations, {Messages} messages", conversations.Conversations.Count, _messages.Count);
     }
 
-    // Only for the Android phone in use, and only when it offers SMS (its "sync messages" setting and permission).
+    // Only for the Android phone in use, only when it offers SMS (its "sync messages" setting and permission), and only
+    // while messages are on in Fenpo.
     private void UpdateAvailability()
     {
-        var ready = _status.Active == PhoneKind.Android && _channel.IsConnected && _channel.Supports(Capability.Messages);
+        var ready = _status.Active == PhoneKind.Android && _channel.IsConnected && _channel.Supports(Capability.Messages) && _settings.Current.IsOn(AppPart.Messages);
         var availability = ready ? MessagesAvailability.Ready : MessagesAvailability.Unavailable;
 
         if (availability != _availability)
@@ -188,7 +192,7 @@ public sealed class FenpoMessageSource(PhoneChannel channel, IPhoneStatusSource 
             case Envelope.BodyOneofCase.SmsSendResult when _sendRequests.TryGetValue(message.Envelope.SmsSendResult.RequestId, out var sending):
                 sending.TrySetResult(message.Envelope.SmsSendResult);
                 break;
-            case Envelope.BodyOneofCase.SmsMessage:
+            case Envelope.BodyOneofCase.SmsMessage when _settings.Current.IsOn(AppPart.Messages):
                 // A new message or a sent one's new status: the lists read again.
                 _messages[message.Envelope.SmsMessage.Id] = message.Envelope.SmsMessage;
                 MessagesChanged?.Invoke(this, EventArgs.Empty);

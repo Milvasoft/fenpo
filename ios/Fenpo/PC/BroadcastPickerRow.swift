@@ -17,7 +17,7 @@ struct BroadcastPickerRow: View {
         } label: {
             LinkRow(icon: .symbol("rectangle.on.rectangle"), color: .slate, title: "remote.screen")
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.fenpoRow)
         .background(alignment: .leading) {
             BroadcastPicker(handle: handle)
                 .frame(width: 1, height: 1)

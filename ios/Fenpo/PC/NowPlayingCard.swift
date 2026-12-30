@@ -101,13 +101,15 @@ private struct MediaButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: systemImage)
+                .contentTransition(.symbolEffect(.replace))
+                .fenpoAnimation(value: systemImage)
                 .font(isProminent ? .title2 : .body)
                 .foregroundStyle(isProminent ? Color.onAccent : Color.textPrimary)
                 .frame(width: isProminent ? 56 : 44, height: isProminent ? 56 : 44)
                 .background(isProminent ? Color.bloom : Color.textPrimary.opacity(0.08), in: .circle)
                 .opacity(isEnabled ? 1 : 0.35)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.fenpoPress)
         .accessibilityLabel(label)
     }
 }

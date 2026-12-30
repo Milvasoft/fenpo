@@ -1,0 +1,112 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "CFBundleDisplayName": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo"
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo verbindet sich im selben Wi‑Fi mit deinem gekoppelten PC, um Dateien und Fotos zu senden, geteilte PC-Ordner zu zeigen und dein iPhone als Webcam oder Bildschirm des PCs zu nutzen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo connects to your paired PC on the same Wi‑Fi network to send files and photos, show the PC’s shared folders, and use your iPhone as the PC’s webcam or screen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo se conecta a tu PC vinculado en la misma red Wi‑Fi para enviar archivos y fotos, mostrar las carpetas compartidas del PC y usar tu iPhone como webcam o pantalla del PC."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo se connecte à votre PC associé sur le même réseau Wi‑Fi pour envoyer fichiers et photos, afficher les dossiers partagés du PC et utiliser votre iPhone comme webcam ou écran du PC."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo si connette al PC abbinato sulla stessa rete Wi‑Fi per inviare file e foto, mostrare le cartelle condivise del PC e usare l’iPhone come webcam o schermo del PC."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Fenpo se conecta ao PC pareado na mesma rede Wi‑Fi para enviar arquivos e fotos, mostrar as pastas compartilhadas do PC e usar seu iPhone como webcam ou tela do PC."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo подключается к сопряжённому ПК в той же сети Wi‑Fi, чтобы отправлять файлы и фото, показывать общие папки ПК и использовать iPhone как веб‑камеру или экран ПК."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo; dosya ve fotoğraf göndermek, PC’nin paylaşılan klasörlerini göstermek ve iPhone’unu PC’nin web kamerası ya da ekranı yapmak için aynı Wi‑Fi ağındaki eşleştirdiğin bilgisayara bağlanır."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

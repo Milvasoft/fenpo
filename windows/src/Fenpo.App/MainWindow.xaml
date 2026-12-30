@@ -5,6 +5,9 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:Fenpo.App.Controls"
+    xmlns:helpers="using:Fenpo.App.Helpers"
+    xmlns:vm="using:Fenpo.App.ViewModels"
     mc:Ignorable="d"
     Title="Fenpo">
 
@@ -12,19 +15,19 @@
         <MicaBackdrop />
     </Window.SystemBackdrop>
 
-    <Grid x:Name="Root">
+    <Grid x:Name="Root" Background="{ThemeResource FenpoWindowBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="44" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Title bar: logo and name; caption buttons are drawn by the system. -->
+        <!-- Title bar: logo (plays once when the window first opens) and name; caption buttons are drawn by the system. -->
         <Grid x:Name="AppTitleBar" Padding="16,0,0,0" ColumnSpacing="10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <Image Source="ms-appx:///Assets/AppLogo.png" Width="16" Height="16" VerticalAlignment="Center" />
+            <controls:LogoAnimation Width="16" Height="16" VerticalAlignment="Center" />
             <TextBlock Grid.Column="1" Text="Fenpo" FontSize="12" VerticalAlignment="Center" Foreground="{ThemeResource FenpoTextBrush}" />
         </Grid>
 
@@ -38,19 +41,97 @@
             IsPaneToggleButtonVisible="False"
             SelectionChanged="OnSelectionChanged">
 
+            <NavigationView.Resources>
+                <x:Double x:Key="NavigationViewItemOnLeftIconBoxHeight">22</x:Double>
+                <x:Double x:Key="NavigationViewItemOnLeftMinHeight">38</x:Double>
+            </NavigationView.Resources>
+
+            <!-- The phone, on every page; it opens the home page. -->
+            <NavigationView.PaneHeader>
+                <Button
+                    x:Name="PhoneCard"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    Margin="12,0,16,10"
+                    Padding="12,10"
+                    CornerRadius="16"
+                    Background="{ThemeResource FenpoCardBrush}"
+                    BorderBrush="{ThemeResource FenpoStrokeBrush}"
+                    controls:Motion.Lift="True"
+                    AutomationProperties.Name="{x:Bind Phone.Spoken, Mode=OneWay}"
+                    Click="OnPhoneCardClick">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="22" Height="38" CornerRadius="6" BorderThickness="1.5" BorderBrush="#3A3F5C">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0.3,0" EndPoint="0.7,1">
+                                    <GradientStop Color="#F3A3BB" Offset="0" />
+                                    <GradientStop Color="#5B63D6" Offset="0.5" />
+                                    <GradientStop Color="#2B2F5A" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{x:Bind Phone.Name, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource FenpoTextBrush}" />
+                            <Grid ColumnSpacing="6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Ellipse Width="7" Height="7" Fill="{ThemeResource FenpoTextTertiaryBrush}" Visibility="{x:Bind helpers:BindHelpers.CollapsedWhen(Phone.IsConnected), Mode=OneWay}" />
+                                <Ellipse Width="7" Height="7" Fill="{ThemeResource FenpoOkBrush}" Visibility="{x:Bind Phone.IsConnected, Mode=OneWay}" />
+                                <TextBlock Grid.Column="1" Text="{x:Bind Phone.State, Mode=OneWay}" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource FenpoTextSecondaryBrush}" />
+                            </Grid>
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Text="{x:Bind Phone.Battery, Mode=OneWay}" FontSize="12" VerticalAlignment="Center" Foreground="{ThemeResource FenpoTextSecondaryBrush}" />
+                    </Grid>
+                </Button>
+            </NavigationView.PaneHeader>
+
             <NavigationView.AutoSuggestBox>
-                <AutoSuggestBox x:Uid="Search" QueryIcon="Find" />
+                <AutoSuggestBox
+                    x:Name="SearchBox"
+                    x:Uid="Search"
+                    QueryIcon="Find"
+                    UpdateTextOnSelect="False"
+                    GotFocus="OnSearchFocused"
+                    TextChanged="OnSearchTextChanged"
+                    QuerySubmitted="OnSearchSubmitted">
+                    <AutoSuggestBox.KeyboardAccelerators>
+                        <KeyboardAccelerator Modifiers="Control" Key="K" Invoked="OnSearchInvoked" />
+                        <KeyboardAccelerator Modifiers="Control" Key="F" Invoked="OnSearchInvoked" />
+                    </AutoSuggestBox.KeyboardAccelerators>
+                    <AutoSuggestBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SearchRowViewModel">
+                            <Grid Padding="0,6" ColumnSpacing="10" ToolTipService.ToolTip="{x:Bind Detail}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Foreground="{ThemeResource FenpoTextSecondaryBrush}" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind Title}" FontSize="13" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource FenpoTextBrush}" />
+                                    <TextBlock Text="{x:Bind Detail}" Style="{StaticResource FenpoCaptionTextStyle}" TextTrimming="CharacterEllipsis" MaxLines="1" Visibility="{x:Bind HasDetail}" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </AutoSuggestBox.ItemTemplate>
+                </AutoSuggestBox>
             </NavigationView.AutoSuggestBox>
 
             <NavigationView.MenuItems>
                 <NavigationViewItem x:Uid="Nav_Home" Tag="Home">
                     <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE8EA;" />
+                        <ImageIcon Source="ms-appx:///Assets/Menu/Home.svg" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem x:Uid="Nav_Notifications" Tag="Notifications">
                     <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xEA8F;" />
+                        <ImageIcon Source="ms-appx:///Assets/Menu/Notifications.svg" />
                     </NavigationViewItem.Icon>
                     <NavigationViewItem.InfoBadge>
                         <InfoBadge x:Name="NotificationsBadge" Visibility="Collapsed" />
@@ -58,7 +139,7 @@
                 </NavigationViewItem>
                 <NavigationViewItem x:Uid="Nav_Messages" Tag="Messages">
                     <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE8BD;" />
+                        <ImageIcon Source="ms-appx:///Assets/Menu/Messages.svg" />
                     </NavigationViewItem.Icon>
                     <NavigationViewItem.InfoBadge>
                         <InfoBadge x:Name="MessagesBadge" Visibility="Collapsed" />
@@ -66,22 +147,42 @@
                 </NavigationViewItem>
                 <NavigationViewItem x:Uid="Nav_Calls" Tag="Calls">
                     <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE717;" />
+                        <ImageIcon Source="ms-appx:///Assets/Menu/Calls.svg" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem x:Uid="Nav_Files" Tag="Files">
                     <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE8B7;" />
+                        <ImageIcon Source="ms-appx:///Assets/Menu/Files.svg" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem x:Uid="Nav_Clipboard" Tag="Clipboard">
                     <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xF0E3;" />
+                        <ImageIcon Source="ms-appx:///Assets/Menu/Clipboard.svg" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem x:Uid="Nav_Camera" Tag="Camera">
                     <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE722;" />
+                        <ImageIcon Source="ms-appx:///Assets/Menu/Camera.svg" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Uid="Nav_Control" Tag="Control">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///Assets/Menu/Control.svg" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Uid="Nav_Computers" Tag="Computers">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///Assets/Menu/Computers.svg" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Uid="Nav_Notes" Tag="Notes">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///Assets/Menu/Notes.svg" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Uid="Nav_Activity" Tag="Activity">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///Assets/Menu/Activity.svg" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>
@@ -89,13 +190,15 @@
             <NavigationView.FooterMenuItems>
                 <NavigationViewItem x:Uid="Nav_Settings" Tag="Settings">
                     <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE713;" />
+                        <ImageIcon Source="ms-appx:///Assets/Menu/Settings.svg" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.FooterMenuItems>
 
             <Frame x:Name="ContentFrame" />
         </NavigationView>
+
+        <TeachingTip x:Name="TourTip" PreferredPlacement="Right" ActionButtonClick="OnTourNext" />
 
         <!-- First-run pairing wizard over the content (title bar stays usable). -->
         <ContentControl x:Name="PairingHost" Grid.Row="1" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Visibility="Collapsed" />

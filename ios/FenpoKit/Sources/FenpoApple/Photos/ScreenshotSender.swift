@@ -45,6 +45,11 @@ public final class ScreenshotSender: NSObject, PHPhotoLibraryChangeObserver {
         }
     }
 
+    /// Another PC is the active one: what was taken before is not for it.
+    func pcChanged() {
+        defaults?.set(Date().timeIntervalSince1970, forKey: Self.sinceKey)
+    }
+
     /// Fenpo woke: send what is new.
     public func check() {
         guard isEnabled else {
@@ -72,7 +77,7 @@ public final class ScreenshotSender: NSObject, PHPhotoLibraryChangeObserver {
     }
 
     private func sendNew() async {
-        guard !isSending, let defaults else {
+        guard !isSending, let defaults, let pcID = transfers.activePCID else {
             return
         }
         let since = Date(timeIntervalSince1970: defaults.double(forKey: Self.sinceKey))
@@ -121,8 +126,8 @@ public final class ScreenshotSender: NSObject, PHPhotoLibraryChangeObserver {
                 return
             }
             log.info("Sending \(files.count) screenshot(s)")
-            try await transfers.send(files)
-            if let newest = list.last?.creationDate {
+            try await transfers.send(files, to: pcID)
+            if let newest = list.last?.creationDate, newest.timeIntervalSince1970 > defaults.double(forKey: Self.sinceKey) {
                 defaults.set(newest.timeIntervalSince1970, forKey: Self.sinceKey)
             }
         } catch {

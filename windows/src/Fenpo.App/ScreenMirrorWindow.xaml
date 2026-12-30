@@ -34,7 +34,7 @@
 
             <!-- Waiting, locked, stopped: what is going on and how to go on. -->
             <StackPanel x:Name="StatePanel" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14" MaxWidth="280">
-                <ProgressRing x:Name="Waiting" IsActive="True" Width="32" Height="32" Foreground="{ThemeResource FenpoAccentBrush}" />
+                <controls:LogoAnimation x:Name="Waiting" Width="72" Height="72" HorizontalAlignment="Center" AutomationProperties.LabeledBy="{x:Bind StateText}" />
                 <TextBlock x:Name="StateText" TextWrapping="Wrap" TextAlignment="Center" FontSize="14" Foreground="{ThemeResource FenpoOnAccentBrush}" />
                 <Button x:Name="RestartButton" x:Uid="Mirror_Restart" HorizontalAlignment="Center" Style="{StaticResource AccentButtonStyle}" Click="OnRestartClick" />
             </StackPanel>

@@ -33,5 +33,26 @@ enum Capability {
   CAPABILITY_PC_NOTIFICATIONS = 14;  // The PC's notifications on the phone (pc_notification.proto).
   CAPABILITY_PHOTOS = 15;            // The phone's photo library browsed from the PC (photos.proto).
   CAPABILITY_HOTSPOT = 16;           // Joining the phone's hotspot from the PC (hotspot.proto).
+  CAPABILITY_PHOTO_ALBUMS = 18;      // Phone: albums, kind and name filters in the photo library (photos.proto).
+  CAPABILITY_PHOTO_BACKUP = 19;      // PC: takes the phone's new photos and videos by itself (transfer.proto).
+  CAPABILITY_PC_COMMANDS = 20;       // Commands the PC's user defined, run from the phone (pc_command.proto).
+  CAPABILITY_DIAL = 21;              // Phone: offers its dialer with a number from the PC (DialNumber).
+  CAPABILITY_PHONE_FOLDERS = 22;     // Phone: folders its user picked, browsed from the PC (files.proto).
+  CAPABILITY_CAPTURE = 23;           // Phone: takes a photo or scans a document the PC asks for (capture.proto).
+  CAPABILITY_PC_SOUND = 24;          // Phone: plays the PC's sound (sound.proto).
+  CAPABILITY_PHONE_SOUND = 25;       // Phone: sends its sound without its screen (sound.proto).
+  CAPABILITY_PC_SCREEN = 26;         // PC: its screen on the phone, while its user allows it (pc_screen.proto).
+  CAPABILITY_PHONE_INPUT = 27;       // Phone: takes the PC's mouse and keyboard (phone_input.proto).
+  CAPABILITY_NOTES = 28;             // Notes to yourself, kept on both devices (note.proto).
+  CAPABILITY_PHONE_SETTINGS = 29;    // Phone: brightness, volumes and ringing set from the PC (device.proto).
+  CAPABILITY_PC_LOAD = 30;           // PC: how busy it is, on the phone (device.proto).
+  CAPABILITY_TRANSFER_PAUSE = 31;    // Pausing a transfer that can resume (transfer.proto).
+  CAPABILITY_PAD = 32;               // PC: takes the phone as a game controller (pad.proto).
+  CAPABILITY_PHONE_MIC = 33;         // Phone: sends its microphone (sound.proto).
+  CAPABILITY_EXTRA_SCREEN = 34;      // PC: can add a screen of its own for the phone (pc_screen.proto).
+  CAPABILITY_SESSION_RESUME = 35;    // A session goes on over a new connection without losing messages (hello.proto).
+  CAPABILITY_OPEN_ITEM = 36;         // Says what page its user has open when the other device asks (content.proto).
+  CAPABILITY_THROW = 37;             // PC: shows a thrown photo fly in (transfer.proto).
+  CAPABILITY_PC_LINK = 38;           // PC: works together with another PC (pc_link.proto).
   reserved 17;                       // Was unlocking the PC with the phone; dropped (DECISIONS #40).
 }

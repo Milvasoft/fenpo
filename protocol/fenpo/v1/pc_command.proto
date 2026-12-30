@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package fenpo.v1;
+
+option csharp_namespace = "Fenpo.Protocol.V1";
+option java_package = "com.fenpo.protocol.v1";
+option java_multiple_files = true;
+
+// Commands the PC's user defined in Fenpo, run from the phone (CAPABILITY_PC_COMMANDS).
+//
+// The phone only ever sees ids and names. It cannot add, change or read a command line, and the PC runs nothing that is
+// not in its own list, so a stolen phone can do no more than its owner allowed.
+
+// PC → phone, after Hello and whenever the list changes. Replaces the whole list.
+message PcCommandList {
+  repeated PcCommand commands = 1;
+}
+
+message PcCommand {
+  string id = 1;                         // Stable while the command exists.
+  string name = 2;                       // What the user called it.
+  bool confirm = 3;                      // The phone asks before it sends RunPcCommand.
+  string icon = 4;                       // Name from the list in protocol/README.md; the phone shows a plain one for any other.
+  uint32 color = 5;                      // 1-8, from the same list; 0 lets the phone pick.
+}
+
+// Phone → PC. Answered with PcCommandResult.
+message RunPcCommand {
+  string id = 1;
+}
+
+enum PcCommandOutcome {
+  PC_COMMAND_OUTCOME_UNSPECIFIED = 0;
+  PC_COMMAND_OUTCOME_STARTED = 1;        // The PC started it; Fenpo does not wait for its end.
+  PC_COMMAND_OUTCOME_UNKNOWN = 2;        // No command with this id, e.g. deleted a moment ago.
+  PC_COMMAND_OUTCOME_FAILED = 3;         // Windows could not start it.
+  PC_COMMAND_OUTCOME_LOCKED = 4;         // The PC is locked and the command is not allowed then.
+}
+
+// PC → phone.
+message PcCommandResult {
+  string id = 1;
+  PcCommandOutcome outcome = 2;
+}

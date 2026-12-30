@@ -6,13 +6,21 @@
     xmlns:controls="using:Fenpo.App.Controls"
     xmlns:vm="using:Fenpo.App.ViewModels">
 
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="V" Modifiers="Control" Invoked="OnPasteInvoked" />
+    </Page.KeyboardAccelerators>
+
     <ScrollViewer>
-        <StackPanel Padding="32,28">
-            <TextBlock x:Uid="FilesTitle" Style="{StaticResource FenpoPageTitleStyle}" />
+        <StackPanel Style="{StaticResource FenpoPageStyle}">
+            <StackPanel>
+                <TextBlock x:Uid="FilesTitle" Style="{StaticResource FenpoPageTitleStyle}" />
+                <TextBlock x:Uid="FilesLead" Style="{StaticResource FenpoPageLeadStyle}" />
+            </StackPanel>
             <controls:NeedsAppBanner x:Uid="Files_NeedsApp" Visibility="{x:Bind ViewModel.NeedsApp, Mode=OneWay}" />
 
             <!-- Design "Dosyalar ve fotoğraflar": drop area, transfers, recent photos. -->
-            <StackPanel Spacing="16" Opacity="{x:Bind ViewModel.ContentOpacity, Mode=OneWay}" IsHitTestVisible="{x:Bind ViewModel.AppConnected, Mode=OneWay}">
+            <StackPanel Spacing="16">
+                <!-- Works without the phone too: files wait for one that is paired. -->
                 <Grid MinHeight="96" AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop">
                     <Rectangle RadiusX="8" RadiusY="8" Stroke="{ThemeResource FenpoTextTertiaryBrush}" StrokeThickness="1.5" StrokeDashArray="4,3" Fill="{ThemeResource FenpoCardSecondaryBrush}" />
                     <Grid Padding="20,16" ColumnSpacing="16">
@@ -21,18 +29,77 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Border Width="48" Height="48" CornerRadius="12" Background="{ThemeResource FenpoAccentSoftBrush}">
+                        <Border Width="48" Height="48" CornerRadius="15" Background="{ThemeResource FenpoAccentSoftBrush}">
                             <FontIcon Glyph="&#xE896;" FontSize="22" Foreground="{ThemeResource FenpoAccentBrush}" />
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <TextBlock x:Uid="Files_DropTitle" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" TextWrapping="Wrap" />
                             <TextBlock x:Uid="Files_DropHint" Style="{StaticResource FenpoSecondaryTextStyle}" TextWrapping="Wrap" />
                         </StackPanel>
-                        <Button Grid.Column="2" x:Uid="Files_Pick" Style="{StaticResource AccentButtonStyle}" VerticalAlignment="Center" IsEnabled="{x:Bind ViewModel.AppConnected, Mode=OneWay}" Click="OnPickClick" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <ToggleButton x:Uid="Files_DropBox" CornerRadius="16" MinHeight="32" IsChecked="{x:Bind Files.DropBox, Mode=TwoWay}">
+                                <FontIcon Glyph="&#xE718;" FontSize="14" />
+                            </ToggleButton>
+                            <Button x:Uid="Files_Paste" Click="OnPasteClick" />
+                            <Button x:Uid="Files_Pick" Style="{StaticResource FenpoPrimaryButtonStyle}" Click="OnPickClick" />
+                        </StackPanel>
                     </Grid>
                 </Grid>
 
+                <Border Style="{StaticResource FenpoCardStyle}">
+                    <Grid Padding="16,12" ColumnSpacing="14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <controls:IconTile Glyph="&#xED14;" Tone="Bloom" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock x:Uid="Files_Share" Style="{StaticResource FenpoRowLabelStyle}" />
+                            <TextBlock x:Uid="Files_ShareHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button Grid.Column="2" x:Uid="Files_ShareButton" VerticalAlignment="Center" Click="OnShareClick" />
+                    </Grid>
+                </Border>
+
                 <InfoBar IsOpen="{x:Bind Files.HasNotice, Mode=OneWay}" Message="{x:Bind Files.Notice, Mode=OneWay}" Severity="Informational" IsClosable="False" />
+
+                <!-- A photo or a scanned document from the phone's camera. The design does not draw it; it follows the cards around it. -->
+                <Border Style="{StaticResource FenpoCardStyle}" Visibility="{x:Bind Capture.IsShown, Mode=OneWay}">
+                    <StackPanel Padding="16,14" Spacing="10">
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Uid="Capture_Title" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />
+                                <TextBlock x:Uid="Capture_Hint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Button x:Uid="Capture_Photo" Command="{x:Bind Capture.TakePhotoCommand}" />
+                                <Button x:Uid="Capture_Document" Command="{x:Bind Capture.ScanCommand}" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid Visibility="{x:Bind Capture.HasStatus, Mode=OneWay}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ProgressRing IsActive="{x:Bind Capture.IsRunning, Mode=OneWay}" Width="16" Height="16" Margin="0,0,12,0" VerticalAlignment="Center" Visibility="{x:Bind Capture.IsRunning, Mode=OneWay}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind Capture.Status, Mode=OneWay}" Foreground="{ThemeResource FenpoTextBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                                <TextBlock Text="{x:Bind Capture.FileName, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextTrimming="CharacterEllipsis" Visibility="{x:Bind Capture.HasFile, Mode=OneWay}" />
+                            </StackPanel>
+                            <HyperlinkButton Grid.Column="2" x:Uid="Capture_Cancel" Margin="12,0,0,0" Padding="4,0" VerticalAlignment="Center" Command="{x:Bind Capture.CancelCommand}" Visibility="{x:Bind Capture.IsRunning, Mode=OneWay}" />
+                            <StackPanel Grid.Column="2" Margin="12,0,0,0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Visibility="{x:Bind Capture.HasFile, Mode=OneWay}">
+                                <Button x:Uid="Capture_Copy" Command="{x:Bind Capture.CopyCommand}" />
+                                <Button x:Uid="Capture_Open" Command="{x:Bind Capture.OpenCommand}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
 
                 <Border Style="{StaticResource FenpoCardStyle}">
                     <StackPanel Padding="16,14">
@@ -40,7 +107,7 @@
                             <TextBlock x:Uid="Files_Transfers" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" VerticalAlignment="Center" />
                             <HyperlinkButton x:Uid="Files_OpenFolder" HorizontalAlignment="Right" Padding="4,0" Command="{x:Bind Files.OpenFolderCommand}" />
                         </Grid>
-                        <TextBlock x:Uid="Files_NoTransfers" Style="{StaticResource FenpoCaptionTextStyle}" Margin="0,8,0,0" Visibility="{x:Bind Files.IsEmpty, Mode=OneWay}" />
+                        <controls:EmptyNote x:Uid="Files_EmptyNote" Glyph="&#xE8B7;" Margin="8,12,8,16" Visibility="{x:Bind Files.IsEmpty, Mode=OneWay}" />
                         <ItemsControl ItemsSource="{x:Bind Files.Transfers}" Margin="0,4,0,0" IsTabStop="False">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:TransferRowViewModel">
@@ -52,7 +119,7 @@
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <Border Width="40" Height="40" CornerRadius="8" Background="{ThemeResource FenpoAccentSoftBrush}">
+                                        <Border Width="40" Height="40" CornerRadius="12" Background="{ThemeResource FenpoAccentSoftBrush}">
                                             <TextBlock Text="{x:Bind Extension}" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource FenpoAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -64,7 +131,18 @@
                                             <FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="{ThemeResource FenpoOkBrush}" />
                                             <TextBlock Text="{x:Bind Status, Mode=OneWay}" FontSize="13" Foreground="{ThemeResource FenpoOkBrush}" />
                                         </StackPanel>
-                                        <Button Grid.Column="3" Content="{x:Bind ActionText, Mode=OneWay}" Command="{x:Bind ActCommand}" VerticalAlignment="Center" Visibility="{x:Bind HasAction, Mode=OneWay}" />
+                                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                            <Button x:Uid="Files_First" Command="{x:Bind GoFirstCommand}" Visibility="{x:Bind CanGoFirst, Mode=OneWay}">
+                                                <FontIcon Glyph="&#xE74A;" FontSize="14" />
+                                            </Button>
+                                            <Button x:Uid="Files_Pause" Command="{x:Bind PauseCommand}" Visibility="{x:Bind CanPause, Mode=OneWay}">
+                                                <FontIcon Glyph="&#xE769;" FontSize="14" />
+                                            </Button>
+                                            <Button x:Uid="Files_GoOn" Command="{x:Bind GoOnCommand}" Visibility="{x:Bind CanGoOn, Mode=OneWay}">
+                                                <FontIcon Glyph="&#xE768;" FontSize="14" />
+                                            </Button>
+                                            <Button Content="{x:Bind ActionText, Mode=OneWay}" Command="{x:Bind ActCommand}" Visibility="{x:Bind HasAction, Mode=OneWay}" />
+                                        </StackPanel>
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -72,8 +150,104 @@
                     </StackPanel>
                 </Border>
 
+                <!-- On its own, so it can be cancelled while the phone is away and the card below is disabled. -->
+                <Border Style="{StaticResource FenpoCardStyle}" Visibility="{x:Bind Folders.IsCopying, Mode=OneWay}">
+                    <Grid Padding="16,10" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ProgressBar IsIndeterminate="{x:Bind Folders.IsCopying, Mode=OneWay}" Width="120" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{x:Bind Folders.CopyText, Mode=OneWay}" Foreground="{ThemeResource FenpoTextBrush}" VerticalAlignment="Center" />
+                        <HyperlinkButton Grid.Column="2" x:Uid="Folders_CancelCopy" Padding="4,0" Command="{x:Bind Folders.CancelCopyCommand}" />
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource FenpoCardStyle}" Visibility="{x:Bind Synced.HasItems, Mode=OneWay}">
+                    <StackPanel Padding="16,14" Spacing="4">
+                        <TextBlock x:Uid="Sync_Title" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />
+                        <ItemsControl ItemsSource="{x:Bind Synced.Items}" IsTabStop="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SyncedPairViewModel">
+                                    <Grid Padding="0,8" ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <controls:IconTile Glyph="&#xE895;" Tone="Leaf" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{x:Bind Title}" Style="{StaticResource FenpoRowLabelStyle}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{x:Bind Text}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                                            <ProgressBar IsIndeterminate="{x:Bind IsRunning}" Visibility="{x:Bind IsRunning}" Margin="0,6,0,0" />
+                                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0" Visibility="{x:Bind Asks}">
+                                                <Button x:Uid="Sync_Back" Tag="{x:Bind}" Click="OnSyncBackClick" />
+                                                <Button x:Uid="Sync_Delete" Tag="{x:Bind}" Click="OnSyncDeleteClick" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                            <Button x:Uid="Sync_Now" Tag="{x:Bind}" Click="OnSyncNowClick" Visibility="{x:Bind CanSync}" />
+                                            <Button x:Uid="Sync_End" Tag="{x:Bind}" Click="OnSyncEndClick" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- The folders an Android phone's user picked for the PC. The design does not draw it; it follows the cards around it. -->
+                <Border Style="{StaticResource FenpoCardStyle}" Opacity="{x:Bind ViewModel.ContentOpacity, Mode=OneWay}" IsHitTestVisible="{x:Bind ViewModel.AppConnected, Mode=OneWay}" Visibility="{x:Bind Folders.IsAndroid, Mode=OneWay}">
+                    <StackPanel Padding="16,14" Spacing="8">
+                        <Grid>
+                            <TextBlock x:Uid="Folders_Title" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                                <ProgressRing IsActive="{x:Bind Folders.IsLoading, Mode=OneWay}" Width="16" Height="16" />
+                                <HyperlinkButton x:Uid="Folders_Refresh" Padding="4,0" Command="{x:Bind Folders.RefreshCommand}" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid ColumnSpacing="8" Visibility="{x:Bind Folders.IsOpen, Mode=OneWay}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <BreadcrumbBar x:Uid="Folders_Way" VerticalAlignment="Center" ItemsSource="{x:Bind Folders.Way}" ItemClicked="OnFolderStepClicked" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                <Button x:Uid="Folders_New" Click="OnNewFolderClick" Visibility="{x:Bind Folders.CanAdd, Mode=OneWay}" />
+                                <Button x:Uid="Folders_Add" Click="OnAddToFolderClick" Visibility="{x:Bind Folders.CanAdd, Mode=OneWay}" />
+                                <Button x:Uid="Folders_Sync" Click="OnSyncFolderClick" Visibility="{x:Bind Folders.CanAdd, Mode=OneWay}" />
+                                <Button x:Name="CopyFromPhoneButton" x:Uid="Folders_Copy" IsEnabled="False" Click="OnCopyFromPhoneClick" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="{x:Bind Folders.Notice, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Visibility="{x:Bind Folders.HasNotice, Mode=OneWay}" />
+                        <!-- Its own height and scrolling: a camera folder has thousands of files. -->
+                        <ListView x:Name="FolderList" x:Uid="Folders_List" MaxHeight="420" ItemsSource="{x:Bind Folders.Items}" SelectionMode="Extended" Visibility="{x:Bind Folders.HasItems, Mode=OneWay}"
+                                  CanDragItems="True" DragItemsStarting="OnFolderDragStarting" AllowDrop="True" DragOver="OnFolderDragOver" Drop="OnFolderDrop"
+                                  SelectionChanged="OnFolderSelectionChanged" DoubleTapped="OnFolderDoubleTapped" KeyDown="OnFolderKeyDown" ContextRequested="OnFolderContextRequested" ContainerContentChanging="OnFolderItemShown">
+                            <ListView.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PhoneFileViewModel">
+                                    <Grid Padding="0,6" ColumnSpacing="12" AutomationProperties.Name="{x:Bind Name}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid Width="32" Height="32" CornerRadius="10" Background="{ThemeResource FenpoAccentSoftBrush}">
+                                            <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
+                                            <Image Source="{x:Bind Thumbnail, Mode=OneWay}" Stretch="UniformToFill" />
+                                        </Grid>
+                                        <TextBlock Grid.Column="1" Text="{x:Bind Name}" Foreground="{ThemeResource FenpoTextBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="{x:Bind Detail}" Style="{StaticResource FenpoCaptionTextStyle}" VerticalAlignment="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </StackPanel>
+                </Border>
+
                 <!-- Design "Son fotoğraflar": the phone's library, newest first; drag one to a folder. -->
-                <Border Style="{StaticResource FenpoCardStyle}">
+                <Border Style="{StaticResource FenpoCardStyle}" Opacity="{x:Bind ViewModel.ContentOpacity, Mode=OneWay}" IsHitTestVisible="{x:Bind ViewModel.AppConnected, Mode=OneWay}">
                     <StackPanel Padding="16,14" Spacing="8">
                         <Grid>
                             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -85,11 +259,25 @@
                                 <HyperlinkButton x:Uid="Files_PhotosRefresh" Padding="4,0" Command="{x:Bind Photos.RefreshCommand}" />
                             </StackPanel>
                         </Grid>
+                        <Grid ColumnSpacing="8" Visibility="{x:Bind Photos.CanFilter, Mode=OneWay}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Uid="Photos_AlbumBox" Width="240" ItemsSource="{x:Bind Photos.Albums}" DisplayMemberPath="Title" SelectedItem="{x:Bind Photos.Album, Mode=TwoWay}" />
+                            <ComboBox Grid.Column="1" x:Uid="Photos_KindBox" Width="150" SelectedIndex="{x:Bind Photos.KindIndex, Mode=TwoWay}">
+                                <ComboBoxItem x:Uid="Photos_KindAll" />
+                                <ComboBoxItem x:Uid="Photos_KindPhotos" />
+                                <ComboBoxItem x:Uid="Photos_KindVideos" />
+                            </ComboBox>
+                            <TextBox Grid.Column="2" x:Uid="Photos_SearchBox" Width="240" HorizontalAlignment="Left" Text="{x:Bind Photos.Query, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
                         <TextBlock Text="{x:Bind Photos.Notice, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" Visibility="{x:Bind Photos.HasNotice, Mode=OneWay}" />
                         <GridView ItemsSource="{x:Bind Photos.Items}" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnPhotoClick" CanDragItems="True" DragItemsStarting="OnPhotosDragStarting" Visibility="{x:Bind Photos.HasItems, Mode=OneWay}">
                             <GridView.ItemTemplate>
                                 <DataTemplate x:DataType="vm:PhotoItemViewModel">
-                                    <Grid Width="104" Height="104" CornerRadius="8" Background="{ThemeResource FenpoCardSecondaryBrush}" ToolTipService.ToolTip="{x:Bind Name}" AutomationProperties.Name="{x:Bind Name}">
+                                    <Grid Width="104" Height="104" CornerRadius="14" Background="{ThemeResource FenpoCardSecondaryBrush}" ToolTipService.ToolTip="{x:Bind Name}" AutomationProperties.Name="{x:Bind Name}">
                                         <Image Source="{x:Bind Thumbnail, Mode=OneWay}" Stretch="UniformToFill" />
                                         <Border Visibility="{x:Bind IsVideo}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="6" Padding="4,2" CornerRadius="4" Background="{ThemeResource FenpoIslandBrush}">
                                             <FontIcon Glyph="&#xE714;" FontSize="12" Foreground="White" />

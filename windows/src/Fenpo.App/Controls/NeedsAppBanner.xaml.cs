@@ -28,5 +28,5 @@ public sealed partial class NeedsAppBanner : UserControl
         set => SetValue(MessageProperty, value);
     }
 
-    private void OnConnectClick(object sender, RoutedEventArgs e) => App.GetService<MainWindow>().ShowPairing();
+    private void OnConnectClick(object sender, RoutedEventArgs e) => App.GetService<MainWindow>().ShowAppPairing();
 }

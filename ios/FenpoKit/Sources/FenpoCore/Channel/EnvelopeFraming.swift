@@ -3,19 +3,24 @@ public enum EnvelopeFraming {
     /// Largest Envelope accepted or sent. Matches the Windows side.
     public static let maxFrameLength = 1 << 20
 
+    /// Largest frame of a camera, screen or sound connection: a 4K key frame can be longer than a message.
+    public static let maxMediaFrameLength = 4 << 20
+
     /// Length prefix size in bytes.
     public static let headerLength = 4
 
     /// Why a frame could not be written or read.
     public enum Error: Swift.Error, Equatable, Sendable {
-        /// The frame is longer than `maxFrameLength`.
+        /// The frame is longer than allowed.
         case frameTooLarge(Int)
     }
 
     /// Prefixes a serialized Envelope with its length.
-    /// - Parameter payload: Serialized Envelope.
-    public static func frame(_ payload: [UInt8]) throws(Error) -> [UInt8] {
-        guard payload.count <= maxFrameLength else {
+    /// - Parameters:
+    ///   - payload: Serialized Envelope.
+    ///   - limit: Largest length allowed on this connection.
+    public static func frame(_ payload: [UInt8], limit: Int = maxFrameLength) throws(Error) -> [UInt8] {
+        guard payload.count <= limit else {
             throw .frameTooLarge(payload.count)
         }
         let length = UInt32(payload.count)

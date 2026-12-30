@@ -3,11 +3,47 @@
     x:Class="Fenpo.App.Views.CallsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:contacts="using:Fenpo.Core.Contacts"
+    xmlns:controls="using:Fenpo.App.Controls"
+    xmlns:helpers="using:Fenpo.App.Helpers"
     xmlns:vm="using:Fenpo.App.ViewModels">
 
     <ScrollViewer>
-        <StackPanel Padding="32,28">
-            <TextBlock x:Uid="CallsTitle" Style="{StaticResource FenpoPageTitleStyle}" />
+        <StackPanel Style="{StaticResource FenpoPageStyle}">
+            <StackPanel>
+                <TextBlock x:Uid="CallsTitle" Style="{StaticResource FenpoPageTitleStyle}" />
+                <TextBlock x:Uid="CallsLead" Style="{StaticResource FenpoPageLeadStyle}" />
+            </StackPanel>
+
+            <!-- The call that goes on now, when its sound can come here. -->
+            <Border Style="{StaticResource FenpoCardStyle}" Padding="16" Margin="0,0,0,16" Visibility="{x:Bind ViewModel.HasCall, Mode=OneWay}">
+                <Grid ColumnSpacing="14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <controls:IconTile Glyph="&#xE717;" Tone="Leaf" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{x:Bind ViewModel.CallName, Mode=OneWay}" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{x:Bind ViewModel.CallDetail, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Button x:Uid="Calls_Answer" Style="{StaticResource FenpoPrimaryButtonStyle}" Command="{x:Bind ViewModel.AnswerCommand}" Visibility="{x:Bind ViewModel.IsRinging, Mode=OneWay}" />
+                        <Button x:Uid="Calls_Decline" Command="{x:Bind ViewModel.EndCommand}" Visibility="{x:Bind ViewModel.IsRinging, Mode=OneWay}" />
+                        <Button Content="{x:Bind ViewModel.MuteText, Mode=OneWay}" Command="{x:Bind ViewModel.MuteCommand}" Visibility="{x:Bind ViewModel.IsTalking, Mode=OneWay}" />
+                        <Button Content="{x:Bind ViewModel.MoveText, Mode=OneWay}" Command="{x:Bind ViewModel.MoveCommand}" Visibility="{x:Bind ViewModel.IsTalking, Mode=OneWay}" />
+                        <Button x:Uid="Calls_Keys" Visibility="{x:Bind ViewModel.IsTalking, Mode=OneWay}">
+                            <Button.Flyout>
+                                <Flyout>
+                                    <controls:Keypad Pressed="OnKeyPressed" />
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                        <Button x:Uid="Calls_End" Style="{StaticResource FenpoPrimaryButtonStyle}" Command="{x:Bind ViewModel.EndCommand}" Visibility="{x:Bind ViewModel.IsTalking, Mode=OneWay}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
 
             <!-- Design "Aramalar": recent calls, and where calls happen. -->
             <Grid ColumnSpacing="16">
@@ -27,6 +63,7 @@
                                             <ColumnDefinition Width="36" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <Grid Width="36" Height="36" CornerRadius="18" Background="{x:Bind Fill}">
                                             <TextBlock Text="{x:Bind Initial}" FontSize="13" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -37,24 +74,65 @@
                                             <TextBlock Text="{x:Bind Detail}" Style="{StaticResource FenpoCaptionTextStyle}" />
                                         </StackPanel>
                                         <TextBlock Grid.Column="2" Text="{x:Bind Time}" Style="{StaticResource FenpoCaptionTextStyle}" VerticalAlignment="Center" />
+                                        <Button Grid.Column="3" Tag="{x:Bind}" Padding="8" Visibility="{x:Bind CanCallBack}" Click="OnCallBackClick" AutomationProperties.Name="{x:Bind CallBackText}" ToolTipService.ToolTip="{x:Bind CallBackText}">
+                                            <FontIcon Glyph="&#xE717;" FontSize="14" />
+                                        </Button>
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock x:Uid="Calls_Empty" Style="{StaticResource FenpoCaptionTextStyle}" Margin="16,4,16,12" TextWrapping="Wrap" Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}" />
+                        <controls:EmptyNote x:Uid="Calls_EmptyNote" Glyph="&#xE717;" Margin="24,20,24,28" Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}" />
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Column="1" Style="{StaticResource FenpoCardStyle}" Padding="20" VerticalAlignment="Top">
-                    <StackPanel HorizontalAlignment="Center">
-                        <Border Width="56" Height="56" CornerRadius="14" Background="{ThemeResource FenpoAccentSoftBrush}" Margin="0,8,0,0" HorizontalAlignment="Center">
-                            <FontIcon Glyph="&#xE8EA;" FontSize="26" Foreground="{ThemeResource FenpoAccentBrush}" />
-                        </Border>
-                        <TextBlock x:Uid="Calls_OnPhoneTitle" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,6" Foreground="{ThemeResource FenpoTextBrush}" />
-                        <TextBlock x:Uid="Calls_OnPhoneText" Style="{StaticResource FenpoSecondaryTextStyle}" FontSize="13" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,14" />
-                        <TextBlock x:Uid="Calls_OnPhoneNote" Style="{StaticResource FenpoCaptionTextStyle}" TextAlignment="Center" TextWrapping="Wrap" />
-                    </StackPanel>
-                </Border>
+                <StackPanel Grid.Column="1" Spacing="16" VerticalAlignment="Top">
+                    <!-- The phone shows the number and asks; the call starts there. -->
+                    <Border Style="{StaticResource FenpoCardStyle}" Padding="16">
+                        <StackPanel Spacing="10">
+                            <TextBlock x:Uid="Dial_Title" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />
+                            <AutoSuggestBox
+                                x:Name="NumberBox"
+                                x:Uid="Dial_Box"
+                                IsEnabled="{x:Bind ViewModel.CanDial, Mode=OneWay}"
+                                TextMemberPath="Number"
+                                TextChanged="OnNumberChanged"
+                                QuerySubmitted="OnNumberSubmitted">
+                                <AutoSuggestBox.ItemTemplate>
+                                    <DataTemplate x:DataType="contacts:ContactNumber">
+                                        <StackPanel Padding="0,6">
+                                            <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{x:Bind Number}" Style="{StaticResource FenpoCaptionTextStyle}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </AutoSuggestBox.ItemTemplate>
+                            </AutoSuggestBox>
+                            <Button x:Uid="Dial_Call" Style="{StaticResource FenpoPrimaryButtonStyle}" HorizontalAlignment="Stretch" IsEnabled="{x:Bind ViewModel.CanDial, Mode=OneWay}" Click="OnCallClick" />
+                            <TextBlock Text="{x:Bind ViewModel.DialNotice, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" Visibility="{x:Bind helpers:BindHelpers.VisibleWhenText(ViewModel.DialNotice), Mode=OneWay}" />
+                            <TextBlock x:Uid="Dial_NeedsPhone" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" Visibility="{x:Bind ViewModel.CannotDial, Mode=OneWay}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Where the sound of calls goes (DECISIONS #80). -->
+                    <Border Style="{StaticResource FenpoCardStyle}" Padding="16">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <controls:IconTile Glyph="&#xE95B;" Tone="Leaf" />
+                                <TextBlock Grid.Column="1" x:Uid="Calls_Here" Style="{StaticResource FenpoRowLabelStyle}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <ToggleSwitch Grid.Column="2" x:Uid="Calls_HereToggle" IsOn="{x:Bind ViewModel.CallsHere, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.CanCallsHere, Mode=OneWay}" OnContent="" OffContent="" MinWidth="0" />
+                            </Grid>
+                            <TextBlock Text="{x:Bind ViewModel.CallsHereHint, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                            <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind ViewModel.CanRetry, Mode=OneWay}">
+                                <Button x:Uid="Calls_Retry" Command="{x:Bind ViewModel.RetryCommand}" />
+                                <Button x:Uid="Calls_Bluetooth" Click="OnBluetoothClick" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
             </Grid>
         </StackPanel>
     </ScrollViewer>

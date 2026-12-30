@@ -11,11 +11,33 @@ struct TransfersView: View {
 
         NavigationStack(path: $model.transfersPath) {
             Group {
-                if model.snapshot.transfers.isEmpty && model.snapshot.activeTransfers.isEmpty {
+                if !model.isLoaded {
+                    Color.clear
+                } else if model.snapshot.transfers.isEmpty && model.snapshot.activeTransfers.isEmpty {
                     ContentUnavailableView {
                         Label("transfers.empty.title", systemImage: "arrow.up.arrow.down")
                     } description: {
-                        Text("transfers.empty.message")
+                        Text(model.snapshot.pc == nil ? "transfers.empty.notPaired" : "transfers.empty.message")
+                    } actions: {
+                        if model.snapshot.pc == nil {
+                            Button("home.addPC.button") {
+                                model.pairingEntry = .scan
+                            }
+                            .buttonStyle(PrimaryPillButtonStyle())
+                            .padding(.horizontal, 40)
+                        } else {
+                            VStack(spacing: 10) {
+                                Button("home.sendPhotos") {
+                                    model.sendPhotos()
+                                }
+                                .buttonStyle(PrimaryPillButtonStyle())
+                                Button("transfers.sendFiles") {
+                                    model.pickFiles()
+                                }
+                                .buttonStyle(SecondaryPillButtonStyle())
+                            }
+                            .padding(.horizontal, 40)
+                        }
                     }
                     .foregroundStyle(.textPrimary)
                 } else {
@@ -37,13 +59,15 @@ struct TransfersView: View {
                                             TransferRow(record: record)
                                                 .contentShape(.rect)
                                         }
-                                        .buttonStyle(.plain)
+                                        .buttonStyle(.fenpoRow)
                                     }
                                 }
                             }
                         }
                         .padding(.horizontal, 16)
                         .padding(.bottom, 24)
+                        .fenpoAnimation(value: model.snapshot.activeTransfers.map(\.id))
+                        .fenpoAppear(0)
                     }
                     .refreshable {
                         await model.refresh()
@@ -52,11 +76,16 @@ struct TransfersView: View {
             }
             .fenpoScreenBackground()
             .navigationDestination(for: TransferRoute.self) { route in
-                TransferDetailView(recordID: route.id)
+                TransferDetailView(recordID: route.id, opensFile: route.opensFile)
             }
             .tabHeader("tab.transfers") {
-                GlassCircleButton(systemImage: "plus", label: "home.sendPhotos") {
-                    model.sendPhotos()
+                HStack(spacing: 8) {
+                    GlassCircleButton(systemImage: "doc.badge.plus", label: "transfers.sendFiles") {
+                        model.pickFiles()
+                    }
+                    GlassCircleButton(systemImage: "photo.badge.plus", label: "home.sendPhotos") {
+                        model.sendPhotos()
+                    }
                 }
                 .disabled(model.snapshot.pc == nil)
             }
@@ -68,7 +97,43 @@ struct TransfersView: View {
 struct ActiveTransferRow: View {
     let transfer: ActiveTransfer
 
+    @Environment(AppModel.self) private var model
+
     var body: some View {
+        HStack(spacing: 4) {
+            status
+                .accessibilityElement(children: .combine)
+            if transfer.canPause || transfer.isPaused {
+                Button {
+                    Task { await model.pauseTransfer(transfer) }
+                } label: {
+                    Image(systemName: transfer.isPaused ? "play.fill" : "pause.fill")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(transfer.isPaused ? Color.bloom : Color.textSecondary)
+                        .frame(width: 44, height: 44)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.fenpoPress)
+                .accessibilityLabel(Text(transfer.isPaused ? "transfer.resume" : "transfer.pause"))
+            }
+            Button {
+                Task { await model.cancelTransfer(transfer.id) }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.textSecondary)
+                    .frame(width: 44, height: 44)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.fenpoPress)
+            .accessibilityLabel("transfer.cancel")
+        }
+        .padding(.leading, 16)
+        .padding(.trailing, 6)
+        .padding(.vertical, 11)
+    }
+
+    private var status: some View {
         HStack(spacing: 12) {
             Image(systemName: transfer.direction == .toPC ? "arrow.up" : "arrow.down")
                 .font(.system(size: 16, weight: .semibold))
@@ -83,15 +148,27 @@ struct ActiveTransferRow: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
                 ProgressView(value: transfer.fraction)
-                    .tint(.bloom)
+                    .tint(transfer.isPaused ? Color.slate : Color.bloom)
+                    .fenpoAnimation(value: transfer.fraction)
                 Text("transfer.progress \(sizeText(transfer.bytesDone)) \(sizeText(transfer.totalBytes))")
                     .font(.caption)
                     .foregroundStyle(.textSecondary)
+                if transfer.isBackup {
+                    Text("transfer.backup")
+                        .font(.caption)
+                        .foregroundStyle(.textSecondary)
+                }
+                if transfer.isPaused {
+                    Text("transfer.paused")
+                        .font(.caption)
+                        .foregroundStyle(.textSecondary)
+                } else if transfer.isWaiting {
+                    Text("transfer.waiting")
+                        .font(.caption)
+                        .foregroundStyle(.textSecondary)
+                }
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 11)
-        .accessibilityElement(children: .combine)
     }
 
     private var title: Text {

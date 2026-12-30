@@ -25,8 +25,79 @@ public actor SampleSession: SessionProviding {
     public func lockPC() async throws {
     }
 
-    public func unpair() async throws {
-        current = .unpaired
+    public func disconnect() async {
+        current.links = .none
+        current.connectionProblem = .paused
+    }
+
+    public func connectNow() async {
+    }
+
+    public func cancelTransfer(_ id: String) async {
+        current.activeTransfers.removeAll { $0.id == id }
+    }
+
+    public func pauseTransfer(_ id: String, _ isPaused: Bool) async {
+        for index in current.activeTransfers.indices where current.activeTransfers[index].id == id {
+            current.activeTransfers[index].isPaused = isPaused
+        }
+    }
+
+    public func unpair(_ pcID: String) async throws {
+        let left = current.pcs.filter { $0.id != pcID }
+        guard let next = current.pc?.id == pcID ? left.first : current.pc else {
+            current = .unpaired
+            return
+        }
+        current.pc = next
+        current.pcs = left
+    }
+
+    public func use(_ pcID: String) async {
+        current.pc = current.pcs.first { $0.id == pcID } ?? current.pc
+    }
+
+    /// The paired state with a second PC next to the first.
+    public static func severalPCs() -> SessionSnapshot {
+        var snapshot = pairedSnapshot()
+        let isTurkish = Locale.preferredLanguages.first?.hasPrefix("tr") ?? false
+        snapshot.pcs.insert(PairedPC(id: "sample-pc-2", name: isTurkish ? "Ev PC" : "Home PC", systemName: "Windows"), at: 0)
+        return snapshot
+    }
+
+    /// A load for previews and screenshots.
+    public static let load = PCLoad(
+        processor: 0.23,
+        memoryUsed: 9_800_000_000,
+        memoryTotal: 17_179_869_184,
+        drives: [PCLoad.Drive(id: "C:", free: 121_000_000_000, total: 511_000_000_000), PCLoad.Drive(id: "D:", free: 42_000_000_000, total: 1_000_000_000_000)],
+        battery: nil,
+        isCharging: false,
+        uptime: 190_000
+    )
+
+    /// The page open on the PC, for previews and screenshots.
+    public static var page: OpenPage {
+        let isTurkish = Locale.preferredLanguages.first?.hasPrefix("tr") ?? false
+        return OpenPage(
+            url: URL(string: "https://example.com/watch")!,
+            title: isTurkish ? "Balkonda domates yetiştirmek" : "Growing tomatoes on a balcony",
+            app: isTurkish ? "Tarayıcı" : "Browser",
+            position: 754
+        )
+    }
+
+    /// Notes for previews and screenshots.
+    /// - Parameters:
+    ///   - now: Reference time.
+    ///   - turkish: Turkish demo content; by default from the preferred language.
+    public static func notes(now: Date = .now, turkish: Bool = Locale.preferredLanguages.first?.hasPrefix("tr") ?? false) -> [Note] {
+        let texts = turkish ? ["Yarın 10.00 toplantı, sunumu yanına al", "Süt, ekmek, limon"] : ["Meeting tomorrow at 10, bring the slides", "Milk, bread, lemons"]
+        let time = Int64(now.timeIntervalSince1970 * 1_000)
+        return texts.enumerated().map { index, text in
+            let written = time - Int64(index + 1) * 3_600_000
+            return Note(id: "sample-\(index)", text: text, createdMs: written, editedMs: written, writtenOn: index == 0 ? "PC" : "iPhone")
+        }
     }
 
     /// The paired state from the design, with demo content in the app's language: no real names,
@@ -53,7 +124,7 @@ public actor SampleSession: SessionProviding {
                 TransferRecord(id: id(4), fileName: demo.files[2], direction: .toPC, date: now.addingTimeInterval(-172_800), folder: demo.documentsFolder),
             ],
             activeTransfers: [
-                ActiveTransfer(id: "sample", firstFileName: "IMG_4836.MOV", fileCount: 1, direction: .toPC, bytesDone: 123_731_968, totalBytes: 192_937_984),
+                ActiveTransfer(id: "sample", firstFileName: "IMG_4836.MOV", fileCount: 1, direction: .toPC, bytesDone: 123_731_968, totalBytes: 192_937_984, canPause: true),
             ],
             pcMedia: PCMedia(
                 appName: demo.player,
@@ -66,7 +137,13 @@ public actor SampleSession: SessionProviding {
                 volumePercent: 60,
                 canPrevious: true,
                 canNext: true
-            )
+            ),
+            commands: [
+                PCCommand(id: "1", name: demo.commands[0], asksFirst: false, icon: .folder, color: .blue),
+                PCCommand(id: "2", name: demo.commands[1], asksFirst: true, icon: .power, color: .pink),
+            ],
+            runsCommands: true,
+            offered: [.pcSound, .pcScreen, .notes, .pcLoad, .pad, .phoneMic, .extraScreen, .openPage]
         )
     }
 
@@ -81,6 +158,7 @@ public actor SampleSession: SessionProviding {
         let player: String
         let song: String
         let artist: String
+        let commands: [String]
 
         static let turkish = Demo(
             pcName: "Ofis PC",
@@ -91,7 +169,8 @@ public actor SampleSession: SessionProviding {
             documentsFolder: "Belgeler",
             player: "Radyo",
             song: "Sabah Yolu",
-            artist: "Fenerler"
+            artist: "Fenerler",
+            commands: ["Çalışma programlarını aç", "Bilgisayarı kapat"]
         )
 
         static let english = Demo(
@@ -103,7 +182,8 @@ public actor SampleSession: SessionProviding {
             documentsFolder: "Documents",
             player: "Radio",
             song: "Morning Drive",
-            artist: "The Lanterns"
+            artist: "The Lanterns",
+            commands: ["Open my work apps", "Shut down the PC"]
         )
     }
 }

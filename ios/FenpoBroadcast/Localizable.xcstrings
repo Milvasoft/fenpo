@@ -4,10 +4,46 @@
     "broadcast.error.unreachable": {
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC über Wi‑Fi nicht erreichbar. Lass beide im selben Netzwerk und versuche es erneut."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Can’t reach your PC over Wi‑Fi. Keep both on the same network and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se llega a tu PC por Wi‑Fi. Deja ambos en la misma red y reintenta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC injoignable en Wi‑Fi. Gardez les deux sur le même réseau et réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC irraggiungibile via Wi‑Fi. Tienili sulla stessa rete e riprova."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem acesso ao PC por Wi‑Fi. Mantenha os dois na mesma rede e tente de novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ПК недоступен по Wi‑Fi. Держите оба устройства в одной сети и повторите попытку."
           }
         },
         "tr": {
@@ -21,10 +57,46 @@
     "broadcast.error.unsupported": {
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo auf deinem PC kann den iPhone-Bildschirm noch nicht zeigen. Aktualisiere Fenpo unter Windows."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Fenpo on your PC can’t show the iPhone’s screen yet. Update Fenpo on Windows."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo en tu PC aún no puede mostrar la pantalla del iPhone. Actualiza Fenpo en Windows."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo sur votre PC ne peut pas encore afficher l’écran de l’iPhone. Mettez à jour Fenpo sur Windows."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo sul PC non mostra ancora lo schermo dell’iPhone. Aggiorna Fenpo su Windows."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Fenpo no PC ainda não mostra a tela do iPhone. Atualize o Fenpo no Windows."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo на ПК пока не может показывать экран iPhone. Обновите Fenpo в Windows."
           }
         },
         "tr": {
@@ -35,13 +107,102 @@
         }
       }
     },
+    "broadcast.stopped.otherPC": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo nutzt jetzt einen anderen PC. Starte erneut, um den Bildschirm dort zu zeigen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo uses another PC now. Start again to show the screen there."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo usa ahora otro PC. Empieza de nuevo para mostrar la pantalla allí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo utilise un autre PC. Relancez pour y afficher l’écran."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ora Fenpo usa un altro PC. Riavvia per mostrare lo schermo lì."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Fenpo agora usa outro PC. Comece de novo para mostrar a tela nele."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo теперь использует другой ПК. Начните снова, чтобы показать экран там."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo artık başka bir bilgisayar kullanıyor. Ekranı orada göstermek için yeniden başlat."
+          }
+        }
+      }
+    },
     "broadcast.stopped.pc": {
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein PC zeigt den Bildschirm nicht mehr."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Your PC stopped showing the screen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu PC ha dejado de mostrar la pantalla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre PC a cessé d’afficher l’écran."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il PC ha smesso di mostrare lo schermo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O PC parou de mostrar a tela."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ПК перестал показывать экран."
           }
         },
         "tr": {

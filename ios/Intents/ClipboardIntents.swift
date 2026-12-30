@@ -4,8 +4,8 @@ import FenpoCore
 import Foundation
 import UIKit
 
-// Compiled into both the app and the widget extension (controls need the intent in both). The work
-// itself needs the app process, where `FenpoActionsRegistry` holds the BLE channel.
+// Compiled into both the app and the widget extension (controls need the intent in both). In the app
+// `FenpoActionsRegistry` holds the channels; in the extension an intent opens a short Wi-Fi connection.
 
 /// Sends text to the PC's clipboard. With "Get Clipboard" before it, a Shortcut sends the clipboard
 /// without opening Fenpo (RESEARCH §5).
@@ -17,7 +17,8 @@ struct SendTextToPCIntent: AppIntent {
     var text: String
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        try await IntentSupport.actions(for: Self.self).sendText(text)
+        let text = self.text
+        try await IntentSupport.run("SendText") { try await $0.sendText(text) }
         return .result(dialog: "intent.sendText.done")
     }
 }
@@ -36,7 +37,7 @@ struct SendClipboardToPCIntent: AppIntent {
         guard let payload = PhoneClipboard.read() else {
             throw FenpoActionError.emptyText
         }
-        try await IntentSupport.actions(for: Self.self).sendClipboard(payload)
+        try await IntentSupport.run("SendClipboard") { try await $0.sendClipboard(payload) }
         PhoneClipboard.markHandled()
         return .result(dialog: "intent.sendText.done")
     }
@@ -50,11 +51,18 @@ struct PasteFromPCIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
-        let text = try await IntentSupport.actions(for: Self.self).fetchPCClipboard()
+        let text: String
+        do {
+            text = try await IntentSupport.run("PasteFromPC") { try await $0.fetchPCClipboard() }
+        } catch {
+            QuickActionNote(error).save()
+            throw error
+        }
         let pasteboard = UIPasteboard.general
         let before = pasteboard.changeCount
         pasteboard.string = text
         PhoneClipboard.markHandled()
+        QuickActionNote(.pasted).save()
         // UIApplication is unavailable in the widget extension, which compiles this file too.
         IntentSupport.log.info("Paste from PC wrote \(text.count) characters, changeCount \(before) -> \(pasteboard.changeCount)")
         return .result(value: text, dialog: "intent.pasteFromPC.done")
@@ -67,8 +75,19 @@ struct LockPCIntent: AppIntent {
     static let description = IntentDescription("intent.lockPC.description")
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        try await IntentSupport.actions(for: Self.self).lockPC()
+        try await IntentSupport.run("LockPC") { try await $0.lockPC() }
         return .result(dialog: "intent.lockPC.done")
+    }
+}
+
+/// Wakes the PC from sleep, over Wi-Fi.
+struct WakePCIntent: AppIntent {
+    static let title: LocalizedStringResource = "intent.wakePC.title"
+    static let description = IntentDescription("intent.wakePC.description")
+
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        try await IntentSupport.run("WakePC") { try await $0.wakePC() }
+        return .result(dialog: "intent.wakePC.done")
     }
 }
 
@@ -76,12 +95,18 @@ struct LockPCIntent: AppIntent {
 enum IntentSupport {
     static let log = FenpoLog("Intents")
 
-    /// The app's actions; logs which process the intent ran in, an open question for device tests.
-    /// - Parameter intent: Intent type, for the log.
-    static func actions(for intent: Any.Type) throws -> any FenpoActions {
-        let process = Bundle.main.bundlePath.hasSuffix(".appex") ? "widget extension" : "app"
-        log.info("\(intent) runs in the \(process) process")
-        return try FenpoActionsRegistry.shared.require()
+    /// Asks something of the PC: through the app's channels in the app, over a short Wi-Fi connection
+    /// in the widget extension. Logs which process the intent ran in, an open question for device tests.
+    /// - Parameters:
+    ///   - name: The intent, for the log.
+    ///   - work: What to ask.
+    static func run<T: Sendable>(_ name: String, _ work: @Sendable (any FenpoActions) async throws -> T) async throws -> T {
+        let isExtension = Bundle.main.bundlePath.hasSuffix(".appex")
+        log.info("\(name) runs in the \(isExtension ? "widget extension" : "app") process")
+        if isExtension, FenpoActionsRegistry.shared.current == nil {
+            return try await LiveFenpoActions.once(work)
+        }
+        return try await work(try FenpoActionsRegistry.shared.require())
     }
 }
 
@@ -107,8 +132,22 @@ extension FenpoActionError: @retroactive CustomLocalizedStringResourceConvertibl
             "action.error.declinedByPC"
         case .transferFailed:
             "action.error.transferFailed"
+        case .cancelled:
+            "action.error.cancelled"
+        case .paused:
+            "action.error.paused"
+        case .wakeNotSetUp:
+            "action.error.wakeNotSetUp"
+        case .commandGone:
+            "action.error.commandGone"
+        case .commandFailed:
+            "action.error.commandFailed"
+        case .pcLocked:
+            "action.error.pcLocked"
         case .sharingOff:
             "action.error.sharingOff"
+        case .pcChanged:
+            "action.error.pcChanged"
         }
     }
 }
@@ -122,7 +161,8 @@ struct OpenOnPCIntent: AppIntent {
     var url: URL
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        try await IntentSupport.actions(for: Self.self).openOnPC(url)
+        let link = url
+        try await IntentSupport.run("OpenOnPC") { try await $0.openOnPC(link) }
         return .result(dialog: "intent.openOnPC.done")
     }
 }

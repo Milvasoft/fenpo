@@ -1,4 +1,5 @@
 #if DEBUG
+import FenpoApple
 import FenpoCore
 import Foundation
 import SwiftUI
@@ -9,18 +10,45 @@ enum ScreenshotScene: String {
     case homeUnpaired = "home-unpaired"
     /// Home after the Bluetooth link turned out to reach another PC.
     case homeBluetoothOtherPC = "home-bluetooth-other-pc"
+    /// Home after the Bluetooth pairing was deleted on one side.
+    case homeBluetoothLost = "home-bluetooth-lost"
+    /// Home after the PC forgot this iPhone.
+    case homePairingRemoved = "home-pairing-removed"
+    /// Home while the PC does not answer.
+    case homeUnreachable = "home-unreachable"
+    /// Home and Settings with two paired PCs.
+    case homeSeveralPCs = "home-several-pcs"
+    case settingsSeveralPCs = "settings-several-pcs"
     case transfers
     case pc
     case settings
     case scan
     case developer
     case steps
+    /// The Bluetooth step after the user picked a PC with another name.
+    case stepsOtherPC = "steps-other-pc"
     case ringing
     case camera
     case touchpad
     case presenter
+    case commands
+    /// The PC's screen, without a picture.
+    case pcScreen = "pc-screen"
+    /// The iPhone as a second screen, which the PC could not add.
+    case extraScreen = "extra-screen"
+    /// The game controller, with two fingers on it.
+    case pad
+    case notes
+    /// The PC tab while the PC hears the iPhone.
+    case phoneMic = "phone-mic"
+    /// The commands screen before any were added on the PC.
+    case commandsEmpty = "commands-empty"
+    /// The PC tab with a PC that lacks new features.
+    case pcOlder = "pc-older"
     case transferDetail = "transfer-detail"
     case cameraReady = "camera-ready"
+    /// The newest photos, to throw one to the PC.
+    case throwPhotos = "throw-photos"
     /// The App Store preview: the screens one after the other, recorded from the simulator.
     case demo
 
@@ -34,16 +62,19 @@ enum ScreenshotScene: String {
     func makeModel() -> AppModel {
         let model = AppModel(session: makeSession())
         switch self {
-        case .home, .homeUnpaired, .homeBluetoothOtherPC:
+        case .home, .homeUnpaired, .homeBluetoothOtherPC, .homeBluetoothLost, .homePairingRemoved, .homeUnreachable, .homeSeveralPCs:
             model.selectedTab = .home
         case .transfers:
             model.selectedTab = .transfers
         case .pc:
             model.selectedTab = .pc
-        case .settings, .developer:
+        case .settings, .settingsSeveralPCs, .developer:
             model.selectedTab = .settings
-        case .scan, .steps:
-            model.isPairingPresented = true
+        case .scan:
+            model.pairingEntry = .scan
+        case .steps, .stepsOtherPC:
+            model.snapshot = SampleSession.pairedSnapshot()
+            model.pairingEntry = .bluetooth(isQuestioned: self == .stepsOtherPC)
         case .ringing:
             model.isRinging = true
         case .camera:
@@ -54,8 +85,33 @@ enum ScreenshotScene: String {
         case .presenter:
             model.selectedTab = .pc
             model.pcPath = [.presenter]
+        case .commands, .commandsEmpty:
+            model.selectedTab = .pc
+            model.pcPath = [.commands]
+        case .pcOlder:
+            model.selectedTab = .pc
+        case .phoneMic:
+            model.selectedTab = .pc
+            model.phoneMic = .sample
+        case .pcScreen:
+            model.selectedTab = .pc
+            model.pcScreenState = PcScreenService.State(phase: .showing)
+            model.openPCScreen()
+        case .extraScreen:
+            model.selectedTab = .pc
+            model.pcScreenState = PcScreenService.State(phase: .ended(.noExtraScreen), isExtra: true)
+            model.openPCScreen(asExtra: true)
+        case .pad:
+            model.selectedTab = .pc
+            model.padState = PadService.State(phase: .open(PadSession.Opened(isController: true, player: 1)))
+            model.isPadOpen = true
+        case .notes:
+            model.selectedTab = .pc
+            model.pcPath = [.notes]
         case .cameraReady:
             model.isCameraReadyPresented = true
+        case .throwPhotos:
+            model.isThrowOpen = true
         case .demo:
             model.selectedTab = .home
             Self.runDemoTour(model)
@@ -72,10 +128,36 @@ enum ScreenshotScene: String {
         switch self {
         case .homeUnpaired:
             return SampleSession(paired: false)
-        case .homeBluetoothOtherPC:
+        case .homeBluetoothOtherPC, .homeBluetoothLost:
             var snapshot = SampleSession.pairedSnapshot()
             snapshot.links.bluetooth = false
-            snapshot.bluetoothNeedsPairing = true
+            snapshot.bluetoothProblem = self == .homeBluetoothLost ? .pairingLost : .otherPC
+            return SampleSession(snapshot: snapshot)
+        case .homePairingRemoved:
+            var snapshot = SampleSession.pairedSnapshot()
+            snapshot.links = .none
+            snapshot.pairingRemovedOnPC = true
+            return SampleSession(snapshot: snapshot)
+        case .homeSeveralPCs, .settingsSeveralPCs:
+            return SampleSession(snapshot: SampleSession.severalPCs())
+        case .commandsEmpty:
+            var snapshot = SampleSession.pairedSnapshot()
+            snapshot.commands = []
+            return SampleSession(snapshot: snapshot)
+        case .pcOlder:
+            var snapshot = SampleSession.pairedSnapshot()
+            snapshot.commands = []
+            snapshot.runsCommands = false
+            snapshot.versionGap = .pcIsOlder
+            snapshot.offered = []
+            return SampleSession(snapshot: snapshot)
+        case .homeUnreachable:
+            var snapshot = SampleSession.pairedSnapshot()
+            snapshot.links = .none
+            snapshot.connectionProblem = .pcUnreachable
+            snapshot.canWakePC = true
+            snapshot.activeTransfers = []
+            snapshot.pcMedia = nil
             return SampleSession(snapshot: snapshot)
         default:
             return SampleSession()

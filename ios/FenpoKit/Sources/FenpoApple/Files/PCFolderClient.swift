@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 
 /// Why a request about the PC's shared folders did not work.
 public enum PCFolderError: Error, Equatable, Sendable {
-    /// No PC is paired.
+    /// The PC is not paired, or not the active one.
     case notPaired
 
     /// The PC answered with an error (a path outside the shared folders, a missing item).
@@ -25,23 +25,31 @@ public final class PCFolderClient {
     public var onFolderChanged: ((String) -> Void)?
 
     private let store: PairedPCStore
+    private let domain: String
     private let wifi: WiFiChannel
     private let transfers: FileTransferService
     private let log = FenpoLog("Files")
 
     /// Creates a client with its own channel.
-    public init() {
+    /// - Parameter domain: The PC's place in the Files app. Only while that PC is the active one, the
+    ///   client asks anything.
+    public init(domain: String) {
+        self.domain = domain
         store = PairedPCStore()
-        wifi = WiFiChannel(client: DataChannelClient(store: store))
+        wifi = WiFiChannel(client: DataChannelClient(store: store, role: .files) { $0.filesDomainID == domain })
         transfers = FileTransferService(wifi: wifi)
         wifi.onEnvelope = { [weak self] envelope in
             self?.handle(envelope)
         }
     }
 
-    /// Name of the paired PC, or `nil` without one.
+    /// Name of the PC, or `nil` when it is not the active one.
     public var pcName: String? {
-        store.load()?.name
+        pc?.name
+    }
+
+    private var pc: PairedPCRecord? {
+        store.load().flatMap { $0.filesDomainID == domain ? $0 : nil }
     }
 
     /// What is in a folder; `""` lists the shared folders.
@@ -90,7 +98,7 @@ public final class PCFolderClient {
     ///   - path: File path on the PC.
     ///   - destination: Where it is written.
     public func download(_ path: String, to destination: URL) async throws {
-        guard store.load() != nil else {
+        guard pc != nil else {
             throw PCFolderError.notPaired
         }
         log.info("Downloading a file")
@@ -103,7 +111,7 @@ public final class PCFolderClient {
     ///   - name: Its name on the PC.
     ///   - folder: Folder path on the PC.
     public func upload(_ url: URL, name: String, into folder: String) async throws {
-        guard store.load() != nil else {
+        guard pc != nil else {
             throw PCFolderError.notPaired
         }
         let size = (try FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.uint64Value ?? 0
@@ -118,7 +126,7 @@ public final class PCFolderClient {
     }
 
     private func ask(_ body: Fenpo_V1_Envelope.OneOf_Body) async throws -> Fenpo_V1_Envelope {
-        guard store.load() != nil else {
+        guard pc != nil else {
             throw PCFolderError.notPaired
         }
         guard FeatureAccess.isAvailable(.filesApp) else {

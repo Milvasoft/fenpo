@@ -25,7 +25,7 @@ final class ShareModel {
         case failed(FenpoActionError)
     }
 
-    /// Paired PC name, or `nil` before pairing.
+    /// Name of the active PC when the sheet opened, or `nil` before pairing.
     let pcName: String?
 
     /// The shared link, once loaded.
@@ -48,17 +48,28 @@ final class ShareModel {
     /// Bytes sent so far and in total, while sending files.
     private(set) var progress: (done: UInt64, total: UInt64)?
 
+    /// The connection broke while sending; it goes on by itself.
+    private(set) var isWaiting = false
+
+    /// The user paused it on the PC.
+    private(set) var isPaused = false
+
     private let items: [NSExtensionItem]
-    private let client = DataChannelClient()
+    private let client: DataChannelClient
     private var wifi: WiFiChannel?
     private var transfers: FileTransferService?
     private let log = FenpoLog("Share")
 
     /// Creates the model.
-    /// - Parameter items: Input items of the extension context.
-    init(items: [NSExtensionItem], pcName: String? = PairedPCStore().load()?.name) {
+    /// - Parameters:
+    ///   - items: Input items of the extension context.
+    ///   - pc: The active PC.
+    init(items: [NSExtensionItem], pc: PairedPCRecord? = PairedPCStore().load()) {
         self.items = items
-        self.pcName = pcName
+        pcName = pc?.name
+        // What is shared goes to the PC the sheet names, or nowhere.
+        let pcID = pc?.pcID
+        client = DataChannelClient(role: .share) { $0.pcID == pcID }
     }
 
     /// Finds a link or files among the shared items.
@@ -69,7 +80,15 @@ final class ShareModel {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Share", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 
+        var page: SharedPage?
         for provider in items.flatMap({ $0.attachments ?? [] }) {
+            // From Safari: what PageInfo.js found. Must come first, it would pass for a file.
+            if provider.hasItemConformingToTypeIdentifier(UTType.propertyList.identifier),
+               let item = try? await provider.loadItem(forTypeIdentifier: UTType.propertyList.identifier) as? [String: Any],
+               let results = item[NSExtensionJavaScriptPreprocessingResultsKey] as? [String: Any] {
+                page = SharedPage(results: results)
+                continue
+            }
             if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier),
                !provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier),
                let url = try? await provider.loadItem(forTypeIdentifier: UTType.url.identifier) as? URL,
@@ -99,6 +118,9 @@ final class ShareModel {
             } catch {
                 log.error("Could not load a shared item: \(String(describing: error))")
             }
+        }
+        if let link = url ?? page?.url {
+            url = VideoAddress.starting(link, at: page?.position)
         }
         // A shared page often brings its title as text too; the link is what counts.
         if url != nil {
@@ -191,6 +213,8 @@ final class ShareModel {
                 return
             }
             self.progress = (active.bytesDone, active.totalBytes)
+            self.isWaiting = active.isWaiting
+            self.isPaused = active.isPaused
         }
         self.wifi = wifi
         self.transfers = transfers
@@ -199,7 +223,14 @@ final class ShareModel {
             let files = try outgoing.map(OutgoingFile.init(sharedFileAt:))
             try await transfers.send(files)
         }
+        await transfers.cancelsSent()
         wifi.disconnect()
+    }
+
+    /// The user closes the sheet: tells the PC that the rest of the files does not come.
+    func close() async {
+        transfers?.cancelAll()
+        await transfers?.cancelsSent()
     }
 
     private func run(_ job: @MainActor () async throws -> Void) async {

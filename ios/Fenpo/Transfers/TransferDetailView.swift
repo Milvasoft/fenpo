@@ -6,12 +6,16 @@ import SwiftUI
 /// Where a transfer row leads, on Home and on Transfers.
 struct TransferRoute: Hashable {
     let id: UUID
+    /// Shows the file itself at once.
+    var opensFile = false
 }
 
 /// One transfer: what it was, which way it went, how it ended and where the file is, with Open and
 /// Share for files that came from the PC, and a way to send again when it did not finish.
 struct TransferDetailView: View {
     let recordID: UUID
+    /// Shows the file itself at once, over this screen.
+    var opensFile = false
 
     @Environment(AppModel.self) private var model
     @Environment(\.locale) private var locale
@@ -30,6 +34,12 @@ struct TransferDetailView: View {
         .navigationTitle("transfer.detail.title")
         .navigationBarTitleDisplayMode(.inline)
         .quickLookPreview($previewURL)
+        .task {
+            guard opensFile, let record = model.snapshot.transfers.first(where: { $0.id == recordID }) else {
+                return
+            }
+            previewURL = localURL(record)
+        }
     }
 
     private func content(_ record: TransferRecord) -> some View {

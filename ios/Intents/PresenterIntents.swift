@@ -7,7 +7,7 @@ struct NextSlideIntent: AppIntent {
     static let description = IntentDescription("intent.nextSlide.description")
 
     func perform() async throws -> some IntentResult {
-        try await IntentSupport.actions(for: Self.self).presenter(.next)
+        try await IntentSupport.run("NextSlide") { try await $0.presenter(.next) }
         return .result()
     }
 }
@@ -18,7 +18,7 @@ struct PreviousSlideIntent: AppIntent {
     static let description = IntentDescription("intent.previousSlide.description")
 
     func perform() async throws -> some IntentResult {
-        try await IntentSupport.actions(for: Self.self).presenter(.previous)
+        try await IntentSupport.run("PreviousSlide") { try await $0.presenter(.previous) }
         return .result()
     }
 }

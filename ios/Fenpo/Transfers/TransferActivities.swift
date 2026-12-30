@@ -26,7 +26,7 @@ final class TransferActivities {
     ///   - transfers: Transfers from the latest snapshot.
     ///   - pcName: Paired PC's name.
     func update(_ transfers: [ActiveTransfer], pcName: String) {
-        keepRunning(!transfers.isEmpty)
+        keepRunning(transfers.contains { !$0.isPaused })
 
         let current = Set(transfers.map(\.id))
         let finished = activityIDs.filter { !current.contains($0.key) }
@@ -42,11 +42,12 @@ final class TransferActivities {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else {
             return
         }
-        for transfer in transfers where transfer.totalBytes >= Self.minimumBytes {
-            let state = TransferActivityAttributes.ContentState(bytesDone: transfer.bytesDone, totalBytes: transfer.totalBytes, filesLeft: transfer.filesLeft)
+        for transfer in transfers where transfer.totalBytes >= Self.minimumBytes && !transfer.isBackup {
+            let state = TransferActivityAttributes.ContentState(bytesDone: transfer.bytesDone, totalBytes: transfer.totalBytes, filesLeft: transfer.filesLeft, isWaiting: transfer.isWaiting, isPaused: transfer.isPaused)
             if let activityID = activityIDs[transfer.id] {
                 // The system limits how often an activity may change; once a second is plenty.
-                if let last = lastUpdate[transfer.id], Date().timeIntervalSince(last) < 1 {
+                // A change to waiting or paused is the last one for a while, so it always goes through.
+                if !transfer.isWaiting, !transfer.isPaused, let last = lastUpdate[transfer.id], Date().timeIntervalSince(last) < 1 {
                     continue
                 }
                 lastUpdate[transfer.id] = Date()

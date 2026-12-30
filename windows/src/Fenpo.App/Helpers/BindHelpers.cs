@@ -1,4 +1,5 @@
-using Fenpo.App.ViewModels;
+using Fenpo.Core.Network;
+using Fenpo.Core.Pairing;
 using Microsoft.UI.Xaml;
 
 namespace Fenpo.App.Helpers;
@@ -37,31 +38,35 @@ public static class BindHelpers
     public static double DimWhenOff(bool on) => on ? 1.0 : 0.45;
 
     /// <summary>
-    /// Visible when a wizard step is done. Step circles are three overlaid shapes so each can use theme resources.
+    /// Visible on one screen of the pairing wizard.
     /// </summary>
-    /// <param name="state">Step state.</param>
+    /// <param name="page">Screen shown.</param>
+    /// <param name="name">Name of the screen the element belongs to.</param>
     /// <returns>Visible or Collapsed.</returns>
-    public static Visibility IfDone(StepState state) => state == StepState.Done ? Visibility.Visible : Visibility.Collapsed;
+    public static Visibility OnPage(PairingPage page, string name) => page.ToString() == name ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>
-    /// Visible when a wizard step is the current one.
+    /// Visible on every screen of the pairing wizard but one.
     /// </summary>
-    /// <param name="state">Step state.</param>
+    /// <param name="page">Screen shown.</param>
+    /// <param name="name">Name of the screen without the element.</param>
     /// <returns>Visible or Collapsed.</returns>
-    public static Visibility IfCurrent(StepState state) => state == StepState.Current ? Visibility.Visible : Visibility.Collapsed;
+    public static Visibility NotOnPage(PairingPage page, string name) => page.ToString() == name ? Visibility.Collapsed : Visibility.Visible;
 
     /// <summary>
-    /// Visible when a wizard step is still ahead.
+    /// Visible when a step without the app has help to show; the code screen has its own place for it.
     /// </summary>
-    /// <param name="state">Step state.</param>
+    /// <param name="page">Screen shown.</param>
+    /// <param name="help">Help text.</param>
     /// <returns>Visible or Collapsed.</returns>
-    public static Visibility IfPending(StepState state) => state == StepState.Pending ? Visibility.Visible : Visibility.Collapsed;
+    public static Visibility StepHelp(PairingPage page, string? help) => page == PairingPage.Code ? Visibility.Collapsed : VisibleWhenText(help);
 
     /// <summary>
-    /// True when the previous check passed and this one has not yet: the one to wait for.
+    /// Visible when a line of the connection check came out one way. The marks are overlaid shapes so each can use theme
+    /// resources.
     /// </summary>
-    /// <param name="previousOk">Previous check.</param>
-    /// <param name="thisOk">This check.</param>
-    /// <returns>True while waiting for this check.</returns>
-    public static bool WaitingFor(bool previousOk, bool thisOk) => previousOk && !thisOk;
+    /// <param name="state">How it came out.</param>
+    /// <param name="name">Name of the outcome the element is for.</param>
+    /// <returns>Visible or Collapsed.</returns>
+    public static Visibility InState(CheckState state, string name) => state.ToString() == name ? Visibility.Visible : Visibility.Collapsed;
 }

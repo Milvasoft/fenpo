@@ -18,13 +18,17 @@ public struct OutgoingFile: Equatable, Sendable {
     /// Where the bytes are read from.
     public let url: URL
 
+    /// When a photo or video was taken; the PC sorts the photo backup by it.
+    public let takenAt: Date?
+
     /// Creates a file entry.
-    public init(fileID: String = UUID().uuidString, name: String, size: UInt64, mimeType: String, url: URL) {
+    public init(fileID: String = UUID().uuidString, name: String, size: UInt64, mimeType: String, url: URL, takenAt: Date? = nil) {
         self.fileID = fileID
         self.name = name
         self.size = size
         self.mimeType = mimeType
         self.url = url
+        self.takenAt = takenAt
     }
 }
 
@@ -34,15 +38,27 @@ public enum TransferPlan {
     /// - Parameters:
     ///   - transferID: Unique id of the transfer.
     ///   - files: Files in the order their bytes will be written.
-    public static func offer(transferID: String, files: [OutgoingFile]) -> Fenpo_V1_TransferOffer {
+    ///   - purpose: What the transfer is for; files the user sent when left out.
+    ///   - thrown: How the user threw these photos, for a PC that shows it.
+    public static func offer(transferID: String, files: [OutgoingFile], purpose: Fenpo_V1_TransferPurpose = .unspecified, thrown: Fenpo_V1_PhotoThrow? = nil) -> Fenpo_V1_TransferOffer {
         var offer = Fenpo_V1_TransferOffer()
         offer.transferID = transferID
+        offer.canResume = true
+        offer.purpose = purpose
+        if let thrown {
+            offer.thrown = thrown
+        }
         offer.files = files.map { file in
             var info = Fenpo_V1_FileInfo()
             info.fileID = file.fileID
             info.name = file.name
             info.size = file.size
             info.mimeType = file.mimeType
+            if let takenAt = file.takenAt {
+                let seconds = takenAt.timeIntervalSince1970.rounded(.down)
+                info.takenAt.seconds = Int64(seconds)
+                info.takenAt.nanos = Int32((takenAt.timeIntervalSince1970 - seconds) * 1_000_000_000)
+            }
             return info
         }
         offer.totalBytes = files.reduce(0) { $0 + $1.size }
@@ -50,11 +66,31 @@ public enum TransferPlan {
     }
 
     /// First frame of a data connection: `[uint32 length][TransferStreamHeader]`.
-    /// - Parameter transferID: Transfer the connection carries.
-    public static func headerFrame(transferID: String) throws -> [UInt8] {
+    /// - Parameters:
+    ///   - transferID: Transfer the connection carries.
+    ///   - offset: The accept's `resume_from`: the stream carries only the bytes after it.
+    public static func headerFrame(transferID: String, offset: UInt64 = 0) throws -> [UInt8] {
         var header = Fenpo_V1_TransferStreamHeader()
         header.transferID = transferID
+        header.offset = offset
         return try EnvelopeFraming.frame(try header.serializedBytes())
+    }
+
+    /// Where a byte of a transfer is, counted over all files in offer order.
+    /// - Parameters:
+    ///   - offset: Bytes before it.
+    ///   - sizes: File sizes in offer order.
+    /// - Returns: The file and the bytes of it that come before; the end of the list when all bytes do,
+    ///   `nil` when the transfer has fewer bytes than that.
+    public static func position(of offset: UInt64, sizes: [UInt64]) -> (fileIndex: Int, inFile: UInt64)? {
+        var left = offset
+        for (index, size) in sizes.enumerated() {
+            if left < size {
+                return (index, left)
+            }
+            left -= size
+        }
+        return left == 0 ? (sizes.count, 0) : nil
     }
 
     /// The file whose bytes can be sent for a picked or shared item. A Live Photo arrives as a `.pvt` bundle, which is
@@ -175,9 +211,16 @@ public struct IncomingFileSplitter: Sendable {
     public private(set) var bytesDone: UInt64 = 0
 
     /// Creates a splitter.
-    /// - Parameter sizes: File sizes in offer order.
-    public init(sizes: [UInt64]) {
+    /// - Parameters:
+    ///   - sizes: File sizes in offer order.
+    ///   - offset: Bytes that are there already; the stream starts after them.
+    public init(sizes: [UInt64], startingAt offset: UInt64 = 0) {
         self.sizes = sizes
+        if let position = TransferPlan.position(of: offset, sizes: sizes) {
+            fileIndex = position.fileIndex
+            writtenInFile = position.inFile
+            bytesDone = offset
+        }
         skipEmptyFiles()
     }
 

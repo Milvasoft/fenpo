@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package fenpo.v1;
+
+option csharp_namespace = "Fenpo.Protocol.V1";
+option java_package = "com.fenpo.protocol.v1";
+option java_multiple_files = true;
+
+// A photo or a scanned document the PC's user asks for and the phone's user takes (CAPABILITY_CAPTURE).
+//
+// The PC sends CaptureRequest on the best open channel. No phone opens its camera by itself: it shows a notification, or
+// its camera when Fenpo is on the screen, and says with CaptureStatus where it is. What was taken comes as one
+// TransferOffer with the transfer_id given here, so the PC knows it as the answer and accepts it without asking its user.
+
+enum CaptureKind {
+  CAPTURE_KIND_UNSPECIFIED = 0;
+  CAPTURE_KIND_PHOTO = 1;                // One JPEG.
+  CAPTURE_KIND_DOCUMENT = 2;             // One PDF with a page per picture, cut to the edges of the paper.
+}
+
+// PC → phone. The PC sends the same request again after a Hello while it still waits: a phone that has it says where it
+// is and does not ask its user twice. Another transfer_id takes the place of the request before.
+message CaptureRequest {
+  CaptureKind kind = 1;
+  string transfer_id = 2;                // Chosen by the PC, unique.
+}
+
+enum CaptureState {
+  CAPTURE_STATE_UNSPECIFIED = 0;
+  CAPTURE_STATE_WAITING_FOR_TAP = 1;     // The phone asks its user.
+  CAPTURE_STATE_OPEN = 2;                // The camera is open. The PC now sees to it that the phone is on Wi-Fi.
+  CAPTURE_STATE_CANCELLED = 3;           // The phone's user does not want to, or another request came. No offer will come.
+  CAPTURE_STATE_FAILED = 4;              // No camera, a permission is missing, or the file could not go. No offer will come.
+}
+
+// Phone → PC, on every change. The PC answers one for a request it gave up with CaptureCancel.
+message CaptureStatus {
+  string transfer_id = 1;
+  CaptureState state = 2;
+}
+
+// PC → phone: not wanted any more. The phone closes what it opened for it and sends nothing.
+message CaptureCancel {
+  string transfer_id = 1;
+}

@@ -4,12 +4,22 @@ public enum Feature: String, CaseIterable, Sendable {
     case fileTransfer
     case filesApp
     case photoLibrary
+    case photoBackup
     case screenshots
     case camera
     case screenMirror
     case remoteControl
+    case pad
+    case pcCommands
     case pcNotifications
     case pcMedia
+    case pcSound
+    case phoneMic
+    case pcScreen
+    case extraScreen
+    case notes
+    case pcLoad
+    case openPage
     case hotspot
     case focusSync
 }

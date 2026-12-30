@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using Fenpo.App.Helpers;
+using Fenpo.Core.Settings;
 using Fenpo.Protocol.V1;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -13,7 +14,7 @@ namespace Fenpo.App.Services;
 /// laser pointer is a dot over the primary screen, and keep-awake holds the screen on until the phone lets go or
 /// leaves.
 /// </summary>
-public sealed partial class PcInputService(PhoneChannel channel, ILogger<PcInputService> logger) : IHostedService
+public sealed partial class PcInputService(PhoneChannel channel, ISettingsStore settings, PcScreenService screen, ILogger<PcInputService> logger) : IHostedService
 {
     private const ushort _shift = 0x10;
     private const ushort _control = 0x11;
@@ -25,6 +26,8 @@ public sealed partial class PcInputService(PhoneChannel channel, ILogger<PcInput
     private const uint _release = 0x80000000;
 
     private readonly PhoneChannel _channel = channel;
+    private readonly ISettingsStore _settings = settings;
+    private readonly PcScreenService _screen = screen;
     private readonly ILogger<PcInputService> _logger = logger;
     private readonly Lock _lock = new();
     private DispatcherQueue? _dispatcher;
@@ -114,8 +117,14 @@ public sealed partial class PcInputService(PhoneChannel channel, ILogger<PcInput
 
     private void Handle(PcInput input)
     {
+        // Off by default: a phone may only drive the keyboard and mouse once the user allowed it (FNP-WIN-05).
+        if (!_settings.Current.PcInputEnabled)
+        {
+            return;
+        }
+
         // Every input is logged except pointer moves, which are logged at most every few seconds.
-        if (input.ActionCase != PcInput.ActionOneofCase.Move)
+        if (input.ActionCase is not (PcInput.ActionOneofCase.Move or PcInput.ActionOneofCase.Point))
         {
             _logger.LogInformation("Phone input: {Action} {Detail}", input.ActionCase, input.ActionCase == PcInput.ActionOneofCase.Text ? $"{input.Text.Length} characters" : input.ToString());
         }
@@ -129,6 +138,9 @@ public sealed partial class PcInputService(PhoneChannel channel, ILogger<PcInput
         {
             case PcInput.ActionOneofCase.Move:
                 Move(input.Move.Dx, input.Move.Dy);
+                break;
+            case PcInput.ActionOneofCase.Point:
+                _screen.Point(input.Point.X, input.Point.Y);
                 break;
             case PcInput.ActionOneofCase.Click:
                 Click(input.Click);
@@ -316,5 +328,5 @@ public sealed partial class PcInputService(PhoneChannel channel, ILogger<PcInput
         _logger.LogInformation("Keeping the screen on for the phone: {On}", on);
     }
 
-    private void OnUi(Action action) => _dispatcher?.TryEnqueue(() => action());
+    private void OnUi(Action action) => _dispatcher?.Post(() => action());
 }

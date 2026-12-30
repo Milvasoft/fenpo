@@ -1,0 +1,94 @@
+syntax = "proto3";
+
+package fenpo.v1;
+
+import "fenpo/v1/pc_input.proto";
+
+option csharp_namespace = "Fenpo.Protocol.V1";
+option java_package = "com.fenpo.protocol.v1";
+option java_multiple_files = true;
+
+// Two PCs with Fenpo (CAPABILITY_PC_LINK): one mouse and keyboard for both, a shared clipboard, and one PC's screen in a
+// window of the other. Phones do not use this file. See protocol/README.md, "Two PCs".
+
+// Pairing without a camera. Both sides know the other's certificate from TLS 1.3, where each side sends its own. The PC
+// that asks says a hash of its random number first, so neither side can choose its number to fit a code.
+// Asking PC → other PC.
+message PcPairStart {
+  string device_id = 1;
+  string device_name = 2;
+  bytes commitment = 3;                  // SHA-256 of PcPairReveal.nonce.
+}
+
+// Other PC → asking PC.
+message PcPairNonce {
+  string device_id = 1;
+  string device_name = 2;
+  bytes nonce = 3;                       // 32 random bytes.
+}
+
+// Asking PC → other PC. Both then show the same six digits, and each user compares them.
+message PcPairReveal {
+  bytes nonce = 1;                       // 32 random bytes; must match the commitment.
+}
+
+// Each side once its user answered. The two are paired when both accepted.
+message PcPairAnswer {
+  bool accepted = 1;
+}
+
+// After Hello and on every change: what this PC lets the other one do. Missing means nothing.
+message PeerPermissions {
+  bool input = 1;                        // Use its mouse and keyboard here.
+  bool screen = 2;                       // See its screen (pc_screen.proto) and hear its sound (sound.proto).
+  bool clipboard = 3;                    // Share the clipboard, both ways only while both allow it.
+}
+
+enum PeerEdge {
+  PEER_EDGE_UNSPECIFIED = 0;
+  PEER_EDGE_LEFT = 1;
+  PEER_EDGE_RIGHT = 2;
+}
+
+// The mouse and keyboard of the sender come over.
+message PeerInputStart {
+  PeerEdge edge = 1;                     // The receiver's side the pointer comes in at. Missing: from a window that shows
+                                         // the receiver's screen, so there is no edge to leave over.
+  float y = 2;                           // 0..1 from the top of the screen at that side.
+  bool more = 3;                         // Another PC stands past the receiver's far side: the pointer may leave there too.
+}
+
+message PeerInputStop {
+}
+
+// The answer to PeerInputStart, and when it ends.
+message PeerInputState {
+  bool active = 1;
+  PeerEdge left_over = 2;                // With active false: the pointer went out at this side, at height y.
+  float y = 3;                           // 0..1 from the top.
+  string reason = 4;                     // Developer facing, when it could not start or was ended there.
+}
+
+message PeerButton {
+  PcButton button = 1;
+  bool down = 2;
+  uint32 extra = 3;                      // 1 or 2: the side buttons, then `button` is UNSPECIFIED.
+}
+
+// A key as the keyboard reports it, so the receiver's own layout decides what it writes.
+message PeerKey {
+  uint32 virtual_key = 1;
+  uint32 scan_code = 2;
+  bool extended = 3;
+  bool down = 4;
+}
+
+message PeerInput {
+  oneof action {
+    PcPointerMove move = 1;              // In the sender's pixels after its own acceleration.
+    PeerButton button = 2;
+    PcScroll scroll = 3;
+    PeerKey key = 4;
+    PcPoint point = 5;                   // On the monitor being shown.
+  }
+}

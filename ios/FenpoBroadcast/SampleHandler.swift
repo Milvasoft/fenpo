@@ -33,6 +33,8 @@ final class SampleHandler: RPBroadcastSampleHandler, @unchecked Sendable {
             message = String(localized: "broadcast.stopped.pc")
         case "unsupported":
             message = String(localized: "broadcast.error.unsupported")
+        case "another PC":
+            message = String(localized: "broadcast.stopped.otherPC")
         default:
             message = String(localized: "broadcast.error.unreachable")
         }

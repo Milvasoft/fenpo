@@ -43,6 +43,28 @@ public final class BLECentral: NSObject {
 
         /// The Bluetooth link reached a PC other than the paired one.
         case wrongPC
+
+        /// The Bluetooth pairing was refused or exists on one side only; trying has stopped.
+        case pairingLost
+    }
+
+    /// Why the channel does not work although the PC may be near.
+    public enum Problem: Equatable, Sendable {
+        /// The Bluetooth pairing was refused or exists on one side only. Trying has stopped until
+        /// `tryAgainIfStopped()` or `connect(to:)`.
+        case pairingLost
+
+        /// The PC's messages cannot be decrypted: the two sides have different channel keys.
+        case keyLost
+    }
+
+    /// How a link showed that it leads to another PC.
+    public enum WrongPC: Equatable, Sendable {
+        /// The Bluetooth name does not fit the paired PC. The user may know better.
+        case name
+
+        /// The `Hello` carries another PC's id.
+        case helloID
     }
 
     /// Restoration identifier; must stay the same across versions.
@@ -67,9 +89,15 @@ public final class BLECentral: NSObject {
     /// Latest `PcStatus` from the PC on this connection.
     public private(set) var pcStatus: Fenpo_V1_PcStatus? {
         didSet {
+            if let pcStatus {
+                onStatus?(pcStatus)
+            }
             notifyChange()
         }
     }
+
+    /// Called with every `PcStatus` from the PC.
+    public var onStatus: ((Fenpo_V1_PcStatus) -> Void)?
 
     /// What the PC agreed to in its `Hello` on this connection.
     public private(set) var session: NegotiatedSession? {
@@ -77,6 +105,19 @@ public final class BLECentral: NSObject {
             notifyChange()
         }
     }
+
+    /// What only the user can repair, if anything. Goes away once the channel works.
+    public private(set) var problem: Problem? {
+        didSet {
+            if problem != oldValue {
+                log.info("BLE problem: \(problem.map { String(describing: $0) } ?? "none")")
+                onProblemChange?()
+            }
+        }
+    }
+
+    /// Called when `problem` changes.
+    public var onProblemChange: (() -> Void)?
 
     /// Called on every state change.
     public var onStateChange: ((State) -> Void)?
@@ -88,8 +129,8 @@ public final class BLECentral: NSObject {
     public var onEnvelope: ((Fenpo_V1_Envelope) -> Void)?
 
     /// Called when the link turned out to reach another PC; the link is already dropped and
-    /// reconnecting has stopped. The argument says why, for the log.
-    public var onWrongPC: ((String) -> Void)?
+    /// reconnecting has stopped.
+    public var onWrongPC: ((WrongPC) -> Void)?
 
     private var manager: CBCentralManager!
     private var peripheral: CBPeripheral?
@@ -101,9 +142,14 @@ public final class BLECentral: NSObject {
     private var persistCounters: ((BLEChannelCounters) -> Void)?
     private var localHello: Fenpo_V1_Hello?
     /// The paired PC, to tell it apart from another Fenpo PC nearby.
-    private var expectedPC: (id: String, name: String)?
+    private var expectedPC: (id: String, name: String, isKnown: Bool)?
     /// Set when the link reached another PC; `waitUntilReady()` stops on it.
     private var reachedWrongPC = false
+    /// Trying to connect has stopped because of `Problem.pairingLost`.
+    private var isStopped = false
+    /// Refused accesses since the channel last worked.
+    private var refusals = 0
+    private var messageHealth = SealedMessageHealth()
     private var sequencer = EnvelopeSequencer()
     private var reassembler = BLEReassembler()
     private var outbox: [[UInt8]] = []
@@ -135,12 +181,13 @@ public final class BLECentral: NSObject {
     ///   - cipher: Channel cipher keyed with the pairing's BLE key.
     ///   - hello: This phone's `Hello`.
     ///   - pcID: The paired PC's id, checked against the `Hello` that comes back.
-    ///   - pcName: The paired PC's name, checked against the Bluetooth name before bonding.
+    ///   - pcName: The paired PC's name, checked against the Bluetooth name before the first bonding.
+    ///   - isKnownPC: The accessory is already known to be the paired PC; its name is not checked.
     ///   - persistCounters: Saves counters after every seal and open.
-    public func configure(cipher: some ChannelCipher, hello: Fenpo_V1_Hello, pcID: String, pcName: String, persistCounters: @escaping (BLEChannelCounters) -> Void) {
+    public func configure(cipher: some ChannelCipher, hello: Fenpo_V1_Hello, pcID: String, pcName: String, isKnownPC: Bool, persistCounters: @escaping (BLEChannelCounters) -> Void) {
         self.cipher = cipher
         self.localHello = hello
-        self.expectedPC = (pcID, pcName)
+        self.expectedPC = (pcID, pcName, isKnownPC)
         self.persistCounters = persistCounters
         // A restored link can become ready before the key is set; its Hello failed then.
         if state == .ready, session == nil {
@@ -149,35 +196,74 @@ public final class BLECentral: NSObject {
         }
     }
 
+    /// The channel has its key; `configure` was called and `disconnect()` was not.
+    public var isConfigured: Bool {
+        cipher != nil
+    }
+
+    /// The key for the channel cannot be used any more; only a new pairing brings another.
+    public func reportLostKey() {
+        problem = .keyLost
+    }
+
     /// Connects to the PC and keeps reconnecting until `disconnect()`.
     /// - Parameter identifier: Bluetooth identifier from AccessorySetupKit.
     public func connect(to identifier: UUID) {
+        if let peripheral, peripheral.identifier != identifier {
+            // The accessory of another PC, for example one iOS restored.
+            drop(peripheral)
+        }
         targetIdentifier = identifier
         reachedWrongPC = false
+        clearProblem()
+        // iOS restored the link and it is up already; `configure` has sent the Hello.
+        if state == .ready, peripheral?.identifier == identifier {
+            return
+        }
         connectTarget()
     }
 
-    /// Stops connecting and forgets the PC.
+    /// Tries once more after the pairing was found lost: the user may have repaired it. If not, the
+    /// first refusal stops it again.
+    public func tryAgainIfStopped() {
+        if isStopped {
+            log.info("Trying the lost Bluetooth pairing again")
+            connectTarget()
+        }
+    }
+
+    /// The channel to this accessory is up and the PC has answered on it.
+    /// - Parameter identifier: Bluetooth identifier from AccessorySetupKit.
+    public func isUp(to identifier: UUID) -> Bool {
+        state == .ready && session != nil && peripheral?.identifier == identifier
+    }
+
+    /// Stops connecting and forgets the PC and its key: nothing is sealed or counted with it any more.
     public func disconnect() {
         targetIdentifier = nil
         if let peripheral {
-            manager.cancelPeripheralConnection(peripheral)
+            drop(peripheral)
         }
-        peripheral = nil
         resetLink()
         cipher = nil
+        persistCounters = nil
+        clearProblem()
         state = manager.state == .poweredOn ? .idle : state
     }
 
-    /// Waits until the channel is ready. Cancel the task to stop waiting.
+    /// Waits until the channel is ready; fails at once while Bluetooth is off or not allowed.
+    /// Cancel the task to stop waiting.
     public func waitUntilReady() async throws {
         while state != .ready {
             try Task.checkCancellation()
             if reachedWrongPC {
                 throw Error.wrongPC
             }
+            if isStopped {
+                throw Error.pairingLost
+            }
             switch state {
-            case .unauthorized, .unsupported:
+            case .bluetoothOff, .unauthorized, .unsupported:
                 throw Error.bluetoothUnavailable(state)
             default:
                 await nextChange()
@@ -242,6 +328,14 @@ public final class BLECentral: NSObject {
 
     // MARK: - Private
 
+    /// Gives up the link to an accessory; what it still says is not for the next one.
+    private func drop(_ peripheral: CBPeripheral) {
+        manager.cancelPeripheralConnection(peripheral)
+        peripheral.delegate = nil
+        self.peripheral = nil
+        resetLink()
+    }
+
     private func connectTarget() {
         guard manager.state == .poweredOn, let targetIdentifier else {
             return
@@ -255,6 +349,7 @@ public final class BLECentral: NSObject {
             return
         }
         peripheral.delegate = self
+        isStopped = false
         state = .connecting
         startWatchdog()
         if peripheral.state == .connected {
@@ -307,9 +402,18 @@ public final class BLECentral: NSObject {
                 log.error("Dropped a BLE message from the PC: the channel key is not set yet (app \(UIApplication.shared.applicationState.logName))")
                 return
             }
-            let plaintext = try cipher.open(message)
+            let plaintext: [UInt8]
+            do {
+                plaintext = try cipher.open(message)
+            } catch {
+                messageHealth.failed(at: .now)
+                checkMessageHealth()
+                throw error
+            }
             self.cipher = cipher
             persistCounters?(cipher.counters)
+            messageHealth.read()
+            problem = nil
             handle(try Fenpo_V1_Envelope(serializedBytes: plaintext))
         } catch {
             log.error("Dropped BLE message: \(String(describing: error))")
@@ -321,12 +425,12 @@ public final class BLECentral: NSObject {
         if case .hello = envelope.body, let localHello {
             do {
                 let negotiated = try Handshake.negotiate(local: localHello, remote: envelope)
-                if let expectedPC, !negotiated.peerDeviceID.isEmpty, negotiated.peerDeviceID != expectedPC.id {
-                    leaveWrongPC(reason: "Hello came from another PC (\(negotiated.peerName))")
+                if let expectedPC, BluetoothPCCheck.afterHello(peerID: negotiated.peerDeviceID, pairedID: expectedPC.id) == .otherPC {
+                    leaveWrongPC(.helloID, reason: "Hello came from another PC \(LogRedactor.mark(negotiated.peerName))")
                     return
                 }
                 session = negotiated
-                log.info("BLE Hello from \(negotiated.peerName)")
+                log.info("BLE Hello from \(LogRedactor.mark(negotiated.peerName))")
                 onHello?()
             } catch {
                 log.error("BLE handshake failed: \(String(describing: error))")
@@ -360,7 +464,7 @@ public final class BLECentral: NSObject {
                 return
             }
             rediscoveryTask = nil
-            guard let peripheral, peripheral.state == .connected, state != .ready else {
+            guard let peripheral, peripheral.state == .connected, state != .ready, !isStopped else {
                 return
             }
             log.info("Rediscovering the Fenpo service (\(reason))")
@@ -375,6 +479,48 @@ public final class BLECentral: NSObject {
         rediscover(after: delay, reason: reason)
     }
 
+    private func clearProblem() {
+        isStopped = false
+        refusals = 0
+        messageHealth = SealedMessageHealth()
+        problem = nil
+    }
+
+    private func checkMessageHealth() {
+        if problem == nil, messageHealth.isKeyLost(at: .now) {
+            problem = .keyLost
+        }
+    }
+
+    /// Looks at an error of the link and stops trying when only the user can repair its cause.
+    /// - Returns: Whether trying has stopped.
+    private func stops(on error: (any Swift.Error)?) -> Bool {
+        guard let error = error as NSError? else {
+            return false
+        }
+        let fault = BluetoothFault(domain: error.domain, code: error.code)
+        guard fault != .other else {
+            return false
+        }
+        refusals += 1
+        guard fault.stopsRetrying(inARow: refusals, isKnownPC: expectedPC?.isKnown ?? true) else {
+            return false
+        }
+        log.error("The Bluetooth pairing does not work any more: \(String(describing: error)); stopped trying")
+        isStopped = true
+        rediscoveryTask?.cancel()
+        rediscoveryTask = nil
+        connectedSince = nil
+        if let peripheral {
+            manager.cancelPeripheralConnection(peripheral)
+        }
+        resetLink()
+        state = manager.state == .poweredOn ? .idle : state
+        problem = .pairingLost
+        notifyChange()
+        return true
+    }
+
     /// Checks every few seconds that a connected link has a ready Fenpo channel.
     private func startWatchdog() {
         guard watchdog == nil else {
@@ -386,11 +532,12 @@ public final class BLECentral: NSObject {
                 guard let self else {
                     return
                 }
-                guard let peripheral, peripheral.state == .connected, targetIdentifier != nil else {
+                guard let peripheral, peripheral.state == .connected, targetIdentifier != nil, !isStopped else {
                     connectedSince = nil
                     continue
                 }
                 if state == .ready, tx?.isNotifying == true {
+                    checkMessageHealth()
                     connectedSince = nil
                     continue
                 }
@@ -405,22 +552,22 @@ public final class BLECentral: NSObject {
         }
     }
 
-    /// Whether this peripheral's Bluetooth name rules out the paired PC. Checked before the first
-    /// access to the encrypted characteristics, so iOS never asks to pair with another PC.
-    private func isAnotherPC(_ peripheral: CBPeripheral) -> Bool {
-        guard let expectedPC, expectedPC.id != TestPeripheral.pcID, let name = peripheral.name else {
+    /// Whether this peripheral may be another PC. Checked before the first access to the encrypted
+    /// characteristics, so iOS does not ask to pair with another PC before the user has decided.
+    private func mayBeAnotherPC(_ peripheral: CBPeripheral) -> Bool {
+        guard let expectedPC, expectedPC.id != TestPeripheral.pcID else {
             return false
         }
-        return !PCBluetoothName.matches(bluetoothName: name, pairedName: expectedPC.name)
+        return BluetoothPCCheck.beforeBonding(bluetoothName: peripheral.name, pairedName: expectedPC.name, isKnownPC: expectedPC.isKnown) == .otherPC
     }
 
     /// Drops a link that reached another Fenpo PC and stops reconnecting to it.
-    private func leaveWrongPC(reason: String) {
-        log.error("Left the Bluetooth link: \(reason); expected \(self.expectedPC?.name ?? "")")
+    private func leaveWrongPC(_ wrongPC: WrongPC, reason: String) {
+        log.error("Left the Bluetooth link: \(reason); expected \(LogRedactor.mark(self.expectedPC?.name))")
         reachedWrongPC = true
         disconnect()
         notifyChange()
-        onWrongPC?(reason)
+        onWrongPC?(wrongPC)
     }
 
     private func becameReady() {
@@ -428,6 +575,11 @@ public final class BLECentral: NSObject {
         rediscoveryTask?.cancel()
         rediscoveryTask = nil
         connectedSince = nil
+        // The PC's encrypted characteristic answered: the Bluetooth pairing works.
+        refusals = 0
+        if problem == .pairingLost {
+            problem = nil
+        }
         state = .ready
         sendHello()
     }
@@ -510,7 +662,8 @@ extension BLECentral: @preconcurrency CBCentralManagerDelegate {
             return "\(peripheral.state.logName), tx \(notifying.map { $0 ? "notifying" : "not notifying" } ?? "not discovered")"
         }
         log.info("Restoring \(restored.count) peripheral(s): \(details.joined(separator: "; ")); app \(UIApplication.shared.applicationState.logName)")
-        if let first = restored.first {
+        // Fenpo may have started to connect already: then only that accessory counts.
+        if let first = restored.first(where: { targetIdentifier == nil || $0.identifier == targetIdentifier }) {
             peripheral = first
             first.delegate = self
             targetIdentifier = first.identifier
@@ -519,6 +672,9 @@ extension BLECentral: @preconcurrency CBCentralManagerDelegate {
 
     public func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
         log.info("Connected to \(peripheral.identifier)")
+        guard peripheral.identifier == targetIdentifier else {
+            return
+        }
         connectedSince = .now
         startWatchdog()
         peripheral.discoverServices([Self.serviceUUID])
@@ -526,17 +682,27 @@ extension BLECentral: @preconcurrency CBCentralManagerDelegate {
 
     public func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: (any Swift.Error)?) {
         log.error("Connect failed: \(String(describing: error))")
+        if peripheral.identifier == targetIdentifier, stops(on: error) {
+            return
+        }
         reconnect(peripheral)
     }
 
     public func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: (any Swift.Error)?) {
         log.info("Disconnected: \(String(describing: error))")
+        if peripheral.identifier == targetIdentifier, stops(on: error) {
+            return
+        }
         reconnect(peripheral)
     }
 
     private func reconnect(_ peripheral: CBPeripheral) {
+        // The end of the link to the PC used before says nothing about this one.
+        guard self.peripheral == nil || self.peripheral?.identifier == peripheral.identifier else {
+            return
+        }
         resetLink()
-        guard peripheral.identifier == targetIdentifier, manager.state == .poweredOn else {
+        guard peripheral.identifier == targetIdentifier, manager.state == .poweredOn, !isStopped else {
             return
         }
         state = .connecting
@@ -578,8 +744,8 @@ extension BLECentral: @preconcurrency CBPeripheralDelegate {
             retryDiscovery(reason: "characteristics missing")
             return
         }
-        if isAnotherPC(peripheral) {
-            leaveWrongPC(reason: "Bluetooth name \(peripheral.name ?? "") is another PC")
+        if mayBeAnotherPC(peripheral) {
+            leaveWrongPC(.name, reason: "Bluetooth name \(LogRedactor.mark(peripheral.name)) does not fit the paired PC")
             return
         }
         if tx.isNotifying {
@@ -597,6 +763,9 @@ extension BLECentral: @preconcurrency CBPeripheralDelegate {
             return
         }
         if let error {
+            if stops(on: error) {
+                return
+            }
             log.error("Subscribing to tx failed: \(String(describing: error)); trying again")
             retryDiscovery(reason: "subscribe failed")
             return

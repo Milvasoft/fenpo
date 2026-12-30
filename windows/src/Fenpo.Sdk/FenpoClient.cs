@@ -134,6 +134,15 @@ public sealed class FenpoClient : IAsyncDisposable
     /// <returns>A task that completes when the phone accepted it.</returns>
     public Task RingAsync(CancellationToken cancellationToken = default) => CallAsync<JsonNode?>(FenpoApi.Ring, null, cancellationToken);
 
+    /// <summary>
+    /// Shows a notification on the phone, for example when a long job on the PC is done. Needs Fenpo on the phone.
+    /// </summary>
+    /// <param name="title">Title.</param>
+    /// <param name="text">Text; may be empty.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A task that completes when it was sent.</returns>
+    public Task NotifyPhoneAsync(string title, string text = "", CancellationToken cancellationToken = default) => CallAsync<JsonNode?>(FenpoApi.NotifyPhone, new JsonObject { ["title"] = title, ["text"] = text }, cancellationToken);
+
     /// <inheritdoc/>
     public async ValueTask DisposeAsync()
     {

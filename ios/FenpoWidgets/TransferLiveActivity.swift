@@ -95,7 +95,11 @@ private struct TransferSubtitle: View {
     let state: TransferActivityAttributes.ContentState
 
     var body: some View {
-        if attributes.fileCount > 1 {
+        if state.isPaused {
+            Text("live.paused")
+        } else if state.isWaiting {
+            Text("live.waiting")
+        } else if attributes.fileCount > 1 {
             Text("live.files \(attributes.fileCount) \(state.filesLeft)")
         } else {
             Text("live.file")

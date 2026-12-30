@@ -53,6 +53,15 @@ struct ShareView: View {
                         if let progress = model.progress, model.state == .sending {
                             ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1)))
                                 .tint(.bloom)
+                            if model.isPaused {
+                                Text("share.paused")
+                                    .font(.footnote)
+                                    .foregroundStyle(.textSecondary)
+                            } else if model.isWaiting {
+                                Text("share.waiting")
+                                    .font(.footnote)
+                                    .foregroundStyle(.textSecondary)
+                            }
                         }
                     }
 
@@ -106,7 +115,12 @@ struct ShareView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("share.close", action: close)
+                    Button("share.close") {
+                        Task {
+                            await model.close()
+                            close()
+                        }
+                    }
                 }
             }
         }
@@ -176,12 +190,18 @@ extension FenpoActionError {
             "action.error.notPaired"
         case .notConnected:
             "share.error.wifi"
+        case .paused:
+            "action.error.paused"
         case .unsupportedByPC:
             "action.error.unsupportedByPC"
         case .declinedByPC:
             "action.error.declinedByPC"
         case .transferFailed:
             "action.error.transferFailed"
+        case .pcChanged:
+            "action.error.pcChanged"
+        case .cancelled:
+            "share.error.cancelled"
         default:
             "share.error.generic"
         }
@@ -189,13 +209,13 @@ extension FenpoActionError {
 }
 
 #Preview("Light · Türkçe") {
-    ShareView(model: ShareModel(items: [], pcName: "BUGRA-PC")) {}
+    ShareView(model: ShareModel(items: [], pc: PairedPCRecord(pcID: "sample", name: "BUGRA-PC", certificateSHA256: [], endpoints: []))) {}
         .preferredColorScheme(.light)
         .environment(\.locale, Locale(identifier: "tr"))
 }
 
 #Preview("Dark · English") {
-    ShareView(model: ShareModel(items: [], pcName: nil)) {}
+    ShareView(model: ShareModel(items: [], pc: nil)) {}
         .preferredColorScheme(.dark)
         .environment(\.locale, Locale(identifier: "en"))
 }

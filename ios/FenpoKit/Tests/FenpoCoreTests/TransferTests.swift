@@ -14,6 +14,29 @@ struct TransferPlanTests {
         #expect(offer.transferID == "t1")
         #expect(offer.files.map(\.name) == ["IMG_1.HEIC", "notes.txt"])
         #expect(offer.totalBytes == 15)
+        #expect(offer.canResume)
+        #expect(offer.purpose == .unspecified)
+        #expect(!offer.files[0].hasTakenAt)
+    }
+
+    @Test
+    func offerCarriesWhenAPhotoWasTaken() {
+        let file = OutgoingFile(name: "IMG_1.HEIC", size: 10, mimeType: "image/heic", url: URL(fileURLWithPath: "/tmp/a"), takenAt: Date(timeIntervalSince1970: 1_700_000_000.5))
+        let offer = TransferPlan.offer(transferID: "t1", files: [file], purpose: .photoBackup)
+        #expect(offer.purpose == .photoBackup)
+        #expect(offer.files[0].takenAt.seconds == 1_700_000_000)
+        #expect(offer.files[0].takenAt.nanos == 500_000_000)
+    }
+
+    @Test
+    func positionsCountOverAllFiles() {
+        let sizes: [UInt64] = [3, 0, 4]
+        #expect(TransferPlan.position(of: 0, sizes: sizes)! == (0, 0))
+        #expect(TransferPlan.position(of: 2, sizes: sizes)! == (0, 2))
+        #expect(TransferPlan.position(of: 3, sizes: sizes)! == (2, 0))
+        #expect(TransferPlan.position(of: 6, sizes: sizes)! == (2, 3))
+        #expect(TransferPlan.position(of: 7, sizes: sizes)! == (3, 0))
+        #expect(TransferPlan.position(of: 8, sizes: sizes) == nil)
     }
 
     @Test
@@ -23,6 +46,14 @@ struct TransferPlanTests {
         let payload = try #require(try decoder.append(frame).first)
         let header = try Fenpo_V1_TransferStreamHeader(serializedBytes: payload)
         #expect(header.transferID == "t1")
+        #expect(header.offset == 0)
+    }
+
+    @Test
+    func headerRepeatsWhereTheStreamStarts() throws {
+        var decoder = EnvelopeFrameDecoder()
+        let payload = try #require(try decoder.append(try TransferPlan.headerFrame(transferID: "t1", offset: 5_000_000_000)).first)
+        #expect(try Fenpo_V1_TransferStreamHeader(serializedBytes: payload).offset == 5_000_000_000)
     }
 
     @Test(arguments: [
@@ -143,6 +174,28 @@ struct IncomingFileSplitterTests {
             #expect(completed == [0, 2, 3])
             #expect(splitter.isComplete)
             #expect(splitter.bytesDone == 9)
+        }
+    }
+
+    /// Wherever the first connection broke, the second one completes the files.
+    @Test
+    func continuesAnywhere() {
+        let sizes: [UInt64] = [3, 0, 4, 2]
+        let stream: [UInt8] = Array(1...9)
+        for start in 0...9 {
+            var splitter = IncomingFileSplitter(sizes: sizes, startingAt: UInt64(start))
+            #expect(splitter.bytesDone == UInt64(start))
+            #expect(splitter.isComplete == (start == 9))
+            var files: [Int: [UInt8]] = [:]
+            for piece in splitter.consume(Array(stream[start...])) {
+                files[piece.fileIndex, default: []] += piece.bytes
+            }
+            #expect(splitter.isComplete, "from \(start)")
+            #expect(splitter.bytesDone == 9)
+            #expect(files.keys.sorted().flatMap { files[$0] ?? [] } == Array(stream[start...]))
+            if start < 9 {
+                #expect(files[3]?.last == 9)
+            }
         }
     }
 

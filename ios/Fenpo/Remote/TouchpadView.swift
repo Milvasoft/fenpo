@@ -8,16 +8,12 @@ import UIKit
 /// field types on the PC.
 struct TouchpadView: View {
     @Environment(AppModel.self) private var model
-    @State private var typed = ""
-    @State private var isResetting = false
     @FocusState private var isTyping: Bool
 
     /// Phone points to PC pixels, like Android's speed.
     private static let speed: CGFloat = 1.6
     /// Two-finger points per wheel notch.
     private static let pointsPerNotch: CGFloat = 15
-    /// The field keeps this many characters; older ones are already on the PC.
-    private static let keptCharacters = 40
 
     var body: some View {
         VStack(spacing: 12) {
@@ -50,41 +46,24 @@ struct TouchpadView: View {
 
             HStack(spacing: 8) {
                 RemoteButton(title: "touchpad.left") { send(.click()) }
+                AirMouseButton { dx, dy in
+                    model.pcInput?.move(dx: dx, dy: dy)
+                }
                 RemoteButton(title: "touchpad.right") { send(.click(.right)) }
             }
             .frame(height: 56)
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    KeyButton(label: "key.esc") { send(.key(.escape)) }
-                    KeyButton(label: "key.tab") { send(.key(.tab)) }
-                    KeyButton(systemImage: "arrow.left", label: "key.left") { send(.key(.left)) }
-                    KeyButton(systemImage: "arrow.up", label: "key.up") { send(.key(.up)) }
-                    KeyButton(systemImage: "arrow.down", label: "key.down") { send(.key(.down)) }
-                    KeyButton(systemImage: "arrow.right", label: "key.right") { send(.key(.right)) }
-                    KeyButton(systemImage: "delete.left", label: "key.backspace") { send(.key(.backspace)) }
-                    KeyButton(label: "key.enter") { send(.key(.enter)) }
-                    KeyButton(label: "key.windows") { send(.key(.windows)) }
-                }
-                .padding(.horizontal, 2)
-            }
+            PCKeyRow()
 
-            TextField("touchpad.type", text: $typed)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .submitLabel(.return)
-                .focused($isTyping)
-                .padding(.horizontal, 16)
-                .frame(minHeight: 48)
-                .fenpoCard(cornerRadius: 24)
-                .onChange(of: typed) { old, new in
-                    typedChanged(from: old, to: new)
-                }
-                .onSubmit {
-                    send(.key(.enter))
-                    reset()
-                    isTyping = true
-                }
+            PCTypingField(isTyping: $isTyping)
+            if isTyping {
+                Text("touchpad.dictation")
+                    .font(.footnote)
+                    .foregroundStyle(.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+            }
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 12)
@@ -102,27 +81,6 @@ struct TouchpadView: View {
 
     private func send(_ input: Fenpo_V1_PcInput) {
         model.pcInput?.send(input)
-    }
-
-    private func typedChanged(from old: String, to new: String) {
-        if isResetting {
-            isResetting = false
-            return
-        }
-        for input in TypedTextDiff.inputs(from: old, to: new) {
-            send(input)
-        }
-        if new.count > Self.keptCharacters {
-            reset()
-        }
-    }
-
-    private func reset() {
-        guard !typed.isEmpty else {
-            return
-        }
-        isResetting = true
-        typed = ""
     }
 }
 
@@ -256,39 +214,7 @@ struct RemoteButton: View {
             .background(isProminent ? Color.bloom : Color.card, in: .rect(cornerRadius: 22, style: .continuous))
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-    }
-}
-
-/// A small key of the special key row.
-private struct KeyButton: View {
-    var systemImage: String?
-    let label: LocalizedStringKey
-    let action: () -> Void
-
-    init(systemImage: String? = nil, label: LocalizedStringKey, action: @escaping () -> Void) {
-        self.systemImage = systemImage
-        self.label = label
-        self.action = action
-    }
-
-    var body: some View {
-        Button(action: action) {
-            Group {
-                if let systemImage {
-                    Image(systemName: systemImage)
-                        .accessibilityLabel(Text(label))
-                } else {
-                    Text(label)
-                }
-            }
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(.textPrimary)
-            .padding(.horizontal, 14)
-            .frame(minWidth: 48, minHeight: 40)
-            .fenpoCard(cornerRadius: 14)
-        }
-        .buttonStyle(.plain)
+        .buttonStyle(.fenpoPress)
     }
 }
 

@@ -18,6 +18,9 @@ struct SettingsView: View {
     @AppStorage(FocusSync.enabledKey, store: UserDefaults(suiteName: FenpoIdentifiers.appGroup))
     private var focusSync = true
 
+    @AppStorage(StorageShare.enabledKey, store: UserDefaults(suiteName: FenpoIdentifiers.appGroup))
+    private var showsStorage = false
+
     @AppStorage(PcNotificationPresenter.enabledKey, store: UserDefaults(suiteName: FenpoIdentifiers.appGroup))
     private var pcNotifications = true
 
@@ -49,15 +52,32 @@ struct SettingsView: View {
                             }
                             .contentShape(.rect)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.fenpoRow)
 
                         DisclosureRow(icon: .globe, color: .blue, title: "settings.language", value: Text(verbatim: currentLanguageName)) {
                             openAppSettings()
                         }
+
+                        NavigationLink {
+                            HomeLayoutView()
+                        } label: {
+                            SettingsRowLayout(icon: .home, color: .orange, title: "settings.homeLayout") {
+                                chevron
+                            }
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.fenpoRow)
                     }
+                    .fenpoAppear(0)
                     .padding(.top, 8)
 
+                    SectionCaption(title: "settings.section.pcs")
+                        .fenpoAppear(0)
+                    PairedPCsSection()
+                        .fenpoAppear(0)
+
                     SectionCaption(title: "settings.section.features")
+                        .fenpoAppear(1)
                     CardRows {
                         ToggleRow(icon: .clipboard, color: .bloom, title: "settings.clipboardSharing", isOn: $clipboardSharing)
                         SettingsRowLayout(icon: .symbol("arrow.up.doc"), color: .bloom, title: "settings.clipboardOnOpen") {
@@ -82,12 +102,16 @@ struct SettingsView: View {
                             }
                             .contentShape(.rect)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.fenpoRow)
                         ToggleRow(icon: .moon, color: .orange, title: "settings.focus", isOn: $focusSync)
                             .onChange(of: focusSync) {
                                 Task { await model.focusSyncChanged() }
                             }
                         ToggleRow(icon: .bell, color: .dusk, title: "settings.pcNotifications", isOn: $pcNotifications)
+                        ToggleRow(icon: .symbol("internaldrive"), color: .slate, title: "settings.storage", isOn: $showsStorage)
+                            .onChange(of: showsStorage) {
+                                Task { await model.storageShareChanged() }
+                            }
                         NavigationLink {
                             HotspotSettingsView()
                         } label: {
@@ -98,11 +122,22 @@ struct SettingsView: View {
                             }
                             .contentShape(.rect)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.fenpoRow)
                         ToggleRow(icon: .photo, color: .dusk, title: "settings.screenshots", isOn: $sendsScreenshots)
                             .onChange(of: sendsScreenshots) { _, isOn in
                                 model.screenshots?.setEnabled(isOn)
                             }
+                        NavigationLink {
+                            PhotoBackupView()
+                        } label: {
+                            SettingsRowLayout(icon: .symbol("photo.badge.arrow.down"), color: .leaf, title: "settings.photoBackup") {
+                                Text(model.photoBackupStatus.phase == .off ? "settings.photoBackup.off" : "settings.photoBackup.on")
+                                    .foregroundStyle(.textSecondary)
+                                chevron
+                            }
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.fenpoRow)
                         ToggleRow(icon: .symbol("square.and.arrow.down"), color: .green, title: "settings.savePhotos", isOn: $savesPhotos)
                             .onChange(of: savesPhotos) { _, isOn in
                                 guard isOn else {
@@ -111,6 +146,7 @@ struct SettingsView: View {
                                 Task { savesPhotos = await model.allowSavingPhotos() }
                             }
                     }
+                    .fenpoAppear(1)
                     if clipboardSharing, let hint = clipboardOnOpen.hint {
                         Text(hint)
                             .font(.footnote)
@@ -118,6 +154,7 @@ struct SettingsView: View {
                             .padding(.horizontal, 16)
                             .padding(.top, 6)
                             .frame(maxWidth: .infinity, alignment: .leading)
+                            .fenpoAppear(1)
                     }
                     Text("settings.focus.hint")
                         .font(.footnote)
@@ -125,8 +162,10 @@ struct SettingsView: View {
                         .padding(.horizontal, 16)
                         .padding(.top, 6)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .fenpoAppear(1)
 
                     SectionCaption(title: "settings.section.permissions")
+                        .fenpoAppear(2)
                     CardRows {
                         permissionRow(icon: .bluetooth, color: .blue, title: "settings.permission.bluetooth", state: model.permissions.bluetooth)
                         permissionRow(icon: .wifi, color: .green, title: "settings.permission.localNetwork", state: model.permissions.localNetwork)
@@ -139,21 +178,40 @@ struct SettingsView: View {
                             permissionRow(icon: .photo, color: .dusk, title: "settings.permission.photos", state: model.permissions.photos)
                         }
                     }
+                    .fenpoAppear(2)
                     Text("settings.permission.paste.note")
                         .font(.footnote)
                         .foregroundStyle(.textSecondary)
                         .padding(.horizontal, 16)
                         .padding(.top, 6)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .fenpoAppear(2)
+
+                    SectionCaption(title: "settings.section.help")
+                        .fenpoAppear(3)
+                    CardRows {
+                        NavigationLink {
+                            DiagnosticReportView()
+                        } label: {
+                            SettingsRowLayout(icon: .symbol("stethoscope"), color: .slate, title: "settings.report") {
+                                chevron
+                            }
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.fenpoRow)
+                    }
+                    .fenpoAppear(3)
 
                     #if DEBUG
                     if isDeveloperUnlocked {
                         SectionCaption(title: "developer.title")
+                            .fenpoAppear(4)
                         CardRows {
                             DisclosureRow(icon: .symbol("hammer"), color: .ink, title: "developer.title", value: Text(verbatim: "")) {
                                 isDeveloperPresented = true
                             }
                         }
+                        .fenpoAppear(4)
                     }
                     #endif
 

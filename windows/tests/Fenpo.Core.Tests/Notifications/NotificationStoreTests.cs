@@ -100,6 +100,66 @@ public sealed class NotificationStoreTests
     }
 
     [Fact]
+    public void AQuietOneIsListedOnly()
+    {
+        var store = new NotificationStore();
+        var arrived = 0;
+        var received = 0;
+        store.Arrived += (sender, stored) => arrived++;
+        store.Received += (sender, notification) => received++;
+
+        store.Add(Message("a:1") with { Flags = NotificationFlags.Quiet });
+
+        Assert.Equal(0, arrived);
+        Assert.Equal(1, received);
+        Assert.Single(store.Items);
+    }
+
+    [Fact]
+    public void ANewMessageArrivesInPlaceOfTheEarlierOne()
+    {
+        var store = new NotificationStore();
+        var arrived = new List<string>();
+        var dismissed = new List<string>();
+        store.Arrived += (sender, stored) => arrived.Add(stored.Id);
+        store.Dismissed += (sender, id) => dismissed.Add(id);
+        store.Add(Message("a:1"));
+
+        store.Modify(Message("a:1") with { Message = "Baktın mı?", Flags = NotificationFlags.NewMessage });
+
+        Assert.Equal(2, arrived.Count);
+        Assert.Equal([arrived[0]], dismissed);
+        Assert.Equal("a:1", store.KeyOf(arrived[1]));
+    }
+
+    [Fact]
+    public void AnUpdatedOneIsStillFoundUnderItsEarlierIds()
+    {
+        var store = new NotificationStore();
+        var dismissed = new List<string>();
+        store.Dismissed += (sender, id) => dismissed.Add(id);
+        store.Add(Message("a:1"));
+        var first = store.Items[0].Id;
+        store.Modify(Message("a:1") with { Message = "2" });
+        var second = store.Items[0].Id;
+        store.Modify(Message("a:1") with { Message = "3" });
+
+        Assert.Equal("a:1", store.KeyOf(first));
+        Assert.Equal("a:1", store.KeyOf(second));
+        Assert.Empty(dismissed);
+
+        // Back to what it said first.
+        store.Modify(Message("a:1"));
+        Assert.Equal(first, store.Items[0].Id);
+        Assert.Equal("a:1", store.KeyOf(second));
+
+        store.Remove("a:1");
+        Assert.Contains(first, dismissed);
+        Assert.Contains(second, dismissed);
+        Assert.Null(store.KeyOf(second));
+    }
+
+    [Fact]
     public void ItemsAreNewestFirst()
     {
         var store = new NotificationStore();

@@ -14,8 +14,9 @@ final class MediaSender: Sendable {
         var bytes = 0
     }
 
-    private let connection: TLSControlConnection
-    private let queue = Mutex(MediaPacketQueue<Data>())
+    /// Where the packets go.
+    let connection: TLSControlConnection
+    private let queue = Mutex(MediaPacketQueue<Data>(startsWithKeyFrame: true))
     private let wake: AsyncStream<Void>.Continuation
     private let signals: AsyncStream<Void>
     private let tasks = Mutex<[Task<Void, Never>]>([])
@@ -28,15 +29,17 @@ final class MediaSender: Sendable {
     private static let stallLimit: Duration = .seconds(5)
     private static let statsEvery: Duration = .seconds(10)
     private let onClosed: @Sendable (String) -> Void
-    private let log = FenpoLog("Camera")
+    private let log: FenpoLog
 
     /// Creates a sender for an open media connection.
     /// - Parameters:
     ///   - connection: Connection that already carried `MediaStreamOpen`.
+    ///   - log: Where it says how it goes.
     ///   - onClosed: Called once, from any thread, when the connection fails or the PC closes it;
     ///     not called after `close()`.
-    init(connection: TLSControlConnection, onClosed: @escaping @Sendable (String) -> Void) {
+    init(connection: TLSControlConnection, log: FenpoLog = FenpoLog("Camera"), onClosed: @escaping @Sendable (String) -> Void) {
         self.connection = connection
+        self.log = log
         self.onClosed = onClosed
         let (signals, wake) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
         self.signals = signals
@@ -46,6 +49,11 @@ final class MediaSender: Sendable {
     /// Video frames dropped so far.
     var droppedVideoFrames: Int {
         queue.withLock { $0.droppedVideoFrames }
+    }
+
+    /// Packets that wait for the network.
+    var waiting: Int {
+        queue.withLock { $0.count }
     }
 
     /// Packets and bytes written so far.
@@ -117,7 +125,8 @@ final class MediaSender: Sendable {
     /// Queues a packet; safe from any thread.
     /// - Parameter packet: Encoded packet.
     func enqueue(_ packet: Fenpo_V1_StreamPacket) {
-        guard let bytes = try? EnvelopeFraming.frame(try packet.serializedBytes()) else {
+        guard let bytes = try? EnvelopeFraming.frame(try packet.serializedBytes(), limit: EnvelopeFraming.maxMediaFrameLength) else {
+            log.error("A packet of \(packet.data.count) bytes is too large for the connection")
             return
         }
         let entry = MediaPacketQueue<Data>.Entry(
@@ -138,6 +147,12 @@ final class MediaSender: Sendable {
         let stats = written
         log.info("Media connection closed by the iPhone after \(stats.packets) packets, \(stats.bytes) bytes, \(self.droppedVideoFrames) frames dropped")
         shutDown()
+    }
+
+    /// Gives the connection up as if it had broken: `onClosed` is called.
+    /// - Parameter reason: For the log.
+    func giveUp(_ reason: String) {
+        fail(reason)
     }
 
     private func fail(_ reason: String) {

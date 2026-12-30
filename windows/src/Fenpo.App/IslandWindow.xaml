@@ -102,6 +102,9 @@
             <Button Grid.Column="3" x:Uid="Island_Answer" Style="{StaticResource CallButtonStyle}" Background="{ThemeResource FenpoAcceptBrush}" Click="OnAnswerClick" Visibility="{x:Bind CanAnswer}">
                 <FontIcon Glyph="&#xE717;" FontSize="20" />
             </Button>
+            <Button Grid.Column="3" Style="{StaticResource CallButtonStyle}" Background="{ThemeResource FenpoIslandButtonBrush}" Click="OnMuteClick" Visibility="{x:Bind IsTalking}" AutomationProperties.Name="{x:Bind MuteText}" ToolTipService.ToolTip="{x:Bind MuteText}">
+                <FontIcon Glyph="{x:Bind MuteGlyph}" FontSize="20" />
+            </Button>
         </Grid>
         </Grid>
     </Border>

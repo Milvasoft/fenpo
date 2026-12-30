@@ -10,6 +10,12 @@ struct TransferActivityAttributes: ActivityAttributes {
         var totalBytes: UInt64
         var filesLeft: Int
 
+        /// The connection broke and the transfer waits for it.
+        var isWaiting = false
+
+        /// The user paused it.
+        var isPaused = false
+
         /// Progress between 0 and 1.
         var fraction: Double {
             totalBytes == 0 ? 1 : min(1, Double(bytesDone) / Double(totalBytes))

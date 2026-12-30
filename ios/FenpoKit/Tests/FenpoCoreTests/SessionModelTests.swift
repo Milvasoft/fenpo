@@ -23,7 +23,7 @@ struct SessionModelTests {
         let session = SampleSession()
         #expect(await session.snapshot().isConnected)
 
-        try await session.unpair()
+        try await session.unpair("sample-pc")
         let snapshot = await session.snapshot()
         #expect(snapshot.pc == nil)
         #expect(!snapshot.isConnected)
@@ -34,37 +34,6 @@ struct SessionModelTests {
         var snapshot = SampleSession.pairedSnapshot()
         snapshot.links = .none
         #expect(!snapshot.isConnected)
-    }
-}
-
-struct PairingProgressTests {
-    @Test
-    func stepsRunInOrder() {
-        var progress = PairingProgress()
-        #expect(progress.current == .dataChannel)
-        #expect(progress.state(of: .bluetooth) == .queued)
-
-        progress.complete(.dataChannel)
-        #expect(progress.current == .bluetooth)
-        #expect(progress.state(of: .bluetooth) == .inProgress)
-        #expect(progress.state(of: .notifications) == .queued)
-
-        progress.complete(.bluetooth)
-        progress.complete(.notifications)
-        #expect(progress.isFinished)
-        #expect(progress.current == nil)
-    }
-
-    @Test
-    func failedStepCanBeRetried() {
-        var progress = PairingProgress()
-        progress.complete(.dataChannel)
-        progress.fail(.bluetooth)
-        #expect(progress.current == .bluetooth)
-        #expect(progress.state(of: .notifications) == .queued)
-
-        progress.retry(.bluetooth)
-        #expect(progress.state(of: .bluetooth) == .inProgress)
     }
 }
 

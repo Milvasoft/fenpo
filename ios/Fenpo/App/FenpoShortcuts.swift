@@ -28,5 +28,21 @@ struct FenpoShortcuts: AppShortcutsProvider {
             shortTitle: "intent.lockPC.short",
             systemImageName: "lock.display"
         )
+        AppShortcut(
+            intent: WakePCIntent(),
+            phrases: [
+                "Wake my PC with \(.applicationName)",
+            ],
+            shortTitle: "intent.wakePC.title",
+            systemImageName: "power"
+        )
+        AppShortcut(
+            intent: OpenPageFromPCIntent(),
+            phrases: [
+                "Open the page from my PC with \(.applicationName)",
+            ],
+            shortTitle: "intent.pageFromPC.short",
+            systemImageName: "safari"
+        )
     }
 }

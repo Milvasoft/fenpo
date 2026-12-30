@@ -4,7 +4,43 @@
     "CFBundleDisplayName": {
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo"
+          }
+        },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo"
+          }
+        },
+        "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Fenpo"
@@ -21,10 +57,46 @@
     "NSBluetoothAlwaysUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo bleibt per Bluetooth mit deinem gekoppelten PC verbunden, auch im Hintergrund, um Zwischenablage, PC-Mitteilungen und Mediensteuerung zu teilen."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Fenpo stays connected to your paired PC over Bluetooth to share the clipboard, your PC’s notifications and its media controls, even while Fenpo is in the background."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo sigue conectado a tu PC vinculado por Bluetooth para compartir el portapapeles, las notificaciones de tu PC y sus controles multimedia, incluso en segundo plano."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo reste connecté en Bluetooth à votre PC associé pour partager le presse-papiers, les notifications du PC et ses commandes multimédia, même quand Fenpo est en arrière-plan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo resta connesso al PC abbinato via Bluetooth per condividere appunti, notifiche del PC e controlli multimediali, anche in background."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Fenpo fica conectado ao PC pareado por Bluetooth para compartilhar a área de transferência, as notificações e os controles de mídia do PC, mesmo em segundo plano."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo остаётся подключённым к сопряжённому ПК по Bluetooth, даже в фоне, чтобы передавать буфер обмена, уведомления ПК и управление медиа."
           }
         },
         "tr": {
@@ -38,16 +110,52 @@
     "NSCameraUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo nutzt die Kamera, um den Kopplungscode zu scannen, als Webcam deines PCs zu dienen und die am PC angeforderten Fotos und Dokumente aufzunehmen."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fenpo uses the camera to scan the pairing code and to be your PC’s webcam."
+            "value": "Fenpo uses the camera to scan the pairing code, to be your PC’s webcam, and to take the photos and documents you ask for on your PC."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo usa la cámara para escanear el código de vinculación, ser la webcam de tu PC y hacer las fotos y documentos que pidas en el PC."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo utilise l’appareil photo pour scanner le code d’association, servir de webcam au PC et prendre les photos et documents demandés depuis le PC."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo usa la fotocamera per leggere il codice di abbinamento, fare da webcam al PC e scattare le foto e i documenti che chiedi dal PC."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Fenpo usa a câmera para escanear o código de pareamento, servir de webcam do PC e tirar as fotos e documentos que você pede no PC."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камера нужна Fenpo, чтобы сканировать код сопряжения, служить веб‑камерой ПК и делать фото и снимки документов по запросу с ПК."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fenpo kamerayı eşleştirme kodunu okumak ve bilgisayarının web kamerası olmak için kullanır."
+            "value": "Fenpo kamerayı eşleştirme kodunu okumak, bilgisayarının web kamerası olmak ve bilgisayarında istediğin fotoğraf ve belgeleri çekmek için kullanır."
           }
         }
       }
@@ -55,10 +163,46 @@
     "NSLocalNetworkUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo verbindet sich im selben Wi‑Fi mit deinem gekoppelten PC, um Dateien und Fotos zu senden, geteilte PC-Ordner zu zeigen und dein iPhone als Webcam oder Bildschirm des PCs zu nutzen."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Fenpo connects to your paired PC on the same Wi‑Fi network to send files and photos, show the PC’s shared folders, and use your iPhone as the PC’s webcam or screen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo se conecta a tu PC vinculado en la misma red Wi‑Fi para enviar archivos y fotos, mostrar las carpetas compartidas del PC y usar tu iPhone como webcam o pantalla del PC."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo se connecte à votre PC associé sur le même réseau Wi‑Fi pour envoyer fichiers et photos, afficher les dossiers partagés du PC et utiliser votre iPhone comme webcam ou écran du PC."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo si connette al PC abbinato sulla stessa rete Wi‑Fi per inviare file e foto, mostrare le cartelle condivise del PC e usare l’iPhone come webcam o schermo del PC."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Fenpo se conecta ao PC pareado na mesma rede Wi‑Fi para enviar arquivos e fotos, mostrar as pastas compartilhadas do PC e usar seu iPhone como webcam ou tela do PC."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo подключается к сопряжённому ПК в той же сети Wi‑Fi, чтобы отправлять файлы и фото, показывать общие папки ПК и использовать iPhone как веб‑камеру или экран ПК."
           }
         },
         "tr": {
@@ -72,10 +216,46 @@
     "NSPhotoLibraryAddUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo fügt Fotos und Videos, die du von deinem PC empfängst, deiner Mediathek hinzu, wenn du das aktivierst."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Fenpo adds the photos and videos you receive from your PC to your library if you turn that on."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo añade a tu fototeca las fotos y vídeos que recibes de tu PC, si lo activas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo ajoute à votre photothèque les photos et vidéos reçues du PC si vous l’activez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se lo attivi, Fenpo aggiunge alla tua libreria foto e video ricevuti dal PC."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Fenpo adiciona à sua biblioteca as fotos e vídeos recebidos do PC, se você ativar isso."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo добавляет в вашу медиатеку фото и видео, полученные с ПК, если вы это включите."
           }
         },
         "tr": {
@@ -89,16 +269,105 @@
     "NSPhotoLibraryUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo zeigt deine neuesten Fotos, damit du sie an den PC werfen kannst, zeigt deine Fotos auf dem PC, wenn du sie dort durchsiehst, und sendet neue Screenshots oder sichert neue Fotos und Videos, wenn du das aktivierst."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fenpo shows your photos on your PC when you browse them there, and sends new screenshots if you turn that on."
+            "value": "Fenpo shows your newest photos so you can throw them to your PC, shows your photos on your PC when you browse them there, and sends new screenshots or backs up new photos and videos if you turn that on."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo muestra tus fotos más recientes para que las lances al PC, muestra tus fotos en tu PC cuando las exploras allí y, si lo activas, envía las capturas nuevas o guarda copia de fotos y vídeos nuevos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo montre vos dernières photos pour que vous les lanciez vers le PC, affiche vos photos sur votre PC quand vous les y parcourez et, si vous l’activez, envoie les nouvelles captures d’écran ou sauvegarde les nouvelles photos et vidéos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo mostra le tue ultime foto per lanciarle sul PC, mostra le tue foto sul PC quando le sfogli lì e, se lo attivi, invia i nuovi screenshot o fa il backup di nuove foto e video."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Fenpo mostra suas fotos mais recentes para você lançá-las ao PC, mostra suas fotos no PC quando você as navega lá, e envia capturas de tela novas ou faz backup de fotos e vídeos novos, se você ativar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo показывает новые фото, чтобы вы могли бросить их на ПК, показывает ваши фото на ПК, когда вы смотрите их там, а если включить, отправляет новые снимки экрана и копирует новые фото и видео."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fenpo, bilgisayarında göz attığında fotoğraflarını orada gösterir ve açarsan yeni ekran görüntülerini gönderir."
+            "value": "Fenpo, bilgisayarına fırlatabilmen için en yeni fotoğraflarını gösterir; bilgisayarından göz attığında fotoğraflarını orada gösterir; açarsan yeni ekran görüntülerini gönderir, yeni fotoğraf ve videolarını yedekler."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo nutzt das Mikrofon, wenn du dein iPhone zum Mikrofon deines PCs machst. Was es hört, geht nur an deinen gekoppelten PC."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo uses the microphone when you make your iPhone your PC’s microphone. What it hears goes only to your paired PC."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo usa el micrófono cuando haces de tu iPhone el micrófono del PC. Lo que oye solo va a tu PC vinculado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo utilise le micro quand votre iPhone sert de micro au PC. Ce qu’il entend va uniquement à votre PC associé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo usa il microfono quando usi l’iPhone come microfono del PC. Ciò che sente va solo al PC abbinato."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Fenpo usa o microfone quando você faz do iPhone o microfone do PC. O que ele capta vai só para o PC pareado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo использует микрофон, когда вы делаете iPhone микрофоном ПК. Услышанное передаётся только сопряжённому ПК."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo, iPhone’unu bilgisayarının mikrofonu yaptığında mikrofonu kullanır. Duydukları yalnızca eşleştirdiğin bilgisayara gider."
           }
         }
       }

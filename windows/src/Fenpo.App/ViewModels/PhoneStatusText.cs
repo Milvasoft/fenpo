@@ -13,12 +13,16 @@ public static class PhoneStatusText
     /// </summary>
     /// <param name="status">Phone status.</param>
     /// <param name="localization">Strings.</param>
+    /// <param name="off">Whether the user ended the connection on purpose.</param>
     /// <returns>The caption.</returns>
-    public static string State(PhoneStatus status, LocalizationService localization) => localization.GetString(status.State switch
+    public static string State(PhoneStatus status, LocalizationService localization, bool off = false) => localization.GetString(status.State switch
     {
+        PhoneConnectionState.NotPaired => "Status_NotPaired",
+        _ when off => "Status_Paused",
         PhoneConnectionState.Connected => "Status_Connected",
         PhoneConnectionState.Connecting => "Status_Connecting",
         PhoneConnectionState.BrokenBond => "Status_BrokenBond",
+        PhoneConnectionState.Unstable => "Status_Unstable",
         PhoneConnectionState.Disconnected => "Status_Disconnected",
         _ => "Status_NotPaired",
     });
@@ -40,6 +44,24 @@ public static class PhoneStatusText
     public static string Battery(PhoneStatus status, LocalizationService localization) => status.BatteryPercent is { } battery ? localization.Format("Battery_Percent", battery) : "–";
 
     /// <summary>
+    /// Gets the phone's model and system, e.g. "iPhone 13 · iOS 26.1".
+    /// </summary>
+    /// <param name="status">Phone status.</param>
+    /// <returns>What is known of it.</returns>
+    public static string About(PhoneStatus status) => string.Join(" · ", new[] { status.ModelName, status.OsVersion }.Where(part => !string.IsNullOrEmpty(part)));
+
+    /// <summary>
+    /// Gets how much of the phone's storage is used, in gigabytes as phones count them.
+    /// </summary>
+    /// <param name="status">Phone status.</param>
+    /// <returns>Used and all of it; 0 when unknown.</returns>
+    public static (long Used, long Total) Storage(PhoneStatus status)
+    {
+        const double Gigabyte = 1_000_000_000;
+        return status is { StorageTotal: { } total, StorageFree: { } free } ? ((long)Math.Round((total - Math.Min(free, total)) / Gigabyte), (long)Math.Round(total / Gigabyte)) : (0, 0);
+    }
+
+    /// <summary>
     /// Gets a one-line summary for the tray: battery and links when connected ("%78, Bluetooth ve Wi‑Fi"), the state otherwise.
     /// </summary>
     /// <param name="status">Phone status.</param>
@@ -54,6 +76,7 @@ public static class PhoneStatusText
 
         var links = localization.GetString((status.WifiConnected, status.UsbConnected) switch
         {
+            (true, _) when status.OverVpn => "Tray_LinksVpn",
             (true, _) => "Tray_LinksBluetoothWifi",
             (false, true) => "Tray_LinksBluetoothUsb",
             _ => "Tray_LinksBluetooth",

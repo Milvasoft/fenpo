@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package fenpo.v1;
+
+option csharp_namespace = "Fenpo.Protocol.V1";
+option java_package = "com.fenpo.protocol.v1";
+option java_multiple_files = true;
+
+import "fenpo/v1/video.proto";
+
+// The PC's screen on the phone (CAPABILITY_PC_SCREEN, the PC's). The PC offers the capability only while its user allows
+// it in the settings; it is off at first. The PC says on its own screen that a phone is looking.
+//
+// The phone sends PcScreenStart, the PC answers STREAMING with a stream_id, the phone opens a media connection with
+// STREAM_KIND_PC_SCREEN and the PC writes H.264 on it. The picture is at rest while nothing moves: no packet for a while
+// is not a fault. Touches go back as PcInput, with PcInput.point for the place.
+
+message PcScreenStart {
+  VideoFormat max = 1;                   // Largest size, frame rate and bitrate the phone wants.
+  uint32 monitor = 2;                    // Number from PcMonitor; 0 for the primary one. Another start while streaming changes it.
+  bool extra = 3;                        // Only with CAPABILITY_EXTRA_SCREEN: add a screen for this phone and show that one.
+                                         // `monitor` is ignored. `max` says the phone's own size, as it is held.
+}
+
+message PcScreenStop {
+}
+
+enum PcScreenState {
+  PC_SCREEN_STATE_UNSPECIFIED = 0;
+  PC_SCREEN_STATE_STREAMING = 1;
+  PC_SCREEN_STATE_LOCKED = 2;            // The PC is locked: its screen cannot be shown. The phone may ask again later.
+  PC_SCREEN_STATE_NOT_ALLOWED = 3;       // Turned off in the PC's settings meanwhile.
+  PC_SCREEN_STATE_STOPPED = 4;
+  PC_SCREEN_STATE_FAILED = 5;
+}
+
+// PC → phone, as the answer to PcScreenStart and on every change.
+message PcScreenStatus {
+  PcScreenState state = 1;
+  string stream_id = 2;                  // While STREAMING.
+  VideoFormat video = 3;                 // As encoded.
+  repeated PcMonitor monitors = 4;
+  uint32 monitor = 5;                    // The one shown.
+  string reason = 6;                     // Developer facing.
+  bool extra = 7;                        // The one shown is the added screen; it goes away when the stream ends.
+}
+
+message PcMonitor {
+  uint32 number = 1;                     // From 1, left to right.
+  string name = 2;                       // As Windows names it, may be empty.
+  uint32 width = 3;
+  uint32 height = 4;
+  bool primary = 5;
+}

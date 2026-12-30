@@ -12,7 +12,7 @@ import Security
 /// record) goes with it.
 public enum InstallRecord {
     private static let versionKey = "install.firstVersion"
-    private static let dateKey = "install.firstDate"
+    private static let dateKey = PairedPCStore.installMarkerKey
     private static let leftoverServices = ["com.fenpo.ble-key", "com.fenpo.ble-counters", "com.fenpo.hotspot"]
 
     /// Version of the first launch, e.g. "0.1.0".
@@ -25,16 +25,31 @@ public enum InstallRecord {
         UserDefaults(suiteName: FenpoIdentifiers.appGroup)?.object(forKey: dateKey) as? Date
     }
 
-    /// Records the first launch once; call at launch.
+    /// Records the first launch once; call at launch. While the iPhone was not unlocked since its
+    /// restart nothing is decided: an empty record then says nothing, and the keys may be in use.
     /// - Parameters:
     ///   - pairedStore: A pairing record means this is an update, not a new install: nothing is removed.
     ///   - identityStore: The phone's identity, removed with the other leftovers.
-    public static func recordFirstLaunch(pairedStore: PairedPCStore, identityStore: DeviceIdentityStore) {
-        guard let defaults = UserDefaults(suiteName: FenpoIdentifiers.appGroup), defaults.object(forKey: dateKey) == nil else {
+    ///   - isEmptyTrusted: The iPhone was unlocked when this process started.
+    public static func recordFirstLaunch(pairedStore: PairedPCStore, identityStore: DeviceIdentityStore, isEmptyTrusted: Bool) {
+        guard let defaults = UserDefaults(suiteName: FenpoIdentifiers.appGroup) else {
             return
         }
         let log = FenpoLog("App")
-        if pairedStore.load() == nil {
+        let step = FirstLaunchStep(
+            isRecorded: defaults.object(forKey: dateKey) != nil,
+            isEmptyTrusted: isEmptyTrusted,
+            pairing: pairedStore.state(isEmptyTrusted: isEmptyTrusted)
+        )
+        switch step {
+        case .nothing:
+            return
+        case .wait:
+            log.info("Storage not readable yet; first launch not decided")
+            return
+        case .record:
+            break
+        case .removeLeftoversAndRecord:
             removeKeychainLeftovers()
             try? identityStore.delete()
             log.info("First launch: keychain leftovers removed")

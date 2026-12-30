@@ -130,6 +130,49 @@ metinlerinde başka bir uygulama mağazasının adı geçmez.
 **What's new:**
 > The first release of Fenpo.
 
+### Sonraki sürüm
+
+1.0'ın metinleri yukarıda ve `design/store/metadata/` içinde olduğu gibi duruyor. Ses, ekran, mikrofon, oyun kolu, notlar ve duraklatma ile
+çıkacak sürümde açıklamaya eklenecek satırlar ve yenilikler:
+
+| Bölüm | Türkçe | English |
+|---|---|---|
+| Kamera ve ekran | • Bilgisayarının ekranını iPhone'unda gör; dokunarak, kaydırarak ve yazarak kullan. | • See your PC's screen on your iPhone; tap, scroll and type to use it. |
+| Kamera ve ekran | • iPhone'unu bilgisayarına ikinci ekran yap. | • Make your iPhone a second screen of your PC. |
+| Kamera ve ekran | • iPhone'unu bilgisayarın mikrofonu yap; görüşmelerde yankı ve gürültü ayıklanır. | • Use your iPhone as your PC's microphone, with echo and noise kept out of your calls. |
+| Kamera ve ekran | • Web kamerası olarak 4K görüntü gönder (iPhone'un kamerası destekliyorsa). | • Send a 4K picture as your PC's webcam, where your iPhone's camera has it. |
+| Bilgisayarı kumanda et | • iPhone'unu oyun kolu olarak kullan. | • Play your PC's games with your iPhone as the controller. |
+| Bilgisayarı kumanda et | • Bilgisayarda çalan sesi iPhone'undan dinle, telefon kilitliyken de. | • Listen to your PC's sound on your iPhone, also while it's locked. |
+| Bilgisayarı kumanda et | • Kendi komutlarını renkli düğmelerle çalıştır; işlemci, bellek ve diskin durumuna bak. | • Run your own commands from coloured buttons, and see how busy processor, memory and drives are. |
+| Dosya ve fotoğraf | • Fotoğrafı ekrandan yukarı fırlat, bilgisayarına uçsun. | • Flick a photo off the screen and it flies to your PC. |
+| Dosya ve fotoğraf | • Aktarımı duraklat, sonra kaldığı yerden sürdür. | • Pause a transfer and continue where it stopped. |
+| Bilgisayarı kumanda et | • Birden fazla bilgisayar eşleştir, birinden öbürüne dokunarak geç. | • Pair more than one PC and change between them with a tap. |
+| Bilgisayarı kumanda et | • Bilgisayarında açık olan sayfayı ya da videoyu iPhone'unda sürdür. | • Go on with the page or video from your PC on your iPhone. |
+| Yeni bölüm: Notlar | • Kendine not yaz; iPhone'unda ve bilgisayarında aynı liste durur. | • Write notes to yourself; your iPhone and your PC keep the same list. |
+
+**Bu sürümdeki yenilikler:**
+> Bilgisayarının ekranı ve sesi artık iPhone'unda. iPhone'un da bilgisayarına ikinci ekran, mikrofon ve oyun kolu olur. İki cihazda aynı duran notlar, duraklatılıp sürdürülen aktarımlar, renkli komut düğmeleri, bilgisayarının durumu ve birden fazla bilgisayar da bu sürümde. Fotoğrafı yukarı fırlat, bilgisayarına uçsun; bilgisayarında açık olan sayfayı iPhone'unda sürdür; web kamerası olarak 4K görüntü gönder. Wi‑Fi değişince bağlantı kesilmeden sürer.
+
+**What's new:**
+> Your PC's screen and sound are now on your iPhone, and your iPhone can be your PC's second screen, microphone and game controller. Also new: notes that stay the same on both, transfers you can pause, coloured command buttons, how your PC is doing, and more than one PC. Flick a photo up and it flies to your PC, go on with your PC's page on your iPhone, send a 4K picture as its webcam, and stay connected when the Wi‑Fi changes.
+
+Gizlilik sayfasının "Cihazlarının arasında kalanlar" listesine eklenecek: bilgisayarın ekranı ve sesi (saklanmaz), kendine
+yazdığın notlar (iki cihazda durur, eşleştirme kaldırılınca silinmez, Fenpo'yu kaldırınca iPhone'dan silinir), iPhone'un
+mikrofonunun sesi (sen ya da bilgisayarındaki Fenpo açınca, yalnız eşleşmiş bilgisayara gider, saklanmaz). Yeni izin: **mikrofon**, ilk açışta
+sorulur; "İzinler" listesinde iPhone için de yazmalı. Yeni yetenek `audio` arka plan modudur, gerekçesi aşağıdaki inceleme
+notlarında. "Veri toplanmıyor" yanıtı değişmez: ses geliştiriciye gitmez.
+
+Aynı listeye: **açık sayfa** (PC sekmesini açınca ya da Kestirme'yi çalıştırınca iPhone bilgisayarına hangi sayfanın açık
+olduğunu sorar; yalnız adres, başlık ve videonun kaldığı yer gelir, gizli pencere hiç gelmez, iPhone'da saklanmaz) ve
+**Safari'den paylaşınca** gidenler (sayfanın adresi ve varsa videonun kaldığı yer; sayfanın başka hiçbir yeri okunmaz).
+Fotoğraf fırlatma için: **en yeni fotoğraflar** iPhone'da gösterilir (izin isteğinin metni bunu da söyler), yalnız
+fırlatılan ya da **Gönder**'e basılan, küçük bir önizlemesiyle birlikte eşleşmiş bilgisayara gider.
+Bu ağaçta `docs/PRIVACY.md` yok, metin `main`'deki dosyaya eklenmeli.
+
+İkinci ekran ve oyun kolu bilgisayarda sürücü ister; mikrofonun Zoom gibi uygulamalarda seçilmesi sanal ses kablosu
+ister. Mağaza açıklamasının "Gereken" satırına eklenecek: "Oyun kolu, ikinci ekran ve mikrofon için bilgisayara ek bir
+sürücü gerekebilir." / "The game controller, second screen and microphone may need an extra driver on the PC."
+
 ## Ekran görüntüleri, önizleme ve yaratıcı varlıklar
 
 Hepsi `design/store/` altında koddan üretilir; neyin nereye yüklendiği `design/store/README.md`'de, Apple'ın ölçüleri
@@ -156,7 +199,7 @@ içerikleri, gerçek şarkı/sanatçı adları ve diğer uygulamaların logolar�
 
 Yapıldı: hepsi `main`'de (e3acec0). Aşağıdaki liste kayıt için duruyor.
 
-1. **Mikrofon:** iPhone uygulaması mikrofon izni istemiyor (Fenpo Kamera sessiz). "İzinler" listesinde mikrofonu
+1. **Mikrofon:** (1.0 için; sonraki sürümde değişiyor, yukarıya bak) iPhone uygulaması mikrofon izni istemiyor (Fenpo Kamera sessiz). "İzinler" listesinde mikrofonu
    "Android'de" kısmına almak ya da "(Android)" eklemek doğru olur.
 2. **Kişisel Erişim Noktası:** Kullanıcının girdiği erişim noktası adı ve parolası iPhone'un anahtar zincirinde durur
    ve şifreli kanalla yalnızca eşleşmiş PC'ye gider. "Cihazlarının arasında kalanlar" listesine "Kişisel Erişim
@@ -186,8 +229,12 @@ Yapıldı: hepsi `main`'de (e3acec0). Aşağıdaki liste kayıt için duruyor.
 >
 > How the app uses permissions and background modes:
 > • Bluetooth (AccessorySetupKit + bluetooth-central background mode): the PC is added as an accessory with AccessorySetupKit; Fenpo keeps a BLE connection to it so the clipboard, the PC's notifications, media controls and "ring my iPhone" work while Fenpo is in the background. The PC's BLE notification also wakes Fenpo briefly to open a local network connection when the PC sends a file.
+> • Audio background mode: the user can listen to the PC's sound on the iPhone ("PC sound" on the PC tab). It is audible content that only the user starts, it keeps playing while the iPhone is locked, shows on the Lock Screen and in Control Center with a stop button, and ends with a call, when the headphones are unplugged, when the connection to the PC ends and when the PC has been silent for ten minutes. The same mode keeps the iPhone running as the PC's microphone while it is locked (next point). It is not used for anything else, and Fenpo does not record.
+> • Microphone: the user can use the iPhone as their PC's microphone (PC tab), for example for calls on the PC. It starts only with the user's switch, or when the PC asks: then at once if Fenpo is open, otherwise only after the user taps a notification. The app shows that it is on and how loud it is, with mute and stop; a phone call pauses it and it ends with the connection. The sound goes only to the paired PC and is not stored.
 > • Local network: files, photos, the PC's shared folders (File Provider extension), the webcam and screen streams go over TLS directly to the paired PC on the same Wi‑Fi.
 > • Camera: scanning the pairing QR code, and the optional webcam mode, which only runs while Fenpo is open and the PC asks for it.
+> • The PC's screen on the iPhone: the user opens it on the PC tab and can tap, scroll and type on their own PC. The PC shows it only after its user turned that on in Fenpo for Windows, says on its own screen that a phone is looking, and shows nothing while it is locked. The iPhone can also be a second screen of the PC, in the same view. Only this screen and the game controller turn to landscape.
+> • Game controller: on-screen buttons, or a controller connected to the iPhone, are sent to the paired PC for its games. Fenpo contains no games.
 > • Photos: the PC's photo browser shows the user's library and the user can turn on sending new screenshots. Only after the user grants access.
 > • Screen broadcast (ReplayKit broadcast upload extension): started only by the user, from Fenpo or Control Center, to show the iPhone screen on the PC.
 > • Notifications: local notifications for files received, the PC's notifications the user chose, and requests from the PC (camera, hotspot, ring).
@@ -196,7 +243,8 @@ Yapıldı: hepsi `main`'de (e3acec0). Aşağıdaki liste kayıt için duruyor.
 
 Video için çekilecekler (yaklaşık 3 dk): QR ile eşleşme ve aksesuar seçici; pano iki yöne; fotoğraf gönderme ve PC'den
 dosya alma (Dosyalar uygulaması); Dosyalar'da PC klasörleri; web kamerası; ekran yayını; dokunmatik yüzey ve sunum
-kumandası; telefonu çaldırma; PC bildirimi gelmesi.
+kumandası; telefonu çaldırma; PC bildirimi gelmesi. Sonraki sürümde ayrıca: PC'nin sesi ve ekranı, ikinci ekran, mikrofon
+(izin sorusu, kilitliyken sürmesi ve durdurma görünsün), oyun kolu.
 
 ## Şifreleme uyumluluğu (Export Compliance)
 

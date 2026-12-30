@@ -25,17 +25,41 @@ public protocol FenpoActions: Sendable {
     /// - Parameter url: Link to open.
     func openOnPC(_ url: URL) async throws
 
+    /// Asks the PC for the page its user has open. Only when the iPhone's user looks for it.
+    func pageOnPC() async throws -> OpenPageAnswer
+
     /// Sends files to the PC over the Wi-Fi data channel.
     /// - Parameter files: Files in the order to send.
     func sendFiles(_ files: [OutgoingFile]) async throws
+
+    /// Sends a photo the user threw off the screen. A PC that cannot show it fly in gets it like any other file.
+    /// - Parameters:
+    ///   - file: The photo.
+    ///   - flick: How it left the screen.
+    ///   - preview: A small JPEG of it.
+    func throwPhoto(_ file: OutgoingFile, flick: PhotoFlick, preview: Data) async throws
 
     /// Tells the PC whether a Focus is on, so it can silence Fenpo notifications.
     /// - Parameter isActive: The Focus filter's state; the Settings switch is applied on top.
     func reportFocus(_ isActive: Bool) async throws
 
+    /// Tells the PC how full the iPhone is, or that it may not know any more, as the Settings switch says.
+    func reportStorage() async
+
     /// A presentation remote step, for Shortcuts and the Action button.
     /// - Parameter command: Next or previous slide.
     func presenter(_ command: PresenterCommand) async throws
+
+    /// Sends the PC the signal that wakes it from sleep. Nothing confirms that it arrived.
+    func wakePC() async throws
+
+    /// Runs a command the PC's user defined.
+    /// - Parameter id: The command's id from the PC's list.
+    func runCommand(_ id: String) async throws
+
+    /// Asks the PC for an answer on every path, to show that the connection works.
+    /// - Returns: The paths the PC answered on, at least one.
+    func testConnection() async throws -> ChannelLinks
 
     /// Controls what plays on the PC.
     /// - Parameter command: Play/pause, next, previous or a volume.
@@ -80,8 +104,29 @@ public enum FenpoActionError: Error, Equatable, Sendable {
     /// The transfer stopped before every byte arrived.
     case transferFailed
 
+    /// The user disconnected from the PC on purpose.
+    case paused
+
+    /// The user stopped it, here or on the PC.
+    case cancelled
+
+    /// The PC has not said how it can be woken.
+    case wakeNotSetUp
+
+    /// The PC has no such command any more.
+    case commandGone
+
+    /// Windows could not start the command.
+    case commandFailed
+
+    /// The PC is locked, and the command may not run then.
+    case pcLocked
+
     /// Clipboard sharing is off in Fenpo's Settings.
     case sharingOff
+
+    /// Fenpo uses another PC than the one this was meant for.
+    case pcChanged
 }
 
 /// Holds the app's `FenpoActions` for intents that run in the app process.

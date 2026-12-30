@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Fenpo.App.Views.ActivityPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Fenpo.App.Controls"
+    xmlns:vm="using:Fenpo.App.ViewModels">
+
+    <ScrollViewer>
+        <StackPanel Style="{StaticResource FenpoPageStyle}" Spacing="16">
+            <StackPanel>
+                <TextBlock x:Uid="ActivityTitle" Style="{StaticResource FenpoPageTitleStyle}" />
+                <TextBlock x:Uid="ActivityLead" Style="{StaticResource FenpoPageLeadStyle}" />
+            </StackPanel>
+
+            <Border Style="{StaticResource FenpoCardStyle}" Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}">
+                <controls:EmptyNote x:Uid="Activity_EmptyNote" Glyph="&#xE81C;" Margin="16,24" />
+            </Border>
+            <ItemsControl ItemsSource="{x:Bind ViewModel.Days}" IsTabStop="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ActivityDay">
+                        <StackPanel Margin="0,0,0,8">
+                            <TextBlock Text="{x:Bind Title}" Style="{StaticResource FenpoSectionHeaderStyle}" />
+                            <Border Style="{StaticResource FenpoCardStyle}">
+                                <ItemsControl ItemsSource="{x:Bind Rows}" IsTabStop="False" Padding="0,6">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ActivityRow">
+                                            <Grid Padding="16,8" ColumnSpacing="12">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <controls:IconTile Glyph="{x:Bind Glyph}" Tone="{x:Bind Tone}" />
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock Text="{x:Bind Text}" Style="{StaticResource FenpoRowLabelStyle}" />
+                                                    <TextBlock Text="{x:Bind Detail}" Style="{StaticResource FenpoCaptionTextStyle}" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="2" Text="{x:Bind Time}" Style="{StaticResource FenpoCaptionTextStyle}" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button x:Uid="Activity_Clear" HorizontalAlignment="Left" Command="{x:Bind ViewModel.ClearCommand}" Visibility="{x:Bind ViewModel.HasLines, Mode=OneWay}" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

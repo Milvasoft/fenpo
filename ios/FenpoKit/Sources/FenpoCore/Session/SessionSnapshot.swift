@@ -5,6 +5,9 @@ public struct SessionSnapshot: Equatable, Sendable {
     /// The paired PC, or `nil` before pairing.
     public var pc: PairedPC?
 
+    /// Every paired PC, by name; the active one is `pc`.
+    public var pcs: [PairedPC]
+
     /// Connection paths that are up.
     public var links: ChannelLinks
 
@@ -33,8 +36,34 @@ public struct SessionSnapshot: Equatable, Sendable {
     /// What plays on the PC; `nil` when nothing does or the PC is not connected.
     public var pcMedia: PCMedia?
 
-    /// The Bluetooth link reached another Fenpo PC and was dropped; pairing again fixes it.
-    public var bluetoothNeedsPairing: Bool
+    /// What keeps Bluetooth from working until the user does something; `nil` when nothing does.
+    public var bluetoothProblem: BluetoothProblem?
+
+    /// The PC does not know this iPhone any more: only pairing again helps.
+    public var pairingRemovedOnPC: Bool
+
+    /// Why the PC is not reachable; `nil` while it is, or while Fenpo is still looking for it.
+    public var connectionProblem: ConnectionProblem?
+
+    /// Commands the PC's user defined, as the PC last sent them.
+    public var commands: [PCCommand]
+
+    /// The connected PC runs commands; `nil` while no PC is connected.
+    public var runsCommands: Bool?
+
+    /// One side runs an older Fenpo; `nil` when not, or while no PC is connected.
+    public var versionGap: VersionGap?
+
+    /// The PC said how it can be woken.
+    public var canWakePC: Bool
+
+    /// What the connected PC offers of the features that show only then.
+    public var offered: Set<Feature>
+
+    /// Changing to another PC would stop a transfer the user started; a paused one from the PC waits there.
+    public var stopsTransfersOnChange: Bool {
+        activeTransfers.contains { !$0.isBackup && !($0.isPaused && $0.direction == .fromPC) }
+    }
 
     /// Creates a snapshot.
     public init(
@@ -48,9 +77,18 @@ public struct SessionSnapshot: Equatable, Sendable {
         transfers: [TransferRecord],
         activeTransfers: [ActiveTransfer] = [],
         pcMedia: PCMedia? = nil,
-        bluetoothNeedsPairing: Bool = false
+        bluetoothProblem: BluetoothProblem? = nil,
+        pairingRemovedOnPC: Bool = false,
+        connectionProblem: ConnectionProblem? = nil,
+        commands: [PCCommand] = [],
+        runsCommands: Bool? = nil,
+        versionGap: VersionGap? = nil,
+        canWakePC: Bool = false,
+        offered: Set<Feature> = [],
+        pcs: [PairedPC]? = nil
     ) {
         self.pc = pc
+        self.pcs = pcs ?? pc.map { [$0] } ?? []
         self.links = links
         self.notificationsShared = notificationsShared
         self.proximity = proximity
@@ -60,7 +98,14 @@ public struct SessionSnapshot: Equatable, Sendable {
         self.transfers = transfers
         self.activeTransfers = activeTransfers
         self.pcMedia = pcMedia
-        self.bluetoothNeedsPairing = bluetoothNeedsPairing
+        self.bluetoothProblem = bluetoothProblem
+        self.pairingRemovedOnPC = pairingRemovedOnPC
+        self.connectionProblem = connectionProblem
+        self.commands = commands
+        self.runsCommands = runsCommands
+        self.versionGap = versionGap
+        self.canWakePC = canWakePC
+        self.offered = offered
     }
 
     /// State before any pairing.
@@ -78,6 +123,26 @@ public struct SessionSnapshot: Equatable, Sendable {
     public var isConnected: Bool {
         pc != nil && links.isConnected
     }
+
+    /// Fenpo is still trying the first time and does not know yet whether the PC is there.
+    public var isLookingForPC: Bool {
+        pc != nil && !isConnected && connectionProblem == nil && !pairingRemovedOnPC
+    }
+}
+
+/// Why Bluetooth to the paired PC needs the user.
+public enum BluetoothProblem: Equatable, Sendable {
+    /// The Bluetooth step of pairing was left for later.
+    case notSetUp
+
+    /// The picked accessory is, or by its name may be, another PC.
+    case otherPC
+
+    /// The Bluetooth pairing was refused or exists on one side only.
+    case pairingLost
+
+    /// The key for the Bluetooth channel is lost or differs from the PC's; a new code brings a new one.
+    case keyLost
 }
 
 /// A transfer that is still moving.
@@ -103,8 +168,20 @@ public struct ActiveTransfer: Equatable, Sendable, Identifiable {
     /// Files moved completely.
     public var filesDone: Int
 
+    /// The connection broke; the transfer goes on by itself once it is back.
+    public var isWaiting = false
+
+    /// The user paused it, here or on the PC.
+    public var isPaused = false
+
+    /// It can be paused: the PC can go on with it later.
+    public var canPause = false
+
+    /// One item of the photo backup, which nobody started by hand.
+    public var isBackup = false
+
     /// Creates a summary.
-    public init(id: String, firstFileName: String, fileCount: Int, direction: TransferRecord.Direction, bytesDone: UInt64 = 0, totalBytes: UInt64, filesDone: Int = 0) {
+    public init(id: String, firstFileName: String, fileCount: Int, direction: TransferRecord.Direction, bytesDone: UInt64 = 0, totalBytes: UInt64, filesDone: Int = 0, canPause: Bool = false) {
         self.id = id
         self.firstFileName = firstFileName
         self.fileCount = fileCount
@@ -112,6 +189,7 @@ public struct ActiveTransfer: Equatable, Sendable, Identifiable {
         self.bytesDone = bytesDone
         self.totalBytes = totalBytes
         self.filesDone = filesDone
+        self.canPause = canPause
     }
 
     /// Files not yet moved completely.
@@ -135,6 +213,28 @@ public protocol SessionProviding: Sendable {
     /// Asks the PC to lock its Windows session.
     func lockPC() async throws
 
-    /// Forgets the paired PC.
-    func unpair() async throws
+    /// Tries to reach the PC now instead of at the next planned attempt; returns once that ended.
+    /// Ends a disconnection the user asked for.
+    func connectNow() async
+
+    /// Leaves the PC and stays away until `connectNow()`; the pairing stays.
+    func disconnect() async
+
+    /// Stops a transfer that moves or waits for the connection.
+    /// - Parameter id: Transfer id.
+    func cancelTransfer(_ id: String) async
+
+    /// Pauses a transfer or lets it go on.
+    /// - Parameters:
+    ///   - id: Transfer id.
+    ///   - isPaused: Pause it, or let it go on.
+    func pauseTransfer(_ id: String, _ isPaused: Bool) async
+
+    /// Forgets a paired PC. The others stay; without the active one, the one used before it is active.
+    /// - Parameter pcID: PC id.
+    func unpair(_ pcID: String) async throws
+
+    /// Leaves the active PC and connects to another paired one.
+    /// - Parameter pcID: PC id.
+    func use(_ pcID: String) async
 }

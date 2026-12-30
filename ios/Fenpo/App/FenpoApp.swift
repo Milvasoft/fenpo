@@ -11,8 +11,8 @@ struct FenpoApp: App {
 
     private let log = FenpoLog("App")
 
-    /// The real services, or `nil` in screenshot scenes.
-    @MainActor private static var services: FenpoServices?
+    /// The real services, or `nil` in screenshot scenes. Set before the app delegate launches.
+    @MainActor private(set) static var services: FenpoServices?
 
     var body: some Scene {
         WindowGroup {
@@ -44,9 +44,12 @@ struct FenpoApp: App {
         #endif
         let services = FenpoServices.shared
         FenpoApp.services = services
-        let model = AppModel(session: services.session, pairing: services.pairing, actions: services.actions, ringer: services.ringer, camera: services.camera, transferActivities: TransferActivities(), readsPermissions: true, pcInput: services.pcInput, hotspot: services.hotspot, screenshots: services.screenshots, watchesClipboard: true)
+        let model = AppModel(session: services.session, pairing: services.pairing, actions: services.actions, ringer: services.ringer, camera: services.camera, capture: services.capture, transferActivities: TransferActivities(), readsPermissions: true, pcInput: services.pcInput, hotspot: services.hotspot, screenshots: services.screenshots, photoBackup: services.photoBackup, pcSound: services.pcSound, phoneMic: services.phoneMic, pcScreen: services.pcScreen, pad: services.pad, notes: services.notes, pcLoad: services.pcLoad, watchesClipboard: true)
         services.onChange = {
             model.scheduleRefresh()
+        }
+        model.makeReport = { permissions in
+            await services.diagnosticReport(permissions: permissions)
         }
         services.ringer.onChange = { isRinging in
             model.isRinging = isRinging

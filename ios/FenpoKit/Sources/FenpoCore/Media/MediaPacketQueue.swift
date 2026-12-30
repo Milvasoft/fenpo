@@ -21,14 +21,20 @@ public struct MediaPacketQueue<Packet: Sendable>: Sendable {
 
     private var entries: [Entry] = []
     private let maxVideoFrames: Int
+    /// The other side starts to decode here: video before the first key frame is of no use to it.
+    private var needsKeyFrame: Bool
 
     /// Video frames dropped so far; a rising count means the bitrate should come down.
     public private(set) var droppedVideoFrames = 0
 
     /// Creates a queue.
-    /// - Parameter maxVideoFrames: Ordinary video frames kept before the oldest is dropped.
-    public init(maxVideoFrames: Int = 8) {
+    /// - Parameters:
+    ///   - maxVideoFrames: Ordinary video frames kept before the oldest is dropped.
+    ///   - startsWithKeyFrame: Leaves out the video before the first key frame, for a connection that takes
+    ///     over a stream that already runs.
+    public init(maxVideoFrames: Int = 8, startsWithKeyFrame: Bool = false) {
         self.maxVideoFrames = maxVideoFrames
+        needsKeyFrame = startsWithKeyFrame
     }
 
     /// Packets waiting.
@@ -39,6 +45,12 @@ public struct MediaPacketQueue<Packet: Sendable>: Sendable {
     /// Adds a packet, dropping video that can no longer be useful.
     /// - Parameter entry: New packet.
     public mutating func push(_ entry: Entry) {
+        if entry.isVideo, needsKeyFrame, !entry.isCodecConfig {
+            guard entry.isKeyFrame else {
+                return
+            }
+            needsKeyFrame = false
+        }
         if entry.isVideo && entry.isKeyFrame && !entry.isCodecConfig {
             // A key frame replaces every video frame still waiting (its config is already queued).
             let before = entries.count

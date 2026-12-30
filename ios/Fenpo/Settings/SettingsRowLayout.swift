@@ -41,7 +41,7 @@ struct DisclosureRow: View {
             }
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.fenpoRow)
     }
 }
 
