@@ -170,6 +170,7 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 107 | 30 Aralık | Hiç aksesuar eklenmemişken iPhone’un “Bluetooth kapalı” bildirimine bakılmaz; önce seçici açılır. Aksesuar eklendikten sonra kapalı görünürse 15 saniye beklenir | AccessorySetupKit kullanan uygulamaya iOS, ilk aksesuar eklenene kadar Bluetooth’u açık olsa da kapalı bildirir. 1.0.2 (120) bu yüzden hiçbir yeni eşleşmeyi bitiremedi |
 | 108 | 30 Aralık | iOS 26.1’den beri seçicide her Fenpo PC’si kendi yayınladığı adla görünür, eşleşen PC başta (`PCPickerEntry`). Hiç PC gelmezse sonraki deneme listeyi iOS’e bırakır | iOS yakındaki bütün Fenpo PC’lerini okutulan PC’nin adıyla gösteriyordu; iki PC yan yanayken yanlışı seçmek kolaydı |
 | 109 | 30 Aralık | Bluetooth adımı, seçilen PC `Hello`’ya yanıt verince biter; kanalın açılması yetmez. 20 saniyede yanıt yoksa “Bu doğru bilgisayar mı?” çıkar | Eşleşmenin anahtarı olmayan PC mesajı okuyamaz ve susar. iPhone o PC’ye önceden bağlıysa kanal yine açılır, adım yanlış PC ile tamamlanmış görünürdü |
+| 110 | 31 Aralık | **Uzaktan kontrol PC sekmesinde hep görünür**, PC kartının hemen altında. PC izin vermiyorsa dokununca bilgisayara sorulur (`CAPABILITY_PC_SCREEN_ASK`), PC eskiyse ya da kontrol kapalıysa ekran ne yapılacağını söyler. Yanıt 75 saniye beklenir | İzin kapalıyken satır hiç yoktu ve özellik bulunamıyordu. Kararı PC'nin başındaki verir |
 
 ## Açık konular
 

@@ -502,3 +502,13 @@ Burada derleme numarası commit sayısıdır (`git rev-list --count HEAD`). İki
 | **Send to storeasy** adımı `Rejected` (çıkış kodu 2) | storeasy denetimi geçmedi (bundle id, derleme numarası, imza, Xcode/SDK alt sınırı). Ayrıntı storeasy → Paketler'de |
 | Yükleme `ITMS-91053` (gizlilik bildirimi) uyarısı | `ios/Shared/PrivacyInfo.xcprivacy` eksik bir API nedeni bildiriyor; uyarı metnini Buğra'ya gönderin |
 | Yükleme "bundle version must be higher" | Daha büyük numaralı bir build zaten var; iş akışını yeniden çalıştırmak numarayı artırır |
+
+## Uzaktan kontrol girişi
+
+| # | Adım | Beklenen | Sonuç |
+|---|---|---|---|
+| U1 | PC'de Kontrol › Uzaktan kontrol kapalıyken PC sekmesini açın, **Uzaktan kontrol**'e dokunun, bilgisayarda **İzin ver** deyin | Satır PC kartının altındadır; telefon "Bilgisayarında izin ver" der, izin verince görüntü yeniden dokunmadan gelir | |
+| U2 | Aynısını yapıp bilgisayarda **Şimdi değil** deyin; bir kere de 1 dakika yanıt vermeyin | Telefon bilgisayarın izin vermediğini söyler, **Yeniden dene** çıkar | |
+| U3 | Soru bilgisayarda dururken telefonda ekranı kapatın | Bilgisayardaki soru kaybolur | |
+| U4 | Eski bir Fenpo for Windows ile (1.0.14 ve öncesi, ekran izni kapalı) dokunun | Bilgisayarda Fenpo'yu güncellemenizi ya da izni açmanızı söyler | |
+| U5 | Yalnızca Bluetooth ile bağlıyken PC sekmesine bakın | Satır durur, altında Wi-Fi gerektiği yazar | |

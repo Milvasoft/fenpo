@@ -192,9 +192,16 @@ struct OfferedFeaturesTests {
         var session = try Handshake.negotiate(local: local, remote: remote)
         #expect(OfferedFeatures.find(in: session, hasWiFi: true) == [.pcSound, .phoneMic, .notes, .pcLoad])
         #expect(OfferedFeatures.find(in: session, hasWiFi: false) == [.pcLoad])
+        #expect(PCScreenAccess.find(in: nil, hasWiFi: true) == .noWiFi)
+        #expect(PCScreenAccess.find(in: session, hasWiFi: false) == .noWiFi)
+        #expect(PCScreenAccess.find(in: session, hasWiFi: true) == .off)
+        remote.capabilities.append(.pcScreenAsk)
+        session = try Handshake.negotiate(local: local, remote: remote)
+        #expect(PCScreenAccess.find(in: session, hasWiFi: true) == .ask)
         remote.capabilities.append(.pcScreen)
         session = try Handshake.negotiate(local: local, remote: remote)
         #expect(OfferedFeatures.find(in: session, hasWiFi: true).contains(.pcScreen))
+        #expect(PCScreenAccess.find(in: session, hasWiFi: true) == .ready)
     }
 
     @Test

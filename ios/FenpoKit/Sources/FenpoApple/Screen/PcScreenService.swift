@@ -51,6 +51,8 @@ public final class PcScreenService {
     }()
 
     private static let answerLimit: Duration = .seconds(10)
+    /// The PC gives its user 60 seconds.
+    private static let userLimit: Duration = .seconds(75)
     /// A turn of the iPhone comes in steps; the PC is asked once it rests.
     private static let restTime: Duration = .milliseconds(600)
     /// The largest picture wanted.
@@ -79,6 +81,7 @@ public final class PcScreenService {
         guard FeatureAccess.isAvailable(.pcScreen) else {
             return
         }
+        noteOffer()
         perform(session.begin(isConnected: wifi.state == .connected))
     }
 
@@ -89,6 +92,7 @@ public final class PcScreenService {
             return
         }
         turning?.cancel()
+        noteOffer()
         perform(session.show(extra: size, isConnected: wifi.state == .connected))
     }
 
@@ -130,11 +134,15 @@ public final class PcScreenService {
         }
         log.info("PC screen: \(String(describing: status.state)), \(status.monitors.count) monitor(s)\(status.extra ? ", second screen" : "")")
         perform(session.pcSaid(status))
+        if session.phase == .waitingForUser {
+            giveUp(after: Self.userLimit)
+        }
         return true
     }
 
     /// The connection to the PC is up.
     func connected() {
+        noteOffer()
         perform(session.connected())
     }
 
@@ -153,6 +161,7 @@ public final class PcScreenService {
 
     /// Fenpo came to the front.
     func appBecameActive() {
+        noteOffer()
         perform(session.comeBack(isConnected: wifi.state == .connected))
     }
 
@@ -162,6 +171,21 @@ public final class PcScreenService {
     }
 
     // MARK: - Private
+
+    private func noteOffer() {
+        session.isOffered = [.ready, .ask].contains(PCScreenAccess.find(in: wifi.session, hasWiFi: true)) || wifi.session == nil
+    }
+
+    private func giveUp(after limit: Duration) {
+        answerTimer?.cancel()
+        answerTimer = Task { [weak self] in
+            try? await Task.sleep(for: limit)
+            guard let self, !Task.isCancelled else {
+                return
+            }
+            perform(session.unanswered())
+        }
+    }
 
     private func perform(_ actions: [PcScreenSession.Action]) {
         if session.phase != .asking {
@@ -199,14 +223,7 @@ public final class PcScreenService {
         request.monitor = monitor
         request.extra = extra != nil
         send(.pcScreenStart(request))
-        answerTimer?.cancel()
-        answerTimer = Task { [weak self] in
-            try? await Task.sleep(for: Self.answerLimit)
-            guard let self, !Task.isCancelled else {
-                return
-            }
-            perform(session.unanswered())
-        }
+        giveUp(after: Self.answerLimit)
     }
 
     private func send(_ body: Fenpo_V1_Envelope.OneOf_Body) {

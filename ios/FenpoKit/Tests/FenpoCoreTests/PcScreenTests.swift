@@ -146,6 +146,41 @@ struct PcScreenSessionTests {
     }
 
     @Test
+    func thePCsUserIsAskedFirst() {
+        var session = PcScreenSession()
+        _ = session.begin(isConnected: true)
+        #expect(session.pcSaid(status(.asking)).isEmpty)
+        #expect(session.phase == .waitingForUser)
+        #expect(session.begin(isConnected: true).isEmpty)
+        #expect(session.pcSaid(status(.streaming, id: "a", monitors: 1)) == [.open("a")])
+
+        session = PcScreenSession()
+        _ = session.begin(isConnected: true)
+        _ = session.pcSaid(status(.asking))
+        #expect(session.pcSaid(status(.notAllowed)).isEmpty)
+        #expect(session.phase == .ended(.notAllowed))
+
+        // Closing takes the question back; nobody at the PC is a no.
+        _ = session.begin(isConnected: true)
+        _ = session.pcSaid(status(.asking))
+        #expect(session.unanswered() == [.stop])
+        #expect(session.phase == .ended(.notAllowed))
+        _ = session.begin(isConnected: true)
+        _ = session.pcSaid(status(.asking))
+        #expect(session.end() == [.close, .stop])
+    }
+
+    @Test
+    func aPCThatCannotBeAskedIsNotAsked() {
+        var session = PcScreenSession()
+        session.isOffered = false
+        #expect(session.begin(isConnected: true).isEmpty)
+        #expect(session.phase == .ended(.notOffered))
+        session.isOffered = true
+        #expect(session.begin(isConnected: true) == [.start(0)])
+    }
+
+    @Test
     func anotherMonitorReplacesThePicture() {
         var session = PcScreenSession()
         _ = session.begin(isConnected: true)

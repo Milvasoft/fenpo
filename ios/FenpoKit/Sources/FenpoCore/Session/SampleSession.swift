@@ -143,7 +143,8 @@ public actor SampleSession: SessionProviding {
                 PCCommand(id: "2", name: demo.commands[1], asksFirst: true, icon: .power, color: .pink),
             ],
             runsCommands: true,
-            offered: [.pcSound, .pcScreen, .notes, .pcLoad, .pad, .phoneMic, .extraScreen, .openPage]
+            offered: [.pcSound, .pcScreen, .notes, .pcLoad, .pad, .phoneMic, .extraScreen, .openPage],
+            pcScreen: .ready
         )
     }
 

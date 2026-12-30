@@ -34,6 +34,8 @@ enum ScreenshotScene: String {
     case commands
     /// The PC's screen, without a picture.
     case pcScreen = "pc-screen"
+    /// The PC asks its user whether the iPhone may see its screen.
+    case pcScreenAsking = "pc-screen-asking"
     /// The iPhone as a second screen, which the PC could not add.
     case extraScreen = "extra-screen"
     /// The game controller, with two fingers on it.
@@ -96,6 +98,10 @@ enum ScreenshotScene: String {
         case .pcScreen:
             model.selectedTab = .pc
             model.pcScreenState = PcScreenService.State(phase: .showing)
+            model.openPCScreen()
+        case .pcScreenAsking:
+            model.selectedTab = .pc
+            model.pcScreenState = PcScreenService.State(phase: .waitingForUser)
             model.openPCScreen()
         case .extraScreen:
             model.selectedTab = .pc

@@ -244,13 +244,18 @@ private struct PCScreenNotice: View {
                         .buttonStyle(PrimaryPillButtonStyle())
                         .padding(.top, 4)
                 }
-                if isExtra, ![.notConnected, .notAllowed, .locked].contains(end) {
+                if isExtra, ![.notConnected, .notAllowed, .notOffered, .locked].contains(end) {
                     Button("pcScreen.showPC", action: showPC)
                         .buttonStyle(SecondaryPillButtonStyle())
                 }
             } else {
                 ProgressView()
-                Text(isExtra ? "pcScreen.extra.opening" : "pcScreen.opening")
+                if phase == .waitingForUser {
+                    Text("pcScreen.asking.title")
+                        .font(.headline)
+                        .foregroundStyle(.textPrimary)
+                }
+                Text(phase == .waitingForUser ? "pcScreen.asking.message" : isExtra ? "pcScreen.extra.opening" : "pcScreen.opening")
                     .font(.subheadline)
                     .foregroundStyle(.textSecondary)
             }
@@ -263,6 +268,7 @@ private struct PCScreenNotice: View {
 
     private func title(of end: PcScreenSession.End) -> LocalizedStringKey {
         switch end {
+        case .notOffered: "pcScreen.notOffered.title"
         case .notAllowed: "pcScreen.notAllowed.title"
         case .locked: "pcScreen.locked.title"
         case .stopped: "pcScreen.stopped.title"
@@ -275,6 +281,7 @@ private struct PCScreenNotice: View {
 
     private func message(for end: PcScreenSession.End) -> LocalizedStringKey {
         switch end {
+        case .notOffered: "pcScreen.notOffered.message"
         case .notAllowed: "pcScreen.notAllowed.message"
         case .locked: "pcScreen.locked.message"
         case .stopped: "pcScreen.stopped.message"

@@ -137,6 +137,7 @@ public final class LiveSession: SessionProviding {
             versionGap: negotiated.flatMap { VersionGap.find(in: $0) },
             canWakePC: record.wakeTargets?.isEmpty == false,
             offered: OfferedFeatures.find(in: negotiated, hasWiFi: links.wifi),
+            pcScreen: PCScreenAccess.find(in: negotiated, hasWiFi: links.wifi),
             pcs: list.pcs
                 .map { PairedPC(id: $0.pcID, name: $0.name, systemName: "Windows") }
                 .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }

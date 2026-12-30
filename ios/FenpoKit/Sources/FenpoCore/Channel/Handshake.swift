@@ -94,6 +94,7 @@ public enum Handshake {
         .capture,
         .pcSound,
         .pcScreen,
+        .pcScreenAsk,
         .notes,
         .transferPause,
         .pcLoad,
