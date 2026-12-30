@@ -14,6 +14,9 @@ public final class LivePairing: PairingProviding {
         case keyMissing
     }
 
+    /// How long the PC may take to answer the `Hello` over Bluetooth.
+    private static let helloLimit = Duration.seconds(20)
+
     private let identityStore: DeviceIdentityStore
     private let store: PairedPCStore
     private nonisolated let central: BLECentral
@@ -226,6 +229,17 @@ public final class LivePairing: PairingProviding {
         let central = central
         try await withTimeout(.seconds(120)) {
             try await central.waitUntilReady(offLimit: .seconds(15))
+        }
+        // The channel also opens to a PC this iPhone is bonded with from before, whatever its name says
+        // here. Only the PC with this pairing's key can answer the Hello.
+        do {
+            _ = try await withTimeout(Self.helloLimit) {
+                try await central.waitForPeerHello()
+            }
+        } catch is TimeoutError {
+            if central.leaveSilentPC() {
+                throw BLECentral.Error.wrongPC
+            }
         }
     }
 

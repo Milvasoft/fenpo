@@ -169,6 +169,7 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 106 | 30 Aralık | `CAPABILITY_THROW` ve `CAPABILITY_OPEN_ITEM`’ı iPhone bildirmez, yalnız PC’nin bildirdiğine bakar (`peerCapabilities`) | İkisi de PC’nin yeteneğidir; iPhone bildirseydi PC ondan da sayfa sorabilirdi |
 | 107 | 30 Aralık | Hiç aksesuar eklenmemişken iPhone’un “Bluetooth kapalı” bildirimine bakılmaz; önce seçici açılır. Aksesuar eklendikten sonra kapalı görünürse 15 saniye beklenir | AccessorySetupKit kullanan uygulamaya iOS, ilk aksesuar eklenene kadar Bluetooth’u açık olsa da kapalı bildirir. 1.0.2 (120) bu yüzden hiçbir yeni eşleşmeyi bitiremedi |
 | 108 | 30 Aralık | iOS 26.1’den beri seçicide her Fenpo PC’si kendi yayınladığı adla görünür, eşleşen PC başta (`PCPickerEntry`). Hiç PC gelmezse sonraki deneme listeyi iOS’e bırakır | iOS yakındaki bütün Fenpo PC’lerini okutulan PC’nin adıyla gösteriyordu; iki PC yan yanayken yanlışı seçmek kolaydı |
+| 109 | 30 Aralık | Bluetooth adımı, seçilen PC `Hello`’ya yanıt verince biter; kanalın açılması yetmez. 20 saniyede yanıt yoksa “Bu doğru bilgisayar mı?” çıkar | Eşleşmenin anahtarı olmayan PC mesajı okuyamaz ve susar. iPhone o PC’ye önceden bağlıysa kanal yine açılır, adım yanlış PC ile tamamlanmış görünürdü |
 
 ## Açık konular
 

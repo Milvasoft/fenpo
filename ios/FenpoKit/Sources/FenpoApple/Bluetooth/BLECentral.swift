@@ -65,6 +65,9 @@ public final class BLECentral: NSObject {
 
         /// The `Hello` carries another PC's id.
         case helloID
+
+        /// The link is up, but nobody answered the `Hello`: a PC without this pairing's key cannot read it.
+        case silent
     }
 
     /// Restoration identifier; must stay the same across versions.
@@ -303,13 +306,19 @@ public final class BLECentral: NSObject {
         }
     }
 
-    /// Waits for the PC's `Hello` on the current connection.
+    /// Waits for the PC's `Hello` on the current connection; fails when another PC answers.
     public func waitForPeerHello() async throws -> NegotiatedSession {
         while true {
             if let session {
                 return session
             }
             try Task.checkCancellation()
+            if reachedWrongPC {
+                throw Error.wrongPC
+            }
+            if isStopped {
+                throw Error.pairingLost
+            }
             await nextChange()
         }
     }
@@ -592,6 +601,16 @@ public final class BLECentral: NSObject {
         disconnect()
         notifyChange()
         onWrongPC?(wrongPC)
+    }
+
+    /// Drops a link on which the `Hello` stayed without an answer. Does nothing when it was answered after all.
+    /// - Returns: Whether the link was dropped.
+    public func leaveSilentPC() -> Bool {
+        guard session == nil else {
+            return false
+        }
+        leaveWrongPC(.silent, reason: "no answer to the Hello")
+        return true
     }
 
     private func becameReady() {

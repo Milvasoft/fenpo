@@ -184,6 +184,7 @@ Buğra'nın Windows PC'si ve iPhone'u ile, QR → Wi‑Fi → Bluetooth eşleşm
 | M11 | QR'ın fotoğrafını çekin, 6 dakika bekleyin (QR 5 dakikada yenilenir), fotoğraftaki eski QR'ı okutun | "Bu kod artık geçmiyor" ve **Kodu yeniden okut** |
 | M11b | Yakında Fenpo'su açık **ikinci bir PC** varken (ör. Buğra'nın ve Sena'nın PC'leri) eşleştirin; M2'de seçiciden bilerek yanlış PC'yi seçin | Seçici bütün Fenpo PC'lerini gösterebilir. Yanlış PC seçilince iOS eşleşme sormaz, "Bu doğru bilgisayar mı?" çıkar; kayıtta `Left the Bluetooth link: Bluetooth name … does not fit the paired PC`. **Başka bilgisayar seç** seçiciyi yeniden açar, doğru PC ile adım tamamlanır |
 | M11c | M11b'de soru çıkınca **Kapat**'a basın | Ana ekranda "Bluetooth doğru bilgisayara bağlı değil"; başka PC için eşleşme isteği gelmez, Wi‑Fi çalışır. **Bilgisayarı seç** aynı soruyu açar |
+| M11d | iPhone önceden A bilgisayarıyla eşleşikken, A açık ve yakındayken B'nin kodunu okutun, seçicide B'yi seçin | PC sekmesinde etkin bilgisayar B; B'de telefon bağlı görünür. Kayıtta `BLE Hello from` B'den gelir. A yanıtladıysa ya da 20 saniye yanıt gelmediyse "Bu doğru bilgisayar mı?" çıkar (`Left the Bluetooth link`), adım tamamlanmaz |
 | M12 | PC sekmesi → **Eşleştirmeyi kaldır** | Ana ekran "Bilgisayarını ekle"ye döner; aksesuar iOS Ayarlar → Gizlilik ve Güvenlik → Aksesuarlar'dan da kalkar |
 
 ## Eşleşme ve bağlantı onarımı
