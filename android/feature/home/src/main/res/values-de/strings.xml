@@ -19,7 +19,7 @@
         <item quantity="one">Neuestes Foto bereit</item>
         <item quantity="other">Neueste %1$d Fotos bereit</item>
     </plurals>
-    <string name="action_send_photos_empty">Aus der Galerie wählen</string>
+    <string name="action_send_photos_empty">Schnippen oder wählen</string>
     <string name="action_camera">Als Webcam nutzen</string>
     <string name="action_camera_summary">Webcam am PC</string>
     <string name="home_layout_title">Startseite</string>
@@ -39,7 +39,6 @@
     <string name="transfer_from_pc">Vom PC, %1$s</string>
     <string name="transfer_to_pc">An den PC gesendet, %1$s</string>
     <string name="pc_title">PC</string>
-    <string name="photos_need_wifi">Fotos brauchen Wi‑Fi. Geh ins selbe Wi‑Fi wie dein PC.</string>
     <string name="pc_page">Auf dem PC offen</string>
     <string name="pc_page_open">Hier weitermachen</string>
     <string name="pc_page_no_browser">Keine App auf diesem Handy öffnet Webseiten.</string>

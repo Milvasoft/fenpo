@@ -61,4 +61,15 @@
     <string name="transfers_paused">Пауза</string>
     <string name="transfers_pause">Пауза</string>
     <string name="transfers_continue">Продолжить</string>
+    <string name="photos_title">Отправить фото</string>
+    <string name="photos_hint">Смахните фото вверх, и оно улетит на ПК.</string>
+    <string name="photos_send">Отправить</string>
+    <string name="photos_sent">Отправлено</string>
+    <string name="photos_photo">Фото, %1$s</string>
+    <string name="photos_choose">Выбрать из галереи</string>
+    <string name="photos_more">Разрешить ещё</string>
+    <string name="photos_allow_text">Здесь могут быть ваши последние фото: смахните, и они на ПК. Разрешите Fenpo их видеть. Телефон покидают только те, что вы отправили.</string>
+    <string name="photos_allow">Разрешить</string>
+    <string name="photos_empty">На этом телефоне пока нет фото.</string>
+    <string name="photos_need_wifi">Для фото нужен Wi‑Fi. Подключитесь к той же сети, что и ПК.</string>
 </resources>

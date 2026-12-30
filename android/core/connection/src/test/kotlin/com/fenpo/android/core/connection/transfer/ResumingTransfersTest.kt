@@ -28,6 +28,7 @@ import com.fenpo.protocol.v1.Capability
 import com.fenpo.protocol.v1.Envelope
 import com.fenpo.protocol.v1.FileInfo
 import com.fenpo.protocol.v1.Hello
+import com.fenpo.protocol.v1.PhotoThrow
 import com.fenpo.protocol.v1.TransferAccept
 import com.fenpo.protocol.v1.TransferOffer
 import com.fenpo.protocol.v1.TransferPause
@@ -94,6 +95,7 @@ class ResumingTransfersTest {
     private suspend fun connect(
         server: TestTlsServer,
         line: MutableStateFlow<SessionLine>? = null,
+        alsoOffers: Capability? = null,
         onSent: (Envelope.Body) -> Unit = {},
     ) {
         val session =
@@ -117,6 +119,7 @@ class ResumingTransfersTest {
                         Capability.CAPABILITY_FILE_TRANSFER,
                         Capability.CAPABILITY_TRANSFER_PAUSE,
                         goesOn,
+                        alsoOffers,
                     ),
             )
         session.onEnvelope(Envelope(id = 1, body = Envelope.Body.Hello(hello)))
@@ -129,6 +132,33 @@ class ResumingTransfersTest {
         Envelope.Body.TransferProgress(
             TransferProgress(transfer_id = id, state = TransferState.TRANSFER_STATE_COMPLETED),
         )
+
+    /** What the PC is offered when a photo is thrown; it declines. */
+    private fun offeredThrown(alsoOffers: Capability?): TransferOffer =
+        runBlocking {
+            val file = File(context.cacheDir, "photo.jpg").apply { writeBytes(ByteArray(100)) }
+            val offer = CompletableDeferred<TransferOffer>()
+            TestTls.startDataServer(pc) {}.use { server ->
+                connect(server, alsoOffers = alsoOffers) { body ->
+                    if (body !is Envelope.Body.TransferOffer) return@connect
+                    offer.complete(body.value)
+                    fromPc(Envelope.Body.TransferAccept(TransferAccept(transfer_id = body.value.transfer_id)))
+                }
+                val handler = launch(Dispatchers.Default) { manager.run() }
+                messenger.awaitListener()
+                assertEquals(
+                    SendResult.STARTED,
+                    manager.send(listOf(Uri.fromFile(file)), thrown = PhotoThrow(x = 0.5f)),
+                )
+                withTimeout(20.seconds) { offer.await() }.also { handler.cancelAndJoin() }
+            }
+        }
+
+    @Test
+    fun tellsHowAPhotoWasThrownOnlyToAPcThatShowsIt() {
+        assertEquals(PhotoThrow(x = 0.5f), offeredThrown(Capability.CAPABILITY_THROW).thrown)
+        assertEquals(null, offeredThrown(null).thrown)
+    }
 
     /** The session goes on over another connection: the file is offered at once and goes on where it stopped. */
     @Test

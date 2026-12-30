@@ -104,6 +104,8 @@ import com.fenpo.android.feature.transfers.TransferDetailKey
 import com.fenpo.android.feature.transfers.TransferDetailRoute
 import com.fenpo.android.feature.transfers.TransfersKey
 import com.fenpo.android.feature.transfers.TransfersRoute
+import com.fenpo.android.feature.transfers.photos.SendPhotosKey
+import com.fenpo.android.feature.transfers.photos.SendPhotosRoute
 
 /** A tab of the bottom navigation bar (design: Fenpo, Aktarımlar, PC, Ayarlar). */
 private data class TopLevelDestination(
@@ -182,12 +184,14 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                                 onPair = { backStack.add(ScannerKey) },
                                 onOpenNotificationSettings = { backStack.add(NotificationAppsKey) },
                                 onOpenCamera = { context.startActivity(CameraActivity.intent(context)) },
+                                onOpenPhotos = { backStack.add(SendPhotosKey) },
                                 onOpenTransfer = { backStack.add(TransferDetailKey(it)) },
                                 onOpenPermissions = { backStack.add(PermissionsKey) },
                                 onOpenNews = { backStack.add(WhatsNewKey) },
                             )
                         }
                     }
+                    entry<SendPhotosKey> { Inset { SendPhotosRoute(onBack = pop) } }
                     entry<TransfersKey>(metadata = TAB) {
                         tabInset(TransfersKey) {
                             TransfersRoute(

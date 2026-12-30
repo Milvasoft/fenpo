@@ -59,4 +59,15 @@
     <string name="transfers_paused">Pausiert</string>
     <string name="transfers_pause">Pausieren</string>
     <string name="transfers_continue">Fortsetzen</string>
+    <string name="photos_title">Fotos senden</string>
+    <string name="photos_hint">Schnipp das Foto nach oben, und es fliegt zum PC.</string>
+    <string name="photos_send">Senden</string>
+    <string name="photos_sent">Unterwegs</string>
+    <string name="photos_photo">Foto, %1$s</string>
+    <string name="photos_choose">Aus der Galerie wählen</string>
+    <string name="photos_more">Mehr erlauben</string>
+    <string name="photos_allow_text">Hier können deine neuesten Fotos stehen, bereit zum Schnippen auf den PC. Dafür muss Fenpo sie sehen dürfen. Nur was du sendest, verlässt das Handy.</string>
+    <string name="photos_allow">Erlauben</string>
+    <string name="photos_empty">Auf diesem Handy sind noch keine Fotos.</string>
+    <string name="photos_need_wifi">Fotos brauchen Wi‑Fi. Geh ins selbe Wi‑Fi wie dein PC.</string>
 </resources>

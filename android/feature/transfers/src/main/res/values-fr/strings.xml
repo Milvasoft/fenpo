@@ -60,4 +60,15 @@
     <string name="transfers_paused">En pause</string>
     <string name="transfers_pause">Pause</string>
     <string name="transfers_continue">Reprendre</string>
+    <string name="photos_title">Envoyer des photos</string>
+    <string name="photos_hint">Lancez la photo vers le haut, elle s’envole vers le PC.</string>
+    <string name="photos_send">Envoyer</string>
+    <string name="photos_sent">En route</string>
+    <string name="photos_photo">Photo, %1$s</string>
+    <string name="photos_choose">Choisir dans la galerie</string>
+    <string name="photos_more">En autoriser plus</string>
+    <string name="photos_allow_text">Vos dernières photos peuvent s’afficher ici, prêtes à être lancées vers le PC. Fenpo doit pouvoir les voir. Seules celles que vous envoyez quittent le téléphone.</string>
+    <string name="photos_allow">Autoriser</string>
+    <string name="photos_empty">Pas encore de photos sur ce téléphone.</string>
+    <string name="photos_need_wifi">Les photos nécessitent le Wi‑Fi. Rejoignez le même Wi‑Fi que le PC.</string>
 </resources>

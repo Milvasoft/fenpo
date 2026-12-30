@@ -22,7 +22,7 @@
         <item quantity="one">Son fotoğraf hazır</item>
         <item quantity="other">Son %1$d fotoğraf hazır</item>
     </plurals>
-    <string name="action_send_photos_empty">Galeriden seç</string>
+    <string name="action_send_photos_empty">Fırlat ya da seç</string>
     <string name="action_camera">Kamera ol</string>
     <string name="action_camera_summary">PC’de web kamerası</string>
 
@@ -46,7 +46,6 @@
     <string name="transfer_to_pc">PC’ye gitti, %1$s</string>
 
     <string name="pc_title">PC</string>
-    <string name="photos_need_wifi">Fotoğraflar için Wi‑Fi gerekiyor. PC ile aynı Wi‑Fi’ye bağlan.</string>
     <string name="pc_page">PC’de açık</string>
     <string name="pc_page_open">Burada sürdür</string>
     <string name="pc_page_no_browser">Bu telefonda web sayfası açan bir uygulama yok.</string>

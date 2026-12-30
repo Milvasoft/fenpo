@@ -23,7 +23,7 @@
         <item quantity="one">Latest photo ready</item>
         <item quantity="other">Latest %1$d photos ready</item>
     </plurals>
-    <string name="action_send_photos_empty">Choose from the gallery</string>
+    <string name="action_send_photos_empty">Flick or choose</string>
     <string name="action_camera">Use as webcam</string>
     <string name="action_camera_summary">Webcam on your PC</string>
 
@@ -47,7 +47,6 @@
     <string name="transfer_to_pc">Sent to the PC, %1$s</string>
 
     <string name="pc_title">PC</string>
-    <string name="photos_need_wifi">Photos need Wi‑Fi. Join the same Wi‑Fi as your PC.</string>
     <string name="pc_page">Open on the PC</string>
     <string name="pc_page_open">Continue here</string>
     <string name="pc_page_no_browser">No app on this phone opens web pages.</string>

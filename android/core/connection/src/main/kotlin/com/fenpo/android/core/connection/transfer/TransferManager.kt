@@ -14,6 +14,7 @@ import com.fenpo.android.core.transport.TransferStream
 import com.fenpo.android.core.transport.tls.DataConnection
 import com.fenpo.protocol.v1.Capability
 import com.fenpo.protocol.v1.Envelope
+import com.fenpo.protocol.v1.PhotoThrow
 import com.fenpo.protocol.v1.TransferAccept
 import com.fenpo.protocol.v1.TransferCancel
 import com.fenpo.protocol.v1.TransferOffer
@@ -241,11 +242,13 @@ class TransferManager
          * @param transferId The PC's id when it asked for these files (photos.proto), else a new one.
          * @param destinationPath A folder in the PC's shared folders (files.proto) instead of its
          *   download folder.
+         * @param thrown How a photo left the screen; only a PC with `CAPABILITY_THROW` is told.
          */
         suspend fun send(
             uris: List<Uri>,
             transferId: String = UUID.randomUUID().toString(),
             destinationPath: String = "",
+            thrown: PhotoThrow? = null,
         ): SendResult {
             if (uris.isEmpty()) return SendResult.NOTHING_TO_SEND
             if (leaving || !messenger.connected) return SendResult.NOT_CONNECTED
@@ -253,7 +256,8 @@ class TransferManager
             if (!messenger.wifiOpen) return SendResult.NEEDS_WIFI
             val files = withContext(Dispatchers.IO) { uris.mapNotNull { OutgoingFile.open(context, it) } }
             if (files.isEmpty()) return SendResult.NOTHING_TO_SEND
-            val offer = offerOf(transferId, files).copy(destination_path = destinationPath)
+            val shown = thrown.takeIf { Capability.CAPABILITY_THROW in messenger.capabilities.value }
+            val offer = offerOf(transferId, files).copy(destination_path = destinationPath, thrown = shown)
             jobs[transferId] = scope.launch { sendFiles(offer, files) }
             return SendResult.STARTED
         }

@@ -31,6 +31,7 @@ Fenpo telefonunu Windows bilgisayarına bağlar; ikisi tek bir cihaz gibi çalı
 Bir kez QR koduyla eşleştir, sonra Fenpo arka planda bağlı kalır.
 
 DOSYALAR VE FOTOĞRAFLAR
+• Fotoğrafı yukarı fırlat, PC'ne uçsun.
 • Dosya ve fotoğrafları iki yönde gönder; galeriden ya da herhangi bir uygulamadan "PC'ye gönder" ile.
 • Yeni ekran görüntülerin istersen kendiliğinden PC'ye gider.
 • PC'den telefonunun fotoğraflarına göz at, istediklerini indir.
@@ -38,6 +39,7 @@ DOSYALAR VE FOTOĞRAFLAR
 
 PANO
 • Telefonda kopyaladığını PC'de yapıştır, PC'de kopyaladığını telefonda. Metin, bağlantı ve resim.
+• PC'nde açık olan sayfa ya da video telefonda bekler; tek dokunuşla sürdür.
 
 BİLDİRİMLER
 • Telefonunun bildirimleri PC'de görünür; mesajları PC'den yanıtla, bildirimleri kapat.
@@ -45,7 +47,7 @@ BİLDİRİMLER
 • İstersen PC'nin bildirimleri de telefonuna gelir.
 
 KAMERA VE EKRAN
-• Telefonunun kamerasını PC'de web kamerası olarak kullan; ön ya da arka kamera, geniş açı ve yakınlaştırmayla.
+• Telefonunun kamerasını PC'de web kamerası olarak kullan; ön ya da arka kamera, geniş açı, yakınlaştırma ve telefonunda varsa 4K ile.
 • Telefonunun ekranını PC'de gör ve PC'nin faresi ve klavyesiyle kullan.
 
 KUMANDA
@@ -78,6 +80,7 @@ Fenpo links your phone to your Windows PC so the two work as one. No servers, no
 Pair once with a QR code; after that Fenpo stays connected in the background.
 
 FILES AND PHOTOS
+• Flick a photo up and it flies to your PC.
 • Send files and photos both ways, from the gallery or any app with "Send to PC".
 • New screenshots can go to your PC on their own.
 • Browse your phone's photos from the PC and download the ones you want.
@@ -85,6 +88,7 @@ FILES AND PHOTOS
 
 CLIPBOARD
 • Copy on the phone, paste on the PC, and the other way round. Text, links and images.
+• The page or video open on your PC waits on the phone; continue it with one tap.
 
 NOTIFICATIONS
 • Your phone's notifications appear on the PC; reply to messages and dismiss notifications there.
@@ -92,7 +96,7 @@ NOTIFICATIONS
 • Your PC's notifications can come to the phone too.
 
 CAMERA AND SCREEN
-• Use your phone's camera as the PC's webcam: front or back camera, ultra-wide and zoom.
+• Use your phone's camera as the PC's webcam: front or back camera, ultra-wide, zoom, and 4K if your phone has it.
 • See your phone's screen on the PC and use it with the PC's mouse and keyboard.
 
 REMOTE
@@ -150,7 +154,7 @@ yazılmaması ve SMS satırı.
 |---|---|---|---|---|
 | 4.1 | SMS izinleri (`READ_SMS`, `RECEIVE_SMS`, `SEND_SMS`) | MAP'i olmayan telefonlarda SMS'leri PC'de okumak ve yanıtlamak (`messages.proto`). | Varsayılan SMS uygulaması olmayanlar için yalnızca istisnayla; "Cihazlar arası SMS ve arama eşitleme" istisnası bu izinlerin hepsini kapsıyor. İzin Beyan Formu ve video gerekiyor; "başka yol yoksa" şartı var. | İlk sürüm SMS'le gidiyor: beyan §4.7'de. Gerekçe: bazı Android telefonları Bluetooth MAP'i hiç sunmuyor ya da mesaj göndermeden sunuyor (Fenpo bunu kendi telefonlarımızda görmedi; S10+ MAP'i destekliyor); o telefonlarda SMS'i PC'ye taşımanın başka yolu yok. Fenpo varsayılan SMS uygulaması olmaz; mesajlar yalnızca kullanıcının eşleştirdiği PC'ye, şifreli gider. Reddedilirse izinleri `tools:node="remove"` ile çıkar; özellik kendiliğinden kapanır. |
 | 4.2 | Erişilebilirlik hizmeti ("Fenpo: PC'den kontrol") | `isAccessibilityTool="false"`; ekran paylaşılırken **ve PC'nin faresi ekranın kenarından telefona geçirildiğinde** PC'nin dokunma, kaydırma ve yazma girdisini telefonda uygular; ikincisinde bir imleç çizer. **Aralık 2026’dan beri, kullanıcı Ayarlar › PC’de sürdür’ü ayrıca açarsa,** PC sorduğunda tarayıcının adres çubuğunu ve sayfanın başlığını okur. | Erişilebilirlik API beyanı (Play Console, App content), **uygulama içinde göze çarpan açıklama ve onay** (kullanıcı ayarlara gitmeden önce), gizlilik politikasında anlatım, beyan videosu. | Açıklama ve onay ekranı bu dalda eklendi (`MirrorControlDisclosureActivity`). Beyan metni §4.7'de; Aralık 2026'da genişledi, **beyan ve video yenilenmeli** (video fareyi telefona geçirmeyi, PC’de sürdür anahtarını açmayı ve sayfanın PC’de açılmasını da göstermeli). Açıklama bu yüzden herkese bir kez daha gösterilir. Gizlilik politikasına eklenmesi gerekiyor (§6). |
-| 4.3 | Fotoğraf ve video (`READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_MEDIA_VISUAL_USER_SELECTED`) | PC'den fotoğraf arşivine göz atmak ve yeni ekran görüntülerini kendiliğinden göndermek. İkisi de seçiciyle yapılamaz. | Beyan formu: sistem fotoğraf seçicisinin neden yetmediği. İzni vermeyen için çalışan bir yol. | Beyan: "PC'den telefonun tüm fotoğraf arşivine göz atılıyor ve yeni ekran görüntüleri arka planda PC'ye gönderiliyor; seçici, kullanıcı telefonun başında değilken çalışamaz." İzin verilmezse PC "erişim yok" der, ekran görüntüsü anahtarı kapalı kalır; Android 14+ kısmi izin `LIMITED` olarak destekleniyor. |
+| 4.3 | Fotoğraf ve video (`READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_MEDIA_VISUAL_USER_SELECTED`) | PC'den fotoğraf arşivine göz atmak ve yeni ekran görüntülerini kendiliğinden göndermek. İkisi de seçiciyle yapılamaz. "Fotoğraf gönder" ekranı da izin varsa son fotoğrafları kart olarak gösterir (fırlatmak için); izin yoksa seçiciyle çalışır. | Beyan formu: sistem fotoğraf seçicisinin neden yetmediği. İzni vermeyen için çalışan bir yol. | Beyan: "PC'den telefonun tüm fotoğraf arşivine göz atılıyor ve yeni ekran görüntüleri arka planda PC'ye gönderiliyor; seçici, kullanıcı telefonun başında değilken çalışamaz." İzin verilmezse PC "erişim yok" der, ekran görüntüsü anahtarı kapalı kalır; Android 14+ kısmi izin `LIMITED` olarak destekleniyor. |
 | 4.4 | Ön plan servisleri | `connectedDevice` (bağlantı), `mediaProjection` (ekran; telefonun sesi), `mediaPlayback` (PC'nin sesi telefonda), `camera` (web kamerası; kameranın kendi sesi Buğra'nın kararıyla kaldırıldı), `microphone` (telefon PC'nin mikrofonu; ayrı özellik, Aralık 2026). | Play Console > App content > Foreground service permissions: her tür için açıklama ve kısa video. | Açıklamalar §4.7'de. Videolar: eşleşmiş telefonla PC'ye dosya gönderimi (connectedDevice), PC'den ekran yansıtma ve telefonun sesi (mediaProjection), PC'nin sesini ekran kapalıyken dinleme (mediaPlayback), PC'de web kamerası (camera), telefonun mikrofonunu PC sekmesinden açıp PC'deki bir görüşmede kullanma (microphone). |
 | 4.5 | Bildirim erişimi (`NotificationListenerService`) | Bildirimleri seçilen uygulamalar için PC'ye aynalamak. | Özel bir beyan yok; Kullanıcı Verisi politikası gereği açık bilgi ve gizlilik politikasında anlatım. | İzinler ekranında açıklaması var; gizlilik politikası anlatıyor. |
 | 4.6 | Diğer | targetSdk 37 (Play şartı 36+), `QUERY_ALL_PACKAGES` yok (yalnızca başlatıcı uygulamaları için `<queries>`), `BLUETOOTH_SCAN` `neverForLocation` ile (konum için kullanılmıyor), konum izni yok, `USE_FULL_SCREEN_INTENT` yok. `WRITE_SETTINGS` (parlaklık) ve `ACCESS_NOTIFICATION_POLICY` (sessiz) isteğe bağlı, Ayarlar'daki kendi sayfasından açılır; ikisi için Play'de ayrı bir beyan formu bilinmiyor, göndermeden önce Play Console'da bakılmalı. | — | Uygun. |

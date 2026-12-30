@@ -182,6 +182,8 @@
     <string name="news_page_text">PC’nde açık olan sayfa ya da video PC sekmesinde seni bekler. Öbür yön için Ayarlar’da PC’de sürdür’e bak.</string>
     <string name="news_uhd">4K kamera</string>
     <string name="news_uhd_text">Telefon PC’nin kamerasıyken 4K görüntü gönderebilir. Telefonunda varsa kamera ekranında 4K’ya dokun.</string>
+    <string name="news_throw">Fotoğrafı PC’ye fırlat</string>
+    <string name="news_throw_text">Ana ekrandaki Fotoğraf gönder, son fotoğraflarını gösterir. Birini yukarı fırlat, PC’ne uçsun.</string>
     <string name="news_pad">Oyun kolu</string>
     <string name="news_pad_text">PC’deki oyunları telefonla oyna. PC’n sunuyorsa PC sekmesinde.</string>
     <string name="news_mic">Telefon mikrofon olsun</string>

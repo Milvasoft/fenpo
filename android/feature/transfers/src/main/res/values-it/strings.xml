@@ -60,4 +60,15 @@
     <string name="transfers_paused">In pausa</string>
     <string name="transfers_pause">Metti in pausa</string>
     <string name="transfers_continue">Riprendi</string>
+    <string name="photos_title">Invia foto</string>
+    <string name="photos_hint">Lancia la foto verso l’alto e vola sul PC.</string>
+    <string name="photos_send">Invia</string>
+    <string name="photos_sent">In viaggio</string>
+    <string name="photos_photo">Foto, %1$s</string>
+    <string name="photos_choose">Scegli dalla galleria</string>
+    <string name="photos_more">Consenti altre</string>
+    <string name="photos_allow_text">Qui possono comparire le tue ultime foto, pronte da lanciare sul PC. Fenpo deve poterle vedere. Solo quelle che invii lasciano il telefono.</string>
+    <string name="photos_allow">Consenti</string>
+    <string name="photos_empty">Ancora nessuna foto su questo telefono.</string>
+    <string name="photos_need_wifi">Per le foto serve il Wi‑Fi. Collegati alla stessa rete del PC.</string>
 </resources>

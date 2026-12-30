@@ -184,6 +184,8 @@
     <string name="news_page_text">La página o el vídeo abierto en tu PC te espera en la pestaña PC. Para el otro sentido, mira Seguir en el PC en Ajustes.</string>
     <string name="news_uhd">Cámara en 4K</string>
     <string name="news_uhd_text">Como cámara del PC, el teléfono puede enviar imagen 4K. Toca 4K en la pantalla de la cámara, si tu teléfono lo tiene.</string>
+    <string name="news_throw">Lanza una foto al PC</string>
+    <string name="news_throw_text">«Enviar fotos» en Inicio muestra tus últimas fotos. Lanza una hacia arriba y volará a tu PC.</string>
     <string name="news_pad">Un mando de juego</string>
     <string name="news_pad_text">Juega a los juegos del PC con el teléfono. En la pestaña PC, si tu PC lo ofrece.</string>
     <string name="news_mic">El teléfono como micrófono</string>

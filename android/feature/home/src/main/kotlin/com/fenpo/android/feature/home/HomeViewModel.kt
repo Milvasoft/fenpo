@@ -1,6 +1,5 @@
 package com.fenpo.android.feature.home
 
-import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fenpo.android.core.connection.ConnectionStarter
@@ -11,7 +10,6 @@ import com.fenpo.android.core.connection.PcWaker
 import com.fenpo.android.core.connection.VersionGap
 import com.fenpo.android.core.connection.clipboard.ClipboardSync
 import com.fenpo.android.core.connection.notifications.NotificationMirror
-import com.fenpo.android.core.connection.transfer.SendResult
 import com.fenpo.android.core.connection.transfer.TransferManager
 import com.fenpo.android.core.connection.versionGap
 import com.fenpo.android.core.data.entitlements.InstallRecord
@@ -46,7 +44,7 @@ class HomeViewModel
         pairedPcRepository: PairedPcRepository,
         connectionStatus: ConnectionStatus,
         private val clipboardSync: ClipboardSync,
-        private val transferManager: TransferManager,
+        transferManager: TransferManager,
         transferHistory: TransferHistory,
         notificationMirror: NotificationMirror,
         notificationApps: NotificationAppsRepository,
@@ -162,9 +160,6 @@ class HomeViewModel
 
         /** "Paste from PC": asks the PC for its clipboard; a text that says why it cannot be asked, or `null`. */
         suspend fun requestPcClipboard(): Int? = clipboardSync.requestFromPc()
-
-        /** "Send photos" with what the photo picker returned. */
-        suspend fun sendPhotos(uris: List<Uri>): SendResult = transferManager.send(uris)
 
         /** "Windows 11 26300" from Hello; just "Windows" from a PC that does not send the version yet. */
         private fun Hello.osLabel(): String? =

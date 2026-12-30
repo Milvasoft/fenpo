@@ -17,6 +17,7 @@ Fenpo links your phone to your Windows PC so the two work as one. No servers, no
 Pair once with a QR code; after that Fenpo stays connected in the background.
 
 Files and photos
+• Flick a photo up and it flies to your PC.
 • Send files and photos both ways, from the gallery or any app with "Send to PC".
 • New screenshots can go to your PC on their own.
 • Browse your phone's photos from the PC and download the ones you want.
@@ -24,6 +25,7 @@ Files and photos
 
 Clipboard
 • Copy on the phone, paste on the PC, and the other way round. Text, links and images.
+• The page or video open on your PC waits on the phone; continue it with one tap.
 
 Notifications and messages
 • Your phone's notifications appear on the PC; reply to messages and dismiss notifications there.
@@ -32,7 +34,7 @@ Notifications and messages
 • Your PC's notifications can come to the phone too.
 
 Camera and screen
-• Use your phone's camera as the PC's webcam: front or back camera, ultra-wide and zoom.
+• Use your phone's camera as the PC's webcam: front or back camera, ultra-wide, zoom, and 4K if your phone has it.
 • See your phone's screen on the PC and use it with the PC's mouse and keyboard.
 • See your PC's screen on the phone and use it with your finger.
 • Hear your PC on the phone, and your phone on the PC.

@@ -20,7 +20,7 @@
         <item quantity="many">Últimas %1$d fotos listas</item>
         <item quantity="other">Últimas %1$d fotos listas</item>
     </plurals>
-    <string name="action_send_photos_empty">Elegir de la galería</string>
+    <string name="action_send_photos_empty">Lanza o elige</string>
     <string name="action_camera">Usar como webcam</string>
     <string name="action_camera_summary">Webcam en tu PC</string>
     <string name="home_layout_title">Pantalla principal</string>
@@ -41,7 +41,6 @@
     <string name="transfer_from_pc">Del PC, %1$s</string>
     <string name="transfer_to_pc">Enviado al PC, %1$s</string>
     <string name="pc_title">PC</string>
-    <string name="photos_need_wifi">Las fotos necesitan Wi‑Fi. Únete a la misma Wi‑Fi que tu PC.</string>
     <string name="pc_page">Abierto en el PC</string>
     <string name="pc_page_open">Seguir aquí</string>
     <string name="pc_page_no_browser">Ninguna app de este teléfono abre páginas web.</string>

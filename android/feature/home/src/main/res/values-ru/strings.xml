@@ -21,7 +21,7 @@
         <item quantity="many">Готовы последние %1$d фото</item>
         <item quantity="other">Готовы последние %1$d фото</item>
     </plurals>
-    <string name="action_send_photos_empty">Выбрать из галереи</string>
+    <string name="action_send_photos_empty">Смахните или выберите</string>
     <string name="action_camera">Веб‑камера</string>
     <string name="action_camera_summary">Веб‑камера для ПК</string>
     <string name="home_layout_title">Главный экран</string>
@@ -43,7 +43,6 @@
     <string name="transfer_from_pc">С ПК, %1$s</string>
     <string name="transfer_to_pc">На ПК, %1$s</string>
     <string name="pc_title">ПК</string>
-    <string name="photos_need_wifi">Для фото нужен Wi‑Fi. Подключитесь к той же сети, что и ПК.</string>
     <string name="pc_page">Открыто на ПК</string>
     <string name="pc_page_open">Продолжить здесь</string>
     <string name="pc_page_no_browser">На этом телефоне нет приложения для веб-страниц.</string>

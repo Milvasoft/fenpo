@@ -1,9 +1,6 @@
 package com.fenpo.android.feature.home
 
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
@@ -40,7 +37,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fenpo.android.core.connection.clipboard.ClipboardSendActivity
-import com.fenpo.android.core.connection.transfer.SendResult
 import com.fenpo.android.core.data.settings.HomeSection
 import com.fenpo.android.core.data.settings.QuickAction
 import com.fenpo.android.core.designsystem.component.BottomBarSpacer
@@ -60,7 +56,6 @@ import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.util.Locale
-import com.fenpo.android.core.connection.R as ConnectionR
 
 /** Home tab with its view model. */
 @Composable
@@ -69,6 +64,7 @@ fun HomeRoute(
     onOpenNotificationSettings: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenCamera: () -> Unit = {},
+    onOpenPhotos: () -> Unit = {},
     onOpenTransfer: (String) -> Unit = {},
     onOpenPermissions: () -> Unit = {},
     onOpenNews: () -> Unit = {},
@@ -81,20 +77,6 @@ fun HomeRoute(
         viewModel.refresh()
         onPauseOrDispose {}
     }
-    val pickPhotos =
-        rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
-            if (uris.isEmpty()) return@rememberLauncherForActivityResult
-            scope.launch {
-                val message =
-                    when (viewModel.sendPhotos(uris)) {
-                        SendResult.STARTED -> null
-                        SendResult.NEEDS_WIFI -> R.string.photos_need_wifi
-                        SendResult.UNSUPPORTED -> ConnectionR.string.pc_update_needed
-                        SendResult.NOT_CONNECTED, SendResult.NOTHING_TO_SEND -> ConnectionR.string.pc_not_connected
-                    }
-                if (message != null) Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-            }
-        }
     HomeScreen(
         state = state,
         onPair = onPair,
@@ -127,7 +109,7 @@ fun HomeRoute(
                 }
 
                 QuickAction.SEND_PHOTOS -> {
-                    pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
+                    onOpenPhotos()
                 }
 
                 QuickAction.CAMERA -> {

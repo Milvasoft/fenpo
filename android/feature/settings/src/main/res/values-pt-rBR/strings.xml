@@ -184,6 +184,8 @@
     <string name="news_page_text">A página ou o vídeo aberto no PC espera na aba PC. Para o outro sentido, veja Continuar no PC em Configurações.</string>
     <string name="news_uhd">Câmera em 4K</string>
     <string name="news_uhd_text">Como câmera do PC, o celular pode enviar imagem 4K. Toque em 4K na tela da câmera, se o seu celular tiver.</string>
+    <string name="news_throw">Jogue uma foto para o PC</string>
+    <string name="news_throw_text">“Enviar fotos” no Início mostra suas fotos mais recentes. Jogue uma para cima e ela voa para o PC.</string>
     <string name="news_pad">Um controle de jogo</string>
     <string name="news_pad_text">Jogue os jogos do PC com o celular. Na aba PC, se o seu PC oferecer.</string>
     <string name="news_mic">O celular como microfone</string>

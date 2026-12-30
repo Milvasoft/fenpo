@@ -58,6 +58,7 @@ private val NEWS =
     listOf(
         Triple(FenpoIcons.Arrows, R.string.news_session, R.string.news_session_text),
         Triple(FenpoIcons.Globe, R.string.news_page, R.string.news_page_text),
+        Triple(FenpoIcons.Photo, R.string.news_throw, R.string.news_throw_text),
         Triple(FenpoIcons.Camera, R.string.news_uhd, R.string.news_uhd_text),
         Triple(FenpoIcons.Game, R.string.news_pad, R.string.news_pad_text),
         Triple(FenpoIcons.Microphone, R.string.news_mic, R.string.news_mic_text),
