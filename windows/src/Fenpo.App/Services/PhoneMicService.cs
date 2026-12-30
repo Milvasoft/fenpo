@@ -23,6 +23,7 @@ public sealed class PhoneMicService(PhoneChannel channel, ILogger<PhoneMicServic
     private readonly Lock _lock = new();
     private string? _phone;
     private string? _streamId;
+    private MicBuffer? _sound;
     private CablePlayer? _player;
     private int _asked;
 
@@ -158,6 +159,7 @@ public sealed class PhoneMicService(PhoneChannel channel, ILogger<PhoneMicServic
             {
                 _logger.LogInformation("Virtual cable: {Name}", cable?.Speakers.Name ?? "none");
                 Cable = cable;
+                await MoveToCableAsync();
                 Changed?.Invoke(this, EventArgs.Empty);
             }
         }
@@ -192,6 +194,7 @@ public sealed class PhoneMicService(PhoneChannel channel, ILogger<PhoneMicServic
             before = _player;
             _phone = device.DeviceId;
             _streamId = feed.Open.StreamId;
+            _sound = sound;
             _player = Cable is { } cable ? new CablePlayer(cable.Speakers.Id, sound, _logger) : null;
             Active = true;
             Failed = false;
@@ -223,6 +226,28 @@ public sealed class PhoneMicService(PhoneChannel channel, ILogger<PhoneMicServic
         }
     }
 
+    // A cable came or went while the phone is already listening: play there, and let the phone name it.
+    private async Task MoveToCableAsync()
+    {
+        CablePlayer? before;
+
+        lock (_lock)
+        {
+            if (_streamId is null || _sound is null)
+            {
+                return;
+            }
+
+            before = _player;
+            _player = Cable is { } cable ? new CablePlayer(cable.Speakers.Id, _sound, _logger) : null;
+        }
+
+        before?.Dispose();
+        await _channel.SendOverWifiAsync(new Envelope { PhoneMicPlace = Place() });
+    }
+
+    private PhoneMicPlace Place() => new() { AsMicrophone = Cable is not null, Name = Cable?.Microphone.Name ?? string.Empty };
+
     private void OnStatus(ChannelMessage message)
     {
         var status = message.Envelope.PhoneMicStatus;
@@ -233,7 +258,7 @@ public sealed class PhoneMicService(PhoneChannel channel, ILogger<PhoneMicServic
             case ScreenState.Streaming:
                 Active = true;
                 Muted = status.Muted;
-                _ = _channel.ReplyAsync(message, new Envelope { PhoneMicPlace = new PhoneMicPlace { AsMicrophone = Cable is not null, Name = Cable?.Microphone.Name ?? string.Empty } });
+                _ = _channel.ReplyAsync(message, new Envelope { PhoneMicPlace = Place() });
                 Changed?.Invoke(this, EventArgs.Empty);
                 break;
             case ScreenState.Stopped or ScreenState.Failed when Active:
@@ -250,6 +275,7 @@ public sealed class PhoneMicService(PhoneChannel channel, ILogger<PhoneMicServic
         {
             player = _player;
             _player = null;
+            _sound = null;
             _phone = null;
             _streamId = null;
             Active = false;
