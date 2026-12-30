@@ -50,5 +50,9 @@ enum Capability {
   CAPABILITY_PAD = 32;               // PC: takes the phone as a game controller (pad.proto).
   CAPABILITY_PHONE_MIC = 33;         // Phone: sends its microphone (sound.proto).
   CAPABILITY_EXTRA_SCREEN = 34;      // PC: can add a screen of its own for the phone (pc_screen.proto).
+  CAPABILITY_SESSION_RESUME = 35;    // A session goes on over a new connection without losing messages (hello.proto).
+  CAPABILITY_OPEN_ITEM = 36;         // Says what page its user has open when the other device asks (content.proto).
+  CAPABILITY_THROW = 37;             // PC: shows a thrown photo fly in (transfer.proto).
+  CAPABILITY_PC_LINK = 38;           // PC: works together with another PC (pc_link.proto).
   reserved 17;                       // Was unlocking the PC with the phone; dropped (DECISIONS #40).
 }

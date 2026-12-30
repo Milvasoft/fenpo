@@ -34,3 +34,24 @@ message ClipboardRequest {
 message OpenUrl {
   string url = 1;
 }
+
+// "What does your user have open?" (CAPABILITY_OPEN_ITEM). Sent only because the user looks for it, never on its own.
+message OpenItemRequest {
+}
+
+enum OpenItemState {
+  OPEN_ITEM_STATE_UNSPECIFIED = 0;
+  OPEN_ITEM_STATE_FOUND = 1;
+  OPEN_ITEM_STATE_NOTHING = 2;           // No page that could go on elsewhere.
+  OPEN_ITEM_STATE_NOT_ALLOWED = 3;       // Its user turned this off, or it lacks a permission.
+  OPEN_ITEM_STATE_PRIVATE = 4;           // A private window is in front; nothing about it is told.
+}
+
+// The answer. The asking side offers it to its user and opens `url` when they say so.
+message OpenItem {
+  OpenItemState state = 1;
+  string url = 2;                        // http or https. Where the site has a way to say it, it already starts at position_ms.
+  string title = 3;                      // For the user; may be empty.
+  string app = 4;                        // Browser or app it is open in, e.g. "Chrome".
+  optional uint64 position_ms = 5;       // How far a video is, when known.
+}
