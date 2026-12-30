@@ -1,9 +1,12 @@
 using System.Collections.Concurrent;
+using System.Net;
+using System.Net.Sockets;
 using Fenpo.App.Helpers;
 using Fenpo.Core.Channel;
 using Fenpo.Core.Media;
 using Fenpo.Core.Peers;
 using Fenpo.Protocol.V1;
+using Fenpo.Transport.Media;
 using Fenpo.Transport.Peers;
 using Google.Protobuf;
 using Microsoft.Extensions.Hosting;
@@ -104,6 +107,10 @@ public sealed class PeerScreenService(PeerLink link, PairedPcs pcs, PeerInputSer
     public async Task WatchAsync(string deviceId, PcScreenStatus status, Action<MediaFeed> play, CancellationToken cancellationToken)
     {
         var open = new MediaStreamOpen { StreamId = status.StreamId, Kind = StreamKind.PcScreen, Video = status.Video, Audio = AudioCodec.PcmS16Le, AudioSampleRate = 48000, AudioChannels = 2 };
+        var writer = new FeedWriter(open);
+        var joined = new NewestFirst(packet => writer.Add(packet));
+        using var datagrams = Datagrams(joined);
+        open.Datagrams = datagrams?.Offer;
         await using var stream = await _link.OpenStreamAsync(deviceId, open, cancellationToken);
 
         if (stream is null)
@@ -111,15 +118,13 @@ public sealed class PeerScreenService(PeerLink link, PairedPcs pcs, PeerInputSer
             return;
         }
 
-        var writer = new FeedWriter(open);
-
         try
         {
             play(writer.Feed);
 
             while (await EnvelopeFraming.ReadFrameAsync(stream, EnvelopeFraming.MaxMediaLength, cancellationToken) is { } frame)
             {
-                writer.Add(StreamPacket.Parser.ParseFrom(frame));
+                joined.Take(StreamPacket.Parser.ParseFrom(frame));
             }
         }
         catch (Exception exception) when (exception is IOException or InvalidDataException or InvalidProtocolBufferException or OperationCanceledException or ObjectDisposedException)
@@ -128,6 +133,7 @@ public sealed class PeerScreenService(PeerLink link, PairedPcs pcs, PeerInputSer
         }
         finally
         {
+            datagrams?.Dispose();
             writer.Complete();
         }
     }
@@ -144,6 +150,19 @@ public sealed class PeerScreenService(PeerLink link, PairedPcs pcs, PeerInputSer
     /// </summary>
     /// <param name="deviceId">The PC.</param>
     public void Leave(string deviceId) => _ = _link.SendAsync(deviceId, new Envelope { PcScreenStop = new PcScreenStop() });
+
+    private WatchedDatagrams? Datagrams(NewestFirst joined)
+    {
+        try
+        {
+            return new WatchedDatagrams(joined.Take);
+        }
+        catch (SocketException exception)
+        {
+            _logger.LogInformation("No datagrams for the other PC's screen: {Reason}", exception.Message);
+            return null;
+        }
+    }
 
     private static VideoFormat FormatOf(MonitorPlace monitor, VideoFormat? max)
     {
@@ -238,7 +257,7 @@ public sealed class PeerScreenService(PeerLink link, PairedPcs pcs, PeerInputSer
         }
     }
 
-    private async Task ServeAsync(PairedPc pc, MediaStreamOpen open, Stream stream, CancellationToken cancellationToken)
+    private async Task ServeAsync(PairedPc pc, MediaStreamOpen open, Stream stream, IPAddress? address, CancellationToken cancellationToken)
     {
         Showing showing;
 
@@ -254,7 +273,7 @@ public sealed class PeerScreenService(PeerLink link, PairedPcs pcs, PeerInputSer
         }
 
         Changed?.Invoke(this, EventArgs.Empty);
-        var connection = new MediaConnection(stream, TimeSpan.Zero, TimeProvider.System);
+        var connection = new MediaConnection(stream, TimeSpan.Zero, TimeProvider.System, DatagramPlace.Of(address, open));
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(showing.Stop.Token, cancellationToken);
         var end = PcScreenState.Stopped;
 

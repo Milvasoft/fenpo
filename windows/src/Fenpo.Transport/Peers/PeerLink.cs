@@ -63,7 +63,7 @@ public sealed class PeerLink(ControlServer server, PcCertificate certificate, Pc
     /// <summary>
     /// Gets or sets who takes a connection a PC opened for a picture or sound.
     /// </summary>
-    public Func<PairedPc, MediaStreamOpen, Stream, CancellationToken, Task>? StreamOpened { get; set; }
+    public Func<PairedPc, MediaStreamOpen, Stream, IPAddress?, CancellationToken, Task>? StreamOpened { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether another PC may ask to be paired: only while the user has the page for it open.
@@ -262,7 +262,7 @@ public sealed class PeerLink(ControlServer server, PcCertificate certificate, Pc
     public bool Knows(string fingerprint) => _pcs.All.Any(p => p.CertificateSha256 == fingerprint);
 
     /// <inheritdoc/>
-    public async Task HandleAsync(SslStream stream, Envelope first, string fingerprint, CancellationToken cancellationToken)
+    public async Task HandleAsync(SslStream stream, Envelope first, string fingerprint, IPAddress? address, CancellationToken cancellationToken)
     {
         if (first.BodyCase == Envelope.BodyOneofCase.PcPairStart)
         {
@@ -278,7 +278,7 @@ public sealed class PeerLink(ControlServer server, PcCertificate certificate, Pc
         switch (first.BodyCase)
         {
             case Envelope.BodyOneofCase.MediaStreamOpen when StreamOpened is { } take:
-                await take(pc, first.MediaStreamOpen, stream, cancellationToken);
+                await take(pc, first.MediaStreamOpen, stream, address, cancellationToken);
                 break;
             case Envelope.BodyOneofCase.Hello:
                 var session = new PeerSession(pc, pc.DeviceId, stream, null);

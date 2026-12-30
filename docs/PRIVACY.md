@@ -25,7 +25,7 @@ notifications and shared folders you choose to see on the phone, the folders of 
 enter them so the PC can join it (stored encrypted on the phone). This data:
 
 - goes only to the device you paired, never to us or anyone else;
-- is encrypted on the way (TLS 1.3 with pinned certificates on the network, AES-GCM over Bluetooth);
+- is encrypted on the way (TLS 1.3 with pinned certificates on the network, AES-GCM over Bluetooth and for the picture of the PC's screen);
 - is kept only on your devices, in Fenpo's own storage. Pairing keys are deleted when you unpair; received files and
   settings are deleted when you remove Fenpo.
 
@@ -110,7 +110,7 @@ ve paylaşılan klasörler, bilgisayarda görmeyi seçtiğin Android telefon kla
 (telefonda şifreli saklanır) olabilir. Bu veriler:
 
 - yalnızca eşleştirdiğin cihaza gider, bize ya da başkasına asla gitmez;
-- yolda şifrelenir (ağda sertifikası sabitlenmiş TLS 1.3, Bluetooth'ta AES-GCM);
+- yolda şifrelenir (ağda sertifikası sabitlenmiş TLS 1.3, Bluetooth'ta ve bilgisayar ekranının görüntüsünde AES-GCM);
 - yalnızca cihazlarında, Fenpo'nun kendi alanında tutulur. Eşleşme anahtarları eşleşmeyi silince, gelen dosyalar ve
   ayarlar Fenpo'yu kaldırınca silinir.
 

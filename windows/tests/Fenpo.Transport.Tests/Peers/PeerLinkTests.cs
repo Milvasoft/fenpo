@@ -138,7 +138,7 @@ public sealed class PeerLinkTests : IAsyncLifetime
     {
         await ConnectAsync();
         var opened = new TaskCompletionSource<(PairedPc Pc, MediaStreamOpen Open)>();
-        _b.Link.StreamOpened = async (pc, open, stream, cancellationToken) =>
+        _b.Link.StreamOpened = async (pc, open, stream, address, cancellationToken) =>
         {
             opened.SetResult((pc, open));
             await stream.WriteAsync("picture"u8.ToArray(), cancellationToken);

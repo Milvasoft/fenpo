@@ -1,3 +1,4 @@
+using System.Net;
 using System.Threading.Channels;
 using Fenpo.Core.Channel;
 using Fenpo.Protocol.V1;
@@ -102,19 +103,19 @@ public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
     /// <inheritdoc/>
-    public async Task HandleAsync(PairedAppDevice device, MediaStreamOpen open, Stream stream, CancellationToken cancellationToken)
+    public async Task HandleAsync(PairedAppDevice device, MediaStreamOpen open, Stream stream, IPAddress? address, CancellationToken cancellationToken)
     {
         _logger.LogInformation("{Kind} stream from {Phone}: {Codec} {Width}x{Height} at {Fps} fps", open.Kind, device.Name, open.Video?.Codec, open.Video?.Width, open.Video?.Height, open.Video?.Fps);
 
         // The phone changed to another connection: the stream goes on where it was.
-        if (_open.TryGetValue((device.DeviceId, open.StreamId), out var known) && known.Renew(stream))
+        if (_open.TryGetValue((device.DeviceId, open.StreamId), out var known) && known.Renew(stream, DatagramPlace.Of(address, open)))
         {
             _logger.LogInformation("The {Kind} stream goes on over a new connection", open.Kind);
             await known.Ended.WaitAsync(cancellationToken);
             return;
         }
 
-        var connection = new MediaConnection(stream, _server.StreamsGoOn(device.DeviceId), TimeProvider.System);
+        var connection = new MediaConnection(stream, _server.StreamsGoOn(device.DeviceId), TimeProvider.System, DatagramPlace.Of(address, open));
         _open[(device.DeviceId, open.StreamId)] = connection;
 
         try

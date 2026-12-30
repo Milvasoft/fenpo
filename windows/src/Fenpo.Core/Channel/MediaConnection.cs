@@ -9,7 +9,8 @@ namespace Fenpo.Core.Channel;
 /// <param name="stream">The first connection, past its first frame.</param>
 /// <param name="goesOn">How long a stream without a connection is waited for; zero ends it with its connection.</param>
 /// <param name="time">Clock.</param>
-public sealed class MediaConnection(Stream stream, TimeSpan goesOn, TimeProvider time)
+/// <param name="datagrams">Where its pictures may go as datagrams, when that was offered.</param>
+public sealed class MediaConnection(Stream stream, TimeSpan goesOn, TimeProvider time, DatagramPlace? datagrams = null)
 {
     // The phone closed it. It either ends the stream or is about to open it again.
     private static readonly TimeSpan _afterClosing = TimeSpan.FromSeconds(2);
@@ -27,6 +28,11 @@ public sealed class MediaConnection(Stream stream, TimeSpan goesOn, TimeProvider
     public int Renewals { get; private set; }
 
     /// <summary>
+    /// Gets where the pictures of the connection now may go as datagrams, or null.
+    /// </summary>
+    public DatagramPlace? Datagrams { get; private set; } = datagrams;
+
+    /// <summary>
     /// Gets a task that completes when the stream is over.
     /// </summary>
     public Task Ended => _ended.Task;
@@ -35,8 +41,9 @@ public sealed class MediaConnection(Stream stream, TimeSpan goesOn, TimeProvider
     /// Goes on with another connection. The one before is closed.
     /// </summary>
     /// <param name="stream">The new connection, past its first frame.</param>
+    /// <param name="datagrams">Where its pictures may go as datagrams.</param>
     /// <returns>False when the stream is over.</returns>
-    public bool Renew(Stream stream)
+    public bool Renew(Stream stream, DatagramPlace? datagrams = null)
     {
         Stream before;
         TaskCompletionSource renewed;
@@ -50,6 +57,7 @@ public sealed class MediaConnection(Stream stream, TimeSpan goesOn, TimeProvider
 
             before = _stream;
             _stream = stream;
+            Datagrams = datagrams;
             Renewals++;
             renewed = _renewed;
             _renewed = new(TaskCreationOptions.RunContinuationsAsynchronously);
