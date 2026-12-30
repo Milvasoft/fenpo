@@ -42,7 +42,7 @@ public sealed record AppSettings
     public AppTheme Theme { get; init; } = AppTheme.System;
 
     /// <summary>
-    /// Gets the user interface language: <see cref="SystemLanguage"/>, "tr-TR" or "en-US".
+    /// Gets the user interface language: <see cref="SystemLanguage"/> or a tag of <see cref="AppLanguages"/>.
     /// </summary>
     public string Language { get; init; } = SystemLanguage;
 
@@ -359,6 +359,11 @@ public sealed record AppSettings
     /// Gets the cards of the home page in the user's order and which are hidden; empty until the user arranges them.
     /// </summary>
     public IReadOnlyList<ArrangedItem> HomeCards { get; init; } = [];
+
+    /// <summary>
+    /// Gets the buttons of the home page's shortcuts in the user's order and which are hidden; empty until the user arranges them.
+    /// </summary>
+    public IReadOnlyList<ArrangedItem> Shortcuts { get; init; } = [];
 
     /// <summary>
     /// Gets a value indicating whether the clipboard is shared: its switch and its part are on.

@@ -27,8 +27,6 @@ public sealed record PairedPhoneViewModel(string Id, string Name, string Hint);
 /// </summary>
 public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 {
-    private static readonly string[] _languages = [AppSettings.SystemLanguage, "tr-TR", "en-US"];
-
     private const string _startupTaskId = "FenpoStartup";
 
     private readonly ISettingsStore _settings;
@@ -69,7 +67,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
         var current = settings.Current;
         ThemeIndex = (int)current.Theme;
-        LanguageIndex = Math.Max(0, Array.IndexOf(_languages, current.Language));
+        LanguageIndex = Math.Max(0, AppLanguages.All.Select(l => l.Tag).ToList().IndexOf(current.Language) + 1);
         ShowNotifications = current.ShowNotifications;
         ShowIncomingCalls = current.ShowIncomingCalls;
         RingForCalls = current.RingForCalls;
@@ -95,12 +93,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     /// <summary>
     /// Gets the restart banner text naming the language Fenpo switches to.
     /// </summary>
-    public string RestartMessage => _localization.Format("LanguageRestart_Message", LanguageIndex switch
-    {
-        1 => "Türkçe",
-        2 => "English",
-        _ => LocalizationService.SystemLanguageName,
-    });
+    public string RestartMessage => _localization.Format("LanguageRestart_Message", LanguageIndex > 0 ? AppLanguages.All[LanguageIndex - 1].Name : LocalizationService.SystemLanguageName);
+
+    /// <summary>
+    /// Gets what the language can be: the one of Windows, then each by its own name.
+    /// </summary>
+    public IReadOnlyList<string> LanguageNames => [SystemLanguageLabel, .. AppLanguages.All.Select(l => l.Name)];
 
     /// <summary>
     /// Gets or sets the selected theme: 0 System, 1 Light, 2 Dark.
@@ -109,7 +107,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     public partial int ThemeIndex { get; set; }
 
     /// <summary>
-    /// Gets or sets the selected language: 0 System, 1 Türkçe, 2 English.
+    /// Gets or sets the selected language: 0 System, then as in <see cref="LanguageNames"/>.
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RestartMessage))]
@@ -299,7 +297,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     partial void OnLanguageIndexChanged(int value)
     {
-        _settings.Update(s => s with { Language = _languages[value] });
+        _settings.Update(s => s with { Language = value > 0 ? AppLanguages.All[value - 1].Tag : AppSettings.SystemLanguage });
         RestartPending = _localization.RestartPending;
     }
 

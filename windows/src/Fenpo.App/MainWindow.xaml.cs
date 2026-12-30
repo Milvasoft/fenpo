@@ -172,7 +172,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    // The menu in the user's order; "My phone" stays first. Only entries that are out of place move.
+    // The menu in the user's order; the overview stays first. Only entries that are out of place move.
     private void Arrange()
     {
         var parts = Arrangement.Of<AppPart>(_settings.Current.MenuParts);
@@ -266,6 +266,19 @@ public sealed partial class MainWindow : Window
             _ = OpenAsync(item);
         }
     }
+
+    /// <summary>
+    /// Does what a button of the home page's shortcuts stands for.
+    /// </summary>
+    /// <param name="shortcut">Shortcut; one that switches something opens the page it is on.</param>
+    /// <returns>A task that completes when it is done.</returns>
+    public Task OpenAsync(Shortcut shortcut) => shortcut switch
+    {
+        Shortcut.Photo => OpenAsync(new SearchItem(SearchGroup.Action, string.Empty, Target: SearchService.Photo)),
+        Shortcut.Scan => OpenAsync(new SearchItem(SearchGroup.Action, string.Empty, Target: SearchService.Document)),
+        Shortcut.Share => OpenAsync(new SearchItem(SearchGroup.Action, string.Empty, Target: SearchService.Share)),
+        _ => OpenAsync(new SearchItem(SearchGroup.Page, string.Empty, Target: Arrangement.PartOf(shortcut).ToString())),
+    };
 
     private async Task OpenAsync(SearchItem item)
     {

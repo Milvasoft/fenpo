@@ -86,4 +86,4 @@ Kesinleşmiş olanlar: **Kotlin, Jetpack Compose, Material 3**, Gradle Kotlin DS
 | CI | GitHub Actions: Windows runner'da derleme + test + MSIX; macOS runner'da iOS derleme + test; Linux runner'da Android derleme + test |
 | Dağıtım | Windows: imzalı MSIX, GitHub Releases + winget. iOS: TestFlight, sonra App Store |
 | Sürümleme | Protokolde `version` alanı; iki taraf farklı sürümdeyse ortak en yüksek sürümle konuşur |
-| Dil | Arayüz Türkçe ve İngilizce (Windows `.resw`, iOS String Catalog) |
+| Dil | Arayüz Türkçe ve İngilizce; ayrıca Almanca, İspanyolca, Fransızca, İtalyanca, Portekizce (Brezilya), Rusça (Windows `.resw`, iOS String Catalog) |

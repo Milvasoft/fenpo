@@ -239,6 +239,7 @@ public partial class App : Application
                 .AddTransient<PairingViewModel>()
                 .AddTransient<ConnectionCheckViewModel>()
                 .AddTransient<ArrangementViewModel>()
+                .AddTransient<ShortcutsViewModel>()
                 .AddTransient<SettingsViewModel>())
             .Build();
 

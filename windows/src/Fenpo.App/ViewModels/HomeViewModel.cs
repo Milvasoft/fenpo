@@ -14,7 +14,7 @@ using Microsoft.UI.Dispatching;
 namespace Fenpo.App.ViewModels;
 
 /// <summary>
-/// "My iPhone" page: phone status, recent notifications, now playing.
+/// The overview: phone status, recent notifications, now playing, transfers.
 /// </summary>
 public sealed partial class HomeViewModel : ObservableObject, IDisposable
 {
@@ -152,6 +152,18 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial double BatteryFill { get; set; }
 
+    /// <summary>Gets or sets the model and system of the phone; empty while unknown.</summary>
+    [ObservableProperty]
+    public partial string AboutText { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets how full the phone is ("86 of 128 GB used"); empty while unknown.</summary>
+    [ObservableProperty]
+    public partial string StorageText { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets how full it is, 0 to 100.</summary>
+    [ObservableProperty]
+    public partial double StorageFill { get; set; }
+
     /// <summary>Gets or sets a value indicating whether Bluetooth is connected.</summary>
     [ObservableProperty]
     public partial bool BluetoothOn { get; set; }
@@ -286,6 +298,13 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     /// <summary>Gets a value indicating whether the button shows its usual text.</summary>
     public bool NotRinging => !IsRinging;
 
+    /// <summary>
+    /// Sends files that were dropped on the page.
+    /// </summary>
+    /// <param name="paths">The files.</param>
+    /// <returns>A task that completes when the offer went out.</returns>
+    public Task SendAsync(IReadOnlyList<string> paths) => paths.Count > 0 ? _transfers.SendAsync(paths) : Task.CompletedTask;
+
     // The command stays busy (button disabled) while the button says the phone is ringing, so it is not pressed twice.
     [RelayCommand]
     private async Task RingAsync()
@@ -378,6 +397,10 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
         StatusText = PhoneStatusText.State(status, _localization, _connection.IsOff);
         BatteryText = PhoneStatusText.Battery(status, _localization);
         BatteryFill = (status.BatteryPercent ?? 0) * 0.17;
+        AboutText = PhoneStatusText.About(status);
+        var (used, total) = PhoneStatusText.Storage(status);
+        StorageText = total > 0 ? _localization.Format("Home_Storage", used, total) : string.Empty;
+        StorageFill = total > 0 ? 100d * used / total : 0;
         BluetoothOn = status.BluetoothConnected;
         WifiOn = status.WifiConnected;
         WifiText = _localization.GetString(!status.WifiConnected ? "Chip_WifiOff" : status.OverVpn ? "Chip_Vpn" : "Chip_WifiOn");
@@ -462,7 +485,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     {
         var now = DateTime.Now;
         ClockText = now.ToString("HH:mm", CultureInfo.CurrentUICulture);
-        DateText = now.ToString(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr" ? "d MMMM dddd" : "ddd, MMMM d", CultureInfo.CurrentUICulture);
+        DateText = now.ToString(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr" ? "d MMMM dddd" : $"ddd, {CultureInfo.CurrentUICulture.DateTimeFormat.MonthDayPattern}", CultureInfo.CurrentUICulture);
         UpdatePosition(_media.Current);
     }
 

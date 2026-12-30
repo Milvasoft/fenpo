@@ -846,7 +846,7 @@
     <value>See all</value>
   </data>
   <data name="HomeTitle.Text" xml:space="preserve">
-    <value>My phone</value>
+    <value>Overview</value>
   </data>
   <data name="Hotspot_Connected" xml:space="preserve">
     <value>On the hotspot</value>
@@ -1116,7 +1116,7 @@
     <value>Files and photos</value>
   </data>
   <data name="Nav_Home.Content" xml:space="preserve">
-    <value>My phone</value>
+    <value>Overview</value>
   </data>
   <data name="Nav_Messages.Content" xml:space="preserve">
     <value>Messages</value>
@@ -1934,6 +1934,54 @@
   <data name="Home_OffHint.Text" xml:space="preserve">
     <value>Your phone stays disconnected from this PC until you choose “Connect”. It also connects again when Fenpo restarts.</value>
   </data>
+  <data name="Home_Edit.Content" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Home_Edit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Edit the cards of the overview</value>
+  </data>
+  <data name="Home_Storage" xml:space="preserve">
+    <value>{0} of {1} GB used</value>
+  </data>
+  <data name="Home_Shortcuts.Text" xml:space="preserve">
+    <value>Shortcuts</value>
+  </data>
+  <data name="Home_ShortcutsEdit.Content" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Home_ShortcutsNote.Text" xml:space="preserve">
+    <value>A button you turn off is hidden; the arrows move it.</value>
+  </data>
+  <data name="Home_PhoneControls.Text" xml:space="preserve">
+    <value>Phone sound and screen</value>
+  </data>
+  <data name="Home_PhoneControlsAll.Content" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Home_Copied.Text" xml:space="preserve">
+    <value>Copied last</value>
+  </data>
+  <data name="Home_CopiedAll.Content" xml:space="preserve">
+    <value>See all</value>
+  </data>
+  <data name="Home_NothingCopied.Text" xml:space="preserve">
+    <value>What you copy on the phone or the PC stays here.</value>
+  </data>
+  <data name="Home_CopyAgain.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Copy again</value>
+  </data>
+  <data name="Home_CopyAgain.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Copy again</value>
+  </data>
+  <data name="Home_Drop.Text" xml:space="preserve">
+    <value>Send to the phone</value>
+  </data>
+  <data name="Home_DropPick.Content" xml:space="preserve">
+    <value>Choose files</value>
+  </data>
+  <data name="Home_DropHint.Text" xml:space="preserve">
+    <value>Drop files here</value>
+  </data>
   <data name="Pair_Back.Content" xml:space="preserve">
     <value>Back</value>
   </data>
@@ -2480,6 +2528,12 @@
   <data name="News_Pad.Text" xml:space="preserve">
     <value>Make your phone a game controller, a microphone or a second screen</value>
   </data>
+  <data name="News_Overview.Text" xml:space="preserve">
+    <value>New “Overview”: shortcuts, phone settings and what you copied, on one page</value>
+  </data>
+  <data name="News_Languages.Text" xml:space="preserve">
+    <value>Six new languages: German, Spanish, French, Italian, Portuguese and Russian</value>
+  </data>
   <data name="History_Keep.Text" xml:space="preserve">
     <value>Keep notifications for 7 days</value>
   </data>
@@ -2736,7 +2790,7 @@
     <value>Home page cards</value>
   </data>
   <data name="Layout_CardsHint.Text" xml:space="preserve">
-    <value>Which ones show on “My phone”, and in what order</value>
+    <value>Which ones show on “Overview”, and in what order</value>
   </data>
   <data name="Layout_CardsEdit.Content" xml:space="preserve">
     <value>Edit</value>
@@ -2745,7 +2799,7 @@
     <value>Edit the home page cards</value>
   </data>
   <data name="Layout_CardsNote.Text" xml:space="preserve">
-    <value>The phone's card always comes first. The first card here is on the left, the others are on the right.</value>
+    <value>The phone's card is always on top. The others fill two columns in this order.</value>
   </data>
   <data name="Layout_Media" xml:space="preserve">
     <value>Now playing</value>
@@ -3378,5 +3432,38 @@ The screen may go black for a moment. You can remove the driver on this page.</v
   </data>
   <data name="PadKeys_Key_Right" xml:space="preserve">
     <value>Right arrow</value>
+  </data>
+  <data name="Shortcut_PhoneSound" xml:space="preserve">
+    <value>Phone sound here</value>
+  </data>
+  <data name="Shortcut_PcSound" xml:space="preserve">
+    <value>Sound on the phone</value>
+  </data>
+  <data name="Shortcut_Microphone" xml:space="preserve">
+    <value>Phone as microphone</value>
+  </data>
+  <data name="Shortcut_Photo" xml:space="preserve">
+    <value>Take a photo</value>
+  </data>
+  <data name="Shortcut_Scan" xml:space="preserve">
+    <value>Scan a document</value>
+  </data>
+  <data name="Shortcut_Call" xml:space="preserve">
+    <value>Call somebody</value>
+  </data>
+  <data name="Shortcut_Note" xml:space="preserve">
+    <value>Write a note</value>
+  </data>
+  <data name="Shortcut_Share" xml:space="preserve">
+    <value>Share with a QR code</value>
+  </data>
+  <data name="Shortcut_PcScreen" xml:space="preserve">
+    <value>Let the phone see my screen</value>
+  </data>
+  <data name="Shortcut_On" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="Shortcut_Off" xml:space="preserve">
+    <value>Off</value>
   </data>
 </root>

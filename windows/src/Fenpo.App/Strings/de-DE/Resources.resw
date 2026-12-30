@@ -1,0 +1,3469 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Action_Camera.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Braucht Fenpo auf dem Handy</value>
+  </data>
+  <data name="Action_CameraText.Text" xml:space="preserve">
+    <value>Als Kamera nutzen</value>
+  </data>
+  <data name="Action_Hotspot.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Mit dem Hotspot des Handys verbinden; Name und Passwort kommen von Fenpo auf dem Handy</value>
+  </data>
+  <data name="Action_HotspotText.Text" xml:space="preserve">
+    <value>Mit Hotspot verbinden</value>
+  </data>
+  <data name="Action_Mirror.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Funktioniert mit Fenpo auf einem Android-Handy</value>
+  </data>
+  <data name="Action_MirrorText.Text" xml:space="preserve">
+    <value>Bildschirm spiegeln</value>
+  </data>
+  <data name="Action_Ring.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Funktioniert mit Fenpo auf dem Handy</value>
+  </data>
+  <data name="Action_Ringing.Text" xml:space="preserve">
+    <value>Das Handy klingelt</value>
+  </data>
+  <data name="Action_RingText.Text" xml:space="preserve">
+    <value>Handy klingeln lassen</value>
+  </data>
+  <data name="Action_SendFile.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Braucht Fenpo auf dem Handy</value>
+  </data>
+  <data name="Action_SendFileText.Text" xml:space="preserve">
+    <value>Datei senden</value>
+  </data>
+  <data name="AnotherCopy_Text" xml:space="preserve">
+    <value>Eine andere Installation von Fenpo läuft. Zwei Kopien würden beide versuchen, sich mit demselben Handy zu verbinden. Beende die andere über den Infobereich und öffne Fenpo dann erneut.</value>
+  </data>
+  <data name="AnotherCopy_Title" xml:space="preserve">
+    <value>Fenpo läuft bereits</value>
+  </data>
+  <data name="AppDescription" xml:space="preserve">
+    <value>Dein Handy und Windows, am selben Tisch.</value>
+  </data>
+  <data name="AppPair_AudioSettings.Content" xml:space="preserve">
+    <value>Bluetooth-Einstellungen öffnen</value>
+  </data>
+  <data name="AppPair_AudioText.Text" xml:space="preserve">
+    <value>Nach dem Koppeln über Bluetooth kann Android Musik und Anrufe an den PC senden. Wenn du das nicht willst, schalte unter Einstellungen &gt; Bluetooth und Geräte &gt; dein Handy „Audio“ aus.</value>
+  </data>
+  <data name="AppPair_AudioTitle.Text" xml:space="preserve">
+    <value>Der Ton des Handys kann auf diesem PC landen.</value>
+  </data>
+  <data name="AppPair_Finish.Content" xml:space="preserve">
+    <value>Fertig</value>
+  </data>
+  <data name="AppPair_NoNetworkText.Text" xml:space="preserve">
+    <value>Verbinde diesen PC mit demselben Wi‑Fi wie das Handy, dann erscheint der Code.</value>
+  </data>
+  <data name="AppPair_NoNetworkTitle.Text" xml:space="preserve">
+    <value>Dieser PC ist mit keinem Netzwerk verbunden</value>
+  </data>
+  <data name="Battery_Percent" xml:space="preserve">
+    <value>{0} %</value>
+  </data>
+  <data name="Calls_Incoming" xml:space="preserve">
+    <value>Eingehender Anruf</value>
+  </data>
+  <data name="Calls_Missed" xml:space="preserve">
+    <value>Verpasster Anruf</value>
+  </data>
+  <data name="Calls_Recent.Text" xml:space="preserve">
+    <value>Letzte Anrufe</value>
+  </data>
+  <data name="Calls_EmptyNote.Title" xml:space="preserve">
+    <value>Noch keine Anrufe</value>
+  </data>
+  <data name="Calls_EmptyNote.Text" xml:space="preserve">
+    <value>Wenn dein Handy klingelt, erscheint der Anrufer oben auf dem Bildschirm, und du kannst annehmen oder ablehnen. Anrufe, die bei geöffnetem Fenpo eingehen, stehen hier.</value>
+  </data>
+  <data name="Calls_Here.Text" xml:space="preserve">
+    <value>Anrufe an diesem PC führen</value>
+  </data>
+  <data name="Calls_HereToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Anrufe an diesem PC führen</value>
+  </data>
+  <data name="Calls_HereOff" xml:space="preserve">
+    <value>Schalte es ein, um Anrufer über die Lautsprecher dieses PCs zu hören und in sein Mikrofon zu sprechen. Ist es aus, erscheint ein Anruf trotzdem oben auf dem Bildschirm und läuft auf dem Handy weiter.</value>
+  </data>
+  <data name="Calls_HereNotOffered" xml:space="preserve">
+    <value>Hier nicht verfügbar: Dafür braucht es Windows 11 und die GitHub-Version von Fenpo.</value>
+  </data>
+  <data name="Calls_HereNoPhone" xml:space="preserve">
+    <value>Das Handy ist nicht für Ton gekoppelt. Entferne es in den Bluetooth-Einstellungen von Windows und füge es erneut hinzu.</value>
+  </data>
+  <data name="Calls_HereNoMicrophone" xml:space="preserve">
+    <value>Dieser PC hat kein Mikrofon, deshalb bleiben Anrufe auf dem Handy. Sobald du eines anschließt, geht es von selbst los.</value>
+  </data>
+  <data name="Calls_HereTakenElsewhere" xml:space="preserve">
+    <value>Windows hat Fenpo die Anrufe nicht übergeben. Ist dieses Handy mit Smartphone-Link verknüpft, hebe die Verknüpfung dort auf und versuche es erneut.</value>
+  </data>
+  <data name="Calls_HereWaiting" xml:space="preserve">
+    <value>Warten auf das Handy. Ist Bluetooth an und das Handy in der Nähe, verbindet es sich gleich. Wenn nicht, entferne das Handy in den Bluetooth-Einstellungen und füge es erneut hinzu.</value>
+  </data>
+  <data name="Calls_HereReady" xml:space="preserve">
+    <value>Bereit. Anrufe annehmen und Nummern wählen kannst du direkt hier.</value>
+  </data>
+  <data name="Calls_Retry.Content" xml:space="preserve">
+    <value>Erneut versuchen</value>
+  </data>
+  <data name="Calls_Bluetooth.Content" xml:space="preserve">
+    <value>Bluetooth-Einstellungen</value>
+  </data>
+  <data name="Calls_SoundHere" xml:space="preserve">
+    <value>Ton auf diesem PC</value>
+  </data>
+  <data name="Calls_SoundOnPhone" xml:space="preserve">
+    <value>Ton auf dem Handy</value>
+  </data>
+  <data name="Calls_Held" xml:space="preserve">
+    <value>Gehalten</value>
+  </data>
+  <data name="Calls_ToPhone" xml:space="preserve">
+    <value>Aufs Handy holen</value>
+  </data>
+  <data name="Calls_ToPc" xml:space="preserve">
+    <value>An den PC holen</value>
+  </data>
+  <data name="Calls_Mute" xml:space="preserve">
+    <value>Stumm</value>
+  </data>
+  <data name="Calls_Unmute" xml:space="preserve">
+    <value>Stumm aus</value>
+  </data>
+  <data name="Calls_Answer.Content" xml:space="preserve">
+    <value>Annehmen</value>
+  </data>
+  <data name="Calls_Decline.Content" xml:space="preserve">
+    <value>Ablehnen</value>
+  </data>
+  <data name="Calls_Keys.Content" xml:space="preserve">
+    <value>Tastenfeld</value>
+  </data>
+  <data name="Calls_End.Content" xml:space="preserve">
+    <value>Auflegen</value>
+  </data>
+  <data name="Calls_Unknown" xml:space="preserve">
+    <value>Unbekannte Nummer</value>
+  </data>
+  <data name="CallsTitle.Text" xml:space="preserve">
+    <value>Anrufe</value>
+  </data>
+  <data name="Camera_Apps.Text" xml:space="preserve">
+    <value>Fenpo Kamera in Apps</value>
+  </data>
+  <data name="Camera_Failed" xml:space="preserve">
+    <value>Die Kamera ging nicht auf. Schließe andere Apps, die sie nutzen, und versuche es erneut.</value>
+  </data>
+  <data name="Camera_Hint.Text" xml:space="preserve">
+    <value>Die Vorschau zeigt die Kamera des Handys. Ist Fenpo Kamera installiert, erscheint sie in Teams, Zoom, Meet und OBS als normale Webcam. Lass Fenpo auf dem Handy offen; am besten steht es quer in einer Halterung.</value>
+  </data>
+  <data name="Camera_Mirror.Text" xml:space="preserve">
+    <value>Bild spiegeln</value>
+  </data>
+  <data name="Camera_MirrorHint.Text" xml:space="preserve">
+    <value>Dreht das Bild seitenverkehrt, wie im Spiegel. Gilt sofort, in der Vorschau und in Apps, die Fenpo Kamera nutzen.</value>
+  </data>
+  <data name="Camera_MirrorToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Bild spiegeln</value>
+  </data>
+  <data name="Camera_Idle" xml:space="preserve">
+    <value>Sieh dir hier die Kamera des Handys an.</value>
+  </data>
+  <data name="Camera_InUseBadge.Text" xml:space="preserve">
+    <value>Von einer App genutzt</value>
+  </data>
+  <data name="Camera_Lens.Text" xml:space="preserve">
+    <value>Objektiv</value>
+  </data>
+  <data name="Camera_LensFront.Content" xml:space="preserve">
+    <value>Vorne</value>
+  </data>
+  <data name="Camera_LensUltraWide.Content" xml:space="preserve">
+    <value>Ultraweit</value>
+  </data>
+  <data name="Camera_LensWide.Content" xml:space="preserve">
+    <value>Weitwinkel</value>
+  </data>
+  <data name="Camera_NeedsApp.Message" xml:space="preserve">
+    <value>Öffne die App, um das Handy als Kamera zu nutzen.</value>
+  </data>
+  <data name="Camera_NotOffered" xml:space="preserve">
+    <value>Fenpo auf dem Handy gibt seine Kamera nicht frei. Aktualisiere Fenpo auf dem Handy und lass es offen.</value>
+  </data>
+  <data name="Camera_Remove.Content" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="Camera_Starting" xml:space="preserve">
+    <value>Kamera wird geöffnet…</value>
+  </data>
+  <data name="Camera_StartPreview.Content" xml:space="preserve">
+    <value>Vorschau starten</value>
+  </data>
+  <data name="Camera_StopPreview.Content" xml:space="preserve">
+    <value>Stopp</value>
+  </data>
+  <data name="Camera_WaitingTap" xml:space="preserve">
+    <value>Tippe auf dem Handy auf die Fenpo-Benachrichtigung „Kamera starten“.</value>
+  </data>
+  <data name="Camera_Zoom.Text" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="Camera_ZoomSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="Camera_Light.Text" xml:space="preserve">
+    <value>Handylicht</value>
+  </data>
+  <data name="Camera_LightToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Handylicht</value>
+  </data>
+  <data name="CameraTitle.Text" xml:space="preserve">
+    <value>Kamera</value>
+  </data>
+  <data name="Chip_Bluetooth.Text" xml:space="preserve">
+    <value>Bluetooth</value>
+  </data>
+  <data name="Chip_UsbOff" xml:space="preserve">
+    <value>Kein USB</value>
+  </data>
+  <data name="Chip_UsbOn" xml:space="preserve">
+    <value>USB verbunden</value>
+  </data>
+  <data name="Chip_WifiOff" xml:space="preserve">
+    <value>Keine Wi‑Fi-Verbindung</value>
+  </data>
+  <data name="Chip_WifiOn" xml:space="preserve">
+    <value>Gleiches Wi‑Fi</value>
+  </data>
+  <data name="Chip_Vpn" xml:space="preserve">
+    <value>Über VPN</value>
+  </data>
+  <data name="Clipboard_Copy.Text" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="Clipboard_FromPc" xml:space="preserve">
+    <value>Von diesem PC, ans Handy gesendet</value>
+  </data>
+  <data name="Clipboard_FromPhone" xml:space="preserve">
+    <value>Vom Handy, {0}</value>
+  </data>
+  <data name="Clipboard_History.Text" xml:space="preserve">
+    <value>Kürzlich kopiert</value>
+  </data>
+  <data name="Clipboard_NeedsApp.Message" xml:space="preserve">
+    <value>Die geteilte Zwischenablage funktioniert über Fenpo auf dem Handy.</value>
+  </data>
+  <data name="Clipboard_Share.Text" xml:space="preserve">
+    <value>Alles Kopierte ans Handy senden</value>
+  </data>
+  <data name="Clipboard_ShareHint.Text" xml:space="preserve">
+    <value>Um vom Handy zu senden, nutze die Zwischenablage-Taste von Fenpo: auf dem iPhone über das Kontrollzentrum oder „Auf Rückseite tippen“, auf Android über die Kachel in den Schnelleinstellungen.</value>
+  </data>
+  <data name="Clipboard_ShareToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Geteilte Zwischenablage</value>
+  </data>
+  <data name="Clipboard_EmptyNote.Title" xml:space="preserve">
+    <value>Noch nichts kopiert</value>
+  </data>
+  <data name="Clipboard_EmptyNote.Text" xml:space="preserve">
+    <value>Kopiere etwas auf dem PC und füge es auf dem Handy ein. Um vom Handy zu senden, nutze dort die Zwischenablage-Taste in Fenpo. Text, den Passwortmanager als geheim markieren, wird nicht gesendet.</value>
+  </data>
+  <data name="ClipboardTitle.Text" xml:space="preserve">
+    <value>Zwischenablage</value>
+  </data>
+  <data name="Control_Active" xml:space="preserve">
+    <value>Tastatur und Maus am Handy · Zurück mit Strg+Alt+I</value>
+  </data>
+  <data name="Control_Connecting" xml:space="preserve">
+    <value>Verbindung zum Handy wird hergestellt… Auf dem iPhone muss AssistiveTouch für den Zeiger an sein · Abbrechen mit Strg+Alt+I</value>
+  </data>
+  <data name="Control_SoundHeader.Text" xml:space="preserve">
+    <value>Ton</value>
+  </data>
+  <data name="Control_SoundOnPhone.Text" xml:space="preserve">
+    <value>PC-Ton auf dem Handy abspielen</value>
+  </data>
+  <data name="Control_SoundOnPhoneHint" xml:space="preserve">
+    <value>Höre, was der PC abspielt, über das Handy oder angeschlossene Kopfhörer.</value>
+  </data>
+  <data name="Control_Quiet.Text" xml:space="preserve">
+    <value>PC-Lautsprecher solange stumm</value>
+  </data>
+  <data name="Control_QuietHint.Text" xml:space="preserve">
+    <value>Der PC wird leise, solange das Handy abspielt, und bekommt danach seine Lautstärke zurück.</value>
+  </data>
+  <data name="Control_SoundOnPc.Text" xml:space="preserve">
+    <value>Handyton auf dem PC abspielen</value>
+  </data>
+  <data name="Control_SoundOnPcHint" xml:space="preserve">
+    <value>Höre Videos und Musik vom Handy über die PC-Lautsprecher. Das Handy fragt jedes Mal; Anrufe sind nicht dabei.</value>
+  </data>
+  <data name="Control_SoundPlays" xml:space="preserve">
+    <value>Wird gerade abgespielt.</value>
+  </data>
+  <data name="Control_SoundWaits" xml:space="preserve">
+    <value>Warten auf das Handy. Wenn es etwas fragt, erlaube es dort.</value>
+  </data>
+  <data name="Control_SoundFailed" xml:space="preserve">
+    <value>Der Ton ist nicht gestartet. Prüfe, ob beide im selben Wi‑Fi sind, und versuche es erneut.</value>
+  </data>
+  <data name="Control_NotOnIphone" xml:space="preserve">
+    <value>Das iPhone erlaubt Apps das nicht; es funktioniert mit Android-Handys.</value>
+  </data>
+  <data name="Control_OldPhoneApp" xml:space="preserve">
+    <value>Fenpo auf dem Handy kann das noch nicht. Aktualisiere die App auf dem Handy.</value>
+  </data>
+  <data name="Control_PhoneAway" xml:space="preserve">
+    <value>Erscheint hier, sobald das Handy verbunden ist.</value>
+  </data>
+  <data name="Control_ScreenHeader.Text" xml:space="preserve">
+    <value>Der PC-Bildschirm</value>
+  </data>
+  <data name="Control_Screen.Text" xml:space="preserve">
+    <value>Handy darf meinen Bildschirm sehen</value>
+  </data>
+  <data name="Control_ScreenHint.Text" xml:space="preserve">
+    <value>Ist das an, sieht dein gekoppeltes Handy den Bildschirm und bedient ihn per Touch. Solange jemand zusieht, bleibt oben eine Leiste. Bei gesperrtem PC wird nichts angezeigt.</value>
+  </data>
+  <data name="Control_Watching" xml:space="preserve">
+    <value>{0} sieht diesen Bildschirm</value>
+  </data>
+  <data name="Control_StopWatching.Content" xml:space="preserve">
+    <value>Stopp</value>
+  </data>
+  <data name="Control_PointHeader.Text" xml:space="preserve">
+    <value>Maus und Tastatur</value>
+  </data>
+  <data name="Control_Point.Text" xml:space="preserve">
+    <value>Wo liegt das Handy neben dem PC?</value>
+  </data>
+  <data name="Control_PointHint" xml:space="preserve">
+    <value>Schiebe die Maus über diesen Rand hinaus, dann geht sie samt Tastatur aufs Handy. Strg⁠+⁠Alt⁠+⁠Esc holt sie zurück.</value>
+  </data>
+  <data name="Control_Side_None.Content" xml:space="preserve">
+    <value>Aus</value>
+  </data>
+  <data name="Control_Side_Left.Content" xml:space="preserve">
+    <value>Links daneben</value>
+  </data>
+  <data name="Control_Side_Right.Content" xml:space="preserve">
+    <value>Rechts daneben</value>
+  </data>
+  <data name="Control_Go.Content" xml:space="preserve">
+    <value>Jetzt aufs Handy wechseln</value>
+  </data>
+  <data name="Control_MouseOnPhone" xml:space="preserve">
+    <value>Maus und Tastatur sind am Handy · Zurückholen mit Strg+Alt+Esc</value>
+  </data>
+  <data name="Control_PhoneHeader.Text" xml:space="preserve">
+    <value>Einstellungen des Handys</value>
+  </data>
+  <data name="Control_Brightness.Text" xml:space="preserve">
+    <value>Bildschirmhelligkeit</value>
+  </data>
+  <data name="Control_BrightnessPermission" xml:space="preserve">
+    <value>Erlaube Fenpo auf dem Handy zuerst, Systemeinstellungen zu ändern.</value>
+  </data>
+  <data name="Control_BrightnessAuto.Text" xml:space="preserve">
+    <value>Handy regelt die Helligkeit</value>
+  </data>
+  <data name="Control_BrightnessAutoHint.Text" xml:space="preserve">
+    <value>Je nach Umgebungslicht.</value>
+  </data>
+  <data name="Control_Ring.Text" xml:space="preserve">
+    <value>Klingeltonlautstärke</value>
+  </data>
+  <data name="Control_RingHint.Text" xml:space="preserve">
+    <value>Anrufe und Benachrichtigungen.</value>
+  </data>
+  <data name="Control_Alarm.Text" xml:space="preserve">
+    <value>Weckerlautstärke</value>
+  </data>
+  <data name="Control_AlarmHint.Text" xml:space="preserve">
+    <value>Gilt auch, wenn das Handy stumm ist.</value>
+  </data>
+  <data name="Control_RingMode.Text" xml:space="preserve">
+    <value>Wenn das Handy klingelt</value>
+  </data>
+  <data name="Control_RingModeHint" xml:space="preserve">
+    <value>Vor einem Meeting stummschalten, ohne es in die Hand zu nehmen.</value>
+  </data>
+  <data name="Control_SilentPermission" xml:space="preserve">
+    <value>Zum Stummschalten erlaube Fenpo auf dem Handy den Zugriff auf „Bitte nicht stören“.</value>
+  </data>
+  <data name="Control_RingMode_Sound.Content" xml:space="preserve">
+    <value>Klingeln</value>
+  </data>
+  <data name="Control_RingMode_Vibrate.Content" xml:space="preserve">
+    <value>Vibrieren</value>
+  </data>
+  <data name="Control_RingMode_Silent.Content" xml:space="preserve">
+    <value>Stumm bleiben</value>
+  </data>
+  <data name="Control_SoundOnPhoneToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>PC-Ton auf dem Handy abspielen</value>
+  </data>
+  <data name="Control_QuietToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>PC-Lautsprecher stummschalten</value>
+  </data>
+  <data name="Control_SoundOnPcToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Handyton auf dem PC abspielen</value>
+  </data>
+  <data name="Control_ScreenToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Handy darf meinen Bildschirm sehen</value>
+  </data>
+  <data name="Control_SideBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Wo das Handy liegt</value>
+  </data>
+  <data name="Control_BrightnessSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Helligkeit des Handys</value>
+  </data>
+  <data name="Control_BrightnessAutoToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Handy regelt die Helligkeit</value>
+  </data>
+  <data name="Control_RingSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Klingeltonlautstärke</value>
+  </data>
+  <data name="Control_AlarmSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Weckerlautstärke</value>
+  </data>
+  <data name="Control_RingModeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Wenn das Handy klingelt</value>
+  </data>
+  <data name="Control_Mic.Text" xml:space="preserve">
+    <value>Handy als Mikrofon nutzen</value>
+  </data>
+  <data name="Control_MicToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Handy als Mikrofon nutzen</value>
+  </data>
+  <data name="Control_MicHint" xml:space="preserve">
+    <value>Sprich in Meetings, Spielen und Aufnahmen über das Mikrofon des Handys.</value>
+  </data>
+  <data name="Control_MicNeedsCable" xml:space="preserve">
+    <value>Dafür braucht es ein kostenloses virtuelles Audiokabel, das einmal auf dem PC installiert wird. Drücke danach auf „Erneut suchen“.</value>
+  </data>
+  <data name="Control_MicNoCable" xml:space="preserve">
+    <value>Das Handy hört zu, aber es gibt kein virtuelles Audiokabel, das den Ton weiterleitet. Installiere eines und schalte dies dann aus und wieder ein.</value>
+  </data>
+  <data name="Control_MicOn" xml:space="preserve">
+    <value>An. Wähle im Programm, in dem du sprichst, „{0}“ als Mikrofon.</value>
+  </data>
+  <data name="Control_MicMuted" xml:space="preserve">
+    <value>Am Handy stummgeschaltet.</value>
+  </data>
+  <data name="Control_MicWaits" xml:space="preserve">
+    <value>Warten auf das Handy. Wenn es nach einer Berechtigung fragt, erlaube sie.</value>
+  </data>
+  <data name="Control_MicFailed" xml:space="preserve">
+    <value>Das Mikrofon des Handys ist nicht gestartet. Öffne Fenpo auf dem Handy und versuche es erneut.</value>
+  </data>
+  <data name="Control_GetCable.Content" xml:space="preserve">
+    <value>VB-Cable holen</value>
+  </data>
+  <data name="Control_LookForCable.Content" xml:space="preserve">
+    <value>Erneut suchen</value>
+  </data>
+  <data name="Control_OwnScreen.Text" xml:space="preserve">
+    <value>Handy als zweiten Bildschirm nutzen</value>
+  </data>
+  <data name="Control_OwnScreenOff" xml:space="preserve">
+    <value>Fügt dem PC einen zusätzlichen Bildschirm hinzu, der auf dem Handy erscheint. Dafür wird einmal ein Treiber installiert.</value>
+  </data>
+  <data name="Control_OwnScreenReady" xml:space="preserve">
+    <value>Bereit. Wähle auf dem Handy dort, wo Fenpo den PC-Bildschirm zeigt, „Zweiter Bildschirm“.</value>
+  </data>
+  <data name="Control_OwnScreenOn" xml:space="preserve">
+    <value>Das Handy ist jetzt ein zweiter Bildschirm. Zieh Fenster über den rechten Rand des Desktops dorthin.</value>
+  </data>
+  <data name="Control_OwnScreenNotAllowed" xml:space="preserve">
+    <value>Installiert. Erlaube oben den Bildschirm auf dem Handy, um es zu nutzen.</value>
+  </data>
+  <data name="Control_OwnScreenSetUp" xml:space="preserve">
+    <value>Einrichten</value>
+  </data>
+  <data name="Control_OwnScreenRemove" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="Control_PadHeader.Text" xml:space="preserve">
+    <value>Gamecontroller</value>
+  </data>
+  <data name="Control_Pad.Text" xml:space="preserve">
+    <value>Handy als Gamecontroller nutzen</value>
+  </data>
+  <data name="Control_PadReady" xml:space="preserve">
+    <value>Öffne den Gamecontroller in Fenpo auf dem Handy und wechsle dann zu deinem Spiel.</value>
+  </data>
+  <data name="Control_PadNotAllowed" xml:space="preserve">
+    <value>Dafür musst du dem Handy erlauben, Maus und Tastatur an diesem PC zu nutzen.</value>
+  </data>
+  <data name="Control_PadIsController" xml:space="preserve">
+    <value>Das Handy ist jetzt ein Gamecontroller. Spiele erkennen es als Xbox-Controller.</value>
+  </data>
+  <data name="Control_PadIsKeys" xml:space="preserve">
+    <value>Das Handy ist jetzt ein Gamecontroller. Seine Tasten drücken Tastaturtasten, der rechte Stick bewegt die Maus.</value>
+  </data>
+  <data name="Control_PadStop.Content" xml:space="preserve">
+    <value>Beenden</value>
+  </data>
+  <data name="Control_PadHow.Text" xml:space="preserve">
+    <value>So sehen es Spiele</value>
+  </data>
+  <data name="Control_PadHowBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>So sehen es Spiele</value>
+  </data>
+  <data name="Control_PadHow_Controller.Content" xml:space="preserve">
+    <value>Xbox-Controller</value>
+  </data>
+  <data name="Control_PadHow_Keys.Content" xml:space="preserve">
+    <value>Tastatur und Maus</value>
+  </data>
+  <data name="Control_PadHowController" xml:space="preserve">
+    <value>Funktioniert in jedem Spiel mit Controller-Unterstützung, und das Handy vibriert mit.</value>
+  </data>
+  <data name="Control_PadHowKeys" xml:space="preserve">
+    <value>Für Spiele ohne Controller-Unterstützung. Du kannst die Taste jedes Knopfes ändern.</value>
+  </data>
+  <data name="Control_PadNeedsDriver" xml:space="preserve">
+    <value>Ohne Treiber funktioniert es als Tastatur und Maus. Installiere den Treiber einmal, damit es ein Xbox-Controller wird.</value>
+  </data>
+  <data name="Control_PadDriver.Content" xml:space="preserve">
+    <value>Treiber installieren</value>
+  </data>
+  <data name="Control_PadKeys.Content" xml:space="preserve">
+    <value>Tasten festlegen</value>
+  </data>
+  <data name="Control_PadAllow.Content" xml:space="preserve">
+    <value>Erlauben</value>
+  </data>
+  <data name="Control_IphoneHeader.Text" xml:space="preserve">
+    <value>iPhone-Bildschirm</value>
+  </data>
+  <data name="Control_Iphone.Text" xml:space="preserve">
+    <value>iPhone-Bildschirm hier anzeigen</value>
+  </data>
+  <data name="Control_IphoneToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>iPhone-Bildschirm hier anzeigen</value>
+  </data>
+  <data name="Control_IphoneNone" xml:space="preserve">
+    <value>Der Bildschirm kommt mit Ton, und auf dem Handy ist kein Fenpo nötig. Dafür braucht es ein separates, kostenloses Programm: uxplay-windows. Öffne diese Seite erneut, sobald es installiert ist.</value>
+  </data>
+  <data name="Control_IphoneHint" xml:space="preserve">
+    <value>Schalte es ein und wähle dann auf dem iPhone unter „Bildschirmsynchronisierung“ diesen PC. Beide müssen im selben Wi‑Fi sein.</value>
+  </data>
+  <data name="Control_IphoneOn" xml:space="preserve">
+    <value>Öffne auf dem iPhone das Kontrollzentrum, tippe auf „Bildschirmsynchronisierung“ und wähle „{0}“.</value>
+  </data>
+  <data name="Control_IphoneOnTray" xml:space="preserve">
+    <value>Öffne auf dem iPhone das Kontrollzentrum, tippe auf „Bildschirmsynchronisierung“ und wähle den Namen, der mit „uxplay“ beginnt.</value>
+  </data>
+  <data name="Control_IphoneGet.Content" xml:space="preserve">
+    <value>Programm holen</value>
+  </data>
+  <data name="Control_IphonePick.Content" xml:space="preserve">
+    <value>Programm auswählen</value>
+  </data>
+  <data name="Control_IphoneWrong" xml:space="preserve">
+    <value>Diese Datei ist nicht uxplay. Wähle uxplay-windows.exe oder uxplay.exe.</value>
+  </data>
+  <data name="Files_AndMore" xml:space="preserve">
+    <value>{0} und {1} weitere</value>
+  </data>
+  <data name="Files_Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="Files_Cancelled" xml:space="preserve">
+    <value>Abgebrochen</value>
+  </data>
+  <data name="Files_Declined" xml:space="preserve">
+    <value>Vom Handy abgelehnt</value>
+  </data>
+  <data name="Files_Done" xml:space="preserve">
+    <value>Fertig</value>
+  </data>
+  <data name="Files_DropHint.Text" xml:space="preserve">
+    <value>Oder wähle Dateien auf diesem PC aus.</value>
+  </data>
+  <data name="Files_DropTitle.Text" xml:space="preserve">
+    <value>Dateien hier ablegen, um sie ans Handy zu senden</value>
+  </data>
+  <data name="Files_NeedsApp.Message" xml:space="preserve">
+    <value>Fenpo auf dem Handy ist nicht verbunden. Hier abgelegte Dateien gehen raus, sobald es verbunden ist; dann erscheinen auch die Fotos.</value>
+  </data>
+  <data name="Files_NeedsWifi" xml:space="preserve">
+    <value>Dateien werden über Wi‑Fi übertragen. Verbinde das Handy mit demselben Wi‑Fi wie den PC und öffne Fenpo auf dem Handy.</value>
+  </data>
+  <data name="Files_NoPhotos.Text" xml:space="preserve">
+    <value>Die neuesten Fotos erscheinen hier in einer späteren Version. Sende Fotos vorerst aus Fenpo auf dem Handy.</value>
+  </data>
+  <data name="Files_NotConnected" xml:space="preserve">
+    <value>Fenpo auf dem Handy ist nicht verbunden. Öffne Fenpo auf dem Handy.</value>
+  </data>
+  <data name="Files_NothingToSend" xml:space="preserve">
+    <value>Ordner können nicht gesendet werden. Wähle die Dateien darin aus.</value>
+  </data>
+  <data name="Files_OpenFolder.Content" xml:space="preserve">
+    <value>Ordner öffnen</value>
+  </data>
+  <data name="Files_PhotosDragHint.Text" xml:space="preserve">
+    <value>Zum Kopieren in einen Ordner ziehen</value>
+  </data>
+  <data name="Files_PhotosMore.Content" xml:space="preserve">
+    <value>Mehr anzeigen</value>
+  </data>
+  <data name="Files_PhotosRefresh.Content" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="Files_Pick.Content" xml:space="preserve">
+    <value>Dateien wählen</value>
+  </data>
+  <data name="Files_Received" xml:space="preserve">
+    <value>Vom Handy empfangen, {0}</value>
+  </data>
+  <data name="Files_ReceiveFailed" xml:space="preserve">
+    <value>Nicht empfangen. Sende es erneut vom Handy.</value>
+  </data>
+  <data name="Files_Receiving" xml:space="preserve">
+    <value>Kommt vom Handy, {0} von {1}</value>
+  </data>
+  <data name="Files_RecentPhotos.Text" xml:space="preserve">
+    <value>Neueste Fotos</value>
+  </data>
+  <data name="Files_Retry" xml:space="preserve">
+    <value>Wiederholen</value>
+  </data>
+  <data name="Files_SendFailed" xml:space="preserve">
+    <value>Nicht gesendet. Versuche es erneut, wenn Handy und PC im selben Wi‑Fi sind.</value>
+  </data>
+  <data name="Files_Sending" xml:space="preserve">
+    <value>Geht ans Handy, {0} von {1}</value>
+  </data>
+  <data name="Files_Sent" xml:space="preserve">
+    <value>Ans Handy gesendet, {0}</value>
+  </data>
+  <data name="Files_Show" xml:space="preserve">
+    <value>Anzeigen</value>
+  </data>
+  <data name="Files_Transfers.Text" xml:space="preserve">
+    <value>Übertragungen</value>
+  </data>
+  <data name="Files_Unsupported" xml:space="preserve">
+    <value>Fenpo auf dem Handy nimmt keine Dateien an. Aktualisiere Fenpo auf dem Handy.</value>
+  </data>
+  <data name="Files_WaitingData" xml:space="preserve">
+    <value>Das Handy verbindet sich</value>
+  </data>
+  <data name="Files_WaitingPhone" xml:space="preserve">
+    <value>Warten, bis das Handy annimmt</value>
+  </data>
+  <data name="Files_Queued" xml:space="preserve">
+    <value>Das Handy ist gerade weg. Die Dateien warten und werden von selbst gesendet, sobald es verbunden ist.</value>
+  </data>
+  <data name="Files_WaitsForPhone" xml:space="preserve">
+    <value>Wird gesendet, sobald das Handy verbunden ist</value>
+  </data>
+  <data name="Files_Paused" xml:space="preserve">
+    <value>Verbindung bei {0} von {1} abgebrochen. Es geht dort weiter, sobald das Handy zurück ist.</value>
+  </data>
+  <data name="Files_EmptyNote.Title" xml:space="preserve">
+    <value>Noch keine Übertragungen</value>
+  </data>
+  <data name="Files_EmptyNote.Text" xml:space="preserve">
+    <value>Leg oben Dateien ab oder wähle Fenpo im Teilen-Menü des Handys. Bricht die Verbindung ab, geht die Übertragung an derselben Stelle weiter.</value>
+  </data>
+  <data name="Files_Paste.Content" xml:space="preserve">
+    <value>Kopiertes senden</value>
+  </data>
+  <data name="Files_Paste.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Sendet die im Datei-Explorer kopierten Dateien ans Handy (Strg+V)</value>
+  </data>
+  <data name="Files_NothingCopied" xml:space="preserve">
+    <value>Keine Dateien kopiert. Markiere Dateien im Datei-Explorer, drücke Strg+C und komm hierher zurück.</value>
+  </data>
+  <data name="Files_OnHold" xml:space="preserve">
+    <value>Pausiert, {0} von {1}</value>
+  </data>
+  <data name="Files_First.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Zuerst senden</value>
+  </data>
+  <data name="Files_First.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Zuerst senden</value>
+  </data>
+  <data name="Files_Pause.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Pausieren</value>
+  </data>
+  <data name="Files_Pause.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Pausieren</value>
+  </data>
+  <data name="Files_GoOn.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Fortsetzen</value>
+  </data>
+  <data name="Files_GoOn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Fortsetzen</value>
+  </data>
+  <data name="Files_Share.Text" xml:space="preserve">
+    <value>Per QR-Code teilen</value>
+  </data>
+  <data name="Files_ShareHint.Text" xml:space="preserve">
+    <value>Für ein Handy oder einen PC ohne Fenpo: Wer den Code scannt, kann die Dateien herunterladen und dir auch welche senden.</value>
+  </data>
+  <data name="Files_ShareButton.Content" xml:space="preserve">
+    <value>Teilen</value>
+  </data>
+  <data name="Files_DropBox.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Ablagefeld auf dem Desktop behalten</value>
+  </data>
+  <data name="Files_DropBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Ablagefeld auf dem Desktop behalten</value>
+  </data>
+  <data name="FilesTitle.Text" xml:space="preserve">
+    <value>Dateien und Fotos</value>
+  </data>
+  <data name="Filter_All.Content" xml:space="preserve">
+    <value>Alle</value>
+  </data>
+  <data name="Filter_Calls.Content" xml:space="preserve">
+    <value>Anrufe</value>
+  </data>
+  <data name="Filter_Messages.Content" xml:space="preserve">
+    <value>Nachrichten</value>
+  </data>
+  <data name="Filter_Other.Content" xml:space="preserve">
+    <value>Sonstige</value>
+  </data>
+  <data name="Filter_History.Content" xml:space="preserve">
+    <value>Verlauf</value>
+  </data>
+  <data name="Choose_Button.Content" xml:space="preserve">
+    <value>Handy wählen</value>
+  </data>
+  <data name="Choose_Confirm" xml:space="preserve">
+    <value>Dieses nutzen</value>
+  </data>
+  <data name="Choose_Hint.Text" xml:space="preserve">
+    <value>In Windows ist ein Handy gekoppelt, aber Fenpo ist nicht sicher, ob es ein iPhone ist. Du kannst dein iPhone selbst auswählen.</value>
+  </data>
+  <data name="Choose_Text" xml:space="preserve">
+    <value>In Windows gekoppelte Handys:</value>
+  </data>
+  <data name="Choose_Title" xml:space="preserve">
+    <value>Welches ist dein iPhone?</value>
+  </data>
+  <data name="Repair_Button.Content" xml:space="preserve">
+    <value>Kopplung reparieren</value>
+  </data>
+  <data name="Repair_Confirm" xml:space="preserve">
+    <value>Entfernen und neu koppeln</value>
+  </data>
+  <data name="Repair_Text" xml:space="preserve">
+    <value>1. Öffne auf dem iPhone Einstellungen › Bluetooth, tippe auf (i) neben diesem PC und wähle „Dieses Gerät ignorieren“.
+2. Drücke die Taste unten; Fenpo entfernt die Kopplung auch von diesem PC.
+3. Kopple erneut mit den Schritten auf dem nächsten Bildschirm.</value>
+  </data>
+  <data name="Repair_Title" xml:space="preserve">
+    <value>iPhone-Kopplung reparieren?</value>
+  </data>
+  <data name="Forget_Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="Forget_Confirm" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="Forget_Text" xml:space="preserve">
+    <value>Dieser PC kennt das Handy dann nicht mehr. Um es wieder zu verbinden, scanne den QR-Code mit Fenpo auf dem Handy.</value>
+  </data>
+  <data name="Forget_TextIphone" xml:space="preserve">
+    <value>Dieser PC kennt das iPhone dann nicht mehr, und die Bluetooth-Kopplung in Windows wird auch entfernt. Du musst sie auch auf dem iPhone entfernen: Einstellungen › Bluetooth › (i) neben diesem PC › Dieses Gerät ignorieren. Bleibt nur eine Seite übrig, bricht die Verbindung ständig ab. Zum erneuten Verbinden: Einstellungen › Handy hinzufügen.</value>
+  </data>
+  <data name="Forget_Title" xml:space="preserve">
+    <value>{0} entfernen?</value>
+  </data>
+  <data name="PairApprove_Title" xml:space="preserve">
+    <value>{0} koppeln?</value>
+  </data>
+  <data name="PairFail_CodeExpired" xml:space="preserve">
+    <value>{0} hat einen abgelaufenen Code gescannt.</value>
+  </data>
+  <data name="PairFail_CodeForeign" xml:space="preserve">
+    <value>{0} hat einen Code gescannt, der nicht von diesem PC stammt.</value>
+  </data>
+  <data name="PairFail_CodeUsed" xml:space="preserve">
+    <value>{0} hat einen bereits verwendeten Code gescannt.</value>
+  </data>
+  <data name="PairFail_NoAnswer" xml:space="preserve">
+    <value>{0} wollte koppeln, aber niemand hat an diesem PC geantwortet.</value>
+  </data>
+  <data name="PairFail_OtherKey" xml:space="preserve">
+    <value>{0} ist hier schon als {1} gekoppelt, aber Fenpo wurde dort neu eingerichtet. Ist das dein Handy, entferne die alte Kopplung und scanne dann den neuen Code.</value>
+  </data>
+  <data name="PairFail_Refused" xml:space="preserve">
+    <value>Du hast {0} abgelehnt.</value>
+  </data>
+  <data name="Home_Files.Content" xml:space="preserve">
+    <value>Dateien</value>
+  </data>
+  <data name="Home_NoNotifications.Text" xml:space="preserve">
+    <value>Noch keine Benachrichtigungen</value>
+  </data>
+  <data name="Home_NoPhone" xml:space="preserve">
+    <value>Kein Handy verbunden</value>
+  </data>
+  <data name="Home_NothingPlaying.Text" xml:space="preserve">
+    <value>Keine Wiedergabe</value>
+  </data>
+  <data name="Home_NothingPlayingHint.Text" xml:space="preserve">
+    <value>Erscheint, wenn auf dem Handy Musik startet</value>
+  </data>
+  <data name="Home_NoTransfers.Text" xml:space="preserve">
+    <value>Noch keine Übertragungen</value>
+  </data>
+  <data name="Home_PairButton.Content" xml:space="preserve">
+    <value>Handy verbinden</value>
+  </data>
+  <data name="Home_PairHint.Text" xml:space="preserve">
+    <value>Einmal koppeln, dann verbindet sich Fenpo, sobald das Handy in der Nähe ist.</value>
+  </data>
+  <data name="Home_RecentNotifications.Text" xml:space="preserve">
+    <value>Neueste Benachrichtigungen</value>
+  </data>
+  <data name="Home_RecentTransfers.Text" xml:space="preserve">
+    <value>Letzte Übertragungen</value>
+  </data>
+  <data name="Home_SeeAll.Content" xml:space="preserve">
+    <value>Alle ansehen</value>
+  </data>
+  <data name="HomeTitle.Text" xml:space="preserve">
+    <value>Übersicht</value>
+  </data>
+  <data name="Hotspot_Connected" xml:space="preserve">
+    <value>Im Hotspot</value>
+  </data>
+  <data name="Hotspot_Failed" xml:space="preserve">
+    <value>Verbindung zum Hotspot fehlgeschlagen. Prüfe, ob das in Fenpo auf dem Handy gespeicherte Passwort zum Hotspot passt.</value>
+  </data>
+  <data name="Hotspot_Join" xml:space="preserve">
+    <value>Mit Hotspot verbinden</value>
+  </data>
+  <data name="Hotspot_Joining" xml:space="preserve">
+    <value>Verbindung zum Hotspot…</value>
+  </data>
+  <data name="Hotspot_NotFound" xml:space="preserve">
+    <value>Der Hotspot ist nicht aufgetaucht. Schalte ihn auf dem Handy ein (auf dem iPhone: Einstellungen › Persönlicher Hotspot › Zugriff für alle erlauben) und versuche es erneut.</value>
+  </data>
+  <data name="Hotspot_NotSetUp" xml:space="preserve">
+    <value>Auf dem Handy sind kein Hotspot-Name und -Passwort gespeichert. Trage sie einmal ein: auf dem iPhone in Fenpo › Einstellungen › Persönlicher Hotspot, auf Android in Fenpo › Einstellungen › Hotspot. Versuche es dann erneut.</value>
+  </data>
+  <data name="Island_Answer.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Annehmen</value>
+  </data>
+  <data name="Island_Answer.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Annehmen</value>
+  </data>
+  <data name="Island_CallOnPhone" xml:space="preserve">
+    <value>Der Anruf läuft auf dem Handy weiter</value>
+  </data>
+  <data name="Island_CallOnPhoneWith" xml:space="preserve">
+    <value>{0} · Anruf läuft auf dem Handy weiter</value>
+  </data>
+  <data name="Island_Decline.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Ablehnen</value>
+  </data>
+  <data name="Island_Decline.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Ablehnen</value>
+  </data>
+  <data name="Island_CallHere" xml:space="preserve">
+    <value>Annehmen, um am PC zu sprechen</value>
+  </data>
+  <data name="Island_CallHereWith" xml:space="preserve">
+    <value>{0} · am PC sprechen</value>
+  </data>
+  <data name="Island_Calling" xml:space="preserve">
+    <value>Wird angerufen…</value>
+  </data>
+  <data name="Language_System" xml:space="preserve">
+    <value>Systemsprache ({0})</value>
+  </data>
+  <data name="LanguageCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sprache</value>
+  </data>
+  <data name="LanguageRestart_Later.Content" xml:space="preserve">
+    <value>Später</value>
+  </data>
+  <data name="LanguageRestart_Message" xml:space="preserve">
+    <value>Fenpo wechselt nach einem Neustart zu {0}.</value>
+  </data>
+  <data name="LanguageRestart_Now.Content" xml:space="preserve">
+    <value>Jetzt neu starten</value>
+  </data>
+  <data name="LanguageRestart_Title.Text" xml:space="preserve">
+    <value>Die Sprache wird geändert.</value>
+  </data>
+  <data name="LocalSend_Accept" xml:space="preserve">
+    <value>Annehmen</value>
+  </data>
+  <data name="LocalSend_AskText" xml:space="preserve">
+    <value>{0}, {1}. Mit LocalSend, in den Ordner für empfangene Dateien</value>
+  </data>
+  <data name="LocalSend_AskTitle" xml:space="preserve">
+    <value>{0} möchte dir Dateien senden</value>
+  </data>
+  <data name="LocalSend_Decline" xml:space="preserve">
+    <value>Ablehnen</value>
+  </data>
+  <data name="LocalSend_Files" xml:space="preserve">
+    <value>{0} Dateien</value>
+  </data>
+  <data name="LocalSend_From" xml:space="preserve">
+    <value>Von {0} mit LocalSend</value>
+  </data>
+  <data name="Media_Next.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Weiter</value>
+  </data>
+  <data name="Media_PlayPause.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Wiedergabe oder Pause</value>
+  </data>
+  <data name="Media_Previous.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="Media_VolumeDown.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Handy leiser stellen</value>
+  </data>
+  <data name="Media_VolumeUp.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Handy lauter stellen</value>
+  </data>
+  <data name="Messages_ConnectingText" xml:space="preserve">
+    <value>Die Nachrichtenliste wird vom Handy abgerufen.</value>
+  </data>
+  <data name="Messages_ConnectingTitle" xml:space="preserve">
+    <value>Verbindung zu Nachrichten</value>
+  </data>
+  <data name="Messages_Draft.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Nachricht</value>
+  </data>
+  <data name="Messages_Draft.PlaceholderText" xml:space="preserve">
+    <value>Nachricht schreiben</value>
+  </data>
+  <data name="Messages_FindingNumber" xml:space="preserve">
+    <value>Die Nummer für die Antwort wird vom Handy geholt.</value>
+  </data>
+  <data name="Messages_HistoryNote.Text" xml:space="preserve">
+    <value>Vom Handy gesendete Nachrichten erscheinen hier vielleicht nicht; aus Fenpo gesendete schon.</value>
+  </data>
+  <data name="Messages_New.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Neue Nachricht</value>
+  </data>
+  <data name="Messages_New.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Neue Nachricht</value>
+  </data>
+  <data name="Messages_NewCancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="Messages_NewNumber" xml:space="preserve">
+    <value>Telefonnummer</value>
+  </data>
+  <data name="Messages_NewSend" xml:space="preserve">
+    <value>Senden</value>
+  </data>
+  <data name="Messages_NewText" xml:space="preserve">
+    <value>Nachricht</value>
+  </data>
+  <data name="Messages_NewTitle" xml:space="preserve">
+    <value>Neue Nachricht</value>
+  </data>
+  <data name="Messages_NoReply" xml:space="preserve">
+    <value>Diesem Absender kann nicht geantwortet werden.</value>
+  </data>
+  <data name="Messages_PermissionText" xml:space="preserve">
+    <value>Auf dem iPhone: Einstellungen &gt; Bluetooth &gt; (i) neben diesem PC, „Mitteilungen anzeigen“ einschalten; falls es schon an ist, Bluetooth aus- und wieder einschalten. Auf Android: den Zugriff auf Nachrichten erlauben, wenn das Handy fragt. Fenpo versucht es in ein paar Sekunden erneut.</value>
+  </data>
+  <data name="Messages_PermissionTitle" xml:space="preserve">
+    <value>Das Handy erlaubt keine Nachrichten</value>
+  </data>
+  <data name="Messages_PickConversation.Text" xml:space="preserve">
+    <value>Wähle links eine Unterhaltung</value>
+  </data>
+  <data name="Messages_Refresh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="Messages_Refresh.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="Messages_Send.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Senden</value>
+  </data>
+  <data name="Messages_Send.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Senden</value>
+  </data>
+  <data name="Messages_SendFailed" xml:space="preserve">
+    <value>Nicht gesendet. Versuche es erneut, wenn das Handy in der Nähe und entsperrt ist.</value>
+  </data>
+  <data name="Messages_Sms" xml:space="preserve">
+    <value>SMS</value>
+  </data>
+  <data name="Messages_TodayAt" xml:space="preserve">
+    <value>Heute {0}</value>
+  </data>
+  <data name="Messages_UnavailableText" xml:space="preserve">
+    <value>Nachrichten erscheinen, solange das Handy in der Nähe und per Bluetooth verbunden ist.</value>
+  </data>
+  <data name="Messages_UnavailableTitle" xml:space="preserve">
+    <value>Handy nicht verbunden</value>
+  </data>
+  <data name="Messages_YesterdayAt" xml:space="preserve">
+    <value>Gestern {0}</value>
+  </data>
+  <data name="Messages_EmptyNote.Title" xml:space="preserve">
+    <value>Noch keine Nachrichten</value>
+  </data>
+  <data name="Messages_EmptyNote.Text" xml:space="preserve">
+    <value>Die neuesten Nachrichten deines Handys erscheinen hier. Mit der Taste „Neue Nachricht“ links schreibst du an eine Nummer.</value>
+  </data>
+  <data name="Messages_TabSms.Content" xml:space="preserve">
+    <value>SMS</value>
+  </data>
+  <data name="Messages_TabChats.Content" xml:space="preserve">
+    <value>Chats</value>
+  </data>
+  <data name="MessagesTitle.Text" xml:space="preserve">
+    <value>Nachrichten</value>
+  </data>
+  <data name="Mirror_Back.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="Mirror_Back.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="Mirror_Control.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Tastatur und Maus des PCs ans iPhone geben (Strg+Alt+I)</value>
+  </data>
+  <data name="Mirror_ControlText.Text" xml:space="preserve">
+    <value>Tastatur und Maus</value>
+  </data>
+  <data name="Mirror_Failed" xml:space="preserve">
+    <value>Spiegeln nicht gestartet. Starte erneut, während Fenpo auf dem Handy offen ist.</value>
+  </data>
+  <data name="Mirror_Home.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Startbildschirm</value>
+  </data>
+  <data name="Mirror_Home.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Startbildschirm</value>
+  </data>
+  <data name="Mirror_Locked" xml:space="preserve">
+    <value>Das Handy wurde gesperrt. Entsperre es und starte erneut.</value>
+  </data>
+  <data name="Mirror_NoControl.Message" xml:space="preserve">
+    <value>Um das Handy von hier aus zu steuern, aktiviere auf dem Handy Einstellungen &gt; Bedienungshilfen &gt; Fenpo.</value>
+  </data>
+  <data name="Mirror_Notifications.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Benachrichtigungen</value>
+  </data>
+  <data name="Mirror_Notifications.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Benachrichtigungen</value>
+  </data>
+  <data name="Mirror_Recents.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Letzte Apps</value>
+  </data>
+  <data name="Mirror_Recents.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Letzte Apps</value>
+  </data>
+  <data name="Mirror_Restart.Content" xml:space="preserve">
+    <value>Erneut starten</value>
+  </data>
+  <data name="Mirror_Stop.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Spiegeln beenden</value>
+  </data>
+  <data name="Mirror_Stop.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Spiegeln beenden</value>
+  </data>
+  <data name="Mirror_Stopped" xml:space="preserve">
+    <value>Spiegeln beendet.</value>
+  </data>
+  <data name="Mirror_Title" xml:space="preserve">
+    <value>Handybildschirm</value>
+  </data>
+  <data name="Mirror_Type.PlaceholderText" xml:space="preserve">
+    <value>Aufs Handy tippen, Enter sendet</value>
+  </data>
+  <data name="Mirror_WaitingConsent" xml:space="preserve">
+    <value>Erlaube auf dem Handy die Bildschirmfreigabe.</value>
+  </data>
+  <data name="Mirror_WaitingIphone" xml:space="preserve">
+    <value>Tippe auf dem iPhone auf Fenpo › PC › Bildschirm am PC zeigen oder starte die Bildschirmübertragung im Kontrollzentrum.</value>
+  </data>
+  <data name="Nav_Calls.Content" xml:space="preserve">
+    <value>Anrufe</value>
+  </data>
+  <data name="Nav_Camera.Content" xml:space="preserve">
+    <value>Kamera</value>
+  </data>
+  <data name="Nav_Clipboard.Content" xml:space="preserve">
+    <value>Zwischenablage</value>
+  </data>
+  <data name="Nav_Files.Content" xml:space="preserve">
+    <value>Dateien und Fotos</value>
+  </data>
+  <data name="Nav_Home.Content" xml:space="preserve">
+    <value>Übersicht</value>
+  </data>
+  <data name="Nav_Messages.Content" xml:space="preserve">
+    <value>Nachrichten</value>
+  </data>
+  <data name="Nav_Notifications.Content" xml:space="preserve">
+    <value>Benachrichtigungen</value>
+  </data>
+  <data name="Nav_Settings.Content" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="Nav_Control.Content" xml:space="preserve">
+    <value>Steuerung</value>
+  </data>
+  <data name="Nav_Notes.Content" xml:space="preserve">
+    <value>Notizen</value>
+  </data>
+  <data name="Nav_Activity.Content" xml:space="preserve">
+    <value>Aktivität</value>
+  </data>
+  <data name="NeedsApp_Connect.Content" xml:space="preserve">
+    <value>Mit Fenpo auf dem Handy verbinden</value>
+  </data>
+  <data name="NeedsApp_Title.Text" xml:space="preserve">
+    <value>Braucht Fenpo auf dem Handy.</value>
+  </data>
+  <data name="Notification_ContentHidden" xml:space="preserve">
+    <value>Auf dem Handy verborgen. Entsperre das Handy, um es zu sehen.</value>
+  </data>
+  <data name="Notification_Dismiss" xml:space="preserve">
+    <value>Verwerfen</value>
+  </data>
+  <data name="Notification_DismissButton.Content" xml:space="preserve">
+    <value>Verwerfen</value>
+  </data>
+  <data name="Notification_ReplyHint" xml:space="preserve">
+    <value>Antwort eingeben</value>
+  </data>
+  <data name="Notification_CopyCode" xml:space="preserve">
+    <value>Code kopieren: {0}</value>
+  </data>
+  <data name="Notification_CopiedCode" xml:space="preserve">
+    <value>Kopiert: {0}</value>
+  </data>
+  <data name="Notification_CopyHiddenCode" xml:space="preserve">
+    <value>Code kopieren</value>
+  </data>
+  <data name="Notification_CopyCodeButton.Content" xml:space="preserve">
+    <value>Code kopieren</value>
+  </data>
+  <data name="Notification_HiddenText" xml:space="preserve">
+    <value>Neue Benachrichtigung</value>
+  </data>
+  <data name="Notification_ReplyFailed" xml:space="preserve">
+    <value>Deine Antwort wurde nicht gesendet</value>
+  </data>
+  <data name="Notification_ReplyAgain" xml:space="preserve">
+    <value>Erneut senden</value>
+  </data>
+  <data name="Notification_CopyReply" xml:space="preserve">
+    <value>Antwort kopieren</value>
+  </data>
+  <data name="Notifications_ClearAll.Content" xml:space="preserve">
+    <value>Alle löschen</value>
+  </data>
+  <data name="Notifications_Count" xml:space="preserve">
+    <value>{0} Benachrichtigungen</value>
+  </data>
+  <data name="Notifications_Footnote.Text" xml:space="preserve">
+    <value>Auf dem iPhone lässt sich Apps wie WhatsApp von hier nicht antworten; iOS erlaubt das nicht. SMS und iMessage kannst du auf der Seite „Nachrichten“ beantworten.</value>
+  </data>
+  <data name="Notifications_Refused.Message" xml:space="preserve">
+    <value>Deshalb kommen keine Benachrichtigungen und Anrufe an. Öffne auf dem iPhone Einstellungen › Bluetooth, tippe auf (i) neben diesem PC und aktiviere „Systemmitteilungen teilen“. Fenpo verbindet sich in wenigen Sekunden von selbst neu.</value>
+  </data>
+  <data name="Notifications_Refused.Title" xml:space="preserve">
+    <value>Das iPhone teilt keine Mitteilungen mit diesem PC</value>
+  </data>
+  <data name="Notifications_EmptyNote.Title" xml:space="preserve">
+    <value>Keine Benachrichtigungen</value>
+  </data>
+  <data name="Notifications_EmptyNote.Text" xml:space="preserve">
+    <value>Die Benachrichtigungen deines Handys sammeln sich hier nach Apps, und du kannst sie hier verwerfen. Bei Android kannst du auch antworten; gib Fenpo dafür auf dem Handy den Benachrichtigungszugriff.</value>
+  </data>
+  <data name="Notifications_One" xml:space="preserve">
+    <value>1 Benachrichtigung</value>
+  </data>
+  <data name="NotificationsTitle.Text" xml:space="preserve">
+    <value>Benachrichtigungen</value>
+  </data>
+  <data name="Pair_BrokenText.Text" xml:space="preserve">
+    <value>Das iPhone akzeptiert die Kopplung mit diesem PC nicht mehr. Sie muss auf beiden Seiten entfernt und neu eingerichtet werden.</value>
+  </data>
+  <data name="Pair_BrokenTitle.Text" xml:space="preserve">
+    <value>Die Kopplung scheint defekt zu sein.</value>
+  </data>
+  <data name="Pair_Later.Content" xml:space="preserve">
+    <value>Später erledigen</value>
+  </data>
+  <data name="Pair_OpenSettings.Content" xml:space="preserve">
+    <value>Bluetooth-Einstellungen öffnen</value>
+  </data>
+  <data name="Phone_SwitchTo" xml:space="preserve">
+    <value>Zu {0} wechseln</value>
+  </data>
+  <data name="Photos_Denied" xml:space="preserve">
+    <value>Fenpo kommt nicht an die Fotos auf dem Handy. Erlaube Fenpo den Fotozugriff in den Einstellungen des Handys.</value>
+  </data>
+  <data name="Photos_Empty" xml:space="preserve">
+    <value>Auf dem Handy sind keine Fotos.</value>
+  </data>
+  <data name="Photos_FetchFailed" xml:space="preserve">
+    <value>Das Foto konnte nicht vom Handy kopiert werden. Prüfe, ob das Handy im Wi‑Fi ist, und versuche es erneut.</value>
+  </data>
+  <data name="Photos_Limited" xml:space="preserve">
+    <value>Es erscheinen nur die Fotos, die du auf dem Handy für Fenpo ausgewählt hast.</value>
+  </data>
+  <data name="Photos_NeedsWifi" xml:space="preserve">
+    <value>Fotos kommen über Wi‑Fi. Verbinde das Handy mit demselben Wi‑Fi wie diesen PC.</value>
+  </data>
+  <data name="Photos_NoAnswer" xml:space="preserve">
+    <value>Das Handy hat nicht geantwortet. Öffne Fenpo auf dem Handy und drücke dann auf „Aktualisieren“.</value>
+  </data>
+  <data name="Photos_NotConnected" xml:space="preserve">
+    <value>Fenpo auf dem Handy ist nicht verbunden. Fotos erscheinen hier, sobald das Handy verbunden ist.</value>
+  </data>
+  <data name="Photos_Unsupported" xml:space="preserve">
+    <value>Fenpo auf dem Handy teilt seine Fotos nicht. Aktualisiere Fenpo auf dem Handy und aktiviere in dessen Einstellungen die Fotofreigabe.</value>
+  </data>
+  <data name="Photos_AllAlbums" xml:space="preserve">
+    <value>Alle Fotos</value>
+  </data>
+  <data name="Photos_Album" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Photos_NothingFound" xml:space="preserve">
+    <value>Nichts passt zu dieser Auswahl.</value>
+  </data>
+  <data name="Photos_AlbumBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Album</value>
+  </data>
+  <data name="Photos_KindBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Art</value>
+  </data>
+  <data name="Photos_KindAll.Content" xml:space="preserve">
+    <value>Alles</value>
+  </data>
+  <data name="Photos_KindPhotos.Content" xml:space="preserve">
+    <value>Fotos</value>
+  </data>
+  <data name="Photos_KindVideos.Content" xml:space="preserve">
+    <value>Videos</value>
+  </data>
+  <data name="Photos_SearchBox.PlaceholderText" xml:space="preserve">
+    <value>Dateinamen suchen</value>
+  </data>
+  <data name="Photos_SearchBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Dateinamen suchen</value>
+  </data>
+  <data name="Ring_PcStop" xml:space="preserve">
+    <value>Stopp</value>
+  </data>
+  <data name="Ring_PcText" xml:space="preserve">
+    <value>Es klingelt, damit du den PC findest.</value>
+  </data>
+  <data name="Ring_PcTitle" xml:space="preserve">
+    <value>{0} lässt diesen PC klingeln</value>
+  </data>
+  <data name="Search.PlaceholderText" xml:space="preserve">
+    <value>In Fenpo suchen</value>
+  </data>
+  <data name="Search_Nothing" xml:space="preserve">
+    <value>Nichts gefunden</value>
+  </data>
+  <data name="Settings_AddPhone.Text" xml:space="preserve">
+    <value>Handy hinzufügen</value>
+  </data>
+  <data name="Settings_AddPhoneButton.Content" xml:space="preserve">
+    <value>Handy hinzufügen</value>
+  </data>
+  <data name="Settings_AddPhoneHint.Text" xml:space="preserve">
+    <value>Ein weiteres Handy koppeln oder Fenpo auf dem Handy per QR-Code neu verbinden</value>
+  </data>
+  <data name="Settings_AppearanceHeader.Text" xml:space="preserve">
+    <value>Darstellung und Sprache</value>
+  </data>
+  <data name="Settings_CallRing.Text" xml:space="preserve">
+    <value>Bei Anrufen auch am PC klingeln</value>
+  </data>
+  <data name="Settings_CallRingHint.Text" xml:space="preserve">
+    <value>Während das Handy klingelt, spielt der PC den Windows-Anrufton</value>
+  </data>
+  <data name="Settings_CallRingToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Bei Anrufen auch am PC klingeln</value>
+  </data>
+  <data name="Settings_Calls.Text" xml:space="preserve">
+    <value>Eingehende Anrufe oben auf dem Bildschirm zeigen</value>
+  </data>
+  <data name="Settings_CallsHint.Text" xml:space="preserve">
+    <value>Annehmen und Ablehnen wirken auf dem Handy</value>
+  </data>
+  <data name="Settings_CallsToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Eingehende Anrufe anzeigen</value>
+  </data>
+  <data name="Settings_ChangeFolder.Content" xml:space="preserve">
+    <value>Ändern</value>
+  </data>
+  <data name="Settings_Choose.Text" xml:space="preserve">
+    <value>Auswahl des iPhones</value>
+  </data>
+  <data name="Settings_ChooseHint.Text" xml:space="preserve">
+    <value>Wähle es aus, wenn mehrere Handys gekoppelt sind oder dein iPhone nicht erkannt wurde</value>
+  </data>
+  <data name="Settings_Repair.Text" xml:space="preserve">
+    <value>Die iPhone-Kopplung ist defekt</value>
+  </data>
+  <data name="Settings_RepairHint.Text" xml:space="preserve">
+    <value>Das iPhone akzeptiert die Kopplung mit diesem PC nicht mehr; entferne sie auf beiden Seiten und kopple neu</value>
+  </data>
+  <data name="Settings_Clipboard.Text" xml:space="preserve">
+    <value>Geteilte Zwischenablage</value>
+  </data>
+  <data name="Settings_ClipboardToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Geteilte Zwischenablage</value>
+  </data>
+  <data name="Settings_ConnectApp.Content" xml:space="preserve">
+    <value>Per QR-Code verbinden</value>
+  </data>
+  <data name="Settings_DeviceHeader.Text" xml:space="preserve">
+    <value>Gerät</value>
+  </data>
+  <data name="Settings_DeviceModelState" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="Settings_FeaturesHeader.Text" xml:space="preserve">
+    <value>Funktionen</value>
+  </data>
+  <data name="Settings_Focus.Text" xml:space="preserve">
+    <value>Fokus synchronisieren</value>
+  </data>
+  <data name="Settings_FocusHint.Text" xml:space="preserve">
+    <value>Fenpo-Benachrichtigungen sind still, solange „Nicht stören“ aktiv ist</value>
+  </data>
+  <data name="Settings_FocusToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Fokus synchronisieren</value>
+  </data>
+  <data name="Settings_ForgetPhone.Content" xml:space="preserve">
+    <value>Kopplung entfernen</value>
+  </data>
+  <data name="Settings_IncomingFiles.Text" xml:space="preserve">
+    <value>Empfangene Dateien</value>
+  </data>
+  <data name="Settings_InUse" xml:space="preserve">
+    <value>In Verwendung · {0}</value>
+  </data>
+  <data name="Settings_Language.Text" xml:space="preserve">
+    <value>Sprache</value>
+  </data>
+  <data name="Settings_LanguageHint.Text" xml:space="preserve">
+    <value>Auch Benachrichtigungen, das Infobereich-Panel und die Insel verwenden sie</value>
+  </data>
+  <data name="Settings_ManagePairing.Content" xml:space="preserve">
+    <value>Bluetooth-Einstellungen</value>
+  </data>
+  <data name="Settings_Media.Text" xml:space="preserve">
+    <value>Mediensteuerung</value>
+  </data>
+  <data name="Settings_MediaHint.Text" xml:space="preserve">
+    <value>Die Medientasten der Tastatur steuern das Handy</value>
+  </data>
+  <data name="Settings_MediaToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Mediensteuerung</value>
+  </data>
+  <data name="Settings_PcInput.Text" xml:space="preserve">
+    <value>Tastatur und Maus vom Handy annehmen</value>
+  </data>
+  <data name="Settings_PcInputHint.Text" xml:space="preserve">
+    <value>Das Handy kann den Zeiger bewegen und auf diesem PC tippen.</value>
+  </data>
+  <data name="Settings_PcInputToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Tastatur und Maus vom Handy annehmen</value>
+  </data>
+  <data name="Settings_NoDevice" xml:space="preserve">
+    <value>Kein gekoppeltes Handy</value>
+  </data>
+  <data name="Settings_NoDeviceHint" xml:space="preserve">
+    <value>Einmal koppeln, dann verbindet sich Fenpo von selbst</value>
+  </data>
+  <data name="Settings_Notifications.Text" xml:space="preserve">
+    <value>Benachrichtigungen anzeigen</value>
+  </data>
+  <data name="Settings_NotificationsHint.Text" xml:space="preserve">
+    <value>Handy-Benachrichtigungen kommen als Windows-Benachrichtigungen an</value>
+  </data>
+  <data name="Settings_NotificationsToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Benachrichtigungen anzeigen</value>
+  </data>
+  <data name="Settings_Pair.Content" xml:space="preserve">
+    <value>Koppeln</value>
+  </data>
+  <data name="Settings_ProximityHeader.Text" xml:space="preserve">
+    <value>Nähe und Fokus</value>
+  </data>
+  <data name="Settings_ProximityLock.Text" xml:space="preserve">
+    <value>PC sperren, wenn sich das Handy entfernt</value>
+  </data>
+  <data name="Settings_ProximityLockHint.Text" xml:space="preserve">
+    <value>Etwa 3 Meter, 30 Sekunden</value>
+  </data>
+  <data name="Settings_ProximityLockToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Näherungssperre</value>
+  </data>
+  <data name="Settings_SharingHeader.Text" xml:space="preserve">
+    <value>Teilen mit dem Handy</value>
+  </data>
+  <data name="Settings_Startup.Text" xml:space="preserve">
+    <value>Mit Windows starten</value>
+  </data>
+  <data name="Settings_StartupHint" xml:space="preserve">
+    <value>Fenpo wartet im Infobereich und verbindet sich, wenn das Handy in der Nähe ist</value>
+  </data>
+  <data name="Settings_StartupHintDisabledByUser" xml:space="preserve">
+    <value>Im Task-Manager deaktiviert; aktiviere es unter „Autostart-Apps“</value>
+  </data>
+  <data name="Settings_StartupHintPolicy" xml:space="preserve">
+    <value>Deine Organisation verwaltet diese Einstellung</value>
+  </data>
+  <data name="Settings_StartupToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Mit Windows starten</value>
+  </data>
+  <data name="Settings_Theme.Text" xml:space="preserve">
+    <value>Design</value>
+  </data>
+  <data name="Settings_ThemeHint.Text" xml:space="preserve">
+    <value>Bei „System“ folgt es der Windows-Einstellung für Hell oder Dunkel</value>
+  </data>
+  <data name="Settings_UsePhone.Content" xml:space="preserve">
+    <value>Dieses Handy nutzen</value>
+  </data>
+  <data name="SettingsTitle.Text" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="Sharing_AddFolder.Content" xml:space="preserve">
+    <value>Ordner hinzufügen</value>
+  </data>
+  <data name="Sharing_Folders.Text" xml:space="preserve">
+    <value>Mit dem Handy geteilte Ordner</value>
+  </data>
+  <data name="Sharing_FoldersHint.Text" xml:space="preserve">
+    <value>Sie erscheinen in der Dateien-App des iPhones und in der Dateiauswahl von Android. Andere Ordner sind nicht erreichbar.</value>
+  </data>
+  <data name="Sharing_LocalSend.Text" xml:space="preserve">
+    <value>Für LocalSend sichtbar</value>
+  </data>
+  <data name="Sharing_LocalSendHint.Text" xml:space="preserve">
+    <value>Geräte mit LocalSend sehen diesen PC und können ihm Dateien senden; bei jeder Übertragung wird vorher gefragt</value>
+  </data>
+  <data name="Sharing_LocalSendToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Für LocalSend sichtbar</value>
+  </data>
+  <data name="Sharing_NoApps.Text" xml:space="preserve">
+    <value>Noch hat keine App eine Benachrichtigung angezeigt. Sobald eine App auf diesem PC eine zeigt, erscheint sie hier.</value>
+  </data>
+  <data name="Sharing_NoFolders.Text" xml:space="preserve">
+    <value>Noch kein Ordner geteilt.</value>
+  </data>
+  <data name="Sharing_NotificationsDenied" xml:space="preserve">
+    <value>Windows lässt Fenpo keine Benachrichtigungen lesen. Erlaube Fenpo unter Einstellungen › Datenschutz und Sicherheit › Benachrichtigungen und schalte dies dann wieder ein.</value>
+  </data>
+  <data name="Sharing_PcNotifications.Text" xml:space="preserve">
+    <value>PC-Benachrichtigungen ans Handy senden</value>
+  </data>
+  <data name="Sharing_PcNotificationsHint.Text" xml:space="preserve">
+    <value>Benachrichtigungen der gewählten Apps erscheinen auch auf dem Handy</value>
+  </data>
+  <data name="Sharing_PcNotificationsToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>PC-Benachrichtigungen ans Handy senden</value>
+  </data>
+  <data name="Sharing_PickApps.Content" xml:space="preserve">
+    <value>Apps wählen</value>
+  </data>
+  <data name="Sharing_PickAppsTitle.Text" xml:space="preserve">
+    <value>Apps, deren Benachrichtigungen ans Handy gehen</value>
+  </data>
+  <data name="Sharing_RemoveFolder.Content" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="Sharing_Vpn.Text" xml:space="preserve">
+    <value>Von überall verbinden (Tailscale, VPN)</value>
+  </data>
+  <data name="Sharing_VpnHint.Text" xml:space="preserve">
+    <value>Mit Tailscale oder deinem eigenen VPN hier und auf dem Handy verbindet sich das Handy auch aus anderen Netzwerken. Fenpo hat keinen Server; der Datenverkehr läuft über dein VPN.</value>
+  </data>
+  <data name="Sharing_VpnOn" xml:space="preserve">
+    <value>{0} ist an. Das Handy lernt die Adresse, wenn es sich einmal im selben Wi‑Fi wie dieser PC verbindet.</value>
+  </data>
+  <data name="Sharing_VpnNone" xml:space="preserve">
+    <value>Auf diesem PC läuft kein VPN.</value>
+  </data>
+  <data name="Sharing_VpnGet.Content" xml:space="preserve">
+    <value>Tailscale holen</value>
+  </data>
+  <data name="Sharing_VpnToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Von überall verbinden</value>
+  </data>
+  <data name="Sharing_NotificationsHeld.Content" xml:space="preserve">
+    <value>In Abwesenheit Eingegangenes nachsenden, wenn das Handy zurück ist</value>
+  </data>
+  <data name="Shell_SendToPhone" xml:space="preserve">
+    <value>Mit Fenpo ans Handy senden</value>
+  </data>
+  <data name="Size_Bytes" xml:space="preserve">
+    <value>{0} B</value>
+  </data>
+  <data name="Size_GB" xml:space="preserve">
+    <value>{0} GB</value>
+  </data>
+  <data name="Size_KB" xml:space="preserve">
+    <value>{0} KB</value>
+  </data>
+  <data name="Size_MB" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="Status_BrokenBond" xml:space="preserve">
+    <value>Kopplung defekt, neu koppeln</value>
+  </data>
+  <data name="Status_Connected" xml:space="preserve">
+    <value>Verbunden</value>
+  </data>
+  <data name="Status_Connecting" xml:space="preserve">
+    <value>Verbindet</value>
+  </data>
+  <data name="Status_Disconnected" xml:space="preserve">
+    <value>Nicht verbunden</value>
+  </data>
+  <data name="Status_NotPaired" xml:space="preserve">
+    <value>Kein gekoppeltes Handy</value>
+  </data>
+  <data name="Status_Unstable" xml:space="preserve">
+    <value>Instabile Verbindung, neuer Versuch</value>
+  </data>
+  <data name="Status_Paused" xml:space="preserve">
+    <value>Du hast getrennt</value>
+  </data>
+  <data name="Theme_Dark.Content" xml:space="preserve">
+    <value>Dunkel</value>
+  </data>
+  <data name="Theme_Light.Content" xml:space="preserve">
+    <value>Hell</value>
+  </data>
+  <data name="Theme_System.Content" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="Time_Minutes" xml:space="preserve">
+    <value>{0} Min.</value>
+  </data>
+  <data name="Time_Now" xml:space="preserve">
+    <value>jetzt</value>
+  </data>
+  <data name="Time_Yesterday" xml:space="preserve">
+    <value>Gestern</value>
+  </data>
+  <data name="Toast_FileReceived" xml:space="preserve">
+    <value>{0} ist angekommen</value>
+  </data>
+  <data name="Toast_FilesReceived" xml:space="preserve">
+    <value>{0} Dateien sind angekommen</value>
+  </data>
+  <data name="Toast_ShowFile" xml:space="preserve">
+    <value>Anzeigen</value>
+  </data>
+  <data name="Tray_Clipboard.Text" xml:space="preserve">
+    <value>Zwischenablage</value>
+  </data>
+  <data name="Tray_Focus.Text" xml:space="preserve">
+    <value>Fokus</value>
+  </data>
+  <data name="Tray_Hotspot.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Mit dem Hotspot des Handys verbinden</value>
+  </data>
+  <data name="Tray_HotspotText.Text" xml:space="preserve">
+    <value>Hotspot</value>
+  </data>
+  <data name="Tray_LinksBluetooth" xml:space="preserve">
+    <value>Bluetooth</value>
+  </data>
+  <data name="Tray_LinksBluetoothUsb" xml:space="preserve">
+    <value>Bluetooth und USB</value>
+  </data>
+  <data name="Tray_LinksBluetoothWifi" xml:space="preserve">
+    <value>Bluetooth und Wi‑Fi</value>
+  </data>
+  <data name="Tray_MenuOpen" xml:space="preserve">
+    <value>Fenpo öffnen</value>
+  </data>
+  <data name="Tray_MenuQuit" xml:space="preserve">
+    <value>Beenden</value>
+  </data>
+  <data name="Tray_Notifications.Text" xml:space="preserve">
+    <value>Benachrichtigungen</value>
+  </data>
+  <data name="Tray_Open.Content" xml:space="preserve">
+    <value>Fenpo öffnen</value>
+  </data>
+  <data name="Tray_ProximityLock.Text" xml:space="preserve">
+    <value>Näherungssperre</value>
+  </data>
+  <data name="Tray_Ring.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Funktioniert mit Fenpo auf dem Handy</value>
+  </data>
+  <data name="Tray_Ringing.Text" xml:space="preserve">
+    <value>Klingelt</value>
+  </data>
+  <data name="Tray_RingText.Text" xml:space="preserve">
+    <value>Klingeln</value>
+  </data>
+  <data name="Tray_Settings.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="Tray_Settings.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="Tray_Summary" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="Tray_LinksVpn" xml:space="preserve">
+    <value>Über VPN</value>
+  </data>
+  <data name="Tray_Connect" xml:space="preserve">
+    <value>Verbinden</value>
+  </data>
+  <data name="Tray_Disconnect" xml:space="preserve">
+    <value>Trennen</value>
+  </data>
+  <data name="VirtualCamera_Failed" xml:space="preserve">
+    <value>Die Installation wurde nicht abgeschlossen. Bestätige als Administrator und versuche es erneut.</value>
+  </data>
+  <data name="VirtualCamera_Install" xml:space="preserve">
+    <value>Fenpo Kamera installieren</value>
+  </data>
+  <data name="VirtualCamera_Installed" xml:space="preserve">
+    <value>Wähle Fenpo Kamera in den Kameraeinstellungen der App. Die Handykamera startet von selbst, wenn die App sie öffnet.</value>
+  </data>
+  <data name="VirtualCamera_InUse" xml:space="preserve">
+    <value>Eine App nutzt Fenpo Kamera. Das Bild kommt von der Kamera des Handys.</value>
+  </data>
+  <data name="VirtualCamera_NeedsUpdate" xml:space="preserve">
+    <value>Es gibt eine neuere Fenpo Kamera. Drücke auf „Aktualisieren“; Windows fragt nach Administratorrechten.</value>
+  </data>
+  <data name="VirtualCamera_NeedsWindows11" xml:space="preserve">
+    <value>Um die Handykamera in Teams, Zoom, Meet und OBS auszuwählen, braucht es Windows 11. Die Vorschau funktioniert auch auf diesem PC.</value>
+  </data>
+  <data name="VirtualCamera_NotInstalled" xml:space="preserve">
+    <value>Installiere Fenpo Kamera, um die Handykamera in Teams, Zoom, Meet und OBS auszuwählen. Windows fragt einmal nach Administratorrechten.</value>
+  </data>
+  <data name="VirtualCamera_Update" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="Check_Title.Text" xml:space="preserve">
+    <value>Verbindungsprüfung</value>
+  </data>
+  <data name="Check_Again.Content" xml:space="preserve">
+    <value>Erneut prüfen</value>
+  </data>
+  <data name="Check_CopyReport.Content" xml:space="preserve">
+    <value>Bericht kopieren</value>
+  </data>
+  <data name="Check_Copied.Text" xml:space="preserve">
+    <value>Kopiert</value>
+  </data>
+  <data name="Check_ReportHint.Text" xml:space="preserve">
+    <value>Der Bericht enthält nur Zustände: keine Nachrichten, Benachrichtigungen, Telefonnummern, Namen oder Netzwerkadressen.</value>
+  </data>
+  <data name="Check_Open.Content" xml:space="preserve">
+    <value>Verbindung prüfen</value>
+  </data>
+  <data name="Check_LastGood" xml:space="preserve">
+    <value>Zuletzt funktioniert: {0}</value>
+  </data>
+  <data name="Check_FirewallNotChanged" xml:space="preserve">
+    <value>Die Firewall wurde nicht geändert. Wurde die Administratorfreigabe nicht erteilt, kannst du es erneut versuchen.</value>
+  </data>
+  <data name="Check_FixFailed" xml:space="preserve">
+    <value>Das hat nicht geklappt. Du kannst es selbst in den Windows-Einstellungen erledigen.</value>
+  </data>
+  <data name="Check_Storage" xml:space="preserve">
+    <value>Eigene Dateien von Fenpo</value>
+  </data>
+  <data name="Check_Network" xml:space="preserve">
+    <value>Netzwerk</value>
+  </data>
+  <data name="Check_Firewall" xml:space="preserve">
+    <value>Firewall</value>
+  </data>
+  <data name="Check_Bluetooth" xml:space="preserve">
+    <value>Bluetooth an diesem PC</value>
+  </data>
+  <data name="Check_PhoneLink" xml:space="preserve">
+    <value>Smartphone-Link</value>
+  </data>
+  <data name="Check_PhoneBluetooth" xml:space="preserve">
+    <value>Bluetooth-Verbindung des iPhones</value>
+  </data>
+  <data name="Check_PhoneApp" xml:space="preserve">
+    <value>Fenpo auf dem Handy</value>
+  </data>
+  <data name="Check_Notifications" xml:space="preserve">
+    <value>Benachrichtigungen</value>
+  </data>
+  <data name="Check_Messages" xml:space="preserve">
+    <value>Nachrichten</value>
+  </data>
+  <data name="Check_Version" xml:space="preserve">
+    <value>Fenpo-Versionen</value>
+  </data>
+  <data name="Check_Lead.Text" xml:space="preserve">
+    <value>Jeder Schritt auf dem Weg zu deinem Handy wird geprüft, und der hakende wird angezeigt.</value>
+  </data>
+  <data name="CheckVerdict_NoPhone" xml:space="preserve">
+    <value>Kein gekoppeltes Handy</value>
+  </data>
+  <data name="CheckVerdict_NoPhoneText" xml:space="preserve">
+    <value>Unten siehst du, ob dieser PC bereit ist, ein Handy zu verbinden.</value>
+  </data>
+  <data name="CheckVerdict_Good" xml:space="preserve">
+    <value>Alles funktioniert</value>
+  </data>
+  <data name="CheckVerdict_GoodText" xml:space="preserve">
+    <value>Dein Handy ist verbunden, und nichts steht im Weg.</value>
+  </data>
+  <data name="CheckVerdict_Partly" xml:space="preserve">
+    <value>Das Handy ist verbunden, aber etwas fehlt</value>
+  </data>
+  <data name="CheckVerdict_PartlyText" xml:space="preserve">
+    <value>Sieh dir die markierten Zeilen an; die meisten behebst du mit einer Taste.</value>
+  </data>
+  <data name="CheckVerdict_NotConnected" xml:space="preserve">
+    <value>Das Handy ist nicht verbunden</value>
+  </data>
+  <data name="CheckVerdict_NotConnectedText" xml:space="preserve">
+    <value>Die roten Zeilen zeigen warum. Ist alles in Ordnung, ist das Handy vielleicht weg oder ausgeschaltet.</value>
+  </data>
+  <data name="CheckFix_OpenNetworkSettings" xml:space="preserve">
+    <value>Netzwerkeinstellungen öffnen</value>
+  </data>
+  <data name="CheckFix_AllowInFirewall" xml:space="preserve">
+    <value>Erlauben</value>
+  </data>
+  <data name="CheckFix_TurnOnBluetooth" xml:space="preserve">
+    <value>Bluetooth einschalten</value>
+  </data>
+  <data name="CheckFix_ClosePhoneLink" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="CheckFix_Repair" xml:space="preserve">
+    <value>Kopplung reparieren</value>
+  </data>
+  <data name="CheckFix_Pair" xml:space="preserve">
+    <value>Handy verbinden</value>
+  </data>
+  <data name="CheckResult_SettingsLost" xml:space="preserve">
+    <value>Die Einstellungsdatei war beschädigt, und Fenpo ist mit den Standardwerten gestartet. Sieh dir deine Einstellungen an.</value>
+  </data>
+  <data name="CheckResult_IdentityLost" xml:space="preserve">
+    <value>Die Fenpo-Identität dieses PCs ist nicht lesbar. Gekoppelte Handys kennen ihn nicht mehr; verbinde dein Handy neu.</value>
+  </data>
+  <data name="CheckResult_PhonesLost" xml:space="preserve">
+    <value>Die Daten eines gekoppelten Handys waren beschädigt. Verbinde dieses Handy neu.</value>
+  </data>
+  <data name="CheckResult_CountersLost" xml:space="preserve">
+    <value>Die Sicherheitszähler des Bluetooth-Kanals sind verloren. Verbinde das Handy neu; bis dahin geht nur Wi‑Fi.</value>
+  </data>
+  <data name="CheckResult_NetworkGood" xml:space="preserve">
+    <value>Dieser PC ist in einem lokalen Netzwerk.</value>
+  </data>
+  <data name="CheckResult_NetworkMissing" xml:space="preserve">
+    <value>Dieser PC ist mit keinem Netzwerk verbunden. Verbinde ihn mit demselben Wi‑Fi wie das Handy.</value>
+  </data>
+  <data name="CheckResult_FirewallGood" xml:space="preserve">
+    <value>Handys können Fenpo erreichen.</value>
+  </data>
+  <data name="CheckResult_FirewallNoRule" xml:space="preserve">
+    <value>Die Firewall hat keine Freigabe für Fenpo, daher kommt das Handy über Wi‑Fi vielleicht nicht durch. „Erlauben“ öffnet sie nur für Fenpo, für das lokale Netzwerk und dein eigenes VPN; Windows fragt nach einem Administrator.</value>
+  </data>
+  <data name="CheckResult_FirewallPublic" xml:space="preserve">
+    <value>Windows behandelt dieses Netzwerk als „Öffentlich“ und sperrt es für Verbindungen zu Fenpo. Ist das dein Zuhause oder Büro, kannst du es erlauben; es wird nur für Fenpo geöffnet, für das lokale Netzwerk und dein eigenes VPN.</value>
+  </data>
+  <data name="CheckResult_FirewallBlocked" xml:space="preserve">
+    <value>Eine Firewallregel blockiert Fenpo. „Erlauben“ entfernt sie und öffnet Fenpo nur für das lokale Netzwerk und dein eigenes VPN; Windows fragt nach einem Administrator.</value>
+  </data>
+  <data name="CheckResult_FirewallUnknown" xml:space="preserve">
+    <value>Der Zustand der Firewall konnte nicht gelesen werden. Verbindet sich das Handy über Wi‑Fi, ist alles gut.</value>
+  </data>
+  <data name="CheckResult_BluetoothGood" xml:space="preserve">
+    <value>Bluetooth ist an, und Handys können diesen PC finden.</value>
+  </data>
+  <data name="CheckResult_BluetoothStarting" xml:space="preserve">
+    <value>Bluetooth wird gestartet.</value>
+  </data>
+  <data name="CheckResult_BluetoothOff" xml:space="preserve">
+    <value>Bluetooth ist aus.</value>
+  </data>
+  <data name="CheckResult_BluetoothMissing" xml:space="preserve">
+    <value>Dieser PC hat kein Bluetooth. Fenpo auf dem Handy funktioniert im selben Wi‑Fi; Benachrichtigungen, Nachrichten und Anrufe eines iPhones kommen ohne Bluetooth nicht an.</value>
+  </data>
+  <data name="CheckResult_BluetoothUnsuitable" xml:space="preserve">
+    <value>Handys können diesen Bluetooth-Adapter nicht von selbst finden. Fenpo auf dem Handy funktioniert nur im selben Wi‑Fi.</value>
+  </data>
+  <data name="CheckResult_PhoneLinkRunning" xml:space="preserve">
+    <value>Smartphone-Link läuft. Laufen beide, kommen die Benachrichtigungen des iPhones vielleicht nicht an.</value>
+  </data>
+  <data name="CheckResult_PhoneBluetoothGood" xml:space="preserve">
+    <value>Das iPhone ist per Bluetooth verbunden.</value>
+  </data>
+  <data name="CheckResult_PhoneBluetoothAway" xml:space="preserve">
+    <value>Das iPhone ist nicht per Bluetooth verbunden. Es muss in der Nähe und Bluetooth an sein.</value>
+  </data>
+  <data name="CheckResult_PhoneBluetoothUnstable" xml:space="preserve">
+    <value>Die Verbindung bricht immer wieder ab. Halte das iPhone näher an den PC.</value>
+  </data>
+  <data name="CheckResult_PhoneBluetoothBroken" xml:space="preserve">
+    <value>Das iPhone akzeptiert die Kopplung mit diesem PC nicht mehr. Sie muss auf beiden Seiten entfernt und neu eingerichtet werden.</value>
+  </data>
+  <data name="CheckResult_AppOnWifi" xml:space="preserve">
+    <value>Über Wi‑Fi verbunden.</value>
+  </data>
+  <data name="CheckResult_AppOnWifiTime" xml:space="preserve">
+    <value>Über Wi‑Fi verbunden, Antwort nach {0} ms.</value>
+  </data>
+  <data name="CheckResult_AppOnBluetooth" xml:space="preserve">
+    <value>Über Bluetooth verbunden. Große Dateien, Kamera und Bildschirm brauchen dasselbe Wi‑Fi.</value>
+  </data>
+  <data name="CheckResult_AppAway" xml:space="preserve">
+    <value>Nicht verbunden. Öffne Fenpo auf dem Handy, wobei Handy und PC im selben Wi‑Fi sind (ein Gastnetzwerk oder VPN kann stören).</value>
+  </data>
+  <data name="CheckResult_AppNotUsed" xml:space="preserve">
+    <value>Du nutzt es ohne die App. Für Dateien, Zwischenablage, Kamera und Fotos kannst du Fenpo auf dem Handy installieren und verbinden.</value>
+  </data>
+  <data name="CheckResult_NotificationsGood" xml:space="preserve">
+    <value>Benachrichtigungen kommen an.</value>
+  </data>
+  <data name="CheckResult_NotificationsRefused" xml:space="preserve">
+    <value>Das iPhone teilt seine Mitteilungen nicht. Aktiviere auf dem iPhone Einstellungen › Bluetooth › (i) neben diesem PC › Systemmitteilungen teilen.</value>
+  </data>
+  <data name="CheckResult_NotificationsWaiting" xml:space="preserve">
+    <value>Sie kommen an, sobald das Handy verbunden ist.</value>
+  </data>
+  <data name="CheckResult_MessagesGood" xml:space="preserve">
+    <value>Nachrichten sind zugänglich.</value>
+  </data>
+  <data name="CheckResult_MessagesOff" xml:space="preserve">
+    <value>Nachrichten sind nicht freigegeben. Optional; erlaube es auf dem Handy, um es einzuschalten.</value>
+  </data>
+  <data name="CheckResult_PhoneIsOlder" xml:space="preserve">
+    <value>Fenpo auf dem Handy ist älter. Aktualisiere es dort für Alben und andere neue Funktionen.</value>
+  </data>
+  <data name="CheckResult_PcIsOlder" xml:space="preserve">
+    <value>Fenpo auf diesem PC ist älter. Aktualisiere es hier für die neuen Funktionen des Handys.</value>
+  </data>
+  <data name="CheckResult_AppOnVpn" xml:space="preserve">
+    <value>Über ein VPN verbunden.</value>
+  </data>
+  <data name="CheckResult_BluetoothPaused" xml:space="preserve">
+    <value>Du hast getrennt. Verbinde auf der Startseite erneut.</value>
+  </data>
+  <data name="Settings_Check.Text" xml:space="preserve">
+    <value>Verbindungsprüfung</value>
+  </data>
+  <data name="Settings_CheckHint.Text" xml:space="preserve">
+    <value>Zeigt den Zustand von Netzwerk, Firewall, Bluetooth und Handy</value>
+  </data>
+  <data name="Settings_HideCapture.Text" xml:space="preserve">
+    <value>Fenpo bei Bildschirmfreigabe ausblenden</value>
+  </data>
+  <data name="Settings_HideCaptureHint.Text" xml:space="preserve">
+    <value>Fenpo-Fenster fehlen auf geteilten Bildschirmen und Screenshots. Windows-Benachrichtigungen nicht; blende dafür ihren Inhalt aus.</value>
+  </data>
+  <data name="Settings_HideCaptureToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Fenpo bei Bildschirmfreigabe ausblenden</value>
+  </data>
+  <data name="Settings_Tour.Text" xml:space="preserve">
+    <value>Kurze Tour</value>
+  </data>
+  <data name="Settings_TourHint.Text" xml:space="preserve">
+    <value>Zeigt die Bereiche von Fenpo nacheinander.</value>
+  </data>
+  <data name="Settings_TourStart.Content" xml:space="preserve">
+    <value>Starten</value>
+  </data>
+  <data name="Settings_PhonePresent" xml:space="preserve">
+    <value>In der Nähe · verbunden</value>
+  </data>
+  <data name="Settings_PhoneAway" xml:space="preserve">
+    <value>Nicht verbunden</value>
+  </data>
+  <data name="Home_WhyNotConnected.Content" xml:space="preserve">
+    <value>Warum keine Verbindung?</value>
+  </data>
+  <data name="Home_SetupTitle.Text" xml:space="preserve">
+    <value>Schließe die Verbindung deines Handys ab.</value>
+  </data>
+  <data name="Home_SetupText.Text" xml:space="preserve">
+    <value>Du kannst dort weitermachen, wo du aufgehört hast.</value>
+  </data>
+  <data name="Home_SetupContinue.Content" xml:space="preserve">
+    <value>Weiter</value>
+  </data>
+  <data name="Home_SetupDismiss.Content" xml:space="preserve">
+    <value>Nicht mehr erinnern</value>
+  </data>
+  <data name="Home_Disconnect.Content" xml:space="preserve">
+    <value>Trennen</value>
+  </data>
+  <data name="Home_Connect.Content" xml:space="preserve">
+    <value>Verbinden</value>
+  </data>
+  <data name="Home_OffHint.Text" xml:space="preserve">
+    <value>Dein Handy bleibt von diesem PC getrennt, bis du „Verbinden“ wählst. Auch nach einem Neustart von Fenpo verbindet es sich wieder.</value>
+  </data>
+  <data name="Home_Edit.Content" xml:space="preserve">
+    <value>Bearbeiten</value>
+  </data>
+  <data name="Home_Edit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Karten der Übersicht bearbeiten</value>
+  </data>
+  <data name="Home_Storage" xml:space="preserve">
+    <value>{0} von {1} GB belegt</value>
+  </data>
+  <data name="Home_Shortcuts.Text" xml:space="preserve">
+    <value>Schnellzugriffe</value>
+  </data>
+  <data name="Home_ShortcutsEdit.Content" xml:space="preserve">
+    <value>Bearbeiten</value>
+  </data>
+  <data name="Home_ShortcutsNote.Text" xml:space="preserve">
+    <value>Eine ausgeschaltete Taste ist verborgen, die Pfeile verschieben sie.</value>
+  </data>
+  <data name="Home_PhoneControls.Text" xml:space="preserve">
+    <value>Ton und Bildschirm des Handys</value>
+  </data>
+  <data name="Home_PhoneControlsAll.Content" xml:space="preserve">
+    <value>Alle</value>
+  </data>
+  <data name="Home_Copied.Text" xml:space="preserve">
+    <value>Zuletzt kopiert</value>
+  </data>
+  <data name="Home_CopiedAll.Content" xml:space="preserve">
+    <value>Alle ansehen</value>
+  </data>
+  <data name="Home_NothingCopied.Text" xml:space="preserve">
+    <value>Was du auf dem Handy oder PC kopierst, bleibt hier.</value>
+  </data>
+  <data name="Home_CopyAgain.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Erneut kopieren</value>
+  </data>
+  <data name="Home_CopyAgain.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Erneut kopieren</value>
+  </data>
+  <data name="Home_Drop.Text" xml:space="preserve">
+    <value>Ans Handy senden</value>
+  </data>
+  <data name="Home_DropPick.Content" xml:space="preserve">
+    <value>Dateien wählen</value>
+  </data>
+  <data name="Home_DropHint.Text" xml:space="preserve">
+    <value>Dateien hier ablegen</value>
+  </data>
+  <data name="Pair_Back.Content" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="PairPage_WelcomeTitle" xml:space="preserve">
+    <value>Dein Handy und dein PC, zusammen</value>
+  </data>
+  <data name="PairPage_WelcomeIntro" xml:space="preserve">
+    <value>Fenpo bringt Benachrichtigungen, Nachrichten, Dateien und Zwischenablage deines Handys auf diesen PC. Einmal verbinden, danach verbindet es sich von selbst.</value>
+  </data>
+  <data name="PairWelcome_Begin.Content" xml:space="preserve">
+    <value>Mein Handy verbinden</value>
+  </data>
+  <data name="PairPage_PhoneTypeTitle" xml:space="preserve">
+    <value>Welches Handy nutzt du?</value>
+  </data>
+  <data name="PairPage_PhoneTypeIntro" xml:space="preserve">
+    <value>Die Schritte hängen vom Handy ab. Du kannst zurückkommen und das ändern.</value>
+  </data>
+  <data name="PairType_Iphone.Text" xml:space="preserve">
+    <value>Mit der App oder ohne Installation</value>
+  </data>
+  <data name="PairType_Android.Text" xml:space="preserve">
+    <value>Mit Fenpo aus Google Play</value>
+  </data>
+  <data name="PairPage_ReadyTitle" xml:space="preserve">
+    <value>Zuerst ein Blick auf diesen PC</value>
+  </data>
+  <data name="PairPage_ReadyIntro" xml:space="preserve">
+    <value>Das kann stören. Eine Zeile, die du behebst, wird von selbst abgehakt.</value>
+  </data>
+  <data name="PairReady_Continue.Content" xml:space="preserve">
+    <value>Weiter</value>
+  </data>
+  <data name="PairReady_Hint.Text" xml:space="preserve">
+    <value>Du kannst auch ohne Beheben weitermachen; dein Handy braucht vielleicht nicht alles.</value>
+  </data>
+  <data name="PairPage_IphoneWayTitle" xml:space="preserve">
+    <value>Wie viel Fenpo willst du?</value>
+  </data>
+  <data name="PairPage_IphoneWayIntro" xml:space="preserve">
+    <value>Beide Wege sind kostenlos, und beide bleiben zwischen PC und Handy.</value>
+  </data>
+  <data name="PairWay_WithApp.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Mit Fenpo auf dem iPhone</value>
+  </data>
+  <data name="PairWay_WithAppTitle.Text" xml:space="preserve">
+    <value>Mit Fenpo auf dem iPhone</value>
+  </data>
+  <data name="PairWay_Recommended.Text" xml:space="preserve">
+    <value>Empfohlen</value>
+  </data>
+  <data name="PairWay_WithAppText.Text" xml:space="preserve">
+    <value>Dateien, Zwischenablage, Kamera, Fotos und geteilte Ordner, zusätzlich zu Benachrichtigungen, Nachrichten, Anrufen, Musik und Akku.</value>
+  </data>
+  <data name="PairWay_WithoutApp.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Ohne Installation</value>
+  </data>
+  <data name="PairWay_WithoutAppTitle.Text" xml:space="preserve">
+    <value>Ohne Installation</value>
+  </data>
+  <data name="PairWay_WithoutAppText.Text" xml:space="preserve">
+    <value>Benachrichtigungen, Nachrichten, Anrufe auf dem Bildschirm, Musik und Akku. Verbindet über Windows-Bluetooth.</value>
+  </data>
+  <data name="PairWay_Later.Text" xml:space="preserve">
+    <value>Du kannst ohne App starten und sie später hinzufügen.</value>
+  </data>
+  <data name="PairPage_CodeTitle" xml:space="preserve">
+    <value>Scanne den Code mit Fenpo auf dem Handy</value>
+  </data>
+  <data name="PairPage_CodeIntro" xml:space="preserve">
+    <value>Handy und PC müssen im selben Wi‑Fi sein.</value>
+  </data>
+  <data name="PairCode_Pair.Content" xml:space="preserve">
+    <value>Koppeln</value>
+  </data>
+  <data name="PairCode_Store.Content" xml:space="preserve">
+    <value>App holen</value>
+  </data>
+  <data name="PairCode_Image.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Kopplungscode</value>
+  </data>
+  <data name="PairCode_StoreImage.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Code, der die Seite der App öffnet</value>
+  </data>
+  <data name="PairCode_StoreAndroid" xml:space="preserve">
+    <value>Mit der Handykamera scannen, um Fenpo in Google Play zu öffnen.</value>
+  </data>
+  <data name="PairCode_StoreIphone" xml:space="preserve">
+    <value>Scanne ihn mit der iPhone-Kamera, um die Fenpo-Website zu öffnen. Du kannst auch im App Store nach „Fenpo“ suchen.</value>
+  </data>
+  <data name="PairCode_Renews.Text" xml:space="preserve">
+    <value>Der Code erneuert sich von selbst</value>
+  </data>
+  <data name="PairCode_New.Content" xml:space="preserve">
+    <value>Neuen Code anzeigen</value>
+  </data>
+  <data name="PairCode_Linking.Text" xml:space="preserve">
+    <value>Gekoppelt, warten auf die Verbindung des Handys</value>
+  </data>
+  <data name="PairCode_Step1.Text" xml:space="preserve">
+    <value>1. Fenpo auf dem Handy installieren und öffnen</value>
+  </data>
+  <data name="PairCode_Step1Text.Text" xml:space="preserve">
+    <value>Ist es nicht installiert, wähle links „App holen“.</value>
+  </data>
+  <data name="PairCode_Step2.Text" xml:space="preserve">
+    <value>2. Scanne diesen Code mit Fenpo auf dem Handy</value>
+  </data>
+  <data name="PairCode_Step2Text.Text" xml:space="preserve">
+    <value>Öffne in Fenpo den Bildschirm zum Verbinden eines PCs; erlaube Kamera und lokales Netzwerk, falls gefragt.</value>
+  </data>
+  <data name="PairCode_Step3.Text" xml:space="preserve">
+    <value>3. Wähle auf diesem Bildschirm „Koppeln“</value>
+  </data>
+  <data name="PairCode_Step3Text.Text" xml:space="preserve">
+    <value>Hier erscheint der Name des Handys. Lehne ab, wenn es nicht deins ist.</value>
+  </data>
+  <data name="PairWait_ScanIphone" xml:space="preserve">
+    <value>Warten, bis das iPhone den Code scannt</value>
+  </data>
+  <data name="PairWait_ScanAndroid" xml:space="preserve">
+    <value>Warten, bis das Handy den Code scannt</value>
+  </data>
+  <data name="PairWait_Answer" xml:space="preserve">
+    <value>Warten auf deine Antwort an diesem PC</value>
+  </data>
+  <data name="PairWait_Linking" xml:space="preserve">
+    <value>Warten, bis sich Fenpo auf dem Handy verbindet</value>
+  </data>
+  <data name="PairApprove_Countdown" xml:space="preserve">
+    <value>Ohne Antwort wird das Handy in {0} Sekunden abgelehnt</value>
+  </data>
+  <data name="PairFail_ReplaceOld" xml:space="preserve">
+    <value>{0} entfernen und erneut versuchen</value>
+  </data>
+  <data name="PairHelp_Code" xml:space="preserve">
+    <value>Code gescannt, aber hier passiert nichts? Prüfe, ob beide im selben Wi‑Fi sind, ohne Gastnetzwerk oder VPN. Auch die Firewall kann stören.</value>
+  </data>
+  <data name="PairPage_PhoneBluetoothTitle" xml:space="preserve">
+    <value>Öffne Bluetooth auf dem iPhone</value>
+  </data>
+  <data name="PairPage_PhoneBluetoothIntro" xml:space="preserve">
+    <value>Gehe auf dem iPhone zu Einstellungen › Bluetooth und bleib auf dieser Seite. Nur solange sie offen ist, kann das iPhone gefunden werden.</value>
+  </data>
+  <data name="PairStep_PageOpen.Content" xml:space="preserve">
+    <value>Ist offen, weiter</value>
+  </data>
+  <data name="PairPage_PcBluetoothTitle" xml:space="preserve">
+    <value>Auf diesem PC koppeln</value>
+  </data>
+  <data name="PairPage_PcBluetoothIntro" xml:space="preserve">
+    <value>Wähle in der Windows-Seite, die sich öffnet, Gerät hinzufügen › Bluetooth, klicke in der Liste auf dein iPhone und bestätige, dass beide Bildschirme dieselbe Zahl zeigen. Komm dann hierher zurück.</value>
+  </data>
+  <data name="PairStep_WaitingPair.Text" xml:space="preserve">
+    <value>Warten, bis das iPhone gekoppelt ist</value>
+  </data>
+  <data name="PairHelp_PcBluetooth" xml:space="preserve">
+    <value>iPhone nicht in der Liste? Lass die Bluetooth-Seite offen und halte es näher. War es schon gekoppelt, wähle auf dem iPhone (i) neben diesem PC › Dieses Gerät ignorieren und versuche es erneut.</value>
+  </data>
+  <data name="PairPage_NotificationsTitle" xml:space="preserve">
+    <value>Mitteilungen teilen erlauben</value>
+  </data>
+  <data name="PairPage_NotificationsIntro" xml:space="preserve">
+    <value>Das iPhone fragt, ob es seine Mitteilungen mit diesem PC teilen darf; tippe auf „Erlauben“.</value>
+  </data>
+  <data name="PairStep_WaitingNotifications.Text" xml:space="preserve">
+    <value>Warten auf die Erlaubnis am iPhone</value>
+  </data>
+  <data name="PairStep_Skip.Content" xml:space="preserve">
+    <value>Vorerst überspringen</value>
+  </data>
+  <data name="PairHelp_Notifications" xml:space="preserve">
+    <value>Keine Frage? Aktiviere auf dem iPhone Einstellungen › Bluetooth › (i) neben diesem PC › Systemmitteilungen teilen.</value>
+  </data>
+  <data name="PairPage_ResultTitle" xml:space="preserve">
+    <value>Mit {0} verbunden</value>
+  </data>
+  <data name="PairPage_ResultPairedTitle" xml:space="preserve">
+    <value>{0} ist gekoppelt</value>
+  </data>
+  <data name="PairResult_Ready" xml:space="preserve">
+    <value>Fenpo verbindet sich ab jetzt von selbst. Das funktioniert schon:</value>
+  </data>
+  <data name="PairResult_Waiting" xml:space="preserve">
+    <value>Die Kopplung ist gespeichert. Die übrigen Berechtigungen kannst du später auf dem Handy erteilen.</value>
+  </data>
+  <data name="PairResult_ConfirmAndroid" xml:space="preserve">
+    <value>Du kannst Fenpo jetzt nutzen. Fragt das Handy nach Kopplung über Bluetooth, erlaube sie: Dann verbindet es sich auch ohne Wi‑Fi.</value>
+  </data>
+  <data name="PairResult_ConfirmIphone" xml:space="preserve">
+    <value>Du kannst Fenpo jetzt nutzen. Fragt das iPhone nach Kopplung über Bluetooth und nach dem Teilen von Mitteilungen, erlaube beides.</value>
+  </data>
+  <data name="PairResult_Test.Content" xml:space="preserve">
+    <value>Probier’s: Handy klingeln</value>
+  </data>
+  <data name="PairResult_TestSent" xml:space="preserve">
+    <value>Das Handy klingelt ein paar Sekunden</value>
+  </data>
+  <data name="PairResult_TestFailed" xml:space="preserve">
+    <value>Das Handy war nicht erreichbar</value>
+  </data>
+  <data name="Feature_Notifications" xml:space="preserve">
+    <value>Benachrichtigungen</value>
+  </data>
+  <data name="Feature_Messages" xml:space="preserve">
+    <value>Nachrichten</value>
+  </data>
+  <data name="Feature_Calls" xml:space="preserve">
+    <value>Anrufe auf dem Bildschirm</value>
+  </data>
+  <data name="Feature_Media" xml:space="preserve">
+    <value>Musik</value>
+  </data>
+  <data name="Feature_Files" xml:space="preserve">
+    <value>Dateien senden und empfangen</value>
+  </data>
+  <data name="Feature_Clipboard" xml:space="preserve">
+    <value>Geteilte Zwischenablage</value>
+  </data>
+  <data name="Feature_Photos" xml:space="preserve">
+    <value>Fotos des Handys</value>
+  </data>
+  <data name="Feature_Camera" xml:space="preserve">
+    <value>Handy als Kamera</value>
+  </data>
+  <data name="Feature_Screen" xml:space="preserve">
+    <value>Handybildschirm</value>
+  </data>
+  <data name="FeatureState_Works" xml:space="preserve">
+    <value>Funktioniert</value>
+  </data>
+  <data name="FeatureState_NeedsApp" xml:space="preserve">
+    <value>Braucht Fenpo auf dem Handy</value>
+  </data>
+  <data name="FeatureState_NotPossible" xml:space="preserve">
+    <value>Von Handy oder PC nicht unterstützt</value>
+  </data>
+  <data name="FeatureStep_Iphone_Notifications" xml:space="preserve">
+    <value>Auf dem iPhone Einstellungen › Bluetooth › (i) › Systemmitteilungen teilen aktivieren</value>
+  </data>
+  <data name="FeatureStep_Iphone_Messages" xml:space="preserve">
+    <value>Auf dem iPhone Einstellungen › Bluetooth › (i) › Mitteilungen anzeigen aktivieren</value>
+  </data>
+  <data name="FeatureStep_Android_Notifications" xml:space="preserve">
+    <value>Erlaube in Fenpo auf dem Handy den Benachrichtigungszugriff</value>
+  </data>
+  <data name="FeatureStep_Android_Messages" xml:space="preserve">
+    <value>Erlaube SMS in Fenpo auf dem Handy</value>
+  </data>
+  <data name="FeatureStep_Android_Media" xml:space="preserve">
+    <value>Erlaube in Fenpo auf dem Handy den Benachrichtigungszugriff</value>
+  </data>
+  <data name="PairApprove_Text.Text" xml:space="preserve">
+    <value>Dieses Handy hat den QR-Code gelesen. Wähle „Koppeln“ nur, wenn es dein eigenes ist. Nach dem Koppeln kann es diesen PC nutzen.</value>
+  </data>
+  <data name="PairApprove_Allow.Content" xml:space="preserve">
+    <value>Koppeln</value>
+  </data>
+  <data name="PairApprove_Deny.Content" xml:space="preserve">
+    <value>Nicht mein Handy</value>
+  </data>
+  <data name="Rules_Header.Text" xml:space="preserve">
+    <value>Benachrichtigungen und Hinweise</value>
+  </data>
+  <data name="Rules_Apps.Text" xml:space="preserve">
+    <value>Nach Apps</value>
+  </data>
+  <data name="Rules_AppsHint.Text" xml:space="preserve">
+    <value>Welche App-Benachrichtigungen in Windows erscheinen und welche nur in Fenpo</value>
+  </data>
+  <data name="Rules_PickApps.Content" xml:space="preserve">
+    <value>Apps</value>
+  </data>
+  <data name="Rules_PickAppsTitle.Text" xml:space="preserve">
+    <value>Apps auf dem Handy</value>
+  </data>
+  <data name="Rules_NoApps.Text" xml:space="preserve">
+    <value>Eine App erscheint hier mit ihrer ersten Benachrichtigung.</value>
+  </data>
+  <data name="Rules_Show" xml:space="preserve">
+    <value>Anzeigen</value>
+  </data>
+  <data name="Rules_WithoutText" xml:space="preserve">
+    <value>Inhalt verbergen</value>
+  </data>
+  <data name="Rules_ListOnly" xml:space="preserve">
+    <value>Nur in Fenpo</value>
+  </data>
+  <data name="Rules_HideText.Text" xml:space="preserve">
+    <value>Inhalt von Benachrichtigungen verbergen</value>
+  </data>
+  <data name="Rules_HideTextHint.Text" xml:space="preserve">
+    <value>Die Windows-Benachrichtigung zeigt nur den Namen der App</value>
+  </data>
+  <data name="Rules_HideTextToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Inhalt von Benachrichtigungen verbergen</value>
+  </data>
+  <data name="Rules_Quiet.Text" xml:space="preserve">
+    <value>Ruhezeiten</value>
+  </data>
+  <data name="Rules_QuietHint.Text" xml:space="preserve">
+    <value>In dieser Zeit erscheinen keine Benachrichtigungen; sie bleiben in der Liste von Fenpo. Anrufe werden weiter angezeigt.</value>
+  </data>
+  <data name="Rules_QuietToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Ruhezeiten</value>
+  </data>
+  <data name="Rules_QuietFrom.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Beginn</value>
+  </data>
+  <data name="Rules_QuietTo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Ende</value>
+  </data>
+  <data name="Rules_Codes.Text" xml:space="preserve">
+    <value>Bestätigungscodes kopieren</value>
+  </data>
+  <data name="Rules_CodesHint.Text" xml:space="preserve">
+    <value>Der Code landet beim Eintreffen in der Zwischenablage. Ist das aus, kopiert ihn eine Taste in der Benachrichtigung. Er geht weder ans Handy noch in den Zwischenablageverlauf.</value>
+  </data>
+  <data name="Rules_CodesToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Bestätigungscodes kopieren</value>
+  </data>
+  <data name="Rules_Battery.Text" xml:space="preserve">
+    <value>Bei niedrigem Handyakku benachrichtigen</value>
+  </data>
+  <data name="Rules_BatteryHint.Text" xml:space="preserve">
+    <value>Je einmal bei 20 % und 10 %</value>
+  </data>
+  <data name="Rules_BatteryToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Bei niedrigem Handyakku benachrichtigen</value>
+  </data>
+  <data name="Rules_Away.Text" xml:space="preserve">
+    <value>Benachrichtigen, wenn das Handy weg ist</value>
+  </data>
+  <data name="Rules_AwayHint.Text" xml:space="preserve">
+    <value>Wenn die Verbindung zwei Minuten lang fehlt, damit du das Handy nicht liegen lässt</value>
+  </data>
+  <data name="Rules_AwayToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Benachrichtigen, wenn das Handy weg ist</value>
+  </data>
+  <data name="Proximity_NoPhone" xml:space="preserve">
+    <value>Geht gerade nicht: Kein Handy gekoppelt.</value>
+  </data>
+  <data name="Proximity_BluetoothOff" xml:space="preserve">
+    <value>Geht gerade nicht: Die Entfernung wird über Bluetooth gemessen, das an diesem PC aus ist oder fehlt.</value>
+  </data>
+  <data name="Proximity_WifiOnly" xml:space="preserve">
+    <value>Geht gerade nicht: Das Handy ist nur über Wi‑Fi verbunden, und ohne Bluetooth ist die Entfernung unbekannt.</value>
+  </data>
+  <data name="Proximity_NotConnected" xml:space="preserve">
+    <value>Das Handy ist nicht verbunden; es geht los, sobald es in der Nähe und verbunden ist.</value>
+  </data>
+  <data name="Proximity_NoSignal" xml:space="preserve">
+    <value>Das Signal des Handys wurde noch nicht gemessen. Dauert das ein paar Minuten, schalte Bluetooth am Handy aus und wieder ein.</value>
+  </data>
+  <data name="Alert_BatteryTitle" xml:space="preserve">
+    <value>{0}: Akku {1} %</value>
+  </data>
+  <data name="Alert_BatteryText" xml:space="preserve">
+    <value>Lade dein Handy auf.</value>
+  </data>
+  <data name="Alert_AwayTitle" xml:space="preserve">
+    <value>{0} ist nicht mehr in der Nähe</value>
+  </data>
+  <data name="Alert_AwayText" xml:space="preserve">
+    <value>Seit zwei Minuten keine Verbindung. Hast du dein Handy bei dir?</value>
+  </data>
+  <data name="Backup_Take.Text" xml:space="preserve">
+    <value>Fotosicherung des Handys annehmen</value>
+  </data>
+  <data name="Backup_TakeHint.Text" xml:space="preserve">
+    <value>Starte die Sicherung in Fenpo auf dem Handy. Neue Fotos landen in Ordnern nach Jahr und Monat, solange beide im selben Wi‑Fi sind.</value>
+  </data>
+  <data name="Backup_TakeToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Fotosicherung des Handys annehmen</value>
+  </data>
+  <data name="Backup_Change.Content" xml:space="preserve">
+    <value>Ordner ändern</value>
+  </data>
+  <data name="Backup_Came" xml:space="preserve">
+    <value>{0} · {1} Elemente seit dem Start von Fenpo</value>
+  </data>
+  <data name="Commands_Header.Text" xml:space="preserve">
+    <value>Sicherung und Befehle</value>
+  </data>
+  <data name="Commands_Own.Text" xml:space="preserve">
+    <value>Befehle vom Handy</value>
+  </data>
+  <data name="Commands_OwnHint.Text" xml:space="preserve">
+    <value>Das Handy kann nur starten, was du hier hinzufügst, und sieht nur die Namen</value>
+  </data>
+  <data name="Commands_Add.Content" xml:space="preserve">
+    <value>Hinzufügen</value>
+  </data>
+  <data name="Commands_AddOwn.Text" xml:space="preserve">
+    <value>Eigener Befehl…</value>
+  </data>
+  <data name="Commands_AddSleep.Text" xml:space="preserve">
+    <value>Energie sparen</value>
+  </data>
+  <data name="Commands_AddShutdown.Text" xml:space="preserve">
+    <value>Herunterfahren</value>
+  </data>
+  <data name="Commands_AddRestart.Text" xml:space="preserve">
+    <value>Neu starten</value>
+  </data>
+  <data name="Commands_Sleep" xml:space="preserve">
+    <value>Energie sparen</value>
+  </data>
+  <data name="Commands_Shutdown" xml:space="preserve">
+    <value>Herunterfahren</value>
+  </data>
+  <data name="Commands_Restart" xml:space="preserve">
+    <value>Neu starten</value>
+  </data>
+  <data name="Commands_SleepDetail" xml:space="preserve">
+    <value>Startet den Energiesparmodus</value>
+  </data>
+  <data name="Commands_WithConfirm" xml:space="preserve">
+    <value>{0} · das Handy fragt vorher</value>
+  </data>
+  <data name="Commands_None.Text" xml:space="preserve">
+    <value>Noch keine Befehle. Füge zum Beispiel einen hinzu, der ein Programm öffnet oder den PC in den Energiesparmodus versetzt.</value>
+  </data>
+  <data name="Commands_Edit.Content" xml:space="preserve">
+    <value>Bearbeiten</value>
+  </data>
+  <data name="Commands_Remove.Content" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="Commands_KeysDetail" xml:space="preserve">
+    <value>Drückt {0}</value>
+  </data>
+  <data name="Commands_TextDetail" xml:space="preserve">
+    <value>Tippt einen gespeicherten Text</value>
+  </data>
+  <data name="CommandDialog.Title" xml:space="preserve">
+    <value>Befehl vom Handy</value>
+  </data>
+  <data name="CommandDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="CommandDialog.SecondaryButtonText" xml:space="preserve">
+    <value>Testen</value>
+  </data>
+  <data name="CommandDialog.CloseButtonText" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="CommandDialog_Name.Header" xml:space="preserve">
+    <value>Name auf dem Handy</value>
+  </data>
+  <data name="CommandDialog_Target.Header" xml:space="preserve">
+    <value>Programm, Datei oder Link</value>
+  </data>
+  <data name="CommandDialog_Target.PlaceholderText" xml:space="preserve">
+    <value>C:\…\programm.exe oder https://…</value>
+  </data>
+  <data name="CommandDialog_Browse.Content" xml:space="preserve">
+    <value>Durchsuchen</value>
+  </data>
+  <data name="CommandDialog_Arguments.Header" xml:space="preserve">
+    <value>Argumente (falls nötig)</value>
+  </data>
+  <data name="CommandDialog_Confirm.Content" xml:space="preserve">
+    <value>Handy fragt vor dem Start</value>
+  </data>
+  <data name="CommandDialog_Locked.Content" xml:space="preserve">
+    <value>Auch bei gesperrtem PC ausführen</value>
+  </data>
+  <data name="CommandDialog_Failed" xml:space="preserve">
+    <value>Windows konnte das nicht starten. Prüfe den Pfad und die Argumente.</value>
+  </data>
+  <data name="CommandDialog_Kind.Header" xml:space="preserve">
+    <value>Was soll passieren?</value>
+  </data>
+  <data name="CommandDialog_KindProgram.Content" xml:space="preserve">
+    <value>Programm, Datei oder Link öffnen</value>
+  </data>
+  <data name="CommandDialog_KindKeys.Content" xml:space="preserve">
+    <value>Tastenkombination drücken</value>
+  </data>
+  <data name="CommandDialog_KindText.Content" xml:space="preserve">
+    <value>Text tippen</value>
+  </data>
+  <data name="CommandDialog_KindPlay.Content" xml:space="preserve">
+    <value>Wiedergabe oder Pause</value>
+  </data>
+  <data name="CommandDialog_KindMute.Content" xml:space="preserve">
+    <value>Stumm an oder aus</value>
+  </data>
+  <data name="CommandDialog_KindLock.Content" xml:space="preserve">
+    <value>PC sperren</value>
+  </data>
+  <data name="CommandDialog_KindSleep.Content" xml:space="preserve">
+    <value>PC in den Energiesparmodus</value>
+  </data>
+  <data name="CommandDialog_Keys.Header" xml:space="preserve">
+    <value>Tasten</value>
+  </data>
+  <data name="CommandDialog_Keys.PlaceholderText" xml:space="preserve">
+    <value>Hier klicken und Tasten drücken</value>
+  </data>
+  <data name="CommandDialog_Typed.Header" xml:space="preserve">
+    <value>Zu tippender Text</value>
+  </data>
+  <data name="CommandDialog_Look.Text" xml:space="preserve">
+    <value>Symbol und Farbe auf dem Handy</value>
+  </data>
+  <data name="CommandDialog_Icon.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Symbol</value>
+  </data>
+  <data name="CommandDialog_Color.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Farbe</value>
+  </data>
+  <data name="News_Title.Text" xml:space="preserve">
+    <value>Neu in Fenpo</value>
+  </data>
+  <data name="News_Close.Content" xml:space="preserve">
+    <value>Verstanden</value>
+  </data>
+  <data name="News_Control.Text" xml:space="preserve">
+    <value>Die Seite „Steuerung“: Ton, Bildschirm, Maus und Handyeinstellungen, in beide Richtungen</value>
+  </data>
+  <data name="News_Notes.Text" xml:space="preserve">
+    <value>Schreib dir Notizen, die auch auf dem Handy sind</value>
+  </data>
+  <data name="News_Share.Text" xml:space="preserve">
+    <value>Gib jemandem ohne Fenpo Dateien per QR-Code</value>
+  </data>
+  <data name="News_Chats.Text" xml:space="preserve">
+    <value>Chats aus Apps wie WhatsApp stehen auf der Seite „Nachrichten“</value>
+  </data>
+  <data name="News_Tour.Content" xml:space="preserve">
+    <value>Kurze Tour starten</value>
+  </data>
+  <data name="News_Sync.Text" xml:space="preserve">
+    <value>Halte einen Ordner deines Android-Handys und einen deines PCs gleich</value>
+  </data>
+  <data name="News_DropBox.Text" xml:space="preserve">
+    <value>Dateien im kleinen Feld auf dem Desktop gehen ans Handy</value>
+  </data>
+  <data name="News_Calls.Text" xml:space="preserve">
+    <value>Sprich am PC, wenn jemand dein Handy anruft</value>
+  </data>
+  <data name="News_Pad.Text" xml:space="preserve">
+    <value>Mach dein Handy zu Gamecontroller, Mikrofon oder zweitem Bildschirm</value>
+  </data>
+  <data name="News_Overview.Text" xml:space="preserve">
+    <value>Neue „Übersicht“: Schnellzugriffe, Handy-Einstellungen und zuletzt Kopiertes auf einer Seite</value>
+  </data>
+  <data name="News_Languages.Text" xml:space="preserve">
+    <value>Sechs neue Sprachen, darunter Deutsch, Französisch und Russisch</value>
+  </data>
+  <data name="History_Keep.Text" xml:space="preserve">
+    <value>Benachrichtigungen 7 Tage behalten</value>
+  </data>
+  <data name="History_KeepHint.Text" xml:space="preserve">
+    <value>Sie bleiben hier, auch wenn du sie am Handy löschst. Nur auf diesem PC, verschlüsselt, ohne Bestätigungscodes. Beim Ausschalten werden alle gelöscht, samt den Nachrichten unter „Chats“.</value>
+  </data>
+  <data name="History_KeepToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Benachrichtigungen 7 Tage behalten</value>
+  </data>
+  <data name="History_EmptyNote.Title" xml:space="preserve">
+    <value>Noch nichts</value>
+  </data>
+  <data name="History_EmptyNote.Text" xml:space="preserve">
+    <value>Ab jetzt eingehende Benachrichtigungen bleiben 7 Tage hier.</value>
+  </data>
+  <data name="Api_ScriptName" xml:space="preserve">
+    <value>PC</value>
+  </data>
+  <data name="Dial_Title.Text" xml:space="preserve">
+    <value>Nummer anrufen</value>
+  </data>
+  <data name="Dial_Box.PlaceholderText" xml:space="preserve">
+    <value>Name oder Nummer</value>
+  </data>
+  <data name="Dial_Box.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Name oder Nummer zum Anrufen</value>
+  </data>
+  <data name="Dial_Call.Content" xml:space="preserve">
+    <value>Mit Handy anrufen</value>
+  </data>
+  <data name="Dial_NeedsPhone.Text" xml:space="preserve">
+    <value>Geht, wenn Fenpo auf dem Handy verbunden ist.</value>
+  </data>
+  <data name="Dial_Sent" xml:space="preserve">
+    <value>Die Nummer ist auf deinem Handy. Tippe dort zum Anrufen auf die Benachrichtigung.</value>
+  </data>
+  <data name="Dial_NotSent" xml:space="preserve">
+    <value>Das Handy war nicht erreichbar. Versuche es erneut, wenn es verbunden ist.</value>
+  </data>
+  <data name="Dial_NotANumber" xml:space="preserve">
+    <value>Gib eine Nummer ein oder wähle eine Person aus der Liste.</value>
+  </data>
+  <data name="Dial_CallName" xml:space="preserve">
+    <value>{0} anrufen</value>
+  </data>
+  <data name="Folders_Title.Text" xml:space="preserve">
+    <value>Ordner auf dem Handy</value>
+  </data>
+  <data name="Folders_Refresh.Content" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="Folders_Way.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Geöffneter Ordner</value>
+  </data>
+  <data name="Folders_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Dateien auf dem Handy</value>
+  </data>
+  <data name="Folders_New.Content" xml:space="preserve">
+    <value>Neuer Ordner</value>
+  </data>
+  <data name="Folders_Add.Content" xml:space="preserve">
+    <value>Dateien hinzufügen</value>
+  </data>
+  <data name="Folders_Copy.Content" xml:space="preserve">
+    <value>Auf den PC kopieren</value>
+  </data>
+  <data name="Folders_CancelCopy.Content" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="Folders_Phone" xml:space="preserve">
+    <value>Handy</value>
+  </data>
+  <data name="Folders_NotConnected" xml:space="preserve">
+    <value>Fenpo auf dem Handy ist nicht verbunden. Seine Ordner erscheinen hier, sobald es verbunden ist.</value>
+  </data>
+  <data name="Folders_Unsupported" xml:space="preserve">
+    <value>Fenpo auf dem Handy ist eine ältere Version, die ihre Ordner nicht zeigen kann. Aktualisiere Fenpo auf dem Handy.</value>
+  </data>
+  <data name="Folders_NeedsWifi" xml:space="preserve">
+    <value>Ordner öffnen sich über Wi‑Fi. Verbinde das Handy mit demselben Wi‑Fi wie diesen PC.</value>
+  </data>
+  <data name="Folders_NoAnswer" xml:space="preserve">
+    <value>Das Handy hat nicht geantwortet. Öffne Fenpo auf dem Handy und drücke dann auf „Aktualisieren“.</value>
+  </data>
+  <data name="Folders_NothingPicked" xml:space="preserve">
+    <value>Auf dem Handy ist noch kein Ordner ausgewählt. Füge dort unter Fenpo &gt; Einstellungen &gt; Ordner auf deinem PC einen hinzu.</value>
+  </data>
+  <data name="Folders_Empty" xml:space="preserve">
+    <value>Dieser Ordner ist leer.</value>
+  </data>
+  <data name="Folders_Gone" xml:space="preserve">
+    <value>Dieser Ordner ist nicht mehr auf dem Handy oder wird dem PC nicht mehr gezeigt.</value>
+  </data>
+  <data name="Folders_Truncated" xml:space="preserve">
+    <value>Dieser Ordner hat zu viele Dateien; nur der erste Teil wird angezeigt.</value>
+  </data>
+  <data name="Folders_ChangeFailed" xml:space="preserve">
+    <value>Das Handy hat es nicht ausgeführt. Prüfe die Berechtigung und den Namen.</value>
+  </data>
+  <data name="Folders_Busy" xml:space="preserve">
+    <value>Ein Kopiervorgang läuft noch. Versuche es danach erneut.</value>
+  </data>
+  <data name="Folders_Copying" xml:space="preserve">
+    <value>{0} Dateien kopiert…</value>
+  </data>
+  <data name="Folders_Copied" xml:space="preserve">
+    <value>{0} Dateien kopiert: {1}</value>
+  </data>
+  <data name="Folders_CopyPartly" xml:space="preserve">
+    <value>Einige Dateien kamen nicht an. Die übrigen sind auf dem PC.</value>
+  </data>
+  <data name="Folders_CopyFailed" xml:space="preserve">
+    <value>Die Dateien kamen nicht vom Handy. Prüfe, ob es im Wi‑Fi ist, und versuche es erneut.</value>
+  </data>
+  <data name="Folders_CopyCancelled" xml:space="preserve">
+    <value>Kopieren abgebrochen. Bereits angekommene Dateien sind auf dem PC.</value>
+  </data>
+  <data name="Folders_DropCaption" xml:space="preserve">
+    <value>Zu {0} hinzufügen</value>
+  </data>
+  <data name="Folders_MenuOpen" xml:space="preserve">
+    <value>Öffnen</value>
+  </data>
+  <data name="Folders_MenuCopy" xml:space="preserve">
+    <value>Auf den PC kopieren</value>
+  </data>
+  <data name="Folders_MenuSaveTo" xml:space="preserve">
+    <value>Speichern unter…</value>
+  </data>
+  <data name="Folders_MenuRename" xml:space="preserve">
+    <value>Umbenennen</value>
+  </data>
+  <data name="Folders_MenuDelete" xml:space="preserve">
+    <value>Vom Handy löschen</value>
+  </data>
+  <data name="Folders_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Folders_NewTitle" xml:space="preserve">
+    <value>Neuer Ordner auf dem Handy</value>
+  </data>
+  <data name="Folders_NewConfirm" xml:space="preserve">
+    <value>Erstellen</value>
+  </data>
+  <data name="Folders_RenameTitle" xml:space="preserve">
+    <value>Umbenennen</value>
+  </data>
+  <data name="Folders_RenameConfirm" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="Folders_DeleteOne" xml:space="preserve">
+    <value>{0} löschen?</value>
+  </data>
+  <data name="Folders_DeleteMany" xml:space="preserve">
+    <value>{0} Elemente löschen?</value>
+  </data>
+  <data name="Folders_DeleteText" xml:space="preserve">
+    <value>Es wird endgültig vom Handy gelöscht. Das lässt sich nicht rückgängig machen.</value>
+  </data>
+  <data name="Folders_DeleteConfirm" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="Folders_CopyStarting" xml:space="preserve">
+    <value>Wird vom Handy kopiert…</value>
+  </data>
+  <data name="Folders_CopiedLeftOut" xml:space="preserve">
+    <value>{0} Dateien kopiert: {1}. {2} versteckte oder nicht kopierbare Elemente blieben auf dem Handy.</value>
+  </data>
+  <data name="Folders_OnlyHidden" xml:space="preserve">
+    <value>Dieser Ordner enthält nur versteckte oder nicht kopierbare Elemente.</value>
+  </data>
+  <data name="Folders_ChangeSlow" xml:space="preserve">
+    <value>Das Handy hat nicht geantwortet. Vielleicht arbeitet es noch daran; drücke gleich auf „Aktualisieren“.</value>
+  </data>
+  <data name="Folders_Sync.Content" xml:space="preserve">
+    <value>Synchronisieren</value>
+  </data>
+  <data name="Capture_Title.Text" xml:space="preserve">
+    <value>Mit dem Handy aufnehmen</value>
+  </data>
+  <data name="Capture_Hint.Text" xml:space="preserve">
+    <value>Die Handykamera öffnet sich, und deine Aufnahme kommt hierher.</value>
+  </data>
+  <data name="Capture_Photo.Content" xml:space="preserve">
+    <value>Foto aufnehmen</value>
+  </data>
+  <data name="Capture_Document.Content" xml:space="preserve">
+    <value>Dokument scannen</value>
+  </data>
+  <data name="Capture_Cancel.Content" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="Capture_Copy.Content" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="Capture_Open.Content" xml:space="preserve">
+    <value>Öffnen</value>
+  </data>
+  <data name="Capture_Asking" xml:space="preserve">
+    <value>Handy wird gefragt…</value>
+  </data>
+  <data name="Capture_WaitingForTap" xml:space="preserve">
+    <value>Tippe auf dem Handy auf die Benachrichtigung.</value>
+  </data>
+  <data name="Capture_OpenPhoto" xml:space="preserve">
+    <value>Die Handykamera ist offen. Mach das Foto.</value>
+  </data>
+  <data name="Capture_OpenDocument" xml:space="preserve">
+    <value>Die Handykamera ist offen. Nimm die Seiten auf und sende sie dann.</value>
+  </data>
+  <data name="Capture_Coming" xml:space="preserve">
+    <value>Unterwegs…</value>
+  </data>
+  <data name="Capture_PhotoCame" xml:space="preserve">
+    <value>Das Foto ist da</value>
+  </data>
+  <data name="Capture_DocumentCame" xml:space="preserve">
+    <value>Das Dokument ist da</value>
+  </data>
+  <data name="Capture_Refused" xml:space="preserve">
+    <value>Abgebrochen.</value>
+  </data>
+  <data name="Capture_Failed" xml:space="preserve">
+    <value>Nichts kam vom Handy an. Prüfe dort die Berechtigungen von Fenpo für Kamera und Benachrichtigungen, stell sicher, dass es im Wi‑Fi ist, und versuche es erneut.</value>
+  </data>
+  <data name="Capture_TimedOut" xml:space="preserve">
+    <value>Lange kam nichts an.</value>
+  </data>
+  <data name="Capture_Copied" xml:space="preserve">
+    <value>Kopiert. Mit Strg+V einfügen.</value>
+  </data>
+  <data name="Capture_Gone" xml:space="preserve">
+    <value>Die Datei ließ sich nicht verwenden. Vielleicht wurde sie verschoben oder gelöscht.</value>
+  </data>
+  <data name="Capture_CameraBusy" xml:space="preserve">
+    <value>Das Handy ist gerade eine Webcam. Schalte das zuerst aus.</value>
+  </data>
+  <data name="Layout_Menu.Text" xml:space="preserve">
+    <value>Menü und Funktionen</value>
+  </data>
+  <data name="Layout_MenuHint.Text" xml:space="preserve">
+    <value>Ordne sie neu und schalte aus, was du nicht nutzt</value>
+  </data>
+  <data name="Layout_MenuEdit.Content" xml:space="preserve">
+    <value>Bearbeiten</value>
+  </data>
+  <data name="Layout_MenuEdit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Menü und Funktionen bearbeiten</value>
+  </data>
+  <data name="Layout_MenuNote.Text" xml:space="preserve">
+    <value>Eine ausgeschaltete Funktion verschwindet aus dem Menü und stoppt: Nichts davon wird ans Handy gesendet oder von dort geholt. Schaltest du sie wieder ein, sind ihre Einstellungen noch da.</value>
+  </data>
+  <data name="Layout_Cards.Text" xml:space="preserve">
+    <value>Karten auf der Startseite</value>
+  </data>
+  <data name="Layout_CardsHint.Text" xml:space="preserve">
+    <value>Welche in der „Übersicht“ erscheinen und in welcher Reihenfolge</value>
+  </data>
+  <data name="Layout_CardsEdit.Content" xml:space="preserve">
+    <value>Bearbeiten</value>
+  </data>
+  <data name="Layout_CardsEdit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Karten der Startseite bearbeiten</value>
+  </data>
+  <data name="Layout_CardsNote.Text" xml:space="preserve">
+    <value>Die Karte des Handys steht immer oben. Die anderen füllen in dieser Reihenfolge zwei Spalten.</value>
+  </data>
+  <data name="Layout_Media" xml:space="preserve">
+    <value>Aktuelle Wiedergabe</value>
+  </data>
+  <data name="Layout_Up" xml:space="preserve">
+    <value>{0} nach oben</value>
+  </data>
+  <data name="Layout_Down" xml:space="preserve">
+    <value>{0} nach unten</value>
+  </data>
+  <data name="Layout_SomeOff.Text" xml:space="preserve">
+    <value>Ausgegraute Einstellungen gehören zu ausgeschalteten Funktionen. Du kannst sie unter „Menü und Funktionen“ einschalten.</value>
+  </data>
+  <data name="Hang_Title" xml:space="preserve">
+    <value>Fenpo hat sich neu gestartet</value>
+  </data>
+  <data name="Hang_Text" xml:space="preserve">
+    <value>Sein Fenster reagierte eine Weile nicht. Dein Handy verbindet sich von selbst neu.</value>
+  </data>
+  <data name="CallsLead.Text" xml:space="preserve">
+    <value>Letzte Anrufe deines Handys. Von hier kannst du zurückrufen.</value>
+  </data>
+  <data name="CameraLead.Text" xml:space="preserve">
+    <value>Die Kamera deines Handys wird zur Webcam für Videoanrufe.</value>
+  </data>
+  <data name="ClipboardLead.Text" xml:space="preserve">
+    <value>Kopierte Texte und Links sind auf beiden Geräten griffbereit.</value>
+  </data>
+  <data name="FilesLead.Text" xml:space="preserve">
+    <value>Alles, was zwischen Handy und PC hin- und hergeht.</value>
+  </data>
+  <data name="NotificationsLead.Text" xml:space="preserve">
+    <value>Was auf dem Handy eingeht, erscheint auch hier. Antworte bei Bedarf von hier.</value>
+  </data>
+  <data name="SettingsLead.Text" xml:space="preserve">
+    <value>Wie Fenpo aussieht und was es tut.</value>
+  </data>
+  <data name="ControlTitle.Text" xml:space="preserve">
+    <value>Steuerung</value>
+  </data>
+  <data name="ControlLead.Text" xml:space="preserve">
+    <value>Ton, Bildschirm und Maus zwischen PC und Handy wechseln sowie Helligkeit und Lautstärke des Handys von hier einstellen.</value>
+  </data>
+  <data name="NotesTitle.Text" xml:space="preserve">
+    <value>Notizen</value>
+  </data>
+  <data name="NotesLead.Text" xml:space="preserve">
+    <value>Schreib dir selbst etwas; PC und Handy haben dieselbe Liste.</value>
+  </data>
+  <data name="Notes_Box.PlaceholderText" xml:space="preserve">
+    <value>Notiz schreiben, mit Strg+Enter speichern</value>
+  </data>
+  <data name="Notes_Save" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="Notes_SaveChange" xml:space="preserve">
+    <value>Änderung speichern</value>
+  </data>
+  <data name="Notes_Cancel.Content" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="Notes_Deleted.Text" xml:space="preserve">
+    <value>Die Notiz wird gelöscht, auch auf dem Handy.</value>
+  </data>
+  <data name="Notes_Undo.Content" xml:space="preserve">
+    <value>Rückgängig</value>
+  </data>
+  <data name="Notes_EmptyNote.Title" xml:space="preserve">
+    <value>Noch keine Notizen</value>
+  </data>
+  <data name="Notes_EmptyNote.Text" xml:space="preserve">
+    <value>Was du am Handy notierst, steht hier, und was du hier schreibst, steht auf dem Handy.</value>
+  </data>
+  <data name="Notes_Copy.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="Notes_Copy.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="Notes_Edit.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Bearbeiten</value>
+  </data>
+  <data name="Notes_Edit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Bearbeiten</value>
+  </data>
+  <data name="Notes_Delete.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="Notes_Delete.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="Notes_Box.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Notiz</value>
+  </data>
+  <data name="ActivityTitle.Text" xml:space="preserve">
+    <value>Aktivität</value>
+  </data>
+  <data name="ActivityLead.Text" xml:space="preserve">
+    <value>Was in den letzten 30 Tagen zwischen Handy und PC passiert ist. Nur auf diesem PC, verschlüsselt; nie der Text von Nachrichten.</value>
+  </data>
+  <data name="Activity_EmptyNote.Title" xml:space="preserve">
+    <value>Noch nichts passiert</value>
+  </data>
+  <data name="Activity_EmptyNote.Text" xml:space="preserve">
+    <value>Gesendete und empfangene Dateien, Verbindungen und Befehle vom Handy stehen hier.</value>
+  </data>
+  <data name="Activity_Clear.Content" xml:space="preserve">
+    <value>Liste leeren</value>
+  </data>
+  <data name="Activity_Today" xml:space="preserve">
+    <value>Heute</value>
+  </data>
+  <data name="Activity_Connected" xml:space="preserve">
+    <value>Handy verbunden</value>
+  </data>
+  <data name="Activity_Disconnected" xml:space="preserve">
+    <value>Handy getrennt</value>
+  </data>
+  <data name="Activity_FilesSent" xml:space="preserve">
+    <value>Ans Handy gesendet</value>
+  </data>
+  <data name="Activity_FilesReceived" xml:space="preserve">
+    <value>Vom Handy empfangen</value>
+  </data>
+  <data name="Activity_TransferFailed" xml:space="preserve">
+    <value>Übertragung nicht abgeschlossen</value>
+  </data>
+  <data name="Activity_CommandRun" xml:space="preserve">
+    <value>Befehl vom Handy ausgeführt</value>
+  </data>
+  <data name="Activity_PcLocked" xml:space="preserve">
+    <value>PC vom Handy aus gesperrt</value>
+  </data>
+  <data name="Activity_PcScreenShown" xml:space="preserve">
+    <value>Handy hat diesen Bildschirm angesehen</value>
+  </data>
+  <data name="Activity_PhoneScreenShown" xml:space="preserve">
+    <value>Handybildschirm wurde geöffnet</value>
+  </data>
+  <data name="Activity_PcSoundPlayed" xml:space="preserve">
+    <value>PC-Ton auf dem Handy abgespielt</value>
+  </data>
+  <data name="Activity_PhoneSoundPlayed" xml:space="preserve">
+    <value>Handyton auf dem PC abgespielt</value>
+  </data>
+  <data name="Activity_MouseOnPhone" xml:space="preserve">
+    <value>Maus und Tastatur ans Handy gewechselt</value>
+  </data>
+  <data name="Activity_SharedByLink" xml:space="preserve">
+    <value>Per QR-Code geteilt</value>
+  </data>
+  <data name="Activity_Other" xml:space="preserve">
+    <value>Etwas anderes</value>
+  </data>
+  <data name="CommandIcon_terminal" xml:space="preserve">
+    <value>Befehl</value>
+  </data>
+  <data name="CommandIcon_play" xml:space="preserve">
+    <value>Wiedergabe</value>
+  </data>
+  <data name="CommandIcon_stop" xml:space="preserve">
+    <value>Stopp</value>
+  </data>
+  <data name="CommandIcon_folder" xml:space="preserve">
+    <value>Ordner</value>
+  </data>
+  <data name="CommandIcon_globe" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="CommandIcon_music" xml:space="preserve">
+    <value>Musik</value>
+  </data>
+  <data name="CommandIcon_volume" xml:space="preserve">
+    <value>Ton</value>
+  </data>
+  <data name="CommandIcon_mic" xml:space="preserve">
+    <value>Mikrofon</value>
+  </data>
+  <data name="CommandIcon_screen" xml:space="preserve">
+    <value>Bildschirm</value>
+  </data>
+  <data name="CommandIcon_lock" xml:space="preserve">
+    <value>Schloss</value>
+  </data>
+  <data name="CommandIcon_moon" xml:space="preserve">
+    <value>Mond</value>
+  </data>
+  <data name="CommandIcon_power" xml:space="preserve">
+    <value>Ein/Aus</value>
+  </data>
+  <data name="CommandIcon_camera" xml:space="preserve">
+    <value>Kamera</value>
+  </data>
+  <data name="CommandIcon_game" xml:space="preserve">
+    <value>Spiel</value>
+  </data>
+  <data name="CommandIcon_mail" xml:space="preserve">
+    <value>Mail</value>
+  </data>
+  <data name="CommandIcon_chat" xml:space="preserve">
+    <value>Chat</value>
+  </data>
+  <data name="CommandIcon_code" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="CommandIcon_print" xml:space="preserve">
+    <value>Drucker</value>
+  </data>
+  <data name="CommandIcon_star" xml:space="preserve">
+    <value>Stern</value>
+  </data>
+  <data name="CommandIcon_home" xml:space="preserve">
+    <value>Haus</value>
+  </data>
+  <data name="CommandIcon_light" xml:space="preserve">
+    <value>Licht</value>
+  </data>
+  <data name="CommandIcon_keyboard" xml:space="preserve">
+    <value>Tastatur</value>
+  </data>
+  <data name="ChatsTitle.Text" xml:space="preserve">
+    <value>Chats</value>
+  </data>
+  <data name="Chats_EmptyNote.Title" xml:space="preserve">
+    <value>Noch keine Chats</value>
+  </data>
+  <data name="Chats_EmptyNote.Text" xml:space="preserve">
+    <value>Schickt eine App wie WhatsApp, Telegram oder Signal eine Benachrichtigung, öffnet sich der Chat hier. Mit einem Android-Handy kannst du auch von hier antworten.</value>
+  </data>
+  <data name="Chats_OffNote.Title" xml:space="preserve">
+    <value>Chats werden nicht gespeichert</value>
+  </data>
+  <data name="Chats_OffNote.Text" xml:space="preserve">
+    <value>Chats werden aus Benachrichtigungen gesammelt. Schaltest du das ein, bleiben Benachrichtigungen 7 Tage und Chats 30 Tage verschlüsselt auf diesem PC und gehen nirgendwo anders hin.</value>
+  </data>
+  <data name="Chats_Note.Text" xml:space="preserve">
+    <value>Nur Nachrichten aus Benachrichtigungen werden gezeigt; ältere sind auf dem Handy.</value>
+  </data>
+  <data name="Chats_Draft.PlaceholderText" xml:space="preserve">
+    <value>Antwort schreiben</value>
+  </data>
+  <data name="Chats_NoAnswer.Text" xml:space="preserve">
+    <value>Von hier gerade nicht beantwortbar: Android-Chats lassen sich beantworten, solange ihre Benachrichtigung auf dem Handy ist.</value>
+  </data>
+  <data name="Chats_Delete.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Chat vom PC löschen</value>
+  </data>
+  <data name="Chats_Delete.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Chat vom PC löschen</value>
+  </data>
+  <data name="Chats_Keep.Content" xml:space="preserve">
+    <value>Chats speichern</value>
+  </data>
+  <data name="ShareDialog.Title" xml:space="preserve">
+    <value>Per QR-Code teilen</value>
+  </data>
+  <data name="ShareDialog.CloseButtonText" xml:space="preserve">
+    <value>Teilen beenden</value>
+  </data>
+  <data name="Share_Offline.Message" xml:space="preserve">
+    <value>Dieser PC ist mit keinem Netzwerk verbunden. Verbinde ihn mit Wi‑Fi und versuche es erneut.</value>
+  </data>
+  <data name="Share_Code.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>QR-Code, der die geteilte Seite öffnet</value>
+  </data>
+  <data name="Share_How.Text" xml:space="preserve">
+    <value>Bring das andere Gerät ins selbe Wi‑Fi und scanne den Code mit seiner Kamera.</value>
+  </data>
+  <data name="Share_Trust.Text" xml:space="preserve">
+    <value>Die Dateien werden unverschlüsselt übertragen, teile also nur in vertrauenswürdigen Netzwerken. Das Teilen endet, wenn du dieses Fenster schließt.</value>
+  </data>
+  <data name="Share_Copy.Content" xml:space="preserve">
+    <value>Adresse kopieren</value>
+  </data>
+  <data name="Share_Copied" xml:space="preserve">
+    <value>Adresse kopiert.</value>
+  </data>
+  <data name="Share_Waiting" xml:space="preserve">
+    <value>Warten auf das andere Gerät…</value>
+  </data>
+  <data name="Share_Opened" xml:space="preserve">
+    <value>Das andere Gerät hat die Seite geöffnet.</value>
+  </data>
+  <data name="Share_Downloaded" xml:space="preserve">
+    <value>Heruntergeladen</value>
+  </data>
+  <data name="Share_Arrived" xml:space="preserve">
+    <value>Angekommen</value>
+  </data>
+  <data name="Share_Add.Content" xml:space="preserve">
+    <value>Dateien hinzufügen</value>
+  </data>
+  <data name="Share_Receives.Content" xml:space="preserve">
+    <value>Das andere Gerät kann auch Dateien senden</value>
+  </data>
+  <data name="SharePage_Title" xml:space="preserve">
+    <value>Dateien von {0}</value>
+  </data>
+  <data name="SharePage_Lead" xml:space="preserve">
+    <value>Lade die gewünschten Dateien herunter.</value>
+  </data>
+  <data name="SharePage_Empty" xml:space="preserve">
+    <value>Gerade gibt es nichts herunterzuladen. Wurden Dateien hinzugefügt, lade die Seite neu.</value>
+  </data>
+  <data name="SharePage_Download" xml:space="preserve">
+    <value>Herunterladen</value>
+  </data>
+  <data name="SharePage_SendTitle" xml:space="preserve">
+    <value>Dateien an den PC senden</value>
+  </data>
+  <data name="SharePage_Send" xml:space="preserve">
+    <value>Dateien wählen</value>
+  </data>
+  <data name="SharePage_Sending" xml:space="preserve">
+    <value>Wird gesendet: {0} %</value>
+  </data>
+  <data name="SharePage_Sent" xml:space="preserve">
+    <value>Gesendet</value>
+  </data>
+  <data name="SharePage_Failed" xml:space="preserve">
+    <value>Nicht gesendet</value>
+  </data>
+  <data name="SharePage_Full" xml:space="preserve">
+    <value>Auf dem PC ist kein Platz mehr</value>
+  </data>
+  <data name="Tour_Next" xml:space="preserve">
+    <value>Weiter</value>
+  </data>
+  <data name="Tour_Stop" xml:space="preserve">
+    <value>Tour beenden</value>
+  </data>
+  <data name="Tour_End" xml:space="preserve">
+    <value>Fertig</value>
+  </data>
+  <data name="Tour_Home" xml:space="preserve">
+    <value>Status deines Handys, neueste Benachrichtigungen und Übertragungen. Von hier kannst du es klingeln lassen und seinen Bildschirm öffnen.</value>
+  </data>
+  <data name="Tour_Notifications" xml:space="preserve">
+    <value>Benachrichtigungen deines Handys. Was du hier verwirfst, verschwindet auch dort.</value>
+  </data>
+  <data name="Tour_Messages" xml:space="preserve">
+    <value>SMS lesen und schreiben. „Chats“ sammelt Nachrichten aus Apps wie WhatsApp.</value>
+  </data>
+  <data name="Tour_Calls" xml:space="preserve">
+    <value>Anrufe annehmen oder ablehnen und die letzten ansehen.</value>
+  </data>
+  <data name="Tour_Files" xml:space="preserve">
+    <value>Leg eine Datei auf dieser Seite ab, um sie ans Handy zu senden. Auch seine Fotos und Ordner sind hier.</value>
+  </data>
+  <data name="Tour_Clipboard" xml:space="preserve">
+    <value>Auf einem Gerät kopieren, auf dem anderen einfügen. Die Liste merkt sich deine letzten Kopien.</value>
+  </data>
+  <data name="Tour_Camera" xml:space="preserve">
+    <value>Nutze die Handykamera als Webcam des PCs.</value>
+  </data>
+  <data name="Tour_Control" xml:space="preserve">
+    <value>Ton, Bildschirm und Maus zwischen beiden Geräten wechseln sowie Helligkeit und Klingelton des Handys einstellen.</value>
+  </data>
+  <data name="Tour_Notes" xml:space="preserve">
+    <value>Notizen an dich selbst. Dein Handy hat dieselbe Liste.</value>
+  </data>
+  <data name="Tour_Activity" xml:space="preserve">
+    <value>Welche Datei wann ging und wann sich dein Handy verbunden hat: die letzten 30 Tage.</value>
+  </data>
+  <data name="Tour_Settings" xml:space="preserve">
+    <value>Blende ungenutzte Bereiche aus, ändere ihre Reihenfolge und lege fest, was erlaubt ist.</value>
+  </data>
+  <data name="Sync_Title.Text" xml:space="preserve">
+    <value>Synchronisierte Ordner</value>
+  </data>
+  <data name="Sync_Now.Content" xml:space="preserve">
+    <value>Jetzt synchronisieren</value>
+  </data>
+  <data name="Sync_End.Content" xml:space="preserve">
+    <value>Sync beenden</value>
+  </data>
+  <data name="Sync_Back.Content" xml:space="preserve">
+    <value>Zurückholen</value>
+  </data>
+  <data name="Sync_Delete.Content" xml:space="preserve">
+    <value>Auch dort löschen</value>
+  </data>
+  <data name="Sync_AskTitle" xml:space="preserve">
+    <value>„{0}“ synchronisieren?</value>
+  </data>
+  <data name="Sync_AskText" xml:space="preserve">
+    <value>Der Handyordner und der gewählte PC-Ordner bleiben gleich: Hinzugefügte, geänderte und gelöschte Dateien gelten in beide Richtungen. Am PC Gelöschtes liegt im Papierkorb; am Handy Gelöschtes ist weg. Auf beiden Seiten geänderte Dateien bleiben doppelt erhalten. Es funktioniert, solange das Handy im Wi‑Fi ist.</value>
+  </data>
+  <data name="Sync_AskConfirm" xml:space="preserve">
+    <value>Ordner wählen</value>
+  </data>
+  <data name="Sync_ProblemClose" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Sync_TooWide" xml:space="preserve">
+    <value>Dieser Ordner ist zu umfassend. Wähle einen Ordner darin oder erstelle einen neuen.</value>
+  </data>
+  <data name="Sync_Overlaps" xml:space="preserve">
+    <value>Einer dieser Ordner wird schon synchronisiert oder liegt in einem synchronisierten.</value>
+  </data>
+  <data name="Sync_Waiting" xml:space="preserve">
+    <value>Synchronisiert, sobald das Handy über Wi‑Fi verbunden ist</value>
+  </data>
+  <data name="Sync_Running" xml:space="preserve">
+    <value>Synchronisieren… {0} Dateien übertragen</value>
+  </data>
+  <data name="Sync_Asks" xml:space="preserve">
+    <value>{0} Dateien wurden auf einer Seite gelöscht. Was soll auf der anderen passieren?</value>
+  </data>
+  <data name="Sync_NoPcFolder" xml:space="preserve">
+    <value>Der PC-Ordner fehlt; nichts wurde gelöscht</value>
+  </data>
+  <data name="Sync_NoPhoneFolder" xml:space="preserve">
+    <value>Der Handyordner war nicht lesbar. Prüfe auf dem Handy in Fenpo › Einstellungen, ob er noch ausgewählt ist</value>
+  </data>
+  <data name="Sync_TooLarge" xml:space="preserve">
+    <value>Zu viele Dateien im Ordner (höchstens 20.000)</value>
+  </data>
+  <data name="Sync_DoneAt" xml:space="preserve">
+    <value>Synchron · {0}</value>
+  </data>
+  <data name="Sync_PartlyAt" xml:space="preserve">
+    <value>Einige Dateien fehlen noch und werden erneut versucht · {0}</value>
+  </data>
+  <data name="Sync_ToPhone" xml:space="preserve">
+    <value>{0} ans Handy</value>
+  </data>
+  <data name="Sync_ToPc" xml:space="preserve">
+    <value>{0} an den PC</value>
+  </data>
+  <data name="Sync_Deleted" xml:space="preserve">
+    <value>{0} gelöscht</value>
+  </data>
+  <data name="Sync_Conflicts" xml:space="preserve">
+    <value>{0} doppelt behalten</value>
+  </data>
+  <data name="Sync_LeftOut" xml:space="preserve">
+    <value>{0} mit für Windows ungültigen Namen</value>
+  </data>
+  <data name="Drop_Idle" xml:space="preserve">
+    <value>Datei zum Senden ablegen</value>
+  </data>
+  <data name="Drop_Over" xml:space="preserve">
+    <value>Loslassen</value>
+  </data>
+  <data name="Drop_Started" xml:space="preserve">
+    <value>Unterwegs</value>
+  </data>
+  <data name="Drop_Queued" xml:space="preserve">
+    <value>Geht raus, wenn das Handy zurück ist</value>
+  </data>
+  <data name="Drop_Nothing" xml:space="preserve">
+    <value>Ordner gehen nicht, leg Dateien ab</value>
+  </data>
+  <data name="Drop_NotSent" xml:space="preserve">
+    <value>Nicht gesendet, Handy nicht verbunden</value>
+  </data>
+  <data name="Drop_Close.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Feld schließen</value>
+  </data>
+  <data name="Setup_Confirm" xml:space="preserve">
+    <value>Laden und installieren</value>
+  </data>
+  <data name="Setup_PadTitle" xml:space="preserve">
+    <value>Gamecontroller-Treiber installieren?</value>
+  </data>
+  <data name="Setup_PadText" xml:space="preserve">
+    <value>{0} wird heruntergeladen und installiert ({3}, {2}).
+
+Der Treiber stammt von {1}, nicht von Fenpo. Er ist kostenlos und Open Source, wird aber nicht mehr aktualisiert. Fenpo prüft die Datei vor der Installation; Windows fragt nach Administratorrechten.
+
+Du kannst ihn jederzeit in der Liste der installierten Apps von Windows entfernen.</value>
+  </data>
+  <data name="Setup_ScreenTitle" xml:space="preserve">
+    <value>Treiber für zweiten Bildschirm installieren?</value>
+  </data>
+  <data name="Setup_ScreenText" xml:space="preserve">
+    <value>{0} wird heruntergeladen und installiert ({3}, {2}).
+
+Der Treiber stammt vom Projekt Virtual Display Driver, nicht von Fenpo, und ist von {1} signiert. Er ist kostenlos und Open Source. Windows fragt zuerst nach Administratorrechten und dann, ob du dem Herausgeber vertraust.
+
+Der Bildschirm kann kurz schwarz werden. Den Treiber kannst du auf dieser Seite entfernen.</value>
+  </data>
+  <data name="Setup_ScreenRemoveTitle" xml:space="preserve">
+    <value>Zweiten Bildschirm entfernen?</value>
+  </data>
+  <data name="Setup_ScreenRemoveText" xml:space="preserve">
+    <value>Der Treiber wird vom PC entfernt. Für eine erneute Nutzung musst du ihn neu installieren. Windows fragt nach Administratorrechten.</value>
+  </data>
+  <data name="Setup_ScreenRemoveConfirm" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="Setup_PadDone" xml:space="preserve">
+    <value>Der Treiber ist installiert. Spiele erkennen das Handy als Xbox-Controller.</value>
+  </data>
+  <data name="Setup_ScreenDone" xml:space="preserve">
+    <value>Der zweite Bildschirm ist bereit. Öffne auf dem Handy den PC-Bildschirm und wähle „Zweiter Bildschirm“.</value>
+  </data>
+  <data name="Setup_ScreenGone" xml:space="preserve">
+    <value>Der zweite Bildschirm wurde entfernt.</value>
+  </data>
+  <data name="Setup_AfterRestart" xml:space="preserve">
+    <value>Fertig. Wirkt nach einem Neustart des PCs.</value>
+  </data>
+  <data name="Setup_NoDownload" xml:space="preserve">
+    <value>Die Datei konnte nicht heruntergeladen werden. Prüfe deine Internetverbindung und versuche es erneut.</value>
+  </data>
+  <data name="Setup_WrongFile" xml:space="preserve">
+    <value>Die heruntergeladene Datei ist nicht die erwartete, deshalb wurde sie nicht installiert und gelöscht.</value>
+  </data>
+  <data name="Setup_Taken" xml:space="preserve">
+    <value>Ein anderes Programm hat diesen Treiber schon installiert. Fenpo lässt ihn unberührt.</value>
+  </data>
+  <data name="Setup_Failed" xml:space="preserve">
+    <value>Windows hat den Treiber nicht installiert. Starte den PC neu und versuche es noch einmal.</value>
+  </data>
+  <data name="PadKeys_Title" xml:space="preserve">
+    <value>Welche Taste drückt welcher Knopf?</value>
+  </data>
+  <data name="PadKeys_Save" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="PadKeys_Reset" xml:space="preserve">
+    <value>Zurücksetzen</value>
+  </data>
+  <data name="PadKeys_A" xml:space="preserve">
+    <value>A-Taste</value>
+  </data>
+  <data name="PadKeys_B" xml:space="preserve">
+    <value>B-Taste</value>
+  </data>
+  <data name="PadKeys_X" xml:space="preserve">
+    <value>X-Taste</value>
+  </data>
+  <data name="PadKeys_Y" xml:space="preserve">
+    <value>Y-Taste</value>
+  </data>
+  <data name="PadKeys_LeftShoulder" xml:space="preserve">
+    <value>Linke Schultertaste (LB)</value>
+  </data>
+  <data name="PadKeys_RightShoulder" xml:space="preserve">
+    <value>Rechte Schultertaste (RB)</value>
+  </data>
+  <data name="PadKeys_LeftTrigger" xml:space="preserve">
+    <value>Linker Trigger (LT)</value>
+  </data>
+  <data name="PadKeys_RightTrigger" xml:space="preserve">
+    <value>Rechter Trigger (RT)</value>
+  </data>
+  <data name="PadKeys_Back" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="PadKeys_Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="PadKeys_LeftStick" xml:space="preserve">
+    <value>Linken Stick drücken</value>
+  </data>
+  <data name="PadKeys_RightStick" xml:space="preserve">
+    <value>Rechten Stick drücken</value>
+  </data>
+  <data name="PadKeys_Up" xml:space="preserve">
+    <value>Steuerkreuz oben</value>
+  </data>
+  <data name="PadKeys_Down" xml:space="preserve">
+    <value>Steuerkreuz unten</value>
+  </data>
+  <data name="PadKeys_Left" xml:space="preserve">
+    <value>Steuerkreuz links</value>
+  </data>
+  <data name="PadKeys_Right" xml:space="preserve">
+    <value>Steuerkreuz rechts</value>
+  </data>
+  <data name="PadKeys_StickUp" xml:space="preserve">
+    <value>Linker Stick oben</value>
+  </data>
+  <data name="PadKeys_StickDown" xml:space="preserve">
+    <value>Linker Stick unten</value>
+  </data>
+  <data name="PadKeys_StickLeft" xml:space="preserve">
+    <value>Linker Stick links</value>
+  </data>
+  <data name="PadKeys_StickRight" xml:space="preserve">
+    <value>Linker Stick rechts</value>
+  </data>
+  <data name="PadKeys_Key_None" xml:space="preserve">
+    <value>Nichts</value>
+  </data>
+  <data name="PadKeys_Key_MouseLeft" xml:space="preserve">
+    <value>Linke Maustaste</value>
+  </data>
+  <data name="PadKeys_Key_MouseRight" xml:space="preserve">
+    <value>Rechte Maustaste</value>
+  </data>
+  <data name="PadKeys_Key_MouseMiddle" xml:space="preserve">
+    <value>Mittlere Maustaste</value>
+  </data>
+  <data name="PadKeys_Key_Space" xml:space="preserve">
+    <value>Leertaste</value>
+  </data>
+  <data name="PadKeys_Key_Enter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="PadKeys_Key_Escape" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="PadKeys_Key_Tab" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="PadKeys_Key_Backspace" xml:space="preserve">
+    <value>Rücktaste</value>
+  </data>
+  <data name="PadKeys_Key_Shift" xml:space="preserve">
+    <value>Umschalt links</value>
+  </data>
+  <data name="PadKeys_Key_Control" xml:space="preserve">
+    <value>Strg links</value>
+  </data>
+  <data name="PadKeys_Key_Alt" xml:space="preserve">
+    <value>Alt links</value>
+  </data>
+  <data name="PadKeys_Key_Up" xml:space="preserve">
+    <value>Pfeil oben</value>
+  </data>
+  <data name="PadKeys_Key_Down" xml:space="preserve">
+    <value>Pfeil unten</value>
+  </data>
+  <data name="PadKeys_Key_Left" xml:space="preserve">
+    <value>Pfeil links</value>
+  </data>
+  <data name="PadKeys_Key_Right" xml:space="preserve">
+    <value>Pfeil rechts</value>
+  </data>
+  <data name="Shortcut_PhoneSound" xml:space="preserve">
+    <value>Handyton hier</value>
+  </data>
+  <data name="Shortcut_PcSound" xml:space="preserve">
+    <value>Ton am Handy</value>
+  </data>
+  <data name="Shortcut_Microphone" xml:space="preserve">
+    <value>Handy als Mikrofon</value>
+  </data>
+  <data name="Shortcut_Photo" xml:space="preserve">
+    <value>Foto aufnehmen</value>
+  </data>
+  <data name="Shortcut_Scan" xml:space="preserve">
+    <value>Dokument scannen</value>
+  </data>
+  <data name="Shortcut_Call" xml:space="preserve">
+    <value>Anrufen</value>
+  </data>
+  <data name="Shortcut_Note" xml:space="preserve">
+    <value>Notiz schreiben</value>
+  </data>
+  <data name="Shortcut_Share" xml:space="preserve">
+    <value>Per QR-Code teilen</value>
+  </data>
+  <data name="Shortcut_PcScreen" xml:space="preserve">
+    <value>Handy darf zusehen</value>
+  </data>
+  <data name="Shortcut_On" xml:space="preserve">
+    <value>An</value>
+  </data>
+  <data name="Shortcut_Off" xml:space="preserve">
+    <value>Aus</value>
+  </data>
+</root>

@@ -28,9 +28,9 @@ public sealed class ArrangementTests
     {
         var list = Arrangement.Of<HomeCard>([]);
 
-        Assert.Equal(["Media", "Notifications", "Transfers"], Arrangement.Move(list, "Media", up: true).Select(i => i.Id));
-        Assert.Equal(["Notifications", "Transfers", "Media"], Arrangement.Move(list, "Media", up: false).Select(i => i.Id));
-        Assert.Same(list, Arrangement.Move(list, "Notifications", up: true));
+        Assert.Equal(["Shortcuts", "PhoneControls", "Media", "Notifications", "Clipboard", "SendFiles", "Transfers"], Arrangement.Move(list, "Media", up: true).Select(i => i.Id));
+        Assert.Equal(["Shortcuts", "PhoneControls", "Notifications", "Clipboard", "Media", "SendFiles", "Transfers"], Arrangement.Move(list, "Media", up: false).Select(i => i.Id));
+        Assert.Same(list, Arrangement.Move(list, "Shortcuts", up: true));
         Assert.Same(list, Arrangement.Move(list, "Transfers", up: false));
         Assert.Same(list, Arrangement.Move(list, "Nothing", up: true));
     }
@@ -42,8 +42,16 @@ public sealed class ArrangementTests
 
         Assert.False(settings.IsOn(AppPart.Files));
         Assert.DoesNotContain(AppPart.Files, Arrangement.Menu(settings));
-        Assert.Equal([HomeCard.Notifications, HomeCard.Media], Arrangement.Cards(settings));
-        Assert.Equal([HomeCard.Media], Arrangement.Cards(settings with { HomeCards = [new("Notifications", false)] }));
+        Assert.Equal([HomeCard.Shortcuts, HomeCard.PhoneControls, HomeCard.Notifications, HomeCard.Media, HomeCard.Clipboard], Arrangement.Cards(settings));
+        Assert.Equal([HomeCard.Shortcuts, HomeCard.PhoneControls, HomeCard.Media, HomeCard.Clipboard], Arrangement.Cards(settings with { HomeCards = [new("Notifications", false)] }));
+    }
+
+    [Fact]
+    public void AShortcutGoesWithItsPart()
+    {
+        var settings = new AppSettings { MenuParts = [new("Notes", false)], Shortcuts = [new("Call"), new("Share", false)] };
+
+        Assert.Equal([Shortcut.PhoneSound, Shortcut.PcSound, Shortcut.Microphone, Shortcut.Photo, Shortcut.Scan, Shortcut.Call, Shortcut.PcScreen], Arrangement.Shortcuts(settings));
     }
 
     [Fact]

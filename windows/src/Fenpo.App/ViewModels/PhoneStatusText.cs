@@ -44,6 +44,24 @@ public static class PhoneStatusText
     public static string Battery(PhoneStatus status, LocalizationService localization) => status.BatteryPercent is { } battery ? localization.Format("Battery_Percent", battery) : "–";
 
     /// <summary>
+    /// Gets the phone's model and system, e.g. "iPhone 13 · iOS 26.1".
+    /// </summary>
+    /// <param name="status">Phone status.</param>
+    /// <returns>What is known of it.</returns>
+    public static string About(PhoneStatus status) => string.Join(" · ", new[] { status.ModelName, status.OsVersion }.Where(part => !string.IsNullOrEmpty(part)));
+
+    /// <summary>
+    /// Gets how much of the phone's storage is used, in gigabytes as phones count them.
+    /// </summary>
+    /// <param name="status">Phone status.</param>
+    /// <returns>Used and all of it; 0 when unknown.</returns>
+    public static (long Used, long Total) Storage(PhoneStatus status)
+    {
+        const double Gigabyte = 1_000_000_000;
+        return status is { StorageTotal: { } total, StorageFree: { } free } ? ((long)Math.Round((total - Math.Min(free, total)) / Gigabyte), (long)Math.Round(total / Gigabyte)) : (0, 0);
+    }
+
+    /// <summary>
     /// Gets a one-line summary for the tray: battery and links when connected ("%78, Bluetooth ve Wi‑Fi"), the state otherwise.
     /// </summary>
     /// <param name="status">Phone status.</param>

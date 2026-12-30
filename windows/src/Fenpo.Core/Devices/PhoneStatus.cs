@@ -71,6 +71,16 @@ public sealed record PhoneStatus
     public bool? Charging { get; init; }
 
     /// <summary>
+    /// Gets the size of the phone's storage in bytes, when the phone tells it.
+    /// </summary>
+    public ulong? StorageTotal { get; init; }
+
+    /// <summary>
+    /// Gets how much of it is free.
+    /// </summary>
+    public ulong? StorageFree { get; init; }
+
+    /// <summary>
     /// Gets a value indicating whether the Bluetooth link is up.
     /// </summary>
     public bool BluetoothConnected { get; init; }

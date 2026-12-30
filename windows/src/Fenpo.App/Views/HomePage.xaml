@@ -50,6 +50,24 @@
 
     <ScrollViewer>
         <StackPanel Style="{StaticResource FenpoPageStyle}" Spacing="16">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Uid="HomeTitle" Style="{StaticResource FenpoPageTitleStyle}" TextTrimming="CharacterEllipsis" />
+                <DropDownButton Grid.Column="1" x:Uid="Home_Edit" VerticalAlignment="Center">
+                    <DropDownButton.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedRight">
+                            <StackPanel Width="400" Spacing="8">
+                                <TextBlock x:Uid="Layout_CardsNote" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                                <controls:ArrangeList Rows="{x:Bind Layout.Cards}" />
+                            </StackPanel>
+                        </Flyout>
+                    </DropDownButton.Flyout>
+                </DropDownButton>
+            </Grid>
+
             <InfoBar x:Uid="Notifications_Refused" IsOpen="{x:Bind ViewModel.NotificationsRefused, Mode=OneWay}" Visibility="{x:Bind ViewModel.NotificationsRefused, Mode=OneWay}" Severity="Warning" IsClosable="False" />
             <InfoBar IsOpen="{x:Bind ViewModel.HasHotspotNotice, Mode=OneWay}" Visibility="{x:Bind ViewModel.HasHotspotNotice, Mode=OneWay}" Message="{x:Bind ViewModel.HotspotNotice, Mode=OneWay}" Severity="Informational" IsClosable="False" />
 
@@ -96,6 +114,14 @@
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <FontIcon Glyph="&#xE8F2;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
                             <TextBlock x:Uid="News_Chats" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE80F;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
+                            <TextBlock x:Uid="News_Overview" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE774;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
+                            <TextBlock x:Uid="News_Languages" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <FontIcon Glyph="&#xE717;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
@@ -159,6 +185,7 @@
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock Text="{x:Bind ViewModel.StatusText, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" />
                         <TextBlock Text="{x:Bind ViewModel.DeviceName, Mode=OneWay}" FontSize="24" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />
+                        <TextBlock Text="{x:Bind ViewModel.AboutText, Mode=OneWay}" Visibility="{x:Bind helpers:BindHelpers.VisibleWhenText(ViewModel.AboutText), Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" />
                         <HyperlinkButton x:Uid="Home_WhyNotConnected" Click="OnCheckClick" Visibility="{x:Bind ViewModel.IsAway, Mode=OneWay}" Padding="0" FontSize="13" Margin="0,2,0,0" />
                         <HyperlinkButton x:Uid="Home_Disconnect" Command="{x:Bind ViewModel.DisconnectCommand}" Visibility="{x:Bind ViewModel.CanDisconnect, Mode=OneWay}" Padding="0" FontSize="13" Margin="0,2,0,0" />
                         <StackPanel Visibility="{x:Bind ViewModel.IsOff, Mode=OneWay}" Spacing="10" Margin="0,8,0,0">
@@ -203,6 +230,12 @@
                                         <Ellipse Width="7" Height="7" Fill="{ThemeResource FenpoTextTertiaryBrush}" />
                                         <FontIcon Glyph="&#xECF0;" FontSize="13" />
                                         <TextBlock Text="{x:Bind ViewModel.UsbText, Mode=OneWay}" FontSize="13" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource ChipStyle}" Visibility="{x:Bind helpers:BindHelpers.VisibleWhenText(ViewModel.StorageText), Mode=OneWay}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                        <ProgressBar Width="44" Height="4" Value="{x:Bind ViewModel.StorageFill, Mode=OneWay}" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                                        <TextBlock Text="{x:Bind ViewModel.StorageText, Mode=OneWay}" FontSize="13" />
                                     </StackPanel>
                                 </Border>
                             </controls:WrapPanel>
@@ -263,7 +296,47 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <StackPanel x:Name="FirstCards">
+                <StackPanel x:Name="FirstCards" Spacing="16" controls:Motion.MakesRoom="True">
+                <!-- Shortcuts -->
+                <Border x:Name="ShortcutsCard" Style="{StaticResource FenpoCardStyle}">
+                    <StackPanel Padding="16,14,16,16" Spacing="10">
+                        <Grid>
+                            <TextBlock x:Uid="Home_Shortcuts" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />
+                            <Button x:Uid="Home_ShortcutsEdit" HorizontalAlignment="Right" Padding="0" MinWidth="0" CornerRadius="0" FontSize="13" Background="Transparent" BorderThickness="0" Foreground="{ThemeResource FenpoAccentBrush}">
+                                <Button.Flyout>
+                                    <Flyout Placement="BottomEdgeAlignedRight">
+                                        <StackPanel Width="380" Spacing="8">
+                                            <TextBlock x:Uid="Home_ShortcutsNote" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                                            <controls:ArrangeList Rows="{x:Bind Layout.Shortcuts}" />
+                                        </StackPanel>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                        </Grid>
+                        <ItemsRepeater ItemsSource="{x:Bind Shortcuts.Tiles}">
+                            <ItemsRepeater.Layout>
+                                <UniformGridLayout MinItemWidth="96" MinItemHeight="104" MinRowSpacing="8" MinColumnSpacing="8" ItemsStretch="Fill" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ShortcutTile">
+                                    <Button Style="{StaticResource ActionButtonStyle}" Padding="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Tag="{x:Bind}" Click="OnShortcutClick" AutomationProperties.Name="{x:Bind Spoken, Mode=OneWay}">
+                                        <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                            <Border Background="{ThemeResource FenpoAccentTintBrush}" Visibility="{x:Bind IsOn, Mode=OneWay}" CornerRadius="13" />
+                                            <StackPanel Padding="10" Spacing="8">
+                                                <controls:IconTile Glyph="{x:Bind Glyph}" Tone="{x:Bind Tone}" HorizontalAlignment="Left" />
+                                                <StackPanel>
+                                                    <TextBlock Text="{x:Bind Name}" FontSize="12" LineHeight="15" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{x:Bind State, Mode=OneWay}" Visibility="{x:Bind helpers:BindHelpers.VisibleWhenText(State), Mode=OneWay}" FontSize="11" Style="{StaticResource FenpoCaptionTextStyle}" Foreground="{ThemeResource FenpoTextSecondaryBrush}" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
+                </Border>
+
                 <!-- Recent notifications -->
                 <Border x:Name="NotificationsCard" Style="{StaticResource FenpoCardStyle}">
                     <StackPanel Padding="0,0,0,6">
@@ -278,6 +351,95 @@
                 </StackPanel>
 
                 <StackPanel x:Name="OtherCards" Grid.Column="1" Spacing="16" controls:Motion.MakesRoom="True">
+                    <!-- The phone's own settings; an iPhone lets nobody change them. -->
+                    <Border x:Name="PhoneControlsCard" Style="{StaticResource FenpoCardStyle}">
+                        <StackPanel Padding="16,14,16,12" Spacing="6">
+                            <Grid>
+                                <TextBlock x:Uid="Home_PhoneControls" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />
+                                <HyperlinkButton x:Uid="Home_PhoneControlsAll" HorizontalAlignment="Right" Padding="0" FontSize="13" Click="OnControlClick" />
+                            </Grid>
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE706;" FontSize="16" Foreground="{ThemeResource FenpoTextSecondaryBrush}" />
+                                <Slider Grid.Column="1" Minimum="0" Maximum="100" Value="{x:Bind Shortcuts.Control.Brightness, Mode=TwoWay}" IsEnabled="{x:Bind Shortcuts.Control.CanBrightness, Mode=OneWay}" x:Uid="Control_BrightnessSlider" />
+                            </Grid>
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE717;" FontSize="16" Foreground="{ThemeResource FenpoTextSecondaryBrush}" />
+                                <Slider Grid.Column="1" Minimum="0" Maximum="100" Value="{x:Bind Shortcuts.Control.RingVolume, Mode=TwoWay}" IsEnabled="{x:Bind Shortcuts.Control.CanRing, Mode=OneWay}" x:Uid="Control_RingSlider" />
+                            </Grid>
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xEA8F;" FontSize="16" Foreground="{ThemeResource FenpoTextSecondaryBrush}" />
+                                <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" SelectedIndex="{x:Bind Shortcuts.Control.RingModeIndex, Mode=TwoWay}" x:Uid="Control_RingModeBox">
+                                    <ComboBoxItem x:Uid="Control_RingMode_Sound" />
+                                    <ComboBoxItem x:Uid="Control_RingMode_Vibrate" />
+                                    <ComboBoxItem x:Uid="Control_RingMode_Silent" />
+                                </ComboBox>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Copied last -->
+                    <Border x:Name="ClipboardCard" Style="{StaticResource FenpoCardStyle}">
+                        <StackPanel Padding="0,0,0,8">
+                            <Grid Padding="16,14,16,8">
+                                <TextBlock x:Uid="Home_Copied" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />
+                                <HyperlinkButton x:Uid="Home_CopiedAll" HorizontalAlignment="Right" Padding="0" FontSize="13" Click="OnClipboardClick" />
+                            </Grid>
+                            <TextBlock x:Uid="Home_NothingCopied" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" Margin="16,0,16,8" Visibility="{x:Bind Clipboard.IsEmpty, Mode=OneWay}" />
+                            <ItemsControl ItemsSource="{x:Bind Clipboard.Newest}" Margin="16,0" IsTabStop="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ClipboardRowViewModel">
+                                        <Grid Padding="0,6" ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <FontIcon Glyph="{x:Bind SourceGlyph}" FontSize="14" Foreground="{ThemeResource FenpoTextSecondaryBrush}" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{x:Bind Text}" FontSize="13" MaxLines="1" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource FenpoTextBrush}" Visibility="{x:Bind IsText}" />
+                                                <Image Source="{x:Bind Image}" MaxHeight="40" HorizontalAlignment="Left" Stretch="Uniform" Visibility="{x:Bind IsImage}" />
+                                                <TextBlock Text="{x:Bind Caption}" Style="{StaticResource FenpoCaptionTextStyle}" />
+                                            </StackPanel>
+                                            <Button Grid.Column="2" Command="{x:Bind CopyCommand}" Width="34" Height="34" CornerRadius="17" Padding="0" Background="Transparent" BorderThickness="0" x:Uid="Home_CopyAgain">
+                                                <FontIcon Glyph="&#xE8C8;" FontSize="14" />
+                                            </Button>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Drop files for the phone -->
+                    <Border x:Name="SendFilesCard" Style="{StaticResource FenpoCardStyle}">
+                        <StackPanel Padding="16,14,16,16" Spacing="10">
+                            <Grid>
+                                <TextBlock x:Uid="Home_Drop" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />
+                                <HyperlinkButton x:Uid="Home_DropPick" HorizontalAlignment="Right" Padding="0" FontSize="13" Click="OnSendFileClick" />
+                            </Grid>
+                            <Grid MinHeight="92" AllowDrop="True" DragOver="OnFilesOver" DragLeave="OnFilesLeave" Drop="OnFilesDropped">
+                                <Rectangle x:Name="DropFrame" RadiusX="12" RadiusY="12" Stroke="{ThemeResource FenpoTextTertiaryBrush}" StrokeThickness="1.5" StrokeDashArray="4,3" Fill="{ThemeResource FenpoCardSecondaryBrush}" />
+                                <Rectangle x:Name="DropGlow" RadiusX="12" RadiusY="12" Fill="{ThemeResource FenpoAccentSoftBrush}" Stroke="{ThemeResource FenpoAccentBrush}" StrokeThickness="1.5" Visibility="Collapsed" />
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Padding="16,12" Spacing="6">
+                                    <FontIcon Glyph="&#xE896;" FontSize="20" Foreground="{ThemeResource FenpoAccentBrush}" />
+                                    <TextBlock x:Uid="Home_DropHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" TextAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
                     <!-- Now playing -->
                     <Border x:Name="MediaCard" Style="{StaticResource FenpoCardStyle}" Padding="16">
                         <Grid ColumnSpacing="14">

@@ -19,6 +19,7 @@
             <SolidColorBrush x:Key="FenpoAccentBrush" Color="#C93A63" />
             <SolidColorBrush x:Key="FenpoOnAccentBrush" Color="#FFFFFF" />
             <SolidColorBrush x:Key="FenpoAccentSoftBrush" Color="#1FE8577E" />
+            <SolidColorBrush x:Key="FenpoAccentTintBrush" Color="#FCEBF0" />
             <SolidColorBrush x:Key="FenpoOkBrush" Color="#2F8F6B" />
             <SolidColorBrush x:Key="FenpoErrorBrush" Color="#D64545" />
             <!-- The window: a soft change of colour over Mica. -->
@@ -67,6 +68,7 @@
             <SolidColorBrush x:Key="FenpoAccentBrush" Color="#FF86A6" />
             <SolidColorBrush x:Key="FenpoOnAccentBrush" Color="#1B1F3B" />
             <SolidColorBrush x:Key="FenpoAccentSoftBrush" Color="#24FF86A6" />
+            <SolidColorBrush x:Key="FenpoAccentTintBrush" Color="#4F3B4E" />
             <SolidColorBrush x:Key="FenpoOkBrush" Color="#5CC79A" />
             <SolidColorBrush x:Key="FenpoErrorBrush" Color="#FF8A8A" />
             <!-- The window: a soft change of colour over Mica. -->

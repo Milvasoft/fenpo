@@ -846,7 +846,7 @@
     <value>Tümünü gör</value>
   </data>
   <data name="HomeTitle.Text" xml:space="preserve">
-    <value>Telefonum</value>
+    <value>Genel bakış</value>
   </data>
   <data name="Hotspot_Connected" xml:space="preserve">
     <value>Hotspot'a bağlı</value>
@@ -1116,7 +1116,7 @@
     <value>Dosyalar ve fotoğraflar</value>
   </data>
   <data name="Nav_Home.Content" xml:space="preserve">
-    <value>Telefonum</value>
+    <value>Genel bakış</value>
   </data>
   <data name="Nav_Messages.Content" xml:space="preserve">
     <value>Mesajlar</value>
@@ -1934,6 +1934,54 @@
   <data name="Home_OffHint.Text" xml:space="preserve">
     <value>Telefon sen “Bağlan” diyene kadar bu bilgisayara bağlanmaz. Fenpo yeniden açılınca bağlantı da açılır.</value>
   </data>
+  <data name="Home_Edit.Content" xml:space="preserve">
+    <value>Düzenle</value>
+  </data>
+  <data name="Home_Edit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Genel bakıştaki kartları düzenle</value>
+  </data>
+  <data name="Home_Storage" xml:space="preserve">
+    <value>{1} GB'ın {0} GB'ı dolu</value>
+  </data>
+  <data name="Home_Shortcuts.Text" xml:space="preserve">
+    <value>Kısayollar</value>
+  </data>
+  <data name="Home_ShortcutsEdit.Content" xml:space="preserve">
+    <value>Düzenle</value>
+  </data>
+  <data name="Home_ShortcutsNote.Text" xml:space="preserve">
+    <value>Kapattığın düğme kaybolur, oklar yerini değiştirir.</value>
+  </data>
+  <data name="Home_PhoneControls.Text" xml:space="preserve">
+    <value>Telefonun sesi ve ekranı</value>
+  </data>
+  <data name="Home_PhoneControlsAll.Content" xml:space="preserve">
+    <value>Hepsi</value>
+  </data>
+  <data name="Home_Copied.Text" xml:space="preserve">
+    <value>Son kopyalananlar</value>
+  </data>
+  <data name="Home_CopiedAll.Content" xml:space="preserve">
+    <value>Tümünü gör</value>
+  </data>
+  <data name="Home_NothingCopied.Text" xml:space="preserve">
+    <value>Telefonda ya da bilgisayarda kopyaladıkların burada durur.</value>
+  </data>
+  <data name="Home_CopyAgain.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Yeniden kopyala</value>
+  </data>
+  <data name="Home_CopyAgain.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Yeniden kopyala</value>
+  </data>
+  <data name="Home_Drop.Text" xml:space="preserve">
+    <value>Telefona gönder</value>
+  </data>
+  <data name="Home_DropPick.Content" xml:space="preserve">
+    <value>Dosya seç</value>
+  </data>
+  <data name="Home_DropHint.Text" xml:space="preserve">
+    <value>Dosyaları buraya bırak</value>
+  </data>
   <data name="Pair_Back.Content" xml:space="preserve">
     <value>Geri</value>
   </data>
@@ -2480,6 +2528,12 @@
   <data name="News_Pad.Text" xml:space="preserve">
     <value>Telefonun oyun kolu, mikrofon ya da ikinci ekran olsun</value>
   </data>
+  <data name="News_Overview.Text" xml:space="preserve">
+    <value>Yeni “Genel bakış”: kısayollar, telefonun ayarları ve son kopyaladıkların tek sayfada</value>
+  </data>
+  <data name="News_Languages.Text" xml:space="preserve">
+    <value>Altı yeni dil: Almanca, İspanyolca, Fransızca, İtalyanca, Portekizce ve Rusça</value>
+  </data>
   <data name="History_Keep.Text" xml:space="preserve">
     <value>Son 7 günün bildirimlerini sakla</value>
   </data>
@@ -2736,7 +2790,7 @@
     <value>Ana sayfa kartları</value>
   </data>
   <data name="Layout_CardsHint.Text" xml:space="preserve">
-    <value>“Telefonum” sayfasında hangileri görünsün, hangi sırayla</value>
+    <value>“Genel bakış” sayfasında hangileri görünsün, hangi sırayla</value>
   </data>
   <data name="Layout_CardsEdit.Content" xml:space="preserve">
     <value>Düzenle</value>
@@ -2745,7 +2799,7 @@
     <value>Ana sayfa kartlarını düzenle</value>
   </data>
   <data name="Layout_CardsNote.Text" xml:space="preserve">
-    <value>Telefonun kartı hep en üsttedir. İlk kart solda, ötekiler sağda durur.</value>
+    <value>Telefonun kartı hep en üsttedir. Ötekiler bu sırayla iki sütuna dizilir.</value>
   </data>
   <data name="Layout_Media" xml:space="preserve">
     <value>Çalan müzik</value>
@@ -3378,5 +3432,38 @@ Kurulurken ekran bir an kararabilir. Sürücüyü bu sayfadan kaldırabilirsin.<
   </data>
   <data name="PadKeys_Key_Right" xml:space="preserve">
     <value>Sağ ok</value>
+  </data>
+  <data name="Shortcut_PhoneSound" xml:space="preserve">
+    <value>Telefonun sesi burada</value>
+  </data>
+  <data name="Shortcut_PcSound" xml:space="preserve">
+    <value>Ses telefonda çalsın</value>
+  </data>
+  <data name="Shortcut_Microphone" xml:space="preserve">
+    <value>Telefon mikrofon olsun</value>
+  </data>
+  <data name="Shortcut_Photo" xml:space="preserve">
+    <value>Fotoğraf çek</value>
+  </data>
+  <data name="Shortcut_Scan" xml:space="preserve">
+    <value>Belge tara</value>
+  </data>
+  <data name="Shortcut_Call" xml:space="preserve">
+    <value>Birini ara</value>
+  </data>
+  <data name="Shortcut_Note" xml:space="preserve">
+    <value>Not yaz</value>
+  </data>
+  <data name="Shortcut_Share" xml:space="preserve">
+    <value>QR ile ver</value>
+  </data>
+  <data name="Shortcut_PcScreen" xml:space="preserve">
+    <value>Ekranıma bakılabilsin</value>
+  </data>
+  <data name="Shortcut_On" xml:space="preserve">
+    <value>Açık</value>
+  </data>
+  <data name="Shortcut_Off" xml:space="preserve">
+    <value>Kapalı</value>
   </data>
 </root>

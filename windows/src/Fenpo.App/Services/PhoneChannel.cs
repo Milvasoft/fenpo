@@ -832,6 +832,8 @@ public sealed class PhoneChannel(
             BatteryPercent = android && state.HasBatteryPercent ? (int)state.BatteryPercent : s.BatteryPercent,
             Charging = android && state.HasCharging ? state.Charging : s.Charging,
             FocusActive = state.HasFocusActive ? state.FocusActive : s.FocusActive,
+            StorageTotal = state.HasStorageTotal && state.StorageTotal > 0 ? state.StorageTotal : s.StorageTotal,
+            StorageFree = state.HasStorageFree ? Math.Min(state.StorageFree, state.HasStorageTotal ? state.StorageTotal : ulong.MaxValue) : s.StorageFree,
         });
 
         if (android && state.HasBleRssiDbm)

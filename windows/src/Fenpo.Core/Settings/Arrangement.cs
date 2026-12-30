@@ -1,7 +1,7 @@
 namespace Fenpo.Core.Settings;
 
 /// <summary>
-/// A part of Fenpo with its own place in the menu. "My phone" and Settings are always there.
+/// A part of Fenpo with its own place in the menu. The overview and Settings are always there.
 /// </summary>
 public enum AppPart
 {
@@ -38,20 +38,65 @@ public enum AppPart
 /// </summary>
 public enum HomeCard
 {
+    /// <summary>Buttons for what the user does often.</summary>
+    Shortcuts,
+
+    /// <summary>Volume, brightness and ringing of the phone.</summary>
+    PhoneControls,
+
     /// <summary>The newest notifications.</summary>
     Notifications,
 
     /// <summary>What the phone plays.</summary>
     Media,
 
+    /// <summary>What was copied last.</summary>
+    Clipboard,
+
+    /// <summary>A place to drop files for the phone.</summary>
+    SendFiles,
+
     /// <summary>The newest transfers.</summary>
     Transfers,
 }
 
 /// <summary>
+/// A button on the home page's card for what the user does often.
+/// </summary>
+public enum Shortcut
+{
+    /// <summary>The phone's sound plays on the PC.</summary>
+    PhoneSound,
+
+    /// <summary>The PC's sound plays on the phone.</summary>
+    PcSound,
+
+    /// <summary>The phone is the PC's microphone.</summary>
+    Microphone,
+
+    /// <summary>A photo taken with the phone comes to the PC.</summary>
+    Photo,
+
+    /// <summary>A document scanned with the phone comes to the PC.</summary>
+    Scan,
+
+    /// <summary>Call somebody with the phone.</summary>
+    Call,
+
+    /// <summary>A note that is on both.</summary>
+    Note,
+
+    /// <summary>Files for a device without Fenpo.</summary>
+    Share,
+
+    /// <summary>The phone may look at the PC's screen.</summary>
+    PcScreen,
+}
+
+/// <summary>
 /// One item of a list the user arranged.
 /// </summary>
-/// <param name="Id">Name of the <see cref="AppPart"/> or <see cref="HomeCard"/>. A text, so that settings saved by a newer Fenpo can still be read.</param>
+/// <param name="Id">Name of the <see cref="AppPart"/>, <see cref="HomeCard"/> or <see cref="Shortcut"/>. A text, so that settings saved by a newer Fenpo can still be read.</param>
 /// <param name="Shown">Whether it is on.</param>
 public sealed record ArrangedItem(string Id, bool Shown = true);
 
@@ -64,7 +109,7 @@ public static class Arrangement
     /// Completes a saved list: what this version does not know and what is there twice is left out; what the list does
     /// not know yet comes after the item it follows by default, turned on.
     /// </summary>
-    /// <typeparam name="T"><see cref="AppPart"/> or <see cref="HomeCard"/>.</typeparam>
+    /// <typeparam name="T"><see cref="AppPart"/>, <see cref="HomeCard"/> or <see cref="Shortcut"/>.</typeparam>
     /// <param name="saved">The saved list; empty when nothing was arranged.</param>
     /// <returns>Every item once, in the user's order.</returns>
     public static IReadOnlyList<ArrangedItem> Of<T>(IReadOnlyList<ArrangedItem> saved)
@@ -127,6 +172,17 @@ public static class Arrangement
     }
 
     /// <summary>
+    /// The shortcuts to show: those the user left on, without those of a part that is off.
+    /// </summary>
+    /// <param name="settings">Settings.</param>
+    /// <returns>Shortcuts in the user's order.</returns>
+    public static IReadOnlyList<Shortcut> Shortcuts(AppSettings settings)
+    {
+        var shown = Of<Shortcut>(settings.Shortcuts).Where(i => i.Shown).Select(i => Enum.Parse<Shortcut>(i.Id));
+        return [.. shown.Where(shortcut => settings.IsOn(PartOf(shortcut)))];
+    }
+
+    /// <summary>
     /// The parts in the menu.
     /// </summary>
     /// <param name="settings">Settings.</param>
@@ -141,7 +197,22 @@ public static class Arrangement
     public static AppPart? PartOf(HomeCard card) => card switch
     {
         HomeCard.Notifications => AppPart.Notifications,
-        HomeCard.Transfers => AppPart.Files,
+        HomeCard.Transfers or HomeCard.SendFiles => AppPart.Files,
+        HomeCard.Clipboard => AppPart.Clipboard,
+        HomeCard.PhoneControls => AppPart.Control,
         _ => null,
+    };
+
+    /// <summary>
+    /// The part a shortcut belongs to.
+    /// </summary>
+    /// <param name="shortcut">Shortcut.</param>
+    /// <returns>Its part.</returns>
+    public static AppPart PartOf(Shortcut shortcut) => shortcut switch
+    {
+        Shortcut.Call => AppPart.Calls,
+        Shortcut.Note => AppPart.Notes,
+        Shortcut.Photo or Shortcut.Scan or Shortcut.Share => AppPart.Files,
+        _ => AppPart.Control,
     };
 }

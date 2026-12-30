@@ -9,29 +9,6 @@
 
     <Page.Resources>
         <!-- A menu entry or a card: its place and whether it is on. -->
-        <DataTemplate x:Key="ArrangedRowTemplate" x:DataType="vm:ArrangedRow">
-            <Grid Padding="0,4" ColumnSpacing="4">
-                <Grid.Resources>
-                    <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="Transparent" />
-                </Grid.Resources>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Foreground="{ThemeResource FenpoTextSecondaryBrush}" />
-                <TextBlock Grid.Column="1" Text="{x:Bind Name}" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource FenpoTextBrush}" />
-                <Button Grid.Column="2" Tag="{x:Bind}" Click="OnMoveUpClick" IsEnabled="{x:Bind CanMoveUp, Mode=OneWay}" AutomationProperties.Name="{x:Bind UpName}" ToolTipService.ToolTip="{x:Bind UpName}" Padding="8" Background="Transparent" BorderThickness="0">
-                    <FontIcon Glyph="&#xE70E;" FontSize="12" />
-                </Button>
-                <Button Grid.Column="3" Tag="{x:Bind}" Click="OnMoveDownClick" IsEnabled="{x:Bind CanMoveDown, Mode=OneWay}" AutomationProperties.Name="{x:Bind DownName}" ToolTipService.ToolTip="{x:Bind DownName}" Padding="8" Background="Transparent" BorderThickness="0">
-                    <FontIcon Glyph="&#xE70D;" FontSize="12" />
-                </Button>
-                <ToggleSwitch Grid.Column="4" Margin="8,0,0,0" IsOn="{x:Bind IsOn, Mode=TwoWay}" IsEnabled="{x:Bind CanSwitch, Mode=OneWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{x:Bind Name}" />
-            </Grid>
-        </DataTemplate>
     </Page.Resources>
 
     <ScrollViewer>
@@ -101,11 +78,7 @@
                                 <TextBlock x:Uid="Settings_Language" Style="{StaticResource FenpoRowLabelStyle}" />
                                 <TextBlock x:Uid="Settings_LanguageHint" Style="{StaticResource FenpoCaptionTextStyle}" />
                             </StackPanel>
-                            <ComboBox Grid.Column="2" MinWidth="200" VerticalAlignment="Center" SelectedIndex="{x:Bind ViewModel.LanguageIndex, Mode=TwoWay}" x:Uid="LanguageCombo">
-                                <ComboBoxItem Content="{x:Bind ViewModel.SystemLanguageLabel}" />
-                                <ComboBoxItem Content="Türkçe" />
-                                <ComboBoxItem Content="English" />
-                            </ComboBox>
+                            <ComboBox Grid.Column="2" MinWidth="200" VerticalAlignment="Center" ItemsSource="{x:Bind ViewModel.LanguageNames}" SelectedIndex="{x:Bind ViewModel.LanguageIndex, Mode=TwoWay}" x:Uid="LanguageCombo" />
                         </Grid>
                         <Border Style="{StaticResource FenpoRowDividerStyle}" />
                         <Grid Style="{StaticResource FenpoSettingRowStyle}">
@@ -124,7 +97,7 @@
                                     <Flyout Placement="BottomEdgeAlignedRight">
                                         <StackPanel Width="400" Spacing="8">
                                             <TextBlock x:Uid="Layout_MenuNote" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
-                                            <ItemsControl ItemsSource="{x:Bind Layout.Parts}" ItemTemplate="{StaticResource ArrangedRowTemplate}" IsTabStop="False" />
+                                            <controls:ArrangeList Rows="{x:Bind Layout.Parts}" />
                                         </StackPanel>
                                     </Flyout>
                                 </DropDownButton.Flyout>
@@ -147,7 +120,7 @@
                                     <Flyout Placement="BottomEdgeAlignedRight">
                                         <StackPanel Width="400" Spacing="8">
                                             <TextBlock x:Uid="Layout_CardsNote" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
-                                            <ItemsControl ItemsSource="{x:Bind Layout.Cards}" ItemTemplate="{StaticResource ArrangedRowTemplate}" IsTabStop="False" />
+                                            <controls:ArrangeList Rows="{x:Bind Layout.Cards}" />
                                         </StackPanel>
                                     </Flyout>
                                 </DropDownButton.Flyout>

@@ -34,6 +34,9 @@ public sealed partial class ClipboardViewModel : ObservableObject, IDisposable
     /// <summary>Gets the entries.</summary>
     public ObservableCollection<ClipboardRowViewModel> Items { get; } = [];
 
+    /// <summary>Gets the three newest of them, for the home page.</summary>
+    public ObservableCollection<ClipboardRowViewModel> Newest { get; } = [];
+
     /// <summary>Gets or sets a value indicating whether there are entries.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
@@ -60,6 +63,12 @@ public sealed partial class ClipboardViewModel : ObservableObject, IDisposable
         }
 
         HasItems = Items.Count > 0;
+        Newest.Clear();
+
+        foreach (var row in Items.Take(3))
+        {
+            Newest.Add(row);
+        }
     }
 }
 
