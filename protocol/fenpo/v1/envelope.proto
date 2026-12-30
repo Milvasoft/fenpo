@@ -159,12 +159,12 @@ message Envelope {
     PhoneInputState phone_input_state = 126;
     PhoneInput phone_input = 127;
 
-    // 130-139: the phone as a game controller
-    PadOpen pad_open = 130;
-    PadClose pad_close = 131;
-    PadStatus pad_status = 132;
-    PadState pad_state = 133;
-    PadRumble pad_rumble = 134;
+    // 150-159: the phone as a game controller
+    PadOpen pad_open = 150;
+    PadClose pad_close = 151;
+    PadStatus pad_status = 152;
+    PadState pad_state = 153;
+    PadRumble pad_rumble = 154;
 
     // 140-149: the phone's microphone
     PhoneMicRequest phone_mic_request = 140;
