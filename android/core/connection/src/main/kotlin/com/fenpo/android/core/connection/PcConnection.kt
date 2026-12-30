@@ -398,12 +398,16 @@ class PcConnection
             if (now.isEmpty()) status.update { it.copy(remote = null, pcStatus = null) }
         }
 
-        /** Sends battery, charging and Do Not Disturb on the best open path: Wi-Fi, else Bluetooth. */
+        /** Sends battery, charging, Do Not Disturb and storage on the best open path: Wi-Fi, else Bluetooth. */
         private suspend fun reportPhoneState() {
             // "Sync Do Not Disturb" off: the PC does not learn about it.
             val dnd = settingsRepository.settings.map { it.features.doNotDisturbSync }.distinctUntilChanged()
             val rssi = rssiReports().onStart { emit(null) }
-            combine(PhoneState.states(context), dnd, rssi, bestSession()) { phone, syncDnd, dbm, session ->
+            val states =
+                combine(PhoneState.states(context), PhoneStorage.changes(context)) { phone, storage ->
+                    storage?.addTo(phone) ?: phone
+                }
+            combine(states, dnd, rssi, bestSession()) { phone, syncDnd, dbm, session ->
                 (if (syncDnd) phone else phone.copy(focus_active = null)).copy(ble_rssi_dbm = dbm) to session
             }.collect { (state, session) ->
                 if (session == null) return@collect
