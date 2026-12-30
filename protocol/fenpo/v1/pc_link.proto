@@ -55,6 +55,7 @@ message PeerInputStart {
   PeerEdge edge = 1;                     // The receiver's side the pointer comes in at. Missing: from a window that shows
                                          // the receiver's screen, so there is no edge to leave over.
   float y = 2;                           // 0..1 from the top of the screen at that side.
+  bool more = 3;                         // Another PC stands past the receiver's far side: the pointer may leave there too.
 }
 
 message PeerInputStop {
