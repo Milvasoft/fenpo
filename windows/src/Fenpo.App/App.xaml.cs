@@ -145,6 +145,7 @@ public partial class App : Application
                 .AddHostedService<PcLoadService>()
                 .AddSingleton(sp => new Fenpo.Core.Chats.ChatBook(sp.GetRequiredService<PrivateStorage>().Open<List<Fenpo.Core.Chats.Chat>>("chats"), TimeProvider.System))
                 .AddSingleton<DropWindow>()
+                .AddSingleton<ThrownPhotos>()
                 .AddSingleton<FolderSyncService>()
                 .AddHostedService(sp => sp.GetRequiredService<FolderSyncService>())
                 .AddTransient<FolderSyncViewModel>()
@@ -382,6 +383,7 @@ public partial class App : Application
         var calls = GetService<CallService>();
         calls.AttachUi(dispatcher);
         GetService<ClipboardSync>().AttachUi(dispatcher);
+        GetService<ThrownPhotos>().AttachUi(dispatcher);
         GetService<PcInputService>().AttachUi(dispatcher);
         GetService<ScreenMirrorService>().StreamOpened += (sender, feed) => dispatcher.Post(() => ShowScreenMirror(askPhone: false));
         var control = GetService<PhoneControlService>();

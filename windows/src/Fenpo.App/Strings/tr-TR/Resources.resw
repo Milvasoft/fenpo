@@ -3520,4 +3520,13 @@ Kurulurken ekran bir an kararabilir. Sürücüyü bu sayfadan kaldırabilirsin.<
   <data name="OpenPage_Cannot" xml:space="preserve">
     <value>Bunun için bağlı bir Android telefon ve onda Fenpo'nun erişilebilirlik izni gerekir. iPhone'da Safari'de Paylaş'a basıp Fenpo'yu seç; sayfa burada açılır.</value>
   </data>
+  <data name="Thrown_Name" xml:space="preserve">
+    <value>Telefondan fırlatılan fotoğraf: {0}</value>
+  </data>
+  <data name="Thrown_More" xml:space="preserve">
+    <value>+{0}</value>
+  </data>
+  <data name="Thrown_Close.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
 </root>

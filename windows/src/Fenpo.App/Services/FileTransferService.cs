@@ -94,6 +94,11 @@ public sealed class FileTransferService(
     public event EventHandler? Changed;
 
     /// <summary>
+    /// Raised from any thread when the phone's user threw photos off its screen: they are on their way.
+    /// </summary>
+    public event EventHandler<(FileTransfer Transfer, PhotoThrow Thrown)>? Thrown;
+
+    /// <summary>
     /// Gets the transfers of this session, newest first.
     /// </summary>
     public IReadOnlyList<FileTransfer> Transfers
@@ -928,6 +933,7 @@ public sealed class FileTransferService(
             Backup = backup,
             CanResume = offer.CanResume && !backup,
             Quiet = backup || expected is { Listed: false },
+            Thrown = offer.Thrown is not null && expected is null && !backup,
         };
 
         if (offer.CanResume)
@@ -937,6 +943,12 @@ public sealed class FileTransferService(
 
         Track(transfer);
         _logger.LogInformation("Accepted {Count} files ({Bytes} bytes) from {Phone}", offer.Files.Count, transfer.TotalBytes, message.Device.Name);
+
+        if (transfer.Thrown)
+        {
+            Thrown?.Invoke(this, (transfer, offer.Thrown!));
+        }
+
         await TakeAsync(message, transfer, transfer.Attempt, offer.CanResume);
     }
 
@@ -1175,7 +1187,8 @@ public sealed class FileTransferService(
 
     private void ShowReceived(FileTransfer transfer)
     {
-        if (transfer.SavedPaths.Count == 0)
+        // A thrown photo shows itself.
+        if (transfer.SavedPaths.Count == 0 || transfer.Thrown)
         {
             return;
         }

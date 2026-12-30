@@ -15,6 +15,7 @@ public sealed class PcStatusMessageTests
         Assert.Contains(Capability.PcCommands, hello.Capabilities);
         Assert.Contains(Capability.PhotoAlbums, hello.Capabilities);
         Assert.Contains(Capability.TransferPause, hello.Capabilities);
+        Assert.Contains(Capability.Throw, hello.Capabilities);
     }
 
     [Fact]

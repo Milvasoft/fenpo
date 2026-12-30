@@ -3520,4 +3520,13 @@ The screen may go black for a moment. You can remove the driver on this page.</v
   <data name="OpenPage_Cannot" xml:space="preserve">
     <value>This needs a connected Android phone with Fenpo's accessibility permission. On an iPhone, tap Share in Safari and choose Fenpo; the page opens here.</value>
   </data>
+  <data name="Thrown_Name" xml:space="preserve">
+    <value>Photo thrown from the phone: {0}</value>
+  </data>
+  <data name="Thrown_More" xml:space="preserve">
+    <value>+{0}</value>
+  </data>
+  <data name="Thrown_Close.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Close</value>
+  </data>
 </root>

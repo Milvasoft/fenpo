@@ -174,6 +174,7 @@ public static class PcHello
             Capability.PcLoad,
             Capability.TransferPause,
             Capability.SessionResume,
+            Capability.Throw,
         },
         OsVersion = identity.OsVersion,
         Model = identity.Model,
