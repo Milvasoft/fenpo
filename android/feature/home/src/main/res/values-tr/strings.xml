@@ -143,4 +143,19 @@
     <string name="pc_menu_open">Bilgisayarlarını göster</string>
     <string name="pc_pad">Oyun kolu</string>
     <string name="pc_pad_summary">PC’deki oyunları telefonla oyna</string>
+    <string name="pc_mic">Telefonun mikrofonu</string>
+    <string name="pc_mic_off">Bu telefonu PC’nin mikrofonu yap</string>
+    <string name="pc_mic_starting">Başlıyor…</string>
+    <string name="pc_mic_on">PC seni duyuyor, ekran kapalıyken de</string>
+    <string name="pc_mic_muted">Sesi kapalı</string>
+    <string name="pc_mic_in_call">Görüşmen bitene kadar bekliyor</string>
+    <string name="pc_mic_not_allowed">Fenpo mikrofonu kullanamıyor. İzin vermek için dokun.</string>
+    <string name="pc_mic_failed">Olmadı. Yeniden denemek için dokun.</string>
+    <string name="pc_mic_mute">Sesi kapat</string>
+    <string name="pc_mic_unmute">Sesi aç</string>
+    <string name="pc_mic_pick">PC’de Zoom, Discord gibi uygulamalarda mikrofon olarak “%1$s” seç.</string>
+    <string name="pc_mic_pick_fenpo">PC bunu mikrofon olarak çalıyor. Zoom, Discord gibi uygulamalarda onu seç.</string>
+    <string name="pc_mic_no_cable">PC’de henüz sanal kablo yok, bu yüzden uygulamalar seni duyamıyor. Nasıl kurulacağı PC’deki Fenpo’da yazıyor.</string>
+    <string name="pc_mic_raw">Ham ses</string>
+    <string name="pc_mic_raw_summary">Müzik için: yankı ve gürültü engelleme olmadan</string>
 </resources>

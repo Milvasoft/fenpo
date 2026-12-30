@@ -42,6 +42,9 @@ interface SettingsRepository {
     /** Lets presses on the game controller be felt, or not. */
     suspend fun setPadFeedback(on: Boolean)
 
+    /** Sends the microphone to the PC without echo cancelling and noise suppression, or with them. */
+    suspend fun setRawMicrophone(on: Boolean)
+
     /** Changes the home screen's layout; [change] gets the stored one, so quick taps do not undo each other. */
     suspend fun changeHomeLayout(change: (HomeLayout) -> HomeLayout)
 }
@@ -84,6 +87,7 @@ internal class DataStoreSettingsRepository
                     disconnectAlertMinutes = prefs[Keys.DISCONNECT_ALERT] ?: 0,
                     connectOverVpn = prefs[Keys.CONNECT_OVER_VPN] ?: true,
                     padFeedback = prefs[Keys.PAD_FEEDBACK] ?: true,
+                    rawMicrophone = prefs[Keys.RAW_MICROPHONE] ?: false,
                     homeLayout = prefs.homeLayout(),
                 )
             }
@@ -119,6 +123,10 @@ internal class DataStoreSettingsRepository
             dataStore.edit { it[Keys.PAD_FEEDBACK] = on }
         }
 
+        override suspend fun setRawMicrophone(on: Boolean) {
+            dataStore.edit { it[Keys.RAW_MICROPHONE] = on }
+        }
+
         override suspend fun changeHomeLayout(change: (HomeLayout) -> HomeLayout) {
             dataStore.edit {
                 val layout = change(it.homeLayout())
@@ -139,6 +147,7 @@ internal class DataStoreSettingsRepository
             val DISCONNECT_ALERT = intPreferencesKey("disconnect_alert_minutes")
             val CONNECT_OVER_VPN = booleanPreferencesKey("connect_over_vpn")
             val PAD_FEEDBACK = booleanPreferencesKey("pad_feedback")
+            val RAW_MICROPHONE = booleanPreferencesKey("raw_microphone")
             val CONNECTION_PAUSED = booleanPreferencesKey("connection_paused")
             val SKIPPED_PERMISSIONS = stringSetPreferencesKey("skipped_permissions")
             val THEME_MODE = stringPreferencesKey("theme_mode")

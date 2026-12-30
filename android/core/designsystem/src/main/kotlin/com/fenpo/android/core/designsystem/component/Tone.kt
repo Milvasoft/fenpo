@@ -52,7 +52,7 @@ enum class IconTone(
             @DrawableRes icon: Int,
         ): IconTone =
             when (icon) {
-                FenpoIcons.Bell, FenpoIcons.Lock, FenpoIcons.Battery, FenpoIcons.Note -> AMBER
+                FenpoIcons.Bell, FenpoIcons.Lock, FenpoIcons.Battery, FenpoIcons.Note, FenpoIcons.Microphone -> AMBER
 
                 FenpoIcons.Message, FenpoIcons.Photo, FenpoIcons.Hotspot, FenpoIcons.Plus, FenpoIcons.Gauge,
                 FenpoIcons.Game,

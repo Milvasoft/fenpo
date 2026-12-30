@@ -76,6 +76,7 @@ fun PcRoute(
     val tab by pcViewModel.state.collectAsStateWithLifecycle()
     // Only while this tab is on the screen; the PC measures as long as it is collected.
     val load by pcViewModel.load.collectAsStateWithLifecycle()
+    val micLevel = pcViewModel.micLevel.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -107,6 +108,8 @@ fun PcRoute(
         onMedia = { action -> run(0) { pcViewModel.media(action) } },
         onVolume = { up -> run(0) { pcViewModel.volume(up) } },
         onSound = pcViewModel::setSound,
+        micLevel = { micLevel.value },
+        micActions = pcViewModel.micActions,
         onOpenTouchpad = onOpenTouchpad,
         onOpenPcScreen = onOpenPcScreen,
         onOpenPresenter = onOpenPresenter,
@@ -145,6 +148,8 @@ fun PcScreen(
     onMedia: (MediaAction) -> Unit = {},
     onVolume: (Boolean) -> Unit = {},
     onSound: (Boolean) -> Unit = {},
+    micLevel: () -> Float = { 0f },
+    micActions: PhoneMicActions = PhoneMicActions(),
     onOpenTouchpad: () -> Unit = {},
     onOpenPcScreen: () -> Unit = {},
     onOpenPresenter: () -> Unit = {},
@@ -202,7 +207,9 @@ fun PcScreen(
         }
         var lastSound by remember { mutableStateOf(tab.sound) }
         LaunchedEffect(tab.sound) { tab.sound?.let { lastSound = it } }
-        AnimatedVisibility(visible = tab.sound != null || tab.screen) {
+        var lastMic by remember { mutableStateOf(tab.mic) }
+        LaunchedEffect(tab.mic) { tab.mic?.let { lastMic = it } }
+        AnimatedVisibility(visible = tab.sound != null || tab.screen || tab.mic != null) {
             Column(Modifier.appear(1)) {
                 SectionLabel(stringResource(R.string.pc_here))
                 FenpoCard(modifier = Modifier.padding(horizontal = 16.dp)) {
@@ -217,6 +224,10 @@ fun PcScreen(
                     val sound = tab.sound ?: lastSound
                     if (tab.screen && sound != null) RowDivider()
                     sound?.let { SoundRow(it, onSound) }
+                    (tab.mic ?: lastMic)?.let { mic ->
+                        if (tab.screen || sound != null) RowDivider()
+                        PhoneMicRow(mic, tab.rawMic, micLevel, micActions)
+                    }
                 }
             }
         }

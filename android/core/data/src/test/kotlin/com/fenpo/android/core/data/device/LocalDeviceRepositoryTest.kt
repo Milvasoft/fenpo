@@ -67,4 +67,14 @@ class LocalDeviceRepositoryTest {
             packages.setSystemFeature(PackageManager.FEATURE_CAMERA_ANY, false)
             assertEquals(false, takes())
         }
+
+    @Test
+    fun offersToBeAMicrophoneOnlyWithOne() =
+        runTest {
+            suspend fun hears() = Capability.CAPABILITY_PHONE_MIC in repository.localDevice().capabilities
+            packages.setSystemFeature(PackageManager.FEATURE_MICROPHONE, true)
+            assertEquals(true, hears())
+            packages.setSystemFeature(PackageManager.FEATURE_MICROPHONE, false)
+            assertEquals(false, hears())
+        }
 }

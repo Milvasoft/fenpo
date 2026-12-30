@@ -7,4 +7,20 @@
     <string name="pc_sound_ask_channel">PC ses çalmak istiyor</string>
     <string name="pc_sound_ask">PC sesini burada çalmak istiyor</string>
     <string name="pc_sound_ask_text">Duymak için dokun.</string>
+    <string name="phone_mic_channel">PC’de telefonun mikrofonu</string>
+    <string name="phone_mic_on">PC bu telefonun mikrofonunu duyuyor</string>
+    <string name="phone_mic_on_text">Ekran kapalıyken de sürer. Arama gelince bekler.</string>
+    <string name="phone_mic_muted">Mikrofonun sesi kapalı</string>
+    <string name="phone_mic_in_call">Mikrofon, görüşmen bitene kadar bekliyor</string>
+    <string name="phone_mic_mute">Sesi kapat</string>
+    <string name="phone_mic_unmute">Sesi aç</string>
+    <string name="phone_mic_stop">Durdur</string>
+    <string name="phone_mic_ask_channel">PC mikrofonu istiyor</string>
+    <string name="phone_mic_ask">PC bu telefonun mikrofonunu kullanmak istiyor</string>
+    <string name="phone_mic_ask_text">Açmak için dokun. Sen açana kadar hiçbir şey duyulmaz.</string>
+    <string name="phone_mic_why">Mikrofon PC’de kullanılsın mı?</string>
+    <string name="phone_mic_why_text">Fenpo, bu telefonun mikrofonunun duyduğunu kendi Wi-Fi ağından şifreli olarak PC’ne gönderir. Başka kimseye gitmez, hiçbir şey kaydedilmez. Yalnızca sen açınca dinler; dinlediği sürece Sesi kapat ve Durdur düğmeli bir bildirim durur. Şimdi Android senden izin isteyecek.</string>
+    <string name="phone_mic_why_yes">Devam</string>
+    <string name="phone_mic_why_no">Şimdi değil</string>
+    <string name="phone_mic_allow_in_settings">İzinler bölümünden Fenpo’ya mikrofon izni ver.</string>
 </resources>

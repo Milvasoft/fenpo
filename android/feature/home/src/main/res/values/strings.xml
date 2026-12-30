@@ -145,4 +145,19 @@
     <string name="pc_menu_open">Show your PCs</string>
     <string name="pc_pad">Game controller</string>
     <string name="pc_pad_summary">Play your PC’s games with the phone</string>
+    <string name="pc_mic">Phone’s microphone</string>
+    <string name="pc_mic_off">Use this phone as your PC’s microphone</string>
+    <string name="pc_mic_starting">Starting…</string>
+    <string name="pc_mic_on">Your PC hears you, also with the screen off</string>
+    <string name="pc_mic_muted">Muted</string>
+    <string name="pc_mic_in_call">Waits until your call ends</string>
+    <string name="pc_mic_not_allowed">Fenpo may not use the microphone. Tap to allow it.</string>
+    <string name="pc_mic_failed">It did not work. Tap to try again.</string>
+    <string name="pc_mic_mute">Mute</string>
+    <string name="pc_mic_unmute">Unmute</string>
+    <string name="pc_mic_pick">In Zoom, Discord and other apps on your PC, pick “%1$s” as the microphone.</string>
+    <string name="pc_mic_pick_fenpo">Your PC plays it as a microphone. Pick it in Zoom, Discord and other apps.</string>
+    <string name="pc_mic_no_cable">Your PC has no virtual cable yet, so its apps cannot hear you. Fenpo on your PC says how to get one.</string>
+    <string name="pc_mic_raw">Raw sound</string>
+    <string name="pc_mic_raw_summary">For music: without echo and noise suppression</string>
 </resources>

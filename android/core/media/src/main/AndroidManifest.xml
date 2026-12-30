@@ -4,6 +4,14 @@
     <!-- The PC's sound on this phone goes on with the screen off (docs/ANDROID.md §23). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
+    <!-- The phone as the PC's microphone, also with the screen off; started by the user, on the screen. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+
     <!-- LowLatencyWifi: a Wi-Fi lock needs the wake lock permission. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
@@ -12,5 +20,23 @@
             android:name=".PcSoundService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+
+        <service
+            android:name=".PhoneMicService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <!-- See-through: it asks for the microphone and is gone again. -->
+        <activity
+            android:name=".PhoneMicActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <receiver
+            android:name=".PhoneMicDismissReceiver"
+            android:exported="false" />
     </application>
 </manifest>

@@ -74,6 +74,10 @@ internal class AndroidLocalDeviceRepository
                 if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
                     add(Capability.CAPABILITY_CAPTURE)
                 }
+                // The permission is asked for when it is first used.
+                if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_MICROPHONE)) {
+                    add(Capability.CAPABILITY_PHONE_MIC)
+                }
             }
         }
 

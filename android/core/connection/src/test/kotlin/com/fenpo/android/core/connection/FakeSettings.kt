@@ -35,6 +35,8 @@ class FakeSettings : SettingsRepository {
 
     override suspend fun setPadFeedback(on: Boolean) = update { it.copy(padFeedback = on) }
 
+    override suspend fun setRawMicrophone(on: Boolean) = update { it.copy(rawMicrophone = on) }
+
     override suspend fun changeHomeLayout(change: (HomeLayout) -> HomeLayout) =
         update { it.copy(homeLayout = change(it.homeLayout)) }
 }

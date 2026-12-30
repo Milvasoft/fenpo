@@ -1,5 +1,6 @@
 package com.fenpo.android.feature.home
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
@@ -21,10 +22,15 @@ import com.fenpo.android.core.data.settings.move
 import com.fenpo.android.core.data.settings.show
 import com.fenpo.android.core.designsystem.component.BottomBarItem
 import com.fenpo.android.core.designsystem.component.FenpoBottomBar
+import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.LocalBottomBarSpace
 import com.fenpo.android.core.designsystem.component.PcChoice
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
+import com.fenpo.android.core.media.MicPermissionDialog
+import com.fenpo.android.core.media.MicPlace
 import com.fenpo.android.core.media.PcSoundState
+import com.fenpo.android.core.media.PhoneMicPhase
+import com.fenpo.android.core.media.PhoneMicState
 import com.fenpo.android.core.testing.captureScreenVariants
 import com.fenpo.protocol.v1.MediaState
 import com.fenpo.protocol.v1.PcCommand
@@ -253,9 +259,34 @@ class HomeScreenshotTest {
             PcScreen(
                 pc = paired.pc,
                 onPair = {},
-                tab = PcTabState(sound = PcSoundState.OFF, screen = true, notes = true, pad = true),
+                tab =
+                    PcTabState(
+                        sound = PcSoundState.OFF,
+                        screen = true,
+                        notes = true,
+                        pad = true,
+                        mic = PhoneMicState(),
+                    ),
             )
         }
+
+    @Test
+    fun phoneMic() =
+        captureScreenVariants("phone_mic") {
+            val on = PhoneMicState(PhoneMicPhase.ON, place = MicPlace("CABLE Output (VB-Audio Virtual Cable)"))
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                listOf(
+                    on,
+                    on.copy(muted = true, place = MicPlace(null)),
+                    PhoneMicState(PhoneMicPhase.NOT_ALLOWED),
+                ).forEach { mic ->
+                    FenpoCard { PhoneMicRow(mic, raw = false, { if (mic.muted) 0f else 0.6f }, PhoneMicActions()) }
+                }
+            }
+        }
+
+    @Test
+    fun micPermission() = captureScreenVariants("mic_permission") { MicPermissionDialog(onAccept = {}, onDecline = {}) }
 
     @Test
     fun pcLoad() =

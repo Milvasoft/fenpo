@@ -36,6 +36,15 @@ class DataStoreSettingsRepositoryTest {
         }
 
     @Test
+    fun storesTheRawMicrophone() =
+        runTest {
+            val repository = DataStoreSettingsRepository(InMemoryPreferences())
+            assertEquals(false, repository.settings.first().rawMicrophone)
+            repository.setRawMicrophone(true)
+            assertEquals(true, repository.settings.first().rawMicrophone)
+        }
+
+    @Test
     fun keepsTheHomeLayout() =
         runTest {
             val repository = DataStoreSettingsRepository(InMemoryPreferences())

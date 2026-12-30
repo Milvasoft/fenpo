@@ -29,6 +29,7 @@ data class FeatureSettings(
  * @property disconnectAlertMinutes After how long without the PC a notification says so; 0 is never.
  * @property connectOverVpn Fenpo may reach the PC over the user's own VPN when no Wi-Fi leads to it.
  * @property padFeedback A press on the game controller is felt in the fingers.
+ * @property rawMicrophone The phone’s microphone goes to the PC as it hears, for music.
  * @property homeLayout Order of the home screen and what the user hid there.
  */
 data class UserSettings(
@@ -39,6 +40,7 @@ data class UserSettings(
     val disconnectAlertMinutes: Int = 0,
     val connectOverVpn: Boolean = true,
     val padFeedback: Boolean = true,
+    val rawMicrophone: Boolean = false,
     val homeLayout: HomeLayout = HomeLayout(),
 )
 
