@@ -120,8 +120,11 @@
     <string name="pc_sound_starting">Iniciando</string>
     <string name="pc_sound_on">Sonando, también con la pantalla apagada</string>
     <string name="pc_sound_failed">El PC no envió sonido. Reinténtalo.</string>
-    <string name="pc_screen">La pantalla del PC aquí</string>
+    <string name="pc_screen">Control remoto</string>
     <string name="pc_screen_summary">Ve tu PC y manéjalo tocando</string>
+    <string name="pc_screen_ask_summary">Tu PC pregunta allí primero</string>
+    <string name="pc_screen_off_summary">Desactivado en el PC. Toca para ver cómo activarlo</string>
+    <string name="pc_screen_wifi_summary">Funciona con conexión Wi‑Fi</string>
     <string name="pc_notes">Notas</string>
     <string name="pc_notes_summary">Tus notas para ti, en ambos dispositivos</string>
     <string name="pc_load_title">Cómo va tu PC</string>

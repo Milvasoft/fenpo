@@ -27,7 +27,9 @@
     <string name="touchpad_no_dictation">Este celular não tem entrada de voz. O microfone do teclado pode funcionar.</string>
     <string name="pc_screen_connecting">Abrindo a tela do PC</string>
     <string name="pc_screen_locked">O PC está bloqueado e a tela de bloqueio não pode ser mostrada. Desbloqueie no PC e tente de novo.</string>
+    <string name="pc_screen_asking">Clique em “Permitir” no PC. O Fenpo pergunta lá se este celular pode vê-lo e usá-lo.</string>
     <string name="pc_screen_not_allowed">O PC não mostra a tela. Permita no Fenpo do Windows e tente de novo.</string>
+    <string name="pc_screen_not_offered">O controle remoto está desativado no PC. No Fenpo para Windows, abra Controle e ative “Permitir que o celular veja minha tela”. Se não encontrar, atualize o Fenpo no PC.</string>
     <string name="pc_screen_ended">O PC parou de mostrar a tela.</string>
     <string name="pc_screen_failed">A imagem não chegou. Veja se os dois estão na mesma rede Wi‑Fi e tente de novo.</string>
     <string name="pc_screen_no_wifi">É preciso estar conectado ao PC por Wi‑Fi; o Bluetooth é lento demais para imagem.</string>

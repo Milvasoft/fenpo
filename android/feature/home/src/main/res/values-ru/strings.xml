@@ -123,8 +123,11 @@
     <string name="pc_sound_starting">Запуск</string>
     <string name="pc_sound_on">Играет, даже с выключенным экраном</string>
     <string name="pc_sound_failed">ПК не прислал звук. Попробуйте снова.</string>
-    <string name="pc_screen">Экран ПК здесь</string>
+    <string name="pc_screen">Удалённое управление</string>
     <string name="pc_screen_summary">Смотрите на ПК и управляйте касаниями</string>
+    <string name="pc_screen_ask_summary">Сначала ПК спросит разрешение</string>
+    <string name="pc_screen_off_summary">Отключено на ПК. Нажмите, чтобы узнать, как включить</string>
+    <string name="pc_screen_wifi_summary">Работает при подключении по Wi‑Fi</string>
     <string name="pc_notes">Заметки</string>
     <string name="pc_notes_summary">Заметки для себя на обоих устройствах</string>
     <string name="pc_load_title">Как дела у вашего ПК</string>

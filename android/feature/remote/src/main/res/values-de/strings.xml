@@ -27,7 +27,9 @@
     <string name="touchpad_no_dictation">Dieses Handy hat keine Spracheingabe. Vielleicht klappt das Mikrofon deiner Tastatur.</string>
     <string name="pc_screen_connecting">PC-Bildschirm wird geöffnet</string>
     <string name="pc_screen_locked">Der PC ist gesperrt, und der Sperrbildschirm kann nicht gezeigt werden. Entsperre ihn am PC und versuche es erneut.</string>
+    <string name="pc_screen_asking">Drücke am PC auf „Erlauben“. Fenpo fragt dort, ob dieses Handy ihn sehen und bedienen darf.</string>
     <string name="pc_screen_not_allowed">Der PC zeigt seinen Bildschirm nicht. Erlaube es in Fenpo unter Windows und versuche es erneut.</string>
+    <string name="pc_screen_not_offered">Die Fernsteuerung ist auf dem PC aus. Öffne in Fenpo für Windows „Steuerung“ und aktiviere „Handy darf meinen Bildschirm sehen“. Findest du es nicht, aktualisiere Fenpo auf dem PC.</string>
     <string name="pc_screen_ended">Der PC zeigt seinen Bildschirm nicht mehr.</string>
     <string name="pc_screen_failed">Das Bild kam nicht an. Prüfe, ob beide im selben Wi‑Fi sind, und versuche es erneut.</string>
     <string name="pc_screen_no_wifi">Dafür braucht es eine Wi‑Fi-Verbindung zum PC; Bluetooth ist für Bilder zu langsam.</string>

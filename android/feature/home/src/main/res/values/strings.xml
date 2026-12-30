@@ -126,8 +126,11 @@
     <string name="pc_sound_starting">Starting</string>
     <string name="pc_sound_on">Playing, also with the screen off</string>
     <string name="pc_sound_failed">The PC sent no sound. Try again.</string>
-    <string name="pc_screen">The PC’s screen here</string>
+    <string name="pc_screen">Remote control</string>
     <string name="pc_screen_summary">See your PC and use it by touch</string>
+    <string name="pc_screen_ask_summary">Your PC asks there first</string>
+    <string name="pc_screen_off_summary">Off on your PC. Tap to see how to turn it on</string>
+    <string name="pc_screen_wifi_summary">Works while connected over Wi‑Fi</string>
     <string name="pc_notes">Notes</string>
     <string name="pc_notes_summary">Your notes to yourself, on both devices</string>
     <string name="pc_load_title">How your PC is doing</string>

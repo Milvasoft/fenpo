@@ -309,6 +309,14 @@ private fun Notice(
                 if (state.extra) R.string.pc_screen_extra_opening else R.string.pc_screen_connecting
             }
 
+            PcScreenPhase.ASKING -> {
+                R.string.pc_screen_asking
+            }
+
+            PcScreenPhase.NOT_OFFERED -> {
+                R.string.pc_screen_not_offered
+            }
+
             PcScreenPhase.NO_EXTRA -> {
                 R.string.pc_screen_no_extra
             }
@@ -333,7 +341,7 @@ private fun Notice(
                 R.string.pc_screen_no_wifi
             }
         }
-    val connecting = phase == PcScreenPhase.CONNECTING
+    val connecting = phase == PcScreenPhase.CONNECTING || phase == PcScreenPhase.ASKING
     FullScreenNotice(
         text = stringResource(text),
         onClose = onClose,

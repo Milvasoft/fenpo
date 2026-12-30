@@ -27,7 +27,9 @@
     <string name="touchpad_no_dictation">This phone has no speech input. The microphone on your keyboard may work.</string>
     <string name="pc_screen_connecting">Opening your PC’s screen</string>
     <string name="pc_screen_locked">The PC is locked, and its lock screen cannot be shown. Unlock it at the PC, then try again.</string>
+    <string name="pc_screen_asking">Press “Allow” at your PC. Fenpo asks there whether this phone may see and use it.</string>
     <string name="pc_screen_not_allowed">The PC does not show its screen. Allow it in Fenpo on Windows, then try again.</string>
+    <string name="pc_screen_not_offered">Remote control is off on your PC. In Fenpo for Windows, open Control and turn on “Let the phone look at my screen”. If you can’t find it, update Fenpo on the PC.</string>
     <string name="pc_screen_ended">The PC stopped showing its screen.</string>
     <string name="pc_screen_failed">The picture did not come. Check that both are on the same Wi‑Fi and try again.</string>
     <string name="pc_screen_no_wifi">This needs a Wi‑Fi connection to your PC; Bluetooth is too slow for a picture.</string>

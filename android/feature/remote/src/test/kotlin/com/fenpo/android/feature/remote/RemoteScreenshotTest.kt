@@ -2,7 +2,9 @@ package com.fenpo.android.feature.remote
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fenpo.android.core.testing.captureScreenVariants
 import com.fenpo.android.feature.remote.pcscreen.MonitorChoice
@@ -75,14 +77,17 @@ class RemoteScreenshotTest {
         state: PcScreenUiState,
         typing: Boolean = false,
     ) = captureScreenVariants(name, fixedDark = true) {
-        PcScreenView(
-            state = state,
-            actions = PcScreenActions(),
-            onClose = {},
-            onMonitor = {},
-            onRetry = {},
-            startWithKeyboard = typing,
-        ) { Box(it.background(Color(0xFF2F6F9F))) }
+        // The spinner stands still; the test would wait for it forever.
+        CompositionLocalProvider(LocalInspectionMode provides true) {
+            PcScreenView(
+                state = state,
+                actions = PcScreenActions(),
+                onClose = {},
+                onMonitor = {},
+                onRetry = {},
+                startWithKeyboard = typing,
+            ) { Box(it.background(Color(0xFF2F6F9F))) }
+        }
     }
 
     private val showing =
@@ -108,6 +113,12 @@ class RemoteScreenshotTest {
     @Test
     @Config(qualifiers = "w892dp-h412dp-land")
     fun pcScreenNotAllowed() = pcScreen("pc_screen_not_allowed", PcScreenUiState(phase = PcScreenPhase.NOT_ALLOWED))
+
+    @Test
+    fun pcScreenAsking() = pcScreen("pc_screen_asking", PcScreenUiState(PcScreenPhase.ASKING))
+
+    @Test
+    fun pcScreenNotOffered() = pcScreen("pc_screen_not_offered", PcScreenUiState(PcScreenPhase.NOT_OFFERED))
 
     private val second = PcScreenUiState(PcScreenPhase.SHOWING, 720, 1600, extra = true, extraOffered = true)
 

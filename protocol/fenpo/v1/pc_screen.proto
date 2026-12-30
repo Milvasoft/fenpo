@@ -11,6 +11,10 @@ import "fenpo/v1/video.proto";
 // The PC's screen on the phone (CAPABILITY_PC_SCREEN, the PC's). The PC offers the capability only while its user allows
 // it in the settings; it is off at first. The PC says on its own screen that a phone is looking.
 //
+// With CAPABILITY_PC_SCREEN_ASK the phone may send PcScreenStart although CAPABILITY_PC_SCREEN is missing: the PC asks its
+// user, answers ASKING at once, and says how it ended in another PcScreenStatus. The capability is there whether the screen
+// is allowed or not, so without both the PC is an older one or has remote control switched off as a whole.
+//
 // The phone sends PcScreenStart, the PC answers STREAMING with a stream_id, the phone opens a media connection with
 // STREAM_KIND_PC_SCREEN and the PC writes H.264 on it. The picture is at rest while nothing moves: no packet for a while
 // is not a fault. Touches go back as PcInput, with PcInput.point for the place.
@@ -32,9 +36,10 @@ enum PcScreenState {
   PC_SCREEN_STATE_NOT_ALLOWED = 3;       // Turned off in the PC's settings meanwhile.
   PC_SCREEN_STATE_STOPPED = 4;
   PC_SCREEN_STATE_FAILED = 5;
+  PC_SCREEN_STATE_ASKING = 6;            // The PC asks its user (CAPABILITY_PC_SCREEN_ASK). STREAMING, NOT_ALLOWED or another state follows.
 }
 
-// PC → phone, as the answer to PcScreenStart and on every change.
+// PC → phone, as the answer to PcScreenStart and on every change. What follows ASKING has no reply_to.
 message PcScreenStatus {
   PcScreenState state = 1;
   string stream_id = 2;                  // While STREAMING.

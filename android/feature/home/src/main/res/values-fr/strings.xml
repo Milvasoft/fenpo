@@ -120,8 +120,11 @@
     <string name="pc_sound_starting">Démarrage</string>
     <string name="pc_sound_on">Lecture, même écran éteint</string>
     <string name="pc_sound_failed">Le PC n’a envoyé aucun son. Réessayez.</string>
-    <string name="pc_screen">L’écran du PC ici</string>
+    <string name="pc_screen">Contrôle à distance</string>
     <string name="pc_screen_summary">Voyez votre PC et commandez-le au toucher</string>
+    <string name="pc_screen_ask_summary">Le PC demande d’abord l’accord</string>
+    <string name="pc_screen_off_summary">Désactivé sur le PC. Touchez pour savoir comment l’activer</string>
+    <string name="pc_screen_wifi_summary">Fonctionne en connexion Wi‑Fi</string>
     <string name="pc_notes">Notes</string>
     <string name="pc_notes_summary">Vos notes, sur les deux appareils</string>
     <string name="pc_load_title">État de votre PC</string>

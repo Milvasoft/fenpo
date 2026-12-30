@@ -30,10 +30,12 @@ import com.fenpo.protocol.v1.StreamTrack
 import com.fenpo.protocol.v1.VideoCodec
 import com.fenpo.protocol.v1.VideoFormat
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -48,13 +50,19 @@ import kotlin.time.Duration.Companion.seconds
 /** Where the PC's screen on the phone stands. */
 enum class PcScreenPhase {
     CONNECTING,
+
+    /** The PC asks its user whether this phone may. */
+    ASKING,
     SHOWING,
 
     /** The PC is locked; its lock screen cannot be shown. */
     LOCKED,
 
-    /** Turned off on the PC. */
+    /** The PC's user said no, or turned it off. */
     NOT_ALLOWED,
+
+    /** Switched off there, or an older Fenpo that cannot be asked. */
+    NOT_OFFERED,
 
     /** Ended on the PC. */
     ENDED,
@@ -116,10 +124,15 @@ class PcScreenViewModel
         private var areaSince = 0L
         private var turning: Job? = null
 
+        /** Takes what the PC's user said; completes with `null` when the connection went. */
+        private var permission: CompletableDeferred<PcScreenStatus?>? = null
+
         init {
             viewModelScope.launch {
                 messenger.incoming.collect { envelope ->
                     val status = (envelope.body as? Envelope.Body.PcScreenStatus)?.value ?: return@collect
+                    if (status.state == PcScreenState.PC_SCREEN_STATE_ASKING) return@collect
+                    if (permission?.complete(status) == true) return@collect
                     if (status.state != PcScreenState.PC_SCREEN_STATE_STREAMING) {
                         val opening = _state.value.phase == PcScreenPhase.CONNECTING
                         ended(phaseOf(status.state, _state.value.extra && opening))
@@ -198,7 +211,39 @@ class PcScreenViewModel
 
         private suspend fun stream(start: PcScreenStart): PcScreenPhase {
             if (!messenger.wifiOpen) return PcScreenPhase.NO_WIFI
-            val answer = messenger.request(Envelope.Body.PcScreenStart(start), Capability.CAPABILITY_PC_SCREEN)
+            val offer = offer() ?: return PcScreenPhase.NOT_OFFERED
+            // Its user may be quicker than the PC's first answer.
+            val said =
+                if (offer == Capability.CAPABILITY_PC_SCREEN_ASK) CompletableDeferred<PcScreenStatus?>() else null
+            permission = said
+            try {
+                return stream(start, messenger.request(Envelope.Body.PcScreenStart(start), offer), said)
+            } finally {
+                if (permission === said) permission = null
+            }
+        }
+
+        /** What a start may be sent for: the PC allows it, or can ask its user; `null` for neither. */
+        private fun offer(): Capability? =
+            listOf(Capability.CAPABILITY_PC_SCREEN, Capability.CAPABILITY_PC_SCREEN_ASK)
+                .firstOrNull { it in messenger.capabilities.value }
+
+        private suspend fun answerOfTheUser(said: CompletableDeferred<PcScreenStatus?>): PcScreenStatus? =
+            coroutineScope {
+                _state.update { it.copy(phase = PcScreenPhase.ASKING) }
+                val gone =
+                    launch {
+                        messenger.wifi.first { !it }
+                        said.complete(null)
+                    }
+                withTimeoutOrNull(USER_TAKES) { said.await() }.also { gone.cancel() }
+            }
+
+        private suspend fun stream(
+            start: PcScreenStart,
+            answer: Envelope?,
+            said: CompletableDeferred<PcScreenStatus?>?,
+        ): PcScreenPhase {
             if (answer == null) {
                 // The PC takes the feature back as soon as its user turns it off.
                 val offered = Capability.CAPABILITY_PC_SCREEN in messenger.capabilities.value
@@ -209,7 +254,12 @@ class PcScreenViewModel
                 }
             }
             val failed = phaseOf(PcScreenState.PC_SCREEN_STATE_FAILED, start.extra)
-            val status = (answer.body as? Envelope.Body.PcScreenStatus)?.value ?: return failed
+            var status = (answer.body as? Envelope.Body.PcScreenStatus)?.value ?: return failed
+            if (status.state == PcScreenState.PC_SCREEN_STATE_ASKING && said != null) {
+                status = answerOfTheUser(said)
+                    ?: return if (messenger.wifiOpen) PcScreenPhase.NOT_ALLOWED else PcScreenPhase.NO_WIFI
+            }
+            permission = null
             if (status.state != PcScreenState.PC_SCREEN_STATE_STREAMING) return phaseOf(status.state, start.extra)
             val video = status.video
             if (video == null || !video.usable() || status.stream_id.isBlank()) return failed
@@ -273,7 +323,7 @@ class PcScreenViewModel
             receiver?.close()
             // Outlives this view model, which may end right after.
             CoroutineScope(Dispatchers.Default).launch {
-                messenger.send(Envelope.Body.PcScreenStop(PcScreenStop()), Capability.CAPABILITY_PC_SCREEN)
+                offer()?.let { messenger.send(Envelope.Body.PcScreenStop(PcScreenStop()), it) }
             }
         }
 
@@ -311,11 +361,14 @@ class PcScreenViewModel
             private const val TURN_RESTS = 500L
             private val LAYOUT_TAKES = 3.seconds
             private const val LAYOUT_LOOK = 20L
+
+            /** The PC gives its user 60 seconds. */
+            private val USER_TAKES = 75.seconds
             private const val MAX_KBPS = 8000
             private const val MAX_MONITORS = 16
             private const val MAX_NAME = 40
             private const val NOTCH_PX = 40f
-            private val RUNNING = setOf(PcScreenPhase.CONNECTING, PcScreenPhase.SHOWING)
+            private val RUNNING = setOf(PcScreenPhase.CONNECTING, PcScreenPhase.ASKING, PcScreenPhase.SHOWING)
 
             fun startOf(
                 width: Int,
