@@ -13,6 +13,8 @@ message DeviceState {
   optional bool focus_active = 3;        // Do Not Disturb or a Focus mode is on.
   repeated string addresses = 4;         // Current ip:port endpoints of the data channel.
   optional sint32 ble_rssi_dbm = 5;      // Signal of the other device as this phone measures it on the Fenpo BLE link.
+  optional uint64 storage_total = 6;     // Bytes of the storage the user's files are on.
+  optional uint64 storage_free = 7;      // Bytes the user can still fill.
 }
 
 // What the PC receives from the phone over Bluetooth, which the phone cannot see by
