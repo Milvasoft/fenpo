@@ -22,6 +22,8 @@ public sealed unsafe partial class ScreenPictures : IDisposable
     private static readonly Guid _itemInteropId = new("3628E81B-3CAC-4C60-B7F4-23CE0E0C3356");
     private static readonly Guid _itemId = new("79C3F95B-31F7-4EC2-A464-632EF5D30760");
 
+    private static readonly Guid _sessionWithIntervalId = new("67c0ea62-1f85-5061-925a-239be0ac09cb"); // IGraphicsCaptureSession5
+
     private readonly AutoResetEvent _arrived = new(false);
     private readonly Direct3D11CaptureFramePool _pool;
     private readonly GraphicsCaptureSession _session;
@@ -37,6 +39,7 @@ public sealed unsafe partial class ScreenPictures : IDisposable
     private nint _targetView;
     private nint _readable;
     private SizeInt32 _source;
+    private bool _stale;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ScreenPictures"/> class and starts capturing.
@@ -69,6 +72,9 @@ public sealed unsafe partial class ScreenPictures : IDisposable
             _pool.FrameArrived += OnArrived;
             _session = _pool.CreateCaptureSession(item);
             _session.IsCursorCaptureEnabled = withPointer;
+
+            LiftLimit(_session);
+
             _session.StartCapture();
         }
         catch
@@ -89,9 +95,32 @@ public sealed unsafe partial class ScreenPictures : IDisposable
     public uint Height { get; }
 
     /// <summary>
-    /// Gets the last picture as NV12; black before the first.
+    /// Gets the last picture as NV12 in system memory; black before the first. It is fetched from the graphics card only
+    /// when somebody asks for it.
     /// </summary>
-    public ReadOnlySpan<byte> Last => _picture;
+    public ReadOnlySpan<byte> Last
+    {
+        get
+        {
+            if (_stale)
+            {
+                Read();
+                _stale = false;
+            }
+
+            return _picture;
+        }
+    }
+
+    /// <summary>
+    /// Gets the last picture as an NV12 texture (ID3D11Texture2D) on <see cref="Device"/>.
+    /// </summary>
+    public nint LastTexture => _target;
+
+    /// <summary>
+    /// Gets the ID3D11Device the pictures are on.
+    /// </summary>
+    public nint Device => _device;
 
     /// <summary>
     /// Waits for the screen to change.
@@ -136,7 +165,7 @@ public sealed unsafe partial class ScreenPictures : IDisposable
             Convert(newest.Surface);
         }
 
-        Read();
+        _stale = true;
         return true;
     }
 
@@ -193,6 +222,19 @@ public sealed unsafe partial class ScreenPictures : IDisposable
         finally
         {
             Marshal.Release(interop);
+        }
+    }
+
+    // Windows gives at most 60 pictures a second unless told otherwise, which it can be since Windows 11 24H2.
+    private static void LiftLimit(GraphicsCaptureSession session)
+    {
+        var native = ((IWinRTObject)session).NativeObject.ThisPtr;
+
+        if (Marshal.QueryInterface(native, in _sessionWithIntervalId, out var interval) == 0)
+        {
+            // IGraphicsCaptureSession5::put_MinUpdateInterval
+            ((delegate* unmanaged[Stdcall]<nint, long, int>)Slot(interval, 7))(interval, TimeSpan.TicksPerMillisecond);
+            Marshal.Release(interval);
         }
     }
 

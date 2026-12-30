@@ -145,13 +145,11 @@ public sealed class PeerScreenService(PeerLink link, PairedPcs pcs, PeerInputSer
     /// <param name="deviceId">The PC.</param>
     public void Leave(string deviceId) => _ = _link.SendAsync(deviceId, new Envelope { PcScreenStop = new PcScreenStop() });
 
-    // More pictures and bits for a screen of usual size; a very large one is hard enough on the encoder.
     private static VideoFormat FormatOf(MonitorPlace monitor, VideoFormat? max)
     {
         var wanted = max is { Width: > 0, Height: > 0 } ? Math.Max(max.Width, max.Height) : _most;
         var (width, height) = PictureSize.Fit(monitor.Area.Right - monitor.Area.Left, monitor.Area.Bottom - monitor.Area.Top, Math.Clamp(wanted, 640, _most));
-        var fps = Math.Clamp(max?.Fps ?? 30, 1, width * height <= 1920 * 1200 ? 60u : 30u);
-        return new VideoFormat { Codec = VideoCodec.H264, Width = width, Height = height, Fps = fps, BitrateKbps = Math.Clamp((uint)(width * (ulong)height * fps * 13 / 100_000), 4000, 32000) };
+        return ScreenQuality.Of(width, height, max);
     }
 
     private (int X, int Y)? PlaceOf(string deviceId, float x, float y)
@@ -264,7 +262,7 @@ public sealed class PeerScreenService(PeerLink link, PairedPcs pcs, PeerInputSer
         {
             // The other PC writes nothing here; the end of its side says that it is gone while the screen is still.
             var gone = connection.WatchAsync(stop.Token).ContinueWith(_ => stop.CancelAsync(), TaskScheduler.Default).Unwrap();
-            end = await Task.Run(() => ScreenSender.SendAsync(showing.Screen, connection, stop.Token, open.Audio == AudioCodec.PcmS16Le ? _logger : null), stop.Token);
+            end = await Task.Run(() => ScreenSender.SendAsync(showing.Screen, connection, open.Audio == AudioCodec.PcmS16Le, _logger, stop.Token), stop.Token);
             await stop.CancelAsync();
             await gone;
         }

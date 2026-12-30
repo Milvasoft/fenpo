@@ -21,8 +21,6 @@ namespace Fenpo.App.Services;
 public sealed class PcScreenService(PhoneChannel channel, ISettingsStore settings, PcIdentity identity, ExtraScreenService extra, ScreenPermission permission, ILogger<PcScreenService> logger) : IHostedService
 {
     private const uint _longestSide = 1920;
-    private const uint _fps = 30;
-    private const uint _kbps = 8000;
 
     private static readonly TimeSpan _openWithin = TimeSpan.FromSeconds(10);
 
@@ -127,7 +125,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         {
             // The phone writes nothing here; the end of its side says that it is gone while the screen is still.
             var gone = EndWithAsync(connection, stop);
-            end = await Task.Run(() => ScreenSender.SendAsync(showing.Screen, connection, stop.Token), stop.Token);
+            end = await Task.Run(() => ScreenSender.SendAsync(showing.Screen, connection, withSound: false, _logger, stop.Token), stop.Token);
             await stop.CancelAsync();
             await gone;
         }
@@ -271,7 +269,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         var monitor = added is not null ? monitors.First(m => m.Device == added) : start.Monitor > 0 && start.Monitor <= monitors.Count ? monitors[(int)start.Monitor - 1] : Primary(monitors);
         var wanted = start.Max is { Width: > 0, Height: > 0 } max ? Math.Max(max.Width, max.Height) : _longestSide;
         var (width, height) = PictureSize.Fit(monitor.Area.Right - monitor.Area.Left, monitor.Area.Bottom - monitor.Area.Top, Math.Clamp(wanted, 320, _longestSide));
-        var showing = new Showing(Guid.NewGuid().ToString(), message.Device, new ShownScreen(monitor, new VideoFormat { Codec = VideoCodec.H264, Width = width, Height = height, Fps = _fps, BitrateKbps = _kbps }), added is not null);
+        var showing = new Showing(Guid.NewGuid().ToString(), message.Device, new ShownScreen(monitor, ScreenQuality.Of(width, height, start.Max)), added is not null);
         Showing? before;
 
         lock (_lock)

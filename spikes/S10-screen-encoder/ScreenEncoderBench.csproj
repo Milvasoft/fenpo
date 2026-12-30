@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS1591;SA0001;WFO0003</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="DirectNAot.Extensions" Version="1.8.1" />
+    <Compile Include="..\..\windows\src\Fenpo.App\Helpers\ScreenPictures.cs;..\..\windows\src\Fenpo.App\Helpers\ScreenEncoder.cs;..\..\windows\src\Fenpo.App\Helpers\H264Encoder.cs;..\..\windows\src\Fenpo.App\Helpers\GpuEncoder.cs;..\..\windows\src\Fenpo.App\Helpers\HighTimer.cs;..\..\windows\src\Fenpo.VirtualCamera\H264Decoder.cs" Link="App\%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
