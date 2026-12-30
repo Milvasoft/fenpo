@@ -19,7 +19,8 @@ Single source of truth for every message exchanged between Fenpo apps. Windows (
 | `fenpo/v1/capture.proto` | A photo or a scanned document the PC asks for |
 | `fenpo/v1/screen.proto` | The phone's screen on the PC, with control (Android) |
 | `fenpo/v1/pc_screen.proto` | The PC's screen on the phone |
-| `fenpo/v1/sound.proto` | The PC's sound on the phone, and the phone's on the PC |
+| `fenpo/v1/sound.proto` | The PC's sound on the phone, the phone's on the PC, and the phone as a microphone |
+| `fenpo/v1/pad.proto` | The phone as a game controller |
 | `fenpo/v1/phone_input.proto` | The PC's mouse and keyboard on the phone (Android) |
 | `fenpo/v1/note.proto` | Notes to yourself, kept on both devices |
 | `fenpo/v1/notification.proto` | Notification mirroring from Android phones |
@@ -304,6 +305,16 @@ Only Android phones send their notifications over the Fenpo channel (`CAPABILITY
   run together with screen mirroring, which has its own sound.
 - Both directions never run at once: the later one ends the earlier.
 
+## The phone as a microphone
+
+- `CAPABILITY_PHONE_MIC` is the phone's. The PC starts it with `PhoneMicRequest`, or the phone with a `PhoneMicStatus`
+  `STREAMING` and a `stream_id` of its own; then the phone opens the media connection with `STREAM_KIND_PHONE_MIC`.
+  `PCM_S16LE` 48 kHz mono in packets of 20 ms. Muting on the phone keeps the connection and says `muted`.
+- Windows has no way for an app to be a microphone, so the PC plays the sound into a virtual cable its user installed.
+  `PhoneMicPlace` tells the phone whether there is one. The PC keeps about 60 ms in hand and drops the oldest sound when it
+  falls behind.
+- It may run together with the camera and the PC's sound, not with a second microphone stream.
+
 ## The PC's screen on the phone
 
 - `CAPABILITY_PC_SCREEN` is the PC's and offered only while its user allows it. When that changes the PC sends its `Hello`
@@ -314,6 +325,10 @@ Only Android phones send their notifications over the Fenpo channel (`CAPABILITY
   shown.
 - Touches go back as `PcInput`: `point` puts the pointer on a place of the shown monitor, then `click`, `scroll`, `key` and
   `text` as always. The PC's own switch for phone input counts here too.
+- With `CAPABILITY_EXTRA_SCREEN` the phone may ask for a screen of its own (`PcScreenStart.extra`). The PC adds one of the
+  size nearest to the phone's, next to the others, streams it and takes it away when the stream ends for any reason. When it
+  cannot, it answers `FAILED`, and the phone may ask again without `extra`. The capability comes and goes with the driver;
+  the PC sends its `Hello` again then.
 
 ## The PC's mouse and keyboard on the phone (Android)
 
@@ -325,6 +340,17 @@ Only Android phones send their notifications over the Fenpo channel (`CAPABILITY
   back, `MIDDLE` home. A wheel turn scrolls under the pointer.
 - It ends when the pointer leaves over the edge it came in at (`left_over_edge`), with `PhoneInputStop`, or when the
   connection ends. The PC always lets its mouse go within a second then, and Ctrl+Alt+Esc on the PC lets it go at once.
+
+## The phone as a game controller
+
+- `CAPABILITY_PAD` is the PC's. `PadOpen`, then `PadStatus` `OPEN` with the mode, then `PadState` as it changes: always the
+  whole state, at most 120 a second, and at least one a second while anything is held. The control connection carries it.
+- `CONTROLLER` needs a driver on the PC. Without it the PC opens `KEYS` and says `controller_missing`: the left stick and the
+  cross press W, A, S and D or the arrows, the right stick moves the mouse, the triggers are its buttons. The PC's user can
+  change the keys there.
+- The PC lets everything go when the connection ends, on `PadClose`, and when nothing came for three seconds while something
+  was held. `PadRumble` comes at most 30 times a second.
+- One phone is one controller; opening it again starts over.
 
 ## Notes to yourself
 
