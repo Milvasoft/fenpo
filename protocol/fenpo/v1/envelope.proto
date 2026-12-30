@@ -19,6 +19,7 @@ import "fenpo/v1/pc_notification.proto";
 import "fenpo/v1/files.proto";
 import "fenpo/v1/photos.proto";
 import "fenpo/v1/hotspot.proto";
+import "fenpo/v1/pad.proto";
 import "fenpo/v1/pc_command.proto";
 import "fenpo/v1/sound.proto";
 import "fenpo/v1/pc_screen.proto";
@@ -157,6 +158,18 @@ message Envelope {
     PhoneInputStop phone_input_stop = 125;
     PhoneInputState phone_input_state = 126;
     PhoneInput phone_input = 127;
+
+    // 130-139: the phone as a game controller
+    PadOpen pad_open = 130;
+    PadClose pad_close = 131;
+    PadStatus pad_status = 132;
+    PadState pad_state = 133;
+    PadRumble pad_rumble = 134;
+
+    // 140-149: the phone's microphone
+    PhoneMicRequest phone_mic_request = 140;
+    PhoneMicStatus phone_mic_status = 141;
+    PhoneMicPlace phone_mic_place = 142;
   }
 
   // 69 camera additions, 78-79 folder additions, 87-89 screen additions, 99 notification additions,

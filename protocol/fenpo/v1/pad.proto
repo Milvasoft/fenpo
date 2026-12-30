@@ -1,0 +1,81 @@
+syntax = "proto3";
+
+package fenpo.v1;
+
+option csharp_namespace = "Fenpo.Protocol.V1";
+option java_package = "com.fenpo.protocol.v1";
+option java_multiple_files = true;
+
+// The phone as a game controller of the PC (CAPABILITY_PAD, the PC's, offered while its user allows input from the phone).
+//
+// The phone sends PadOpen, the PC answers PadStatus. Then the phone sends PadState on every change, at most 120 a second,
+// and at least every second while anything is held. The PC lets everything go when the phone closes it, when the control
+// connection ends or when nothing came for three seconds while something was held.
+
+enum PadMode {
+  PAD_MODE_UNSPECIFIED = 0;
+  PAD_MODE_CONTROLLER = 1;               // Games see an Xbox 360 controller. Needs a driver on the PC.
+  PAD_MODE_KEYS = 2;                     // Buttons press keys and the right stick moves the mouse. Always works.
+}
+
+message PadOpen {
+  PadMode wanted = 1;                    // UNSPECIFIED: a controller if the PC can, keys otherwise.
+}
+
+message PadClose {
+}
+
+enum PadResult {
+  PAD_RESULT_UNSPECIFIED = 0;
+  PAD_RESULT_OPEN = 1;
+  PAD_RESULT_CLOSED = 2;                 // The PC ended it, or as the answer to PadClose.
+  PAD_RESULT_NOT_ALLOWED = 3;            // The PC's user turned input from the phone off.
+  PAD_RESULT_FAILED = 4;
+}
+
+// PC → phone, as the answer to PadOpen and when it changes.
+message PadStatus {
+  PadResult result = 1;
+  PadMode mode = 2;                      // With OPEN.
+  bool controller_missing = 3;           // The driver is not installed: only KEYS works, and the PC says how to get it.
+  uint32 number = 4;                     // With CONTROLLER: 1 to 4, the player the games see. 0 when not known.
+  string reason = 5;                     // Developer facing.
+}
+
+// Bits of PadState.buttons.
+enum PadButton {
+  PAD_BUTTON_NONE = 0;
+  PAD_BUTTON_A = 1;                      // The lower one of the four.
+  PAD_BUTTON_B = 2;                      // The right one.
+  PAD_BUTTON_X = 4;                      // The left one.
+  PAD_BUTTON_Y = 8;                      // The upper one.
+  PAD_BUTTON_LEFT_SHOULDER = 16;
+  PAD_BUTTON_RIGHT_SHOULDER = 32;
+  PAD_BUTTON_BACK = 64;
+  PAD_BUTTON_START = 128;
+  PAD_BUTTON_LEFT_STICK = 256;
+  PAD_BUTTON_RIGHT_STICK = 512;
+  PAD_BUTTON_UP = 1024;
+  PAD_BUTTON_DOWN = 2048;
+  PAD_BUTTON_LEFT = 4096;
+  PAD_BUTTON_RIGHT = 8192;
+  PAD_BUTTON_GUIDE = 16384;
+}
+
+// Phone → PC. Always the whole state, never a change of it.
+message PadState {
+  uint32 buttons = 1;                    // PadButton bits.
+  float left_x = 2;                      // -1 to 1, right is positive.
+  float left_y = 3;                      // -1 to 1, up is positive.
+  float right_x = 4;
+  float right_y = 5;
+  float left_trigger = 6;                // 0 to 1.
+  float right_trigger = 7;
+}
+
+// PC → phone, only with CONTROLLER: how strong the game shakes the controller now. Both 0 ends it. The phone stops by
+// itself after two seconds without another one.
+message PadRumble {
+  float strong = 1;                      // 0 to 1, the slow motor.
+  float weak = 2;                        // 0 to 1, the quick one.
+}

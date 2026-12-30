@@ -47,5 +47,8 @@ enum Capability {
   CAPABILITY_PHONE_SETTINGS = 29;    // Phone: brightness, volumes and ringing set from the PC (device.proto).
   CAPABILITY_PC_LOAD = 30;           // PC: how busy it is, on the phone (device.proto).
   CAPABILITY_TRANSFER_PAUSE = 31;    // Pausing a transfer that can resume (transfer.proto).
+  CAPABILITY_PAD = 32;               // PC: takes the phone as a game controller (pad.proto).
+  CAPABILITY_PHONE_MIC = 33;         // Phone: sends its microphone (sound.proto).
+  CAPABILITY_EXTRA_SCREEN = 34;      // PC: can add a screen of its own for the phone (pc_screen.proto).
   reserved 17;                       // Was unlocking the PC with the phone; dropped (DECISIONS #40).
 }

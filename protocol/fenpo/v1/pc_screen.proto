@@ -18,6 +18,8 @@ import "fenpo/v1/video.proto";
 message PcScreenStart {
   VideoFormat max = 1;                   // Largest size, frame rate and bitrate the phone wants.
   uint32 monitor = 2;                    // Number from PcMonitor; 0 for the primary one. Another start while streaming changes it.
+  bool extra = 3;                        // Only with CAPABILITY_EXTRA_SCREEN: add a screen for this phone and show that one.
+                                         // `monitor` is ignored. `max` says the phone's own size, as it is held.
 }
 
 message PcScreenStop {
@@ -40,6 +42,7 @@ message PcScreenStatus {
   repeated PcMonitor monitors = 4;
   uint32 monitor = 5;                    // The one shown.
   string reason = 6;                     // Developer facing.
+  bool extra = 7;                        // The one shown is the added screen; it goes away when the stream ends.
 }
 
 message PcMonitor {
