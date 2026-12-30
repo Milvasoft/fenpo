@@ -179,7 +179,8 @@ extension PCView {
     private var pcOnPhone: some View {
         let hasSound = model.snapshot.offered.contains(.pcSound) || model.pcSoundPhase != .off
         let hasScreen = model.snapshot.offered.contains(.pcScreen)
-        if hasSound || hasScreen {
+        let hasMic = model.snapshot.offered.contains(.phoneMic) || model.phoneMic.phase != .off
+        if hasSound || hasScreen || hasMic {
             SectionCaption(title: "pc.section.onPhone")
                 .fenpoAppear(2)
             CardRows {
@@ -206,6 +207,11 @@ extension PCView {
                     .padding(.horizontal, 16)
                     .padding(.top, 6)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .fenpoAppear(2)
+            }
+            if hasMic {
+                PhoneMicCard()
+                    .padding(.top, 12)
                     .fenpoAppear(2)
             }
         }

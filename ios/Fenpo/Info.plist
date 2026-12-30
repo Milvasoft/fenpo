@@ -23,7 +23,8 @@
 	<true/>
 	<key>UIPrefersShowingLanguageSettings</key>
 	<true/>
-	<!-- audio: the PC's sound goes on while the iPhone is locked. The user starts it; nothing plays otherwise. -->
+	<!-- audio: the PC's sound goes on while the iPhone is locked. The user starts it; nothing plays otherwise.
+	     It also keeps the iPhone as the PC's microphone going, with the orange dot of iOS. -->
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

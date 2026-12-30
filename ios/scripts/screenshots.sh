@@ -8,7 +8,7 @@ udid="$1"
 app="$2"
 out="$3"
 bundle_id="com.fenpo.app"
-scenes=(home home-unpaired home-bluetooth-other-pc home-bluetooth-lost home-pairing-removed home-unreachable home-several-pcs transfers pc settings settings-several-pcs developer scan steps steps-other-pc ringing camera touchpad presenter pc-screen notes commands commands-empty pc-older transfer-detail camera-ready)
+scenes=(home home-unpaired home-bluetooth-other-pc home-bluetooth-lost home-pairing-removed home-unreachable home-several-pcs transfers pc settings settings-several-pcs developer scan steps steps-other-pc ringing camera touchpad presenter pad pc-screen phone-mic notes commands commands-empty pc-older transfer-detail camera-ready)
 # The App Store set picks its own scenes, appearances and status bar time.
 if [[ -n "${SCENES:-}" ]]; then
     read -r -a scenes <<< "$SCENES"
@@ -20,6 +20,7 @@ xcrun simctl bootstatus "$udid" -b >/dev/null
 xcrun simctl install "$udid" "$app"
 # The scanner asks for the camera; a pending system alert would cover the following screenshots.
 xcrun simctl privacy "$udid" grant camera "$bundle_id"
+xcrun simctl privacy "$udid" grant microphone "$bundle_id"
 xcrun simctl status_bar "$udid" override --time "${STATUS_TIME:-18:51}" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
 
 for appearance in "${appearances[@]}"; do

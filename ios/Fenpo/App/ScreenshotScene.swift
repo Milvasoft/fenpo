@@ -37,6 +37,8 @@ enum ScreenshotScene: String {
     /// The game controller, with two fingers on it.
     case pad
     case notes
+    /// The PC tab while the PC hears the iPhone.
+    case phoneMic = "phone-mic"
     /// The commands screen before any were added on the PC.
     case commandsEmpty = "commands-empty"
     /// The PC tab with a PC that lacks new features.
@@ -84,6 +86,9 @@ enum ScreenshotScene: String {
             model.pcPath = [.commands]
         case .pcOlder:
             model.selectedTab = .pc
+        case .phoneMic:
+            model.selectedTab = .pc
+            model.phoneMic = .sample
         case .pcScreen:
             model.selectedTab = .pc
             model.pcScreenState = PcScreenService.State(phase: .showing)

@@ -28,15 +28,17 @@ final class MediaSender: Sendable {
     private static let stallLimit: Duration = .seconds(5)
     private static let statsEvery: Duration = .seconds(10)
     private let onClosed: @Sendable (String) -> Void
-    private let log = FenpoLog("Camera")
+    private let log: FenpoLog
 
     /// Creates a sender for an open media connection.
     /// - Parameters:
     ///   - connection: Connection that already carried `MediaStreamOpen`.
+    ///   - log: Where it says how it goes.
     ///   - onClosed: Called once, from any thread, when the connection fails or the PC closes it;
     ///     not called after `close()`.
-    init(connection: TLSControlConnection, onClosed: @escaping @Sendable (String) -> Void) {
+    init(connection: TLSControlConnection, log: FenpoLog = FenpoLog("Camera"), onClosed: @escaping @Sendable (String) -> Void) {
         self.connection = connection
+        self.log = log
         self.onClosed = onClosed
         let (signals, wake) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
         self.signals = signals
@@ -46,6 +48,11 @@ final class MediaSender: Sendable {
     /// Video frames dropped so far.
     var droppedVideoFrames: Int {
         queue.withLock { $0.droppedVideoFrames }
+    }
+
+    /// Packets that wait for the network.
+    var waiting: Int {
+        queue.withLock { $0.count }
     }
 
     /// Packets and bytes written so far.

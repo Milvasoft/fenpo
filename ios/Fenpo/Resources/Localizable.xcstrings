@@ -9946,6 +9946,329 @@
           }
         }
       }
+    },
+    "phoneMic.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone as microphone"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone’u mikrofon yap"
+          }
+        }
+      }
+    },
+    "phoneMic.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC hears this iPhone: in calls, games or recordings. It goes on while the iPhone is locked and pauses for a call."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarın bu iPhone’u duyar: aramada, oyunda ya da kayıtta. Telefon kilitliyken de sürer, arama gelince ara verir."
+          }
+        }
+      }
+    },
+    "phoneMic.opening": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opening the microphone…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon açılıyor…"
+          }
+        }
+      }
+    },
+    "phoneMic.running": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC hears you"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarın seni duyuyor"
+          }
+        }
+      }
+    },
+    "phoneMic.muted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muted"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessizde"
+          }
+        }
+      }
+    },
+    "phoneMic.paused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goes on after the call"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arama bitince sürer"
+          }
+        }
+      }
+    },
+    "phoneMic.mute": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mute"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessize al"
+          }
+        }
+      }
+    },
+    "phoneMic.unmute": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unmute"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi aç"
+          }
+        }
+      }
+    },
+    "phoneMic.raw": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raw sound for music"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Müzik için ham ses"
+          }
+        }
+      }
+    },
+    "phoneMic.rawHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raw sound leaves echo and noise in. Keep it off for talking."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ham ses yankıyı ve gürültüyü ayıklamaz. Konuşurken kapalı kalsın."
+          }
+        }
+      }
+    },
+    "phoneMic.place %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Zoom, Discord and others, pick “%@” as the microphone."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom, Discord ve benzerlerinde mikrofon olarak “%@” seç."
+          }
+        }
+      }
+    },
+    "phoneMic.place.unnamed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the apps on your PC, pick the virtual cable as the microphone."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarındaki uygulamalarda mikrofon olarak sanal kabloyu seç."
+          }
+        }
+      }
+    },
+    "phoneMic.noCable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC has no virtual audio cable, so its apps can’t hear you yet. Fenpo on your PC says how to get one."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarında sanal ses kablosu yok, bu yüzden uygulamalar seni henüz duymaz. Nasıl kurulacağını bilgisayarındaki Fenpo söyler."
+          }
+        }
+      }
+    },
+    "phoneMic.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The microphone didn’t open. Try again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon açılmadı. Yeniden dene."
+          }
+        }
+      }
+    },
+    "phoneMic.startedByPC": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC asked for it: the microphone is on."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarın istedi, mikrofon açık."
+          }
+        }
+      }
+    },
+    "phoneMic.notAllowed.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo can’t use the microphone"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo mikrofonu kullanamıyor"
+          }
+        }
+      }
+    },
+    "phoneMic.notAllowed.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on Microphone for Fenpo in your iPhone’s Settings, then try again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone’unun Ayarlar’ında Fenpo için Mikrofon’u aç, sonra yeniden dene."
+          }
+        }
+      }
+    },
+    "phoneMic.notification.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your PC asks for your microphone"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarın mikrofonunu istiyor"
+          }
+        }
+      }
+    },
+    "phoneMic.notification.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to turn the microphone on."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofonu açmak için dokun."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -102,6 +102,23 @@
           }
         }
       }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo uses the microphone when you make your iPhone your PC’s microphone. What it hears goes only to your paired PC."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo, iPhone’unu bilgisayarının mikrofonu yaptığında mikrofonu kullanır. Duydukları yalnızca eşleştirdiğin bilgisayara gider."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

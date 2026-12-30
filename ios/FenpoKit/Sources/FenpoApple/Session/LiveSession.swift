@@ -198,6 +198,7 @@ public final class FenpoServices {
     public let screenshots: ScreenshotSender
     public let photoBackup: PhotoBackup
     public let pcSound: PcSoundService
+    public let phoneMic: PhoneMicService
     public let pcScreen: PcScreenService
     public let pad: PadService
     public let notes: NotesService
@@ -263,6 +264,7 @@ public final class FenpoServices {
         screenshots = ScreenshotSender(transfers: transfers)
         photoBackup = PhotoBackup(wifi: wifi, transfers: transfers, store: pairedStore)
         pcSound = PcSoundService(wifi: wifi)
+        phoneMic = PhoneMicService(wifi: wifi)
         pcScreen = PcScreenService(wifi: wifi)
         pad = PadService(wifi: wifi)
         notes = NotesService(wifi: wifi)
@@ -379,6 +381,7 @@ public final class FenpoServices {
             } else {
                 clearMediaIfDisconnected()
                 pcSound.disconnected()
+                phoneMic.disconnected()
                 pcScreen.disconnected()
                 pad.disconnected()
             }
@@ -409,12 +412,6 @@ public final class FenpoServices {
             }
             onChange?()
         }
-        pcSound.isSpeakerInUse = { [weak self] in
-            self?.ringer.isRinging == true
-        }
-        ringer.isSpeakerInUse = { [weak self] in
-            self?.pcSound.isOn == true
-        }
         pcLoad.onChange = { [weak self] in
             self?.onChange?()
         }
@@ -431,7 +428,10 @@ public final class FenpoServices {
             self?.pairedStore.load()?.name
         }
         pcSound.onChange = { [weak self] in
-            self?.pcSoundChanged()
+            self?.soundChanged()
+        }
+        phoneMic.onChange = { [weak self] in
+            self?.soundChanged()
         }
         capture.onChange = { [weak self] in
             self?.onChange?()
@@ -496,6 +496,7 @@ public final class FenpoServices {
         central.tryAgainIfStopped()
         camera.appBecameActive()
         capture.appBecameActive()
+        phoneMic.appBecameActive()
         pcScreen.appBecameActive()
         pad.appBecameActive()
         pcLoad.appIsInFront(true)
@@ -518,10 +519,10 @@ public final class FenpoServices {
         pcScreen.appEnteredBackground()
         pad.appEnteredBackground()
         pcLoad.appIsInFront(false)
-        if !transfers.isMoving, !pcSound.isOn {
+        if !transfers.isMoving, !usesSound {
             wifi.disconnect()
         } else {
-            // Finish the transfer or the sound in the background, then close like a channel the PC asked for.
+            // Finish the transfer, the sound or the microphone in the background, then close like a channel the PC asked for.
             lastWifiActivity = .now
             beginWifiTask()
             watchWifiIdle()
@@ -701,6 +702,7 @@ public final class FenpoServices {
             camera.stopFromPhone(reason: "Fenpo goes to another PC")
         }
         pcSound.turnOff()
+        phoneMic.turnOff()
         pcScreen.end()
         pad.end()
         capture.leavePC()
@@ -897,8 +899,8 @@ public final class FenpoServices {
             MainActor.assumeIsolated {
                 self.log.info("Background time ran out; closing the Wi-Fi channel\(self.awaitingClipboardOverWifi ? " before the PC's clipboard item arrived" : "")")
                 self.awaitingClipboardOverWifi = false
-                // While the PC's sound plays iOS lets Fenpo run without a background task.
-                if !self.isActive, self.pcSound.phase != .playing {
+                // While the PC's sound plays or the microphone listens iOS lets Fenpo run without a background task.
+                if !self.isActive, self.pcSound.phase != .playing, !self.phoneMic.keepsRunning {
                     self.wifi.disconnect()
                 }
                 self.endWifiTask()
@@ -928,7 +930,7 @@ public final class FenpoServices {
                     endWifiTask()
                     return
                 }
-                if transfers.isMoving || photoBackup.isRunning || pcSound.isOn {
+                if transfers.isMoving || photoBackup.isRunning || usesSound {
                     lastWifiActivity = .now
                     continue
                 }
@@ -962,6 +964,9 @@ public final class FenpoServices {
             return
         }
         if pcSound.handle(envelope) {
+            return
+        }
+        if phoneMic.handle(envelope) {
             return
         }
         if pcScreen.handle(envelope) {
@@ -1061,10 +1066,16 @@ public final class FenpoServices {
         }
     }
 
-    /// The PC's sound began or ended. When it ends in the background, nothing keeps Fenpo running
-    /// any more: the time iOS gives is for telling the PC, then the channel closes as unused.
-    private func pcSoundChanged() {
-        if !pcSound.isOn, !isActive, wifi.state == .connected {
+    /// The PC's sound plays here or the PC hears the iPhone.
+    private var usesSound: Bool {
+        pcSound.isOn || phoneMic.isOn
+    }
+
+    /// The PC's sound or the microphone began or ended. When the last one ends in the background, or a
+    /// call pauses it, nothing keeps Fenpo running any more: the time iOS gives is for telling the PC,
+    /// then the channel closes as unused.
+    private func soundChanged() {
+        if pcSound.phase != .playing, !phoneMic.keepsRunning, !isActive, wifi.state == .connected {
             lastWifiActivity = .now
             beginWifiTask()
             watchWifiIdle()

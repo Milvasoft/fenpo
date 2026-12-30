@@ -25,9 +25,6 @@ public final class PcSoundService {
     /// Called when the user wanted the sound and it did not come, or it broke off.
     public var onFailure: (() -> Void)?
 
-    /// Whether Fenpo plays something else that needs the speaker; set by `FenpoServices`.
-    var isSpeakerInUse: () -> Bool = { false }
-
     /// The PC's name for the lock screen; set by `FenpoServices`.
     var pcName: () -> String? = { nil }
 
@@ -199,7 +196,7 @@ public final class PcSoundService {
         guard let player else {
             return
         }
-        player.stop(keepsSession: isSpeakerInUse())
+        player.stop()
         self.player = nil
         leaveLockScreen()
         log.info("PC sound off")

@@ -98,6 +98,7 @@ public enum Handshake {
         .transferPause,
         .pcLoad,
         .pad,
+        .phoneMic,
     ]
 
     /// Builds this device's `Hello`.

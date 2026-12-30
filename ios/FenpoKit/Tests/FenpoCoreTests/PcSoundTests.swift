@@ -190,7 +190,7 @@ struct OfferedFeaturesTests {
         // What Fenpo for Windows sends: it never lists the sound itself, and its screen only while allowed.
         remote.capabilities = [.clipboard, .notes, .pcLoad, .transferPause]
         var session = try Handshake.negotiate(local: local, remote: remote)
-        #expect(OfferedFeatures.find(in: session, hasWiFi: true) == [.pcSound, .notes, .pcLoad])
+        #expect(OfferedFeatures.find(in: session, hasWiFi: true) == [.pcSound, .phoneMic, .notes, .pcLoad])
         #expect(OfferedFeatures.find(in: session, hasWiFi: false) == [.pcLoad])
         remote.capabilities.append(.pcScreen)
         session = try Handshake.negotiate(local: local, remote: remote)

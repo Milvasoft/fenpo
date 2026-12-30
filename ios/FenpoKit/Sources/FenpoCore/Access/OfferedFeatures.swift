@@ -6,6 +6,7 @@ public enum OfferedFeatures {
         // Playing the PC's sound is the phone's capability; a PC that sends it is known by the notes, which
         // came with it.
         (.pcSound, .notes, true),
+        (.phoneMic, .notes, true),
         (.pcScreen, .pcScreen, true),
         (.notes, .notes, true),
         (.pcLoad, .pcLoad, false),

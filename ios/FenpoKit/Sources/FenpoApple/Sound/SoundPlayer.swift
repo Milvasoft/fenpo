@@ -53,17 +53,20 @@ final class SoundPlayer {
 
     /// Takes the speaker and starts; other apps' sound stops.
     init() throws {
-        let session = AVAudioSession.sharedInstance()
-        try session.setCategory(.playback, mode: .default)
-        try session.setActive(true)
         guard let format = AVAudioFormat(standardFormatWithSampleRate: Double(SoundBuffer.sampleRate), channels: 2) else {
             throw Failure.format
         }
+        try SoundSession.take(.pcSound)
         let source = Self.makeSource(format: format, sink: sink)
         engine.attach(source)
         engine.connect(source, to: engine.mainMixerNode, format: format)
-        engine.prepare()
-        try engine.start()
+        do {
+            engine.prepare()
+            try engine.start()
+        } catch {
+            SoundSession.give(.pcSound)
+            throw error
+        }
     }
 
     /// Starts again after the way out changed, for example to headphones; iOS stops the engine then.
@@ -75,12 +78,9 @@ final class SoundPlayer {
     }
 
     /// Stops.
-    /// - Parameter keepsSession: Something else of Fenpo still plays, for example the ring.
-    func stop(keepsSession: Bool) {
+    func stop() {
         engine.stop()
-        if !keepsSession {
-            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-        }
+        SoundSession.give(.pcSound)
     }
 
     /// Made outside the main actor: the block runs on the audio thread.

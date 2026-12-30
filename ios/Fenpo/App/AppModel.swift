@@ -71,6 +71,7 @@ final class AppModel {
 
     private let photoBackup: PhotoBackup?
     private let pcSound: PcSoundService?
+    private let phoneMicService: PhoneMicService?
 
     private let notesService: NotesService?
     private let loadService: PcLoadService?
@@ -118,6 +119,12 @@ final class AppModel {
 
     /// Where the PC's sound on this iPhone stands.
     private(set) var pcSoundPhase = PcSoundSession.Phase.off
+
+    /// Where the iPhone as the PC's microphone stands.
+    var phoneMic = PhoneMicService.State()
+
+    /// How loud the microphone is, 0 to 1.
+    private(set) var phoneMicLevel = 0.0
 
     /// How busy the PC is, while its card is on screen.
     private(set) var pcLoad: PCLoad?
@@ -194,6 +201,7 @@ final class AppModel {
     ///   - screenshots: Screenshot sending; `nil` in previews.
     ///   - photoBackup: Photo backup to the PC; `nil` in previews.
     ///   - pcSound: The PC's sound; `nil` in previews.
+    ///   - phoneMic: The iPhone as a microphone; `nil` in previews.
     ///   - pcScreen: The PC's screen; `nil` in previews.
     ///   - pad: The game controller; `nil` in previews.
     ///   - notes: Notes to yourself; `nil` in previews, which have samples.
@@ -214,6 +222,7 @@ final class AppModel {
         screenshots: ScreenshotSender? = nil,
         photoBackup: PhotoBackup? = nil,
         pcSound: PcSoundService? = nil,
+        phoneMic: PhoneMicService? = nil,
         pcScreen: PcScreenService? = nil,
         pad: PadService? = nil,
         notes: NotesService? = nil,
@@ -233,6 +242,7 @@ final class AppModel {
         self.screenshots = screenshots
         self.photoBackup = photoBackup
         self.pcSound = pcSound
+        phoneMicService = phoneMic
         self.pcScreen = pcScreen
         self.pad = pad
         notesService = notes
@@ -245,6 +255,18 @@ final class AppModel {
         }
         pcSound?.onFailure = { [weak self] in
             self?.show(Toast(message: "pcSound.failed", isError: true))
+        }
+        phoneMic?.onStartedByPC = { [weak self] in
+            self?.show(Toast(message: "phoneMic.startedByPC", isError: false))
+        }
+        phoneMic?.onFailure = { [weak self] end in
+            // Without the permission a card on the PC tab says what to do.
+            if end == .failed || self?.selectedTab != .pc {
+                self?.show(Toast(message: end == .failed ? "phoneMic.failed" : "phoneMic.notAllowed.title", isError: true))
+            }
+        }
+        phoneMic?.onLevel = { [weak self] level in
+            self?.phoneMicLevel = level
         }
         if watchesClipboard {
             PhoneClipboard.onHandled = { [weak self] in
@@ -373,6 +395,9 @@ final class AppModel {
         }
         if let pcSound, pcSoundPhase != pcSound.phase {
             pcSoundPhase = pcSound.phase
+        }
+        if let phoneMicService, phoneMic != phoneMicService.state {
+            phoneMic = phoneMicService.state
         }
         if let loadService, pcLoad != loadService.load {
             pcLoad = loadService.load
@@ -517,6 +542,35 @@ final class AppModel {
             pcSound.turnOff()
         }
         pcSoundPhase = pcSound.phase
+    }
+
+    /// Lets the PC hear this iPhone, or no longer.
+    func setPhoneMic(_ isOn: Bool) {
+        guard let phoneMicService else {
+            phoneMic = isOn ? .sample : PhoneMicService.State()
+            return
+        }
+        if isOn {
+            phoneMicService.turnOn()
+        } else {
+            phoneMicService.turnOff()
+        }
+        phoneMic = phoneMicService.state
+    }
+
+    /// Mutes the microphone or lets the PC hear again.
+    func mutePhoneMic(_ isMuted: Bool) {
+        guard let phoneMicService else {
+            phoneMic.isMuted = isMuted
+            return
+        }
+        phoneMicService.mute(isMuted)
+        phoneMic = phoneMicService.state
+    }
+
+    /// "Raw sound" was turned on or off.
+    func phoneMicRawChanged() {
+        phoneMicService?.rawChanged()
     }
 
     /// Sends the wake signal and tries to connect while the PC wakes up.
