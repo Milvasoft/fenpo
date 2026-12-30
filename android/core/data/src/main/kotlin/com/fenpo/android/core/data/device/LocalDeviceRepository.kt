@@ -61,7 +61,8 @@ internal class AndroidLocalDeviceRepository
                 listOf(Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS).all {
                     ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
                 }
-            val features = settingsRepository.settings.first().features
+            val settings = settingsRepository.settings.first()
+            val features = settings.features
             return buildSet {
                 if (sms && features.messageSync) add(Capability.CAPABILITY_MESSAGES)
                 if (features.pcNotifications) add(Capability.CAPABILITY_PC_NOTIFICATIONS)
@@ -70,6 +71,7 @@ internal class AndroidLocalDeviceRepository
                     add(Capability.CAPABILITY_PHOTO_ALBUMS)
                 }
                 if (phoneControl.available.value) add(Capability.CAPABILITY_PHONE_INPUT)
+                if (phoneControl.available.value && settings.openPage) add(Capability.CAPABILITY_OPEN_ITEM)
                 if (canDial()) add(Capability.CAPABILITY_DIAL)
                 if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
                     add(Capability.CAPABILITY_CAPTURE)

@@ -56,6 +56,8 @@ fun WhatsNewRoute(
 
 private val NEWS =
     listOf(
+        Triple(FenpoIcons.Arrows, R.string.news_session, R.string.news_session_text),
+        Triple(FenpoIcons.Globe, R.string.news_page, R.string.news_page_text),
         Triple(FenpoIcons.Game, R.string.news_pad, R.string.news_pad_text),
         Triple(FenpoIcons.Microphone, R.string.news_mic, R.string.news_mic_text),
         Triple(FenpoIcons.Screens, R.string.news_extra, R.string.news_extra_text),

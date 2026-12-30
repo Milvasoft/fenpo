@@ -82,6 +82,7 @@ fun SettingsRoute(
     onOpenNews: () -> Unit = {},
     onOpenConnectionWays: () -> Unit = {},
     onOpenFromPc: () -> Unit = {},
+    onOpenPage: () -> Unit = {},
     onAddPc: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -156,6 +157,7 @@ fun SettingsRoute(
         onOpenNews = onOpenNews,
         onOpenConnectionWays = onOpenConnectionWays,
         onOpenFromPc = onOpenFromPc,
+        onOpenPage = onOpenPage,
         onOpenPermissions = onOpenPermissions,
         onOpenNotificationApps = onOpenNotificationApps,
         onAddPc = onAddPc,
@@ -192,6 +194,7 @@ fun SettingsScreen(
     onOpenNews: () -> Unit = {},
     onOpenConnectionWays: () -> Unit = {},
     onOpenFromPc: () -> Unit = {},
+    onOpenPage: () -> Unit = {},
     onAddPc: () -> Unit = {},
     onUsePc: (PcChoice) -> Unit = {},
     onForgetPc: (String) -> Unit = {},
@@ -351,6 +354,13 @@ fun SettingsScreen(
                 supporting = stringResource(R.string.pc_control_summary),
                 leading = { IconTile(FenpoIcons.Pc) },
                 modifier = Modifier.clickable(onClick = onOpenPcControl),
+            )
+            RowDivider()
+            FenpoListRow(
+                title = stringResource(R.string.open_page_title),
+                supporting = stringResource(R.string.open_page_summary),
+                leading = { IconTile(FenpoIcons.Globe) },
+                modifier = Modifier.clickable(onClick = onOpenPage),
             )
             RowDivider()
             FenpoListRow(

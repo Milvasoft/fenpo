@@ -154,6 +154,16 @@
     <string name="ways_hotspot_text">Turn on the hotspot and connect the PC to it. Fenpo finds the PC by itself.</string>
     <string name="ways_data_note">With USB tethering or the hotspot the PC goes online through this phone too and can use your mobile data. What Fenpo sends between the two does not.</string>
     <string name="photo_backup_wait_wifi">Waiting for Wi‑Fi. You are connected over your VPN on mobile data, and photos would use it up.</string>
+    <string name="open_page_title">Continue on the PC</string>
+    <string name="open_page_summary">Your PC can open the page you have open here</string>
+    <string name="open_page_switch">Offer my open page to the PC</string>
+    <string name="open_page_switch_text">Only when you look for it on the PC</string>
+    <string name="open_page_service">Control from the PC is off</string>
+    <string name="open_page_service_text">Fenpo sees the address with it. Tap to turn on.</string>
+    <string name="open_page_how">What happens</string>
+    <string name="open_page_what">When you look for it on the PC, Fenpo reads the address and the title of the page your browser shows on this phone, and for a video how far it is. Your PC can then open it.</string>
+    <string name="open_page_browsers">Works in Chrome, Samsung Internet, Firefox, Edge, Brave, Opera and Vivaldi while the page is on the screen.</string>
+    <string name="open_page_private">Private windows are never told. The address goes only to your own PC; Fenpo does not keep it.</string>
     <string name="from_pc_title">Brightness and sound from the PC</string>
     <string name="from_pc_summary">Ring and alarm volume, brightness, silent</string>
     <string name="from_pc_ready">Works right away</string>
@@ -174,6 +184,10 @@
     <string name="pcs_use_this">Use %1$s</string>
     <string name="pcs_forget_this">Forget %1$s</string>
     <string name="pcs_forget_text">Fenpo stops connecting to this PC. Your other PCs stay.\n\nThen finish on both sides:\n• On the PC, open Fenpo’s settings and choose Remove pairing for this phone.\n• On this phone, open Android’s Bluetooth settings and forget %1$s there too.\n\nTo connect again, scan the code on the PC.</string>
+    <string name="news_session">A connection that holds</string>
+    <string name="news_session_text">When the phone changes networks or Wi‑Fi drops for a moment, the screen, camera and files just go on.</string>
+    <string name="news_page">Continue a page</string>
+    <string name="news_page_text">The page or video open on your PC waits in the PC tab. For the other way, look in Settings at Continue on the PC.</string>
     <string name="news_pad">A game controller</string>
     <string name="news_pad_text">Play the PC’s games with the phone. It is in the PC tab when your PC offers it.</string>
     <string name="news_mic">The phone as a microphone</string>

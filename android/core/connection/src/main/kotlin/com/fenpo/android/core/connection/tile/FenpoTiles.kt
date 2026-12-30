@@ -8,10 +8,13 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.util.Log
 import android.widget.Toast
+import androidx.core.net.toUri
 import com.fenpo.android.core.connection.ConnectionStarter
 import com.fenpo.android.core.connection.PcMessenger
 import com.fenpo.android.core.connection.R
 import com.fenpo.android.core.connection.clipboard.ClipboardSendActivity
+import com.fenpo.android.core.connection.openitem.PcPageAnswer
+import com.fenpo.android.core.connection.openitem.PcPages
 import com.fenpo.android.core.connection.transfer.SendFileActivity
 import com.fenpo.protocol.v1.Capability
 import com.fenpo.protocol.v1.Envelope
@@ -106,6 +109,44 @@ class ConnectTileService : FenpoTileService() {
                 subtitle = getString(R.string.connection_connecting)
                 updateTile()
             }
+        }
+    }
+}
+
+/** "Page on the PC": opens the page that is open there, or says why not. */
+@AndroidEntryPoint
+class PcPageTileService : FenpoTileService() {
+    @Inject lateinit var pcPages: PcPages
+
+    override fun onClick() {
+        // What is open on the PC is not shown over a locked screen.
+        if (isLocked) unlockAndRun(::go) else go()
+    }
+
+    private fun go() {
+        scope.launch {
+            val message =
+                when (val answer = pcPages.ask()) {
+                    is PcPageAnswer.Found -> {
+                        open(
+                            Intent(Intent.ACTION_VIEW, answer.page.url.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                        )
+                        return@launch
+                    }
+
+                    PcPageAnswer.Nothing -> {
+                        R.string.pc_page_nothing
+                    }
+
+                    PcPageAnswer.Private -> {
+                        R.string.pc_page_private
+                    }
+
+                    PcPageAnswer.NotAsked -> {
+                        if (messenger.wifiOpen) R.string.pc_page_not_offered else R.string.pc_not_connected
+                    }
+                }
+            Toast.makeText(applicationContext, message, Toast.LENGTH_SHORT).show()
         }
     }
 }

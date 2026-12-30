@@ -11,6 +11,7 @@ import android.view.KeyEvent
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import androidx.annotation.RequiresApi
 import com.fenpo.android.core.data.device.PhoneControl
 import com.fenpo.protocol.v1.PhoneKey
@@ -25,7 +26,8 @@ import javax.inject.Inject
  * Back/Home/Recents with `performGlobalAction`, text into the focused field. Fenpo is not an
  * accessibility tool (`isAccessibilityTool=false`); the user turns this on only to control the phone
  * from the PC, and it does nothing unless the PC sends input, to the mirrored screen or over the
- * edge of its own ([PhoneInputReceiver]).
+ * edge of its own ([PhoneInputReceiver]), or asks for the browser's page while the user allows that
+ * ([OpenPage]).
  */
 @AndroidEntryPoint
 class FenpoAccessibilityService : AccessibilityService() {
@@ -266,6 +268,50 @@ class FenpoAccessibilityService : AccessibilityService() {
             }
         }
 
+    /**
+     * The browser the user has in front, or `null` when there is none on the screen. In a split screen that
+     * is the half used last. Only read when the PC asks; nothing of it is kept.
+     */
+    internal fun browserScreen(): BrowserScreen? {
+        val shown = windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+        val window = shown.sortedByDescending { it.isActive || it.isFocused }.firstNotNullOfOrNull { it.browser() }
+        return window?.let { (root, browser) -> root.read(browser) }
+    }
+
+    private fun AccessibilityWindowInfo.browser(): Pair<AccessibilityNodeInfo, Browser>? {
+        val root = root ?: return null
+        val app = root.packageName?.toString() ?: return null
+        return Browser.of(app)?.let { root to it }
+    }
+
+    private fun AccessibilityNodeInfo.read(browser: Browser): BrowserScreen {
+        val bar =
+            browser.addressBars.firstNotNullOfOrNull { id ->
+                findAccessibilityNodeInfosByViewId("${browser.app}:id/$id").firstOrNull()
+            }
+        var title: String? = null
+        val labels = mutableListOf<String>()
+        // The page itself hangs below its own node, whose text is the title; its content is not looked at.
+        val open = ArrayDeque(listOf(this))
+        var seen = 0
+        while (open.isNotEmpty() && seen++ < MOST_NODES) {
+            val node = open.removeFirst()
+            if (node.className == WEB_PAGE) {
+                if (title == null) title = (node.text ?: node.contentDescription)?.toString()
+                continue
+            }
+            if (node != bar) listOfNotNull(node.contentDescription, node.text).mapTo(labels) { it.toString() }
+            for (i in 0 until node.childCount) node.getChild(i)?.let(open::addLast)
+        }
+        return BrowserScreen(
+            app = browser.app,
+            address = bar?.takeUnless { it.isShowingHintText }?.text?.toString(),
+            editing = bar?.isFocused == true,
+            title = title,
+            labels = labels,
+        )
+    }
+
     private fun focused(): AccessibilityNodeInfo? = rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
 
     /** Changes the focused field as a whole. A password shows only dots, which must not become the password. */
@@ -302,6 +348,10 @@ class FenpoAccessibilityService : AccessibilityService() {
 
     companion object {
         private const val TAG = "FenpoMirror"
+        private const val WEB_PAGE = "android.webkit.WebView"
+
+        /** A browser's own controls are far fewer. */
+        private const val MOST_NODES = 300
         private const val TAP_MS = 50L
         private const val LONG_PRESS_MS = 700L
         private const val MIN_SWIPE_MS = 50L

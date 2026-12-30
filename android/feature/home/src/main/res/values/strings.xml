@@ -48,6 +48,9 @@
 
     <string name="pc_title">PC</string>
     <string name="photos_need_wifi">Photos need Wi‑Fi. Join the same Wi‑Fi as your PC.</string>
+    <string name="pc_page">Open on the PC</string>
+    <string name="pc_page_open">Continue here</string>
+    <string name="pc_page_no_browser">No app on this phone opens web pages.</string>
     <string name="pc_now_playing">Playing on the PC</string>
     <string name="pc_actions">Ask the PC</string>
     <string name="pc_ring">Ring the PC</string>

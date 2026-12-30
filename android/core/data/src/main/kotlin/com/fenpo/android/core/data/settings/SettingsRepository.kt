@@ -45,6 +45,9 @@ interface SettingsRepository {
     /** Sends the microphone to the PC without echo cancelling and noise suppression, or with them. */
     suspend fun setRawMicrophone(on: Boolean)
 
+    /** Lets the PC ask which page the browser has open, or not. */
+    suspend fun setOpenPage(allowed: Boolean)
+
     /** Changes the home screen's layout; [change] gets the stored one, so quick taps do not undo each other. */
     suspend fun changeHomeLayout(change: (HomeLayout) -> HomeLayout)
 }
@@ -88,6 +91,7 @@ internal class DataStoreSettingsRepository
                     connectOverVpn = prefs[Keys.CONNECT_OVER_VPN] ?: true,
                     padFeedback = prefs[Keys.PAD_FEEDBACK] ?: true,
                     rawMicrophone = prefs[Keys.RAW_MICROPHONE] ?: false,
+                    openPage = prefs[Keys.OPEN_PAGE] ?: false,
                     homeLayout = prefs.homeLayout(),
                 )
             }
@@ -127,6 +131,10 @@ internal class DataStoreSettingsRepository
             dataStore.edit { it[Keys.RAW_MICROPHONE] = on }
         }
 
+        override suspend fun setOpenPage(allowed: Boolean) {
+            dataStore.edit { it[Keys.OPEN_PAGE] = allowed }
+        }
+
         override suspend fun changeHomeLayout(change: (HomeLayout) -> HomeLayout) {
             dataStore.edit {
                 val layout = change(it.homeLayout())
@@ -148,6 +156,7 @@ internal class DataStoreSettingsRepository
             val CONNECT_OVER_VPN = booleanPreferencesKey("connect_over_vpn")
             val PAD_FEEDBACK = booleanPreferencesKey("pad_feedback")
             val RAW_MICROPHONE = booleanPreferencesKey("raw_microphone")
+            val OPEN_PAGE = booleanPreferencesKey("open_page")
             val CONNECTION_PAUSED = booleanPreferencesKey("connection_paused")
             val SKIPPED_PERMISSIONS = stringSetPreferencesKey("skipped_permissions")
             val THEME_MODE = stringPreferencesKey("theme_mode")

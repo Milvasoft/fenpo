@@ -148,6 +148,16 @@
     <string name="ways_hotspot_text">Ative o ponto de acesso e conecte o PC a ele. O Fenpo encontra o PC sozinho.</string>
     <string name="ways_data_note">Com o tethering USB ou o ponto de acesso, o PC também usa a internet deste celular e pode gastar seus dados móveis. O que o Fenpo envia entre os dois não gasta.</string>
     <string name="photo_backup_wait_wifi">Aguardando Wi‑Fi. Você está na VPN com dados móveis, e as fotos consumiriam a franquia.</string>
+    <string name="open_page_title">Continuar no PC</string>
+    <string name="open_page_summary">O PC pode abrir a página que está aberta aqui</string>
+    <string name="open_page_switch">Oferecer minha página aberta ao PC</string>
+    <string name="open_page_switch_text">Só quando você procura no PC</string>
+    <string name="open_page_service">O controle pelo PC está desativado</string>
+    <string name="open_page_service_text">O Fenpo precisa dele para ver o endereço. Toque para ativar.</string>
+    <string name="open_page_how">O que acontece</string>
+    <string name="open_page_what">Quando você procura no PC, o Fenpo lê o endereço e o título da página que o navegador mostra neste celular e, se for um vídeo, em que ponto está. O PC pode então abri-la.</string>
+    <string name="open_page_browsers">Funciona no Chrome, Samsung Internet, Firefox, Edge, Brave, Opera e Vivaldi enquanto a página está na tela.</string>
+    <string name="open_page_private">Janelas privadas nunca são informadas. O endereço só vai para o seu PC; o Fenpo não o guarda.</string>
     <string name="from_pc_title">Brilho e som pelo PC</string>
     <string name="from_pc_summary">Volume do toque e alarme, brilho, silencioso</string>
     <string name="from_pc_ready">Funciona de imediato</string>
@@ -168,6 +178,10 @@
     <string name="pcs_use_this">Usar %1$s</string>
     <string name="pcs_forget_this">Esquecer %1$s</string>
     <string name="pcs_forget_text">O Fenpo para de se conectar a este PC. Os outros PCs continuam.\n\nDepois conclua dos dois lados:\n• No PC, abra as configurações do Fenpo e escolha Remover pareamento deste celular.\n• Neste celular, abra o Bluetooth nas configurações do Android e esqueça %1$s lá também.\n\nPara conectar de novo, escaneie o código no PC.</string>
+    <string name="news_session">Uma conexão que não cai</string>
+    <string name="news_session_text">Se o celular troca de rede ou o Wi‑Fi cai por um instante, a tela, a câmera e os arquivos continuam.</string>
+    <string name="news_page">Continue uma página</string>
+    <string name="news_page_text">A página ou o vídeo aberto no PC espera na aba PC. Para o outro sentido, veja Continuar no PC em Configurações.</string>
     <string name="news_pad">Um controle de jogo</string>
     <string name="news_pad_text">Jogue os jogos do PC com o celular. Na aba PC, se o seu PC oferecer.</string>
     <string name="news_mic">O celular como microfone</string>

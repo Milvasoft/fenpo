@@ -210,6 +210,17 @@ class SettingsScreenshotTest {
         }
 
     @Test
+    fun openPage() =
+        captureScreenVariants("settings_open_page") {
+            OpenPageScreen(
+                OpenPageState(allowed = true, service = false),
+                onBack = {},
+                onAllow = {},
+                onOpenPcControl = {},
+            )
+        }
+
+    @Test
     fun whatsNew() = captureScreenVariants("settings_news") { WhatsNewScreen(onBack = {}) }
 
     @Test

@@ -72,6 +72,10 @@
     <string name="tile_connect">Connessione PC</string>
     <string name="tile_connected">Connesso</string>
     <string name="tile_not_connected">Non connesso</string>
+    <string name="tile_pc_page">Pagina del PC</string>
+    <string name="pc_page_nothing">Sul PC non c’è nessuna pagina aperta.</string>
+    <string name="pc_page_private">Sul PC è aperta una finestra privata. Fenpo non ci guarda dentro.</string>
+    <string name="pc_page_not_offered">Il PC non comunica la sua pagina. Guarda le impostazioni di Fenpo su Windows.</string>
     <string name="send_file_started">Invio al PC</string>
     <string name="send_file_unreadable">Impossibile leggere questi file</string>
     <string name="send_file_needs_wifi">Per i file serve il Wi‑Fi. Collegati alla stessa rete del PC.</string>

@@ -40,6 +40,9 @@
     <string name="transfer_to_pc">An den PC gesendet, %1$s</string>
     <string name="pc_title">PC</string>
     <string name="photos_need_wifi">Fotos brauchen Wi‑Fi. Geh ins selbe Wi‑Fi wie dein PC.</string>
+    <string name="pc_page">Auf dem PC offen</string>
+    <string name="pc_page_open">Hier weitermachen</string>
+    <string name="pc_page_no_browser">Keine App auf diesem Handy öffnet Webseiten.</string>
     <string name="pc_now_playing">Läuft auf dem PC</string>
     <string name="pc_actions">PC-Aktionen</string>
     <string name="pc_ring">PC klingeln lassen</string>

@@ -10,10 +10,11 @@
     <string name="mirror_live_title">The screen is on your PC</string>
     <string name="mirror_live_text">Locking the phone ends sharing.</string>
     <string name="mirror_stop">Stop</string>
-    <string name="mirror_accessibility_description">Lets your PC tap, swipe and type on this phone while you share its screen with Fenpo or move the PC’s mouse over to it. It does nothing at other times.</string>
+    <string name="mirror_accessibility_description">Lets your PC tap, swipe and type on this phone while you share its screen with Fenpo or move the PC’s mouse over to it. If you allow it in Fenpo’s settings, it also reads the address of the page in your browser when you look for it on the PC. It does nothing at other times.</string>
     <string name="mirror_accessibility_label">Fenpo: control from the PC</string>
     <string name="mirror_disclosure_title">Control your phone from the PC</string>
     <string name="mirror_disclosure_what">Fenpo uses Android’s AccessibilityService API (accessibility service) so that the taps, swipes and typing you make on the PC happen on this phone. That is while you share this phone’s screen with your PC, and while you move the PC’s mouse over its edge to this phone; a pointer then shows here. It finds the field you are typing into on the screen for that.</string>
+    <string name="mirror_disclosure_page">If you turn on “Continue on the PC” in Fenpo’s settings, it also reads the address and title of the page your browser shows, only when you look for it on the PC. This is off now and stays off until you turn it on. Private windows are never told.</string>
     <string name="mirror_disclosure_data">It works only at those times. It does not read or keep your screen for anything else, and sends nothing to anyone but your own PC.</string>
     <string name="mirror_disclosure_how">Next, turn on “Fenpo: control from the PC” in Accessibility. You can turn it off there at any time.</string>
     <string name="mirror_disclosure_accept">Agree and open settings</string>

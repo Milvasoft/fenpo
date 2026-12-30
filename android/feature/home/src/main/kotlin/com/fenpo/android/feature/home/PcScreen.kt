@@ -34,9 +34,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fenpo.android.core.connection.VersionGap
 import com.fenpo.android.core.connection.clipboard.ClipboardSendActivity
+import com.fenpo.android.core.connection.openitem.PcPage
 import com.fenpo.android.core.connection.pcload.PcLoadState
 import com.fenpo.android.core.designsystem.component.BottomBarSpacer
 import com.fenpo.android.core.designsystem.component.FenpoCard
@@ -77,6 +79,11 @@ fun PcRoute(
     val tab by pcViewModel.state.collectAsStateWithLifecycle()
     // Only while this tab is on the screen; the PC measures as long as it is collected.
     val load by pcViewModel.load.collectAsStateWithLifecycle()
+    val page by pcViewModel.page.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(pcViewModel) {
+        pcViewModel.look(true)
+        onPauseOrDispose { pcViewModel.look(false) }
+    }
     val micLevel = pcViewModel.micLevel.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -102,6 +109,10 @@ fun PcRoute(
         onUsePc = rememberPcChange(state.transferring, viewModel::usePc),
         tab = tab,
         load = load,
+        page = page,
+        onOpenPage = {
+            if (!context.openPage(it)) Toast.makeText(context, R.string.pc_page_no_browser, Toast.LENGTH_SHORT).show()
+        },
         onPair = onPair,
         onRing = { run(R.string.pc_ringing) { pcViewModel.ring() } },
         onLock = { run(ConnectionR.string.lock_pc_sent) { pcViewModel.lock() } },
@@ -144,6 +155,8 @@ fun PcScreen(
     onUsePc: (PcChoice) -> Unit = {},
     tab: PcTabState = PcTabState(),
     load: PcLoadState? = null,
+    page: PcPage? = null,
+    onOpenPage: (PcPage) -> Unit = {},
     onRing: () -> Unit = {},
     onLock: () -> Unit = {},
     onSendClipboard: () -> Unit = {},
@@ -196,6 +209,16 @@ fun PcScreen(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
                 emphasized = false,
             )
+        }
+        var lastPage by remember { mutableStateOf(page) }
+        LaunchedEffect(page) { page?.let { lastPage = it } }
+        AnimatedVisibility(visible = page != null) {
+            (page ?: lastPage)?.let {
+                Column(Modifier.appear(1)) {
+                    SectionLabel(stringResource(R.string.pc_page))
+                    PcPageCard(it, onOpen = { onOpenPage(it) }, Modifier.padding(horizontal = 16.dp))
+                }
+            }
         }
         // Kept while the card folds away after the PC has stopped playing.
         var lastMedia by remember { mutableStateOf(tab.media) }

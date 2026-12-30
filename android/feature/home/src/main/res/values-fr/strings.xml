@@ -42,6 +42,9 @@
     <string name="transfer_to_pc">Envoyé au PC, %1$s</string>
     <string name="pc_title">PC</string>
     <string name="photos_need_wifi">Les photos nécessitent le Wi‑Fi. Rejoignez le même Wi‑Fi que le PC.</string>
+    <string name="pc_page">Ouvert sur le PC</string>
+    <string name="pc_page_open">Continuer ici</string>
+    <string name="pc_page_no_browser">Aucune appli de ce téléphone n’ouvre les pages web.</string>
     <string name="pc_now_playing">Lecture sur le PC</string>
     <string name="pc_actions">Demander au PC</string>
     <string name="pc_ring">Faire sonner le PC</string>

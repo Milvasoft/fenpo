@@ -165,7 +165,7 @@ class PcMessenger
         }
 
         /** Answers [request] on the path it came on, and on the other one when that is gone. */
-        internal suspend fun answer(
+        suspend fun answer(
             request: Envelope,
             body: Envelope.Body,
         ): Boolean {

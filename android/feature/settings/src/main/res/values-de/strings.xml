@@ -142,6 +142,16 @@
     <string name="ways_hotspot_text">Schalte den Hotspot ein und verbinde den PC damit. Fenpo findet den PC von selbst.</string>
     <string name="ways_data_note">Mit USB-Tethering oder Hotspot geht der PC auch über dieses Handy online und kann deine mobilen Daten nutzen. Was Fenpo zwischen beiden sendet, nicht.</string>
     <string name="photo_backup_wait_wifi">Warten auf Wi‑Fi. Du bist mit mobilen Daten über dein VPN verbunden, und Fotos würden sie aufbrauchen.</string>
+    <string name="open_page_title">Am PC weitermachen</string>
+    <string name="open_page_summary">Dein PC kann die Seite öffnen, die hier offen ist</string>
+    <string name="open_page_switch">Meine offene Seite dem PC anbieten</string>
+    <string name="open_page_switch_text">Nur, wenn du am PC danach siehst</string>
+    <string name="open_page_service">Steuerung vom PC ist aus</string>
+    <string name="open_page_service_text">Fenpo braucht sie, um die Adresse zu sehen. Zum Einschalten tippen.</string>
+    <string name="open_page_how">Was passiert</string>
+    <string name="open_page_what">Wenn du am PC danach siehst, liest Fenpo Adresse und Titel der Seite, die dein Browser auf diesem Handy zeigt, und bei einem Video die Stelle. Dein PC kann sie dann öffnen.</string>
+    <string name="open_page_browsers">Klappt mit Chrome, Samsung Internet, Firefox, Edge, Brave, Opera und Vivaldi, solange die Seite auf dem Bildschirm ist.</string>
+    <string name="open_page_private">Private Fenster werden nie verraten. Die Adresse geht nur an deinen eigenen PC, Fenpo speichert sie nicht.</string>
     <string name="from_pc_title">Helligkeit und Ton vom PC</string>
     <string name="from_pc_summary">Klingel- und Weckerlautstärke, Helligkeit, stumm</string>
     <string name="from_pc_ready">Geht sofort</string>
@@ -162,6 +172,10 @@
     <string name="pcs_use_this">%1$s nutzen</string>
     <string name="pcs_forget_this">%1$s vergessen</string>
     <string name="pcs_forget_text">Fenpo verbindet sich nicht mehr mit diesem PC. Deine anderen PCs bleiben.\n\nSchließe es dann auf beiden Seiten ab:\n• Öffne am PC die Fenpo-Einstellungen und wähle für dieses Handy „Kopplung entfernen“.\n• Öffne auf diesem Handy die Bluetooth-Einstellungen von Android und vergiss %1$s auch dort.\n\nZum erneuten Verbinden scanne den Code am PC.</string>
+    <string name="news_session">Eine Verbindung, die hält</string>
+    <string name="news_session_text">Wechselt das Handy das Netz oder fällt das WLAN kurz aus, laufen Bildschirm, Kamera und Dateien einfach weiter.</string>
+    <string name="news_page">Auf dem anderen Gerät weiterlesen</string>
+    <string name="news_page_text">Die Seite oder das Video von deinem PC wartet im Tab „PC“. Für die andere Richtung sieh in den Einstellungen unter „Am PC weitermachen“ nach.</string>
     <string name="news_pad">Ein Gamecontroller</string>
     <string name="news_pad_text">Spiele die Spiele des PCs mit dem Handy. Im Tab „PC“, wenn dein PC es anbietet.</string>
     <string name="news_mic">Das Handy als Mikrofon</string>

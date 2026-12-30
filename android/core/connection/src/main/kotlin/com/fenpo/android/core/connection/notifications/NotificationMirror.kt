@@ -128,6 +128,12 @@ class NotificationMirror
             _listening.value = false
         }
 
+        /** Whether the browser [appId] says in a notification that it has private tabs open. */
+        fun hasPrivateTabs(appId: String): Boolean =
+            runCatching { listener?.activeNotifications.orEmpty() }
+                .getOrDefault(emptyArray())
+                .any { it.packageName == appId && it.notification.channelId in PRIVATE_TABS }
+
         /** Asks Android to run the listener again when it stopped, e.g. after an update of Fenpo. */
         fun listenAgain() {
             if (listener != null) return
@@ -398,5 +404,8 @@ class NotificationMirror
             const val TAG = "FenpoMirror"
             const val ANDROID_14 = 34
             const val MICROS_PER_MILLI = 1000L
+
+            /** Channels of the "close all private tabs" notification: Chrome and its relatives, Firefox. */
+            val PRIVATE_TABS = setOf("incognito", "browsing-session")
         }
     }

@@ -44,6 +44,9 @@
     <string name="transfer_to_pc">На ПК, %1$s</string>
     <string name="pc_title">ПК</string>
     <string name="photos_need_wifi">Для фото нужен Wi‑Fi. Подключитесь к той же сети, что и ПК.</string>
+    <string name="pc_page">Открыто на ПК</string>
+    <string name="pc_page_open">Продолжить здесь</string>
+    <string name="pc_page_no_browser">На этом телефоне нет приложения для веб-страниц.</string>
     <string name="pc_now_playing">Играет на ПК</string>
     <string name="pc_actions">Команды для ПК</string>
     <string name="pc_ring">Прозвонить ПК</string>

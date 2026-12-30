@@ -10,10 +10,11 @@
     <string name="mirror_live_title">A tela está no seu PC</string>
     <string name="mirror_live_text">Bloquear o celular encerra o compartilhamento.</string>
     <string name="mirror_stop">Parar</string>
-    <string name="mirror_accessibility_description">Permite que o PC toque, deslize e digite neste celular enquanto você compartilha a tela com o Fenpo ou move o mouse do PC até ele. Não faz nada em outros momentos.</string>
+    <string name="mirror_accessibility_description">Permite que o PC toque, deslize e digite neste celular enquanto você compartilha a tela com o Fenpo ou traz o mouse do PC para cá. Se você permitir nas configurações do Fenpo, também lê o endereço da página do navegador quando você a procura no PC. Fora disso, não faz nada.</string>
     <string name="mirror_accessibility_label">Fenpo: controle pelo PC</string>
     <string name="mirror_disclosure_title">Controle o celular pelo PC</string>
     <string name="mirror_disclosure_what">O Fenpo usa a API AccessibilityService do Android (serviço de acessibilidade) para que os toques, deslizes e digitação feitos no PC aconteçam neste celular. Isso ocorre enquanto você compartilha a tela do celular com o PC e enquanto move o mouse do PC pela borda até este celular; um ponteiro aparece aqui. Para isso, ele localiza na tela o campo em que você digita.</string>
+    <string name="mirror_disclosure_page">Se você ativar “Continuar no PC” nas configurações do Fenpo, também lê o endereço e o título da página que o navegador mostra, só quando você a procura no PC. Fica desativado até você ativar. Janelas privadas nunca são informadas.</string>
     <string name="mirror_disclosure_data">Só funciona nesses momentos. Não lê nem guarda sua tela para mais nada, e não envia nada a ninguém além do seu próprio PC.</string>
     <string name="mirror_disclosure_how">Em seguida, ative “Fenpo: controle pelo PC” em Acessibilidade. Você pode desativar lá quando quiser.</string>
     <string name="mirror_disclosure_accept">Concordar e abrir configurações</string>

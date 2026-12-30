@@ -73,6 +73,10 @@
     <string name="tile_connect">Связь с ПК</string>
     <string name="tile_connected">Подключено</string>
     <string name="tile_not_connected">Не подключено</string>
+    <string name="tile_pc_page">Страница с ПК</string>
+    <string name="pc_page_nothing">На ПК нет открытой страницы.</string>
+    <string name="pc_page_private">На ПК открыто приватное окно. Fenpo в него не заглядывает.</string>
+    <string name="pc_page_not_offered">ПК не сообщает свою страницу. Проверьте настройки Fenpo в Windows.</string>
     <string name="send_file_started">Отправка на ПК</string>
     <string name="send_file_unreadable">Не удаётся прочитать файлы</string>
     <string name="send_file_needs_wifi">Для файлов нужен Wi‑Fi. Подключитесь к той же сети, что и ПК.</string>

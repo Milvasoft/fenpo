@@ -88,6 +88,8 @@ import com.fenpo.android.feature.settings.HotspotKey
 import com.fenpo.android.feature.settings.HotspotRoute
 import com.fenpo.android.feature.settings.NotificationAppsKey
 import com.fenpo.android.feature.settings.NotificationAppsRoute
+import com.fenpo.android.feature.settings.OpenPageKey
+import com.fenpo.android.feature.settings.OpenPageRoute
 import com.fenpo.android.feature.settings.PhoneFoldersKey
 import com.fenpo.android.feature.settings.PhoneFoldersRoute
 import com.fenpo.android.feature.settings.PhotoBackupKey
@@ -231,6 +233,7 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                                 onOpenNews = { backStack.add(WhatsNewKey) },
                                 onOpenConnectionWays = { backStack.add(ConnectionWaysKey) },
                                 onOpenFromPc = { backStack.add(FromPcKey) },
+                                onOpenPage = { backStack.add(OpenPageKey) },
                                 onOpenPcControl = {
                                     context.startActivity(
                                         MirrorControlDisclosureActivity.intent(context),
@@ -247,6 +250,18 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                     entry<WhatsNewKey> { Inset { WhatsNewRoute(onBack = pop) } }
                     entry<ConnectionWaysKey> { Inset { ConnectionWaysRoute(onBack = pop) } }
                     entry<FromPcKey> { Inset { FromPcRoute(onBack = pop) } }
+                    entry<OpenPageKey> {
+                        Inset {
+                            OpenPageRoute(
+                                onBack = pop,
+                                onOpenPcControl = {
+                                    context.startActivity(
+                                        MirrorControlDisclosureActivity.intent(context),
+                                    )
+                                },
+                            )
+                        }
+                    }
                     entry<HotspotKey> { Inset { HotspotRoute(onBack = pop) } }
                     entry<ScannerKey> {
                         ScannerRoute(
@@ -343,7 +358,7 @@ private const val SLIDE_PART = 6
 private const val DISCLOSURE_PREFS = "fenpo_disclosures"
 
 /** The number goes up when the service gets a new use, so that everybody reads about it once. */
-private const val DISCLOSURE_SHOWN = "pc_control_disclosure_2_shown"
+private const val DISCLOSURE_SHOWN = "pc_control_disclosure_3_shown"
 
 /** Switches tabs: Home stays at the root, the chosen tab goes on top of it. */
 private fun NavBackStack<NavKey>.selectTab(key: NavKey) {

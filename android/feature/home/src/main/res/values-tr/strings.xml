@@ -47,6 +47,9 @@
 
     <string name="pc_title">PC</string>
     <string name="photos_need_wifi">Fotoğraflar için Wi‑Fi gerekiyor. PC ile aynı Wi‑Fi’ye bağlan.</string>
+    <string name="pc_page">PC’de açık</string>
+    <string name="pc_page_open">Burada sürdür</string>
+    <string name="pc_page_no_browser">Bu telefonda web sayfası açan bir uygulama yok.</string>
     <string name="pc_now_playing">PC’de çalıyor</string>
     <string name="pc_actions">PC’ye</string>
     <string name="pc_ring">PC’yi çaldır</string>

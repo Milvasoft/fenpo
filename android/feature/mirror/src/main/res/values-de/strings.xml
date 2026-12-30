@@ -10,10 +10,11 @@
     <string name="mirror_live_title">Der Bildschirm ist auf deinem PC</string>
     <string name="mirror_live_text">Das Sperren des Handys beendet die Freigabe.</string>
     <string name="mirror_stop">Stopp</string>
-    <string name="mirror_accessibility_description">Erlaubt deinem PC, auf diesem Handy zu tippen, zu wischen und zu schreiben, während du den Bildschirm mit Fenpo teilst oder die PC-Maus hierher bewegst. Sonst tut es nichts.</string>
+    <string name="mirror_accessibility_description">Erlaubt deinem PC, auf diesem Handy zu tippen, zu wischen und zu schreiben, während du den Bildschirm mit Fenpo teilst oder die PC-Maus hierher bewegst. Wenn du es in den Fenpo-Einstellungen erlaubst, liest es auch die Adresse der Seite in deinem Browser, sobald du am PC danach siehst. Sonst tut es nichts.</string>
     <string name="mirror_accessibility_label">Fenpo: Steuerung vom PC</string>
     <string name="mirror_disclosure_title">Handy vom PC aus bedienen</string>
     <string name="mirror_disclosure_what">Fenpo nutzt die AccessibilityService API (Bedienungshilfe) von Android, damit dein Tippen, Wischen und Schreiben am PC auf diesem Handy ankommt. Das geschieht, während du den Bildschirm mit deinem PC teilst und während du die PC-Maus über den Bildschirmrand auf dieses Handy bewegst; dann erscheint hier ein Zeiger. Dafür sucht es auf dem Bildschirm das Feld, in das du schreibst.</string>
+    <string name="mirror_disclosure_page">Wenn du in den Fenpo-Einstellungen „Am PC weitermachen“ einschaltest, liest es auch Adresse und Titel der Seite in deinem Browser, nur wenn du am PC danach siehst. Das bleibt aus, bis du es einschaltest. Private Fenster werden nie verraten.</string>
     <string name="mirror_disclosure_data">Es funktioniert nur in diesen Zeiten. Es liest oder speichert deinen Bildschirm für nichts anderes und sendet nichts an jemand anderen als deinen eigenen PC.</string>
     <string name="mirror_disclosure_how">Aktiviere als Nächstes „Fenpo: Steuerung vom PC“ in den Bedienungshilfen. Du kannst es dort jederzeit ausschalten.</string>
     <string name="mirror_disclosure_accept">Zustimmen und Einstellungen öffnen</string>

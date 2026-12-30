@@ -148,6 +148,16 @@
     <string name="ways_hotspot_text">Activa el punto de acceso y conecta el PC a él. Fenpo encuentra el PC solo.</string>
     <string name="ways_data_note">Con USB o punto de acceso, el PC también sale a internet por este teléfono y puede gastar tus datos. Lo que Fenpo envía entre ambos, no.</string>
     <string name="photo_backup_wait_wifi">Esperando Wi‑Fi. Estás conectado por tu VPN con datos móviles y las fotos los gastarían.</string>
+    <string name="open_page_title">Seguir en el PC</string>
+    <string name="open_page_summary">Tu PC puede abrir la página que tienes abierta aquí</string>
+    <string name="open_page_switch">Ofrecer mi página abierta al PC</string>
+    <string name="open_page_switch_text">Solo cuando la buscas en el PC</string>
+    <string name="open_page_service">El control desde el PC está desactivado</string>
+    <string name="open_page_service_text">Fenpo lo necesita para ver la dirección. Toca para activarlo.</string>
+    <string name="open_page_how">Qué pasa</string>
+    <string name="open_page_what">Cuando la buscas en el PC, Fenpo lee la dirección y el título de la página que muestra tu navegador en este teléfono, y por dónde va si es un vídeo. Tu PC puede abrirla entonces.</string>
+    <string name="open_page_browsers">Funciona con Chrome, Samsung Internet, Firefox, Edge, Brave, Opera y Vivaldi mientras la página está en pantalla.</string>
+    <string name="open_page_private">Las ventanas privadas no se comunican nunca. La dirección solo va a tu PC; Fenpo no la guarda.</string>
     <string name="from_pc_title">Brillo y sonido desde el PC</string>
     <string name="from_pc_summary">Volumen de tono y alarma, brillo, silencio</string>
     <string name="from_pc_ready">Funciona directamente</string>
@@ -168,6 +178,10 @@
     <string name="pcs_use_this">Usar %1$s</string>
     <string name="pcs_forget_this">Olvidar %1$s</string>
     <string name="pcs_forget_text">Fenpo deja de conectarse a este PC. Tus otros PC siguen.\n\nDespués, termina en ambos lados:\n• En el PC, abre los ajustes de Fenpo y elige Quitar vinculación para este teléfono.\n• En este teléfono, abre los ajustes de Bluetooth de Android y olvida también %1$s.\n\nPara volver a conectar, escanea el código del PC.</string>
+    <string name="news_session">Una conexión que aguanta</string>
+    <string name="news_session_text">Si el teléfono cambia de red o el Wi‑Fi falla un momento, la pantalla, la cámara y los archivos siguen adelante.</string>
+    <string name="news_page">Sigue con una página</string>
+    <string name="news_page_text">La página o el vídeo abierto en tu PC te espera en la pestaña PC. Para el otro sentido, mira Seguir en el PC en Ajustes.</string>
     <string name="news_pad">Un mando de juego</string>
     <string name="news_pad_text">Juega a los juegos del PC con el teléfono. En la pestaña PC, si tu PC lo ofrece.</string>
     <string name="news_mic">El teléfono como micrófono</string>

@@ -10,10 +10,11 @@
     <string name="mirror_live_title">La pantalla está en tu PC</string>
     <string name="mirror_live_text">Al bloquear el teléfono se deja de compartir.</string>
     <string name="mirror_stop">Detener</string>
-    <string name="mirror_accessibility_description">Permite que tu PC toque, deslice y escriba en este teléfono mientras compartes su pantalla con Fenpo o llevas hasta él el ratón del PC. En otros momentos no hace nada.</string>
+    <string name="mirror_accessibility_description">Permite que tu PC toque, deslice y escriba en este teléfono mientras compartes su pantalla con Fenpo o traes aquí el ratón del PC. Si lo permites en los ajustes de Fenpo, también lee la dirección de la página de tu navegador cuando la buscas en el PC. En otros momentos no hace nada.</string>
     <string name="mirror_accessibility_label">Fenpo: control desde el PC</string>
     <string name="mirror_disclosure_title">Controla tu teléfono desde el PC</string>
     <string name="mirror_disclosure_what">Fenpo usa la API AccessibilityService de Android (servicio de accesibilidad) para que los toques, deslizamientos y texto que hagas en el PC ocurran en este teléfono. Es mientras compartes su pantalla con tu PC y mientras llevas el ratón del PC por su borde hasta este teléfono; entonces aquí se ve un puntero. Para ello encuentra en pantalla el campo en el que escribes.</string>
+    <string name="mirror_disclosure_page">Si activas «Seguir en el PC» en los ajustes de Fenpo, también lee la dirección y el título de la página que muestra tu navegador, solo cuando la buscas en el PC. Está desactivado hasta que tú lo actives. Las ventanas privadas no se comunican nunca.</string>
     <string name="mirror_disclosure_data">Solo funciona en esos momentos. No lee ni guarda tu pantalla para nada más, y no envía nada a nadie salvo a tu propio PC.</string>
     <string name="mirror_disclosure_how">Ahora activa «Fenpo: control desde el PC» en Accesibilidad. Puedes desactivarlo allí cuando quieras.</string>
     <string name="mirror_disclosure_accept">Aceptar y abrir ajustes</string>

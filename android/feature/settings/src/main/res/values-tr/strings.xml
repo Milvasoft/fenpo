@@ -146,6 +146,16 @@
     <string name="ways_hotspot_text">Hotspot’u aç ve PC’yi ona bağla. Fenpo PC’yi kendisi bulur.</string>
     <string name="ways_data_note">USB ile paylaşımda ve hotspot’ta PC de internete bu telefondan çıkar ve mobil verini kullanabilir. Fenpo’nun ikisi arasında gönderdikleri kullanmaz.</string>
     <string name="photo_backup_wait_wifi">Wi‑Fi bekleniyor. Mobil veride VPN’inden bağlısın, fotoğraflar veri paketini bitirirdi.</string>
+    <string name="open_page_title">PC’de sürdür</string>
+    <string name="open_page_summary">PC’n burada açık olan sayfayı açabilir</string>
+    <string name="open_page_switch">Açık sayfamı PC’ye göster</string>
+    <string name="open_page_switch_text">Yalnızca PC’de ona baktığında</string>
+    <string name="open_page_service">PC’den kontrol kapalı</string>
+    <string name="open_page_service_text">Fenpo adresi onunla görür. Açmak için dokun.</string>
+    <string name="open_page_how">Ne olur</string>
+    <string name="open_page_what">PC’de ona baktığında Fenpo, bu telefonda tarayıcının gösterdiği sayfanın adresini ve başlığını, videoysa nerede kaldığını okur. PC’n sayfayı oradan açabilir.</string>
+    <string name="open_page_browsers">Chrome, Samsung Internet, Firefox, Edge, Brave, Opera ve Vivaldi’de, sayfa ekrandayken çalışır.</string>
+    <string name="open_page_private">Gizli pencereler hiç söylenmez. Adres yalnızca kendi PC’ne gider, Fenpo onu saklamaz.</string>
     <string name="from_pc_title">PC’den parlaklık ve ses</string>
     <string name="from_pc_summary">Zil ve alarm sesi, parlaklık, sessiz</string>
     <string name="from_pc_ready">Hemen çalışır</string>
@@ -166,6 +176,10 @@
     <string name="pcs_use_this">%1$s bilgisayarını kullan</string>
     <string name="pcs_forget_this">%1$s bilgisayarını unut</string>
     <string name="pcs_forget_text">Fenpo bu bilgisayara bağlanmayı bırakır. Diğer bilgisayarların kalır.\n\nSonra iki tarafta da tamamla:\n• PC’de Fenpo’nun ayarlarını aç ve bu telefon için Eşleşmeyi kaldır’ı seç.\n• Bu telefonda Android’in Bluetooth ayarlarını aç ve %1$s cihazını orada da unut.\n\nYeniden bağlanmak için PC’deki kodu okut.</string>
+    <string name="news_session">Kopmayan bağlantı</string>
+    <string name="news_session_text">Telefon ağ değiştirince ya da Wi‑Fi bir an kopunca ekran, kamera ve dosyalar kaldığı yerden sürer.</string>
+    <string name="news_page">Sayfayı öbür cihazda sürdür</string>
+    <string name="news_page_text">PC’nde açık olan sayfa ya da video PC sekmesinde seni bekler. Öbür yön için Ayarlar’da PC’de sürdür’e bak.</string>
     <string name="news_pad">Oyun kolu</string>
     <string name="news_pad_text">PC’deki oyunları telefonla oyna. PC’n sunuyorsa PC sekmesinde.</string>
     <string name="news_mic">Telefon mikrofon olsun</string>

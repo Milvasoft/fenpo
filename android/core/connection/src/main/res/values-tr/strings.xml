@@ -71,6 +71,10 @@
     <string name="tile_connect">PC bağlantısı</string>
     <string name="tile_connected">Bağlı</string>
     <string name="tile_not_connected">Bağlı değil</string>
+    <string name="tile_pc_page">PC’deki sayfa</string>
+    <string name="pc_page_nothing">PC’nde açık bir sayfa yok.</string>
+    <string name="pc_page_private">PC’nde gizli bir pencere açık. Fenpo ona bakmaz.</string>
+    <string name="pc_page_not_offered">PC’n açık sayfasını söylemiyor. Windows’taki Fenpo’nun ayarlarına bak.</string>
     <string name="send_file_started">PC’ye gönderiliyor</string>
     <string name="send_file_unreadable">Bu dosyalar okunamadı</string>
     <string name="send_file_needs_wifi">Dosyalar için Wi‑Fi gerekli. PC ile aynı Wi‑Fi’a bağlan.</string>

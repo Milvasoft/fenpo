@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.fenpo.android.core.connection.PcMessenger
 import com.fenpo.android.core.connection.media.MediaBridge
 import com.fenpo.android.core.connection.notes.NotesSync
+import com.fenpo.android.core.connection.openitem.PcPage
+import com.fenpo.android.core.connection.openitem.PcPageAnswer
+import com.fenpo.android.core.connection.openitem.PcPages
 import com.fenpo.android.core.connection.pcload.PcLoadState
 import com.fenpo.android.core.connection.pcload.PcLoads
 import com.fenpo.android.core.data.settings.SettingsRepository
@@ -20,13 +23,19 @@ import com.fenpo.protocol.v1.MediaCommand
 import com.fenpo.protocol.v1.MediaState
 import com.fenpo.protocol.v1.RingDevice
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /**
  * The PC tab: what the PC plays, if it says, and what the phone can ask of it.
@@ -64,6 +73,7 @@ class PcViewModel
         private val notesSync: NotesSync,
         private val phoneMic: PhoneMic,
         private val settings: SettingsRepository,
+        private val pcPages: PcPages,
         pcLoads: PcLoads,
     ) : ViewModel() {
         val state: StateFlow<PcTabState> =
@@ -86,6 +96,40 @@ class PcViewModel
         /** How busy the PC is; asked for only while somebody collects this. */
         val load: StateFlow<PcLoadState?> =
             pcLoads.watch().stateIn(viewModelScope, SharingStarted.WhileSubscribed(LOOKS_AWAY, 0), null)
+
+        private val _page = MutableStateFlow<PcPage?>(null)
+
+        /** The page open on the PC, when it told one the last time this tab came to the screen. */
+        val page: StateFlow<PcPage?> = _page.asStateFlow()
+
+        private val looking = MutableStateFlow(false)
+        private var askedAt: TimeMark? = null
+
+        init {
+            viewModelScope.launch {
+                combine(pcPages.offered, looking) { offered, looking -> offered to looking }
+                    .collectLatest { (offered, looking) -> onPage(offered, looking) }
+            }
+        }
+
+        /** The tab came to the screen, or left it. The PC is asked for its page once each time, not over and over. */
+        fun look(on: Boolean) {
+            looking.value = on
+        }
+
+        private suspend fun onPage(
+            offered: Boolean,
+            looking: Boolean,
+        ) {
+            if (!offered) {
+                _page.value = null
+                askedAt = null
+                return
+            }
+            if (!looking || askedAt?.let { it.elapsedNow() < ASK_AGAIN } == true) return
+            askedAt = TimeSource.Monotonic.markNow()
+            _page.value = (pcPages.ask() as? PcPageAnswer.Found)?.page
+        }
 
         private fun tabState(
             media: MediaState?,
@@ -157,6 +201,7 @@ class PcViewModel
         private companion object {
             /** Turning the phone is not looking away. */
             const val LOOKS_AWAY = 1_500L
+            val ASK_AGAIN = 5.seconds
             const val VOLUME_STEP = 10
             const val MAX_VOLUME = 100
         }

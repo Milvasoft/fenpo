@@ -23,8 +23,8 @@ class LocalDeviceRepositoryTest {
     private val packages = shadowOf(context.packageManager)
     private val store = InMemoryPreferences()
     private val control = PhoneControl()
-    private val repository =
-        AndroidLocalDeviceRepository(context, store, DataStoreSettingsRepository(store), FreeEntitlements(), control)
+    private val settings = DataStoreSettingsRepository(store)
+    private val repository = AndroidLocalDeviceRepository(context, store, settings, FreeEntitlements(), control)
 
     private suspend fun dials() = Capability.CAPABILITY_DIAL in repository.localDevice().capabilities
 
@@ -56,6 +56,18 @@ class LocalDeviceRepositoryTest {
             assertEquals(false, takes())
             control.available.value = true
             assertEquals(true, takes())
+        }
+
+    @Test
+    fun tellsItsPageOnlyWhenAllowedAndWithTheService() =
+        runTest {
+            suspend fun tells() = Capability.CAPABILITY_OPEN_ITEM in repository.localDevice().capabilities
+            control.available.value = true
+            assertEquals(false, tells(), "Off until the user turns it on")
+            settings.setOpenPage(true)
+            assertEquals(true, tells())
+            control.available.value = false
+            assertEquals(false, tells())
         }
 
     @Test

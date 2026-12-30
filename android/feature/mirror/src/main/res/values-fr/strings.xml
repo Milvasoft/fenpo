@@ -10,10 +10,11 @@
     <string name="mirror_live_title">L’écran est sur votre PC</string>
     <string name="mirror_live_text">Verrouiller le téléphone arrête le partage.</string>
     <string name="mirror_stop">Arrêter</string>
-    <string name="mirror_accessibility_description">Permet à votre PC de toucher, balayer et écrire sur ce téléphone pendant que vous partagez son écran avec Fenpo ou y déplacez la souris du PC. Il ne fait rien d’autre le reste du temps.</string>
+    <string name="mirror_accessibility_description">Permet à votre PC de toucher, balayer et écrire sur ce téléphone quand vous partagez son écran avec Fenpo ou y amenez la souris du PC. Si vous l’autorisez dans les paramètres de Fenpo, il lit aussi l’adresse de la page de votre navigateur quand vous la cherchez sur le PC. Il ne fait rien le reste du temps.</string>
     <string name="mirror_accessibility_label">Fenpo : contrôle depuis le PC</string>
     <string name="mirror_disclosure_title">Contrôlez votre téléphone depuis le PC</string>
     <string name="mirror_disclosure_what">Fenpo utilise l’API AccessibilityService d’Android (service d’accessibilité) pour que les appuis, balayages et saisies faits sur le PC se produisent sur ce téléphone. Cela quand vous partagez son écran avec votre PC, et quand vous faites passer la souris du PC au-delà du bord vers ce téléphone ; un pointeur s’affiche alors ici. Pour cela, il repère à l’écran le champ où vous écrivez.</string>
+    <string name="mirror_disclosure_page">Si vous activez « Continuer sur le PC » dans les paramètres de Fenpo, il lit aussi l’adresse et le titre de la page affichée par votre navigateur, seulement quand vous la cherchez sur le PC. C’est désactivé tant que vous ne l’activez pas. Les fenêtres privées ne sont jamais communiquées.</string>
     <string name="mirror_disclosure_data">Il ne fonctionne qu’à ces moments. Il ne lit ni ne conserve votre écran pour autre chose, et n’envoie rien à personne sauf à votre PC.</string>
     <string name="mirror_disclosure_how">Ensuite, activez « Fenpo : contrôle depuis le PC » dans Accessibilité. Vous pouvez le désactiver là à tout moment.</string>
     <string name="mirror_disclosure_accept">Accepter et ouvrir les paramètres</string>

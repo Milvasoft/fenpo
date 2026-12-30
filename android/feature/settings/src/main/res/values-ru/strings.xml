@@ -154,6 +154,16 @@
     <string name="ways_hotspot_text">Включите точку доступа и подключите к ней ПК. Fenpo найдёт ПК сам.</string>
     <string name="ways_data_note">С USB-модемом или точкой доступа ПК выходит в интернет через этот телефон и может расходовать мобильный трафик. То, что Fenpo передаёт между ними, трафик не тратит.</string>
     <string name="photo_backup_wait_wifi">Ждём Wi‑Fi. Вы подключены через VPN по мобильному интернету, и фото израсходовали бы трафик.</string>
+    <string name="open_page_title">Продолжить на ПК</string>
+    <string name="open_page_summary">ПК может открыть страницу, открытую здесь</string>
+    <string name="open_page_switch">Предлагать открытую страницу ПК</string>
+    <string name="open_page_switch_text">Только когда вы ищете её на ПК</string>
+    <string name="open_page_service">Управление с ПК выключено</string>
+    <string name="open_page_service_text">Без него Fenpo не видит адрес. Нажмите, чтобы включить.</string>
+    <string name="open_page_how">Что происходит</string>
+    <string name="open_page_what">Когда вы ищете её на ПК, Fenpo читает адрес и заголовок страницы, которую показывает браузер на этом телефоне, а для видео — место, где вы остановились. После этого ПК может её открыть.</string>
+    <string name="open_page_browsers">Работает в Chrome, Samsung Internet, Firefox, Edge, Brave, Opera и Vivaldi, пока страница на экране.</string>
+    <string name="open_page_private">О приватных окнах Fenpo не сообщает. Адрес идёт только на ваш ПК и не сохраняется.</string>
     <string name="from_pc_title">Яркость и звук с ПК</string>
     <string name="from_pc_summary">Громкость звонка и будильника, яркость, без звука</string>
     <string name="from_pc_ready">Работает сразу</string>
@@ -174,6 +184,10 @@
     <string name="pcs_use_this">Использовать %1$s</string>
     <string name="pcs_forget_this">Забыть %1$s</string>
     <string name="pcs_forget_text">Fenpo перестанет подключаться к этому ПК. Другие ПК останутся.\n\nЗатем завершите на обоих устройствах:\n• На ПК откройте настройки Fenpo и выберите «Удалить сопряжение» для этого телефона.\n• На этом телефоне откройте настройки Bluetooth в Android и тоже забудьте %1$s.\n\nЧтобы подключиться снова, отсканируйте код на ПК.</string>
+    <string name="news_session">Связь не рвётся</string>
+    <string name="news_session_text">Если телефон меняет сеть или Wi‑Fi ненадолго пропадает, экран, камера и файлы продолжают работать.</string>
+    <string name="news_page">Продолжите страницу</string>
+    <string name="news_page_text">Страница или видео с ПК ждёт на вкладке «ПК». В другую сторону — «Продолжить на ПК» в настройках.</string>
     <string name="news_pad">Геймпад</string>
     <string name="news_pad_text">Играйте в игры на ПК с телефона. На вкладке «ПК», если ваш ПК это поддерживает.</string>
     <string name="news_mic">Телефон как микрофон</string>

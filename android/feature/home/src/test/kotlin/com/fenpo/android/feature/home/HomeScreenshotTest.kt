@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fenpo.android.core.connection.VersionGap
+import com.fenpo.android.core.connection.openitem.PcPage
 import com.fenpo.android.core.connection.pcload.PcLoadState
 import com.fenpo.android.core.data.settings.HomeLayout
 import com.fenpo.android.core.data.settings.HomeSection
@@ -247,6 +248,23 @@ class HomeScreenshotTest {
                         screen = true,
                         notes = true,
                         pad = true,
+                    ),
+            )
+        }
+
+    @Test
+    fun pcTabWithAPage() =
+        captureScreenVariants("pc_tab_page") {
+            PcScreen(
+                pc = paired.pc,
+                onPair = {},
+                tab = PcTabState(screen = true, sound = PcSoundState.OFF),
+                page =
+                    PcPage(
+                        url = "https://www.youtube.com/watch?v=abc&t=247s",
+                        title = "Kapadokya’da bir gün: vadiler, peribacaları ve balonlar - YouTube",
+                        app = "Chrome",
+                        positionMs = 247_000,
                     ),
             )
         }

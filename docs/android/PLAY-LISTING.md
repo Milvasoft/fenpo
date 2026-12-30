@@ -149,7 +149,7 @@ yazılmaması ve SMS satırı.
 | # | Konu | Fenpo'da | Gerekli olan | Öneri |
 |---|---|---|---|---|
 | 4.1 | SMS izinleri (`READ_SMS`, `RECEIVE_SMS`, `SEND_SMS`) | MAP'i olmayan telefonlarda SMS'leri PC'de okumak ve yanıtlamak (`messages.proto`). | Varsayılan SMS uygulaması olmayanlar için yalnızca istisnayla; "Cihazlar arası SMS ve arama eşitleme" istisnası bu izinlerin hepsini kapsıyor. İzin Beyan Formu ve video gerekiyor; "başka yol yoksa" şartı var. | İlk sürüm SMS'le gidiyor: beyan §4.7'de. Gerekçe: bazı Android telefonları Bluetooth MAP'i hiç sunmuyor ya da mesaj göndermeden sunuyor (Fenpo bunu kendi telefonlarımızda görmedi; S10+ MAP'i destekliyor); o telefonlarda SMS'i PC'ye taşımanın başka yolu yok. Fenpo varsayılan SMS uygulaması olmaz; mesajlar yalnızca kullanıcının eşleştirdiği PC'ye, şifreli gider. Reddedilirse izinleri `tools:node="remove"` ile çıkar; özellik kendiliğinden kapanır. |
-| 4.2 | Erişilebilirlik hizmeti ("Fenpo: PC'den kontrol") | `isAccessibilityTool="false"`; ekran paylaşılırken **ve PC'nin faresi ekranın kenarından telefona geçirildiğinde** PC'nin dokunma, kaydırma ve yazma girdisini telefonda uygular; ikincisinde bir imleç çizer. | Erişilebilirlik API beyanı (Play Console, App content), **uygulama içinde göze çarpan açıklama ve onay** (kullanıcı ayarlara gitmeden önce), gizlilik politikasında anlatım, beyan videosu. | Açıklama ve onay ekranı bu dalda eklendi (`MirrorControlDisclosureActivity`). Beyan metni §4.7'de; Aralık 2026'da genişledi, **beyan ve video yenilenmeli** (video fareyi telefona geçirmeyi de göstermeli). Açıklama bu yüzden herkese bir kez daha gösterilir. Gizlilik politikasına eklenmesi gerekiyor (§6). |
+| 4.2 | Erişilebilirlik hizmeti ("Fenpo: PC'den kontrol") | `isAccessibilityTool="false"`; ekran paylaşılırken **ve PC'nin faresi ekranın kenarından telefona geçirildiğinde** PC'nin dokunma, kaydırma ve yazma girdisini telefonda uygular; ikincisinde bir imleç çizer. **Aralık 2026’dan beri, kullanıcı Ayarlar › PC’de sürdür’ü ayrıca açarsa,** PC sorduğunda tarayıcının adres çubuğunu ve sayfanın başlığını okur. | Erişilebilirlik API beyanı (Play Console, App content), **uygulama içinde göze çarpan açıklama ve onay** (kullanıcı ayarlara gitmeden önce), gizlilik politikasında anlatım, beyan videosu. | Açıklama ve onay ekranı bu dalda eklendi (`MirrorControlDisclosureActivity`). Beyan metni §4.7'de; Aralık 2026'da genişledi, **beyan ve video yenilenmeli** (video fareyi telefona geçirmeyi, PC’de sürdür anahtarını açmayı ve sayfanın PC’de açılmasını da göstermeli). Açıklama bu yüzden herkese bir kez daha gösterilir. Gizlilik politikasına eklenmesi gerekiyor (§6). |
 | 4.3 | Fotoğraf ve video (`READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_MEDIA_VISUAL_USER_SELECTED`) | PC'den fotoğraf arşivine göz atmak ve yeni ekran görüntülerini kendiliğinden göndermek. İkisi de seçiciyle yapılamaz. | Beyan formu: sistem fotoğraf seçicisinin neden yetmediği. İzni vermeyen için çalışan bir yol. | Beyan: "PC'den telefonun tüm fotoğraf arşivine göz atılıyor ve yeni ekran görüntüleri arka planda PC'ye gönderiliyor; seçici, kullanıcı telefonun başında değilken çalışamaz." İzin verilmezse PC "erişim yok" der, ekran görüntüsü anahtarı kapalı kalır; Android 14+ kısmi izin `LIMITED` olarak destekleniyor. |
 | 4.4 | Ön plan servisleri | `connectedDevice` (bağlantı), `mediaProjection` (ekran; telefonun sesi), `mediaPlayback` (PC'nin sesi telefonda), `camera` (web kamerası; kameranın kendi sesi Buğra'nın kararıyla kaldırıldı), `microphone` (telefon PC'nin mikrofonu; ayrı özellik, Aralık 2026). | Play Console > App content > Foreground service permissions: her tür için açıklama ve kısa video. | Açıklamalar §4.7'de. Videolar: eşleşmiş telefonla PC'ye dosya gönderimi (connectedDevice), PC'den ekran yansıtma ve telefonun sesi (mediaProjection), PC'nin sesini ekran kapalıyken dinleme (mediaPlayback), PC'de web kamerası (camera), telefonun mikrofonunu PC sekmesinden açıp PC'deki bir görüşmede kullanma (microphone). |
 | 4.5 | Bildirim erişimi (`NotificationListenerService`) | Bildirimleri seçilen uygulamalar için PC'ye aynalamak. | Özel bir beyan yok; Kullanıcı Verisi politikası gereği açık bilgi ve gizlilik politikasında anlatım. | İzinler ekranında açıklaması var; gizlilik politikası anlatıyor. |
@@ -169,8 +169,12 @@ SMS permission, receive a text and see it on the PC, reply on the PC and see it 
 **Erişilebilirlik (EN):** Fenpo lets the user control their own phone from their paired Windows PC while they share the
 phone's screen with that PC, and when they move the PC's mouse over the edge of the PC's screen to the phone. The
 accessibility service performs the taps, swipes and typing the user makes on the PC and, for the mouse, draws a pointer
-on the phone. It acts only in these two cases, both started by the user, reads no screen content for any other purpose
-and sends nothing anywhere but the user's own PC. The user turns it on explicitly after an in-app disclosure.
+on the phone. If the user also turns on "Continue on the PC" in Fenpo's settings, which is off by
+default, the service reads the address and the title of the web page shown by the browser at the moment the user looks for
+it on the PC, so that the PC can open the same page. It does not read the page itself, leaves out private windows, and does
+not store or log the address. The service acts only in these three cases, each started by the user, reads no screen content
+for any other purpose and sends nothing anywhere but the user's own PC, encrypted. The user turns it on explicitly after an
+in-app disclosure that names all three uses.
 
 **connectedDevice (EN):** Keeps the encrypted Bluetooth and local-network connection to the user's paired PC (a companion
 device associated through CompanionDeviceManager), so files, clipboard and notifications reach the PC while Fenpo is in
@@ -203,7 +207,7 @@ eşleştirdiği PC'ye gidiyor; ağda sertifikası sabitlenmiş TLS 1.3, Bluetoot
 | Soru | Yanıt |
 |---|---|
 | Uygulama kullanıcı verisi topluyor ya da paylaşıyor mu? | **Hayır** |
-| Notlar, PC'nin ekranı ve sesi, telefonun sesi ve mikrofonu, oyun kolu, ikinci ekran (Aralık 2026) | Yanıtları değiştirmez: hepsi yalnızca kullanıcının kendi PC'si ile telefonu arasında, aynı şifreli bağlantıda. |
+| Notlar, PC'nin ekranı ve sesi, telefonun sesi ve mikrofonu, oyun kolu, ikinci ekran, açık sayfanın adresi (Aralık 2026) | Yanıtları değiştirmez: hepsi yalnızca kullanıcının kendi PC'si ile telefonu arasında, aynı şifreli bağlantıda. |
 | Veriler aktarım sırasında şifreleniyor mu? | Evet (soru "toplanmıyor" yanıtında gelmese de gizlilik politikasında yazıyor) |
 | Kullanıcılar veri silmeyi isteyebilir mi? | Uygulanmaz: veri toplanmıyor. Uygulamayı kaldırmak ya da eşleşmeyi silmek telefondaki her şeyi siler. |
 | Gizlilik politikası | https://fenpo.milvasoft.com/privacy |
@@ -220,6 +224,9 @@ Windows'a bildirildi; politika `main`'de duruyor:
   telefonun Bluetooth'undan (HFP, PBAP) gidiyor.
 - **Erişilebilirlik hizmeti** anlatılmalı: yalnızca ekran paylaşılırken ve PC'nin faresi telefona geçirildiğinde PC'nin
   dokunma, kaydırma ve yazma girdisini uygular; ekran içeriğini başka amaçla okumaz ve hiçbir yere göndermez.
+- **Açık sayfanın adresi:** yalnızca kullanıcı Ayarlar › PC’de sürdür’ü açtıysa (varsayılan kapalı) ve PC’de ona bakınca,
+  erişilebilirlik hizmeti tarayıcının adres çubuğunu ve sayfa başlığını okur ve kullanıcının PC’sine gönderir. Gizli
+  pencereler gönderilmez, adres saklanmaz ve günlüğe yazılmaz. PC’de açık olan sayfanın adresi de aynı biçimde telefona gelir.
 - **Hotspot adı ve şifresi**: kullanıcının yazdığı ad ve şifre telefonda şifreli saklanır ve yalnızca eşleştirdiği PC'ye
   gider.
 - **PC'nin bildirimleri ve paylaşılan klasörleri** telefona gelir. Android'de ayrı bir USB kipi yok; telefonun "USB ile internet

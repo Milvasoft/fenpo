@@ -30,6 +30,7 @@ data class FeatureSettings(
  * @property connectOverVpn Fenpo may reach the PC over the user's own VPN when no Wi-Fi leads to it.
  * @property padFeedback A press on the game controller is felt in the fingers.
  * @property rawMicrophone The phone’s microphone goes to the PC as it hears, for music.
+ * @property openPage The PC may ask which page the browser on this phone has open; needs the accessibility service too.
  * @property homeLayout Order of the home screen and what the user hid there.
  */
 data class UserSettings(
@@ -41,6 +42,7 @@ data class UserSettings(
     val connectOverVpn: Boolean = true,
     val padFeedback: Boolean = true,
     val rawMicrophone: Boolean = false,
+    val openPage: Boolean = false,
     val homeLayout: HomeLayout = HomeLayout(),
 )
 

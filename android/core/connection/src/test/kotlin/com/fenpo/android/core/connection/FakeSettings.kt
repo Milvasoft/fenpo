@@ -37,6 +37,8 @@ class FakeSettings : SettingsRepository {
 
     override suspend fun setRawMicrophone(on: Boolean) = update { it.copy(rawMicrophone = on) }
 
+    override suspend fun setOpenPage(allowed: Boolean) = update { it.copy(openPage = allowed) }
+
     override suspend fun changeHomeLayout(change: (HomeLayout) -> HomeLayout) =
         update { it.copy(homeLayout = change(it.homeLayout)) }
 }
