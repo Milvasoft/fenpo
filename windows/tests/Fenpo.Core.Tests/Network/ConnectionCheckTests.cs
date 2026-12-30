@@ -34,6 +34,15 @@ public sealed class ConnectionCheckTests
     }
 
     [Fact]
+    public void APcThatPhonesCannotFindIsSaidBeforePairing()
+    {
+        var facts = _iphone with { Bluetooth = BluetoothState.Hidden };
+
+        Assert.Equal([CheckResult.BluetoothHidden], ConnectionCheck.BeforePairing(facts).Select(l => l.Result));
+        Assert.Equal(CheckVerdict.Partly, Verdict(facts));
+    }
+
+    [Fact]
     public void WithoutAPhoneOnlyThePcIsLookedAt()
     {
         var facts = new ConnectionFacts { HasNetwork = true, Firewall = FirewallAccess.NoRule, Networks = NetworkKinds.Public, Bluetooth = BluetoothState.Off };

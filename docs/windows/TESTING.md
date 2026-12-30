@@ -123,6 +123,8 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W113 | Bilgisayarlar › tek fare | Fareyi kenara it, ötekinde tıkla, sürükle, tekerleği çevir, yazı yaz (Türkçe harfler, AltGr, Ctrl+C); aynı kenardan dön; Ctrl+Alt+Esc'ye bas; ötekini kilitle, sonra ağ kablosunu çek. Farklı ölçekli ve iki ekranlı bilgisayarda yinele | Fare gecikmeden geçer ve döner, hiçbir tuş basılı kalmaz. Kilitlenince ya da bağlantı kopunca fare 2 saniye içinde kendi bilgisayarına döner. Üstte nerede olduğu yazar | — |
 | W114 | Bilgisayarlar › ortak pano | Birinde yazı, bağlantı ve ekran görüntüsü kopyala, ötekinde yapıştır; parola yöneticisinden kopyala; bir tarafta ortak panoyu kapat | Kopyalanan ötekinde yapışır, parola gitmez; bir taraf kapalıyken hiçbir şey gitmez | — |
 | W115 | Bilgisayarlar › Ekranını aç | İzin kapalıyken dene, aç; video oynat, yazı yaz, ekran değiştir, tam ekran yap, sesi kapat; ötekini kilitle, sonra Fenpo'yu orada kapat | İzin yokken düğme kapalıdır. Görüntü akıcı, ses eşzamanlıdır; bakılan ekranda kimin baktığı yazar. Kilitlenince pencere bunu söyler, **Tekrar bağlan** çalışır | — |
+| W116 | Telefon ekle | Telefon türünü sormadan önceki ekranda **Sonra yap**, telefonu kendi uygulamasından bağla | Genel bakıştaki "Telefonunu bağlamayı bitir" kendiliğinden kalkar | — |
+| W117 | Ayarlar › Bağlantı denetimi | TwinDesk açıkken Fenpo'yu başlat, 1 dakika bekle; sonra TwinDesk'i kapat | Bluetooth satırı "telefonlar bu bilgisayarı bulamıyor" der; kapattıktan sonra en geç 1 dakikada düzelir | — |
 
 ## Aramalar
 

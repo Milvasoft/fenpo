@@ -78,7 +78,7 @@ public sealed class BluetoothHostedService(
     /// <summary>
     /// Gets what Bluetooth on this PC can do for the Fenpo channel.
     /// </summary>
-    public BluetoothState ChannelState => _supervisor.State;
+    public BluetoothState ChannelState => _supervisor.State == BluetoothState.Running && _channel.IsHidden ? BluetoothState.Hidden : _supervisor.State;
 
     /// <summary>
     /// The PC woke up: Windows keeps neither the Fenpo service nor the link to the iPhone reliably through sleep, so
@@ -204,7 +204,8 @@ public sealed class BluetoothHostedService(
         // The Fenpo service is advertised all the time so the iPhone app can find and wake for this PC (S4). It has its
         // own loop: Bluetooth that is off or a failing adapter must not hold up the search for the iPhone, nor end it.
         _channel.ServiceLost += (sender, args) => _supervisor.Rebuild();
-        _supervisor.StateChanged += (sender, state) => ChannelStateChanged?.Invoke(this, state);
+        _supervisor.StateChanged += (sender, state) => ChannelStateChanged?.Invoke(this, ChannelState);
+        _channel.HiddenChanged += (sender, args) => ChannelStateChanged?.Invoke(this, ChannelState);
         _radio.TurnedOff += (sender, args) => OnRadioOff();
         _radio.TurnedOn += (sender, args) => OnRadioOn();
         _radio.Start();

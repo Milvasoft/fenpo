@@ -417,7 +417,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
 
     private void OnSettingsChanged(object? sender, AppSettings settings) => _dispatcher.Post(() =>
     {
-        SetupOpen = settings.PairingLeftAt is not null;
+        ApplySetup();
 
         if (!ReferenceEquals(settings.MenuParts, Arranged.MenuParts) || !ReferenceEquals(settings.HomeCards, Arranged.HomeCards))
         {
@@ -432,7 +432,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     {
         var left = _settings.Current.PairingLeftAt;
 
-        if (left?.Kind is { } kind && _status.StatusOf(kind) is { State: PhoneConnectionState.Connected })
+        if (left?.IsFinished(kind => _status.StatusOf(kind).State == PhoneConnectionState.Connected) == true)
         {
             _settings.Update(s => s with { PairingLeftAt = null });
             left = null;

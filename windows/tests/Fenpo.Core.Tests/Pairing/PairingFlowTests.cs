@@ -93,6 +93,19 @@ public sealed class PairingFlowTests
         }
     }
 
+    [Theory]
+    [InlineData(null, PhoneKind.Iphone, true)]
+    [InlineData(null, PhoneKind.Android, true)]
+    [InlineData(null, null, false)]
+    [InlineData(PhoneKind.Iphone, PhoneKind.Iphone, true)]
+    [InlineData(PhoneKind.Android, PhoneKind.Iphone, false)]
+    public void NothingIsLeftOnceThePhoneConnected(PhoneKind? chosen, PhoneKind? connected, bool expected)
+    {
+        var place = new PairingPlace(PairingPage.PhoneType, chosen);
+
+        Assert.Equal(expected, place.IsFinished(kind => kind == connected));
+    }
+
     [Fact]
     public void FeaturesOfAnIphoneWithoutTheApp()
     {

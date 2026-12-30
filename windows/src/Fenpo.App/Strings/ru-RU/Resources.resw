@@ -1832,6 +1832,9 @@
   <data name="CheckResult_BluetoothMissing" xml:space="preserve">
     <value>На этом ПК нет Bluetooth. Fenpo на телефоне работает в той же сети Wi‑Fi; уведомления, сообщения и звонки iPhone без Bluetooth не приходят.</value>
   </data>
+  <data name="CheckResult_BluetoothHidden" xml:space="preserve">
+    <value>Bluetooth включён, но телефоны не находят этот ПК. Возможно, другая программа использует Bluetooth, чтобы быть видимой, например для управления телефоном. Закройте её и подождите минуту.</value>
+  </data>
   <data name="CheckResult_BluetoothUnsuitable" xml:space="preserve">
     <value>Телефоны сами не находят этот адаптер Bluetooth. Fenpo на телефоне работает только в той же сети Wi‑Fi.</value>
   </data>

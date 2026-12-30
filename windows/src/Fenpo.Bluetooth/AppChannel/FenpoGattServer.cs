@@ -49,6 +49,8 @@ public sealed class FenpoGattServer(
     private readonly InOrder _writes = new();
     private readonly GattServiceProviderAdvertisingParameters _advertising = new() { IsConnectable = true, IsDiscoverable = true };
     private Timer? _advertisingWatch;
+    private int _stoppedChecks;
+    private volatile bool _isHidden;
     private GattServiceProvider? _provider;
     private GattLocalCharacteristic? _rx;
     private GattLocalCharacteristic? _tx;
@@ -84,6 +86,17 @@ public sealed class FenpoGattServer(
     /// Gets a value indicating whether the service is up and advertised.
     /// </summary>
     public bool IsRunning => _provider is not null;
+
+    /// <summary>
+    /// Gets a value indicating whether phones cannot find this PC although the service is up: the advertisement was
+    /// stopped at two checks in a row.
+    /// </summary>
+    public bool IsHidden => _isHidden;
+
+    /// <summary>
+    /// Raised on a background thread when <see cref="IsHidden"/> changed.
+    /// </summary>
+    public event EventHandler? HiddenChanged;
 
     /// <summary>
     /// Raised when Windows no longer lets the service be advertised, so it has to be made again.
@@ -156,6 +169,7 @@ public sealed class FenpoGattServer(
         _wake.Changed -= OnWakeTargetsChanged;
         _advertisingWatch?.Dispose();
         _advertisingWatch = null;
+        NoteAdvertising(running: true);
         var provider = _provider;
         _provider = null;
 
@@ -313,6 +327,22 @@ public sealed class FenpoGattServer(
         _logger.LogDebug("Fenpo advertisement {Status} ({Error})", args.Status, args.Error);
     }
 
+    // One stopped check can be the moment of a restart; two mean that Windows does not let it run.
+    private void NoteAdvertising(bool running)
+    {
+        _stoppedChecks = running ? 0 : _stoppedChecks + 1;
+        var hidden = _stoppedChecks >= 2;
+
+        if (hidden == _isHidden)
+        {
+            return;
+        }
+
+        _isHidden = hidden;
+        _logger.LogInformation("Phones can find this PC over Bluetooth: {Visible}", !hidden);
+        HiddenChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     private void KeepAdvertising()
     {
         if (_provider is not { } provider)
@@ -324,8 +354,11 @@ public sealed class FenpoGattServer(
         {
             if (provider.AdvertisementStatus is GattServiceProviderAdvertisementStatus.Started or GattServiceProviderAdvertisementStatus.StartedWithoutAllAdvertisementData)
             {
+                NoteAdvertising(running: true);
                 return;
             }
+
+            NoteAdvertising(running: false);
 
             _logger.LogInformation("Fenpo advertisement was {Status}; starting it again", provider.AdvertisementStatus);
 

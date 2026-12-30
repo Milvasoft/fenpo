@@ -41,7 +41,15 @@ public enum PairingPage
 /// <param name="Page">Screen.</param>
 /// <param name="Kind">Chosen phone, if any.</param>
 /// <param name="WithApp">Whether the app is used.</param>
-public sealed record PairingPlace(PairingPage Page, PhoneKind? Kind = null, bool WithApp = false);
+public sealed record PairingPlace(PairingPage Page, PhoneKind? Kind = null, bool WithApp = false)
+{
+    /// <summary>
+    /// Whether the phone got connected without the wizard. Before a phone was chosen, any connected phone is the one.
+    /// </summary>
+    /// <param name="isConnected">Whether a phone of a kind is connected.</param>
+    /// <returns>True when nothing is left to finish.</returns>
+    public bool IsFinished(Func<PhoneKind, bool> isConnected) => Kind is { } kind ? isConnected(kind) : isConnected(PhoneKind.Iphone) || isConnected(PhoneKind.Android);
+}
 
 /// <summary>
 /// The order of the pairing wizard's screens. The user goes from screen to screen; what is seen of the phone moves it on
