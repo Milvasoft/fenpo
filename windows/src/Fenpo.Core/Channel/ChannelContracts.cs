@@ -86,6 +86,16 @@ public sealed record PcIdentity(string DeviceId, string DeviceName, string AppVe
     /// Gets or sets a value indicating whether the user lets the phone see this PC's screen; only then the PC offers it.
     /// </summary>
     public bool ScreenAllowed { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the phone may be a game controller here (CAPABILITY_PAD).
+    /// </summary>
+    public bool PadAllowed { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the PC can add a screen for the phone (CAPABILITY_EXTRA_SCREEN).
+    /// </summary>
+    public bool ExtraScreen { get; set; }
 }
 
 /// <summary>
@@ -105,6 +115,16 @@ public static class PcHello
         if (identity.ScreenAllowed)
         {
             hello.Capabilities.Add(Capability.PcScreen);
+
+            if (identity.ExtraScreen)
+            {
+                hello.Capabilities.Add(Capability.ExtraScreen);
+            }
+        }
+
+        if (identity.PadAllowed)
+        {
+            hello.Capabilities.Add(Capability.Pad);
         }
 
         return hello;

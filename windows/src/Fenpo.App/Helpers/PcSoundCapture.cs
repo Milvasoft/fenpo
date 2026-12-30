@@ -76,7 +76,7 @@ public sealed partial class PcSoundCapture : IDisposable
     private void CaptureDefault(PcmPackets packets)
     {
         var client = Speakers.Open<IAudioClient>(out var id);
-        var format = new WaveFormat { Tag = 1, Channels = PcmPackets.Channels, Rate = PcmPackets.Rate, BytesPerSecond = PcmPackets.Rate * 4, BlockAlign = 4, Bits = 16 };
+        var format = new SoundFormat { Tag = 1, Channels = PcmPackets.Channels, Rate = PcmPackets.Rate, BytesPerSecond = PcmPackets.Rate * 4, BlockAlign = 4, Bits = 16 };
         Marshal.ThrowExceptionForHR(client.Initialize(0, _loopback | _convert | _convertWell, 1_000_000, 0, ref format, 0));
         var iid = typeof(IAudioCaptureClient).GUID;
         Marshal.ThrowExceptionForHR(client.GetService(ref iid, out var service));
@@ -131,60 +131,6 @@ public sealed partial class PcSoundCapture : IDisposable
 
             Marshal.ThrowExceptionForHR(capture.ReleaseBuffer(frames));
         }
-    }
-
-    [StructLayout(LayoutKind.Sequential, Pack = 1)]
-    private struct WaveFormat
-    {
-        public ushort Tag;
-        public ushort Channels;
-        public uint Rate;
-        public uint BytesPerSecond;
-        public ushort BlockAlign;
-        public ushort Bits;
-        public ushort Extra;
-    }
-
-    [ComImport]
-    [Guid("1CB9AD4C-DBFA-4C32-B178-C2F568A703B2")]
-    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    private interface IAudioClient
-    {
-        [PreserveSig]
-        int Initialize(int shareMode, uint flags, long duration, long period, ref WaveFormat format, nint session);
-
-        [PreserveSig]
-        int GetBufferSize(out uint frames);
-
-        [PreserveSig]
-        int GetStreamLatency(out long latency);
-
-        [PreserveSig]
-        int GetCurrentPadding(out uint frames);
-
-        [PreserveSig]
-        int IsFormatSupported(int shareMode, ref WaveFormat format, nint closest);
-
-        [PreserveSig]
-        int GetMixFormat(out nint format);
-
-        [PreserveSig]
-        int GetDevicePeriod(out long normal, out long least);
-
-        [PreserveSig]
-        int Start();
-
-        [PreserveSig]
-        int Stop();
-
-        [PreserveSig]
-        int Reset();
-
-        [PreserveSig]
-        int SetEventHandle(nint handle);
-
-        [PreserveSig]
-        int GetService(ref Guid iid, [MarshalAs(UnmanagedType.IUnknown)] out object service);
     }
 
     [ComImport]

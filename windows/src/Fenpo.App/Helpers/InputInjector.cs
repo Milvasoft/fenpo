@@ -86,11 +86,11 @@ internal static partial class InputInjector
     }
 
     /// <summary>
-    /// Presses or releases a key by its virtual-key code.
+    /// Presses or releases a key by its virtual-key code. The key's place on the keyboard goes with it: games read that.
     /// </summary>
     /// <param name="virtualKey">Virtual-key code.</param>
     /// <param name="down">True to press.</param>
-    public static void Key(ushort virtualKey, bool down) => Send(Keyboard(virtualKey, 0, (down ? 0 : _keyUp) | (_extended.Contains(virtualKey) ? _extendedKey : 0)));
+    public static void Key(ushort virtualKey, bool down) => Send(Keyboard(virtualKey, (ushort)MapVirtualKeyW(virtualKey, 0), (down ? 0 : _keyUp) | (_extended.Contains(virtualKey) ? _extendedKey : 0)));
 
     /// <summary>
     /// Types text as Unicode characters.
@@ -120,6 +120,9 @@ internal static partial class InputInjector
             _ = SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<Input>());
         }
     }
+
+    [LibraryImport("user32.dll")]
+    private static partial uint MapVirtualKeyW(uint code, uint kind);
 
     [LibraryImport("user32.dll")]
     private static partial int SetCursorPos(int x, int y);

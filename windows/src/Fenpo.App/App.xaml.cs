@@ -200,6 +200,15 @@ public partial class App : Application
                 .AddHostedService<MediaBridge>()
                 .AddSingleton<Fenpo.Core.Api.IApiPhone, ApiPhone>()
                 .AddHostedService<LocalApiServer>()
+                .AddSingleton<DriverSetup>()
+                .AddSingleton<ExtraScreenService>()
+                .AddHostedService(sp => sp.GetRequiredService<ExtraScreenService>())
+                .AddSingleton<PadService>()
+                .AddHostedService(sp => sp.GetRequiredService<PadService>())
+                .AddSingleton<PhoneMicService>()
+                .AddHostedService(sp => sp.GetRequiredService<PhoneMicService>())
+                .AddSingleton<CallSoundService>()
+                .AddHostedService(sp => sp.GetRequiredService<CallSoundService>())
                 .AddSingleton<CallService>()
                 .AddHostedService(sp => sp.GetRequiredService<CallService>())
                 .AddSingleton<ProximityLockService>()
@@ -387,7 +396,11 @@ public partial class App : Application
                 return;
             }
 
-            ShowMainWindow();
+            // Windows wakes the app that has the phone's calls when one comes; the island shows it.
+            if (e.Data is not Windows.ApplicationModel.Activation.IPhoneCallActivatedEventArgs)
+            {
+                ShowMainWindow();
+            }
         });
         GetService<NotificationRouter>().OpenRequested += (sender, page) => dispatcher.Post(() => ShowMainWindow(page));
         GetService<WindowWatchdog>().Watch(dispatcher, WinRT.Interop.WindowNative.GetWindowHandle(_window));
@@ -424,9 +437,9 @@ public partial class App : Application
         }
 
         // Started with Windows: stay in the tray. Started by a notification click: the router opens the right page.
-        var kind = AppInstance.GetCurrent().GetActivatedEventArgs().Kind;
+        var started = AppInstance.GetCurrent().GetActivatedEventArgs();
 
-        if (kind is ExtendedActivationKind.StartupTask or ExtendedActivationKind.AppNotification)
+        if (started.Kind is ExtendedActivationKind.StartupTask or ExtendedActivationKind.AppNotification || started.Data is Windows.ApplicationModel.Activation.IPhoneCallActivatedEventArgs)
         {
             return;
         }

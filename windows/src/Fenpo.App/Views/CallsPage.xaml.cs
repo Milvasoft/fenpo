@@ -41,6 +41,11 @@ public sealed partial class CallsPage : Page
         }
     }
 
+    private void OnKeyPressed(object? sender, char key) => ViewModel.Press(key);
+
+    // Where the phone is paired, and where it is removed to pair it afresh.
+    private void OnBluetoothClick(object sender, RoutedEventArgs e) => _ = Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:bluetooth"));
+
     private void OnCallClick(object sender, RoutedEventArgs e) => _ = ViewModel.DialAsync(NumberBox.Text);
 
     private void OnCallBackClick(object sender, RoutedEventArgs e)

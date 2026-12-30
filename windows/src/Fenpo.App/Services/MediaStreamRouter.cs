@@ -20,7 +20,7 @@ public sealed record MediaFeed(MediaStreamOpen Open, ChannelReader<StreamPacket>
 /// Takes the phone's media connections (video.proto) from the control server, reads their packets and hands the
 /// stream to the screen mirror or the camera by its kind.
 /// </summary>
-public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService screen, CameraService camera, VirtualCameraService virtualCamera, SoundService sound, PcScreenService pcScreen, ILogger<MediaStreamRouter> logger) : IMediaStreamConnections, IHostedService
+public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService screen, CameraService camera, VirtualCameraService virtualCamera, SoundService sound, PcScreenService pcScreen, PhoneMicService microphone, ILogger<MediaStreamRouter> logger) : IMediaStreamConnections, IHostedService
 {
     // A backlog this long means the player is not keeping up; older video is dropped until the next key frame.
     private const int _maxQueued = 90;
@@ -30,6 +30,7 @@ public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService 
     private readonly CameraService _camera = camera;
     private readonly SoundService _sound = sound;
     private readonly PcScreenService _pcScreen = pcScreen;
+    private readonly PhoneMicService _microphone = microphone;
     private readonly ILogger<MediaStreamRouter> _logger = logger;
 
     /// <inheritdoc/>
@@ -73,6 +74,7 @@ public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService 
                     await _camera.AcceptAsync(feed);
                     break;
                 case StreamKind.PhoneSound when _sound.Accept(feed):
+                case StreamKind.PhoneMic when _microphone.Accept(device, feed):
                     break;
                 default:
                     return;
@@ -121,6 +123,10 @@ public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService 
             if (open.Kind == StreamKind.PhoneSound)
             {
                 _sound.PhoneSoundEnded(open.StreamId);
+            }
+            else if (open.Kind == StreamKind.PhoneMic)
+            {
+                _microphone.Ended(open.StreamId);
             }
 
             _logger.LogInformation("{Kind} stream from {Phone} closed", open.Kind, device.Name);

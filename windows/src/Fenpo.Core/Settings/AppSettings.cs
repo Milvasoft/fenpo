@@ -245,6 +245,23 @@ public sealed record AppSettings
     public bool VpnConnections { get; init; } = true;
 
     /// <summary>
+    /// Gets what the phone's controller presses on the keyboard while the PC has no driver for a real one. Empty for
+    /// Fenpo's own choice.
+    /// </summary>
+    public IReadOnlyList<Input.PadKeyChoice> PadKeys { get; init; } = [];
+
+    /// <summary>
+    /// Gets a value indicating whether the phone's controller is always a keyboard and mouse here, even with the driver.
+    /// </summary>
+    public bool PadAsKeys { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the sound of the phone's calls comes to the PC (DECISIONS #80). Off until the user
+    /// turns it on.
+    /// </summary>
+    public bool CallsOnPc { get; init; }
+
+    /// <summary>
     /// Gets a value indicating whether a paired phone may move the pointer, press keys and type text on this PC
     /// (touchpad and keyboard). Off until the user turns it on.
     /// </summary>

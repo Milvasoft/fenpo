@@ -16,8 +16,9 @@ namespace Fenpo.App.Services;
 /// <param name="channel">Channel to the phone.</param>
 /// <param name="settings">Settings.</param>
 /// <param name="identity">What the PC says about itself.</param>
+/// <param name="extra">The screen that can be added for the phone.</param>
 /// <param name="logger">Logger.</param>
-public sealed class PcScreenService(PhoneChannel channel, ISettingsStore settings, PcIdentity identity, ILogger<PcScreenService> logger) : IHostedService
+public sealed class PcScreenService(PhoneChannel channel, ISettingsStore settings, PcIdentity identity, ExtraScreenService extra, ILogger<PcScreenService> logger) : IHostedService
 {
     private const uint _longestSide = 1920;
     private const uint _fps = 30;
@@ -32,6 +33,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
     private readonly PhoneChannel _channel = channel;
     private readonly ISettingsStore _settings = settings;
     private readonly PcIdentity _identity = identity;
+    private readonly ExtraScreenService _extra = extra;
     private readonly ILogger<PcScreenService> _logger = logger;
     private readonly Lock _lock = new();
     private Showing? _showing;
@@ -45,6 +47,11 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
     /// Gets the name of the phone that looks at the screen now, or null.
     /// </summary>
     public string? Viewer => _showing is { Running: true } showing ? showing.Phone.Name : null;
+
+    /// <summary>
+    /// Gets a value indicating whether it looks at a screen of its own.
+    /// </summary>
+    public bool ViewerHasOwnScreen => _showing is { Running: true, Added: true };
 
     // The page of it can be switched off as a whole.
     private static bool Allowed(AppSettings settings) => settings.PcScreenOnPhone && settings.IsOn(AppPart.Control);
@@ -264,10 +271,12 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
     private async Task BeginAsync(ChannelMessage message)
     {
         var start = message.Envelope.PcScreenStart;
+        var refusedEarly = !Allowed(_settings.Current) || NativeMethods.IsLocked();
+        var added = start.Extra && !refusedEarly ? await _extra.AddAsync(start.Max?.Width ?? 0, start.Max?.Height ?? 0) : null;
         var monitors = Monitors.All();
         var refused = !Allowed(_settings.Current) ? PcScreenState.NotAllowed
             : NativeMethods.IsLocked() ? PcScreenState.Locked
-            : monitors.Count == 0 ? PcScreenState.Failed
+            : monitors.Count == 0 || (start.Extra && added is null) ? PcScreenState.Failed
             : PcScreenState.Unspecified;
 
         if (refused != PcScreenState.Unspecified)
@@ -277,10 +286,10 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
             return;
         }
 
-        var monitor = start.Monitor > 0 && start.Monitor <= monitors.Count ? monitors[(int)start.Monitor - 1] : Primary(monitors);
+        var monitor = added is not null ? monitors.First(m => m.Device == added) : start.Monitor > 0 && start.Monitor <= monitors.Count ? monitors[(int)start.Monitor - 1] : Primary(monitors);
         var wanted = start.Max is { Width: > 0, Height: > 0 } max ? Math.Max(max.Width, max.Height) : _longestSide;
         var (width, height) = PictureSize.Fit(monitor.Area.Right - monitor.Area.Left, monitor.Area.Bottom - monitor.Area.Top, Math.Clamp(wanted, 320, _longestSide));
-        var showing = new Showing(Guid.NewGuid().ToString(), message.Device, monitor, new VideoFormat { Codec = VideoCodec.H264, Width = width, Height = height, Fps = _fps, BitrateKbps = _kbps });
+        var showing = new Showing(Guid.NewGuid().ToString(), message.Device, monitor, new VideoFormat { Codec = VideoCodec.H264, Width = width, Height = height, Fps = _fps, BitrateKbps = _kbps }, added is not null);
         Showing? before;
 
         lock (_lock)
@@ -292,9 +301,15 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         if (before is not null)
         {
             await before.Stop.CancelAsync();
+
+            // Back to one of the PC's own screens: the added one goes.
+            if (before.Added && !showing.Added)
+            {
+                _extra.Remove();
+            }
         }
 
-        var status = new PcScreenStatus { State = PcScreenState.Streaming, StreamId = showing.Id, Video = showing.Video, Monitor = (uint)monitors.TakeWhile(m => m != monitor).Count() + 1 };
+        var status = new PcScreenStatus { State = PcScreenState.Streaming, StreamId = showing.Id, Video = showing.Video, Extra = showing.Added, Monitor = (uint)monitors.TakeWhile(m => m != monitor).Count() + 1 };
         status.Monitors.AddRange(monitors.Select((m, i) => new PcMonitor { Number = (uint)i + 1, Name = m.Name, Width = (uint)(m.Area.Right - m.Area.Left), Height = (uint)(m.Area.Bottom - m.Area.Top), Primary = m.Primary }));
         _logger.LogInformation("{Phone} asked for the PC's screen: {Width}x{Height}", message.Device.Name, width, height);
         await _channel.ReplyAsync(message, new Envelope { PcScreenStatus = status });
@@ -322,11 +337,17 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         }
 
         await showing.Stop.CancelAsync();
+
+        if (showing.Added)
+        {
+            _extra.Remove();
+        }
+
         Changed?.Invoke(this, EventArgs.Empty);
         await _channel.SendOverWifiToAsync(showing.Phone.DeviceId, new Envelope { PcScreenStatus = new PcScreenStatus { State = state } });
     }
 
-    private sealed class Showing(string id, PairedAppDevice phone, MonitorPlace monitor, VideoFormat video)
+    private sealed class Showing(string id, PairedAppDevice phone, MonitorPlace monitor, VideoFormat video, bool added)
     {
         public string Id { get; } = id;
 
@@ -335,6 +356,8 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         public MonitorPlace Monitor { get; } = monitor;
 
         public VideoFormat Video { get; } = video;
+
+        public bool Added { get; } = added;
 
         public CancellationTokenSource Stop { get; } = new();
 

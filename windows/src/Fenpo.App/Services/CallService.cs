@@ -24,6 +24,7 @@ public sealed class CallService(
     NotificationRouter router,
     ISettingsStore settings,
     LocalizationService localization,
+    CallSoundService sound,
     PrivateStorage storage,
     ILogger<CallService> logger) : IHostedService
 {
@@ -31,11 +32,14 @@ public sealed class CallService(
     private readonly NotificationRouter _router = router;
     private readonly ISettingsStore _settings = settings;
     private readonly LocalizationService _localization = localization;
+    private readonly CallSoundService _sound = sound;
     private readonly ILogger<CallService> _logger = logger;
     private readonly PrivateFile<List<CallEntry>> _logFile = storage.Open<List<CallEntry>>("calls");
     private DispatcherQueue? _dispatcher;
     private IslandWindow? _island;
     private string? _ringingId;
+    private string? _lineCall;
+    private bool _talking;
     private GlobalSystemMediaTransportControlsSession? _pausedSession;
     private MediaPlayer? _ringer;
 
@@ -54,6 +58,7 @@ public sealed class CallService(
         _island = new IslandWindow();
         App.GetService<CaptureGuard>().Register(_island);
         _island.Responded += (sender, answer) => _ = RespondAsync(answer);
+        _island.MuteAsked += (sender, muted) => _ = _sound.MuteAsync(muted);
     }
 
     /// <summary>
@@ -68,6 +73,7 @@ public sealed class CallService(
         Log.Changed += (sender, e) => SaveLog();
         _notifications.Arrived += (sender, stored) => OnArrived(stored);
         _notifications.Dismissed += (sender, id) => OnDismissed(id);
+        _sound.Changed += (sender, e) => OnLineCall(_sound.Call);
         _settings.Changed += (sender, current) =>
         {
             if (_ringingId is { } ringing && !current.IsOn(AppPart.Calls))
@@ -107,9 +113,10 @@ public sealed class CallService(
                 if (_settings.Current.ShowIncomingCalls)
                 {
                     _ringingId = stored.Id;
+                    var here = _sound.State == CallSoundState.Ready;
                     var detail = string.IsNullOrEmpty(notification.Subtitle)
-                        ? _localization.GetString("Island_CallOnPhone")
-                        : _localization.Format("Island_CallOnPhoneWith", notification.Subtitle);
+                        ? _localization.GetString(here ? "Island_CallHere" : "Island_CallOnPhone")
+                        : _localization.Format(here ? "Island_CallHereWith" : "Island_CallOnPhoneWith", notification.Subtitle);
                     _dispatcher?.Post(() => _island?.ShowCall(caller, detail, notification.PositiveActionLabel is not null));
                 }
 
@@ -138,12 +145,118 @@ public sealed class CallService(
 
         _ringingId = null;
         StopRinging();
+
+        // The notification goes when the call is answered; while it goes on here, the island stays with it.
+        if (_sound.Call is { Here: true, Stage: not CallStage.Ringing })
+        {
+            return;
+        }
+
         _dispatcher?.Post(() => _island?.Hide());
         _ = ResumePcMediaAsync();
     }
 
+    // A call on the phone's own line, known without a notification. It rings here too when none came for it, and while its
+    // sound is on the PC the island shows it with its microphone and its end.
+    private void OnLineCall(OngoingCall? call)
+    {
+        if (call is null)
+        {
+            if (_lineCall is null && !_talking)
+            {
+                return;
+            }
+
+            _lineCall = null;
+            _talking = false;
+            StopRinging();
+            _dispatcher?.Post(() => _island?.Hide());
+            _ = ResumePcMediaAsync();
+            return;
+        }
+
+        var quiet = NativeMethods.IsFullScreenAppInFront();
+        var name = call.Name.Length > 0 ? call.Name : _localization.GetString("Calls_Unknown");
+
+        if (call.Stage == CallStage.Ringing)
+        {
+            if (_lineCall != call.Id && _ringingId is null)
+            {
+                _lineCall = call.Id;
+                _ = RingForLineAsync(call.Id, name, quiet);
+            }
+
+            return;
+        }
+
+        _lineCall = call.Id;
+        StopRinging();
+
+        if (!call.Here)
+        {
+            if (_talking)
+            {
+                _talking = false;
+                _dispatcher?.Post(() => _island?.Hide());
+            }
+
+            return;
+        }
+
+        if (!_talking)
+        {
+            _talking = true;
+            _ = PausePcMediaAsync();
+        }
+
+        if (!quiet && _settings.Current.ShowIncomingCalls)
+        {
+            _dispatcher?.Post(() => _island?.ShowTalking(name, call.Since, call.Muted));
+        }
+    }
+
+    // The notification says who calls and usually comes within a moment; without one the line's own name has to do.
+    private async Task RingForLineAsync(string id, string name, bool quiet)
+    {
+        await Task.Delay(TimeSpan.FromSeconds(1.5));
+
+        if (_ringingId is not null || _sound.Call is not { Stage: CallStage.Ringing } call || call.Id != id)
+        {
+            return;
+        }
+
+        Log.Ringing(name, DateTimeOffset.Now);
+
+        if (quiet)
+        {
+            return;
+        }
+
+        if (_settings.Current.ShowIncomingCalls)
+        {
+            _dispatcher?.Post(() => _island?.ShowCall(name, _localization.GetString("Island_CallHere"), canAnswer: true));
+        }
+
+        _ = PausePcMediaAsync();
+
+        if (_settings.Current.RingForCalls)
+        {
+            Ring();
+        }
+    }
+
     private async Task RespondAsync(bool answer)
     {
+        if (_sound.Call is not null)
+        {
+            StopRinging();
+
+            if (await (answer ? _sound.AnswerAsync() : _sound.EndAsync()))
+            {
+                return;
+            }
+        }
+
         if (_ringingId is not { } id)
         {
             return;

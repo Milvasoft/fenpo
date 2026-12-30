@@ -81,15 +81,6 @@
   <data name="Calls_Missed" xml:space="preserve">
     <value>Missed call</value>
   </data>
-  <data name="Calls_OnPhoneNote.Text" xml:space="preserve">
-    <value>Bringing the sound to the PC is waiting for Windows to allow it.</value>
-  </data>
-  <data name="Calls_OnPhoneText.Text" xml:space="preserve">
-    <value>Incoming calls appear at the top of the screen. Answer and Decline go to the phone; the call continues on the phone.</value>
-  </data>
-  <data name="Calls_OnPhoneTitle.Text" xml:space="preserve">
-    <value>Calls stay on the phone</value>
-  </data>
   <data name="Calls_Recent.Text" xml:space="preserve">
     <value>Recent calls</value>
   </data>
@@ -98,6 +89,75 @@
   </data>
   <data name="Calls_EmptyNote.Text" xml:space="preserve">
     <value>When your phone rings, the caller shows at the top of the screen and you can answer or decline. Calls that come while Fenpo is open are listed here.</value>
+  </data>
+  <data name="Calls_Here.Text" xml:space="preserve">
+    <value>Take calls on this PC</value>
+  </data>
+  <data name="Calls_HereToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Take calls on this PC</value>
+  </data>
+  <data name="Calls_HereOff" xml:space="preserve">
+    <value>Turn it on to hear callers on this PC's speakers and talk into its microphone. While it is off, a call still shows at the top of the screen and goes on on the phone.</value>
+  </data>
+  <data name="Calls_HereNotOffered" xml:space="preserve">
+    <value>Not available here: it needs Windows 11 and Fenpo's GitHub version.</value>
+  </data>
+  <data name="Calls_HereNoPhone" xml:space="preserve">
+    <value>The phone is not paired for sound. Remove it in Windows' Bluetooth settings and add it again.</value>
+  </data>
+  <data name="Calls_HereNoMicrophone" xml:space="preserve">
+    <value>This PC has no microphone, so calls stay on the phone. It starts by itself once you plug one in.</value>
+  </data>
+  <data name="Calls_HereTakenElsewhere" xml:space="preserve">
+    <value>Windows did not give Fenpo the calls. If this phone is linked in Phone Link, unlink it there and try again.</value>
+  </data>
+  <data name="Calls_HereWaiting" xml:space="preserve">
+    <value>Waiting for the phone. With Bluetooth on and close by it connects in a moment. If it does not, remove the phone in the Bluetooth settings and add it again.</value>
+  </data>
+  <data name="Calls_HereReady" xml:space="preserve">
+    <value>Ready. Answer calls and dial numbers right here.</value>
+  </data>
+  <data name="Calls_Retry.Content" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="Calls_Bluetooth.Content" xml:space="preserve">
+    <value>Bluetooth settings</value>
+  </data>
+  <data name="Calls_SoundHere" xml:space="preserve">
+    <value>sound on this PC</value>
+  </data>
+  <data name="Calls_SoundOnPhone" xml:space="preserve">
+    <value>sound on the phone</value>
+  </data>
+  <data name="Calls_Held" xml:space="preserve">
+    <value>On hold</value>
+  </data>
+  <data name="Calls_ToPhone" xml:space="preserve">
+    <value>Move to phone</value>
+  </data>
+  <data name="Calls_ToPc" xml:space="preserve">
+    <value>Move to PC</value>
+  </data>
+  <data name="Calls_Mute" xml:space="preserve">
+    <value>Mute</value>
+  </data>
+  <data name="Calls_Unmute" xml:space="preserve">
+    <value>Unmute</value>
+  </data>
+  <data name="Calls_Answer.Content" xml:space="preserve">
+    <value>Answer</value>
+  </data>
+  <data name="Calls_Decline.Content" xml:space="preserve">
+    <value>Decline</value>
+  </data>
+  <data name="Calls_Keys.Content" xml:space="preserve">
+    <value>Keypad</value>
+  </data>
+  <data name="Calls_End.Content" xml:space="preserve">
+    <value>End call</value>
+  </data>
+  <data name="Calls_Unknown" xml:space="preserve">
+    <value>Unknown number</value>
   </data>
   <data name="CallsTitle.Text" xml:space="preserve">
     <value>Calls</value>
@@ -383,6 +443,111 @@
   </data>
   <data name="Control_RingModeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>When the phone rings</value>
+  </data>
+  <data name="Control_Mic.Text" xml:space="preserve">
+    <value>Use the phone as a microphone</value>
+  </data>
+  <data name="Control_MicToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Use the phone as a microphone</value>
+  </data>
+  <data name="Control_MicHint" xml:space="preserve">
+    <value>Talk through the phone's microphone in meetings, games and recordings.</value>
+  </data>
+  <data name="Control_MicNeedsCable" xml:space="preserve">
+    <value>This needs a free virtual audio cable, installed on the PC once. Press "Look again" when it is installed.</value>
+  </data>
+  <data name="Control_MicNoCable" xml:space="preserve">
+    <value>The phone is listening, but there is no virtual audio cable to pass the sound on. Install one, then turn this off and on.</value>
+  </data>
+  <data name="Control_MicOn" xml:space="preserve">
+    <value>On. In the program you talk in, choose "{0}" as the microphone.</value>
+  </data>
+  <data name="Control_MicMuted" xml:space="preserve">
+    <value>Muted on the phone.</value>
+  </data>
+  <data name="Control_MicWaits" xml:space="preserve">
+    <value>Waiting for the phone. If it asks for permission, allow it.</value>
+  </data>
+  <data name="Control_MicFailed" xml:space="preserve">
+    <value>The phone's microphone did not start. Open Fenpo on the phone and try again.</value>
+  </data>
+  <data name="Control_GetCable.Content" xml:space="preserve">
+    <value>Get VB-Cable</value>
+  </data>
+  <data name="Control_LookForCable.Content" xml:space="preserve">
+    <value>Look again</value>
+  </data>
+  <data name="Control_OwnScreen.Text" xml:space="preserve">
+    <value>Use the phone as a second screen</value>
+  </data>
+  <data name="Control_OwnScreenOff" xml:space="preserve">
+    <value>Adds an extra screen to the PC that shows on the phone. A driver is installed for it once.</value>
+  </data>
+  <data name="Control_OwnScreenReady" xml:space="preserve">
+    <value>Ready. On the phone, choose "Second screen" where Fenpo shows the PC's screen.</value>
+  </data>
+  <data name="Control_OwnScreenOn" xml:space="preserve">
+    <value>The phone is a second screen now. Drag windows there over the right edge of the desktop.</value>
+  </data>
+  <data name="Control_OwnScreenNotAllowed" xml:space="preserve">
+    <value>Installed. To use it, allow the screen on the phone above.</value>
+  </data>
+  <data name="Control_OwnScreenSetUp" xml:space="preserve">
+    <value>Set up</value>
+  </data>
+  <data name="Control_OwnScreenRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Control_PadHeader.Text" xml:space="preserve">
+    <value>Game controller</value>
+  </data>
+  <data name="Control_Pad.Text" xml:space="preserve">
+    <value>Use the phone as a game controller</value>
+  </data>
+  <data name="Control_PadReady" xml:space="preserve">
+    <value>Open the game controller in Fenpo on the phone, then switch to your game.</value>
+  </data>
+  <data name="Control_PadNotAllowed" xml:space="preserve">
+    <value>For this you have to allow the phone to use the mouse and keyboard on this PC.</value>
+  </data>
+  <data name="Control_PadIsController" xml:space="preserve">
+    <value>The phone is a game controller now. Games see it as an Xbox controller.</value>
+  </data>
+  <data name="Control_PadIsKeys" xml:space="preserve">
+    <value>The phone is a game controller now. Its buttons press keys and the right stick moves the mouse.</value>
+  </data>
+  <data name="Control_PadStop.Content" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Control_PadHow.Text" xml:space="preserve">
+    <value>How games see it</value>
+  </data>
+  <data name="Control_PadHowBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>How games see it</value>
+  </data>
+  <data name="Control_PadHow_Controller.Content" xml:space="preserve">
+    <value>Xbox controller</value>
+  </data>
+  <data name="Control_PadHow_Keys.Content" xml:space="preserve">
+    <value>Keyboard and mouse</value>
+  </data>
+  <data name="Control_PadHowController" xml:space="preserve">
+    <value>Works in every game with controller support, and the phone vibrates along.</value>
+  </data>
+  <data name="Control_PadHowKeys" xml:space="preserve">
+    <value>For games without controller support. You can change the key of each button.</value>
+  </data>
+  <data name="Control_PadNeedsDriver" xml:space="preserve">
+    <value>Without a driver it works as a keyboard and mouse. Install the driver once to make it an Xbox controller.</value>
+  </data>
+  <data name="Control_PadDriver.Content" xml:space="preserve">
+    <value>Install the driver</value>
+  </data>
+  <data name="Control_PadKeys.Content" xml:space="preserve">
+    <value>Set the keys</value>
+  </data>
+  <data name="Control_PadAllow.Content" xml:space="preserve">
+    <value>Allow</value>
   </data>
   <data name="Files_AndMore" xml:space="preserve">
     <value>{0} and {1} more</value>
@@ -688,6 +853,15 @@
   </data>
   <data name="Island_Decline.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>Decline</value>
+  </data>
+  <data name="Island_CallHere" xml:space="preserve">
+    <value>Answer to talk on this PC</value>
+  </data>
+  <data name="Island_CallHereWith" xml:space="preserve">
+    <value>{0} · talk on this PC</value>
+  </data>
+  <data name="Island_Calling" xml:space="preserve">
+    <value>Calling…</value>
   </data>
   <data name="Language_System" xml:space="preserve">
     <value>System language ({0})</value>
@@ -2998,5 +3172,178 @@
   </data>
   <data name="Drop_Close.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Close the box</value>
+  </data>
+  <data name="Setup_Confirm" xml:space="preserve">
+    <value>Download and install</value>
+  </data>
+  <data name="Setup_PadTitle" xml:space="preserve">
+    <value>Install the game controller driver?</value>
+  </data>
+  <data name="Setup_PadText" xml:space="preserve">
+    <value>{0} will be downloaded and installed ({3}, {2}).
+
+The driver is made by {1}, not by Fenpo. It is free and open source, but no longer updated. Fenpo checks the file before installing it; Windows asks for administrator approval.
+
+You can remove it any time in Windows' list of installed apps.</value>
+  </data>
+  <data name="Setup_ScreenTitle" xml:space="preserve">
+    <value>Install the second screen driver?</value>
+  </data>
+  <data name="Setup_ScreenText" xml:space="preserve">
+    <value>{0} will be downloaded and installed ({3}, {2}).
+
+The driver is made by the Virtual Display Driver project, not by Fenpo, and signed by {1}. It is free and open source. Windows asks for administrator approval first, and then whether you trust the publisher.
+
+The screen may go black for a moment. You can remove the driver on this page.</value>
+  </data>
+  <data name="Setup_ScreenRemoveTitle" xml:space="preserve">
+    <value>Remove the second screen?</value>
+  </data>
+  <data name="Setup_ScreenRemoveText" xml:space="preserve">
+    <value>The driver is removed from the PC. To use it again you have to install it again. Windows asks for administrator approval.</value>
+  </data>
+  <data name="Setup_ScreenRemoveConfirm" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Setup_PadDone" xml:space="preserve">
+    <value>The driver is installed. Games will see the phone as an Xbox controller.</value>
+  </data>
+  <data name="Setup_ScreenDone" xml:space="preserve">
+    <value>The second screen is ready. Open the PC's screen on the phone and choose "Second screen".</value>
+  </data>
+  <data name="Setup_ScreenGone" xml:space="preserve">
+    <value>The second screen was removed.</value>
+  </data>
+  <data name="Setup_AfterRestart" xml:space="preserve">
+    <value>Done. It takes effect after you restart the PC.</value>
+  </data>
+  <data name="Setup_NoDownload" xml:space="preserve">
+    <value>The file could not be downloaded. Check your internet connection and try again.</value>
+  </data>
+  <data name="Setup_WrongFile" xml:space="preserve">
+    <value>The downloaded file is not the expected one, so it was not installed and has been deleted.</value>
+  </data>
+  <data name="Setup_Taken" xml:space="preserve">
+    <value>Another program already installed this driver. Fenpo leaves it alone.</value>
+  </data>
+  <data name="Setup_Failed" xml:space="preserve">
+    <value>Windows did not install the driver. Restart the PC and try once more.</value>
+  </data>
+  <data name="PadKeys_Title" xml:space="preserve">
+    <value>Which key does each button press?</value>
+  </data>
+  <data name="PadKeys_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="PadKeys_Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="PadKeys_A" xml:space="preserve">
+    <value>A button</value>
+  </data>
+  <data name="PadKeys_B" xml:space="preserve">
+    <value>B button</value>
+  </data>
+  <data name="PadKeys_X" xml:space="preserve">
+    <value>X button</value>
+  </data>
+  <data name="PadKeys_Y" xml:space="preserve">
+    <value>Y button</value>
+  </data>
+  <data name="PadKeys_LeftShoulder" xml:space="preserve">
+    <value>Left bumper (LB)</value>
+  </data>
+  <data name="PadKeys_RightShoulder" xml:space="preserve">
+    <value>Right bumper (RB)</value>
+  </data>
+  <data name="PadKeys_LeftTrigger" xml:space="preserve">
+    <value>Left trigger (LT)</value>
+  </data>
+  <data name="PadKeys_RightTrigger" xml:space="preserve">
+    <value>Right trigger (RT)</value>
+  </data>
+  <data name="PadKeys_Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="PadKeys_Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="PadKeys_LeftStick" xml:space="preserve">
+    <value>Pressing the left stick</value>
+  </data>
+  <data name="PadKeys_RightStick" xml:space="preserve">
+    <value>Pressing the right stick</value>
+  </data>
+  <data name="PadKeys_Up" xml:space="preserve">
+    <value>D-pad up</value>
+  </data>
+  <data name="PadKeys_Down" xml:space="preserve">
+    <value>D-pad down</value>
+  </data>
+  <data name="PadKeys_Left" xml:space="preserve">
+    <value>D-pad left</value>
+  </data>
+  <data name="PadKeys_Right" xml:space="preserve">
+    <value>D-pad right</value>
+  </data>
+  <data name="PadKeys_StickUp" xml:space="preserve">
+    <value>Left stick up</value>
+  </data>
+  <data name="PadKeys_StickDown" xml:space="preserve">
+    <value>Left stick down</value>
+  </data>
+  <data name="PadKeys_StickLeft" xml:space="preserve">
+    <value>Left stick left</value>
+  </data>
+  <data name="PadKeys_StickRight" xml:space="preserve">
+    <value>Left stick right</value>
+  </data>
+  <data name="PadKeys_Key_None" xml:space="preserve">
+    <value>Nothing</value>
+  </data>
+  <data name="PadKeys_Key_MouseLeft" xml:space="preserve">
+    <value>Left mouse button</value>
+  </data>
+  <data name="PadKeys_Key_MouseRight" xml:space="preserve">
+    <value>Right mouse button</value>
+  </data>
+  <data name="PadKeys_Key_MouseMiddle" xml:space="preserve">
+    <value>Middle mouse button</value>
+  </data>
+  <data name="PadKeys_Key_Space" xml:space="preserve">
+    <value>Space</value>
+  </data>
+  <data name="PadKeys_Key_Enter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="PadKeys_Key_Escape" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="PadKeys_Key_Tab" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="PadKeys_Key_Backspace" xml:space="preserve">
+    <value>Backspace</value>
+  </data>
+  <data name="PadKeys_Key_Shift" xml:space="preserve">
+    <value>Left Shift</value>
+  </data>
+  <data name="PadKeys_Key_Control" xml:space="preserve">
+    <value>Left Ctrl</value>
+  </data>
+  <data name="PadKeys_Key_Alt" xml:space="preserve">
+    <value>Left Alt</value>
+  </data>
+  <data name="PadKeys_Key_Up" xml:space="preserve">
+    <value>Up arrow</value>
+  </data>
+  <data name="PadKeys_Key_Down" xml:space="preserve">
+    <value>Down arrow</value>
+  </data>
+  <data name="PadKeys_Key_Left" xml:space="preserve">
+    <value>Left arrow</value>
+  </data>
+  <data name="PadKeys_Key_Right" xml:space="preserve">
+    <value>Right arrow</value>
   </data>
 </root>

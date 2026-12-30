@@ -52,6 +52,7 @@
             <SolidColorBrush x:Key="FenpoAcceptBrush" Color="#2FB36B" />
             <!-- Design: the island's ringing outline, the answer green at 60 %. -->
             <SolidColorBrush x:Key="FenpoIslandRingBrush" Color="#992FB36B" />
+            <SolidColorBrush x:Key="FenpoIslandButtonBrush" Color="#4A4F66" />
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Dark">
@@ -99,6 +100,7 @@
             <SolidColorBrush x:Key="FenpoAcceptBrush" Color="#2FB36B" />
             <!-- Design: the island's ringing outline, the answer green at 60 %. -->
             <SolidColorBrush x:Key="FenpoIslandRingBrush" Color="#992FB36B" />
+            <SolidColorBrush x:Key="FenpoIslandButtonBrush" Color="#4A4F66" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 

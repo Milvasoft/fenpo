@@ -15,6 +15,36 @@
                 <TextBlock x:Uid="CallsLead" Style="{StaticResource FenpoPageLeadStyle}" />
             </StackPanel>
 
+            <!-- The call that goes on now, when its sound can come here. -->
+            <Border Style="{StaticResource FenpoCardStyle}" Padding="16" Margin="0,0,0,16" Visibility="{x:Bind ViewModel.HasCall, Mode=OneWay}">
+                <Grid ColumnSpacing="14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <controls:IconTile Glyph="&#xE717;" Tone="Leaf" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{x:Bind ViewModel.CallName, Mode=OneWay}" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{x:Bind ViewModel.CallDetail, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Button x:Uid="Calls_Answer" Style="{StaticResource FenpoPrimaryButtonStyle}" Command="{x:Bind ViewModel.AnswerCommand}" Visibility="{x:Bind ViewModel.IsRinging, Mode=OneWay}" />
+                        <Button x:Uid="Calls_Decline" Command="{x:Bind ViewModel.EndCommand}" Visibility="{x:Bind ViewModel.IsRinging, Mode=OneWay}" />
+                        <Button Content="{x:Bind ViewModel.MuteText, Mode=OneWay}" Command="{x:Bind ViewModel.MuteCommand}" Visibility="{x:Bind ViewModel.IsTalking, Mode=OneWay}" />
+                        <Button Content="{x:Bind ViewModel.MoveText, Mode=OneWay}" Command="{x:Bind ViewModel.MoveCommand}" Visibility="{x:Bind ViewModel.IsTalking, Mode=OneWay}" />
+                        <Button x:Uid="Calls_Keys" Visibility="{x:Bind ViewModel.IsTalking, Mode=OneWay}">
+                            <Button.Flyout>
+                                <Flyout>
+                                    <controls:Keypad Pressed="OnKeyPressed" />
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                        <Button x:Uid="Calls_End" Style="{StaticResource FenpoPrimaryButtonStyle}" Command="{x:Bind ViewModel.EndCommand}" Visibility="{x:Bind ViewModel.IsTalking, Mode=OneWay}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
             <!-- Design "Aramalar": recent calls, and where calls happen. -->
             <Grid ColumnSpacing="16">
                 <Grid.ColumnDefinitions>
@@ -82,14 +112,24 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Style="{StaticResource FenpoCardStyle}" Padding="20">
-                        <StackPanel HorizontalAlignment="Center">
-                            <Border Width="56" Height="56" CornerRadius="14" Background="{ThemeResource FenpoAccentSoftBrush}" Margin="0,8,0,0" HorizontalAlignment="Center">
-                                <FontIcon Glyph="&#xE8EA;" FontSize="26" Foreground="{ThemeResource FenpoAccentBrush}" />
-                            </Border>
-                            <TextBlock x:Uid="Calls_OnPhoneTitle" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,6" Foreground="{ThemeResource FenpoTextBrush}" />
-                            <TextBlock x:Uid="Calls_OnPhoneText" Style="{StaticResource FenpoSecondaryTextStyle}" FontSize="13" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,14" />
-                            <TextBlock x:Uid="Calls_OnPhoneNote" Style="{StaticResource FenpoCaptionTextStyle}" TextAlignment="Center" TextWrapping="Wrap" />
+                    <!-- Where the sound of calls goes (DECISIONS #80). -->
+                    <Border Style="{StaticResource FenpoCardStyle}" Padding="16">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <controls:IconTile Glyph="&#xE95B;" Tone="Leaf" />
+                                <TextBlock Grid.Column="1" x:Uid="Calls_Here" Style="{StaticResource FenpoRowLabelStyle}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <ToggleSwitch Grid.Column="2" x:Uid="Calls_HereToggle" IsOn="{x:Bind ViewModel.CallsHere, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.CanCallsHere, Mode=OneWay}" OnContent="" OffContent="" MinWidth="0" />
+                            </Grid>
+                            <TextBlock Text="{x:Bind ViewModel.CallsHereHint, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                            <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind ViewModel.CanRetry, Mode=OneWay}">
+                                <Button x:Uid="Calls_Retry" Command="{x:Bind ViewModel.RetryCommand}" />
+                                <Button x:Uid="Calls_Bluetooth" Click="OnBluetoothClick" />
+                            </StackPanel>
                         </StackPanel>
                     </Border>
                 </StackPanel>

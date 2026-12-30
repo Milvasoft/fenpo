@@ -50,6 +50,13 @@ try {
     $identity.Version = $Version
     if ($Publisher) { $identity.Publisher = $Publisher }
     $xml.Package.Properties.PublisherDisplayName = $PublisherDisplayName
+
+    # The phone's calls on the PC need restricted capabilities that the Store grants one by one (DECISIONS #80).
+    if ($Channel -eq 'Store') {
+        $xml.SelectNodes("//*[local-name()='Extension' and @Category='windows.phoneCallActivation'] | //*[local-name()='Capability' and (@Name='phoneCall' or @Name='phoneCallSystem' or @Name='phoneLineTransportManagement')]") |
+            ForEach-Object { [void]$_.ParentNode.RemoveChild($_) }
+    }
+
     $settings = New-Object Xml.XmlWriterSettings -Property @{ Indent = $true; Encoding = New-Object Text.UTF8Encoding($true) }
     $writer = [Xml.XmlWriter]::Create($manifest, $settings)
     $xml.Save($writer)

@@ -759,6 +759,7 @@ public sealed class PhoneChannel(
         // still drive the PC (FNP-WIN-05).
         if (message.Envelope.BodyCase is Envelope.BodyOneofCase.PcInput or Envelope.BodyOneofCase.ClipboardRequest or Envelope.BodyOneofCase.Clipboard or Envelope.BodyOneofCase.OpenUrl or Envelope.BodyOneofCase.RunPcCommand
                 or Envelope.BodyOneofCase.PcSoundRequest or Envelope.BodyOneofCase.PcScreenStart or Envelope.BodyOneofCase.PcScreenStop or Envelope.BodyOneofCase.PcLoadRequest or Envelope.BodyOneofCase.PhoneInputState
+                or Envelope.BodyOneofCase.PadOpen or Envelope.BodyOneofCase.PadState or Envelope.BodyOneofCase.PadClose or Envelope.BodyOneofCase.PhoneMicStatus
             && Phone?.DeviceId != message.Device.DeviceId)
         {
             _logger.LogWarning("{Phone} is not the phone in use: {Kind} ignored", message.Device.Name, message.Envelope.BodyCase);
@@ -778,6 +779,13 @@ public sealed class PhoneChannel(
             answer.TrySetResult(message.Envelope);
         }
 
+        // The phone offers something else than before, for example its pointer once accessibility is on.
+        if (message.Envelope.BodyCase == Envelope.BodyOneofCase.Hello)
+        {
+            OnOfferChanged(message);
+            return;
+        }
+
         if (message.Envelope.BodyCase == Envelope.BodyOneofCase.DeviceState)
         {
             OnDeviceState(message);
@@ -785,6 +793,27 @@ public sealed class PhoneChannel(
         }
 
         MessageReceived?.Invoke(this, message);
+    }
+
+    // Not a new session: nothing starts over, only what the phone offers and its name change. An extension says nothing new.
+    private void OnOfferChanged(ChannelMessage message)
+    {
+        var hello = message.Envelope.Hello;
+
+        lock (_channels)
+        {
+            var hellos = message.OverWifi ? _wifiHellos : _bleHellos;
+
+            if (IsExtension(hello) || !hellos.TryGetValue(message.Device.DeviceId, out var before) || before.Platform != hello.Platform)
+            {
+                return;
+            }
+
+            hellos[message.Device.DeviceId] = hello;
+        }
+
+        _logger.LogInformation("{Phone} offers {Capabilities} now", message.Device.Name, string.Join(", ", hello.Capabilities));
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     private void OnDeviceState(ChannelMessage message)

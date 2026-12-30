@@ -81,15 +81,6 @@
   <data name="Calls_Missed" xml:space="preserve">
     <value>Cevapsız arama</value>
   </data>
-  <data name="Calls_OnPhoneNote.Text" xml:space="preserve">
-    <value>Sesi bilgisayara almak Windows’un izin vermesini bekliyor.</value>
-  </data>
-  <data name="Calls_OnPhoneText.Text" xml:space="preserve">
-    <value>Gelen arama ekranın üstünde çıkar. Yanıtla ve Reddet telefona gider, görüşme telefonda sürer.</value>
-  </data>
-  <data name="Calls_OnPhoneTitle.Text" xml:space="preserve">
-    <value>Görüşmeler telefonda</value>
-  </data>
   <data name="Calls_Recent.Text" xml:space="preserve">
     <value>Son aramalar</value>
   </data>
@@ -98,6 +89,75 @@
   </data>
   <data name="Calls_EmptyNote.Text" xml:space="preserve">
     <value>Telefonun çalınca arayan ekranın üstünde görünür, buradan yanıtlar ya da reddedersin. Fenpo açıkken gelen aramalar burada listelenir.</value>
+  </data>
+  <data name="Calls_Here.Text" xml:space="preserve">
+    <value>Aramalar bilgisayara gelsin</value>
+  </data>
+  <data name="Calls_HereToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Aramalar bilgisayara gelsin</value>
+  </data>
+  <data name="Calls_HereOff" xml:space="preserve">
+    <value>Açarsan karşındakini bilgisayarın hoparlöründen duyar, bilgisayarın mikrofonuyla konuşursun. Kapalıyken gelen arama yine ekranın üstünde çıkar, görüşme telefonda sürer.</value>
+  </data>
+  <data name="Calls_HereNotOffered" xml:space="preserve">
+    <value>Bu bilgisayarda kullanılamıyor: Windows 11 ve Fenpo'nun GitHub sürümü gerekir.</value>
+  </data>
+  <data name="Calls_HereNoPhone" xml:space="preserve">
+    <value>Telefonun Bluetooth ses eşleşmesi yok. Windows'un Bluetooth ayarlarından telefonu kaldırıp yeniden ekle.</value>
+  </data>
+  <data name="Calls_HereNoMicrophone" xml:space="preserve">
+    <value>Bilgisayarda mikrofon yok, bu yüzden aramalar telefonda kalıyor. Bir mikrofon takınca kendiliğinden başlar.</value>
+  </data>
+  <data name="Calls_HereTakenElsewhere" xml:space="preserve">
+    <value>Windows aramaları Fenpo'ya vermedi. Telefon Bağlantısı uygulaması bu telefona bağlıysa oradan kaldır, sonra yeniden dene.</value>
+  </data>
+  <data name="Calls_HereWaiting" xml:space="preserve">
+    <value>Telefon bekleniyor. Yakındaysa ve Bluetooth'u açıksa birazdan bağlanır. Bağlanmazsa telefonu Bluetooth ayarlarından kaldırıp yeniden ekle.</value>
+  </data>
+  <data name="Calls_HereReady" xml:space="preserve">
+    <value>Hazır. Aramayı buradan yanıtlar, numarayı buradan çevirirsin.</value>
+  </data>
+  <data name="Calls_Retry.Content" xml:space="preserve">
+    <value>Yeniden dene</value>
+  </data>
+  <data name="Calls_Bluetooth.Content" xml:space="preserve">
+    <value>Bluetooth ayarları</value>
+  </data>
+  <data name="Calls_SoundHere" xml:space="preserve">
+    <value>ses bilgisayarda</value>
+  </data>
+  <data name="Calls_SoundOnPhone" xml:space="preserve">
+    <value>ses telefonda</value>
+  </data>
+  <data name="Calls_Held" xml:space="preserve">
+    <value>Beklemede</value>
+  </data>
+  <data name="Calls_ToPhone" xml:space="preserve">
+    <value>Telefona al</value>
+  </data>
+  <data name="Calls_ToPc" xml:space="preserve">
+    <value>Bilgisayara al</value>
+  </data>
+  <data name="Calls_Mute" xml:space="preserve">
+    <value>Mikrofonu kapat</value>
+  </data>
+  <data name="Calls_Unmute" xml:space="preserve">
+    <value>Mikrofonu aç</value>
+  </data>
+  <data name="Calls_Answer.Content" xml:space="preserve">
+    <value>Yanıtla</value>
+  </data>
+  <data name="Calls_Decline.Content" xml:space="preserve">
+    <value>Reddet</value>
+  </data>
+  <data name="Calls_Keys.Content" xml:space="preserve">
+    <value>Tuşlar</value>
+  </data>
+  <data name="Calls_End.Content" xml:space="preserve">
+    <value>Bitir</value>
+  </data>
+  <data name="Calls_Unknown" xml:space="preserve">
+    <value>Bilinmeyen numara</value>
   </data>
   <data name="CallsTitle.Text" xml:space="preserve">
     <value>Aramalar</value>
@@ -383,6 +443,111 @@
   </data>
   <data name="Control_RingModeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Telefon çalınca</value>
+  </data>
+  <data name="Control_Mic.Text" xml:space="preserve">
+    <value>Telefonu mikrofon yap</value>
+  </data>
+  <data name="Control_MicToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefonu mikrofon yap</value>
+  </data>
+  <data name="Control_MicHint" xml:space="preserve">
+    <value>Toplantı, oyun ve kayıt programlarında telefonun mikrofonuyla konuş.</value>
+  </data>
+  <data name="Control_MicNeedsCable" xml:space="preserve">
+    <value>Bunun için bilgisayara bir kez ücretsiz bir sanal ses kablosu kurulur. Kurduktan sonra "Yeniden bak"a bas.</value>
+  </data>
+  <data name="Control_MicNoCable" xml:space="preserve">
+    <value>Telefon dinliyor ama sesi verecek sanal ses kablosu yok. Kablo kurulunca kapatıp yeniden aç.</value>
+  </data>
+  <data name="Control_MicOn" xml:space="preserve">
+    <value>Çalışıyor. Konuştuğun programda mikrofon olarak "{0}" seç.</value>
+  </data>
+  <data name="Control_MicMuted" xml:space="preserve">
+    <value>Mikrofon telefondan kapatıldı.</value>
+  </data>
+  <data name="Control_MicWaits" xml:space="preserve">
+    <value>Telefon bekleniyor. Telefonda izin sorarsa onayla.</value>
+  </data>
+  <data name="Control_MicFailed" xml:space="preserve">
+    <value>Telefonun mikrofonu açılamadı. Telefonda Fenpo'yu açıp yeniden dene.</value>
+  </data>
+  <data name="Control_GetCable.Content" xml:space="preserve">
+    <value>VB-Cable'ı indir</value>
+  </data>
+  <data name="Control_LookForCable.Content" xml:space="preserve">
+    <value>Yeniden bak</value>
+  </data>
+  <data name="Control_OwnScreen.Text" xml:space="preserve">
+    <value>Telefonu ikinci ekran yap</value>
+  </data>
+  <data name="Control_OwnScreenOff" xml:space="preserve">
+    <value>Bilgisayara telefonda görünen fazladan bir ekran ekler. Bunun için bir kez sürücü kurulur.</value>
+  </data>
+  <data name="Control_OwnScreenReady" xml:space="preserve">
+    <value>Hazır. Telefonda Fenpo'nun bilgisayar ekranı bölümünden "İkinci ekran"ı seç.</value>
+  </data>
+  <data name="Control_OwnScreenOn" xml:space="preserve">
+    <value>Telefon şu an ikinci ekran. Pencereleri masaüstünün sağ kenarından oraya sürükle.</value>
+  </data>
+  <data name="Control_OwnScreenNotAllowed" xml:space="preserve">
+    <value>Kurulu. Kullanmak için yukarıdan ekranın telefonda görünmesine izin ver.</value>
+  </data>
+  <data name="Control_OwnScreenSetUp" xml:space="preserve">
+    <value>Kur</value>
+  </data>
+  <data name="Control_OwnScreenRemove" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="Control_PadHeader.Text" xml:space="preserve">
+    <value>Oyun kolu</value>
+  </data>
+  <data name="Control_Pad.Text" xml:space="preserve">
+    <value>Telefonu oyun kolu yap</value>
+  </data>
+  <data name="Control_PadReady" xml:space="preserve">
+    <value>Telefonda Fenpo'nun oyun kolu bölümünü aç, sonra oyuna geç.</value>
+  </data>
+  <data name="Control_PadNotAllowed" xml:space="preserve">
+    <value>Bunun için telefonun bu bilgisayarda fare ve klavye kullanmasına izin vermen gerekir.</value>
+  </data>
+  <data name="Control_PadIsController" xml:space="preserve">
+    <value>Telefon şu an oyun kolu. Oyunlar onu Xbox kolu olarak görüyor.</value>
+  </data>
+  <data name="Control_PadIsKeys" xml:space="preserve">
+    <value>Telefon şu an oyun kolu. Düğmeler klavye tuşlarına basıyor, sağ çubuk fareyi oynatıyor.</value>
+  </data>
+  <data name="Control_PadStop.Content" xml:space="preserve">
+    <value>Bitir</value>
+  </data>
+  <data name="Control_PadHow.Text" xml:space="preserve">
+    <value>Oyunlar nasıl görsün</value>
+  </data>
+  <data name="Control_PadHowBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Oyunlar nasıl görsün</value>
+  </data>
+  <data name="Control_PadHow_Controller.Content" xml:space="preserve">
+    <value>Xbox kolu</value>
+  </data>
+  <data name="Control_PadHow_Keys.Content" xml:space="preserve">
+    <value>Klavye ve fare</value>
+  </data>
+  <data name="Control_PadHowController" xml:space="preserve">
+    <value>Kol destekleyen her oyunda çalışır, titreşim telefona da gelir.</value>
+  </data>
+  <data name="Control_PadHowKeys" xml:space="preserve">
+    <value>Kol desteklemeyen oyunlar için. Her düğmenin tuşunu değiştirebilirsin.</value>
+  </data>
+  <data name="Control_PadNeedsDriver" xml:space="preserve">
+    <value>Sürücü olmadan klavye ve fare gibi çalışır. Xbox kolu olarak görünmesi için sürücüyü bir kez kur.</value>
+  </data>
+  <data name="Control_PadDriver.Content" xml:space="preserve">
+    <value>Sürücüyü kur</value>
+  </data>
+  <data name="Control_PadKeys.Content" xml:space="preserve">
+    <value>Tuşları ayarla</value>
+  </data>
+  <data name="Control_PadAllow.Content" xml:space="preserve">
+    <value>İzin ver</value>
   </data>
   <data name="Files_AndMore" xml:space="preserve">
     <value>{0} ve {1} dosya daha</value>
@@ -688,6 +853,15 @@
   </data>
   <data name="Island_Decline.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>Reddet</value>
+  </data>
+  <data name="Island_CallHere" xml:space="preserve">
+    <value>Yanıtlarsan ses bilgisayara gelir</value>
+  </data>
+  <data name="Island_CallHereWith" xml:space="preserve">
+    <value>{0} · ses bilgisayara gelir</value>
+  </data>
+  <data name="Island_Calling" xml:space="preserve">
+    <value>Aranıyor…</value>
   </data>
   <data name="Language_System" xml:space="preserve">
     <value>Sistem dili ({0})</value>
@@ -2998,5 +3172,178 @@
   </data>
   <data name="Drop_Close.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Kutuyu kapat</value>
+  </data>
+  <data name="Setup_Confirm" xml:space="preserve">
+    <value>İndir ve kur</value>
+  </data>
+  <data name="Setup_PadTitle" xml:space="preserve">
+    <value>Oyun kolu sürücüsü kurulsun mu?</value>
+  </data>
+  <data name="Setup_PadText" xml:space="preserve">
+    <value>{0} indirilip kurulacak ({3}, {2}).
+
+Sürücüyü Fenpo değil, {1} yapıyor. Ücretsiz ve açık kaynaklı, ama artık yenilenmiyor. Fenpo indirdiği dosyayı kurmadan önce denetler; Windows yönetici onayı ister.
+
+İstediğin zaman Windows'un Yüklü uygulamalar listesinden kaldırabilirsin.</value>
+  </data>
+  <data name="Setup_ScreenTitle" xml:space="preserve">
+    <value>İkinci ekran sürücüsü kurulsun mu?</value>
+  </data>
+  <data name="Setup_ScreenText" xml:space="preserve">
+    <value>{0} indirilip kurulacak ({3}, {2}).
+
+Sürücüyü Fenpo değil, Virtual Display Driver projesi yapıyor ve {1} imzalıyor. Ücretsiz ve açık kaynaklı. Windows önce yönetici onayı ister, ardından yayıncıya güvenip güvenmediğini sorar.
+
+Kurulurken ekran bir an kararabilir. Sürücüyü bu sayfadan kaldırabilirsin.</value>
+  </data>
+  <data name="Setup_ScreenRemoveTitle" xml:space="preserve">
+    <value>İkinci ekran kaldırılsın mı?</value>
+  </data>
+  <data name="Setup_ScreenRemoveText" xml:space="preserve">
+    <value>Sürücü bilgisayardan silinir. Yeniden kullanmak için tekrar kurman gerekir. Windows yönetici onayı ister.</value>
+  </data>
+  <data name="Setup_ScreenRemoveConfirm" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="Setup_PadDone" xml:space="preserve">
+    <value>Sürücü kuruldu. Telefon artık oyunlarda Xbox kolu olarak görünecek.</value>
+  </data>
+  <data name="Setup_ScreenDone" xml:space="preserve">
+    <value>İkinci ekran hazır. Telefonda bilgisayar ekranını açıp "İkinci ekran"ı seç.</value>
+  </data>
+  <data name="Setup_ScreenGone" xml:space="preserve">
+    <value>İkinci ekran kaldırıldı.</value>
+  </data>
+  <data name="Setup_AfterRestart" xml:space="preserve">
+    <value>İşlem tamam. Bilgisayarı yeniden başlatınca etkili olacak.</value>
+  </data>
+  <data name="Setup_NoDownload" xml:space="preserve">
+    <value>Dosya indirilemedi. İnternet bağlantını denetleyip yeniden dene.</value>
+  </data>
+  <data name="Setup_WrongFile" xml:space="preserve">
+    <value>İnen dosya beklenen dosya değil, bu yüzden kurulmadı ve silindi.</value>
+  </data>
+  <data name="Setup_Taken" xml:space="preserve">
+    <value>Bu sürücü zaten başka bir program tarafından kurulmuş. Fenpo ona dokunmuyor.</value>
+  </data>
+  <data name="Setup_Failed" xml:space="preserve">
+    <value>Windows sürücüyü kurmadı. Bilgisayarı yeniden başlatıp bir kez daha dene.</value>
+  </data>
+  <data name="PadKeys_Title" xml:space="preserve">
+    <value>Düğmeler hangi tuşa bassın?</value>
+  </data>
+  <data name="PadKeys_Save" xml:space="preserve">
+    <value>Kaydet</value>
+  </data>
+  <data name="PadKeys_Reset" xml:space="preserve">
+    <value>Sıfırla</value>
+  </data>
+  <data name="PadKeys_A" xml:space="preserve">
+    <value>A düğmesi</value>
+  </data>
+  <data name="PadKeys_B" xml:space="preserve">
+    <value>B düğmesi</value>
+  </data>
+  <data name="PadKeys_X" xml:space="preserve">
+    <value>X düğmesi</value>
+  </data>
+  <data name="PadKeys_Y" xml:space="preserve">
+    <value>Y düğmesi</value>
+  </data>
+  <data name="PadKeys_LeftShoulder" xml:space="preserve">
+    <value>Sol üst düğme (LB)</value>
+  </data>
+  <data name="PadKeys_RightShoulder" xml:space="preserve">
+    <value>Sağ üst düğme (RB)</value>
+  </data>
+  <data name="PadKeys_LeftTrigger" xml:space="preserve">
+    <value>Sol tetik (LT)</value>
+  </data>
+  <data name="PadKeys_RightTrigger" xml:space="preserve">
+    <value>Sağ tetik (RT)</value>
+  </data>
+  <data name="PadKeys_Back" xml:space="preserve">
+    <value>Geri</value>
+  </data>
+  <data name="PadKeys_Start" xml:space="preserve">
+    <value>Başlat</value>
+  </data>
+  <data name="PadKeys_LeftStick" xml:space="preserve">
+    <value>Sol çubuğa basma</value>
+  </data>
+  <data name="PadKeys_RightStick" xml:space="preserve">
+    <value>Sağ çubuğa basma</value>
+  </data>
+  <data name="PadKeys_Up" xml:space="preserve">
+    <value>Yön tuşu, yukarı</value>
+  </data>
+  <data name="PadKeys_Down" xml:space="preserve">
+    <value>Yön tuşu, aşağı</value>
+  </data>
+  <data name="PadKeys_Left" xml:space="preserve">
+    <value>Yön tuşu, sol</value>
+  </data>
+  <data name="PadKeys_Right" xml:space="preserve">
+    <value>Yön tuşu, sağ</value>
+  </data>
+  <data name="PadKeys_StickUp" xml:space="preserve">
+    <value>Sol çubuk, yukarı</value>
+  </data>
+  <data name="PadKeys_StickDown" xml:space="preserve">
+    <value>Sol çubuk, aşağı</value>
+  </data>
+  <data name="PadKeys_StickLeft" xml:space="preserve">
+    <value>Sol çubuk, sol</value>
+  </data>
+  <data name="PadKeys_StickRight" xml:space="preserve">
+    <value>Sol çubuk, sağ</value>
+  </data>
+  <data name="PadKeys_Key_None" xml:space="preserve">
+    <value>Hiçbiri</value>
+  </data>
+  <data name="PadKeys_Key_MouseLeft" xml:space="preserve">
+    <value>Farenin sol düğmesi</value>
+  </data>
+  <data name="PadKeys_Key_MouseRight" xml:space="preserve">
+    <value>Farenin sağ düğmesi</value>
+  </data>
+  <data name="PadKeys_Key_MouseMiddle" xml:space="preserve">
+    <value>Farenin orta düğmesi</value>
+  </data>
+  <data name="PadKeys_Key_Space" xml:space="preserve">
+    <value>Boşluk</value>
+  </data>
+  <data name="PadKeys_Key_Enter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="PadKeys_Key_Escape" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="PadKeys_Key_Tab" xml:space="preserve">
+    <value>Sekme (Tab)</value>
+  </data>
+  <data name="PadKeys_Key_Backspace" xml:space="preserve">
+    <value>Geri silme</value>
+  </data>
+  <data name="PadKeys_Key_Shift" xml:space="preserve">
+    <value>Sol Shift</value>
+  </data>
+  <data name="PadKeys_Key_Control" xml:space="preserve">
+    <value>Sol Ctrl</value>
+  </data>
+  <data name="PadKeys_Key_Alt" xml:space="preserve">
+    <value>Sol Alt</value>
+  </data>
+  <data name="PadKeys_Key_Up" xml:space="preserve">
+    <value>Yukarı ok</value>
+  </data>
+  <data name="PadKeys_Key_Down" xml:space="preserve">
+    <value>Aşağı ok</value>
+  </data>
+  <data name="PadKeys_Key_Left" xml:space="preserve">
+    <value>Sol ok</value>
+  </data>
+  <data name="PadKeys_Key_Right" xml:space="preserve">
+    <value>Sağ ok</value>
   </data>
 </root>

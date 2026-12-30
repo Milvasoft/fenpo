@@ -21,6 +21,10 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
     private readonly PcScreenService _screen;
     private readonly PhonePointerService _pointer;
     private readonly PhoneSettingsService _phone;
+    private readonly PhoneMicService _microphone;
+    private readonly ExtraScreenService _extra;
+    private readonly PadService _pad;
+    private readonly DriverSetup _setup;
     private readonly LocalizationService _localization;
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private readonly DispatcherQueueTimer _settle;
@@ -37,8 +41,12 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
     /// <param name="screen">The PC's screen.</param>
     /// <param name="pointer">Mouse and keyboard.</param>
     /// <param name="phone">The phone's settings.</param>
+    /// <param name="microphone">The phone as a microphone.</param>
+    /// <param name="extra">The phone as a screen of its own.</param>
+    /// <param name="pad">The phone as a game controller.</param>
+    /// <param name="setup">Sets drivers up.</param>
     /// <param name="localization">Strings.</param>
-    public ControlViewModel(PhoneChannel channel, ISettingsStore settings, SoundService sound, PcScreenService screen, PhonePointerService pointer, PhoneSettingsService phone, LocalizationService localization)
+    public ControlViewModel(PhoneChannel channel, ISettingsStore settings, SoundService sound, PcScreenService screen, PhonePointerService pointer, PhoneSettingsService phone, PhoneMicService microphone, ExtraScreenService extra, PadService pad, DriverSetup setup, LocalizationService localization)
     {
         _channel = channel;
         _settings = settings;
@@ -46,6 +54,10 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
         _screen = screen;
         _pointer = pointer;
         _phone = phone;
+        _microphone = microphone;
+        _extra = extra;
+        _pad = pad;
+        _setup = setup;
         _localization = localization;
 
         // While a slider is held, the phone's answers must not pull it back.
@@ -58,7 +70,11 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
         _screen.Changed += OnChanged;
         _pointer.Changed += OnChanged;
         _phone.Changed += OnChanged;
+        _microphone.Changed += OnChanged;
+        _extra.Changed += OnChanged;
+        _pad.Changed += OnChanged;
         Follow();
+        _ = _microphone.LookForCableAsync();
     }
 
     /// <summary>Gets or sets a value indicating whether the PC's sound plays on the phone.</summary>
@@ -100,6 +116,61 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
 
     /// <summary>Gets a value indicating whether somebody looks at it now.</summary>
     public bool IsWatched => Watching.Length > 0;
+
+    /// <summary>Gets or sets a value indicating whether the phone is the PC's microphone.</summary>
+    [ObservableProperty]
+    public partial bool Mic { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether it can be.</summary>
+    [ObservableProperty]
+    public partial bool CanMic { get; set; }
+
+    /// <summary>Gets or sets the line under it.</summary>
+    [ObservableProperty]
+    public partial string MicHint { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets a value indicating whether the PC has no virtual cable for it.</summary>
+    [ObservableProperty]
+    public partial bool NeedsCable { get; set; }
+
+    /// <summary>Gets or sets the line under the screen of its own.</summary>
+    [ObservableProperty]
+    public partial string OwnScreenHint { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets what its button does.</summary>
+    [ObservableProperty]
+    public partial string OwnScreenAction { get; set; } = string.Empty;
+
+    /// <summary>Gets a value indicating whether the driver of it is there.</summary>
+    public bool HasOwnScreen => _extra.IsInstalled;
+
+    /// <summary>Gets or sets a value indicating whether a driver is being set up.</summary>
+    [ObservableProperty]
+    public partial bool SettingUp { get; set; }
+
+    /// <summary>Gets or sets the line under the game controller.</summary>
+    [ObservableProperty]
+    public partial string PadHint { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets a value indicating whether the phone is one now.</summary>
+    [ObservableProperty]
+    public partial bool PadPlays { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the user has not allowed input from the phone.</summary>
+    [ObservableProperty]
+    public partial bool PadForbidden { get; set; }
+
+    /// <summary>Gets or sets how games see it: 0 as a controller, 1 as a keyboard and mouse.</summary>
+    [ObservableProperty]
+    public partial int PadHow { get; set; }
+
+    /// <summary>Gets or sets the line under it.</summary>
+    [ObservableProperty]
+    public partial string PadHowHint { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets a value indicating whether the driver of a real controller is missing.</summary>
+    [ObservableProperty]
+    public partial bool NeedsPadDriver { get; set; }
 
     /// <summary>Gets or sets where the phone lies: 0 nowhere, 1 left, 2 right.</summary>
     [ObservableProperty]
@@ -178,6 +249,9 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
         _screen.Changed -= OnChanged;
         _pointer.Changed -= OnChanged;
         _phone.Changed -= OnChanged;
+        _microphone.Changed -= OnChanged;
+        _extra.Changed -= OnChanged;
+        _pad.Changed -= OnChanged;
     }
 
     partial void OnSoundOnPhoneChanged(bool value) => _ = _following ? Task.CompletedTask : SwitchAsync(value, _sound.PlayOnPhoneAsync);
@@ -212,11 +286,76 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
         }
     }
 
+    partial void OnMicChanged(bool value) => _ = _following ? Task.CompletedTask : SwitchMicAsync(value);
+
+    partial void OnPadHowChanged(int value)
+    {
+        if (value >= 0)
+        {
+            Save(s => s with { PadAsKeys = value == 1 });
+        }
+    }
+
+    /// <summary>
+    /// Sets the driver of a real controller up. The user has said yes.
+    /// </summary>
+    /// <returns>What to tell the user.</returns>
+    public Task<string> SetUpPadAsync() => SetUpAsync(() => _setup.InstallAsync(DriverPackage.Controller), "Setup_PadDone");
+
+    /// <summary>
+    /// Sets the screen of its own up, or takes it away. The user has said yes.
+    /// </summary>
+    /// <returns>What to tell the user.</returns>
+    public Task<string> SetUpOwnScreenAsync() => HasOwnScreen ? SetUpAsync(_extra.UninstallAsync, "Setup_ScreenGone") : SetUpAsync(_extra.InstallAsync, "Setup_ScreenDone");
+
+    [RelayCommand]
+    private Task LookForCableAsync() => _microphone.LookForCableAsync();
+
+    [RelayCommand]
+    private void AllowPad()
+    {
+        _settings.Update(s => s with { PcInputEnabled = true });
+        Follow();
+    }
+
+    [RelayCommand]
+    private Task StopPadAsync() => _pad.StopPlayingAsync();
+
     [RelayCommand]
     private Task StopWatchingAsync() => _screen.StopShowingAsync();
 
     [RelayCommand]
     private Task GoAsync() => _pointer.GoAsync();
+
+    private async Task<string> SetUpAsync(Func<Task<SetupResult>> work, string done)
+    {
+        SettingUp = true;
+
+        try
+        {
+            var result = await work();
+            return result == SetupResult.NotApproved ? string.Empty : _localization.GetString(result == SetupResult.Done ? done : $"Setup_{result}");
+        }
+        finally
+        {
+            SettingUp = false;
+            Follow();
+        }
+    }
+
+    private async Task SwitchMicAsync(bool on)
+    {
+        if (on)
+        {
+            await _microphone.ListenAsync();
+        }
+        else
+        {
+            await _microphone.StopListeningAsync();
+        }
+
+        _dispatcher.Post(Follow);
+    }
 
     private async Task SwitchAsync(bool on, Func<Task<bool>> start)
     {
@@ -276,6 +415,19 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
             CanGo = CanPoint && settings.PhoneSide != PhoneSide.None && !_pointer.Active;
             PointHint = Hint(CanPoint, onIphone: false, _localization.GetString("Control_PointHint"));
 
+            CanMic = _microphone.Available;
+            Mic = _microphone.Active;
+            NeedsCable = _microphone.Cable is null;
+            MicHint = Hint(CanMic, onIphone: true, MicText());
+            OwnScreenHint = _localization.GetString(!_extra.IsInstalled ? "Control_OwnScreenOff" : _screen.ViewerHasOwnScreen ? "Control_OwnScreenOn" : settings.PcScreenOnPhone ? "Control_OwnScreenReady" : "Control_OwnScreenNotAllowed");
+            OwnScreenAction = _localization.GetString(_extra.IsInstalled ? "Control_OwnScreenRemove" : "Control_OwnScreenSetUp");
+            PadPlays = _pad.Mode != PadMode.Unspecified;
+            PadForbidden = !settings.PcInputEnabled;
+            PadHint = _localization.GetString(PadPlays ? _pad.Mode == PadMode.Controller ? "Control_PadIsController" : "Control_PadIsKeys" : settings.PcInputEnabled ? "Control_PadReady" : "Control_PadNotAllowed");
+            NeedsPadDriver = !PadService.HasDriver;
+            PadHow = settings.PadAsKeys || NeedsPadDriver ? 1 : 0;
+            PadHowHint = _localization.GetString(NeedsPadDriver ? "Control_PadNeedsDriver" : settings.PadAsKeys ? "Control_PadHowKeys" : "Control_PadHowController");
+
             if (!_settle.IsRunning)
             {
                 FollowPhone(iphone);
@@ -291,6 +443,17 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
             (true, _, _) or (_, false, _) => text,
             (_, _, DevicePlatform.Ios) when !onIphone => _localization.GetString("Control_NotOnIphone"),
             _ => _localization.GetString("Control_OldPhoneApp"),
+        };
+
+        string MicText() => _microphone switch
+        {
+            { Active: true, Cable: null } => _localization.GetString("Control_MicNoCable"),
+            { Running: true, Muted: true } => _localization.GetString("Control_MicMuted"),
+            { Running: true, Cable: { } cable } => _localization.Format("Control_MicOn", cable.Microphone.Name),
+            { Active: true } => _localization.GetString("Control_MicWaits"),
+            { Failed: true } => _localization.GetString("Control_MicFailed"),
+            { Cable: null } => _localization.GetString("Control_MicNeedsCable"),
+            _ => _localization.GetString("Control_MicHint"),
         };
 
         string SoundText(bool mine, string text) => mine && _sound.Running ? _localization.GetString("Control_SoundPlays")

@@ -64,7 +64,8 @@ sends nothing anywhere else.
 ### Internet use
 
 Fenpo for Windows uses the internet only to download app icons for phone notifications from Apple's public App Store
-lookup service; the request contains the app's identifier, nothing about you. Fenpo for iPhone does not use the
+lookup service; the request contains the app's identifier, nothing about you. When you ask it to install the driver of the
+game controller or of the second screen, it downloads that file from its publisher on GitHub. Fenpo for iPhone does not use the
 internet at all. When you speak instead of typing on an Android phone, the speech app of your phone turns it into text;
 whether that app uses the internet is up to its own settings. Fenpo has no analytics, advertising or tracking.
 
@@ -138,7 +139,8 @@ yere göndermez.
 ### İnternet kullanımı
 
 Fenpo for Windows interneti yalnızca telefon bildirimlerindeki uygulama simgelerini Apple'ın herkese açık App Store
-arama servisinden indirmek için kullanır; istekte uygulamanın kimliği vardır, seninle ilgili bir şey yoktur. Fenpo for
+arama servisinden indirmek için kullanır; istekte uygulamanın kimliği vardır, seninle ilgili bir şey yoktur. Oyun kolunun ya da ikinci ekranın
+sürücüsünü kurmasını istediğinde o dosyayı yayıncısının GitHub sayfasından indirir. Fenpo for
 iPhone interneti hiç kullanmaz. Android telefonda yazmak yerine konuştuğunda sesini yazıya telefonunun konuşma
 uygulaması çevirir; interneti kullanıp kullanmadığı o uygulamanın kendi ayarlarına bağlıdır. Fenpo'da analiz, reklam ya da takip yoktur.
 

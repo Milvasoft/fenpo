@@ -102,6 +102,14 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W92 | Ayarlar › Cihaz, iki Android telefon | İkinciyi eşleştir; **Bu telefonu kullan** ile ilkine dön | Kullanılan telefonun adı, pili, bildirimleri gelir; öteki eşleşik kalır | — |
 | W93 | İki Android telefon | Kullanılmayandan dosya paylaş | Dosya gelir | — |
 | W94 | Dosyalar › raptiye düğmesi | Kutuyu aç, sürükleyip yerini değiştir, Dosya Gezgini'nden üstüne dosya bırak, Fenpo'yu yeniden aç | Kutu her pencerenin üstünde, dosya telefona gider, kutu bırakıldığı yerde açılır; üstündeki çarpı kapatır | — |
+| W95 | Aramalar › Aramalar bilgisayara gelsin (GitHub paketi, Bluetooth ile eşleşik iPhone ya da Android) | Aç, telefonu başka birinden arat, adadan yanıtla | Kart "Hazır" der; ses bilgisayarın hoparlöründen gelir, bilgisayarın mikrofonu gider; adada süre, mikrofon ve bitirme | — |
+| W96 | Aramalar, arama sürerken | Mikrofonu kapat/aç, Telefona al, Bilgisayara al, Tuşlar, Bitir | Her biri hemen etki eder, tuşlar karşıda duyulur | — |
+| W97 | Aramalar › numara çevir, kart "Hazır" iken | Bir numarayı ara | Telefon sormadan arar, ses bilgisayarda | — |
+| W98 | Kontrol › Oyun kolu, sürücü yok | Telefonda oyun kolunu aç, bir oyunda dene | Düğmeler tuşlara basar, sağ çubuk fareyi oynatır; "Tuşları ayarla" ile değişen tuş sonraki açılışta geçerli | — |
+| W99 | Kontrol › Sürücüyü kur | Onayla, Windows'un sorusuna Evet de, telefonda oyun kolunu yeniden aç | Oyun Xbox kolu görür, titreşim telefona gelir; telefonun Wi‑Fi'si kapanınca hiçbir tuş basılı kalmaz | — |
+| W100 | Kontrol › Telefonu mikrofon yap, VB-Cable kurulu | Aç, telefonda izin ver, ses kaydedicide "CABLE Output" seç | Telefona konuşulan bilgisayarda duyulur; telefonda sessize alınca kart söyler | — |
+| W101 | Kontrol › Telefonu ikinci ekran yap | Kur, telefonda ikinci ekranı seç, bir pencereyi sağ kenardan oraya sürükle | Telefon kendi ekranını siyah kenar olmadan gösterir; bitirince ekran gider, pencereler öteki ekrana döner | — |
+| W102 | İkinci ekran açıkken | Fenpo'yu Görev Yöneticisi'nden sonlandır, yeniden aç; sonra **Kaldır** | Açılışta ekran kaldırılır; Kaldır'dan sonra Aygıt Yöneticisi'nde ve `C:\VirtualDisplayDriver`'da iz kalmaz | — |
 
 ## Aramalar
 
