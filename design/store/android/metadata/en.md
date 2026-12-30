@@ -36,11 +36,14 @@ Camera and screen
 • See your phone's screen on the PC and use it with the PC's mouse and keyboard.
 • See your PC's screen on the phone and use it with your finger.
 • Hear your PC on the phone, and your phone on the PC.
+• Make the phone a second screen of your PC.
+• Use the phone as your PC's microphone in calls. It listens only while you turn it on.
 
 Control from the PC uses Android's AccessibilityService API. Only while you share your screen with your PC, or move the PC's mouse over the edge of its screen to the phone, Fenpo performs on the phone the taps, swipes and typing you make on the PC. It does not read the screen for any other purpose and sends nothing anywhere but your own PC. You turn it on yourself, after Fenpo explains it, in Settings › Control from the PC, and you can turn it off there at any time.
 
 Remote
 • The phone becomes the PC's touchpad and keyboard.
+• Play your PC's games with a controller on the phone.
 • Presentation remote: next, previous, black screen and a laser pointer.
 • Control the music playing on your PC and its volume.
 

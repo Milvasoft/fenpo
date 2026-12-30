@@ -74,7 +74,7 @@ internal class DataStoreInstallRecord
 
         private companion object {
             /** Goes up by one whenever WhatsNewScreen gets new texts. */
-            const val NEWS_EDITION = 2
+            const val NEWS_EDITION = 3
 
             val NEWS_READ = intPreferencesKey("news_read")
             val FIRST_VERSION = stringPreferencesKey("first_version")

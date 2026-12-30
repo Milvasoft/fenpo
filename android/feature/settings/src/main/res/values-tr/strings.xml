@@ -166,6 +166,12 @@
     <string name="pcs_use_this">%1$s bilgisayarını kullan</string>
     <string name="pcs_forget_this">%1$s bilgisayarını unut</string>
     <string name="pcs_forget_text">Fenpo bu bilgisayara bağlanmayı bırakır. Diğer bilgisayarların kalır.\n\nSonra iki tarafta da tamamla:\n• PC’de Fenpo’nun ayarlarını aç ve bu telefon için Eşleşmeyi kaldır’ı seç.\n• Bu telefonda Android’in Bluetooth ayarlarını aç ve %1$s cihazını orada da unut.\n\nYeniden bağlanmak için PC’deki kodu okut.</string>
+    <string name="news_pad">Oyun kolu</string>
+    <string name="news_pad_text">PC’deki oyunları telefonla oyna. PC’n sunuyorsa PC sekmesinde.</string>
+    <string name="news_mic">Telefon mikrofon olsun</string>
+    <string name="news_mic_text">PC’de telefonla konuş, telefonun ekranı kapalıyken de. PC sekmesinden aç.</string>
+    <string name="news_extra">İkinci ekran</string>
+    <string name="news_extra_text">Telefonun, PC’nin bir ekranı daha olur. PC’n sunuyorsa PC sekmesinde.</string>
     <string name="news_screen">PC’nin ekranı burada</string>
     <string name="news_screen_text">PC’nin ekranını telefonda gör, parmağınla kullan. PC sekmesinde.</string>
     <string name="news_sound">Ses iki yönde</string>

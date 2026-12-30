@@ -151,7 +151,7 @@ yazılmaması ve SMS satırı.
 | 4.1 | SMS izinleri (`READ_SMS`, `RECEIVE_SMS`, `SEND_SMS`) | MAP'i olmayan telefonlarda SMS'leri PC'de okumak ve yanıtlamak (`messages.proto`). | Varsayılan SMS uygulaması olmayanlar için yalnızca istisnayla; "Cihazlar arası SMS ve arama eşitleme" istisnası bu izinlerin hepsini kapsıyor. İzin Beyan Formu ve video gerekiyor; "başka yol yoksa" şartı var. | İlk sürüm SMS'le gidiyor: beyan §4.7'de. Gerekçe: bazı Android telefonları Bluetooth MAP'i hiç sunmuyor ya da mesaj göndermeden sunuyor (Fenpo bunu kendi telefonlarımızda görmedi; S10+ MAP'i destekliyor); o telefonlarda SMS'i PC'ye taşımanın başka yolu yok. Fenpo varsayılan SMS uygulaması olmaz; mesajlar yalnızca kullanıcının eşleştirdiği PC'ye, şifreli gider. Reddedilirse izinleri `tools:node="remove"` ile çıkar; özellik kendiliğinden kapanır. |
 | 4.2 | Erişilebilirlik hizmeti ("Fenpo: PC'den kontrol") | `isAccessibilityTool="false"`; ekran paylaşılırken **ve PC'nin faresi ekranın kenarından telefona geçirildiğinde** PC'nin dokunma, kaydırma ve yazma girdisini telefonda uygular; ikincisinde bir imleç çizer. | Erişilebilirlik API beyanı (Play Console, App content), **uygulama içinde göze çarpan açıklama ve onay** (kullanıcı ayarlara gitmeden önce), gizlilik politikasında anlatım, beyan videosu. | Açıklama ve onay ekranı bu dalda eklendi (`MirrorControlDisclosureActivity`). Beyan metni §4.7'de; Aralık 2026'da genişledi, **beyan ve video yenilenmeli** (video fareyi telefona geçirmeyi de göstermeli). Açıklama bu yüzden herkese bir kez daha gösterilir. Gizlilik politikasına eklenmesi gerekiyor (§6). |
 | 4.3 | Fotoğraf ve video (`READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_MEDIA_VISUAL_USER_SELECTED`) | PC'den fotoğraf arşivine göz atmak ve yeni ekran görüntülerini kendiliğinden göndermek. İkisi de seçiciyle yapılamaz. | Beyan formu: sistem fotoğraf seçicisinin neden yetmediği. İzni vermeyen için çalışan bir yol. | Beyan: "PC'den telefonun tüm fotoğraf arşivine göz atılıyor ve yeni ekran görüntüleri arka planda PC'ye gönderiliyor; seçici, kullanıcı telefonun başında değilken çalışamaz." İzin verilmezse PC "erişim yok" der, ekran görüntüsü anahtarı kapalı kalır; Android 14+ kısmi izin `LIMITED` olarak destekleniyor. |
-| 4.4 | Ön plan servisleri | `connectedDevice` (bağlantı), `mediaProjection` (ekran; telefonun sesi), `mediaPlayback` (PC'nin sesi telefonda), `camera` (web kamerası; telefonun mikrofonu Buğra'nın kararıyla kaldırıldı). | Play Console > App content > Foreground service permissions: her tür için açıklama ve kısa video. | Açıklamalar §4.7'de. Videolar: eşleşmiş telefonla PC'ye dosya gönderimi (connectedDevice), PC'den ekran yansıtma ve telefonun sesi (mediaProjection), PC'nin sesini ekran kapalıyken dinleme (mediaPlayback), PC'de web kamerası (camera). |
+| 4.4 | Ön plan servisleri | `connectedDevice` (bağlantı), `mediaProjection` (ekran; telefonun sesi), `mediaPlayback` (PC'nin sesi telefonda), `camera` (web kamerası; kameranın kendi sesi Buğra'nın kararıyla kaldırıldı), `microphone` (telefon PC'nin mikrofonu; ayrı özellik, Aralık 2026). | Play Console > App content > Foreground service permissions: her tür için açıklama ve kısa video. | Açıklamalar §4.7'de. Videolar: eşleşmiş telefonla PC'ye dosya gönderimi (connectedDevice), PC'den ekran yansıtma ve telefonun sesi (mediaProjection), PC'nin sesini ekran kapalıyken dinleme (mediaPlayback), PC'de web kamerası (camera), telefonun mikrofonunu PC sekmesinden açıp PC'deki bir görüşmede kullanma (microphone). |
 | 4.5 | Bildirim erişimi (`NotificationListenerService`) | Bildirimleri seçilen uygulamalar için PC'ye aynalamak. | Özel bir beyan yok; Kullanıcı Verisi politikası gereği açık bilgi ve gizlilik politikasında anlatım. | İzinler ekranında açıklaması var; gizlilik politikası anlatıyor. |
 | 4.6 | Diğer | targetSdk 37 (Play şartı 36+), `QUERY_ALL_PACKAGES` yok (yalnızca başlatıcı uygulamaları için `<queries>`), `BLUETOOTH_SCAN` `neverForLocation` ile (konum için kullanılmıyor), konum izni yok, `USE_FULL_SCREEN_INTENT` yok. `WRITE_SETTINGS` (parlaklık) ve `ACCESS_NOTIFICATION_POLICY` (sessiz) isteğe bağlı, Ayarlar'daki kendi sayfasından açılır; ikisi için Play'de ayrı bir beyan formu bilinmiyor, göndermeden önce Play Console'da bakılmalı. | — | Uygun. |
 
@@ -185,6 +185,15 @@ is off; a notification with a stop button shows while it plays.
 **camera (EN):** Uses the phone as the paired PC's webcam; started
 by the user with a tap on the phone, with a visible notification while it runs.
 
+**microphone (EN):** Uses the phone as the paired PC's microphone, for calls and recordings on the PC. The user turns it on
+in Fenpo on the phone, or taps the notification that shows when the PC asks for it. It goes on with the screen off, because
+the phone usually lies beside the PC; a notification with Mute and Stop stays for as long as it listens. The sound goes only
+to the user's own PC, encrypted, and is not recorded.
+
+**RECORD_AUDIO:** used only for two things the user starts: the phone's own sound together with the shared screen or alone
+(Android asks for this permission for playback capture; the microphone is not opened), and the phone as the PC's microphone.
+Before Android's question the second one says in the app what is sent and where.
+
 ## 5. Data safety
 
 Fenpo'nun sunucusu yok. Play'in tanımına göre "toplama", verinin cihazdan ayrılması; ama **uçtan uca şifreli**, yani
@@ -194,7 +203,7 @@ eşleştirdiği PC'ye gidiyor; ağda sertifikası sabitlenmiş TLS 1.3, Bluetoot
 | Soru | Yanıt |
 |---|---|
 | Uygulama kullanıcı verisi topluyor ya da paylaşıyor mu? | **Hayır** |
-| Notlar, PC'nin ekranı ve sesi, telefonun sesi (Aralık 2026) | Yanıtları değiştirmez: hepsi yalnızca kullanıcının kendi PC'si ile telefonu arasında, aynı şifreli bağlantıda. |
+| Notlar, PC'nin ekranı ve sesi, telefonun sesi ve mikrofonu, oyun kolu, ikinci ekran (Aralık 2026) | Yanıtları değiştirmez: hepsi yalnızca kullanıcının kendi PC'si ile telefonu arasında, aynı şifreli bağlantıda. |
 | Veriler aktarım sırasında şifreleniyor mu? | Evet (soru "toplanmıyor" yanıtında gelmese de gizlilik politikasında yazıyor) |
 | Kullanıcılar veri silmeyi isteyebilir mi? | Uygulanmaz: veri toplanmıyor. Uygulamayı kaldırmak ya da eşleşmeyi silmek telefondaki her şeyi siler. |
 | Gizlilik politikası | https://fenpo.milvasoft.com/privacy |
@@ -217,6 +226,8 @@ Windows'a bildirildi; politika `main`'de duruyor:
   paylaşımı" açıkken aynı şifreli bağlantı kablodan geçer.
 - **Kendine notlar** telefonda uygulamanın kendi alanında durur ve yalnızca eşleşmiş, o sırada kullanılan PC'ye gider.
 - **PC'nin ekranı ve sesi** telefonda yalnızca gösterilir ve çalınır, kaydedilmez.
+- **Mikrofon:** yalnızca kullanıcı açınca dinler, dinlediği sürece bildirimi durur. Ses kaydedilmeden, şifreli olarak yalnızca
+  o sırada kullanılan PC'ye gider. İzin yalnızca bunun ve telefonun kendi sesini PC'de çalmanın içindir.
 - **Birden fazla PC:** veriler yalnızca o sırada kullanılan PC'ye gider.
 
 ## 7. Gelecekte ücretli özellikler için hazırlık

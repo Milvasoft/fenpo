@@ -36,11 +36,14 @@ Kamera ve ekran
 • Telefonunun ekranını PC'de gör ve PC'nin faresi ve klavyesiyle kullan.
 • PC'nin ekranını telefonunda gör ve parmağınla kullan.
 • PC'nin sesini telefonunda, telefonunun sesini PC'de dinle.
+• Telefonunu PC'nin ikinci ekranı yap.
+• Telefonunu görüşmelerde PC'nin mikrofonu olarak kullan. Yalnızca sen açınca dinler.
 
 PC'den kontrol, Android'in AccessibilityService API'sini kullanır. Yalnızca ekranını PC'nle paylaşırken ya da PC'nin faresini ekranın kenarından telefona geçirdiğinde, PC'de yaptığın dokunma, kaydırma ve yazmaları Fenpo telefonda uygular. Ekranı başka hiçbir amaçla okumaz ve kendi PC'n dışında hiçbir yere bir şey göndermez. Fenpo açıkladıktan sonra Ayarlar › PC'den kontrol bölümünden kendin açarsın ve istediğin zaman oradan kapatabilirsin.
 
 Kumanda
 • Telefonun PC'nin dokunmatik yüzeyi ve klavyesi olur.
+• PC'deki oyunları telefonundaki oyun koluyla oyna.
 • Sunum kumandası: sonraki, önceki, siyah ekran ve lazer işaretçi.
 • PC'de çalan müziği telefondan yönet, sesi aç kıs.
 

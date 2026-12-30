@@ -168,6 +168,12 @@
     <string name="pcs_use_this">Use %1$s</string>
     <string name="pcs_forget_this">Forget %1$s</string>
     <string name="pcs_forget_text">Fenpo stops connecting to this PC. Your other PCs stay.\n\nThen finish on both sides:\n• On the PC, open Fenpo’s settings and choose Remove pairing for this phone.\n• On this phone, open Android’s Bluetooth settings and forget %1$s there too.\n\nTo connect again, scan the code on the PC.</string>
+    <string name="news_pad">A game controller</string>
+    <string name="news_pad_text">Play the PC’s games with the phone. It is in the PC tab when your PC offers it.</string>
+    <string name="news_mic">The phone as a microphone</string>
+    <string name="news_mic_text">Speak on your PC through the phone, also with its screen off. Turn it on in the PC tab.</string>
+    <string name="news_extra">A second screen</string>
+    <string name="news_extra_text">The phone becomes one more screen of your PC. It is in the PC tab when your PC offers it.</string>
     <string name="news_screen">Your PC’s screen here</string>
     <string name="news_screen_text">See the PC’s screen on the phone and use it with your finger. It is in the PC tab.</string>
     <string name="news_sound">Sound both ways</string>

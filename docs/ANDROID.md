@@ -211,7 +211,7 @@ android/
 │   ├── security/               Keystore kimliği, KeyManager, sabitleyen TrustManager, AES-GCM
 │   ├── ble/                    GATT istemcisi, bağ, MTU, yeniden bağlanma
 │   ├── connection/             CDM, connectedDevice servisi; BLE + TLS bağlantılarını yönetir; özellikler `PcFeature` ile takılır
-│   ├── media/                  (Aşama D'de eklendi) H.264 kodlayıcı ve çözücü, ses yakalama ve çalma, görüntü bağlantısı
+│   ├── media/                  (Aşama D'de eklendi) H.264 kodlayıcı ve çözücü, ses yakalama ve çalma, telefonun mikrofonu, görüntü bağlantısı
 │   ├── data/                   DataStore: ayarlar (tema, dil, özellikler), eşleşmiş PC'ler ve kullanılan PC
 │   ├── designsystem/           FenpoTheme, renk rolleri, ortak bileşenler
 │   └── testing/                sahteler, test dispatcher'ları, fixture yükleyici
@@ -222,7 +222,7 @@ android/
     ├── settings/               ayarlar, dil, bildirim gönderen uygulamalar
     ├── camera/                 (Aşama D'de eklendi) kamera ekranı, kamera servisi
     ├── mirror/                 (Aşama D'de eklendi) ekran yansıtma, telefonun sesi, PC'den kontrol (erişilebilirlik servisi)
-    ├── remote/                 dokunmatik yüzey, klavye, sunum kumandası, PC'nin ekranı
+    ├── remote/                 dokunmatik yüzey, klavye, sunum kumandası, oyun kolu, PC'nin ekranı ve ikinci ekran
     └── notes/                  (Aralık 2026) kendine notlar, metin paylaşımından not
 ```
 
@@ -419,6 +419,23 @@ Kod, birim testleri ve ekran görüntüleri var; hiçbiri cihazda denenmedi. Win
 | C71 | İki PC varken kullanılanı unut, yeniden ekle, sonra kullanılmayanı unut (Android 12 ve 13+) | İlkinde öbür PC ile sürer; ikincisinde bağlantı kesilmez. Kalan PC’nin Android’deki ilişkisi durur, uzaklaşıp gelince yine bağlanır |
 | C72 | Dosya seçicide A’nın bir belgesini açık tut, B’ye geç, belgeyi kaydet | Belge B’ye gitmez; seçici B’nin klasörlerini gösterir |
 | C73 | PC’de bir klasörü telefonun bir klasörüyle eşitle; dosyayı iki tarafta sırayla değiştir (dahili depo ve SD kart) | Yeni dosya aynı adla gelir, “.fenpo-old” dosyası kalmaz |
+| C74 | PC sekmesinden Oyun kolu’nu aç; oyunda iki çubuk, tetik ve düğmelere aynı anda bas (en az beş parmak) | Hepsi aynı anda çalışır, parmak kalkınca hiçbir düğme basılı kalmaz |
+| C75 | Oyun kolu, kamera deliği olan küçük telefonda ve tablette; hareketle gezinme açık | Düğmeler deliğin altında kalmaz, başparmakla hepsine yetişilir; kenardan basınca oyundan çıkmaz |
+| C76 | Çubuğa kısa dokunup hemen yeniden bas; L3 ve R3’e bas | İkisi de çubuğa basmak sayılır |
+| C77 | Oyun titreşim göndersin; titreşimi PC durdurmadan bağlantıyı kes | Telefon oyunla titrer, bağlantı gidince en geç iki saniyede durur |
+| C78 | Oyun kolu açıkken Wi‑Fi’yi kapatıp aç; PC’den kapat; başka uygulamaya geçip dön | Koptuğunu söyler ve kendiliğinden yeniden açılır; PC kapatınca “yeniden aç” ister; çıkınca PC’de basılı tuş kalmaz |
+| C79 | Telefona Bluetooth’lu ve USB’li bir oyun kolu bağla, sonra çıkar | Onun düğmeleri PC’ye gider, ekrandakiler soluklaşır; çıkarınca geri gelir. B düğmesi sayfayı kapatmaz |
+| C80 | PC’de sanal kol yokken aç | “Klavye ve fare tuşları” yazar ve kısa açıklama çıkar; “Tamam” deyince gider |
+| C81 | Telefonun mikrofonunu PC sekmesinden aç, izin ver, konuş; sonra ekranı kapat ve on dakika bekle | PC’deki uygulama duyar, ses ekran kapalıyken de kesilmez; seviye çizgisi sesle oynar |
+| C82 | Fenpo arkadayken PC’den başlat: bildirime dokun, kaydırıp at, hiç dokunma; bildirimler kapalıyken dene | Dokununca başlar; atınca ve bir dakika sonra PC “durdu” der; bildirim kapalıysa “olmadı” der |
+| C83 | Mikrofon iznini iki kez reddet, sonra yeniden dokun | Satır izin gerektiğini söyler, Android’in uygulama ayarı açılır |
+| C84 | Mikrofon açıkken telefonla ve WhatsApp’tan arama al, görüş, kapat | Görüşme boyunca PC sessizlik alır, bitince mikrofon sürer; arama bozulmaz |
+| C85 | Bildirimden ve kilit ekranından sesi kapat, aç, durdur; PC’yi kapat | Hepsi hemen etki eder; PC gidince mikrofon ve Android’in yeşil noktası kapanır |
+| C86 | “Ham ses”i aç, müzik çal; PC’nin sesi telefonda çalarken mikrofonu kullan | Müzik boğulmaz; normal kipte PC’nin sesi geri dönmez |
+| C87 | İkinci ekranı aç, bir pencereyi oraya taşı; telefonu dik ve yan tut | Görüntü çubuksuz bütün ekranı doldurur; çevirince yarım saniyede yeni biçimi alır |
+| C88 | İkinci ekrandan “PC’nin ekranı”na geç, geri dön, sayfadan çık | Çıkınca Windows’taki ek ekran kaybolur, pencereler geri gelir |
+| C89 | PC’de ekran sürücüsü yokken ve ekran açıkken sürücü kaldırılınca | Seçenek görünmez; açılamazsa bunu söyler ve PC’nin kendi ekranını önerir |
+| C90 | PC’de telefonun doluluğuna bak, Ayarlar › Depolama ile karşılaştır; 1 GB’lık dosya gönder | Toplam, telefonun kutusundaki boyuttur; boş yer bir dakika içinde güncellenir |
 
 ### Sonuçlar (16 Ekim, Galaxy S10+ SM-G975F, Android 12 / API 31, One UI; PC'de S4 PeripheralSpike, MediaTek adaptör)
 
@@ -536,6 +553,8 @@ Yeni kütüphane yok. Yeni izinler:
 | `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `WAKE_LOCK` | PC'nin sesini ekran kapalıyken de çalmak | Sorulmaz |
 | `WRITE_SETTINGS` | Parlaklığı PC'den ayarlamak | Ayarlar > PC'den parlaklık ve ses, isteğe bağlı |
 | `ACCESS_NOTIFICATION_POLICY` | Telefonu PC'den sessize almak | Aynı sayfa, isteğe bağlı |
+| `RECORD_AUDIO` (vardı), `FOREGROUND_SERVICE_MICROPHONE` | Telefonu PC’nin mikrofonu yapmak | Mikrofon ilk açılınca, Fenpo ne için olduğunu söyledikten sonra |
+| `VIBRATE` (vardı) | Oyunun titreşimi | Sorulmaz |
 
 Kararlar:
 
@@ -573,5 +592,9 @@ Kararlar:
 | PC’nin durumu (işlemci, bellek, sürücüler, pil) | PC sekmesinin sonunda, yalnız sekme ekrandayken; sekmeden çıkınca ya da ekran kapanınca PC’ye “dur” denir. 8 saniye haber gelmezse kart kaybolur, eski sayı gösterilmez. GB 1024 tabanlı: Windows’un Dosya Gezgini ile aynı sayı görünsün |
 | PC komutları bir pano | Liste yerine renkli düğmeler, bir telefonda yan yana üç; sıra, simge ve renk PC’den. PC renk seçmediyse komutun kimliğinden hesaplanır, böylece liste değişince renk değişmez. Bilinmeyen simge yerine “oynat” |
 | Birden fazla PC | Bir telefon birden fazla PC ile eşleşir, aynı anda yalnız biri kullanılır. PLAN’daki 1. açık konunun bu yarısının bu daldaki yanıtı; **ürün sahibinin onayını bekler.** Protokol değişmedi: bırakılan PC yalnız telefonun gittiğini görür. Her PC’nin listede bir numarası var; ilk PC’nin (0) kayıtları eski adlarında durur, bu yüzden eski eşleşme taşınmaz ve kaybolamaz, sonrakiler aynı adları `_1`, `_2` ekiyle kullanır. PC değiştirmek (`ConnectionStarter.changePc`) önce görüntüyü, sesi ve aktarımları bitirir, duyulmamış iptalleri, bekleyen panoyu ve PC’nin klasörlerinden kalanları siler, sonra bağlanır; süren aktarım varsa önce sorar. Duraklatılmış aktarımlar da biter (iPhone’da kendi PC’sini bekler). Fotoğraf yedekleme her PC için ayrıdır; notlar tek listedir ve hangi PC kullanılıyorsa onunla eşitlenir. Aktarım geçmişi, bildirim kuralları, hotspot ve PC’ye açılan telefon klasörleri ortaktır: PC’ye açılan klasörü eşleşmiş her PC kullanıldığı sırada görür. Dosya seçicideki belge kimliği PC’nin numarasını taşır, başka uygulamada açık kalan bir belge öbür PC’ye yazılmaz. Tek PC ile ekranlar aynı kalır. Bir PC’ye birden fazla telefon açık konu olarak durur |
+| Oyun kolu | PC sekmesinde “PC’den iste” kartında, yalnız PC `CAPABILITY_PAD` sunarken. Kendi tam ekran sayfası, yan ve hep koyu. Bütün parmakları tek yüzey izler (`PadTouches`); çubuk parmağın değdiği yerde başlar, ölü bölge %12. Çubuğa basmak iki yoldan: L3/R3 düğmesi ya da çubuğa dokunup hemen yeniden basmak. Ekrandaki tetikler ya basılıdır ya değildir, ara değer yalnız gerçek koldan gelir. Saniyede en çok 120 durum gider, en yenisi kazanır, basılı tutulan 0,9 saniyede bir yinelenir (`PadLink`). Yalnız Wi‑Fi’den: PC, Wi‑Fi gidince kolu haber vermeden kapatır. Telefona bağlı gerçek kolun düğmeleri de PC’ye gider. Titreşim, PC durdurmasa da 2 saniyede biter. Durum metni kısa: “Oyun kolu” ya da “Klavye ve fare tuşları”. |
+| Telefonun mikrofonu PC’de | Buğra’nın kararıyla kaldırılan web kamerası sesinden **ayrı** bir özellik: kendi satırı, kendi izni ve kendi bildirimi var; kamerayla birlikte kendiliğinden açılmaz. `microphone` ön plan servisi; Android bunu yalnız ekrandan başlattığı için Fenpo arkadayken PC’nin isteği bildirim olur (60 saniye). Android sormadan önce Fenpo ne yaptığını yazar. Sesi kapalıyken ve görüşme sırasında mikrofon gerçekten kapanır, PC’ye sessizlik gider; böylece PC’deki uygulama kopmaz. PC’ye görüşme de “sesi kapalı” olarak bildirilir, protokolde ayrı bir hâli yok. Normalde `VOICE_COMMUNICATION`, yankı ve gürültü engelleme; “Ham ses”te telefonun en sade kaynağı. Ses odağı istenmez, yoksa PC’nin telefonda çalan sesi dururdu. PC yeteneklerinde mikrofonu saymadığı için satır, Aralık 2026 özelliklerini bilen (`CAPABILITY_NOTES`) ve Wi‑Fi’den bağlı PC’de görünür. |
+| Telefon ikinci ekran | PC’nin ekranıyla aynı sayfa: üstteki seçimden ya da PC sekmesindeki kendi satırından. PC’den, telefonun o an tutulduğu biçimde bir ekran istenir (uzun kenar en çok 1920, çift sayı). Sayfa bu kipte telefonla döner; boyut yarım saniye durunca yeniden istenir. PC ölçüyü kendi listesinden seçtiği için %8’e kadar fark esnetilerek kapatılır, görüntü kenardan kenara çizilir. Klavye açılınca ekran yeniden istenmez. Açılamazsa PC’nin kendi ekranı önerilir. |
+| Telefonun doluluğu | Telefonun satıldığı boyut (`StorageStatsManager`, izin istemez) ve kullanıcının doldurabileceği yer. Android bunun için haber vermez; bağlıyken dakikada bir bakılır, en az 100 MB değişince PC’ye gider. |
 
 Erişilebilirlik açıklaması ilk açılışta kaldı: Play'in güncel kuralı doğrulanamadı.
