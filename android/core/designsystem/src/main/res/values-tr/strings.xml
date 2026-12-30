@@ -20,4 +20,5 @@
     <string name="pc_change_text">Diğer bilgisayarla süren bir aktarım var. Aktarım durur.</string>
     <string name="pc_change_confirm">Durdur ve geç</string>
     <string name="pc_change_cancel">İptal</string>
+    <string name="pane_nothing_chosen">Soldan seçtiğin burada açılır</string>
 </resources>

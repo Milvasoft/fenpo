@@ -37,6 +37,7 @@ import com.fenpo.android.core.designsystem.component.RowDivider
 import com.fenpo.android.core.designsystem.component.SectionLabel
 import com.fenpo.android.core.designsystem.component.animateSize
 import com.fenpo.android.core.designsystem.component.appear
+import com.fenpo.android.core.designsystem.component.rememberOpenRow
 import com.fenpo.android.core.designsystem.format.relativeTime
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import java.time.Instant
@@ -72,6 +73,11 @@ fun TransfersScreen(
     onPause: (String, Boolean) -> Unit = { _, _ -> },
     onOpen: (String) -> Unit = {},
 ) {
+    val row = rememberOpenRow()
+    val open: (String) -> Unit = {
+        row.choose(it)
+        onOpen(it)
+    }
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         FenpoRootTopBar(title = stringResource(R.string.transfers_title))
         if (!state.ready) return@Column
@@ -84,7 +90,7 @@ fun TransfersScreen(
             FenpoCard(modifier = Modifier.appear(0).padding(horizontal = 16.dp).animateSize()) {
                 state.active.forEachIndexed { index, transfer ->
                     if (index > 0) RowDivider()
-                    ActiveRow(transfer, onCancel, onPause, onOpen)
+                    ActiveRow(transfer, onCancel, onPause, open, selected = row.isOpen(transfer.id))
                 }
             }
         }
@@ -93,7 +99,7 @@ fun TransfersScreen(
             FenpoCard(modifier = Modifier.appear(1).padding(horizontal = 16.dp).animateSize()) {
                 state.history.forEachIndexed { index, record ->
                     if (index > 0) RowDivider()
-                    HistoryRow(record, state.now, onOpen)
+                    HistoryRow(record, state.now, open, selected = row.isOpen(record.id))
                 }
             }
         }
@@ -122,6 +128,7 @@ private fun ActiveRow(
     onCancel: (String) -> Unit,
     onPause: (String, Boolean) -> Unit,
     onOpen: (String) -> Unit,
+    selected: Boolean,
 ) {
     Column(modifier = Modifier.clickable { onOpen(transfer.id) }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         FenpoListRow(
@@ -139,6 +146,7 @@ private fun ActiveRow(
                     ),
                     transfer.fileCount,
                 ),
+            selected = selected,
             leading = { TransferBadge(transfer.fileName) },
             trailing = {
                 if (transfer.canPause) {
@@ -177,6 +185,7 @@ private fun HistoryRow(
     record: TransferRecord,
     now: Instant,
     onOpen: (String) -> Unit,
+    selected: Boolean,
 ) {
     val time = relativeTime(record.at, now)
     val supporting =
@@ -201,6 +210,7 @@ private fun HistoryRow(
         title = record.fileName,
         titleLines = 1,
         supporting = withCount(supporting, record.fileCount),
+        selected = selected,
         leading = { TransferBadge(record.fileName) },
         trailing = { Chevron() },
         modifier = Modifier.clickable { onOpen(record.id) },

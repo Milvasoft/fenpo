@@ -22,4 +22,5 @@
     <string name="pc_change_text">C’è un trasferimento in corso con l’altro PC. Verrà interrotto.</string>
     <string name="pc_change_confirm">Interrompi e passa</string>
     <string name="pc_change_cancel">Annulla</string>
+    <string name="pane_nothing_chosen">Ciò che scegli a sinistra si apre qui</string>
 </resources>

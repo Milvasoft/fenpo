@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -108,6 +109,56 @@ fun FenpoBottomBar(
         }
     }
 }
+
+/** The tabs of [FenpoBottomBar] below each other, for the side of a wide window. */
+@Composable
+fun FenpoRail(
+    items: List<BottomBarItem>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = FenpoTheme.extendedColors
+    val highlight = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+    val place by animateFloatAsState(
+        targetValue = selected.toFloat(),
+        animationSpec = spring(HIGHLIGHT_DAMPING, Spring.StiffnessMediumLow),
+        label = "tab",
+    )
+    Surface(
+        modifier = modifier.width(RAIL_WIDTH),
+        shape = RoundedCornerShape(BAR_CORNER),
+        color = colors.card,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, colors.cardBorder),
+        shadowElevation = 10.dp,
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .selectableGroup()
+                    .padding(6.dp)
+                    .drawBehind {
+                        val height = size.height / items.size
+                        drawRoundRect(
+                            color = highlight,
+                            topLeft = Offset(0f, place * height),
+                            size = Size(size.width, height),
+                            cornerRadius = CornerRadius((BAR_CORNER - 6.dp).toPx()),
+                        )
+                    },
+        ) {
+            items.forEachIndexed { index, item ->
+                Tab(item, index == selected, onClick = { onSelect(index) }, Modifier.fillMaxWidth().height(68.dp))
+            }
+        }
+    }
+}
+
+/** What [FenpoRail] and the space around it take from the side of a window. */
+val RailSpace = 104.dp
+
+private val RAIL_WIDTH = 88.dp
 
 @Composable
 private fun Tab(

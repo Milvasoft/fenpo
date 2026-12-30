@@ -47,11 +47,8 @@
     <string name="pc_now_playing">Tocando no PC</string>
     <string name="pc_actions">Pedir ao PC</string>
     <string name="pc_ring">Fazer o PC tocar</string>
-    <string name="pc_ring_summary">Toca um som para achá-lo</string>
     <string name="pc_ringing">Seu PC está tocando</string>
     <string name="pc_lock">Bloquear o PC</string>
-    <string name="pc_lock_summary">Bloqueia a sessão do Windows</string>
-    <string name="pc_clipboard_summary">A área de transferência do celular vai ao PC</string>
     <string name="pc_play">Reproduzir</string>
     <string name="pc_pause">Pausar</string>
     <string name="pc_next">Próximo</string>

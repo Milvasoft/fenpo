@@ -47,11 +47,8 @@
     <string name="pc_now_playing">In riproduzione sul PC</string>
     <string name="pc_actions">Chiedi al PC</string>
     <string name="pc_ring">Fai squillare il PC</string>
-    <string name="pc_ring_summary">Emette un suono per trovarlo</string>
     <string name="pc_ringing">Il PC sta squillando</string>
     <string name="pc_lock">Blocca il PC</string>
-    <string name="pc_lock_summary">Blocca la sessione di Windows</string>
-    <string name="pc_clipboard_summary">Gli appunti del telefono vanno al PC</string>
     <string name="pc_play">Riproduci</string>
     <string name="pc_pause">Metti in pausa</string>
     <string name="pc_next">Successivo</string>

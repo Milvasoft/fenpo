@@ -17,10 +17,18 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -35,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -46,14 +55,22 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.Scene
+import androidx.navigation3.scene.SinglePaneSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import com.fenpo.android.R
 import com.fenpo.android.core.designsystem.component.BottomBarItem
 import com.fenpo.android.core.designsystem.component.FenpoBackdrop
 import com.fenpo.android.core.designsystem.component.FenpoBottomBar
 import com.fenpo.android.core.designsystem.component.FenpoEasing
+import com.fenpo.android.core.designsystem.component.FenpoRail
 import com.fenpo.android.core.designsystem.component.LocalBottomBarSpace
+import com.fenpo.android.core.designsystem.component.PanesFrom
+import com.fenpo.android.core.designsystem.component.RailFrom
+import com.fenpo.android.core.designsystem.component.RailSpace
+import com.fenpo.android.core.designsystem.component.ReadableBox
+import com.fenpo.android.core.designsystem.component.ReadableWidth
 import com.fenpo.android.core.designsystem.component.StaggeredEntrance
+import com.fenpo.android.core.designsystem.component.paneListWidth
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import com.fenpo.android.feature.camera.CameraActivity
 import com.fenpo.android.feature.home.HomeKey
@@ -123,14 +140,26 @@ private val topLevelDestinations =
     )
 
 /**
- * App shell: four tabs under a floating bar and full-screen pushed screens (scanner, permissions). Home is always at the bottom of the back stack, so Back from any tab returns to it.
+ * App shell: four tabs under a floating bar and full-screen pushed screens (scanner, permissions). In a wide window
+ * the tabs are at the side, and Settings and Transfers have what they open beside them. Home is always at the bottom
+ * of the back stack, so Back from any tab returns to it.
  */
 @Composable
 fun FenpoApp(modifier: Modifier = Modifier) {
     val backStack = rememberNavBackStack(HomeKey)
     val context = LocalContext.current
     val current = backStack.lastOrNull()
-    val tab = topLevelDestinations.indexOfFirst { it.key == current }
+    val density = LocalDensity.current
+    val window =
+        with(density) {
+            LocalWindowInfo.current.containerSize.width
+                .toDp()
+        }
+    val rail = window >= RailFrom
+    val panes = window >= PanesFrom
+    // With a detail beside it the list is still the tab that is shown.
+    val list = backStack.getOrNull(backStack.lastIndex - 1).takeIf { panes && it in listKeys && current.isDetail() }
+    val tab = topLevelDestinations.indexOfFirst { it.key == (list ?: current) }
     val pop: () -> Unit = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) }
 
     // Google Play wants the accessibility disclosure in the app's normal flow, not only behind Settings (rejected on
@@ -158,6 +187,9 @@ fun FenpoApp(modifier: Modifier = Modifier) {
         val bit = 1 shl topLevelDestinations.indexOfFirst { it.key == key }
         TabInset(
             barHeight = barHeight,
+            rail = rail,
+            // Home and PC make columns of their own.
+            readable = key in listKeys,
             played = playedTabs and bit != 0,
             onPlay = { playedTabs = playedTabs or bit },
             content = content,
@@ -168,6 +200,10 @@ fun FenpoApp(modifier: Modifier = Modifier) {
             backStack = backStack,
             onBack = pop,
             modifier = Modifier.fillMaxSize(),
+            sceneStrategies =
+                remember(window) {
+                    if (window < PanesFrom) emptyList() else listOf(PanesStrategy(RailSpace + paneListWidth(window)))
+                } + SinglePaneSceneStrategy(),
             transitionSpec = { if (betweenTabs()) fadeThrough() else forward() },
             popTransitionSpec = { if (betweenTabs()) fadeThrough() else back() },
             predictivePopTransitionSpec = { if (betweenTabs()) fadeThrough() else back() },
@@ -191,15 +227,15 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                             )
                         }
                     }
-                    entry<SendPhotosKey> { Inset { SendPhotosRoute(onBack = pop) } }
-                    entry<TransfersKey>(metadata = TAB) {
+                    entry<SendPhotosKey> { Inset(readable = false) { SendPhotosRoute(onBack = pop) } }
+                    entry<TransfersKey>(metadata = TAB + LIST_PANE) {
                         tabInset(TransfersKey) {
                             TransfersRoute(
-                                onOpenTransfer = { backStack.add(TransferDetailKey(it)) },
+                                onOpenTransfer = { backStack.openFrom(TransfersKey, TransferDetailKey(it)) },
                             )
                         }
                     }
-                    entry<TransferDetailKey> { key ->
+                    entry<TransferDetailKey>(metadata = DETAIL_PANE) { key ->
                         Inset { TransferDetailRoute(id = key.id, onBack = pop) }
                     }
                     entry<PcKey>(metadata = TAB) {
@@ -221,23 +257,23 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                     }
                     entry<PcCommandsKey> { Inset { PcCommandsRoute(onBack = pop) } }
                     entry<NotesKey> { Inset { NotesRoute(onBack = pop) } }
-                    entry<TouchpadKey> { Inset { TouchpadRoute(onBack = pop) } }
+                    entry<TouchpadKey> { Inset(readable = false) { TouchpadRoute(onBack = pop) } }
                     entry<PresenterKey> { Inset { PresenterRoute(onBack = pop) } }
-                    entry<SettingsKey>(metadata = TAB) {
+                    entry<SettingsKey>(metadata = TAB + LIST_PANE) {
                         tabInset(SettingsKey) {
                             SettingsRoute(
-                                onOpenPermissions = { backStack.add(PermissionsKey) },
-                                onOpenNotificationApps = { backStack.add(NotificationAppsKey) },
-                                onOpenHomeLayout = { backStack.add(HomeLayoutKey) },
+                                onOpenPermissions = { backStack.openFrom(SettingsKey, PermissionsKey) },
+                                onOpenNotificationApps = { backStack.openFrom(SettingsKey, NotificationAppsKey) },
+                                onOpenHomeLayout = { backStack.openFrom(SettingsKey, HomeLayoutKey) },
                                 onAddPc = { backStack.add(ScannerKey) },
-                                onOpenHotspot = { backStack.add(HotspotKey) },
-                                onOpenPhotoBackup = { backStack.add(PhotoBackupKey) },
-                                onOpenPhoneFolders = { backStack.add(PhoneFoldersKey) },
-                                onOpenReport = { backStack.add(ProblemReportKey) },
-                                onOpenNews = { backStack.add(WhatsNewKey) },
-                                onOpenConnectionWays = { backStack.add(ConnectionWaysKey) },
-                                onOpenFromPc = { backStack.add(FromPcKey) },
-                                onOpenPage = { backStack.add(OpenPageKey) },
+                                onOpenHotspot = { backStack.openFrom(SettingsKey, HotspotKey) },
+                                onOpenPhotoBackup = { backStack.openFrom(SettingsKey, PhotoBackupKey) },
+                                onOpenPhoneFolders = { backStack.openFrom(SettingsKey, PhoneFoldersKey) },
+                                onOpenReport = { backStack.openFrom(SettingsKey, ProblemReportKey) },
+                                onOpenNews = { backStack.openFrom(SettingsKey, WhatsNewKey) },
+                                onOpenConnectionWays = { backStack.openFrom(SettingsKey, ConnectionWaysKey) },
+                                onOpenFromPc = { backStack.openFrom(SettingsKey, FromPcKey) },
+                                onOpenPage = { backStack.openFrom(SettingsKey, OpenPageKey) },
                                 onOpenPcControl = {
                                     context.startActivity(
                                         MirrorControlDisclosureActivity.intent(context),
@@ -246,15 +282,15 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                             )
                         }
                     }
-                    entry<HomeLayoutKey> { Inset { HomeLayoutRoute(onBack = pop) } }
-                    entry<NotificationAppsKey> { Inset { NotificationAppsRoute(onBack = pop) } }
-                    entry<PhoneFoldersKey> { Inset { PhoneFoldersRoute(onBack = pop) } }
-                    entry<PhotoBackupKey> { Inset { PhotoBackupRoute(onBack = pop) } }
-                    entry<ProblemReportKey> { Inset { ProblemReportRoute(onBack = pop) } }
-                    entry<WhatsNewKey> { Inset { WhatsNewRoute(onBack = pop) } }
-                    entry<ConnectionWaysKey> { Inset { ConnectionWaysRoute(onBack = pop) } }
-                    entry<FromPcKey> { Inset { FromPcRoute(onBack = pop) } }
-                    entry<OpenPageKey> {
+                    entry<HomeLayoutKey>(metadata = DETAIL_PANE) { Inset { HomeLayoutRoute(onBack = pop) } }
+                    entry<NotificationAppsKey>(metadata = DETAIL_PANE) { Inset { NotificationAppsRoute(onBack = pop) } }
+                    entry<PhoneFoldersKey>(metadata = DETAIL_PANE) { Inset { PhoneFoldersRoute(onBack = pop) } }
+                    entry<PhotoBackupKey>(metadata = DETAIL_PANE) { Inset { PhotoBackupRoute(onBack = pop) } }
+                    entry<ProblemReportKey>(metadata = DETAIL_PANE) { Inset { ProblemReportRoute(onBack = pop) } }
+                    entry<WhatsNewKey>(metadata = DETAIL_PANE) { Inset { WhatsNewRoute(onBack = pop) } }
+                    entry<ConnectionWaysKey>(metadata = DETAIL_PANE) { Inset { ConnectionWaysRoute(onBack = pop) } }
+                    entry<FromPcKey>(metadata = DETAIL_PANE) { Inset { FromPcRoute(onBack = pop) } }
+                    entry<OpenPageKey>(metadata = DETAIL_PANE) {
                         Inset {
                             OpenPageRoute(
                                 onBack = pop,
@@ -266,7 +302,7 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                             )
                         }
                     }
-                    entry<HotspotKey> { Inset { HotspotRoute(onBack = pop) } }
+                    entry<HotspotKey>(metadata = DETAIL_PANE) { Inset { HotspotRoute(onBack = pop) } }
                     entry<ScannerKey> {
                         ScannerRoute(
                             onBack = pop,
@@ -284,23 +320,25 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                             )
                         }
                     }
-                    entry<PermissionsKey> { Inset { PermissionsRoute(onBack = pop) } }
+                    entry<PermissionsKey>(metadata = DETAIL_PANE) { Inset { PermissionsRoute(onBack = pop) } }
                 },
         )
         // The bar keeps its last highlight while it slides away under a pushed screen.
         var lastTab by remember { mutableIntStateOf(0) }
         SideEffect { if (tab >= 0) lastTab = tab }
+        val items = topLevelDestinations.map { BottomBarItem(it.icon, stringResource(it.label)) }
+        val shown = if (tab >= 0) tab else lastTab
+        val onSelect: (Int) -> Unit = { backStack.selectTab(topLevelDestinations[it].key) }
         AnimatedVisibility(
-            visible = tab >= 0,
+            visible = tab >= 0 && !rail,
             modifier = Modifier.align(Alignment.BottomCenter),
             enter = slideInVertically { it } + fadeIn(),
             exit = slideOutVertically { it } + fadeOut(),
         ) {
-            val density = LocalDensity.current
             FenpoBottomBar(
-                items = topLevelDestinations.map { BottomBarItem(it.icon, stringResource(it.label)) },
-                selected = if (tab >= 0) tab else lastTab,
-                onSelect = { backStack.selectTab(topLevelDestinations[it].key) },
+                items = items,
+                selected = shown,
+                onSelect = onSelect,
                 modifier =
                     Modifier
                         .onSizeChanged { barHeight = with(density) { it.height.toDp() } }
@@ -308,27 +346,77 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                         .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
             )
         }
+        AnimatedVisibility(
+            visible = tab >= 0 && rail,
+            modifier = Modifier.align(Alignment.CenterStart),
+            enter = slideInHorizontally { -it } + fadeIn(),
+            exit = slideOutHorizontally { -it } + fadeOut(),
+        ) {
+            FenpoRail(
+                items = items,
+                selected = shown,
+                onSelect = onSelect,
+                modifier = Modifier.safeDrawingPadding().padding(start = 12.dp),
+            )
+        }
     }
 }
 
-/** Below the status bar; the content passes under the floating bar and ends above it. */
+/** Below the status bar; the content passes under the floating bar and ends above it, or begins beside the rail. */
 @Composable
 private fun TabInset(
     barHeight: Dp,
+    rail: Boolean,
+    readable: Boolean,
     played: Boolean,
     onPlay: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalBottomBarSpace provides barHeight) {
-        StaggeredEntrance(played, onPlay) { Box(Modifier.fillMaxSize().statusBarsPadding()) { content() } }
+    val below = if (rail) WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() else barHeight
+    val beside = if (rail) Modifier.sideInsets().padding(start = RailSpace) else Modifier
+    CompositionLocalProvider(LocalBottomBarSpace provides below) {
+        StaggeredEntrance(played, onPlay) {
+            Box(Modifier.fillMaxSize().statusBarsPadding().then(beside)) {
+                ReadableBox(max = if (readable) ReadableWidth else Dp.Infinity) { content() }
+            }
+        }
     }
 }
 
-/** Keeps a pushed screen below the status bar and above the gesture bar. */
+/** Keeps a pushed screen below the status bar and above the gesture bar, and its rows at a width that reads well. */
 @Composable
-private fun Inset(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) { content() }
+private fun Inset(
+    readable: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .sideInsets(),
+    ) {
+        ReadableBox(max = if (readable) ReadableWidth else Dp.Infinity) { content() }
+    }
 }
+
+/** Beside a camera hole or a navigation bar at the side of a phone held sideways. */
+@Composable
+private fun Modifier.sideInsets(): Modifier =
+    windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+
+/** The tabs that are lists of what they open. */
+private val listKeys = setOf<NavKey?>(TransfersKey, SettingsKey)
+
+/** Whether this is one of the screens with [DETAIL_PANE]. */
+private fun NavKey?.isDetail(): Boolean =
+    when (this) {
+        is TransferDetailKey, HomeLayoutKey, NotificationAppsKey, PhoneFoldersKey, PhotoBackupKey, ProblemReportKey,
+        WhatsNewKey, ConnectionWaysKey, FromPcKey, OpenPageKey, HotspotKey, PermissionsKey,
+        -> true
+
+        else -> false
+    }
 
 /** Marks the screens of the bottom bar. */
 private val TAB = mapOf<String, Any>("com.fenpo.tab" to true)
@@ -369,6 +457,15 @@ private fun NavBackStack<NavKey>.selectTab(key: NavKey) {
     clear()
     add(HomeKey)
     if (key != HomeKey) add(key)
+}
+
+/** Opens [key] from the list [from], in place of what was opened from it before. */
+private fun NavBackStack<NavKey>.openFrom(
+    from: NavKey,
+    key: NavKey,
+) {
+    while (size > 1 && last() != from) removeAt(lastIndex)
+    add(key)
 }
 
 /** Replaces the top screen, so Back skips it (scanner → steps → permissions). */

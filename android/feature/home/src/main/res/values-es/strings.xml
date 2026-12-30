@@ -47,11 +47,8 @@
     <string name="pc_now_playing">Sonando en el PC</string>
     <string name="pc_actions">Pide al PC</string>
     <string name="pc_ring">Hacer sonar el PC</string>
-    <string name="pc_ring_summary">Suena para que lo encuentres</string>
     <string name="pc_ringing">Tu PC está sonando</string>
     <string name="pc_lock">Bloquear el PC</string>
-    <string name="pc_lock_summary">Bloquea la sesión de Windows</string>
-    <string name="pc_clipboard_summary">El portapapeles del teléfono va al PC</string>
     <string name="pc_play">Reproducir</string>
     <string name="pc_pause">Pausar</string>
     <string name="pc_next">Siguiente</string>

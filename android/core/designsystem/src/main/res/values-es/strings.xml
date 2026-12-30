@@ -22,4 +22,5 @@
     <string name="pc_change_text">Aún hay una transferencia con el otro PC. Se detendrá.</string>
     <string name="pc_change_confirm">Detener y cambiar</string>
     <string name="pc_change_cancel">Cancelar</string>
+    <string name="pane_nothing_chosen">Lo que elijas a la izquierda se abre aquí</string>
 </resources>

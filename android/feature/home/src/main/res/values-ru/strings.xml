@@ -49,11 +49,8 @@
     <string name="pc_now_playing">Играет на ПК</string>
     <string name="pc_actions">Команды для ПК</string>
     <string name="pc_ring">Прозвонить ПК</string>
-    <string name="pc_ring_summary">Подаёт звуковой сигнал, чтобы найти его</string>
     <string name="pc_ringing">ПК подаёт сигнал</string>
     <string name="pc_lock">Заблокировать ПК</string>
-    <string name="pc_lock_summary">Блокирует сеанс Windows</string>
-    <string name="pc_clipboard_summary">Буфер обмена телефона уходит на ПК</string>
     <string name="pc_play">Воспроизвести</string>
     <string name="pc_pause">Пауза</string>
     <string name="pc_next">Вперёд</string>
