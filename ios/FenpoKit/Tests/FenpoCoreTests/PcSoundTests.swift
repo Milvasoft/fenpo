@@ -198,6 +198,17 @@ struct OfferedFeaturesTests {
     }
 
     @Test
+    func theControllerIsOfferedWhileThePCAllowsIt() throws {
+        let local = Handshake.makeHello(deviceID: "phone", deviceName: "iPhone", appVersion: "1.0")
+        var remote = Fenpo_V1_Hello()
+        remote.deviceID = "pc"
+        remote.protocolVersions = [1]
+        remote.capabilities = [.pad]
+        #expect(OfferedFeatures.find(in: try Handshake.negotiate(local: local, remote: remote), hasWiFi: true) == [.pad])
+        #expect(OfferedFeatures.find(in: try Handshake.negotiate(local: local, remote: remote), hasWiFi: false).isEmpty)
+    }
+
+    @Test
     func whatIOSCannotDoIsNeverOffered() {
         #expect(Set(Handshake.phoneCapabilities).isDisjoint(with: [.phoneInput, .phoneSound, .phoneSettings]))
     }

@@ -78,6 +78,9 @@ final class AppModel {
     /// The PC's screen; `nil` in previews.
     let pcScreen: PcScreenService?
 
+    /// The game controller; `nil` in previews.
+    let pad: PadService?
+
     /// Runs the pairing steps.
     let pairing: any PairingProviding
     private let log = FenpoLog("AppModel")
@@ -127,6 +130,12 @@ final class AppModel {
 
     /// The screen that shows the PC's screen is open.
     var isPCScreenOpen = false
+
+    /// The game controller as it stands.
+    var padState = PadService.State()
+
+    /// The screen with the game controller is open.
+    var isPadOpen = false
 
     /// The wake signal is being sent.
     private(set) var isWaking = false
@@ -186,6 +195,7 @@ final class AppModel {
     ///   - photoBackup: Photo backup to the PC; `nil` in previews.
     ///   - pcSound: The PC's sound; `nil` in previews.
     ///   - pcScreen: The PC's screen; `nil` in previews.
+    ///   - pad: The game controller; `nil` in previews.
     ///   - notes: Notes to yourself; `nil` in previews, which have samples.
     ///   - pcLoad: How busy the PC is; `nil` in previews, which have a sample.
     ///   - watchesClipboard: Offers or sends a new clipboard when Fenpo comes to the front; off in
@@ -205,6 +215,7 @@ final class AppModel {
         photoBackup: PhotoBackup? = nil,
         pcSound: PcSoundService? = nil,
         pcScreen: PcScreenService? = nil,
+        pad: PadService? = nil,
         notes: NotesService? = nil,
         pcLoad: PcLoadService? = nil,
         watchesClipboard: Bool = false
@@ -223,6 +234,7 @@ final class AppModel {
         self.photoBackup = photoBackup
         self.pcSound = pcSound
         self.pcScreen = pcScreen
+        self.pad = pad
         notesService = notes
         loadService = pcLoad
         self.pcLoad = pcLoad == nil ? SampleSession.load : nil
@@ -370,6 +382,9 @@ final class AppModel {
         }
         if let pcScreen, pcScreenState != pcScreen.state {
             pcScreenState = pcScreen.state
+        }
+        if let pad, padState != pad.state {
+            padState = pad.state
         }
         transferActivities?.update(snapshot.activeTransfers, pcName: snapshot.pc?.name ?? "")
         if isClipboardCheckWaiting, snapshot.isConnected, UIApplication.shared.applicationState == .active {
@@ -619,6 +634,7 @@ final class AppModel {
     /// Another PC is the active one: closes what showed or controlled the last one.
     private func leftPC() {
         isPCScreenOpen = false
+        isPadOpen = false
         isCameraReadyPresented = false
         pcPath.removeAll { $0 != .notes }
     }

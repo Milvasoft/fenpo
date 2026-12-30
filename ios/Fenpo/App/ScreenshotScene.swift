@@ -34,6 +34,8 @@ enum ScreenshotScene: String {
     case commands
     /// The PC's screen, without a picture.
     case pcScreen = "pc-screen"
+    /// The game controller, with two fingers on it.
+    case pad
     case notes
     /// The commands screen before any were added on the PC.
     case commandsEmpty = "commands-empty"
@@ -86,6 +88,10 @@ enum ScreenshotScene: String {
             model.selectedTab = .pc
             model.pcScreenState = PcScreenService.State(phase: .showing)
             model.isPCScreenOpen = true
+        case .pad:
+            model.selectedTab = .pc
+            model.padState = PadService.State(phase: .open(PadSession.Opened(isController: true, player: 1)))
+            model.isPadOpen = true
         case .notes:
             model.selectedTab = .pc
             model.pcPath = [.notes]

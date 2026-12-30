@@ -357,7 +357,11 @@ public final class WiFiChannel {
             greetedAgain(envelope)
             return
         }
-        log.info("Received \(envelope.bodyName) #\(envelope.id) over Wi-Fi")
+        // A game shakes the controller up to thirty times a second; those would fill the log.
+        if case .padRumble = envelope.body {
+        } else {
+            log.info("Received \(envelope.bodyName) #\(envelope.id) over Wi-Fi")
+        }
         onEnvelope?(envelope)
     }
 

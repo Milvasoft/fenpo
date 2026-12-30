@@ -49,9 +49,10 @@ final class FenpoAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificatio
         await MainActor.run { UIApplication.shared.open(url) }
     }
 
-    /// Fenpo stands upright; only the PC's screen turns with the iPhone.
+    /// Fenpo stands upright; only the PC's screen turns with the iPhone, and the game controller lies on
+    /// its side.
     func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
-        ScreenOrientation.isFree ? .allButUpsideDown : .portrait
+        ScreenOrientation.allowed
     }
 
     func applicationWillTerminate(_ application: UIApplication) {

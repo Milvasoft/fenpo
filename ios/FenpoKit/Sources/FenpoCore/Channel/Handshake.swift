@@ -70,7 +70,7 @@ public enum Handshake {
     /// Protocol versions this build speaks.
     public static let supportedVersions: [UInt32] = [FenpoProtocolVersion.current]
 
-    /// Capabilities the iPhone app offers today. What is the PC's alone (commands, its screen) stands
+    /// Capabilities the iPhone app offers today. What is the PC's alone (commands, its screen, the controller) stands
     /// here too: it says that this app can use it.
     public static let phoneCapabilities: [Fenpo_V1_Capability] = [
         .clipboard,
@@ -97,6 +97,7 @@ public enum Handshake {
         .notes,
         .transferPause,
         .pcLoad,
+        .pad,
     ]
 
     /// Builds this device's `Hello`.

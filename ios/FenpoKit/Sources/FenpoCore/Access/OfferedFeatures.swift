@@ -9,6 +9,7 @@ public enum OfferedFeatures {
         (.pcScreen, .pcScreen, true),
         (.notes, .notes, true),
         (.pcLoad, .pcLoad, false),
+        (.pad, .pad, true),
     ]
 
     /// Finds them.

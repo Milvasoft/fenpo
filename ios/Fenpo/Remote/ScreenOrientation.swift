@@ -1,21 +1,28 @@
 import UIKit
 
-/// Lets one screen turn with the iPhone while the rest of Fenpo stands upright; `FenpoAppDelegate`
-/// tells iOS.
+/// Lets one screen turn with the iPhone, or keeps it on its side, while the rest of Fenpo stands
+/// upright; `FenpoAppDelegate` tells iOS.
 @MainActor
 enum ScreenOrientation {
-    /// The screen in front may lie on its side.
-    private(set) static var isFree = false
+    /// How the screen in front may lie.
+    private(set) static var allowed: UIInterfaceOrientationMask = .portrait
 
     /// The screen that may turn opened.
     static func free() {
-        isFree = true
+        allowed = .allButUpsideDown
         update()
+    }
+
+    /// The screen that always lies on its side opened.
+    static func lie() {
+        allowed = .landscape
+        update()
+        turn(to: .landscape)
     }
 
     /// It closed: Fenpo stands upright again.
     static func hold() {
-        isFree = false
+        allowed = .portrait
         update()
         turn(toLandscape: false)
     }
@@ -23,8 +30,12 @@ enum ScreenOrientation {
     /// Turns the screen without turning the iPhone, for people who lock the orientation.
     /// - Parameter isLandscape: On its side, or upright.
     static func turn(toLandscape isLandscape: Bool) {
+        turn(to: isLandscape ? .landscapeRight : .portrait)
+    }
+
+    private static func turn(to orientations: UIInterfaceOrientationMask) {
         for scene in scenes {
-            scene.requestGeometryUpdate(.iOS(interfaceOrientations: isLandscape ? .landscapeRight : .portrait))
+            scene.requestGeometryUpdate(.iOS(interfaceOrientations: orientations))
         }
     }
 

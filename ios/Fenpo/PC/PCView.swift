@@ -70,6 +70,14 @@ struct PCView: View {
                                 }
                                 .buttonStyle(.fenpoRow)
                                 .disabled(!FeatureAccess.isAvailable(.remoteControl))
+                                if model.snapshot.offered.contains(.pad) {
+                                    Button {
+                                        model.isPadOpen = true
+                                    } label: {
+                                        LinkRow(icon: .symbol("gamecontroller"), color: .leaf, title: "pad.title")
+                                    }
+                                    .buttonStyle(.fenpoRow)
+                                }
                                 NavigationLink(value: AppModel.PCScreen.commands) {
                                     LinkRow(icon: .symbol("terminal"), color: .ink, title: "remote.commands")
                                 }

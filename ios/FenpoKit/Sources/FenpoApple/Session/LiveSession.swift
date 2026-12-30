@@ -199,6 +199,7 @@ public final class FenpoServices {
     public let photoBackup: PhotoBackup
     public let pcSound: PcSoundService
     public let pcScreen: PcScreenService
+    public let pad: PadService
     public let notes: NotesService
     public let pcLoad: PcLoadService
     public let browser = PCBrowser()
@@ -263,6 +264,7 @@ public final class FenpoServices {
         photoBackup = PhotoBackup(wifi: wifi, transfers: transfers, store: pairedStore)
         pcSound = PcSoundService(wifi: wifi)
         pcScreen = PcScreenService(wifi: wifi)
+        pad = PadService(wifi: wifi)
         notes = NotesService(wifi: wifi)
         pcLoad = PcLoadService(central: central, wifi: wifi)
 
@@ -378,6 +380,7 @@ public final class FenpoServices {
                 clearMediaIfDisconnected()
                 pcSound.disconnected()
                 pcScreen.disconnected()
+                pad.disconnected()
             }
             wifiChanged(to: state)
             onChange?()
@@ -419,6 +422,9 @@ public final class FenpoServices {
             self?.onChange?()
         }
         pcScreen.onChange = { [weak self] in
+            self?.onChange?()
+        }
+        pad.onChange = { [weak self] in
             self?.onChange?()
         }
         pcSound.pcName = { [weak self] in
@@ -491,6 +497,7 @@ public final class FenpoServices {
         camera.appBecameActive()
         capture.appBecameActive()
         pcScreen.appBecameActive()
+        pad.appBecameActive()
         pcLoad.appIsInFront(true)
         screenshots.check()
         photoBackup.check()
@@ -509,6 +516,7 @@ public final class FenpoServices {
             camera.stopFromPhone(reason: "Fenpo went to the background")
         }
         pcScreen.appEnteredBackground()
+        pad.appEnteredBackground()
         pcLoad.appIsInFront(false)
         if !transfers.isMoving, !pcSound.isOn {
             wifi.disconnect()
@@ -694,6 +702,7 @@ public final class FenpoServices {
         }
         pcSound.turnOff()
         pcScreen.end()
+        pad.end()
         capture.leavePC()
     }
 
@@ -802,6 +811,7 @@ public final class FenpoServices {
             photoBackup.connected()
             transfers.connected()
             pcScreen.connected()
+            pad.connected()
             notes.connected()
         case .bluetooth:
             backUpPhotosInBackground()
@@ -955,6 +965,9 @@ public final class FenpoServices {
             return
         }
         if pcScreen.handle(envelope) {
+            return
+        }
+        if pad.handle(envelope) {
             return
         }
         if notes.handle(envelope) {
