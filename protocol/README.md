@@ -208,6 +208,28 @@ Only Android phones send their notifications over the Fenpo channel (`CAPABILITY
   The PC closes a connection whose `stream_id` it did not give out.
 - Timestamps are the phone's monotonic microseconds; the PC uses them only relative to each other.
 
+### Pictures as datagrams
+
+A lost packet holds up everything behind it on a TCP connection. The PC's screen may therefore go over UDP, while the media
+connection stays open for the sound and as the way back.
+
+- Whoever opens the media connection for `STREAM_KIND_PC_SCREEN` binds a UDP port and sends it with a fresh random key in
+  `MediaStreamOpen.datagrams`. The key travels inside TLS between two paired devices and is good for that one connection; a
+  connection that takes its place brings another. The PC refuses a key it has already used.
+- A datagram is `[uint64 number, big-endian][ciphertext][tag (16)]`: AES-256-GCM, nonce `[sender][0 0 0][number]` with the
+  sender byte of the BLE channel (`0x01` for the opener, `0x02` for the PC that shows its screen), additional data
+  `fenpo-media-v1`. Each side counts its own from 1. The plaintext is a `MediaDatagram`. At most 1200 bytes, so it fits a VPN.
+- The PC sends first, from a port of its own to the address of the connection, so its firewall lets the answers in. The
+  opener answers to where the newest datagram came from. What does not open, or is not newer, is no reason to answer.
+- The PC sends `DatagramProbe` every 100 ms for the first seconds, later every 2 seconds, and the pictures on the
+  connection. With the first `DatagramReport` the pictures move to datagrams, starting with a key frame. Without a report for
+  1.5 seconds they move back, again with a key frame. A receiver drops a picture that is not newer than the last it showed.
+- A report goes out for every probe, at once when something is missing, and every 50 ms while pictures come. The PC sends
+  missing pieces again while it has them. When a picture is not whole 250 ms after a later one came, the receiver asks for a
+  key frame and shows nothing until it is there. After the last picture the PC probes within 30 ms, so that its loss is
+  noticed on a screen that rests.
+- The PC lowers the bitrate when datagrams take longer than before or more than one in twenty is lost.
+
 ## Camera
 
 - The PC sends `CameraStart` when an app opens Fenpo Kamera (`consumer` is shown on the phone, e.g. "Teams'te canlı").
@@ -358,7 +380,7 @@ Only Android phones send their notifications over the Fenpo channel (`CAPABILITY
   seconds after a no it is not asked again. A locked PC asks nothing and answers `LOCKED`. What the phone types and clicks
   does not count while the question is open: only the PC's own user can answer. `PcScreenStop` takes the question back.
 - `PcScreenStart`, `PcScreenStatus` `STREAMING`, then the media connection within 10 seconds. H.264, at most 1920 px on the
-  long side, 30 frames a second, 8 Mbps. A still screen sends nothing; the PC sends a key frame when the phone asks.
+  long side, as many frames a second as `max` asks for (up to 120). A still screen sends nothing; the PC sends a key frame when the phone asks.
 - One phone at a time. `LOCKED` ends the stream; the PC's lock screen and the questions for administrator rights cannot be
   shown.
 - Touches go back as `PcInput`: `point` puts the pointer on a place of the shown monitor, then `click`, `scroll`, `key` and
