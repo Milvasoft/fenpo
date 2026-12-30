@@ -28,6 +28,7 @@ message CameraSettings {
   bool microphone = 3;                   // Send the phone's microphone as the camera's audio (the PC needs a virtual microphone for it).
   bool center_stage = 4;                 // Keep the face in the middle by cropping ("Ortala").
   bool light = 5;                        // The phone's light next to the camera.
+  uint32 picture_height = 6;             // Lines of the picture, 1080 or 2160; 0 keeps the current one.
 }
 
 // PC → phone.
@@ -61,6 +62,7 @@ message CameraStatus {
   bool front_available = 6;
   string reason = 7;
   bool light_available = 8;              // The camera in use has a light.
+  uint32 max_picture_height = 10;        // Largest picture_height this camera can stream; 0 when the phone does not say.
   float max_zoom = 9;                    // Largest zoom ratio the PC should offer; 0 when the phone does not say.
 }
 
