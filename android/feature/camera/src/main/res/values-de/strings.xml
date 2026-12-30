@@ -17,6 +17,9 @@
     <string name="camera_path_wifi">Wi‑Fi</string>
     <string name="camera_flip">Wechseln</string>
     <string name="camera_light">Licht</string>
+    <string name="camera_uhd">Schärfer</string>
+    <string name="camera_uhd_hot">Das Handy ist heiß, 4K ist vorerst aus</string>
+    <string name="camera_uhd_failed">4K hat auf diesem Handy nicht geklappt</string>
     <string name="camera_dim">Abdunkeln</string>
     <string name="camera_dimmed_hint">Tippen, um die Kamera zu sehen</string>
     <string name="camera_permission_needed">Fenpo braucht die Kameraberechtigung, um die Kamera deines PCs zu sein. Erlaube sie in den Einstellungen.</string>

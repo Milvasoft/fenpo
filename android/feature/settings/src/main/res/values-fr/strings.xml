@@ -182,6 +182,8 @@
     <string name="news_session_text">Si le téléphone change de réseau ou si le Wi‑Fi coupe un instant, l’écran, la caméra et les fichiers continuent.</string>
     <string name="news_page">Reprenez une page</string>
     <string name="news_page_text">La page ou la vidéo ouverte sur votre PC vous attend dans l’onglet PC. Pour l’autre sens, voir Continuer sur le PC dans Paramètres.</string>
+    <string name="news_uhd">Caméra 4K</string>
+    <string name="news_uhd_text">Comme caméra du PC, le téléphone peut envoyer une image 4K. Touchez 4K sur l’écran de la caméra, si votre téléphone l’a.</string>
     <string name="news_pad">Une manette de jeu</string>
     <string name="news_pad_text">Jouez aux jeux du PC avec le téléphone. Dans l’onglet PC, si votre PC le propose.</string>
     <string name="news_mic">Le téléphone comme micro</string>

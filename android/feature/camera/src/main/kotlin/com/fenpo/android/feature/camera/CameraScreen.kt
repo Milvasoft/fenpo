@@ -79,6 +79,17 @@ fun CameraScreen(
             Pill(text = statusText(state), live = state.state == CameraState.CAMERA_STATE_STREAMING)
             Pill(text = stringResource(R.string.camera_path_wifi), icon = FenpoIcons.Wifi)
         }
+        val notice =
+            when (state.notice) {
+                PictureNotice.NONE -> null
+                PictureNotice.HOT -> R.string.camera_uhd_hot
+                PictureNotice.FAILED -> R.string.camera_uhd_failed
+            }
+        if (notice != null) {
+            Box(Modifier.statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 60.dp)) {
+                Pill(text = stringResource(notice), icon = FenpoIcons.Info)
+            }
+        }
         Controls(
             state = state,
             onSettingsChange = onSettingsChange,
@@ -217,6 +228,17 @@ private fun Controls(
                     modifier = Modifier.weight(1f),
                 )
             }
+            if (state.uhdAvailable) {
+                val uhd = settings.picture_height >= PictureLimit.UHD
+                val next = if (uhd) PictureLimit.FULL_HD else PictureLimit.UHD
+                Toggle(
+                    glyph = "4K",
+                    label = R.string.camera_uhd,
+                    on = uhd,
+                    onClick = { onSettingsChange(settings.copy(picture_height = next)) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
             Toggle(
                 icon = FenpoIcons.Dim,
                 label = R.string.camera_dim,
@@ -230,12 +252,13 @@ private fun Controls(
 
 @Composable
 private fun Toggle(
-    @DrawableRes icon: Int,
     label: Int,
     on: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    @DrawableRes icon: Int? = null,
+    glyph: String = "",
 ) {
     val colors = MaterialTheme.colorScheme
     Column(
@@ -253,11 +276,12 @@ private fun Toggle(
                     .clickable(enabled = enabled, role = Role.Switch, onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                painterResource(icon),
-                contentDescription = null,
-                tint = if (on) colors.onPrimary else colors.onSurface,
-            )
+            val tint = if (on) colors.onPrimary else colors.onSurface
+            if (icon != null) {
+                Icon(painterResource(icon), contentDescription = null, tint = tint)
+            } else {
+                Text(glyph, style = MaterialTheme.typography.titleMedium, color = tint)
+            }
         }
         Text(
             stringResource(label),

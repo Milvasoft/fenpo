@@ -36,7 +36,12 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import com.fenpo.android.core.designsystem.R as DesignR
 
-/** What the camera screen shows and the PC was last told. */
+/**
+ * What the camera screen shows and the PC was last told.
+ *
+ * @property uhdAvailable 4K can be chosen: the camera in use has it, and the PC knows about it.
+ * @property notice Why the picture is not the 4K that was asked for.
+ */
 data class CameraUiState(
     val state: CameraState = CameraState.CAMERA_STATE_STOPPED,
     val consumer: String = "",
@@ -47,6 +52,8 @@ data class CameraUiState(
     val lightAvailable: Boolean = false,
     val maxZoom: Float = 0f,
     val dimmed: Boolean = false,
+    val uhdAvailable: Boolean = false,
+    val notice: PictureNotice = PictureNotice.NONE,
 )
 
 /** What a running [CameraStreamService] offers the coordinator. */
@@ -109,7 +116,7 @@ class CameraCoordinator
         private suspend fun onStart(start: CameraStart) {
             request = start
             _requests.update { it + 1 }
-            _ui.update { it.copy(consumer = start.consumer, settings = merged(it.settings, start.settings)) }
+            _ui.update { it.copy(consumer = start.consumer, settings = askedFor(it.settings, start)) }
             if (stream != null) {
                 stream?.applySettings(_ui.value.settings)
                 return
@@ -118,6 +125,30 @@ class CameraCoordinator
             showStartNotification(start.consumer)
             Log.i(TAG, "The PC asked for the camera (${start.consumer.ifEmpty { "no app name" }})")
         }
+
+        /**
+         * What the PC asks for at the start. The size can be in its video format alone; an older PC says only that
+         * and must not get the 4K the user chose for another one.
+         */
+        private fun askedFor(
+            current: CameraSettings,
+            start: CameraStart,
+        ): CameraSettings {
+            val settings = merged(current, start.settings)
+            val video = start.video?.height ?: 0
+            return when {
+                (start.settings?.picture_height ?: 0) > 0 || video == 0 -> settings
+                video >= PictureLimit.UHD -> settings.copy(picture_height = PictureLimit.UHD)
+                else -> settings.copy(picture_height = PictureLimit.FULL_HD)
+            }
+        }
+
+        /** PCs that ask for a picture size came together with those whose sessions go on. */
+        private val pcKnowsUhd: Boolean
+            get() =
+                (request?.settings?.picture_height ?: 0) > 0 ||
+                    (request?.video?.height ?: 0) >= PictureLimit.UHD ||
+                    Capability.CAPABILITY_SESSION_RESUME in messenger.capabilities.value
 
         private fun onPcSettings(change: CameraSettingsChange) {
             _ui.update {
@@ -176,17 +207,26 @@ class CameraCoordinator
             streamId: String = "",
             video: VideoFormat? = null,
             session: CameraSession? = null,
+            limit: PictureLimit? = null,
+            notice: PictureNotice = PictureNotice.NONE,
             reason: String = "",
         ) {
+            val uhd =
+                limit?.let { it.max >= PictureLimit.UHD }
+                    ?: PictureSupport.takesUhd(context, _ui.value.settings.facing)
             _ui.update {
                 it.copy(
                     state = state,
                     // Closing the camera turned its light off, and the next time starts without it.
-                    settings = session?.current() ?: it.settings.copy(light = false),
+                    settings =
+                        session?.current()?.copy(picture_height = video?.height ?: it.settings.picture_height)
+                            ?: it.settings.copy(light = false),
                     zoomPresets = session?.zoomPresets ?: it.zoomPresets,
                     frontAvailable = session?.frontAvailable ?: it.frontAvailable,
                     lightAvailable = session?.lightAvailable ?: false,
                     maxZoom = session?.maxZoom ?: it.maxZoom,
+                    uhdAvailable = uhd && pcKnowsUhd,
+                    notice = notice,
                 )
             }
             val current = _ui.value
@@ -202,6 +242,7 @@ class CameraCoordinator
                         reason = reason,
                         light_available = current.lightAvailable,
                         max_zoom = current.maxZoom,
+                        max_picture_height = if (uhd) PictureLimit.UHD else PictureLimit.FULL_HD,
                     ),
                 ),
                 Capability.CAPABILITY_CAMERA,
@@ -267,6 +308,7 @@ class CameraCoordinator
                         incoming.facing
                     },
                 zoom = if (incoming.zoom > 0f) incoming.zoom else current.zoom,
+                picture_height = if (incoming.picture_height > 0) incoming.picture_height else current.picture_height,
             )
         }
 

@@ -182,6 +182,8 @@
     <string name="news_session_text">Se o celular troca de rede ou o Wi‑Fi cai por um instante, a tela, a câmera e os arquivos continuam.</string>
     <string name="news_page">Continue uma página</string>
     <string name="news_page_text">A página ou o vídeo aberto no PC espera na aba PC. Para o outro sentido, veja Continuar no PC em Configurações.</string>
+    <string name="news_uhd">Câmera em 4K</string>
+    <string name="news_uhd_text">Como câmera do PC, o celular pode enviar imagem 4K. Toque em 4K na tela da câmera, se o seu celular tiver.</string>
     <string name="news_pad">Um controle de jogo</string>
     <string name="news_pad_text">Jogue os jogos do PC com o celular. Na aba PC, se o seu PC oferecer.</string>
     <string name="news_mic">O celular como microfone</string>

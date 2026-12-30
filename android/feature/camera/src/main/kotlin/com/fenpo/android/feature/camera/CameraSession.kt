@@ -18,6 +18,8 @@ import android.util.Range
 import android.view.Surface
 import com.fenpo.protocol.v1.CameraFacing
 import com.fenpo.protocol.v1.CameraSettings
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.Executor
 
 /**
@@ -32,12 +34,14 @@ import java.util.concurrent.Executor
  * Zoom is relative to the facing's main lens. Below what the main lens reaches (0,5, or the phone
  * held upright, where the rotator crops by about 1.8) the session moves to the back's ultra-wide
  * lens when the phone shows it to apps, like a webcam held upright keeps its field of view.
+ *
+ * @param onNotConfigured The camera is open but does not take its outputs, which can be the picture's size.
  */
 class CameraSession(
     context: Context,
-    private val encoderSurface: Surface,
     private val fps: Int,
     private val onOpened: () -> Unit = {},
+    private val onNotConfigured: (String) -> Unit,
     private val onFailure: (String) -> Unit,
 ) {
     private val manager = context.getSystemService(CameraManager::class.java)
@@ -49,10 +53,16 @@ class CameraSession(
     private var session: CameraCaptureSession? = null
     private var previewSurface: Surface? = null
 
+    /** Where the PC's picture goes; `null` while the encoder changes. */
+    private var output: Surface? = null
+
+    /** The picture is 4K, which the ultra-wide lens may not have. */
+    private var uhd = false
+
     @Volatile private var settings = CameraSettings(facing = CameraFacing.CAMERA_FACING_BACK, zoom = 1f)
     private var activeArray = Rect()
     private var zoomRange = Range(1f, 1f)
-    private var lenses = Lenses(main = Lens(id = "", reach = 1f), wide = null)
+    private var lenses = Lenses(main = Lens(id = "", reach = 1f, uhd = false), wide = null)
     private var lens = lenses.main
     private var mainMinZoom = 1f
     private var opening: String? = null
@@ -85,9 +95,57 @@ class CameraSession(
         get() = lensesFor(CameraFacing.CAMERA_FACING_FRONT) != null
 
     /** Opens the camera for [initial], without its light; reports problems through `onFailure`. */
-    fun start(initial: CameraSettings) {
-        handler.post { open(initial.copy(light = false)) }
+    fun start(
+        initial: CameraSettings,
+        surface: Surface,
+        uhd: Boolean,
+    ) {
+        handler.post {
+            output = surface
+            this.uhd = uhd
+            open(initial.copy(light = false))
+        }
     }
+
+    /**
+     * Stops sending pictures to the surface in use, which may be released when this returns. The camera stays open.
+     *
+     * @param nextUhd Whether 4K comes next; the lens for it is chosen from now on.
+     */
+    suspend fun detach(nextUhd: Boolean) {
+        val idle = CompletableDeferred<Unit>()
+        handler.post {
+            output = null
+            uhd = nextUhd
+            val running = session
+            session = null
+            if (running == null) {
+                idle.complete(Unit)
+            } else {
+                closing = idle
+                running.close()
+            }
+        }
+        // Some cameras never say that they are done.
+        withTimeoutOrNull(CLOSE_TIMEOUT) { idle.await() }
+    }
+
+    /** Goes on with a picture of another size after [detach]. */
+    fun attach(
+        surface: Surface,
+        uhd: Boolean,
+    ) {
+        handler.post {
+            output = surface
+            this.uhd = uhd
+            limitZoom()
+            settings = settings.copy(zoom = limits.clamp(settings.zoom))
+            // The lens in use may be one that cannot do this size.
+            if (device != null && wantedLens().id != lens.id) follow() else configure()
+        }
+    }
+
+    private var closing: CompletableDeferred<Unit>? = null
 
     /** Applies new settings: another facing reopens the camera, the rest changes the request. */
     fun apply(next: CameraSettings) {
@@ -131,7 +189,7 @@ class CameraSession(
 
     /** The lens the current zoom and crop need: the ultra-wide only where the main one is too narrow. */
     private fun wantedLens(): Lens {
-        val wide = lenses.wide ?: return lenses.main
+        val wide = usableWide ?: return lenses.main
         return if (settings.zoom / cropCompensation < mainMinZoom) wide else lenses.main
     }
 
@@ -181,18 +239,27 @@ class CameraSession(
             return
         }
         lenses = found
-        val mainRange = zoomRangeOf(found.main.id)
-        mainMinZoom = mainRange.lower
-        // Zoom settings are on the main lens's scale; the ultra-wide reaches below its 1×.
-        limits = Range(found.wide?.let { zoomRangeOf(it.id).lower / it.reach } ?: mainRange.lower, mainRange.upper)
-        zoomPresets = presets(limits)
-        maxZoom = maxZoom(limits)
+        limitZoom()
         settings =
             wanted.copy(
                 facing = facing,
                 zoom = wanted.zoom.takeIf { it > 0f }?.let { limits.clamp(it) } ?: 1f,
             )
         openLens(wantedLens())
+    }
+
+    /** The ultra-wide, unless it lacks the picture's size. */
+    private val usableWide: Lens? get() = lenses.wide?.takeIf { !uhd || it.uhd }
+
+    /** What the zoom may be with these lenses and this picture. */
+    private fun limitZoom() {
+        if (lenses.main.id.isEmpty()) return
+        val mainRange = zoomRangeOf(lenses.main.id)
+        mainMinZoom = mainRange.lower
+        // Zoom settings are on the main lens's scale; the ultra-wide reaches below its 1×.
+        limits = Range(usableWide?.let { zoomRangeOf(it.id).lower / it.reach } ?: mainRange.lower, mainRange.upper)
+        zoomPresets = presets(limits)
+        maxZoom = maxZoom(limits)
     }
 
     @SuppressLint("MissingPermission") // The camera screen asks for CAMERA before this service starts.
@@ -265,7 +332,8 @@ class CameraSession(
         val camera = device ?: return
         session?.close()
         session = null
-        val outputs = listOfNotNull(encoderSurface, previewSurface).map { OutputConfiguration(it) }
+        val target = output ?: return
+        val outputs = listOfNotNull(target, previewSurface).map { OutputConfiguration(it) }
         val config =
             SessionConfiguration(
                 SessionConfiguration.SESSION_REGULAR,
@@ -278,7 +346,13 @@ class CameraSession(
                     }
 
                     override fun onConfigureFailed(failed: CameraCaptureSession) {
-                        onFailure("The camera could not be configured")
+                        // One that was given up in the meantime says nothing about the picture now.
+                        if (target === output) onNotConfigured("The camera could not be configured")
+                    }
+
+                    override fun onClosed(closed: CameraCaptureSession) {
+                        closing?.complete(Unit)
+                        closing = null
                     }
                 },
             )
@@ -286,15 +360,16 @@ class CameraSession(
             camera.createCaptureSession(
                 config,
             )
-        }.onFailure { onFailure(it.message ?: "Camera session failed") }
+        }.onFailure { onNotConfigured(it.message ?: "Camera session failed") }
     }
 
     private fun repeat() {
         val camera = device ?: return
         val current = session ?: return
+        val target = output ?: return
         val request =
             camera.createCaptureRequest(CameraDevice.TEMPLATE_RECORD).apply {
-                addTarget(encoderSurface)
+                addTarget(target)
                 previewSurface?.let { addTarget(it) }
                 set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, Range(fps, fps))
                 set(CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE, CameraMetadata.CONTROL_VIDEO_STABILIZATION_MODE_ON)
@@ -332,10 +407,10 @@ class CameraSession(
             }
         val main = ids.firstOrNull() ?: return null
         val mainView = viewOf(main)
-        val lenses = ids.map { Lens(id = it, reach = viewOf(it) / mainView) }
+        val lenses = ids.map { Lens(id = it, reach = viewOf(it) / mainView, uhd = takesUhd(it)) }
         val wide = lenses.filter { it.reach >= WIDER_LENS }.maxByOrNull { it.reach }
         return Lenses(
-            main = Lens(id = main, reach = 1f),
+            main = lenses.first(),
             wide =
                 wide.takeIf {
                     facing !=
@@ -343,6 +418,8 @@ class CameraSession(
                 },
         )
     }
+
+    private fun takesUhd(id: String) = PictureSupport.takesUhd(manager.getCameraCharacteristics(id), fps)
 
     /** Half the horizontal field of view as a tangent: sensor width over twice the focal length. */
     private fun viewOf(id: String): Float {
@@ -356,10 +433,11 @@ class CameraSession(
     private fun zoomRangeOf(id: String): Range<Float> =
         manager.getCameraCharacteristics(id).get(CameraCharacteristics.CONTROL_ZOOM_RATIO_RANGE) ?: Range(1f, 1f)
 
-    /** One camera and how much wider than the facing's main lens it sees. */
+    /** One camera, how much wider than the facing's main lens it sees, and whether it has 4K. */
     private class Lens(
         val id: String,
         val reach: Float,
+        val uhd: Boolean,
     )
 
     private class Lenses(
@@ -372,6 +450,7 @@ class CameraSession(
 
         /** A lens counts as the ultra-wide when it sees at least this much wider than the main one. */
         private const val WIDER_LENS = 1.3f
+        private const val CLOSE_TIMEOUT = 700L
 
         /** 0.5 when the camera goes that wide, 1, and 2 when it zooms that far. */
         fun presets(range: Range<Float>): List<Float> =

@@ -12,6 +12,7 @@ import com.fenpo.protocol.v1.CameraSettingsChange
 import com.fenpo.protocol.v1.CameraStart
 import com.fenpo.protocol.v1.CameraState
 import com.fenpo.protocol.v1.Envelope
+import com.fenpo.protocol.v1.VideoFormat
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -62,6 +63,37 @@ class CameraCoordinatorTest {
             coordinator.report(CameraState.CAMERA_STATE_STOPPED)
             assertFalse(coordinator.ui.value.settings.light)
             assertFalse(coordinator.ui.value.lightAvailable)
+        }
+
+    private suspend fun started(
+        height: Int = 0,
+        video: Int = 0,
+    ): Int {
+        val format = VideoFormat(width = video * 16 / 9, height = video)
+        coordinator.onMessage(
+            Envelope.Body.CameraStart(CameraStart(settings = lit.copy(picture_height = height), video = format)),
+        )
+        return coordinator.ui.value.settings.picture_height
+    }
+
+    @Test
+    fun takesThePictureSizeFromEitherPlace() =
+        runTest {
+            assertEquals(2160, started(height = 2160))
+            assertEquals(2160, started(video = 2160))
+            assertEquals(1080, started(height = 1080, video = 2160))
+            assertEquals(1080, started(video = 1080), "An older PC after one that wanted 4K")
+        }
+
+    @Test
+    fun keepsThePictureSizeWhenAChangeDoesNotNameOne() =
+        runTest {
+            coordinator.attach(stream)
+            coordinator.onMessage(
+                Envelope.Body.CameraSettings(CameraSettingsChange(settings = lit.copy(picture_height = 2160))),
+            )
+            coordinator.onMessage(Envelope.Body.CameraSettings(CameraSettingsChange(settings = lit)))
+            assertEquals(2160, applied.last().picture_height)
         }
 
     @Test

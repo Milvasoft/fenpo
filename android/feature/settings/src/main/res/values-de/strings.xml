@@ -176,6 +176,8 @@
     <string name="news_session_text">Wechselt das Handy das Netz oder fällt das WLAN kurz aus, laufen Bildschirm, Kamera und Dateien einfach weiter.</string>
     <string name="news_page">Auf dem anderen Gerät weiterlesen</string>
     <string name="news_page_text">Die Seite oder das Video von deinem PC wartet im Tab „PC“. Für die andere Richtung sieh in den Einstellungen unter „Am PC weitermachen“ nach.</string>
+    <string name="news_uhd">4K-Kamera</string>
+    <string name="news_uhd_text">Als Kamera des PCs kann das Handy ein 4K-Bild senden. Tippe auf dem Kamerabildschirm auf 4K, wenn dein Handy das kann.</string>
     <string name="news_pad">Ein Gamecontroller</string>
     <string name="news_pad_text">Spiele die Spiele des PCs mit dem Handy. Im Tab „PC“, wenn dein PC es anbietet.</string>
     <string name="news_mic">Das Handy als Mikrofon</string>

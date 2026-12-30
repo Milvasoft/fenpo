@@ -17,6 +17,9 @@
     <string name="camera_path_wifi">Wi‑Fi</string>
     <string name="camera_flip">Retourner</string>
     <string name="camera_light">Lumière</string>
+    <string name="camera_uhd">Plus net</string>
+    <string name="camera_uhd_hot">Le téléphone chauffe, 4K désactivé pour l’instant</string>
+    <string name="camera_uhd_failed">Le 4K n’a pas marché sur ce téléphone</string>
     <string name="camera_dim">Assombrir l’écran</string>
     <string name="camera_dimmed_hint">Touchez pour voir la caméra</string>
     <string name="camera_permission_needed">Fenpo a besoin de l’autorisation caméra pour servir de caméra au PC. Autorisez-la dans les Paramètres.</string>

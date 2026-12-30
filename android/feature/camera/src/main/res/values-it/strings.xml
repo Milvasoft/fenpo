@@ -17,6 +17,9 @@
     <string name="camera_path_wifi">Wi‑Fi</string>
     <string name="camera_flip">Inverti</string>
     <string name="camera_light">Luce</string>
+    <string name="camera_uhd">Più nitida</string>
+    <string name="camera_uhd_hot">Il telefono scotta, 4K spento per ora</string>
+    <string name="camera_uhd_failed">Il 4K non ha funzionato su questo telefono</string>
     <string name="camera_dim">Abbassa schermo</string>
     <string name="camera_dimmed_hint">Tocca per vedere la fotocamera</string>
     <string name="camera_permission_needed">Per fare da fotocamera del PC, Fenpo ha bisogno dell’autorizzazione fotocamera. Concedila in Impostazioni.</string>

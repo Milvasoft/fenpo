@@ -8,6 +8,7 @@ import com.fenpo.android.core.transport.tls.DataConnection
 import com.fenpo.protocol.v1.MediaStreamOpen
 import com.fenpo.protocol.v1.StreamPacket
 import com.fenpo.protocol.v1.StreamTrack
+import com.fenpo.protocol.v1.VideoFormat
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,7 +39,7 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 class MediaStreamSender internal constructor(
     private val way: StreamWay,
-    private val open: MediaStreamOpen,
+    open: MediaStreamOpen,
     private val onCongestion: () -> Unit,
     private val onReopened: () -> Unit,
 ) {
@@ -50,6 +51,13 @@ class MediaStreamSender internal constructor(
     ) : this(PcStreamWay(messenger), open, onCongestion, onReopened)
 
     private val queue = Channel<StreamPacket>(QUEUE)
+
+    @Volatile private var open = open
+
+    /** The owner's encoder starts again with [video]; a connection opened from now on says that. */
+    fun changeFormat(video: VideoFormat) {
+        open = open.copy(video = video)
+    }
 
     @Volatile private var waitingForKeyFrame = false
 

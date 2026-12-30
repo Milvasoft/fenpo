@@ -188,6 +188,8 @@
     <string name="news_session_text">When the phone changes networks or Wi‑Fi drops for a moment, the screen, camera and files just go on.</string>
     <string name="news_page">Continue a page</string>
     <string name="news_page_text">The page or video open on your PC waits in the PC tab. For the other way, look in Settings at Continue on the PC.</string>
+    <string name="news_uhd">4K camera</string>
+    <string name="news_uhd_text">As the PC’s camera, the phone can send a 4K picture. Tap 4K on the camera screen, if your phone has it.</string>
     <string name="news_pad">A game controller</string>
     <string name="news_pad_text">Play the PC’s games with the phone. It is in the PC tab when your PC offers it.</string>
     <string name="news_mic">The phone as a microphone</string>

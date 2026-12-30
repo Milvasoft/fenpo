@@ -188,6 +188,8 @@
     <string name="news_session_text">Если телефон меняет сеть или Wi‑Fi ненадолго пропадает, экран, камера и файлы продолжают работать.</string>
     <string name="news_page">Продолжите страницу</string>
     <string name="news_page_text">Страница или видео с ПК ждёт на вкладке «ПК». В другую сторону — «Продолжить на ПК» в настройках.</string>
+    <string name="news_uhd">Камера 4K</string>
+    <string name="news_uhd_text">Как камера ПК телефон может передавать картинку 4K. Нажмите 4K на экране камеры, если телефон это умеет.</string>
     <string name="news_pad">Геймпад</string>
     <string name="news_pad_text">Играйте в игры на ПК с телефона. На вкладке «ПК», если ваш ПК это поддерживает.</string>
     <string name="news_mic">Телефон как микрофон</string>

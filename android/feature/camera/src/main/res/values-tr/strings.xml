@@ -17,6 +17,9 @@
     <string name="camera_path_wifi">Wi‑Fi</string>
     <string name="camera_flip">Çevir</string>
     <string name="camera_light">Işık</string>
+    <string name="camera_uhd">Daha net</string>
+    <string name="camera_uhd_hot">Telefon ısındı, 4K şimdilik kapalı</string>
+    <string name="camera_uhd_failed">4K bu telefonda çalışmadı</string>
     <string name="camera_dim">Ekranı karart</string>
     <string name="camera_dimmed_hint">Kamerayı görmek için dokun</string>
     <string name="camera_permission_needed">PC’nin kamerası olmak için Fenpo’nun kamera iznine ihtiyacı var. Ayarlar’dan izin ver.</string>

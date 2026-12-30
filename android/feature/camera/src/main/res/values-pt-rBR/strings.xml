@@ -17,6 +17,9 @@
     <string name="camera_path_wifi">Wi‑Fi</string>
     <string name="camera_flip">Virar</string>
     <string name="camera_light">Luz</string>
+    <string name="camera_uhd">Mais nítida</string>
+    <string name="camera_uhd_hot">O celular esquentou; 4K desligado por enquanto</string>
+    <string name="camera_uhd_failed">O 4K não funcionou neste celular</string>
     <string name="camera_dim">Escurecer tela</string>
     <string name="camera_dimmed_hint">Toque para ver a câmera</string>
     <string name="camera_permission_needed">O Fenpo precisa da permissão de câmera para ser a câmera do PC. Permita nas Configurações.</string>

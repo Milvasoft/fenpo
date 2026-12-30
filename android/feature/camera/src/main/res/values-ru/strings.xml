@@ -17,6 +17,9 @@
     <string name="camera_path_wifi">Wi‑Fi</string>
     <string name="camera_flip">Сменить</string>
     <string name="camera_light">Свет</string>
+    <string name="camera_uhd">Чётче</string>
+    <string name="camera_uhd_hot">Телефон нагрелся, 4K пока выключено</string>
+    <string name="camera_uhd_failed">4K на этом телефоне не заработало</string>
     <string name="camera_dim">Затемнить экран</string>
     <string name="camera_dimmed_hint">Коснитесь, чтобы увидеть камеру</string>
     <string name="camera_permission_needed">Чтобы быть камерой ПК, Fenpo нужно разрешение на камеру. Дайте его в настройках.</string>

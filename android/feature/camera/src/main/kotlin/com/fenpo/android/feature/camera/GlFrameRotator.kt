@@ -228,7 +228,9 @@ class GlFrameRotator(
                 "void main() { gl_Position = uMvp * aPos; vTex = (uTex * aTex).xy; }"
         private const val FRAGMENT_SHADER =
             "#extension GL_OES_EGL_image_external : require\n" +
-                "precision mediump float; uniform samplerExternalOES sTex; varying vec2 vTex;" +
+                // Coordinates of a 4K picture need more than the ten bits of mediump.
+                "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n" +
+                "uniform samplerExternalOES sTex; varying vec2 vTex;" +
                 "void main() { gl_FragColor = texture2D(sTex, vTex); }"
 
         /**
