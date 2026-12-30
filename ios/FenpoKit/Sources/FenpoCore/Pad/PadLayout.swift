@@ -1,3 +1,6 @@
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 import Foundation
 
 /// Where the parts of the game controller lie on a screen that lies on its side. Everything keeps its

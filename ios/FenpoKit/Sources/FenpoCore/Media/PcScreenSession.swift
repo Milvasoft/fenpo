@@ -1,4 +1,7 @@
 import FenpoProtocol
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 import Foundation
 
 /// A monitor of the PC, as the user picks it.

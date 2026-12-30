@@ -1,5 +1,8 @@
 import FenpoCore
 import FenpoProtocol
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 import Foundation
 import Testing
 

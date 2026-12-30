@@ -1,3 +1,6 @@
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 import Foundation
 
 /// How the PC's screen lies on the iPhone's: fitted, enlarged with two fingers and moved. Turns a
