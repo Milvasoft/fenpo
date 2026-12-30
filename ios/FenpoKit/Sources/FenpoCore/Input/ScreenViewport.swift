@@ -13,6 +13,12 @@ public struct ScreenViewport: Equatable, Sendable {
     /// fill it, which nobody sees. The PC only has some sizes for the screen it adds.
     public static let fillTolerance: CGFloat = 0.08
 
+    /// The pointer's way for a finger's.
+    private static let pointerSpeed: CGFloat = 1.4
+
+    /// Part of the area kept between the pointer and its edge.
+    private static let pointerRoom: CGFloat = 0.15
+
     /// Size of the picture in its own pixels.
     public private(set) var picture: CGSize = .zero
 
@@ -106,6 +112,33 @@ public struct ScreenViewport: Equatable, Sendable {
         offset.x += dx
         offset.y += dy
         keepInside()
+    }
+
+    /// Where the pointer goes when a finger pushes it: finer the larger the picture is.
+    /// - Parameters:
+    ///   - place: Where it is, 0 to 1 from the top left of the monitor.
+    ///   - dx: The finger's way to the right, in points.
+    ///   - dy: Down.
+    public func pushed(_ place: CGPoint, dx: CGFloat, dy: CGFloat) -> CGPoint {
+        let size = shownSize
+        guard size.width > 0, size.height > 0, dx.isFinite, dy.isFinite else {
+            return place
+        }
+        return CGPoint(
+            x: min(max(place.x + dx * Self.pointerSpeed / size.width, 0), 1),
+            y: min(max(place.y + dy * Self.pointerSpeed / size.height, 0), 1)
+        )
+    }
+
+    /// Moves the enlarged picture just as far as needed for a place to be seen with some room around it.
+    /// - Parameter place: 0 to 1 from the top left of the monitor.
+    public mutating func show(_ place: CGPoint) {
+        let frame = frame
+        let x = frame.minX + place.x * frame.width
+        let y = frame.minY + place.y * frame.height
+        let roomX = area.width * Self.pointerRoom
+        let roomY = area.height * Self.pointerRoom
+        pan(dx: min(max(x, roomX), area.width - roomX) - x, dy: min(max(y, roomY), area.height - roomY) - y)
     }
 
     /// Shows the whole screen, or enlarges a place when it is shown already.

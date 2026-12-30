@@ -11941,6 +11941,59 @@
         }
       }
     },
+    "key.alt": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alt"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alt"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alt"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alt"
+          }
+        }
+      }
+    },
     "key.backspace": {
       "extractionState": "manual",
       "localizations": {
@@ -11994,6 +12047,112 @@
         }
       }
     },
+    "key.ctrl": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strg"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ctrl"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ctrl"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ctrl"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ctrl"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ctrl"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ctrl"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ctrl"
+          }
+        }
+      }
+    },
+    "key.delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entf"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supr"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suppr"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canc"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
     "key.down": {
       "extractionState": "manual",
       "localizations": {
@@ -12043,6 +12202,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aşağı ok"
+          }
+        }
+      }
+    },
+    "key.end": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ende"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fin"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fine"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End"
           }
         }
       }
@@ -12153,6 +12365,112 @@
         }
       }
     },
+    "key.functions": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F1–F12"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F1–F12"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F1–F12"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F1–F12"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F1–F12"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F1–F12"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F1–F12"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F1–F12"
+          }
+        }
+      }
+    },
+    "key.home": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pos1"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Origine"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inizio"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home"
+          }
+        }
+      }
+    },
     "key.left": {
       "extractionState": "manual",
       "localizations": {
@@ -12206,6 +12524,112 @@
         }
       }
     },
+    "key.pageDown": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bild ab"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page down"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Av Pág"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page suiv."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pag giù"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page Down"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page Down"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page Down"
+          }
+        }
+      }
+    },
+    "key.pageUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bild auf"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page up"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Re Pág"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page préc."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pag su"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page Up"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page Up"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page Up"
+          }
+        }
+      }
+    },
     "key.right": {
       "extractionState": "manual",
       "localizations": {
@@ -12255,6 +12679,112 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sağ ok"
+          }
+        }
+      }
+    },
+    "key.shift": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umschalt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mayús"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maj"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maiusc"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift"
+          }
+        }
+      }
+    },
+    "key.shortcuts": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurzbefehle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shortcuts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atajos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raccourcis"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scorciatoie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atalhos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сочетания"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kısayollar"
           }
         }
       }
@@ -24244,6 +24774,536 @@
         }
       }
     },
+    "shortcut.closeWindow": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenster schließen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close window"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar ventana"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer la fenêtre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiudi finestra"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fechar janela"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрыть окно"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pencereyi kapat"
+          }
+        }
+      }
+    },
+    "shortcut.copy": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копировать"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopyala"
+          }
+        }
+      }
+    },
+    "shortcut.cut": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausschneiden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cut"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cortar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couper"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taglia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recortar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вырезать"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kes"
+          }
+        }
+      }
+    },
+    "shortcut.desktop": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desktop anzeigen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show desktop"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar escritorio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher le bureau"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra desktop"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar área de trabalho"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать рабочий стол"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masaüstünü göster"
+          }
+        }
+      }
+    },
+    "shortcut.middleClick": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mittelklick"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Middle click"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clic central"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clic central"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clic centrale"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clique do meio"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Средняя кнопка"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orta tık"
+          }
+        }
+      }
+    },
+    "shortcut.paste": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einfügen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pegar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coller"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incolla"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставить"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yapıştır"
+          }
+        }
+      }
+    },
+    "shortcut.selectAll": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles auswählen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select all"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleccionar todo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout sélectionner"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleziona tutto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selecionar tudo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выделить всё"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tümünü seç"
+          }
+        }
+      }
+    },
+    "shortcut.switchWindow": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorheriges Fenster"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous window"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ventana anterior"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenêtre précédente"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finestra precedente"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Janela anterior"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предыдущее окно"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önceki pencere"
+          }
+        }
+      }
+    },
+    "shortcut.taskManager": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task-Manager"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task Manager"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administrador de tareas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestionnaire des tâches"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestione attività"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerenciador de Tarefas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Диспетчер задач"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görev Yöneticisi"
+          }
+        }
+      }
+    },
+    "shortcut.undo": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rückgängig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deshacer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulla"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desfazer"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отменить"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri al"
+          }
+        }
+      }
+    },
     "tab.home": {
       "extractionState": "manual",
       "localizations": {
@@ -29113,49 +30173,49 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tippen zum Klicken, halten für Rechtsklick. Zwei Finger scrollen oder vergrößern."
+            "value": "Tippen zum Klicken, halten für Rechtsklick, halten und bewegen zum Ziehen. Zwei Finger scrollen oder vergrößern."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap to click, hold for a right click. Two fingers scroll or enlarge."
+            "value": "Tap to click, hold for a right click, hold and move to drag. Two fingers scroll or enlarge."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toca para clic, mantén para clic derecho. Dos dedos desplazan o amplían."
+            "value": "Toca para clic, mantén para clic derecho, mantén y mueve para arrastrar. Dos dedos desplazan o amplían."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touchez pour cliquer, maintenez pour un clic droit. Deux doigts font défiler ou agrandissent."
+            "value": "Touchez pour cliquer, maintenez pour un clic droit, maintenez et déplacez pour glisser. Deux doigts font défiler ou agrandissent."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tocca per fare clic, tieni premuto per il clic destro. Due dita per scorrere o ingrandire."
+            "value": "Tocca per fare clic, tieni premuto per il clic destro, tieni premuto e muovi per trascinare. Due dita per scorrere o ingrandire."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toque para clicar, segure para o clique direito. Dois dedos rolam ou ampliam."
+            "value": "Toque para clicar, segure para o clique direito, segure e mova para arrastar. Dois dedos rolam ou ampliam."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Касание щёлкает, удержание даёт щелчок правой кнопкой. Два пальца прокручивают или увеличивают."
+            "value": "Касание щёлкает, удержание даёт щелчок правой кнопкой, удержание с движением перетаскивает. Два пальца прокручивают или увеличивают."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dokun: tıkla. Basılı tut: sağ tık. İki parmakla kaydır ya da büyüt."
+            "value": "Dokun: tıkla. Basılı tut: sağ tık, oynatırsan sürükler. İki parmakla kaydır ya da büyüt."
           }
         }
       }
@@ -29537,49 +30597,49 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne in Fenpo auf dem PC „Steuerung“ und aktiviere „Handy darf meinen Bildschirm sehen“."
+            "value": "Öffne in Fenpo auf dem PC „Steuerung“ und aktiviere „Steuerung vom Handy“."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "In Fenpo on your PC, open Control and turn on “Let the phone look at my screen”."
+            "value": "In Fenpo on your PC, open Control and turn on “Control from the phone”."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En Fenpo en tu PC, abre Control y activa «Permitir que el teléfono vea mi pantalla»."
+            "value": "En Fenpo en tu PC, abre Control y activa «Control desde el teléfono»."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dans Fenpo sur le PC, ouvrez Contrôle et activez « Laisser le téléphone voir mon écran »."
+            "value": "Dans Fenpo sur le PC, ouvrez Contrôle et activez « Contrôle depuis le téléphone »."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "In Fenpo sul PC, apri Controllo e attiva «Mostra il mio schermo sul telefono»."
+            "value": "In Fenpo sul PC, apri Controllo e attiva «Controllo dal telefono»."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "No Fenpo do PC, abra Controle e ative “Permitir que o celular veja minha tela”."
+            "value": "No Fenpo do PC, abra Controle e ative “Controle pelo celular”."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В Fenpo на ПК откройте «Управление» и включите «Разрешить смотреть мой экран с телефона»."
+            "value": "В Fenpo на ПК откройте «Управление» и включите «Управление с телефона»."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bilgisayarındaki Fenpo’da Kontrol’ü aç ve “Telefondan ekranıma bakılabilsin”i aç."
+            "value": "Bilgisayarındaki Fenpo’da Kontrol’ü aç ve “Telefondan kontrol”ü aç."
           }
         }
       }
@@ -30332,49 +31392,49 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne in Fenpo auf dem PC „Steuerung“ und aktiviere „Handy darf meinen Bildschirm sehen“. Findest du es nicht, aktualisiere Fenpo auf dem PC."
+            "value": "Öffne in Fenpo auf dem PC „Steuerung“ und aktiviere „Steuerung vom Handy“. Findest du es nicht, aktualisiere Fenpo auf dem PC."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "In Fenpo on your PC, open Control and turn on “Let the phone look at my screen”. If you can’t find it, update Fenpo on the PC."
+            "value": "In Fenpo on your PC, open Control and turn on “Control from the phone”. If you can’t find it, update Fenpo on the PC."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En Fenpo en tu PC, abre Control y activa «Permitir que el teléfono vea mi pantalla». Si no lo encuentras, actualiza Fenpo en el PC."
+            "value": "En Fenpo en tu PC, abre Control y activa «Control desde el teléfono». Si no lo encuentras, actualiza Fenpo en el PC."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dans Fenpo sur le PC, ouvrez Contrôle et activez « Laisser le téléphone voir mon écran ». Si vous ne le trouvez pas, mettez Fenpo à jour sur le PC."
+            "value": "Dans Fenpo sur le PC, ouvrez Contrôle et activez « Contrôle depuis le téléphone ». Si vous ne le trouvez pas, mettez Fenpo à jour sur le PC."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "In Fenpo sul PC, apri Controllo e attiva «Mostra il mio schermo sul telefono». Se non lo trovi, aggiorna Fenpo sul PC."
+            "value": "In Fenpo sul PC, apri Controllo e attiva «Controllo dal telefono». Se non lo trovi, aggiorna Fenpo sul PC."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "No Fenpo do PC, abra Controle e ative “Permitir que o celular veja minha tela”. Se não encontrar, atualize o Fenpo no PC."
+            "value": "No Fenpo do PC, abra Controle e ative “Controle pelo celular”. Se não encontrar, atualize o Fenpo no PC."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В Fenpo на ПК откройте «Управление» и включите «Разрешить смотреть мой экран с телефона». Если не нашли, обновите Fenpo на ПК."
+            "value": "В Fenpo на ПК откройте «Управление» и включите «Управление с телефона». Если не нашли, обновите Fenpo на ПК."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bilgisayarındaki Fenpo’da Kontrol’ü aç ve “Telefondan ekranıma bakılabilsin”i aç. Bulamıyorsan PC’deki Fenpo’yu güncelle."
+            "value": "Bilgisayarındaki Fenpo’da Kontrol’ü aç ve “Telefondan kontrol”ü aç. Bulamıyorsan PC’deki Fenpo’yu güncelle."
           }
         }
       }
@@ -34672,6 +35732,59 @@
         }
       }
     },
+    "pcScreen.gestures.pointer": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit einem Finger den Zeiger bewegen, tippen zum Klicken. Mit zwei Fingern tippen für Rechtsklick. Halten und bewegen zum Ziehen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the pointer with one finger and tap to click. Tap with two fingers for a right click. Hold, then move, to drag."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mueve el puntero con un dedo y toca para hacer clic. Toca con dos dedos para clic derecho. Mantén pulsado y mueve para arrastrar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacez le pointeur d’un doigt et touchez pour cliquer. Touchez à deux doigts pour un clic droit. Maintenez puis déplacez pour glisser."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muovi il puntatore con un dito e tocca per fare clic. Tocca con due dita per il clic destro. Tieni premuto e muovi per trascinare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mova o ponteiro com um dedo e toque para clicar. Toque com dois dedos para o clique direito. Segure e mova para arrastar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Водите одним пальцем, чтобы двигать указатель, и касайтесь, чтобы щёлкнуть. Касание двумя пальцами: правая кнопка. Чтобы перетащить, удерживайте и ведите."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tek parmakla imleci oynat, dokunarak tıkla. Sağ tık için iki parmakla dokun. Sürüklemek için basılı tut, sonra oynat."
+          }
+        }
+      }
+    },
     "pcScreen.noExtra.title": {
       "extractionState": "manual",
       "localizations": {
@@ -34778,6 +35891,59 @@
         }
       }
     },
+    "pcScreen.pointer": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Touchpad verwenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use as a touchpad"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar como panel táctil"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser comme pavé tactile"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa come touchpad"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar como touchpad"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как сенсорная панель"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokunmatik yüzey gibi kullan"
+          }
+        }
+      }
+    },
     "pcScreen.showPC": {
       "extractionState": "manual",
       "localizations": {
@@ -34880,6 +36046,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Düğmeleri göster"
+          }
+        }
+      }
+    },
+    "pcScreen.touch": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direkt ins Bild tippen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch the picture"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocar la imagen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toucher l’image"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca l’immagine"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocar na imagem"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Касаться изображения"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokunduğun yere tıkla"
           }
         }
       }

@@ -15,10 +15,16 @@ struct PCScreenSurface: UIViewRepresentable {
     /// The picture was made for this iPhone's screen and fills it.
     let fills: Bool
 
+    /// The finger pushes the PC's pointer, as on a touchpad, instead of touching the picture.
+    let pushesPointer: Bool
+
     /// The pointer follows a finger; places are 0...1 of the monitor.
     let onPoint: (CGPoint) -> Void
     let onClick: (CGPoint) -> Void
     let onRightClick: (CGPoint) -> Void
+    /// The left button goes down at a place for a drag, or up again.
+    let onPress: (CGPoint) -> Void
+    let onRelease: () -> Void
     /// Two fingers moved over a place, in points.
     let onScroll: (CGPoint, CGFloat, CGFloat) -> Void
 
@@ -38,7 +44,9 @@ struct PCScreenSurface: UIViewRepresentable {
         let tap = UITapGestureRecognizer(target: coordinator, action: #selector(Coordinator.tap(_:)))
         let hold = UILongPressGestureRecognizer(target: coordinator, action: #selector(Coordinator.hold(_:)))
         hold.minimumPressDuration = 0.45
-        for recognizer in [drag, two, pinch, tap, hold] as [UIGestureRecognizer] {
+        let twoFingerTap = UITapGestureRecognizer(target: coordinator, action: #selector(Coordinator.twoFingerTap(_:)))
+        twoFingerTap.numberOfTouchesRequired = 2
+        for recognizer in [drag, two, pinch, tap, twoFingerTap, hold] as [UIGestureRecognizer] {
             recognizer.delegate = coordinator
             view.addGestureRecognizer(recognizer)
         }
@@ -109,6 +117,13 @@ struct PCScreenSurface: UIViewRepresentable {
         private var fingers = TwoFingerGesture()
         private var way: CGPoint = .zero
         private var scale: CGFloat = 1
+        /// Where the pointer is, as far as this iPhone put it there.
+        private var pointer = CGPoint(x: 0.5, y: 0.5)
+        private var held: (start: CGPoint, last: CGPoint)?
+        private var isDragging = false
+
+        /// A held finger that goes farther than this drags, in points.
+        private static let dragStart: CGFloat = 10
 
         init(surface: PCScreenSurface) {
             self.surface = surface
@@ -118,18 +133,76 @@ struct PCScreenSurface: UIViewRepresentable {
             guard let view = recognizer.view as? PictureView else {
                 return
             }
+            if surface.pushesPointer {
+                surface.onClick(pointer)
+                return
+            }
             let point = taps.place(for: recognizer.location(in: view), at: CACurrentMediaTime())
             if let place = view.viewport.place(at: point) {
                 surface.onClick(place)
             }
         }
 
+        @objc func twoFingerTap(_ recognizer: UITapGestureRecognizer) {
+            if surface.pushesPointer {
+                surface.onRightClick(pointer)
+            }
+        }
+
+        /// A held finger: moved it drags; lifted it clicks right, unless it pushes the pointer.
         @objc func hold(_ recognizer: UILongPressGestureRecognizer) {
-            guard recognizer.state == .began, let view = recognizer.view as? PictureView, let place = view.viewport.place(at: recognizer.location(in: view)) else {
+            guard let view = recognizer.view as? PictureView else {
                 return
             }
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-            surface.onRightClick(place)
+            let point = recognizer.location(in: view)
+            switch recognizer.state {
+            case .began:
+                guard surface.pushesPointer || view.viewport.place(at: point) != nil else {
+                    return
+                }
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                held = (point, point)
+                if surface.pushesPointer {
+                    press(at: pointer)
+                }
+            case .changed:
+                guard let held else {
+                    return
+                }
+                self.held?.last = point
+                if surface.pushesPointer {
+                    push(view, dx: point.x - held.last.x, dy: point.y - held.last.y)
+                    return
+                }
+                if !isDragging, hypot(point.x - held.start.x, point.y - held.start.y) > Self.dragStart, let start = view.viewport.place(at: held.start) {
+                    press(at: start)
+                }
+                if isDragging, let place = view.viewport.place(at: point) {
+                    surface.onPoint(place)
+                }
+            case .ended, .cancelled, .failed:
+                if isDragging {
+                    isDragging = false
+                    surface.onRelease()
+                } else if recognizer.state == .ended, let held, let place = view.viewport.place(at: held.start) {
+                    surface.onRightClick(place)
+                }
+                held = nil
+            default:
+                break
+            }
+        }
+
+        private func press(at place: CGPoint) {
+            isDragging = true
+            surface.onPress(place)
+        }
+
+        /// Pushes the pointer; the enlarged picture goes along.
+        private func push(_ view: PictureView, dx: CGFloat, dy: CGFloat) {
+            pointer = view.viewport.pushed(pointer, dx: dx, dy: dy)
+            view.viewport.show(pointer)
+            surface.onPoint(pointer)
         }
 
         /// One finger moves the enlarged picture; over the whole screen the pointer follows it.
@@ -139,7 +212,9 @@ struct PCScreenSurface: UIViewRepresentable {
             }
             let moved = recognizer.translation(in: view)
             recognizer.setTranslation(.zero, in: view)
-            if view.viewport.zoom > 1 {
+            if surface.pushesPointer {
+                push(view, dx: moved.x, dy: moved.y)
+            } else if view.viewport.zoom > 1 {
                 view.viewport.pan(dx: moved.x, dy: moved.y)
             } else if let place = view.viewport.place(at: recognizer.location(in: view)) {
                 surface.onPoint(place)
@@ -164,7 +239,7 @@ struct PCScreenSurface: UIViewRepresentable {
             case .zoom:
                 view.viewport.pan(dx: moved.x, dy: moved.y)
             case .scroll:
-                if let place = view.viewport.place(at: recognizer.location(in: view)) {
+                if let place = surface.pushesPointer ? pointer : view.viewport.place(at: recognizer.location(in: view)) {
                     surface.onScroll(place, moved.x, moved.y)
                 }
             }
