@@ -71,4 +71,24 @@ class PictureViewTest {
         assertEquals(TwoFingers.SCROLL, TwoFingers.of(spread = 5f, way = 20f, slop = 10f))
         assertEquals(TwoFingers.ZOOM, TwoFingers.of(spread = -30f, way = 20f, slop = 10f))
     }
+
+    @Test
+    fun thePointerIsPushedFinerInALargerPicture() {
+        val large = view.zoomed(2f, 1000f, 450f)
+
+        assertPlace(0.57f, 0.5f, view.pushed(0.5f to 0.5f, 80f, 0f))
+        assertPlace(0.535f, 0.5f, large.pushed(0.5f to 0.5f, 80f, 0f))
+        assertPlace(1f, 0f, view.pushed(0.5f to 0.5f, 9000f, -9000f))
+    }
+
+    @Test
+    fun theLargerPictureGoesAlongWithThePointer() {
+        val large = view.zoomed(2f, 1000f, 450f)
+        val shown = large.showing(0.9f to 0.5f)
+
+        assertEquals(large, large.showing(0.5f to 0.5f))
+        // At the edge of the room kept around it.
+        assertPlace(0.9f, 0.5f, shown.placeAt(1700f, 450f))
+        assertEquals(view, view.showing(0f to 1f))
+    }
 }

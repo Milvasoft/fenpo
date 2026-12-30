@@ -59,6 +59,7 @@ class PcScreenActivity : ComponentActivity() {
                             point = viewModel::point,
                             click = { viewModel.click() },
                             rightClick = { viewModel.click(PcButton.PC_BUTTON_RIGHT) },
+                            middleClick = { viewModel.click(PcButton.PC_BUTTON_MIDDLE) },
                             press = { viewModel.click(kind = PcClickKind.PC_CLICK_KIND_PRESS) },
                             release = { viewModel.click(kind = PcClickKind.PC_CLICK_KIND_RELEASE) },
                             held = { haptics.performHapticFeedback(HapticFeedbackType.LongPress) },

@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -57,14 +58,14 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import com.fenpo.android.feature.remote.FullScreenNotice
-import com.fenpo.android.feature.remote.KeyRow
 import com.fenpo.android.feature.remote.NoticeAction
+import com.fenpo.android.feature.remote.PcKeyboard
 import com.fenpo.android.feature.remote.R
-import com.fenpo.android.feature.remote.TypingField
-import com.fenpo.protocol.v1.PcKeyCode
+import com.fenpo.protocol.v1.PcKey
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
@@ -73,18 +74,20 @@ class PcScreenActions(
     val point: (Pair<Float, Float>) -> Unit = {},
     val click: () -> Unit = {},
     val rightClick: () -> Unit = {},
+    val middleClick: () -> Unit = {},
     val press: () -> Unit = {},
     val release: () -> Unit = {},
     val held: () -> Unit = {},
     val scroll: (Float, Float) -> Unit = { _, _ -> },
     val text: (String) -> Unit = {},
-    val key: (PcKeyCode) -> Unit = {},
+    val key: (PcKey) -> Unit = {},
 )
 
 /**
  * The PC's screen with its controls, always dark. A tap clicks where it lands, a held finger clicks
  * right, or drags when it moves on; two fingers scroll or, spread, enlarge, and one moves the enlarged
- * picture. The buttons fade to a small handle.
+ * picture. With the pointer on, the finger pushes the PC's pointer instead, as on a touchpad, and the
+ * enlarged picture goes along. The buttons fade to a small handle.
  *
  * @param onExtra Makes the phone a screen of its own beside the PC's, or shows the PC's own again.
  * @param onArea The size of the whole view in pixels, whenever it changes; the keyboard does not count.
@@ -99,13 +102,15 @@ fun PcScreenView(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     startWithKeyboard: Boolean = false,
+    startWithPointer: Boolean = false,
     onExtra: (Boolean) -> Unit = {},
     onArea: (Int, Int) -> Unit = { _, _ -> },
     picture: @Composable (Modifier) -> Unit,
 ) {
     var typing by rememberSaveable { mutableStateOf(startWithKeyboard) }
+    var pointer by rememberSaveable { mutableStateOf(startWithPointer) }
     var controls by remember { mutableStateOf(true) }
-    LaunchedEffect(controls, state.phase) {
+    LaunchedEffect(controls, state.phase, pointer) {
         if (controls && state.phase == PcScreenPhase.SHOWING) {
             delay(CONTROLS_STAY)
             controls = false
@@ -119,7 +124,7 @@ fun PcScreenView(
             .imePadding(),
     ) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            if (state.width > 0) Picture(state, actions, picture)
+            if (state.width > 0) Picture(state, actions, pointer && state.canControl, picture)
             if (state.phase == PcScreenPhase.SHOWING) {
                 Controls(
                     state = state,
@@ -129,14 +134,16 @@ fun PcScreenView(
                     onMonitor = onMonitor,
                     onExtra = onExtra,
                     onKeyboard = { typing = !typing },
+                    pointer = pointer,
+                    onPointer = { pointer = it },
                 )
+                if (state.canControl && !typing) Gestures(pointer, controls)
             } else {
                 Notice(state, onRetry, onClose, onOwn = { onExtra(false) })
             }
         }
         if (typing && state.canControl && state.phase == PcScreenPhase.SHOWING) {
-            KeyRow(actions.key)
-            TypingField(onText = actions.text, onKey = actions.key, takesFocus = true)
+            PcKeyboard(actions.text, actions.key, actions.middleClick, takesFocus = true)
         }
     }
 }
@@ -145,12 +152,15 @@ fun PcScreenView(
 private fun Picture(
     state: PcScreenUiState,
     actions: PcScreenActions,
+    pointer: Boolean,
     picture: @Composable (Modifier) -> Unit,
 ) {
     var view by remember(state.width, state.height) {
         mutableStateOf(PictureView(0f, 0f, state.width.toFloat(), state.height.toFloat()))
     }
     val control by rememberUpdatedState(state.canControl)
+    // Where the pointer is, as far as this phone put it there.
+    var place by remember(state.monitor, state.extra) { mutableStateOf(0.5f to 0.5f) }
     Box(
         modifier =
             Modifier
@@ -165,8 +175,12 @@ private fun Picture(
                             pictureHeight = if (fills) it.height.toFloat() else state.height.toFloat(),
                         )
                     view = seen.inView(it.width.toFloat(), it.height.toFloat())
-                }.pointerInput(state.width, state.height) {
-                    touches({ view }, { view = it }, { control }, actions)
+                }.pointerInput(state.width, state.height, state.monitor, pointer) {
+                    if (pointer) {
+                        pushes({ view }, { view = it }, { place }, { place = it }, actions)
+                    } else {
+                        touches({ view }, { view = it }, { control }, actions)
+                    }
                 },
         contentAlignment = Alignment.Center,
     ) {
@@ -193,6 +207,8 @@ private fun BoxScope.Controls(
     onMonitor: (Int) -> Unit,
     onExtra: (Boolean) -> Unit,
     onKeyboard: () -> Unit,
+    pointer: Boolean,
+    onPointer: (Boolean) -> Unit,
 ) {
     val show = stringResource(R.string.pc_screen_controls)
     AnimatedVisibility(
@@ -235,11 +251,40 @@ private fun BoxScope.Controls(
             }
             if (state.monitors.size > 1 || state.extraOffered || state.extra) Screens(state, onMonitor, onExtra)
             if (state.canControl) {
+                FilledTonalIconToggleButton(checked = pointer, onCheckedChange = onPointer) {
+                    Icon(painterResource(FenpoIcons.Cursor), stringResource(R.string.pc_screen_pointer))
+                }
                 FilledTonalIconButton(onClick = onKeyboard) {
                     Icon(painterResource(FenpoIcons.Keyboard), stringResource(R.string.pc_screen_keyboard))
                 }
             }
         }
+    }
+}
+
+/** What a finger does now, for as long as the buttons are there. */
+@Composable
+private fun BoxScope.Gestures(
+    pointer: Boolean,
+    shown: Boolean,
+) {
+    AnimatedVisibility(
+        visible = shown,
+        modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(16.dp),
+        enter = fadeIn(),
+        exit = fadeOut(),
+    ) {
+        Text(
+            stringResource(if (pointer) R.string.pc_screen_gestures_pointer else R.string.pc_screen_gestures),
+            modifier =
+                Modifier
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f))
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -404,8 +449,72 @@ private suspend fun PointerInputScope.touches(
             }
 
             else -> {
-                fingers(first, down.position, slop, view, onView, control, actions)
+                val under = { view().placeAt(down.position.x, down.position.y) }
+                fingers(first, slop, view, onView, under, control, actions)
             }
+        }
+    }
+}
+
+/** Gestures with the pointer on, the same as on the touchpad: push, tap, hold and drag, two fingers. */
+private suspend fun PointerInputScope.pushes(
+    view: () -> PictureView,
+    onView: (PictureView) -> Unit,
+    place: () -> Pair<Float, Float>,
+    onPlace: (Pair<Float, Float>) -> Unit,
+    actions: PcScreenActions,
+) {
+    val slop = viewConfiguration.touchSlop
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        var now = down.uptimeMillis
+        var moved = false
+        var dragging = false
+        try {
+            while (true) {
+                // Counts from the touch: a resting finger still reports tiny moves.
+                val left = viewConfiguration.longPressTimeoutMillis - (now - down.uptimeMillis)
+                val event =
+                    when {
+                        moved || dragging -> awaitPointerEvent()
+                        left <= 0 -> null
+                        else -> withTimeoutOrNull(left) { awaitPointerEvent() }
+                    }
+                if (event == null) {
+                    dragging = true
+                    actions.held()
+                    actions.point(place())
+                    actions.press()
+                    continue
+                }
+                now = event.changes.first().uptimeMillis
+                val pressed = event.changes.filter { it.pressed }
+                if (pressed.isEmpty()) break
+                if (pressed.size > 1 && !dragging) {
+                    val did = fingers(event, slop, view, onView, place, { true }, actions)
+                    if (!moved && did == TwoFingers.UNDECIDED) {
+                        actions.point(place())
+                        actions.rightClick()
+                    }
+                    return@awaitEachGesture
+                }
+                val change = pressed.first()
+                if (!moved && (change.position - down.position).getDistance() > slop) moved = true
+                if (moved || dragging) {
+                    val by = change.positionChange()
+                    onPlace(view().pushed(place(), by.x, by.y))
+                    actions.point(place())
+                    onView(view().showing(place()))
+                }
+                event.changes.forEach { it.consume() }
+            }
+            if (!moved && !dragging) {
+                actions.point(place())
+                actions.click()
+            }
+        } finally {
+            // Also when the gesture is cancelled: the PC must not keep the button down.
+            if (dragging) actions.release()
         }
     }
 }
@@ -439,16 +548,21 @@ private suspend fun AwaitPointerEventScope.hold(
     }
 }
 
-/** A moving finger moves the enlarged picture; two of them scroll the PC or enlarge the picture. */
+/**
+ * A moving finger moves the enlarged picture; two of them scroll the PC or enlarge the picture.
+ *
+ * @param scrollAt Where the PC scrolls.
+ * @return What two fingers did.
+ */
 private suspend fun AwaitPointerEventScope.fingers(
     first: PointerEvent,
-    start: Offset,
     slop: Float,
     view: () -> PictureView,
     onView: (PictureView) -> Unit,
+    scrollAt: () -> Pair<Float, Float>?,
     control: () -> Boolean,
     actions: PcScreenActions,
-) {
+): TwoFingers {
     var event = first
     var two = TwoFingers.UNDECIDED
     var spread: Float? = null
@@ -467,7 +581,7 @@ private suspend fun AwaitPointerEventScope.fingers(
             if (two == TwoFingers.UNDECIDED) {
                 two = TwoFingers.of(size - (spread ?: size), (middle - together).getDistance(), slop)
                 if (two == TwoFingers.SCROLL && control()) {
-                    view().placeAt(start.x, start.y)?.let(actions.point)
+                    scrollAt()?.let(actions.point)
                 }
             }
             val pan = event.calculatePan()
@@ -483,6 +597,7 @@ private suspend fun AwaitPointerEventScope.fingers(
         event.changes.forEach { it.consume() }
         event = awaitPointerEvent()
     }
+    return two
 }
 
 private val CONTROLS_STAY = 4.seconds

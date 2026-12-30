@@ -29,7 +29,7 @@
     <string name="pc_screen_locked">PC kilitli ve kilit ekranı gösterilemiyor. PC’nin başında kilidini aç, sonra yeniden dene.</string>
     <string name="pc_screen_asking">PC’nde “İzin ver”e bas. Fenpo orada bu telefonun ekranı görüp kullanmasına izin veriyor musun diye soruyor.</string>
     <string name="pc_screen_not_allowed">PC ekranını göstermiyor. Windows’taki Fenpo’dan izin ver, sonra yeniden dene.</string>
-    <string name="pc_screen_not_offered">Uzaktan kontrol PC’nde kapalı. Windows’taki Fenpo’da Kontrol’ü aç ve “Telefondan ekranıma bakılabilsin”i aç. Bulamıyorsan PC’deki Fenpo’yu güncelle.</string>
+    <string name="pc_screen_not_offered">Uzaktan kontrol PC’nde kapalı. Windows’taki Fenpo’da Kontrol’ü aç ve “Telefondan kontrol”ü aç. Bulamıyorsan PC’deki Fenpo’yu güncelle.</string>
     <string name="pc_screen_ended">PC ekranını göstermeyi bitirdi.</string>
     <string name="pc_screen_failed">Görüntü gelmedi. İkisi de aynı Wi‑Fi’de mi, bak ve yeniden dene.</string>
     <string name="pc_screen_no_wifi">Bunun için PC’ye Wi‑Fi’den bağlı olmalısın, Bluetooth görüntü için çok yavaş.</string>
@@ -72,4 +72,27 @@
     <string name="pc_screen_extra">İkinci ekran</string>
     <string name="pc_screen_extra_opening">Telefon ikinci ekran olarak ekleniyor</string>
     <string name="pc_screen_no_extra">PC ikinci ekranı ekleyemedi. Yeniden deneyebilir ya da PC’nin kendi ekranına bakabilirsin.</string>
+    <string name="key_ctrl">Ctrl</string>
+    <string name="key_alt">Alt</string>
+    <string name="key_shift">Shift</string>
+    <string name="key_delete">Delete</string>
+    <string name="key_home">Home</string>
+    <string name="key_end">End</string>
+    <string name="key_page_up">Page Up</string>
+    <string name="key_page_down">Page Down</string>
+    <string name="key_functions">F1–F12</string>
+    <string name="key_shortcuts">Kısayollar</string>
+    <string name="shortcut_copy">Kopyala</string>
+    <string name="shortcut_paste">Yapıştır</string>
+    <string name="shortcut_cut">Kes</string>
+    <string name="shortcut_undo">Geri al</string>
+    <string name="shortcut_select_all">Tümünü seç</string>
+    <string name="shortcut_switch">Önceki pencere</string>
+    <string name="shortcut_close">Pencereyi kapat</string>
+    <string name="shortcut_desktop">Masaüstünü göster</string>
+    <string name="shortcut_tasks">Görev Yöneticisi</string>
+    <string name="shortcut_middle_click">Orta tık</string>
+    <string name="pc_screen_pointer">Dokunmatik yüzey gibi kullan</string>
+    <string name="pc_screen_gestures">Dokun: tıkla. Basılı tut: sağ tık, oynatırsan sürükler. İki parmakla kaydır ya da büyüt.</string>
+    <string name="pc_screen_gestures_pointer">Tek parmakla imleci oynat, dokunarak tıkla. Sağ tık için iki parmakla dokun. Sürüklemek için basılı tut, sonra oynat.</string>
 </resources>

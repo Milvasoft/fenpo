@@ -11,7 +11,6 @@ import com.fenpo.protocol.v1.PcClick
 import com.fenpo.protocol.v1.PcClickKind
 import com.fenpo.protocol.v1.PcInput
 import com.fenpo.protocol.v1.PcKey
-import com.fenpo.protocol.v1.PcKeyCode
 import com.fenpo.protocol.v1.PcLaser
 import com.fenpo.protocol.v1.PcPresenterAction
 import com.fenpo.protocol.v1.PcScroll
@@ -81,10 +80,7 @@ class RemoteViewModel
             dy: Float,
         ) = send(PcInput.Action.Scroll(PcScroll(dx = -dx / NOTCH_PX, dy = -dy / NOTCH_PX)))
 
-        fun key(
-            code: PcKeyCode,
-            ctrl: Boolean = false,
-        ) = send(PcInput.Action.Key(PcKey(code = code, ctrl = ctrl)))
+        fun key(key: PcKey) = send(PcInput.Action.Key(key))
 
         fun text(text: String) {
             if (text.isNotEmpty()) send(PcInput.Action.Text(text))

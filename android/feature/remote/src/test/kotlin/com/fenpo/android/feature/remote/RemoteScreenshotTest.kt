@@ -76,6 +76,7 @@ class RemoteScreenshotTest {
         name: String,
         state: PcScreenUiState,
         typing: Boolean = false,
+        pointer: Boolean = false,
     ) = captureScreenVariants(name, fixedDark = true) {
         // The spinner stands still; the test would wait for it forever.
         CompositionLocalProvider(LocalInspectionMode provides true) {
@@ -86,6 +87,7 @@ class RemoteScreenshotTest {
                 onMonitor = {},
                 onRetry = {},
                 startWithKeyboard = typing,
+                startWithPointer = pointer,
             ) { Box(it.background(Color(0xFF2F6F9F))) }
         }
     }
@@ -102,6 +104,10 @@ class RemoteScreenshotTest {
     @Test
     @Config(qualifiers = "w892dp-h412dp-land")
     fun pcScreen() = pcScreen("pc_screen", showing)
+
+    @Test
+    @Config(qualifiers = "w892dp-h412dp-land")
+    fun pcScreenWithPointer() = pcScreen("pc_screen_pointer", showing, pointer = true)
 
     @Test
     fun pcScreenWithKeyboard() = pcScreen("pc_screen_keyboard", showing, typing = true)

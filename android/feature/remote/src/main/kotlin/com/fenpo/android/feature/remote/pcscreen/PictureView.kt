@@ -66,6 +66,26 @@ internal data class PictureView(
         dy: Float,
     ): PictureView = copy(panX = panX + dx, panY = panY + dy).kept()
 
+    /** Moved just as far as needed for [place] to be seen with some room around it. */
+    fun showing(place: Pair<Float, Float>): PictureView {
+        val x = left + place.first * fittedWidth * zoom
+        val y = top + place.second * fittedHeight * zoom
+        val roomX = viewWidth * ROOM
+        val roomY = viewHeight * ROOM
+        return moved(x.coerceIn(roomX, viewWidth - roomX) - x, y.coerceIn(roomY, viewHeight - roomY) - y)
+    }
+
+    /** Where the pointer at [place] goes when a finger moves by [dx], [dy]: finer the larger the picture is. */
+    fun pushed(
+        place: Pair<Float, Float>,
+        dx: Float,
+        dy: Float,
+    ): Pair<Float, Float> {
+        if (fit <= 0) return place
+        return (place.first + dx * POINTER_SPEED / (fittedWidth * zoom)).coerceIn(0f, 1f) to
+            (place.second + dy * POINTER_SPEED / (fittedHeight * zoom)).coerceIn(0f, 1f)
+    }
+
     /** The same picture in a view of another size: the keyboard came, or the phone was turned. */
     fun inView(
         width: Float,
@@ -82,6 +102,10 @@ internal data class PictureView(
 
     companion object {
         const val MAX_ZOOM = 6f
+
+        /** Part of the view kept between the pointer and its edge. */
+        private const val ROOM = 0.15f
+        private const val POINTER_SPEED = 1.4f
     }
 }
 

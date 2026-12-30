@@ -29,7 +29,7 @@
     <string name="pc_screen_locked">O PC está bloqueado e a tela de bloqueio não pode ser mostrada. Desbloqueie no PC e tente de novo.</string>
     <string name="pc_screen_asking">Clique em “Permitir” no PC. O Fenpo pergunta lá se este celular pode vê-lo e usá-lo.</string>
     <string name="pc_screen_not_allowed">O PC não mostra a tela. Permita no Fenpo do Windows e tente de novo.</string>
-    <string name="pc_screen_not_offered">O controle remoto está desativado no PC. No Fenpo para Windows, abra Controle e ative “Permitir que o celular veja minha tela”. Se não encontrar, atualize o Fenpo no PC.</string>
+    <string name="pc_screen_not_offered">O controle remoto está desativado no PC. No Fenpo para Windows, abra Controle e ative “Controle pelo celular”. Se não encontrar, atualize o Fenpo no PC.</string>
     <string name="pc_screen_ended">O PC parou de mostrar a tela.</string>
     <string name="pc_screen_failed">A imagem não chegou. Veja se os dois estão na mesma rede Wi‑Fi e tente de novo.</string>
     <string name="pc_screen_no_wifi">É preciso estar conectado ao PC por Wi‑Fi; o Bluetooth é lento demais para imagem.</string>
@@ -72,4 +72,27 @@
     <string name="pc_screen_extra">Segunda tela</string>
     <string name="pc_screen_extra_opening">Adicionando o celular como segunda tela</string>
     <string name="pc_screen_no_extra">O PC não conseguiu adicionar uma segunda tela. Tente de novo ou veja a tela do próprio PC.</string>
+    <string name="key_ctrl">Ctrl</string>
+    <string name="key_alt">Alt</string>
+    <string name="key_shift">Shift</string>
+    <string name="key_delete">Delete</string>
+    <string name="key_home">Home</string>
+    <string name="key_end">End</string>
+    <string name="key_page_up">Page Up</string>
+    <string name="key_page_down">Page Down</string>
+    <string name="key_functions">F1–F12</string>
+    <string name="key_shortcuts">Atalhos</string>
+    <string name="shortcut_copy">Copiar</string>
+    <string name="shortcut_paste">Colar</string>
+    <string name="shortcut_cut">Recortar</string>
+    <string name="shortcut_undo">Desfazer</string>
+    <string name="shortcut_select_all">Selecionar tudo</string>
+    <string name="shortcut_switch">Janela anterior</string>
+    <string name="shortcut_close">Fechar janela</string>
+    <string name="shortcut_desktop">Mostrar área de trabalho</string>
+    <string name="shortcut_tasks">Gerenciador de Tarefas</string>
+    <string name="shortcut_middle_click">Clique do meio</string>
+    <string name="pc_screen_pointer">Usar como touchpad</string>
+    <string name="pc_screen_gestures">Toque para clicar, segure para o clique direito, segure e mova para arrastar. Dois dedos rolam ou ampliam.</string>
+    <string name="pc_screen_gestures_pointer">Mova o ponteiro com um dedo e toque para clicar. Toque com dois dedos para o clique direito. Segure e mova para arrastar.</string>
 </resources>

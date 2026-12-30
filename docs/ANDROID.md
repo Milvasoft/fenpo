@@ -459,6 +459,8 @@ Kod, birim testleri ve ekran görüntüleri var; hiçbiri cihazda denenmedi. Win
 | C111 | PC’de uzaktan kontrol kapalıyken PC sekmesinde **Uzaktan kontrol**’e dokun; bilgisayarda bir kere **Şimdi değil**, bir kere **İzin ver** de, bir kere 1 dakika bekle, bir kere soru dururken telefonda kapat | Satır PC kartının altında hep durur; evet deyince görüntü yeniden dokunmadan gelir, hayırda telefon PC’nin izin vermediğini söyler, kapatınca PC’deki soru kaybolur | |
 | C112 | PC’nin ekranını aç, bilgisayarda video oynat, pencere sürükle; aynısını Tailscale üzerinden ve zayıf Wi-Fi’da yap | Görüntü akıcıdır, takılınca geriden gelmez, bozuk kare kalmaz; PC kaydında “go as datagrams” yazar | |
 | C113 | Tablette (yatay, dikey ve iki uygulama yan yana) bütün sekmeler; Ayarlar'da bir satırdan ötekine geçin, geri basın, sekme değiştirin; aynısını yan çevrilmiş telefonda yapın | Sekmeler solda, hiçbir şey kesilmez ve üst üste binmez; açık satır işaretli kalır, geri basınca yalnız sağdaki sayfa kapanır | |
+| C114 | PC’nin ekranında bir pencereyi ve bir metin seçimini basılı tutup sürükle; üstteki imleç düğmesini aç, imleci oynat, dokun, iki parmakla dokun, sürükle; görüntüyü büyütüp imleci kenara götür | Dokunuş dokunulan yere, imleç düğmesi açıkken imlecin olduğu yere tıklar; büyütülmüş görüntü imleci izler; parmak kalkınca düğme basılı kalmaz | |
+| C115 | Klavyede Ctrl’ye dokunup “c” yaz; Shift ve sağ ok; Kısayollar’ın her satırı; F5; Türkçe harfler | Ctrl, Alt ve Shift bir tuş boyunca basılı kalır, sonra söner; kısayollar Windows’taki işini yapar; “c” alanda kalmaz | |
 
 ### Sonuçlar (16 Ekim, Galaxy S10+ SM-G975F, Android 12 / API 31, One UI; PC'de S4 PeripheralSpike, MediaTek adaptör)
 
