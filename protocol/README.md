@@ -63,9 +63,10 @@ connection under a session may break or be replaced by a better one; the session
   `resumed` false. Message ids of a session count on over all its connections.
 - `received` is the highest id a side has received in the session, `Hello` not counted. A side ignores a message whose id is
   not higher than that. `Ping` and `Pong` carry it too.
-- Each side keeps a copy of what it sent until the other confirmed it, except `Hello`, `Ping`, `Pong` and what is only true at
-  the moment: pointer moves and points, the laser, `PadState`, `PadRumble`, `PcLoad`. It keeps at most 512 messages or 8 MB
-  and forgets the oldest over that.
+- Each side keeps a copy of what it sent until the other confirmed it, at most 512 messages or 8 MB; over that it forgets the
+  oldest. It does not keep `Hello`, `Ping`, `Pong` and what is only true at the moment: `PcInput`, `PhoneInput`, `PeerInput`,
+  `ScreenInput`, `PadState`, `PadRumble`, `PcLoad`, `PcLoadRequest`, `RequestKeyFrame`. A click or a key must not arrive seconds
+  later. The release of a button or key is kept, so nothing stays held.
 - To go on, the phone opens a connection, also while the old one is still open, and sends `Hello` with the same `session_id`
   and its `received`. From then on it takes nothing from the old connection. The PC closes the old one and answers `Hello`
   with `resumed` true and its own `received`. After the two `Hello`s each side sends again, in order and with their ids, the
@@ -200,6 +201,7 @@ Only Android phones send their notifications over the Fenpo channel (`CAPABILITY
 - First frame: `[uint32 length][Envelope]` whose body is `media_stream_open` (so the PC tells it from `Hello` and from `TransferStreamHeader`). Then every frame is `[uint32 length][StreamPacket]` until the phone closes the connection.
 - The PC lists what it can decode in `accepted` (`CameraStart`, `ScreenStart`), in its order of preference; the phone takes the first it can encode. H.264 (Annex-B, Baseline or Main, no B-frames, so presentation and decode order match) is the default; HEVC only when listed, because many PCs lack its decoder. For audio the PC prefers `PCM_S16LE` 48 kHz on a LAN, `AAC` (raw access units, config in `codec_config`) otherwise.
 - Key frames about every 2 seconds, and at once when the PC sends `RequestKeyFrame` (after a decode error or a resize). Camera 1080p30 aims at 6 Mbps with a 1.5 Mbps floor; the screen 4 to 8 Mbps, at most 1920 px on the long side. The phone lowers the bitrate when the connection falls behind.
+- A `StreamPacket` frame is at most 4 MB; every other frame of the protocol at most 1 MB.
 - `codec_config` comes before the first key frame and again before every later key frame, so the PC can join after a loss. When the connection falls behind, the phone drops video frames instead of queueing them; audio is never dropped.
 - With `STREAM_KIND_PC_SOUND` and `STREAM_KIND_PC_SCREEN` the roles turn around on the same connection: after the phone's
   first frame the PC writes the `StreamPacket` frames, the timestamps are the PC's, and `RequestKeyFrame` goes to the PC.
@@ -460,18 +462,21 @@ Only Android phones send their notifications over the Fenpo channel (`CAPABILITY
 
 - `CAPABILITY_PC_LINK`. Each PC is a server for the other as it is for a phone, on the same port with the same mutual TLS 1.3.
   Paired PCs are kept apart from phones: a phone's certificate opens nothing here, and a PC's opens no phone feature.
-- Pairing: a PC finds others with DNS-SD or by address, connects and sends `PcPairStart`. After `PcPairNonce` and
+- Pairing: a PC finds others with DNS-SD (TXT `pc=1`) or by address, connects and sends `PcPairStart`. After `PcPairNonce` and
   `PcPairReveal` both show six digits: the first 8 bytes, big-endian, of SHA-256 over `fenpo-pc-pair-v1`, the asking PC's
   certificate hash, the other's, the asking PC's nonce and the other's, modulo 1 000 000. Both users compare and accept within
   60 seconds. A reveal that does not match its commitment ends it. One attempt at a time, and nothing is kept unless both
-  accepted.
+  accepted. A PC answers `PcPairStart` only while its user has the page for it open.
 - Both paired PCs try to connect. When two connections meet, the one opened by the PC with the lower `device_id` stays.
-  After `Hello` each sends `PeerPermissions`. The receiver enforces them; the sender uses them only to show what works.
+  After `Hello` each sends `PeerPermissions`, and `DeviceState` with its addresses for the next
+  time. The receiver enforces the permissions; the sender uses them only to show what works.
 - One mouse and keyboard: the PC whose mouse it is keeps the pointer at the side, sends `PeerInputStart` and, once `active`
   came, `PeerInput`, moves summed to at most 125 a second. The other PC moves its pointer and presses keys by scan code.
-  When the pointer goes out at a side it answers `active` false with `left_over`; the first PC takes it back or hands it to
-  the PC that stands next in the row. Everything held is let go when it ends for any reason. Ctrl+Alt+Esc brings it home at once.
+  When the pointer goes out at the side it came in at, or at the far side while `more` is set, it answers `active` false with
+  `left_over`; the first PC takes it back or hands it to the PC that stands next in the row. Everything held is let go when it
+  ends for any reason. Ctrl+Alt+Esc brings it home at once.
 - Clipboard: `ClipboardItem` when the clipboard changed, text, links and images up to 1 MB. Not while `sensitive`.
 - One PC's screen in a window of the other: `PcScreenStart`, `PcScreenStatus`, then the PC that watches opens the media
-  connection. Up to 3840 px on the long side and 60 frames a second. Input comes as `PeerInputStart` without `edge` and
+  connection. Up to 3840 px on the long side and 60 frames a second. With `MediaStreamOpen.audio` `PCM_S16LE` (48 kHz, two
+  channels) the watched PC's sound comes on the same connection as packets of the audio track; none while it is silent. Input comes as `PeerInputStart` without `edge` and
   `PeerInput` with `point`. The watched PC shows who watches for as long as it lasts, and `LOCKED` ends it.
