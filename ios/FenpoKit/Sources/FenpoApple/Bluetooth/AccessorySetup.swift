@@ -25,6 +25,12 @@ public final class AccessorySetup {
     /// iOS reported the session as active; the picker and `accessories` work from then on.
     private var isReady = false
     private var pickerContinuation: CheckedContinuation<ASAccessory, Swift.Error>?
+    /// Name and picture for the open picker, while it lists the PCs under their own names.
+    private var listing: (name: String, image: UIImage)?
+    /// Accessories found since the picker opened.
+    private var discovered: [ASAccessory] = []
+    /// The picker that shows the PCs under their own names stayed empty; the next one leaves the list to iOS.
+    private var usesPlainPicker = false
     private let log = FenpoLog("AccessorySetup")
 
     /// Accessories this app has added.
@@ -67,8 +73,9 @@ public final class AccessorySetup {
     }
 
     /// Shows the system picker for nearby Fenpo PCs and returns the one the user added. Every Fenpo
-    /// PC advertises the same service, so the picker can list another Fenpo PC nearby; `BLECentral`
-    /// stops at one whose name does not fit, before bonding, and the user decides. The picker is not narrowed with
+    /// PC advertises the same service, so the picker can list another Fenpo PC nearby. By itself iOS
+    /// shows each of them under `name`; from iOS 26.1 on Fenpo names them itself (`PCPickerEntry`).
+    /// `BLECentral` stops at one whose name does not fit, before bonding, and the user decides. The picker is not narrowed with
     /// `bluetoothNameSubstring`: AccessorySetupKit stops the app (FatalError in
     /// `_validateDiscoveryDescriptor`) for a name that is not listed in Info.plist's
     /// `NSAccessorySetupBluetoothNames`, and a PC's name is only known at pairing (build 94).
@@ -80,8 +87,47 @@ public final class AccessorySetup {
         let descriptor = ASDiscoveryDescriptor()
         descriptor.bluetoothServiceUUID = CBUUID(string: BLEChannelIdentifiers.service)
         let item = ASPickerDisplayItem(name: name, productImage: image, descriptor: descriptor)
-        log.info("Showing the accessory picker")
+        discovered = []
+        listing = nil
+        if #available(iOS 26.1, *) {
+            let settings = ASPickerDisplaySettings.default
+            if usesPlainPicker {
+                settings.options.remove(.filterDiscoveryResults)
+            } else {
+                settings.options.insert(.filterDiscoveryResults)
+                settings.discoveryTimeout = .short
+                listing = (name, image)
+            }
+            session.pickerDisplaySettings = settings
+        }
+        log.info("Showing the accessory picker, \(self.listing == nil ? "names from iOS" : "own names")")
+        defer {
+            usesPlainPicker = listing != nil && discovered.isEmpty
+            listing = nil
+            discovered = []
+        }
         return try await showPicker(for: item)
+    }
+
+    /// Lists the PCs found so far, each under its own name.
+    @available(iOS 26.1, *)
+    private func updateListing() {
+        guard let listing else {
+            return
+        }
+        let found = discovered.compactMap { $0 as? ASDiscoveredAccessory }
+        let names = found.map { $0.bluetoothAdvertisementData?[CBAdvertisementDataLocalNameKey] as? String }
+        let entries = PCPickerEntry.list(bluetoothNames: names, pairedName: listing.name, unknownName: "Fenpo")
+        log.info("Picker lists \(entries.count) PC(s), \(names.compactMap(\.self).count) with a name")
+        let items = entries.map { entry in
+            ASDiscoveredDisplayItem(name: entry.name, productImage: listing.image, accessory: found[entry.index])
+        }
+        let log = log
+        session.updatePicker(showing: items) { error in
+            if let error {
+                log.error("Updating the picker failed: \(String(describing: error))")
+            }
+        }
     }
 
     private func showPicker(for item: ASPickerDisplayItem) async throws -> ASAccessory {
@@ -125,6 +171,11 @@ public final class AccessorySetup {
         case .accessoryRemoved, .accessoryChanged:
             accessories = session.accessories
             onChange?()
+        case .accessoryDiscovered:
+            if #available(iOS 26.1, *), let accessory = event.accessory as? ASDiscoveredAccessory, !discovered.contains(accessory) {
+                discovered.append(accessory)
+                updateListing()
+            }
         case .pickerDidDismiss:
             finishPicker(throwing: Error.cancelled)
         default:

@@ -127,7 +127,8 @@ public final class LiveSession: SessionProviding {
                 links: links,
                 failures: wifi.lastFailures,
                 hasWiFi: hasWiFi(),
-                isBluetoothOff: central.state == .bluetoothOff || central.state == .unauthorized,
+                // Without an accessory iOS says Bluetooth is off even when it is on.
+                isBluetoothOff: !accessories.accessories.isEmpty && (central.state == .bluetoothOff || central.state == .unauthorized),
                 isPaused: ConnectionPause().isOn,
                 hasVPN: hasVPN()
             ),

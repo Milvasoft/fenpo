@@ -251,9 +251,30 @@ public final class BLECentral: NSObject {
         state = manager.state == .poweredOn ? .idle : state
     }
 
-    /// Waits until the channel is ready; fails at once while Bluetooth is off or not allowed.
+    /// Waits until Bluetooth can be used. To an app that sets up accessories with AccessorySetupKit iOS
+    /// reports Bluetooth as off until the first accessory is added, and it takes a moment to correct that.
+    /// - Parameter limit: How long to wait before Bluetooth counts as off.
+    public func waitUntilAvailable(for limit: Duration) async throws {
+        do {
+            try await withTimeout(limit) {
+                while await self.isUnavailable {
+                    try Task.checkCancellation()
+                    await self.nextChange()
+                }
+            }
+        } catch is TimeoutError {
+            throw Error.bluetoothUnavailable(state)
+        }
+    }
+
+    private var isUnavailable: Bool {
+        state == .bluetoothOff || state == .unauthorized || state == .unsupported
+    }
+
+    /// Waits until the channel is ready; fails while Bluetooth is off or not allowed.
     /// Cancel the task to stop waiting.
-    public func waitUntilReady() async throws {
+    /// - Parameter offLimit: How long Bluetooth may look off first, right after an accessory was added.
+    public func waitUntilReady(offLimit: Duration = .zero) async throws {
         while state != .ready {
             try Task.checkCancellation()
             if reachedWrongPC {
@@ -264,7 +285,10 @@ public final class BLECentral: NSObject {
             }
             switch state {
             case .bluetoothOff, .unauthorized, .unsupported:
-                throw Error.bluetoothUnavailable(state)
+                guard offLimit > .zero else {
+                    throw Error.bluetoothUnavailable(state)
+                }
+                try await waitUntilAvailable(for: offLimit)
             default:
                 await nextChange()
             }
