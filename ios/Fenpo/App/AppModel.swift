@@ -171,6 +171,10 @@ final class AppModel {
     /// Transfers opened on the Transfers tab.
     var transfersPath: [TransferRoute] = []
 
+    /// The page the PC's user has open, once the PC tab asked for it. Never kept.
+    private(set) var pcPage: OpenPage?
+
+    @ObservationIgnored private var pageAsking = OpenPageAsking()
     @ObservationIgnored private var isRefreshScheduled = false
 
     /// The pairing flow is on screen, opened at this step.
@@ -257,6 +261,7 @@ final class AppModel {
         notesService = notes
         loadService = pcLoad
         self.pcLoad = pcLoad == nil ? SampleSession.load : nil
+        pcPage = pcLoad == nil ? SampleSession.page : nil
         self.notes = notes?.items ?? SampleSession.notes()
         self.watchesClipboard = watchesClipboard
         capture?.onGivenUp = { [weak self] in
@@ -523,6 +528,54 @@ final class AppModel {
         loadService?.watch(isWatched)
     }
 
+    /// The PC tab is in front: asks the PC once for the page its user has open. Without an answer the card goes.
+    func lookForPCPage() {
+        guard snapshot.offered.contains(.openPage) else {
+            pcPage = nil
+            return
+        }
+        guard selectedTab == .pc, pageAsking.mayAsk(at: .now) else {
+            return
+        }
+        let pcID = snapshot.pc?.id
+        Task {
+            let answer = try? await actions.pageOnPC()
+            guard pcID == snapshot.pc?.id else {
+                return
+            }
+            if case .found(let page) = answer {
+                pcPage = page
+            } else {
+                pcPage = nil
+            }
+        }
+    }
+
+    /// Goes on with the PC's page on this iPhone.
+    func open(_ page: OpenPage) {
+        UIApplication.shared.open(page.url)
+    }
+
+    /// Asks for the PC's page and opens it at once, for the shortcut.
+    private func openPCPage() async {
+        do {
+            switch try await actions.pageOnPC() {
+            case .found(let page):
+                open(page)
+            case .nothing:
+                show(Toast(message: "pcPage.nothing", isError: true))
+            case .notAllowed:
+                show(Toast(message: "pcPage.notAllowed", isError: true))
+            case .isPrivate:
+                show(Toast(message: "pcPage.private", isError: true))
+            }
+        } catch let error as FenpoActionError {
+            show(Toast(message: error.localizedStringResource, isError: true))
+        } catch {
+            show(Toast(message: "action.error.generic", isError: true))
+        }
+    }
+
     /// Writes a note or changes one, here and on the PC; an empty text deletes it.
     /// - Returns: Whether it was kept.
     @discardableResult
@@ -705,6 +758,8 @@ final class AppModel {
         isPadOpen = false
         isCameraReadyPresented = false
         pcPath.removeAll { $0 != .notes }
+        pcPage = nil
+        pageAsking.startOver()
     }
 
     /// Sends the phone's clipboard to the PC. Reading it may show the iOS paste prompt.
@@ -845,6 +900,8 @@ final class AppModel {
                 return
             }
             transfersPath = [TransferRoute(id: record.id, opensFile: true)]
+        case .pageOnPC:
+            Task { await openPCPage() }
         }
     }
 

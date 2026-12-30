@@ -145,6 +145,7 @@ metinlerinde başka bir uygulama mağazasının adı geçmez.
 | Bilgisayarı kumanda et | • Kendi komutlarını renkli düğmelerle çalıştır; işlemci, bellek ve diskin durumuna bak. | • Run your own commands from coloured buttons, and see how busy processor, memory and drives are. |
 | Dosya ve fotoğraf | • Aktarımı duraklat, sonra kaldığı yerden sürdür. | • Pause a transfer and continue where it stopped. |
 | Bilgisayarı kumanda et | • Birden fazla bilgisayar eşleştir, birinden öbürüne dokunarak geç. | • Pair more than one PC and change between them with a tap. |
+| Bilgisayarı kumanda et | • Bilgisayarında açık olan sayfayı ya da videoyu iPhone'unda sürdür. | • Go on with the page or video from your PC on your iPhone. |
 | Yeni bölüm: Notlar | • Kendine not yaz; iPhone'unda ve bilgisayarında aynı liste durur. | • Write notes to yourself; your iPhone and your PC keep the same list. |
 
 **Bu sürümdeki yenilikler:**
@@ -158,6 +159,11 @@ yazdığın notlar (iki cihazda durur, eşleştirme kaldırılınca silinmez, Fe
 mikrofonunun sesi (sen ya da bilgisayarındaki Fenpo açınca, yalnız eşleşmiş bilgisayara gider, saklanmaz). Yeni izin: **mikrofon**, ilk açışta
 sorulur; "İzinler" listesinde iPhone için de yazmalı. Yeni yetenek `audio` arka plan modudur, gerekçesi aşağıdaki inceleme
 notlarında. "Veri toplanmıyor" yanıtı değişmez: ses geliştiriciye gitmez.
+
+Aynı listeye: **açık sayfa** (PC sekmesini açınca ya da Kestirme'yi çalıştırınca iPhone bilgisayarına hangi sayfanın açık
+olduğunu sorar; yalnız adres, başlık ve videonun kaldığı yer gelir, gizli pencere hiç gelmez, iPhone'da saklanmaz) ve
+**Safari'den paylaşınca** gidenler (sayfanın adresi ve varsa videonun kaldığı yer; sayfanın başka hiçbir yeri okunmaz).
+Bu ağaçta `docs/PRIVACY.md` yok, metin `main`'deki dosyaya eklenmeli.
 
 İkinci ekran ve oyun kolu bilgisayarda sürücü ister; mikrofonun Zoom gibi uygulamalarda seçilmesi sanal ses kablosu
 ister. Mağaza açıklamasının "Gereken" satırına eklenecek: "Oyun kolu, ikinci ekran ve mikrofon için bilgisayara ek bir

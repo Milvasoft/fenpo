@@ -406,6 +406,10 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G113 | Yönlendiricinin Wi‑Fi’ını 5 saniye, sonra bir kez de 30 saniye kapatın; kapalıyken bir bağlantı gönderin ve dokunmatik yüzeye dokunun | 5 saniyede hiçbir şey kapanmaz; bağlantı Bluetooth’tan ya da dönünce bir kez açılır, eski tıklamalar sonradan gelmez. 30 saniyede bugünkü gibi kopar ve yeniden bağlanır |
 | G114 | Bağlıyken Fenpo’yu arkaya atın; bir de Ayarlar’dan **Bağlantıyı kes** ve başka PC’ye geçin | PC iPhone’un Wi‑Fi’dan ayrıldığını hemen görür, 12 saniye beklemez |
 | G115 | Fenpo Windows’ta bağlıyken PC’de Fenpo’yu kapatıp açın; bir de `CAPABILITY_SESSION_RESUME` bilmeyen eski sürümle deneyin | Oturum baştan başlar, her şey yeniden açılabilir; eski sürümle her şey bugünkü gibidir |
+| G116 | PC’de bir haber sayfası, sonra yarısına gelinmiş bir YouTube videosu açıkken iPhone’da PC sekmesine geçin; düğmeye dokunun | “Bilgisayarda açık” kartında başlık, tarayıcı ve videoda kaldığın yer; dokununca sayfa Safari’de, video (yüklüyse) YouTube’da aynı yerden açılır |
+| G117 | PC’de gizli pencere öndeyken, tarayıcı kapalıyken ve PC’deki Fenpo’da izin kapalıyken G116; PC sekmesi açıkken başka sayfaya geçip iPhone’da beklemeyi de deneyin | Kart görünmez; beklerken kendiliğinden değişmez, sekmeye dönünce ya da Fenpo’yu yeniden öne alınca (5 saniye sonra) yenilenir |
+| G118 | Kestirmeler’de **Bilgisayardaki sayfayı aç**’ı çalıştırın: Fenpo kapalıyken, PC’ye bağlı değilken, açık sayfa yokken | Fenpo öne gelir ve sayfayı açar; olmuyorsa kısa bir mesaj nedenini söyler |
+| G119 | Safari’de bir YouTube videosunu yarısına kadar izleyip Paylaş → Fenpo → **PC’de aç**; bir de Vimeo’da, reklam oynarken, sıradan bir sayfada ve YouTube uygulamasından | Safari’den gidince PC’de video kaldığın yerden başlar; reklamda ve uygulamadan baştan. Sıradan sayfa bugünkü gibi açılır, paylaşım sayfasında fazladan dosya görünmez |
 
 ## Pano, Fenpo'yu açmadan
 

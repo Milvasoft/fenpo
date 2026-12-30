@@ -99,7 +99,7 @@ iPhone ANCS Notification Source  ─►  AncsClient.NotificationAdded(uid, kateg
 | Hedef | Görevi |
 |---|---|
 | `Fenpo` (uygulama) | Eşleşme, ana ekran, ayarlar; BLE merkez; TLS istemcisi; App Intent'ler |
-| `FenpoShare` | Paylaşım uzantısı: dosya, fotoğraf, bağlantı → PC |
+| `FenpoShare` | Paylaşım uzantısı: dosya, fotoğraf, bağlantı → PC. Safari'de `PageInfo.js` sayfanın adresini ve videonun kaldığı yeri okur |
 | `FenpoWidgets` | Widget'lar, Canlı Etkinlikler, Denetim Merkezi düğmeleri (`ControlWidget`) |
 | `FenpoFiles` | File Provider: PC klasörleri Dosyalar uygulamasında |
 | `FenpoBroadcast` | ReplayKit yayın uzantısı: ekran yansıtma (Aşama 4) |

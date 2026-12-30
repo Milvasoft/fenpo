@@ -22,6 +22,11 @@ public enum OfferedFeatures {
         guard let session else {
             return []
         }
-        return Set(needs.filter { (hasWiFi || !$0.needsWiFi) && session.supports($0.capability) && FeatureAccess.isAvailable($0.feature) }.map(\.feature))
+        var features = Set(needs.filter { (hasWiFi || !$0.needsWiFi) && session.supports($0.capability) }.map(\.feature))
+        // An iPhone cannot say what page is open, so it does not offer this; it only asks.
+        if session.peerCapabilities.contains(.openItem) {
+            features.insert(.openPage)
+        }
+        return features.filter(FeatureAccess.isAvailable)
     }
 }

@@ -4,6 +4,7 @@ import SwiftUI
 /// The paired PC: connection paths and actions on the PC.
 struct PCView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
     @State private var isConfirmingUnpair = false
     @State private var isConfirmingDisconnect = false
 
@@ -25,6 +26,15 @@ struct PCView: View {
                                     .fenpoAppear(1)
                                 NowPlayingCard(media: media) { command in
                                     model.pcMedia(command)
+                                }
+                                .fenpoAppear(1)
+                            }
+
+                            if let page = model.pcPage, model.snapshot.offered.contains(.openPage) {
+                                SectionCaption(title: "pc.section.page")
+                                    .fenpoAppear(1)
+                                PCPageCard(page: page) {
+                                    model.open(page)
                                 }
                                 .fenpoAppear(1)
                             }
@@ -121,6 +131,7 @@ struct PCView: View {
                         .padding(.horizontal, 16)
                         .padding(.bottom, 24)
                         .fenpoAnimation(value: model.snapshot.pcMedia == nil)
+                        .fenpoAnimation(value: model.pcPage)
                         .fenpoAnimation(value: model.snapshot.offered)
                         .fenpoAnimation(value: model.snapshot.connectionProblem)
                     }
@@ -169,6 +180,18 @@ struct PCView: View {
                     NotesView()
                 }
             }
+        }
+        // Asked when the user looks, never on a timer.
+        .onAppear {
+            model.lookForPCPage()
+        }
+        .onChange(of: scenePhase) {
+            if scenePhase == .active {
+                model.lookForPCPage()
+            }
+        }
+        .onChange(of: model.snapshot.offered.contains(.openPage)) {
+            model.lookForPCPage()
         }
     }
 }

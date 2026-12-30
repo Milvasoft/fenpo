@@ -58,6 +58,10 @@ public final class LiveFenpoActions: FenpoActions {
         try await deliver(.openURL(message), what: "OpenUrl")
     }
 
+    public nonisolated func pageOnPC() async throws -> OpenPageAnswer {
+        try await performPageOnPC()
+    }
+
     public nonisolated func sendFiles(_ files: [OutgoingFile]) async throws {
         try await performSendFiles(files)
     }
@@ -122,6 +126,39 @@ public final class LiveFenpoActions: FenpoActions {
         }
         try PCCommand.check(reply)
         log.info("The PC started a command")
+    }
+
+    /// Wi-Fi first when it is up: an address can be longer than a Bluetooth message. The answer comes on the
+    /// channel that asked. Neither it nor a part of it is logged.
+    private func performPageOnPC() async throws -> OpenPageAnswer {
+        let pcID = try pairedPC()
+        let body = Fenpo_V1_Envelope.OneOf_Body.openItemRequest(Fenpo_V1_OpenItemRequest())
+        let reply: Fenpo_V1_Envelope
+        do {
+            if wifi.state != .connected, try await bluetoothReady(to: pcID), let central, let session = central.session {
+                guard session.peerCapabilities.contains(.openItem) else {
+                    throw FenpoActionError.unsupportedByPC
+                }
+                reply = try await withTimeout(.seconds(5)) {
+                    try await central.request(body)
+                }
+            } else {
+                try await connectWiFi(to: pcID)
+                guard wifi.session?.peerCapabilities.contains(.openItem) == true else {
+                    throw FenpoActionError.unsupportedByPC
+                }
+                reply = try await wifi.request(body, timeout: .seconds(5))
+            }
+        } catch let error as FenpoActionError {
+            throw error
+        } catch {
+            log.error("The PC did not say which page is open")
+            throw FenpoActionError.notConnected
+        }
+        guard store.load()?.pcID == pcID else {
+            throw FenpoActionError.pcChanged
+        }
+        return try OpenPageAnswer(reply)
     }
 
     private func performTestConnection() async throws -> ChannelLinks {

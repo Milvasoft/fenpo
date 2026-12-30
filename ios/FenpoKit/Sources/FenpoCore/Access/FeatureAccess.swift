@@ -19,6 +19,7 @@ public enum Feature: String, CaseIterable, Sendable {
     case extraScreen
     case notes
     case pcLoad
+    case openPage
     case hotspot
     case focusSync
 }

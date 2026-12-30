@@ -93,6 +93,11 @@ targets:
     platform: iOS
     sources:
       - path: FenpoShare
+        excludes:
+          - "*.js"
+      # Safari runs it in the page; Xcode would take a script for source code.
+      - path: FenpoShare/PageInfo.js
+        buildPhase: resources
       - path: Shared
     settings:
       base:

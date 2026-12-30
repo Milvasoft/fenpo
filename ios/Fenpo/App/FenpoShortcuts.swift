@@ -36,5 +36,13 @@ struct FenpoShortcuts: AppShortcutsProvider {
             shortTitle: "intent.wakePC.title",
             systemImageName: "power"
         )
+        AppShortcut(
+            intent: OpenPageFromPCIntent(),
+            phrases: [
+                "Open the page from my PC with \(.applicationName)",
+            ],
+            shortTitle: "intent.pageFromPC.short",
+            systemImageName: "safari"
+        )
     }
 }

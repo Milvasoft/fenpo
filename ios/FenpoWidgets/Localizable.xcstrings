@@ -2227,6 +2227,112 @@
         }
       }
     },
+    "intent.pageFromPC.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet die Seite oder das Video von deinem PC auf dem iPhone. Fenpo kommt in den Vordergrund."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the page or video that is open on your PC on your iPhone. Fenpo comes to the front."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre en el iPhone la página o el vídeo que está abierto en tu PC. Fenpo pasa al primer plano."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre sur l’iPhone la page ou la vidéo ouverte sur le PC. Fenpo passe au premier plan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apre sull’iPhone la pagina o il video aperto sul PC. Fenpo passa in primo piano."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre no iPhone a página ou o vídeo que está aberto no PC. O Fenpo vem para a frente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывает на iPhone страницу или видео, открытое на ПК. Fenpo выйдет на передний план."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarında açık olan sayfayı ya da videoyu iPhone’unda açar. Fenpo öne gelir."
+          }
+        }
+      }
+    },
+    "intent.pageFromPC.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC-Seite öffnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the PC’s page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir la página del PC"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir la page du PC"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri la pagina del PC"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir a página do PC"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть страницу с ПК"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayardaki sayfayı aç"
+          }
+        }
+      }
+    },
     "intent.pasteFromPC.description": {
       "extractionState": "manual",
       "localizations": {

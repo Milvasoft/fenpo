@@ -80,7 +80,15 @@ final class ShareModel {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Share", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 
+        var page: SharedPage?
         for provider in items.flatMap({ $0.attachments ?? [] }) {
+            // From Safari: what PageInfo.js found. Must come first, it would pass for a file.
+            if provider.hasItemConformingToTypeIdentifier(UTType.propertyList.identifier),
+               let item = try? await provider.loadItem(forTypeIdentifier: UTType.propertyList.identifier) as? [String: Any],
+               let results = item[NSExtensionJavaScriptPreprocessingResultsKey] as? [String: Any] {
+                page = SharedPage(results: results)
+                continue
+            }
             if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier),
                !provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier),
                let url = try? await provider.loadItem(forTypeIdentifier: UTType.url.identifier) as? URL,
@@ -110,6 +118,9 @@ final class ShareModel {
             } catch {
                 log.error("Could not load a shared item: \(String(describing: error))")
             }
+        }
+        if let link = url ?? page?.url {
+            url = VideoAddress.starting(link, at: page?.position)
         }
         // A shared page often brings its title as text too; the link is what counts.
         if url != nil {

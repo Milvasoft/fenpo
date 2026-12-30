@@ -11,6 +11,7 @@ final class AppRequests {
         case sendPhotos
         case sendFiles
         case lastReceivedFile
+        case pageOnPC
     }
 
     static let shared = AppRequests()
@@ -44,6 +45,19 @@ struct SendFilesToPCIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         AppRequests.shared.pending = .sendFiles
+        return .result()
+    }
+}
+
+/// Opens the page that is open on the PC. Fenpo comes to the front for it: iOS opens an address only from there.
+struct OpenPageFromPCIntent: AppIntent {
+    static let title: LocalizedStringResource = "intent.pageFromPC.title"
+    static let description = IntentDescription("intent.pageFromPC.description")
+    static let openAppWhenRun = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        AppRequests.shared.pending = .pageOnPC
         return .result()
     }
 }

@@ -76,6 +76,17 @@ public actor SampleSession: SessionProviding {
         uptime: 190_000
     )
 
+    /// The page open on the PC, for previews and screenshots.
+    public static var page: OpenPage {
+        let isTurkish = Locale.preferredLanguages.first?.hasPrefix("tr") ?? false
+        return OpenPage(
+            url: URL(string: "https://example.com/watch")!,
+            title: isTurkish ? "Balkonda domates yetiştirmek" : "Growing tomatoes on a balcony",
+            app: isTurkish ? "Tarayıcı" : "Browser",
+            position: 754
+        )
+    }
+
     /// Notes for previews and screenshots.
     /// - Parameters:
     ///   - now: Reference time.
@@ -132,7 +143,7 @@ public actor SampleSession: SessionProviding {
                 PCCommand(id: "2", name: demo.commands[1], asksFirst: true, icon: .power, color: .pink),
             ],
             runsCommands: true,
-            offered: [.pcSound, .pcScreen, .notes, .pcLoad, .pad, .phoneMic, .extraScreen]
+            offered: [.pcSound, .pcScreen, .notes, .pcLoad, .pad, .phoneMic, .extraScreen, .openPage]
         )
     }
 

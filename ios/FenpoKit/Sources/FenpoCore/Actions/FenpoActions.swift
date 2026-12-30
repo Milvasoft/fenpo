@@ -25,6 +25,9 @@ public protocol FenpoActions: Sendable {
     /// - Parameter url: Link to open.
     func openOnPC(_ url: URL) async throws
 
+    /// Asks the PC for the page its user has open. Only when the iPhone's user looks for it.
+    func pageOnPC() async throws -> OpenPageAnswer
+
     /// Sends files to the PC over the Wi-Fi data channel.
     /// - Parameter files: Files in the order to send.
     func sendFiles(_ files: [OutgoingFile]) async throws
