@@ -3,13 +3,15 @@ import FenpoCore
 import FenpoProtocol
 import SwiftUI
 
-/// The PC's screen on the iPhone: seen, enlarged and used with the fingers, upright or on its side.
+/// The PC's screen on the iPhone: seen, enlarged and used with the fingers, upright or on its side. Or
+/// a second screen of the PC, which fills the iPhone's.
 /// Always dark, like the camera.
 struct PCScreenView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var showsKeys = false
     @State private var showsHint = true
+    @State private var showsBar = true
     @FocusState private var isTyping: Bool
 
     /// Two-finger points per wheel notch, as on the touchpad.
@@ -24,6 +26,10 @@ struct PCScreenView: View {
         state.phase == .showing && (state.pictureSize != .zero || model.pcScreen == nil)
     }
 
+    private var offersExtra: Bool {
+        model.snapshot.offered.contains(.extraScreen)
+    }
+
     var body: some View {
         ZStack {
             Color.black
@@ -32,6 +38,7 @@ struct PCScreenView: View {
             PCScreenSurface(
                 layer: model.pcScreen?.layer,
                 pictureSize: state.pictureSize,
+                fills: state.isExtra,
                 onPoint: { model.pcInput?.point(x: Float($0.x), y: Float($0.y)) },
                 onClick: { click(.left, at: $0) },
                 onRightClick: { click(.right, at: $0) },
@@ -45,14 +52,26 @@ struct PCScreenView: View {
             .allowsHitTesting(isShowing)
 
             if !isShowing {
-                PCScreenNotice(phase: state.phase) {
+                PCScreenNotice(phase: state.phase, isExtra: state.isExtra) {
                     model.pcScreen?.begin()
+                } showPC: {
+                    show(isExtra: false)
                 }
                 .padding(.horizontal, 24)
             }
 
             VStack(spacing: 8) {
-                bar
+                if showsBar || !isShowing || !state.isExtra || showsKeys {
+                    bar
+                        .transition(.opacity)
+                } else {
+                    // Out of the way of the windows on this screen.
+                    GlassCircleButton(systemImage: "chevron.down", label: "pcScreen.showBar") {
+                        showsBar = true
+                    }
+                    .opacity(0.6)
+                    .transition(.opacity)
+                }
                 Spacer(minLength: 0)
                 if isShowing, showsHint, !showsKeys {
                     Text("pcScreen.gestures")
@@ -78,6 +97,7 @@ struct PCScreenView: View {
         }
         .fenpoAnimation(value: showsHint)
         .fenpoAnimation(value: showsKeys)
+        .fenpoAnimation(value: showsBar)
         .fenpoAnimation(value: isShowing)
         .environment(\.colorScheme, .dark)
         .statusBarHidden()
@@ -92,11 +112,26 @@ struct PCScreenView: View {
                 showsHint = false
             }
         }
+        .task(id: showsBar && isShowing && state.isExtra) {
+            guard showsBar, isShowing, state.isExtra else {
+                return
+            }
+            try? await Task.sleep(for: Self.hintTime)
+            if !Task.isCancelled {
+                showsBar = false
+            }
+        }
+        .onGeometryChange(for: CGSize.self) { proxy in
+            proxy.size
+        } action: { _ in
+            // The keyboard changes the area as well; the size of the window is what counts.
+            model.pcScreen?.turned { ScreenOrientation.extraScreenSize }
+        }
         .onAppear {
             ScreenOrientation.free()
             UIApplication.shared.isIdleTimerDisabled = true
             model.pcInput?.begin()
-            model.pcScreen?.begin()
+            show(isExtra: model.opensExtraScreen)
         }
         .onDisappear {
             model.pcScreen?.end()
@@ -112,8 +147,8 @@ struct PCScreenView: View {
                 model.isPCScreenOpen = false
             }
             Spacer()
-            if state.monitors.count > 1 {
-                monitorMenu
+            if hasChoice {
+                choice
             }
             GlassCircleButton(systemImage: verticalSizeClass == .compact ? "rectangle.portrait" : "rectangle", label: verticalSizeClass == .compact ? "pcScreen.upright" : "pcScreen.sideways") {
                 ScreenOrientation.turn(toLandscape: verticalSizeClass != .compact)
@@ -125,16 +160,40 @@ struct PCScreenView: View {
         }
     }
 
-    private var monitorMenu: some View {
+    private var hasMonitors: Bool {
+        state.monitors.count > 1 && !state.isExtra
+    }
+
+    private var hasChoice: Bool {
+        hasMonitors || offersExtra || state.isExtra
+    }
+
+    /// Which screen the iPhone shows: one of the PC's, or a second one of its own.
+    private var choice: some View {
         Menu {
-            Picker("pcScreen.monitor", selection: Binding(
-                get: { state.monitor },
-                set: { model.pcScreen?.choose($0) }
-            )) {
-                ForEach(state.monitors) { monitor in
-                    Text(title(of: monitor))
-                        .tag(monitor.id)
+            if offersExtra || state.isExtra {
+                Picker("pcScreen.which", selection: Binding(
+                    get: { state.isExtra },
+                    set: { show(isExtra: $0) }
+                )) {
+                    Text("pcScreen.this")
+                        .tag(false)
+                    Text("pcScreen.extra")
+                        .tag(true)
                 }
+                .pickerStyle(.inline)
+            }
+            if hasMonitors {
+                Picker("pcScreen.monitor", selection: Binding(
+                    get: { state.monitor },
+                    set: { model.pcScreen?.choose($0) }
+                )) {
+                    ForEach(state.monitors) { monitor in
+                        Text(title(of: monitor))
+                            .tag(monitor.id)
+                    }
+                }
+                .pickerStyle(.inline)
             }
         } label: {
             Image(systemName: "display.2")
@@ -144,7 +203,13 @@ struct PCScreenView: View {
                 .fenpoGlass(in: .circle, interactive: false)
                 .contentShape(.circle)
         }
-        .accessibilityLabel("pcScreen.monitor")
+        .accessibilityLabel("pcScreen.which")
+    }
+
+    private func show(isExtra: Bool) {
+        showsBar = true
+        // Without a size, which does not happen with a window on screen, it is the PC's own.
+        model.pcScreen?.show(extra: isExtra ? ScreenOrientation.extraScreenSize : nil)
     }
 
     private func title(of monitor: PCMonitor) -> String {
@@ -160,7 +225,9 @@ struct PCScreenView: View {
 /// Why there is no picture, and what to do.
 private struct PCScreenNotice: View {
     let phase: PcScreenSession.Phase
+    let isExtra: Bool
     let retry: () -> Void
+    let showPC: () -> Void
 
     var body: some View {
         VStack(spacing: 12) {
@@ -177,9 +244,13 @@ private struct PCScreenNotice: View {
                         .buttonStyle(PrimaryPillButtonStyle())
                         .padding(.top, 4)
                 }
+                if isExtra, ![.notConnected, .notAllowed, .locked].contains(end) {
+                    Button("pcScreen.showPC", action: showPC)
+                        .buttonStyle(SecondaryPillButtonStyle())
+                }
             } else {
                 ProgressView()
-                Text("pcScreen.opening")
+                Text(isExtra ? "pcScreen.extra.opening" : "pcScreen.opening")
                     .font(.subheadline)
                     .foregroundStyle(.textSecondary)
             }
@@ -196,6 +267,7 @@ private struct PCScreenNotice: View {
         case .locked: "pcScreen.locked.title"
         case .stopped: "pcScreen.stopped.title"
         case .failed: "pcScreen.failed.title"
+        case .noExtraScreen: "pcScreen.noExtra.title"
         case .noAnswer: "pcScreen.noAnswer.title"
         case .notConnected: "pcScreen.notConnected.title"
         }
@@ -207,6 +279,7 @@ private struct PCScreenNotice: View {
         case .locked: "pcScreen.locked.message"
         case .stopped: "pcScreen.stopped.message"
         case .failed: "pcScreen.failed.message"
+        case .noExtraScreen: "pcScreen.noExtra.message"
         case .noAnswer: "pcScreen.noAnswer.message"
         case .notConnected: "pcScreen.notConnected.message"
         }

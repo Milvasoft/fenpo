@@ -99,6 +99,7 @@ public enum Handshake {
         .pcLoad,
         .pad,
         .phoneMic,
+        .extraScreen,
     ]
 
     /// Builds this device's `Hello`.

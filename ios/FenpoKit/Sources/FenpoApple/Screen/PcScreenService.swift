@@ -5,7 +5,7 @@ import FenpoProtocol
 import Foundation
 
 /// The PC's screen on this iPhone while its user looks at it (protocol/README.md, "The PC's screen on
-/// the phone").
+/// the phone"), or a second screen of the PC as large as the iPhone's.
 @MainActor
 public final class PcScreenService {
     /// What the screen shows about it.
@@ -22,18 +22,22 @@ public final class PcScreenService {
         /// Size of the picture in its own pixels; zero before the first one.
         public var pictureSize: CGSize
 
+        /// The iPhone is a second screen of the PC.
+        public var isExtra: Bool
+
         /// Creates a state.
-        public init(phase: PcScreenSession.Phase = .off, monitors: [PCMonitor] = [], monitor: UInt32 = 0, pictureSize: CGSize = .zero) {
+        public init(phase: PcScreenSession.Phase = .off, monitors: [PCMonitor] = [], monitor: UInt32 = 0, pictureSize: CGSize = .zero, isExtra: Bool = false) {
             self.phase = phase
             self.monitors = monitors
             self.monitor = monitor
             self.pictureSize = pictureSize
+            self.isExtra = isExtra
         }
     }
 
     /// The state now.
     public var state: State {
-        State(phase: session.phase, monitors: session.monitors, monitor: session.monitor, pictureSize: pictureSize)
+        State(phase: session.phase, monitors: session.monitors, monitor: session.monitor, pictureSize: pictureSize, isExtra: session.isExtra)
     }
 
     /// Called when `state` changes.
@@ -47,6 +51,8 @@ public final class PcScreenService {
     }()
 
     private static let answerLimit: Duration = .seconds(10)
+    /// A turn of the iPhone comes in steps; the PC is asked once it rests.
+    private static let restTime: Duration = .milliseconds(600)
     /// The largest picture wanted.
     private static let longestSide: UInt32 = 1_920
     private let wifi: WiFiChannel
@@ -58,6 +64,7 @@ public final class PcScreenService {
     private var showing: Task<Void, Never>?
     private var answerTimer: Task<Void, Never>?
     private var watch: Task<Void, Never>?
+    private var turning: Task<Void, Never>?
     private var lastKeyFrameRequest: ContinuousClock.Instant?
     private let log = FenpoLog("Screen")
 
@@ -75,8 +82,36 @@ public final class PcScreenService {
         perform(session.begin(isConnected: wifi.state == .connected))
     }
 
+    /// The user opened a second screen on the iPhone, or goes there from the PC's screen and back.
+    /// - Parameter size: Size of the second screen; `nil` for the PC's own.
+    public func show(extra size: ExtraScreenSize?) {
+        guard FeatureAccess.isAvailable(.pcScreen), size == nil || FeatureAccess.isAvailable(.extraScreen) else {
+            return
+        }
+        turning?.cancel()
+        perform(session.show(extra: size, isConnected: wifi.state == .connected))
+    }
+
+    /// The area of the iPhone's screen changed: a second screen follows once it rests.
+    /// - Parameter size: Measures it, once it rests.
+    public func turned(to size: @escaping @MainActor () -> ExtraScreenSize?) {
+        turning?.cancel()
+        guard session.extra != nil else {
+            return
+        }
+        turning = Task { [weak self] in
+            try? await Task.sleep(for: Self.restTime)
+            guard let self, !Task.isCancelled, let size = size() else {
+                return
+            }
+            perform(session.turned(to: size))
+        }
+    }
+
     /// The user closed the screen.
     public func end() {
+        turning?.cancel()
+        turning = nil
         perform(session.end())
         clear()
     }
@@ -93,7 +128,7 @@ public final class PcScreenService {
         guard case .pcScreenStatus(let status) = envelope.body else {
             return false
         }
-        log.info("PC screen: \(String(describing: status.state)), \(status.monitors.count) monitor(s)")
+        log.info("PC screen: \(String(describing: status.state)), \(status.monitors.count) monitor(s)\(status.extra ? ", second screen" : "")")
         perform(session.pcSaid(status))
         return true
     }
@@ -128,7 +163,9 @@ public final class PcScreenService {
         for action in actions {
             switch action {
             case .start(let monitor):
-                start(monitor)
+                start(monitor, extra: nil)
+            case .startExtra(let size):
+                start(0, extra: size)
             case .stop:
                 send(.pcScreenStop(Fenpo_V1_PcScreenStop()))
             case .open(let id):
@@ -142,16 +179,17 @@ public final class PcScreenService {
         onChange?()
     }
 
-    private func start(_ monitor: UInt32) {
+    private func start(_ monitor: UInt32, extra: ExtraScreenSize?) {
         var largest = Fenpo_V1_VideoFormat()
         largest.codec = .h264
-        largest.width = Self.longestSide
-        largest.height = Self.longestSide
+        largest.width = extra?.width ?? Self.longestSide
+        largest.height = extra?.height ?? Self.longestSide
         largest.fps = 30
         largest.bitrateKbps = 8_000
         var request = Fenpo_V1_PcScreenStart()
         request.max = largest
         request.monitor = monitor
+        request.extra = extra != nil
         send(.pcScreenStart(request))
         answerTimer?.cancel()
         answerTimer = Task { [weak self] in

@@ -138,6 +138,15 @@ final class AppModel {
     /// The screen that shows the PC's screen is open.
     var isPCScreenOpen = false
 
+    /// It opens as a second screen of the PC.
+    private(set) var opensExtraScreen = false
+
+    /// Opens the PC's screen, or a second one of it, on this iPhone.
+    func openPCScreen(asExtra isExtra: Bool = false) {
+        opensExtraScreen = isExtra
+        isPCScreenOpen = true
+    }
+
     /// The game controller as it stands.
     var padState = PadService.State()
 

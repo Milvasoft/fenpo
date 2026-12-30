@@ -8,6 +8,7 @@ public enum OfferedFeatures {
         (.pcSound, .notes, true),
         (.phoneMic, .notes, true),
         (.pcScreen, .pcScreen, true),
+        (.extraScreen, .extraScreen, true),
         (.notes, .notes, true),
         (.pcLoad, .pcLoad, false),
         (.pad, .pad, true),

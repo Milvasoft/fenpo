@@ -216,6 +216,99 @@ struct PcScreenSessionTests {
         #expect(session.comeBack(isConnected: true).isEmpty)
     }
 
+    func size(_ width: CGFloat = 402, _ height: CGFloat = 874) throws -> ExtraScreenSize {
+        try #require(ExtraScreenSize(area: CGSize(width: width, height: height), scale: 3))
+    }
+
+    func extra(_ id: String, monitor: UInt32 = 3, monitors: Int = 3) -> Fenpo_V1_PcScreenStatus {
+        var status = status(.streaming, id: id, monitor: monitor, monitors: monitors)
+        status.extra = true
+        return status
+    }
+
+    @Test
+    func aSecondScreenTurnsWithThePhone() throws {
+        var session = PcScreenSession()
+        let upright = try size()
+        let lying = try size(874, 402)
+        #expect(session.turned(to: upright).isEmpty)
+        #expect(session.show(extra: upright, isConnected: true) == [.startExtra(upright)])
+        #expect(session.isExtra)
+        #expect(session.pcSaid(extra("a")) == [.open("a")])
+        session.opened("a")
+        #expect(session.isExtra)
+        #expect(session.turned(to: upright).isEmpty)
+        #expect(session.turned(to: lying) == [.startExtra(lying)])
+        #expect(session.pcSaid(status(.stopped)).isEmpty)
+        #expect(session.pcSaid(extra("b")) == [.close, .open("b")])
+        session.opened("b")
+        #expect(session.disconnected() == [.close])
+        #expect(session.connected() == [.startExtra(lying)])
+    }
+
+    @Test
+    func goesToTheSecondScreenAndBackToTheMonitorBefore() throws {
+        var session = PcScreenSession()
+        let size = try size()
+        #expect(session.show(extra: nil, isConnected: true) == [.start(0)])
+        _ = session.pcSaid(status(.streaming, id: "a", monitor: 2, monitors: 2))
+        session.opened("a")
+        #expect(session.show(extra: nil, isConnected: true).isEmpty)
+        #expect(session.show(extra: size, isConnected: true) == [.startExtra(size)])
+        _ = session.pcSaid(extra("b"))
+        session.opened("b")
+        // The added screen is not one of the monitors to pick.
+        #expect(session.monitors.count == 2)
+        #expect(session.monitor == 2)
+        #expect(session.show(extra: nil, isConnected: true) == [.start(2)])
+        #expect(!session.isExtra)
+    }
+
+    @Test
+    func withoutASecondScreenTheNormalViewIsLeft() throws {
+        var session = PcScreenSession()
+        let size = try size()
+        _ = session.show(extra: size, isConnected: true)
+        #expect(session.pcSaid(status(.failed)).isEmpty)
+        #expect(session.phase == .ended(.noExtraScreen))
+        #expect(session.isExtra)
+        #expect(session.turned(to: try self.size(874, 402)).isEmpty)
+        #expect(session.phase == .ended(.noExtraScreen))
+        #expect(session.show(extra: nil, isConnected: true) == [.start(0)])
+        _ = session.pcSaid(status(.failed))
+        #expect(session.phase == .ended(.failed))
+        #expect(session.show(extra: size, isConnected: false).isEmpty)
+        #expect(session.phase == .ended(.notConnected))
+        #expect(session.connected() == [.startExtra(size)])
+    }
+
+    @Test
+    func aPCThatSendsItsOwnScreenInsteadIsShownAsThat() throws {
+        var session = PcScreenSession()
+        let size = try size()
+        _ = session.show(extra: size, isConnected: true)
+        _ = session.pcSaid(status(.streaming, id: "a", monitors: 1))
+        #expect(!session.isExtra)
+        // Asking for it again is possible.
+        #expect(session.show(extra: size, isConnected: true) == [.startExtra(size)])
+    }
+
+    @Test
+    func theSecondScreenHasThePhonesShape() throws {
+        let pro = try size()
+        #expect(pro.height == 1_920)
+        #expect(pro.width == 884)
+        let se = try #require(ExtraScreenSize(area: CGSize(width: 667, height: 375), scale: 2))
+        #expect(se.width == 1_334)
+        #expect(se.height == 750)
+        let thin = try #require(ExtraScreenSize(area: CGSize(width: 10_000, height: 1), scale: 3))
+        #expect(thin.width == 1_920)
+        #expect(thin.height == 320)
+        #expect(ExtraScreenSize(area: .zero, scale: 3) == nil)
+        #expect(ExtraScreenSize(area: CGSize(width: CGFloat.nan, height: 5), scale: 3) == nil)
+        #expect(ExtraScreenSize(area: CGSize(width: 5, height: 5), scale: .infinity) == nil)
+    }
+
     @Test
     func thePCsListIsCheckedAndLimited() {
         var monitors = status(.streaming, monitors: 100).monitors
@@ -277,6 +370,22 @@ struct ScreenViewportTests {
         viewport.pan(dx: .infinity, dy: 0)
         #expect(viewport.zoom == 1)
         #expect(viewport.offset == .zero)
+    }
+
+    @Test
+    func aPictureMadeForTheAreaLeavesNoBars() {
+        var viewport = ScreenViewport()
+        let area = CGSize(width: 874, height: 402)
+        // 2.17 to 1 is wanted, the PC has 2.22 to 1.
+        viewport.resize(picture: CGSize(width: 1_600, height: 720), area: area, fills: true)
+        #expect(viewport.frame == CGRect(origin: .zero, size: area))
+        #expect(viewport.place(at: CGPoint(x: 437, y: 201)) == CGPoint(x: 0.5, y: 0.5))
+        // Another shape, as while the iPhone turns or with the keyboard, is not drawn out.
+        viewport.resize(picture: CGSize(width: 1_600, height: 720), area: CGSize(width: 402, height: 874), fills: true)
+        #expect(abs(viewport.frame.width - 402) < 0.001)
+        #expect(viewport.frame.height < 200)
+        viewport.resize(picture: CGSize(width: 1_600, height: 720), area: area)
+        #expect(viewport.frame.height < 402)
     }
 
     @Test

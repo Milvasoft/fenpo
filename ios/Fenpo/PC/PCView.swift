@@ -186,9 +186,17 @@ extension PCView {
             CardRows {
                 if hasScreen {
                     Button {
-                        model.isPCScreenOpen = true
+                        model.openPCScreen()
                     } label: {
                         LinkRow(icon: .symbol("display"), color: .bloom, title: "pcScreen.title")
+                    }
+                    .buttonStyle(.fenpoRow)
+                }
+                if model.snapshot.offered.contains(.extraScreen) {
+                    Button {
+                        model.openPCScreen(asExtra: true)
+                    } label: {
+                        LinkRow(icon: .symbol("display.2"), color: .leaf, title: "pcScreen.extra.title")
                     }
                     .buttonStyle(.fenpoRow)
                 }

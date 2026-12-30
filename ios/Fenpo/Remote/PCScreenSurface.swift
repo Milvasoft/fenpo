@@ -12,6 +12,9 @@ struct PCScreenSurface: UIViewRepresentable {
     /// Size of the picture in its own pixels.
     let pictureSize: CGSize
 
+    /// The picture was made for this iPhone's screen and fills it.
+    let fills: Bool
+
     /// The pointer follows a finger; places are 0...1 of the monitor.
     let onPoint: (CGPoint) -> Void
     let onClick: (CGPoint) -> Void
@@ -44,7 +47,7 @@ struct PCScreenSurface: UIViewRepresentable {
 
     func updateUIView(_ view: PictureView, context: Context) {
         context.coordinator.surface = self
-        view.show(size: pictureSize)
+        view.show(size: pictureSize, fills: fills)
     }
 
     /// Keeps the picture where the viewport says.
@@ -59,6 +62,7 @@ struct PCScreenSurface: UIViewRepresentable {
 
         private let picture: AVSampleBufferDisplayLayer?
         private var size = CGSize.zero
+        private var fills = false
 
         init(picture: AVSampleBufferDisplayLayer?) {
             self.picture = picture
@@ -79,14 +83,15 @@ struct PCScreenSurface: UIViewRepresentable {
             fatalError("init(coder:) is not used")
         }
 
-        func show(size: CGSize) {
+        func show(size: CGSize, fills: Bool) {
             self.size = size
-            viewport.resize(picture: size, area: bounds.size)
+            self.fills = fills
+            viewport.resize(picture: size, area: bounds.size, fills: fills)
         }
 
         override func layoutSubviews() {
             super.layoutSubviews()
-            viewport.resize(picture: size, area: bounds.size)
+            viewport.resize(picture: size, area: bounds.size, fills: fills)
         }
 
         private func place() {

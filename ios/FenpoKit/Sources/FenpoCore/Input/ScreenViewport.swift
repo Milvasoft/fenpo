@@ -6,6 +6,10 @@ public struct ScreenViewport: Equatable, Sendable {
     /// Largest enlargement.
     public static let maxZoom: CGFloat = 8
 
+    /// How far the shape of a picture made for the area may be from it: up to here it is drawn out to
+    /// fill it, which nobody sees. The PC only has some sizes for the screen it adds.
+    public static let fillTolerance: CGFloat = 0.08
+
     /// Size of the picture in its own pixels.
     public private(set) var picture: CGSize = .zero
 
@@ -18,6 +22,9 @@ public struct ScreenViewport: Equatable, Sendable {
     /// Middle of the picture, from the middle of the area.
     public private(set) var offset: CGPoint = .zero
 
+    /// The picture was made for this area and leaves no bars.
+    public private(set) var fills = false
+
     /// Creates an empty viewport.
     public init() {
     }
@@ -26,7 +33,9 @@ public struct ScreenViewport: Equatable, Sendable {
     /// - Parameters:
     ///   - picture: Size of the picture; another shape starts at the whole screen again.
     ///   - area: Size of the area.
-    public mutating func resize(picture: CGSize, area: CGSize) {
+    ///   - fills: The picture was made for this area.
+    public mutating func resize(picture: CGSize, area: CGSize, fills: Bool = false) {
+        self.fills = fills
         if picture != self.picture {
             zoom = 1
             offset = .zero
@@ -105,6 +114,9 @@ public struct ScreenViewport: Equatable, Sendable {
     private var fittedSize: CGSize {
         guard picture.width > 0, picture.height > 0, area.width > 0, area.height > 0 else {
             return .zero
+        }
+        if fills, abs(log((area.width / area.height) / (picture.width / picture.height))) <= Self.fillTolerance {
+            return area
         }
         let scale = min(area.width / picture.width, area.height / picture.height)
         return CGSize(width: picture.width * scale, height: picture.height * scale)

@@ -1,3 +1,4 @@
+import FenpoCore
 import UIKit
 
 /// Lets one screen turn with the iPhone, or keeps it on its side, while the rest of Fenpo stands
@@ -36,6 +37,13 @@ enum ScreenOrientation {
     private static func turn(to orientations: UIInterfaceOrientationMask) {
         for scene in scenes {
             scene.requestGeometryUpdate(.iOS(interfaceOrientations: orientations))
+        }
+    }
+
+    /// The iPhone's screen as it is held now, for a second screen of the PC.
+    static var extraScreenSize: ExtraScreenSize? {
+        scenes.compactMap { $0.keyWindow }.first.flatMap {
+            ExtraScreenSize(area: $0.bounds.size, scale: $0.traitCollection.displayScale)
         }
     }
 
