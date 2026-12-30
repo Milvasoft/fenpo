@@ -88,6 +88,7 @@ Her testte üç şeyi not edin: Mac'teki çıktı, iPhone'daki kayıt (Geliştir
 | T8 | Mac'te aracı Ctrl-C ile kapatın, 2 dakika sonra yeniden çalıştırın. Fenpo'yu açmayın | 1–2 dakika içinde Mac'te kendiliğinden `Phone subscribed` ve `← Hello` |
 | T9 | iPhone'u yeniden başlatın, kilidi bir kez açın, Fenpo'yu açmayın. `ping` | `← Pong`; kayıtta `reason: Bluetooth restoration` |
 | T10 | iPhone kilitliyken Mac'te `ping-every 60`, 30 dakika bekleyin, `stop` | Kaç Ping'e Pong geldiğini sayın (Mac çıktısında `← Pong` satırları) |
+| T10b | Fenpo telefonda açık ve Bluetooth ile bağlıyken PC'deki Fenpo'yu kapatıp yeniden açın; telefonda Fenpo'yu öne getirin, 20 saniye bekleyin, sonra telefonu kilitleyin | PC'de telefon bağlı kalır. PC kaydında yeniden `Fenpo BLE channel opened by`, telefon kaydında gerekirse `Opening the Fenpo channel again` yazar. Denenmedi |
 
 ### S6: arka planda pano
 
