@@ -1871,6 +1871,9 @@
   <data name="CheckResult_AppAway" xml:space="preserve">
     <value>Не подключено. Откройте Fenpo на телефоне; телефон и этот ПК должны быть в одной сети Wi‑Fi (гостевая сеть или VPN могут мешать).</value>
   </data>
+  <data name="CheckResult_AppAsleep" xml:space="preserve">
+    <value>Спит. Уведомления и звонки продолжают приходить; для файлов и экрана откройте Fenpo на телефоне.</value>
+  </data>
   <data name="CheckResult_AppNotUsed" xml:space="preserve">
     <value>Вы пользуетесь без приложения. Для файлов, буфера обмена, камеры и фото можно установить Fenpo на телефон и подключить его.</value>
   </data>

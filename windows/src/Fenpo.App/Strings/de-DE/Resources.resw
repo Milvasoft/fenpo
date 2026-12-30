@@ -1871,6 +1871,9 @@
   <data name="CheckResult_AppAway" xml:space="preserve">
     <value>Nicht verbunden. Öffne Fenpo auf dem Handy, wobei Handy und PC im selben Wi‑Fi sind (ein Gastnetzwerk oder VPN kann stören).</value>
   </data>
+  <data name="CheckResult_AppAsleep" xml:space="preserve">
+    <value>Im Ruhezustand. Mitteilungen und Anrufe kommen weiter an; für Dateien und den Bildschirm öffne Fenpo auf dem Handy.</value>
+  </data>
   <data name="CheckResult_AppNotUsed" xml:space="preserve">
     <value>Du nutzt es ohne die App. Für Dateien, Zwischenablage, Kamera und Fotos kannst du Fenpo auf dem Handy installieren und verbinden.</value>
   </data>

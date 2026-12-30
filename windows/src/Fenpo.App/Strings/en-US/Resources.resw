@@ -1871,6 +1871,9 @@
   <data name="CheckResult_AppAway" xml:space="preserve">
     <value>Not connected. Open Fenpo on the phone, with the phone and this PC on the same Wi‑Fi (a guest network or a VPN can get in the way).</value>
   </data>
+  <data name="CheckResult_AppAsleep" xml:space="preserve">
+    <value>Asleep. Notifications and calls keep coming; for files and the screen, open Fenpo on the phone.</value>
+  </data>
   <data name="CheckResult_AppNotUsed" xml:space="preserve">
     <value>You use it without the app. For files, clipboard, camera and photos you can install Fenpo on the phone and connect it.</value>
   </data>

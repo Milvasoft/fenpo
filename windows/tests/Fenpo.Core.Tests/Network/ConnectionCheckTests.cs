@@ -34,6 +34,20 @@ public sealed class ConnectionCheckTests
     }
 
     [Fact]
+    public void AnIphoneWhoseAppSleepsIsNoFault()
+    {
+        var asleep = _iphone with { Phone = _iphone.Phone with { AppConnected = false, WifiConnected = false } };
+
+        Assert.Equal((CheckState.Neutral, CheckResult.AppAsleep), (Of(asleep, CheckSubject.PhoneApp).State, Of(asleep, CheckSubject.PhoneApp).Result));
+        Assert.Equal(CheckVerdict.Good, Verdict(asleep));
+
+        var away = asleep with { Phone = asleep.Phone with { BluetoothConnected = false, State = PhoneConnectionState.Disconnected } };
+
+        Assert.Equal(CheckResult.AppAway, Of(away, CheckSubject.PhoneApp).Result);
+        Assert.Equal(CheckVerdict.NotConnected, Verdict(away));
+    }
+
+    [Fact]
     public void APcThatPhonesCannotFindIsSaidBeforePairing()
     {
         var facts = _iphone with { Bluetooth = BluetoothState.Hidden };
