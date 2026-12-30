@@ -5,10 +5,10 @@ using DirectN.Extensions.Com;
 namespace Fenpo.App.Helpers;
 
 /// <summary>
-/// Windows' H.264 encoder for a picture that is seen while it happens: every picture comes out at once and refers only
+/// Windows' own H.264 encoder, on the processor, for a picture that is seen while it happens: every picture comes out at once and refers only
 /// to earlier ones.
 /// </summary>
-public sealed unsafe partial class H264Encoder : IDisposable
+public sealed unsafe partial class H264Encoder : ScreenEncoder
 {
     private const uint _providesSamples = 0x100; // MFT_OUTPUT_STREAM_PROVIDES_SAMPLES
     private const int _needMoreInput = unchecked((int)0xC00D6D72); // MF_E_TRANSFORM_NEED_MORE_INPUT
@@ -81,6 +81,12 @@ public sealed unsafe partial class H264Encoder : IDisposable
     /// </summary>
     public uint Height { get; }
 
+    /// <inheritdoc/>
+    public override string Name => "processor";
+
+    /// <inheritdoc/>
+    public override byte[] Encode(ScreenPictures screen, TimeSpan time, bool keyFrame) => Encode(screen.Last, time, keyFrame);
+
     /// <summary>
     /// Encodes one picture.
     /// </summary>
@@ -121,30 +127,14 @@ public sealed unsafe partial class H264Encoder : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
+    public override void SetBitrate(uint kbps) => Set(_meanBitrate, 19, kbps * 1000);
+
+    /// <inheritdoc/>
+    protected override void Dispose(bool disposing)
     {
         Release(ref _api);
         Release(ref _transform);
         _encoder.Dispose();
-    }
-
-    private static nint Slot(nint instance, int slot) => (*(nint**)instance)[slot];
-
-    private static void Release(ref nint pointer)
-    {
-        if (pointer != 0)
-        {
-            Marshal.Release(pointer);
-            pointer = 0;
-        }
-    }
-
-    private static void Check(int result, string what)
-    {
-        if (result < 0)
-        {
-            throw new COMException(what, result);
-        }
     }
 
     private static ComObject<IMFMediaType> Type(Guid subtype, uint width, uint height, uint fps)

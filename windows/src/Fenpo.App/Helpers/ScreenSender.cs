@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Threading.Channels;
 using Fenpo.Core.Channel;
 using Fenpo.Core.Media;
@@ -44,18 +45,19 @@ internal static class ScreenSender
     /// </summary>
     /// <param name="shown">Screen.</param>
     /// <param name="connection">Connection.</param>
+    /// <param name="withSound">Whether the PC's sound goes along.</param>
+    /// <param name="logger">Logger.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <param name="sound">Logger for the PC's sound, which goes along then; null for the picture alone.</param>
     /// <returns>Why it ended by itself.</returns>
-    public static async Task<PcScreenState> SendAsync(ShownScreen shown, MediaConnection connection, CancellationToken cancellationToken, ILogger? sound = null)
+    public static async Task<PcScreenState> SendAsync(ShownScreen shown, MediaConnection connection, bool withSound, ILogger logger, CancellationToken cancellationToken)
     {
         using var gate = new SemaphoreSlim(1, 1);
         using var ended = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        var heard = sound is null ? Task.CompletedTask : SendSoundAsync(connection, gate, sound, ended.Token);
+        var heard = withSound ? SendSoundAsync(connection, gate, logger, ended.Token) : Task.CompletedTask;
 
         try
         {
-            return await SendPicturesAsync(shown, connection, gate, cancellationToken);
+            return await SendPicturesAsync(shown, connection, gate, logger, cancellationToken);
         }
         finally
         {
@@ -64,14 +66,14 @@ internal static class ScreenSender
         }
     }
 
-    private static async Task<PcScreenState> SendPicturesAsync(ShownScreen shown, MediaConnection connection, SemaphoreSlim gate, CancellationToken cancellationToken)
+    private static async Task<PcScreenState> SendPicturesAsync(ShownScreen shown, MediaConnection connection, SemaphoreSlim gate, ILogger logger, CancellationToken cancellationToken)
     {
-        var fps = Math.Max(1, shown.Video.Fps);
-        var between = TimeSpan.FromSeconds(1d / fps);
         using var screen = new ScreenPictures(shown.Monitor.Handle, shown.Video.Width, shown.Video.Height, shown.WithPointer);
-        using var encoder = new H264Encoder(shown.Video.Width, shown.Video.Height, fps, shown.Video.BitrateKbps);
+        using var timer = new HighTimer();
+        using var encoding = new Encoding(shown.Video, screen, logger);
+        var bitrate = new BitrateControl(shown.Video.BitrateKbps);
         var clock = System.Diagnostics.Stopwatch.StartNew();
-        var lastSent = TimeSpan.FromSeconds(-1);
+        var next = TimeSpan.Zero;
         var lockCheck = TimeSpan.Zero;
         var locked = 0;
         var refinements = 0;
@@ -87,6 +89,12 @@ internal static class ScreenSender
             {
                 renewals = connection.Renewals;
                 shown.KeyFrameWanted = true;
+            }
+
+            // First its turn, then the picture: the other way round it would be old by the time it is encoded.
+            if (next - clock.Elapsed is { Ticks: > 0 } early)
+            {
+                timer.Wait(early);
             }
 
             var changed = screen.Wait(refinements > 0 || shown.KeyFrameWanted ? TimeSpan.FromMilliseconds(100) : TimeSpan.FromMilliseconds(250));
@@ -118,14 +126,9 @@ internal static class ScreenSender
                 refinements = Math.Max(0, refinements - 1);
             }
 
-            if (between - (clock.Elapsed - lastSent) is { Ticks: > 0 } early)
-            {
-                await Task.Delay(early, cancellationToken);
-            }
-
-            var time = lastSent = clock.Elapsed;
-            var wanted = shown.KeyFrameWanted;
-            var picture = AnnexB.Read(encoder.Encode(screen.Last, time, wanted));
+            var time = clock.Elapsed;
+            next = next + encoding.Between > time ? next + encoding.Between : time;
+            var picture = AnnexB.Read(encoding.Encode(screen, time, shown.KeyFrameWanted));
 
             if (picture.Picture.Length == 0 || (connection.Renewals != renewals && !picture.KeyFrame))
             {
@@ -138,7 +141,13 @@ internal static class ScreenSender
                 await WriteAsync(connection, gate, new StreamPacket { Track = StreamTrack.Video, PtsUs = Micro(time), CodecConfig = true, Data = UnsafeByteOperations.UnsafeWrap(picture.Config) }, cancellationToken);
             }
 
+            var leaves = clock.Elapsed;
             await WriteAsync(connection, gate, new StreamPacket { Track = StreamTrack.Video, PtsUs = Micro(time), KeyFrame = picture.KeyFrame, Data = UnsafeByteOperations.UnsafeWrap(picture.Picture) }, cancellationToken);
+
+            if (bitrate.Sent(clock.Elapsed - leaves, clock.Elapsed))
+            {
+                encoding.SetBitrate(bitrate.Kbps);
+            }
         }
     }
 
@@ -174,6 +183,73 @@ internal static class ScreenSender
         finally
         {
             gate.Release();
+        }
+    }
+
+    /// <summary>
+    /// The graphics card's encoder, or Windows' own on the processor where that does not work.
+    /// </summary>
+    private sealed class Encoding : IDisposable
+    {
+        // More is too much for a processor beside everything else it does.
+        private const uint _mostOnProcessor = 60;
+        private const uint _mostPixelsOnProcessor = 1920 * 1200;
+
+        private readonly VideoFormat _video;
+        private readonly ILogger _logger;
+        private ScreenEncoder _encoder;
+        private uint _kbps;
+
+        public Encoding(VideoFormat video, ScreenPictures screen, ILogger logger)
+        {
+            _video = video;
+            _logger = logger;
+            _kbps = video.BitrateKbps;
+
+            try
+            {
+                _encoder = GpuEncoder.Open(screen.Device, video.Width, video.Height, Math.Max(1, video.Fps), _kbps);
+                Between = TimeSpan.FromSeconds(1d / Math.Max(1, video.Fps));
+            }
+            catch (COMException exception)
+            {
+                _logger.LogInformation("The graphics card does not encode the screen: {Reason} (0x{Result:X8})", exception.Message, exception.HResult);
+                _encoder = OnProcessor();
+            }
+
+            _logger.LogInformation("Encoding the screen: {Width}x{Height}, up to {Fps:F0} pictures a second, {Kbps} kbps, {Encoder}", video.Width, video.Height, 1 / Between.TotalSeconds, _kbps, _encoder.Name);
+        }
+
+        public TimeSpan Between { get; private set; }
+
+        public byte[] Encode(ScreenPictures screen, TimeSpan time, bool keyFrame)
+        {
+            try
+            {
+                return _encoder.Encode(screen, time, keyFrame);
+            }
+            catch (COMException exception) when (_encoder is GpuEncoder)
+            {
+                _logger.LogWarning("The graphics card's encoder failed: {Reason} (0x{Result:X8}); the processor goes on", exception.Message, exception.HResult);
+                _encoder.Dispose();
+                _encoder = OnProcessor();
+                return _encoder.Encode(screen, time, keyFrame: true);
+            }
+        }
+
+        public void SetBitrate(uint kbps)
+        {
+            _kbps = kbps;
+            _encoder.SetBitrate(kbps);
+        }
+
+        public void Dispose() => _encoder.Dispose();
+
+        private H264Encoder OnProcessor()
+        {
+            var fps = Math.Clamp(_video.Fps, 1, _video.Width * _video.Height <= _mostPixelsOnProcessor ? _mostOnProcessor : _mostOnProcessor / 2);
+            Between = TimeSpan.FromSeconds(1d / fps);
+            return new H264Encoder(_video.Width, _video.Height, fps, _kbps);
         }
     }
 }
