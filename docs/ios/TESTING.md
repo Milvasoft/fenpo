@@ -512,3 +512,4 @@ Burada derleme numarası commit sayısıdır (`git rev-list --count HEAD`). İki
 | U3 | Soru bilgisayarda dururken telefonda ekranı kapatın | Bilgisayardaki soru kaybolur | |
 | U4 | Eski bir Fenpo for Windows ile (1.0.14 ve öncesi, ekran izni kapalı) dokunun | Bilgisayarda Fenpo'yu güncellemenizi ya da izni açmanızı söyler | |
 | U5 | Yalnızca Bluetooth ile bağlıyken PC sekmesine bakın | Satır durur, altında Wi-Fi gerektiği yazar | |
+| U6 | PC'nin ekranını açın, bilgisayarda video oynatın, pencere sürükleyin; aynısını Tailscale üzerinden ve zayıf Wi-Fi'da yapın | Görüntü akıcıdır, takılınca geriden gelmez, bozuk kare kalmaz; PC kaydında "go as datagrams" yazar | |

@@ -3,6 +3,7 @@ import AVFoundation
 import FenpoCore
 import FenpoProtocol
 import Foundation
+import UIKit
 
 /// The PC's screen on this iPhone while its user looks at it (protocol/README.md, "The PC's screen on
 /// the phone"), or a second screen of the PC as large as the iPhone's.
@@ -55,6 +56,8 @@ public final class PcScreenService {
     private static let userLimit: Duration = .seconds(75)
     /// A turn of the iPhone comes in steps; the PC is asked once it rests.
     private static let restTime: Duration = .milliseconds(600)
+    /// Pictures a second: as many as the display shows, more would only cost battery.
+    private static let rates = 60...120
     /// The largest picture wanted.
     private static let longestSide: UInt32 = 1_920
     private let wifi: WiFiChannel
@@ -216,8 +219,8 @@ public final class PcScreenService {
         largest.codec = .h264
         largest.width = extra?.width ?? Self.longestSide
         largest.height = extra?.height ?? Self.longestSide
-        largest.fps = 30
-        largest.bitrateKbps = 8_000
+        // The PC lowers it when it cannot keep up, and chooses the bitrate itself.
+        largest.fps = UInt32(min(max(UIScreen.main.maximumFramesPerSecond, Self.rates.lowerBound), Self.rates.upperBound))
         var request = Fenpo_V1_PcScreenStart()
         request.max = largest
         request.monitor = monitor
@@ -246,10 +249,18 @@ public final class PcScreenService {
             }
         }
         var isFault = true
+        // New ones for every connection; without them the pictures come on the connection.
+        var datagrams = WatchedDatagrams(show: intake.take)
+        defer {
+            datagrams?.close()
+        }
         do {
             var open = Fenpo_V1_MediaStreamOpen()
             open.streamID = id
             open.kind = .pcScreen
+            if let datagrams {
+                open.datagrams = datagrams.offer
+            }
             var connection = try await PcMediaStream.open(open, over: wifi)
             guard session.streamID == id, !Task.isCancelled else {
                 await connection.cancel()
@@ -278,6 +289,13 @@ public final class PcScreenService {
                     log.info("PC screen broke off: \(String(describing: error))")
                     // The last picture stays; the PC starts the new connection with a key frame.
                     intake.startOver()
+                    datagrams?.close()
+                    datagrams = WatchedDatagrams(show: intake.take)
+                    if let datagrams {
+                        open.datagrams = datagrams.offer
+                    } else {
+                        open.clearDatagrams()
+                    }
                     connection = try await PcMediaStream.reopen(open, over: wifi, within: &window, after: error)
                     guard session.streamID == id, !Task.isCancelled else {
                         await connection.cancel()

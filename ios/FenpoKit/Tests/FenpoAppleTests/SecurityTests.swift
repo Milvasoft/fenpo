@@ -5,6 +5,27 @@ import Foundation
 import Security
 import Testing
 
+struct DatagramSealTests {
+    /// The same bytes are in the tests of the PC and of Android.
+    @Test
+    func theFormIsTheOneOfThePC() throws {
+        let key = (1...32).map { UInt8($0) }
+        let phone = DatagramSeal(key: key)
+        var pc = DatagramSeal(key: key, sender: .pc)
+        // MediaDatagram { probe { sent_ms: 1234 picture: 5 } }
+        let message: [UInt8] = [0x0A, 5, 0x08, 0xD2, 0x09, 0x10, 5]
+        var datagram = try pc.seal(message)
+
+        #expect(datagram.map { String(format: "%02x", $0) }.joined() == "0000000000000001320e69c5bdd88e40341ee91bf57df6449d69c906ce2f31")
+        #expect(phone.open(datagram)?.number == 1)
+        #expect(phone.open(datagram)?.plaintext == message)
+        #expect(pc.open(datagram) == nil)
+        datagram[datagram.count - 1] ^= 1
+        #expect(phone.open(datagram) == nil)
+        #expect(phone.open([1, 2, 3]) == nil)
+    }
+}
+
 struct CertificateFactoryTests {
     /// A P-256 key that only lives in memory, so the test needs no keychain entitlement.
     func makeEphemeralKey() throws -> SecKey {
