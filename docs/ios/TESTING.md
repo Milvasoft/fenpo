@@ -410,6 +410,10 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G117 | PC’de gizli pencere öndeyken, tarayıcı kapalıyken ve PC’deki Fenpo’da izin kapalıyken G116; PC sekmesi açıkken başka sayfaya geçip iPhone’da beklemeyi de deneyin | Kart görünmez; beklerken kendiliğinden değişmez, sekmeye dönünce ya da Fenpo’yu yeniden öne alınca (5 saniye sonra) yenilenir |
 | G118 | Kestirmeler’de **Bilgisayardaki sayfayı aç**’ı çalıştırın: Fenpo kapalıyken, PC’ye bağlı değilken, açık sayfa yokken | Fenpo öne gelir ve sayfayı açar; olmuyorsa kısa bir mesaj nedenini söyler |
 | G119 | Safari’de bir YouTube videosunu yarısına kadar izleyip Paylaş → Fenpo → **PC’de aç**; bir de Vimeo’da, reklam oynarken, sıradan bir sayfada ve YouTube uygulamasından | Safari’den gidince PC’de video kaldığın yerden başlar; reklamda ve uygulamadan baştan. Sıradan sayfa bugünkü gibi açılır, paylaşım sayfasında fazladan dosya görünmez |
+| G120 | Fenpo Kamera çalışırken kamera ekranında **4K**’ya, sonra **1080p**’ye dokunun; bir de PC’den seçin. PC’de Fenpo Kamera’yı 4K açan bir uygulamada (OBS) bakın | Görüntü bir saniyeden kısa donup yeni boyutta sürer, bağlantı kapanmaz; yakınlaştırma ve ışık korunur. İki taraftaki seçim aynı kalır. OBS 3840 × 2160 gösterir, yazılar 1080’den belirgin nettir |
+| G121 | 4K’da 15 dakika bırakın; telefonu dik ve yan tutun. Fenpo Kayıt’taki `Camera bitrate`, `frames dropped` ve `Thermal state` satırlarını gönderin | Dikken de akıcıdır (ortası kırpılır). Isınınca 1080p’ye iner, ekranda nedeni yazar; soğuyunca yeniden seçilebilir |
+| G122 | 4K’dayken ön kameraya geçip dönün; 4K’sı olmayan bir iPhone’da da bakın (ör. ön kamerası 4K olmayan) | 4K’sı olmayan kamerada 1080p gönderilir ve seçim görünmez, geri dönünce 4K sürer. Hiç 4K’sı yoksa seçim hiç görünmez |
+| G123 | 4K’da telefonu yönlendiriciden uzaklaştırın, sonra yaklaşın | Görüntü takılmak yerine yumuşar, 10 Mbps’in altına inmez; yaklaşınca yarım dakikada düzelir |
 
 ## Pano, Fenpo'yu açmadan
 

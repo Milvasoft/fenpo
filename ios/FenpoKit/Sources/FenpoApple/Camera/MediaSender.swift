@@ -126,6 +126,7 @@ final class MediaSender: Sendable {
     /// - Parameter packet: Encoded packet.
     func enqueue(_ packet: Fenpo_V1_StreamPacket) {
         guard let bytes = try? EnvelopeFraming.frame(try packet.serializedBytes()) else {
+            log.error("A packet of \(packet.data.count) bytes is too large for the connection")
             return
         }
         let entry = MediaPacketQueue<Data>.Entry(

@@ -47,7 +47,6 @@ public struct MediaPacketQueue<Packet: Sendable>: Sendable {
     public mutating func push(_ entry: Entry) {
         if entry.isVideo, needsKeyFrame, !entry.isCodecConfig {
             guard entry.isKeyFrame else {
-                droppedVideoFrames += 1
                 return
             }
             needsKeyFrame = false

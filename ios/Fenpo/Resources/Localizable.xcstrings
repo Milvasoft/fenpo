@@ -2439,6 +2439,218 @@
         }
       }
     },
+    "camera.picture": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildgröße"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picture size"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamaño de imagen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taille de l’image"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimensione immagine"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamanho da imagem"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Размер изображения"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görüntü boyutu"
+          }
+        }
+      }
+    },
+    "camera.picture.hot": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein iPhone ist heiß und sendet 1080p. Wähle 4K wieder, wenn es abgekühlt ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your iPhone is hot, so it sends 1080p. Choose 4K again once it has cooled down."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El iPhone está caliente y envía 1080p. Vuelve a elegir 4K cuando se enfríe."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’iPhone est chaud et envoie en 1080p. Choisissez à nouveau la 4K quand il aura refroidi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’iPhone è caldo e invia in 1080p. Scegli di nuovo il 4K quando si sarà raffreddato."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O iPhone está quente e envia em 1080p. Escolha 4K de novo quando ele esfriar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone нагрелся и передаёт 1080p. Выберите 4K снова, когда он остынет."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone ısındı; 1080p gönderiliyor. Soğuyunca 4K’yı yeniden seçebilirsin."
+          }
+        }
+      }
+    },
+    "camera.picture.noCamera": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Kamera hat kein 4K; sie sendet 1080p."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This camera has no 4K; it sends 1080p."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta cámara no tiene 4K; envía 1080p."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette caméra n’a pas la 4K ; elle envoie en 1080p."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa fotocamera non ha il 4K; invia in 1080p."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta câmera não tem 4K; ela envia em 1080p."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта камера не снимает в 4K; передаётся 1080p."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kamera 4K çekemiyor; 1080p gönderiliyor."
+          }
+        }
+      }
+    },
+    "camera.picture.noEncoder": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses iPhone kann kein 4K senden; es sendet 1080p."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This iPhone can’t send 4K; it sends 1080p."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este iPhone no puede enviar 4K; envía 1080p."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet iPhone ne peut pas envoyer en 4K ; il envoie en 1080p."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo iPhone non può inviare in 4K; invia in 1080p."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este iPhone não consegue enviar em 4K; ele envia em 1080p."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот iPhone не может передавать 4K; передаётся 1080p."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu iPhone 4K gönderemiyor; 1080p gönderiliyor."
+          }
+        }
+      }
+    },
     "camera.ready.message": {
       "extractionState": "manual",
       "localizations": {
@@ -27460,6 +27672,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Komutların artık renkli düğmeler."
+          }
+        }
+      }
+    },
+    "whatsNew.camera4K": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sende als Webcam ein 4K-Bild. Du wählst es auf dem Kamerabildschirm."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send a 4K picture as your PC’s webcam. Choose it on the camera screen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envía imagen 4K como cámara web. Elígelo en la pantalla de la cámara."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyez une image 4K comme webcam. Choisissez-la sur l’écran de la caméra."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invia immagini 4K come webcam. Scegli nella schermata della fotocamera."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envie imagem 4K como webcam. Escolha na tela da câmera."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Передавайте 4K в режиме веб-камеры. Выберите это на экране камеры."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Web kamerası olarak 4K görüntü gönder; seçim kamera ekranında."
           }
         }
       }

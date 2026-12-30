@@ -309,7 +309,8 @@ final class AppModel {
             },
             zoom: { camera.setZoom($0) },
             light: { camera.setLight($0) },
-            flip: { camera.flip() }
+            flip: { camera.flip() },
+            picture: { camera.setPicture(height: $0) }
         )
     }
 

@@ -95,6 +95,22 @@ struct CameraModeView: View {
                 .disabled(!state.hasLight)
             }
 
+            if state.maxPictureHeight >= CameraPicture.ultraHD {
+                HStack(spacing: 8) {
+                    pictureButton(CameraPicture.fullHD, name: "1080p")
+                    pictureButton(CameraPicture.ultraHD, name: "4K")
+                }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(Text("camera.picture"))
+            }
+            if let problem = state.pictureProblem {
+                Text(hint(for: problem))
+                    .font(.footnote)
+                    .foregroundStyle(.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             Button("camera.dim") {
                 isDimmed = true
             }
@@ -106,6 +122,35 @@ struct CameraModeView: View {
         }
         .padding(14)
         .fenpoGlass(in: .rect(cornerRadius: 34, style: .continuous))
+        .fenpoAnimation(value: state.pictureProblem)
+    }
+
+    private func pictureButton(_ height: Int, name: String) -> some View {
+        let isOn = state.pictureHeight == height
+        return Button {
+            if !isOn {
+                actions.picture(height)
+            }
+        } label: {
+            Text(verbatim: name)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(isOn ? Color.ink : Color.textPrimary)
+                .frame(maxWidth: .infinity, minHeight: 40)
+                .background(isOn ? Color.onAccent.opacity(0.9) : Color.textPrimary.opacity(0.12), in: .capsule)
+        }
+        .buttonStyle(.fenpoPress)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    private func hint(for problem: CameraPicture.Obstacle) -> LocalizedStringKey {
+        switch problem {
+        case .camera:
+            "camera.picture.noCamera"
+        case .encoder:
+            "camera.picture.noEncoder"
+        case .heat:
+            "camera.picture.hot"
+        }
     }
 
     private func pill<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
@@ -131,6 +176,7 @@ struct CameraActions {
     var zoom: (Float) -> Void = { _ in }
     var light: (Bool) -> Void = { _ in }
     var flip: () -> Void = {}
+    var picture: (Int) -> Void = { _ in }
 }
 
 /// A pill button with an icon, filled in the brand color when on.

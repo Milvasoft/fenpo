@@ -19,6 +19,7 @@ struct WhatsNewCard: View {
                 item("gamecontroller", "whatsNew.pad")
                 item("safari", "whatsNew.goOn")
                 item("wifi", "whatsNew.staysConnected")
+                item("video", "whatsNew.camera4K")
                 item("note.text", "whatsNew.notes")
                 item("laptopcomputer.and.arrow.down", "whatsNew.pcs")
                 item("pause.circle", "whatsNew.pause")

@@ -82,7 +82,8 @@ struct MediaPacketQueueTests {
             out.append(next)
         }
         #expect(out == ["a1", "c", "k", "p3"])
-        #expect(queue.droppedVideoFrames == 2)
+        // The connection is not behind, it only begins.
+        #expect(queue.droppedVideoFrames == 0)
     }
 }
 

@@ -1,5 +1,6 @@
 #if os(iOS)
 @preconcurrency import AVFoundation
+import FenpoCore
 import FenpoProtocol
 import Foundation
 import Synchronization
@@ -65,9 +66,9 @@ final class CapturePipeline: NSObject, @unchecked Sendable {
     /// Picks the camera and the size; call before `start()` and again to flip.
     /// - Parameters:
     ///   - facing: Back or front.
-    ///   - fullHD: 1920 x 1080 when true, 1280 x 720 otherwise.
+    ///   - picture: Says how large the picture is, once it knows this camera; it learns that here.
     @MainActor
-    func configure(facing: Fenpo_V1_CameraFacing, fullHD: Bool) throws -> Capabilities {
+    func configure(facing: Fenpo_V1_CameraFacing, picture: inout CameraPicture) throws -> Capabilities {
         guard let device = Self.device(facing: facing) else {
             throw CameraError.noCamera
         }
@@ -77,7 +78,8 @@ final class CapturePipeline: NSObject, @unchecked Sendable {
         defer {
             session.commitConfiguration()
         }
-        session.sessionPreset = fullHD && session.canSetSessionPreset(.hd1920x1080) ? .hd1920x1080 : .hd1280x720
+        // Every camera has this one: a front camera without 4K could not be added while the session is at 4K.
+        session.sessionPreset = .hd1280x720
         if let input {
             session.removeInput(input)
         }
@@ -86,6 +88,8 @@ final class CapturePipeline: NSObject, @unchecked Sendable {
         }
         session.addInput(newInput)
         input = newInput
+        picture.cameraLimit = Self.maxPictureHeight(of: device)
+        session.sessionPreset = preset(for: picture.height)
 
         if !session.outputs.contains(output), session.canAddOutput(output) {
             output.alwaysDiscardsLateVideoFrames = true
@@ -114,9 +118,50 @@ final class CapturePipeline: NSObject, @unchecked Sendable {
         )
     }
 
+    /// Changes the size of the picture while the camera runs. The zoom and the light can be reset by it.
+    /// - Parameter height: Lines of the picture.
+    @MainActor
+    func setPicture(height: Int) {
+        session.beginConfiguration()
+        session.sessionPreset = preset(for: height)
+        session.commitConfiguration()
+        let size = dimensions
+        fitter.withLock { $0 = FrameFitter(width: size.width, height: size.height) }
+    }
+
+    /// The preset for a size, or the next smaller one the session takes.
+    private func preset(for height: Int) -> AVCaptureSession.Preset {
+        if height >= CameraPicture.ultraHD, session.canSetSessionPreset(.hd4K3840x2160) {
+            return .hd4K3840x2160
+        }
+        if height >= CameraPicture.fullHD, session.canSetSessionPreset(.hd1920x1080) {
+            return .hd1920x1080
+        }
+        return .hd1280x720
+    }
+
+    /// 4K counts only with the usual 30 frames a second.
+    private static func maxPictureHeight(of device: AVCaptureDevice) -> Int {
+        guard device.supportsSessionPreset(.hd4K3840x2160) else {
+            return CameraPicture.fullHD
+        }
+        let has4K = device.formats.contains { format in
+            let size = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
+            return size.width == 3840 && size.height == 2160 && format.videoSupportedFrameRateRanges.contains { $0.maxFrameRate >= 30 }
+        }
+        return has4K ? CameraPicture.ultraHD : CameraPicture.fullHD
+    }
+
     /// Output size for the current preset, landscape.
     var dimensions: (width: Int, height: Int) {
-        session.sessionPreset == .hd1920x1080 ? (1920, 1080) : (1280, 720)
+        switch session.sessionPreset {
+        case .hd4K3840x2160:
+            (3840, 2160)
+        case .hd1920x1080:
+            (1920, 1080)
+        default:
+            (1280, 720)
+        }
     }
 
     /// Sets the zoom as shown to people (0.5, 1, 2 ...).

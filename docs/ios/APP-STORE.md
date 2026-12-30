@@ -140,6 +140,7 @@ metinlerinde başka bir uygulama mağazasının adı geçmez.
 | Kamera ve ekran | • Bilgisayarının ekranını iPhone'unda gör; dokunarak, kaydırarak ve yazarak kullan. | • See your PC's screen on your iPhone; tap, scroll and type to use it. |
 | Kamera ve ekran | • iPhone'unu bilgisayarına ikinci ekran yap. | • Make your iPhone a second screen of your PC. |
 | Kamera ve ekran | • iPhone'unu bilgisayarın mikrofonu yap; görüşmelerde yankı ve gürültü ayıklanır. | • Use your iPhone as your PC's microphone, with echo and noise kept out of your calls. |
+| Kamera ve ekran | • Web kamerası olarak 4K görüntü gönder (iPhone'un kamerası destekliyorsa). | • Send a 4K picture as your PC's webcam, where your iPhone's camera has it. |
 | Bilgisayarı kumanda et | • iPhone'unu oyun kolu olarak kullan. | • Play your PC's games with your iPhone as the controller. |
 | Bilgisayarı kumanda et | • Bilgisayarda çalan sesi iPhone'undan dinle, telefon kilitliyken de. | • Listen to your PC's sound on your iPhone, also while it's locked. |
 | Bilgisayarı kumanda et | • Kendi komutlarını renkli düğmelerle çalıştır; işlemci, bellek ve diskin durumuna bak. | • Run your own commands from coloured buttons, and see how busy processor, memory and drives are. |
