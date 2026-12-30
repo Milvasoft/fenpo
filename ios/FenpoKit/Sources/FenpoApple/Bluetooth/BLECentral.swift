@@ -255,19 +255,22 @@ public final class BLECentral: NSObject {
             return
         }
         checking = Task { [weak self] in
+            guard let self else {
+                return
+            }
             do {
                 var ping = Fenpo_V1_Ping()
                 ping.nonce = .random(in: 1...UInt64.max)
                 let body = Fenpo_V1_Envelope.OneOf_Body.ping(ping)
                 _ = try await withTimeout(Self.answerLimit) {
-                    try await self?.request(body)
+                    try await self.request(body)
                 }
             } catch is TimeoutError {
-                self?.reopen(reason: "no answer to a Ping")
+                self.reopen(reason: "no answer to a Ping")
             } catch {
                 // The link ended meanwhile and comes back by itself.
             }
-            self?.checking = nil
+            self.checking = nil
         }
     }
 
