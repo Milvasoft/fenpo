@@ -42,7 +42,8 @@ public sealed class ConversationRowViewModel(Conversation conversation, Localiza
 /// </summary>
 /// <param name="Kind">What the line is.</param>
 /// <param name="Text">Separator or message text.</param>
-public sealed record BubbleItem(BubbleKind Kind, string Text);
+/// <param name="Sender">In a group, who wrote it; else empty.</param>
+public sealed record BubbleItem(BubbleKind Kind, string Text, string Sender = "");
 
 /// <summary>
 /// Kinds of conversation lines.

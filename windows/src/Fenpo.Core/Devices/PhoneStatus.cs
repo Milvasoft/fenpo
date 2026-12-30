@@ -17,8 +17,12 @@ public enum PhoneConnectionState
     /// <summary>Connected and services running.</summary>
     Connected,
 
-    /// <summary>The link keeps dropping right after connecting: the bond is broken and needs re-pairing (S1).</summary>
+    /// <summary>The phone refuses to encrypt with this PC's bond: it needs pairing again (S1).</summary>
     BrokenBond,
+
+    /// <summary>The link keeps dropping right after connecting, as at the edge of Bluetooth range. Fenpo keeps
+    /// trying.</summary>
+    Unstable,
 }
 
 /// <summary>
@@ -67,6 +71,16 @@ public sealed record PhoneStatus
     public bool? Charging { get; init; }
 
     /// <summary>
+    /// Gets the size of the phone's storage in bytes, when the phone tells it.
+    /// </summary>
+    public ulong? StorageTotal { get; init; }
+
+    /// <summary>
+    /// Gets how much of it is free.
+    /// </summary>
+    public ulong? StorageFree { get; init; }
+
+    /// <summary>
     /// Gets a value indicating whether the Bluetooth link is up.
     /// </summary>
     public bool BluetoothConnected { get; init; }
@@ -75,6 +89,11 @@ public sealed record PhoneStatus
     /// Gets a value indicating whether the Fenpo data channel (Wi‑Fi) is up.
     /// </summary>
     public bool WifiConnected { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the data channel goes through a VPN: the phone may be anywhere.
+    /// </summary>
+    public bool OverVpn { get; init; }
 
     /// <summary>
     /// Gets a value indicating whether the phone is connected over USB.

@@ -1,7 +1,7 @@
-using System.Text.Json;
+using System.Security.Cryptography;
 using Fenpo.Core.Messages;
+using Fenpo.Core.Storage;
 using Microsoft.Extensions.Logging;
-using Windows.Storage;
 
 namespace Fenpo.App.Services;
 
@@ -9,12 +9,12 @@ namespace Fenpo.App.Services;
 /// Messages sent from Fenpo, kept on this PC only. The iPhone's MAP sent folder came back empty after sending
 /// (it held the message in S2), so without this a sent message vanished from the conversation on the next reload.
 /// </summary>
-public sealed class SentMessages(ILogger<SentMessages> logger)
+public sealed class SentMessages(PrivateStorage storage, ILogger<SentMessages> logger)
 {
     private const int _capacity = 500;
 
     private readonly ILogger<SentMessages> _logger = logger;
-    private readonly string _path = Path.Combine(ApplicationData.Current.LocalFolder.Path, "sent-messages.json");
+    private readonly PrivateFile<List<SentMessage>> _file = storage.Open<List<SentMessage>>("sent-messages");
     private List<SentMessage>? _messages;
 
     /// <summary>
@@ -48,9 +48,9 @@ public sealed class SentMessages(ILogger<SentMessages> logger)
 
         try
         {
-            File.WriteAllText(_path, JsonSerializer.Serialize(messages));
+            _file.Write(messages);
         }
-        catch (IOException exception)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or CryptographicException)
         {
             _logger.LogWarning(exception, "Saving sent messages failed");
         }
@@ -65,9 +65,9 @@ public sealed class SentMessages(ILogger<SentMessages> logger)
 
         try
         {
-            _messages = File.Exists(_path) ? JsonSerializer.Deserialize<List<SentMessage>>(File.ReadAllText(_path)) ?? [] : [];
+            _messages = _file.Read() ?? [];
         }
-        catch (Exception exception) when (exception is IOException or JsonException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or CryptographicException)
         {
             _logger.LogWarning(exception, "Sent messages could not be read; starting empty");
             _messages = [];

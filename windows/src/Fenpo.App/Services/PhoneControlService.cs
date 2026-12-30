@@ -243,7 +243,11 @@ public sealed partial class PhoneControlService(HidPeripheral hid, ILogger<Phone
                 GetCursorPos(out var at);
                 var dx = mouse->X - at.X;
                 var dy = mouse->Y - at.Y;
-                _input.Writer.TryWrite(() => { _dx += dx; _dy += dy; });
+                _input.Writer.TryWrite(() =>
+                {
+                    _dx += dx;
+                    _dy += dy;
+                });
                 break;
             case 0x0201: Button(0x01, true); break;
             case 0x0202: Button(0x01, false); break;
@@ -271,12 +275,27 @@ public sealed partial class PhoneControlService(HidPeripheral hid, ILogger<Phone
     private async Task SendLoopAsync()
     {
         var reader = _input.Reader;
+        Task<bool>? wait = null;
 
         while (true)
         {
-            var wait = reader.WaitToReadAsync().AsTask();
-            var timer = Task.Delay(8);
-            await Task.WhenAny(wait, timer);
+            // One wait stays open until input comes: opening another cancels it, which costs an exception every time.
+            wait ??= reader.WaitToReadAsync().AsTask();
+
+            if (_dx != 0 || _dy != 0 || _wheel != 0)
+            {
+                // A summed move is held back until the previous report is out; look again shortly.
+                await Task.WhenAny(wait, Task.Delay(8));
+            }
+            else
+            {
+                await wait;
+            }
+
+            if (wait.IsCompleted)
+            {
+                wait = null;
+            }
 
             while (reader.TryRead(out var action))
             {

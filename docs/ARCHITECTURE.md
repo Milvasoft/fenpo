@@ -141,7 +141,7 @@ Taslak v1 dosyaları hazır: `protocol/fenpo/v1/` (ayrıntı `protocol/README.md
 | `pairing.proto` | QR biçimi, `PairingRequest`, `PairingResult` (BLE kanal anahtarı ve ret nedeni dahil) |
 | `content.proto` | `ClipboardItem` (hassas işaretiyle), `ClipboardRequest`, `OpenUrl` |
 | `transfer.proto` | `TransferOffer`, `TransferAccept`, `TransferStreamHeader`, `TransferProgress`, `TransferCancel`, `TransferPause` |
-| `device.proto` | `DeviceState` (Android'in ölçtüğü BLE RSSI dahil), `PcStatus`, `PhoneSettings` ve `PhoneSettingsChange` (Android'in parlaklığı ve sesleri), `PcLoadRequest` ve `PcLoad` (PC'nin yükü), `RingDevice`, `LockPc`, `DialNumber` (telefon numarayı bildirimle sorar, dokununca çeviriciyi açar) |
+| `device.proto` | `DeviceState` (Android'in ölçtüğü BLE RSSI ve telefonun depolaması dahil), `PcStatus`, `PhoneSettings` ve `PhoneSettingsChange` (Android'in parlaklığı ve sesleri), `PcLoadRequest` ve `PcLoad` (PC'nin yükü), `RingDevice`, `LockPc`, `DialNumber` (telefon numarayı bildirimle sorar, dokununca çeviriciyi açar) |
 | `media.proto` | `MediaState`, `MediaCommand`: Android'in ve PC'nin şu an çalanı ve kontrolü; iPhone yalnızca PC'ninkini alır ve kontrol eder (kendi çalanı AMS'ten gelir) |
 | `messages.proto` | MAP'i olmayan Android telefonlarda SMS: konuşmalar, mesajlar, gönderme |
 | `pc_input.proto` | Telefonun PC'ye dokunmatik yüzey, klavye ve sunum kumandası olması: `PcInput` |
@@ -149,8 +149,9 @@ Taslak v1 dosyaları hazır: `protocol/fenpo/v1/` (ayrıntı `protocol/README.md
 | `camera.proto` | Telefonun web kamerası olması: `CameraStart`, `CameraStop`, `CameraStatus`, `CameraSettingsChange` |
 | `capture.proto` | PC'nin istediği fotoğraf ya da taranmış belge: `CaptureRequest`, `CaptureStatus`, `CaptureCancel` |
 | `screen.proto` | Android ekranının PC'de görünmesi ve PC'den kontrolü: `ScreenStart`, `ScreenStop`, `ScreenStatus`, `ScreenInput` |
-| `pc_screen.proto` | PC ekranının telefonda görünmesi (PC'de izin verilirse): `PcScreenStart`, `PcScreenStop`, `PcScreenStatus`. Dokunuşlar `PcInput` ile döner |
-| `sound.proto` | PC'nin sesi telefonda (`PcSound`, `PcSoundRequest`), Android'in sesi PC'de (`PhoneSoundRequest`, `PhoneSoundStatus`) |
+| `pc_screen.proto` | PC ekranının telefonda görünmesi (PC'de izin verilirse): `PcScreenStart` (`extra` ile telefona ait ek ekran), `PcScreenStop`, `PcScreenStatus`. Dokunuşlar `PcInput` ile döner |
+| `sound.proto` | PC'nin sesi telefonda (`PcSound`, `PcSoundRequest`), Android'in sesi PC'de (`PhoneSoundRequest`, `PhoneSoundStatus`), telefonun mikrofonu PC'de (`PhoneMicRequest`, `PhoneMicStatus`, `PhoneMicPlace`) |
+| `pad.proto` | Telefon PC'nin oyun kolu: `PadOpen`, `PadStatus`, `PadState`, `PadClose`, titreşim `PadRumble` |
 | `phone_input.proto` | PC'nin faresi ve klavyesi Android telefonda: `PhoneInputStart`, `PhoneInputStop`, `PhoneInputState`, `PhoneInput` |
 | `note.proto` | İki cihazda birden duran notlar: `Notes` |
 | `notification.proto` | Android bildirim aynalama: `PhoneNotification` (kategori ve sıra numarasıyla), `NotificationRemoved`, `NotificationSnapshotDone`, `DismissNotification`, `RunNotificationAction`, `AppIconRequest`, `AppIcon` |

@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using Fenpo.App.Helpers;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Settings;
 using Microsoft.UI.Dispatching;
@@ -30,9 +31,8 @@ public sealed partial class AppFeatureViewModel : ObservableObject, IDisposable
         var current = settings.Current;
         ShareClipboard = current.ShareClipboard;
         LensIndex = (int)current.CameraLens;
-        CenterStage = current.CameraCenterStage;
-        PortraitBlur = current.CameraPortraitBlur;
-        UseMicrophone = current.CameraUseMicrophone;
+        CameraMirrored = current.CameraMirrored;
+        CameraIn4K = current.CameraIn4K;
         _loaded = true;
     }
 
@@ -49,17 +49,17 @@ public sealed partial class AppFeatureViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial int LensIndex { get; set; }
 
-    /// <summary>Gets or sets a value indicating whether the camera keeps the person in the frame.</summary>
+    /// <summary>Gets or sets a value indicating whether the camera picture is mirrored.</summary>
     [ObservableProperty]
-    public partial bool CenterStage { get; set; }
+    [NotifyPropertyChangedFor(nameof(PreviewScaleX))]
+    public partial bool CameraMirrored { get; set; }
 
-    /// <summary>Gets or sets a value indicating whether the camera blurs the background.</summary>
+    /// <summary>Gets or sets a value indicating whether the phone's camera sends a 4K picture where it can.</summary>
     [ObservableProperty]
-    public partial bool PortraitBlur { get; set; }
+    public partial bool CameraIn4K { get; set; }
 
-    /// <summary>Gets or sets a value indicating whether the iPhone microphone comes with the camera.</summary>
-    [ObservableProperty]
-    public partial bool UseMicrophone { get; set; }
+    /// <summary>Gets the preview's horizontal scale: -1 flips it to match a mirrored Fenpo Kamera.</summary>
+    public double PreviewScaleX => CameraMirrored ? -1 : 1;
 
     /// <summary>Gets a value indicating whether the needs-app banner is shown.</summary>
     public bool NeedsApp => !AppConnected;
@@ -74,11 +74,9 @@ public sealed partial class AppFeatureViewModel : ObservableObject, IDisposable
 
     partial void OnLensIndexChanged(int value) => Save(s => s with { CameraLens = (CameraLens)value });
 
-    partial void OnCenterStageChanged(bool value) => Save(s => s with { CameraCenterStage = value });
+    partial void OnCameraIn4KChanged(bool value) => Save(s => s with { CameraIn4K = value });
 
-    partial void OnPortraitBlurChanged(bool value) => Save(s => s with { CameraPortraitBlur = value });
-
-    partial void OnUseMicrophoneChanged(bool value) => Save(s => s with { CameraUseMicrophone = value });
+    partial void OnCameraMirroredChanged(bool value) => Save(s => s with { CameraMirrored = value });
 
     private void Save(Func<AppSettings, AppSettings> change)
     {
@@ -88,5 +86,5 @@ public sealed partial class AppFeatureViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.TryEnqueue(() => AppConnected = status.AppConnected);
+    private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.Post(() => AppConnected = status.AppConnected);
 }

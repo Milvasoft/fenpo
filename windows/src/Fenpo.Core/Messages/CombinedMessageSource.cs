@@ -38,6 +38,15 @@ public sealed class CombinedMessageSource : IMessageSource
     /// <inheritdoc/>
     public MessagesAvailability Availability => Current.Availability;
 
+    /// <inheritdoc/>
+    public void RetryNow()
+    {
+        foreach (var source in _sources)
+        {
+            source.RetryNow();
+        }
+    }
+
     private IMessageSource Current => _sources.FirstOrDefault(s => s.Availability == MessagesAvailability.Ready) ?? _sources[0];
 
     /// <inheritdoc/>

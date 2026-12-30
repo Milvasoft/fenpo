@@ -9,15 +9,19 @@ namespace Fenpo.Core.Camera;
 /// signed-in user write. The file is linked into Fenpo.VirtualCamera too, so it uses nothing else from Core.
 /// </summary>
 /// <remarks>
-/// Layout, little-endian: a 4 KiB header (magic, version, the reader's heartbeat and "in use" flag, the writer's next
-/// sequence number and heartbeat), then <see cref="SlotCount"/> slots of <see cref="SlotSize"/> bytes: sequence number,
+/// Layout, little-endian: a 4 KiB header (magic, version, the reader's heartbeat and "in use" flag, the writer's
+/// "mirror" flag, the writer's next sequence number and heartbeat), then <see cref="SlotCount"/> slots of <see cref="SlotSize"/> bytes: sequence number,
 /// presentation time in microseconds, flags, length, data. A slot is published by writing its sequence number last;
-/// a reader checks it before and after copying.
+/// a reader checks it before and after copying. A media source installed by an older Fenpo made the smaller first layout
+/// (<see cref="FirstVersion"/>, <see cref="FirstName"/>); Fenpo.exe goes on writing into that one until it is updated.
 /// </remarks>
 public static unsafe class CameraRing
 {
     /// <summary>The mapping's name.</summary>
-    public const string Name = @"Global\FenpoCamera";
+    public const string Name = @"Global\FenpoCamera2";
+
+    /// <summary>The name of the first layout's mapping.</summary>
+    public const string FirstName = @"Global\FenpoCamera";
 
     /// <summary>Header bytes before the first slot.</summary>
     public const int HeaderSize = 4096;
@@ -25,8 +29,11 @@ public static unsafe class CameraRing
     /// <summary>Number of slots.</summary>
     public const int SlotCount = 64;
 
-    /// <summary>Bytes per slot, header included.</summary>
-    public const int SlotSize = 512 * 1024;
+    /// <summary>Bytes per slot, header included: room for a key frame of a 4K picture.</summary>
+    public const int SlotSize = 1536 * 1024;
+
+    /// <summary>Bytes per slot of the first layout.</summary>
+    public const int FirstSlotSize = 512 * 1024;
 
     /// <summary>Bytes of frame data a slot holds.</summary>
     public const int MaxFrame = SlotSize - SlotHeaderSize;
@@ -34,11 +41,17 @@ public static unsafe class CameraRing
     /// <summary>The whole mapping.</summary>
     public const long Size = HeaderSize + ((long)SlotCount * SlotSize);
 
+    /// <summary>The whole mapping of the first layout.</summary>
+    public const long FirstSize = HeaderSize + ((long)SlotCount * FirstSlotSize);
+
     /// <summary>"FNCM".</summary>
     public const uint Magic = 0x4D434E46;
 
     /// <summary>Layout version.</summary>
-    public const uint Version = 1;
+    public const uint Version = 2;
+
+    /// <summary>The first layout.</summary>
+    public const uint FirstVersion = 1;
 
     /// <summary>Frame flag: a key frame, with the codec config in front.</summary>
     public const int KeyFrameFlag = 1;
@@ -63,14 +76,23 @@ public static unsafe class CameraRing
         /// <summary>1 while an app has the camera open.</summary>
         public int ReaderActive;
 
-        /// <summary>Unused.</summary>
-        public int Reserved;
+        /// <summary>
+        /// 1 when Fenpo.exe wants the picture mirrored (flipped horizontally). Was unused before; a media source that
+        /// does not know it leaves the picture as it is.
+        /// </summary>
+        public int Mirrored;
 
         /// <summary>The sequence number the writer gives its next frame; the newest frame is one less.</summary>
         public long NextSequence;
 
         /// <summary>UTC ticks, refreshed by Fenpo.exe while the phone sends frames.</summary>
         public long WriterHeartbeat;
+
+        /// <summary>
+        /// The picture size the app using the camera picked, width in the high 32 bits and height in the low ones.
+        /// Was unused before; 0 from a media source that does not know it means 1920×1080.
+        /// </summary>
+        public long RequestedSize;
     }
 
     /// <summary>
@@ -93,11 +115,11 @@ public static unsafe class CameraRing
     }
 
     /// <summary>
-    /// Whether the mapping is set up with this layout.
+    /// Whether the mapping is set up, with this or the first layout.
     /// </summary>
     /// <param name="memory">Start of the mapping.</param>
     /// <returns>True when it can be used.</returns>
-    public static bool IsReady(byte* memory) => Volatile.Read(ref ((Header*)memory)->Magic) == Magic && ((Header*)memory)->Version == Version;
+    public static bool IsReady(byte* memory) => Volatile.Read(ref ((Header*)memory)->Magic) == Magic && ((Header*)memory)->Version is Version or FirstVersion;
 
     /// <summary>
     /// Writes one frame (writer side).
@@ -109,7 +131,7 @@ public static unsafe class CameraRing
     /// <returns>False when the frame is too big for a slot.</returns>
     public static bool Write(byte* memory, ReadOnlySpan<byte> frame, long ptsMicroseconds, bool keyFrame)
     {
-        if (frame.Length > MaxFrame)
+        if (frame.Length > SlotSizeOf(memory) - SlotHeaderSize)
         {
             return false;
         }
@@ -172,7 +194,7 @@ public static unsafe class CameraRing
         var flags = *(int*)(slot + 16);
         var length = *(int*)(slot + 20);
 
-        if (length < 0 || length > MaxFrame || length > buffer.Length)
+        if (length < 0 || length > SlotSizeOf(memory) - SlotHeaderSize || length > buffer.Length)
         {
             return false;
         }
@@ -214,6 +236,20 @@ public static unsafe class CameraRing
     }
 
     /// <summary>
+    /// Asks the media source to mirror the picture or not (writer side); it applies from the next frame.
+    /// </summary>
+    /// <param name="memory">Start of the mapping.</param>
+    /// <param name="mirrored">Whether the picture is flipped horizontally.</param>
+    public static void SetMirrored(byte* memory, bool mirrored) => Volatile.Write(ref ((Header*)memory)->Mirrored, mirrored ? 1 : 0);
+
+    /// <summary>
+    /// Whether Fenpo.exe wants the picture mirrored (reader side).
+    /// </summary>
+    /// <param name="memory">Start of the mapping.</param>
+    /// <returns>True when the picture is to be flipped horizontally.</returns>
+    public static bool Mirrored(byte* memory) => Volatile.Read(ref ((Header*)memory)->Mirrored) == 1;
+
+    /// <summary>
     /// Whether frames came lately (reader side, to show a placeholder when they stopped).
     /// </summary>
     /// <param name="memory">Start of the mapping.</param>
@@ -221,7 +257,28 @@ public static unsafe class CameraRing
     /// <returns>True while the phone sends.</returns>
     public static bool WriterActive(byte* memory, TimeSpan staleAfter) => DateTime.UtcNow.Ticks - Volatile.Read(ref ((Header*)memory)->WriterHeartbeat) < staleAfter.Ticks;
 
-    private static byte* Slot(byte* memory, long sequence) => memory + HeaderSize + ((sequence % SlotCount) * (long)SlotSize);
+    /// <summary>
+    /// Tells Fenpo.exe the picture size the app picked (reader side), so the phone is asked for that size.
+    /// </summary>
+    /// <param name="memory">Start of the mapping.</param>
+    /// <param name="width">Width in pixels.</param>
+    /// <param name="height">Height in pixels.</param>
+    public static void SetRequestedSize(byte* memory, int width, int height) => Volatile.Write(ref ((Header*)memory)->RequestedSize, ((long)width << 32) | (uint)height);
+
+    /// <summary>
+    /// The picture size the app picked (writer side); 1920×1080 when the media source does not say.
+    /// </summary>
+    /// <param name="memory">Start of the mapping.</param>
+    /// <returns>Width and height.</returns>
+    public static (int Width, int Height) RequestedSize(byte* memory)
+    {
+        var size = Volatile.Read(ref ((Header*)memory)->RequestedSize);
+        return size == 0 ? (1920, 1080) : ((int)(size >> 32), (int)(size & 0xFFFFFFFF));
+    }
+
+    private static byte* Slot(byte* memory, long sequence) => memory + HeaderSize + ((sequence % SlotCount) * (long)SlotSizeOf(memory));
+
+    private static int SlotSizeOf(byte* memory) => ((Header*)memory)->Version == FirstVersion ? FirstSlotSize : SlotSize;
 
     private static long NewestKeyFrame(byte* memory, long newest)
     {

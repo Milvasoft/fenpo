@@ -104,7 +104,7 @@ public sealed partial class ScreenMirrorWindow : Window
         _ = _mirror.StopMirroringAsync();
     }
 
-    private void OnMirrorChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(() =>
+    private void OnMirrorChanged(object? sender, EventArgs e) => _dispatcher.Post(() =>
     {
         ApplyState();
 
@@ -122,7 +122,8 @@ public sealed partial class ScreenMirrorWindow : Window
     {
         var state = _mirror.State;
         StatePanel.Visibility = state == ScreenState.Streaming ? Visibility.Collapsed : Visibility.Visible;
-        Waiting.Visibility = state == ScreenState.WaitingForConsent ? Visibility.Visible : Visibility.Collapsed;
+        Waiting.IsWaiting = state == ScreenState.WaitingForConsent;
+        Waiting.Visibility = Waiting.IsWaiting ? Visibility.Visible : Visibility.Collapsed;
         RestartButton.Visibility = state is ScreenState.PausedLocked or ScreenState.Stopped or ScreenState.Failed ? Visibility.Visible : Visibility.Collapsed;
         StateText.Text = _localization.GetString(state switch
         {
@@ -145,7 +146,7 @@ public sealed partial class ScreenMirrorWindow : Window
 
     private void OnControlClick(object sender, RoutedEventArgs e) => App.GetService<PhoneControlService>().Set(true);
 
-    private void OnStreamOpened(object? sender, MediaFeed stream) => _dispatcher.TryEnqueue(() => Play(stream));
+    private void OnStreamOpened(object? sender, MediaFeed stream) => _dispatcher.Post(() => Play(stream));
 
     private void Play(MediaFeed stream)
     {
@@ -167,9 +168,8 @@ public sealed partial class ScreenMirrorWindow : Window
     // Where the frame is inside the element (letterboxed, Uniform) and a point on it as 0..1.
     private ScreenPoint? ToFrame(Point point)
     {
-        var session = _player?.Player.PlaybackSession;
-        double frameWidth = session?.NaturalVideoWidth ?? 0;
-        double frameHeight = session?.NaturalVideoHeight ?? 0;
+        double frameWidth = _player?.Size.Width ?? 0;
+        double frameHeight = _player?.Size.Height ?? 0;
 
         if (frameWidth == 0 || frameHeight == 0)
         {

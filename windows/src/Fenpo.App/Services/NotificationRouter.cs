@@ -23,9 +23,12 @@ public sealed class NotificationRouter(
     ISettingsStore settings,
     LocalizationService localization,
     IPhoneStatusSource status,
+    ClipboardSync clipboard,
+    NotificationHistory history,
     ILogger<NotificationRouter> logger) : IHostedService
 {
     private const string _group = "phone";
+    private const string _pictures = "notification-pictures";
 
     private readonly INotificationSource _source = source;
     private readonly NotificationStore _store = store;
@@ -33,8 +36,11 @@ public sealed class NotificationRouter(
     private readonly ISettingsStore _settings = settings;
     private readonly LocalizationService _localization = localization;
     private readonly IPhoneStatusSource _status = status;
+    private readonly ClipboardSync _clipboard = clipboard;
+    private readonly NotificationHistory _history = history;
     private readonly ILogger<NotificationRouter> _logger = logger;
     private CancellationTokenSource? _dropDetached;
+    private bool _on = settings.Current.IsOn(AppPart.Notifications);
 
     /// <summary>
     /// Raised from a background thread when a click on a Windows notification should open a Fenpo page.
@@ -49,10 +55,20 @@ public sealed class NotificationRouter(
     /// <inheritdoc/>
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        _source.Added += (_, notification) => _store.Add(notification);
-        _source.Modified += (_, notification) => _store.Modify(notification);
+        DeletePictures();
+
+        // Turned off while another program held the file: off means gone.
+        if (!_settings.Current.KeepNotificationHistory && !_history.Clear())
+        {
+            _logger.LogWarning("The notification history could not be deleted; the next start tries again");
+        }
+
+        _source.Added += (_, notification) => Take(notification, _store.Add);
+        _source.Modified += (_, notification) => Take(notification, _store.Modify);
         _source.Removed += (_, key) => _store.Remove(key);
         _source.Reset += (_, keyPrefix) => OnReset(keyPrefix);
+        _store.Received += (sender, notification) => Keep(notification);
+        _settings.Changed += OnSettingsChanged;
         _store.Arrived += (sender, stored) => _ = ShowAsync(stored);
         _store.Dismissed += (sender, id) => _ = AppNotificationManager.Default.RemoveByTagAndGroupAsync(id, _group).AsTask();
 
@@ -74,7 +90,9 @@ public sealed class NotificationRouter(
     /// <inheritdoc/>
     public Task StopAsync(CancellationToken cancellationToken)
     {
+        _settings.Changed -= OnSettingsChanged;
         AppNotificationManager.Default.Unregister();
+        DeletePictures();
         return Task.CompletedTask;
     }
 
@@ -95,6 +113,62 @@ public sealed class NotificationRouter(
         return await _source.PerformActionAsync(key, positive);
     }
 
+    // What the user turned off is not kept, not even in memory.
+    private void Take(PhoneNotification notification, Action<PhoneNotification> keep)
+    {
+        if (NotificationRules.IsWanted(_settings.Current, notification.Category))
+        {
+            keep(notification);
+        }
+        else
+        {
+            _store.Remove(notification.Key);
+        }
+    }
+
+    // Off takes what is in Windows' notification list along; the calls, which come the same way, go on.
+    private void OnSettingsChanged(object? sender, AppSettings current)
+    {
+        var on = current.IsOn(AppPart.Notifications);
+
+        if (_on && !on)
+        {
+            _ = AppNotificationManager.Default.RemoveByGroupAsync(_group).AsTask();
+        }
+
+        _on = on;
+    }
+
+    // Pictures from messages are kept only as long as Fenpo runs.
+    private void DeletePictures()
+    {
+        try
+        {
+            Directory.Delete(Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, _pictures), recursive: true);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogDebug(exception, "No pictures of earlier notifications to delete");
+        }
+    }
+
+    private void Keep(PhoneNotification notification)
+    {
+        if (!_settings.Current.IsOn(AppPart.Notifications) || !_settings.Current.KeepNotificationHistory)
+        {
+            return;
+        }
+
+        try
+        {
+            _history.Add(notification, () => _settings.Current.KeepNotificationHistory);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or CryptographicException)
+        {
+            _logger.LogWarning(exception, "Keeping a notification in the history failed");
+        }
+    }
+
     private void OnReset(string keyPrefix)
     {
         _store.Detach(keyPrefix);
@@ -110,7 +184,24 @@ public sealed class NotificationRouter(
     {
         var notification = stored.Notification;
 
-        if (!_settings.Current.ShowNotifications || notification.Category == NotificationCategory.IncomingCall)
+        if (notification.Category == NotificationCategory.IncomingCall || !_settings.Current.IsOn(AppPart.Notifications))
+        {
+            return;
+        }
+
+        if (_settings.Current.PhoneApps.All(a => a.AppId != notification.AppId))
+        {
+            _settings.Update(s => NotificationRules.Remember(s, notification.AppId, notification.AppName));
+        }
+
+        var code = OneTimeCode.Find(notification.Title, $"{notification.Subtitle}\n{notification.Message}");
+
+        if (code is not null && _settings.Current.CopyCodes)
+        {
+            _clipboard.CopyPrivately(code);
+        }
+
+        if (!_settings.Current.ShowNotifications)
         {
             return;
         }
@@ -121,8 +212,21 @@ public sealed class NotificationRouter(
             return;
         }
 
+        var show = NotificationRules.Decide(_settings.Current, notification.AppId, TimeOnly.FromDateTime(DateTime.Now));
+
+        if (show == NotificationShow.ListOnly)
+        {
+            return;
+        }
+
         try
         {
+            if (show == NotificationShow.WithoutText)
+            {
+                await ShowWithoutTextAsync(stored, code);
+                return;
+            }
+
             var builder = new AppNotificationBuilder()
                 .AddText(string.IsNullOrEmpty(notification.Title) ? notification.AppName : notification.Title)
                 .AddText(string.IsNullOrEmpty(notification.Subtitle) ? notification.Message : $"{notification.Subtitle}\n{notification.Message}")
@@ -145,9 +249,19 @@ public sealed class NotificationRouter(
                 builder.SetAppLogoOverride(new Uri(icon), AppNotificationImageCrop.Default);
             }
 
+            if (PicturePath(notification) is { } picture)
+            {
+                builder.SetInlineImage(new Uri(picture));
+            }
+
+            if (code is not null)
+            {
+                builder.AddButton(CopyButton(_localization.Format(_settings.Current.CopyCodes ? "Notification_CopiedCode" : "Notification_CopyCode", code), code));
+            }
+
             if (notification.Actions.Count > 0)
             {
-                AddPhoneActions(builder, notification, stored.Id);
+                AddPhoneActions(builder, notification, stored.Id, room: code is null ? 4 : 3);
             }
             else if (notification.PositiveActionLabel is { } positive)
             {
@@ -169,9 +283,48 @@ public sealed class NotificationRouter(
         }
     }
 
+    private static AppNotificationButton CopyButton(string label, string text) => new AppNotificationButton(label).AddArgument("action", "copy").AddArgument("text", text);
+
+    // For screens others can see: the app's name and icon, nothing of what it says. The code stays off the button too.
+    private async Task ShowWithoutTextAsync(StoredNotification stored, string? code)
+    {
+        var builder = new AppNotificationBuilder()
+            .AddText(stored.Notification.AppName)
+            .AddText(_localization.GetString("Notification_HiddenText"))
+            .SetTag(stored.Id)
+            .SetGroup(_group);
+
+        if (await _icons.GetIconPathAsync(stored.Notification.AppId) is { } icon)
+        {
+            builder.SetAppLogoOverride(new Uri(icon), AppNotificationImageCrop.Default);
+        }
+
+        if (code is not null)
+        {
+            builder.AddButton(CopyButton(_localization.GetString("Notification_CopyHiddenCode"), code));
+        }
+
+        var notification = builder.BuildNotification();
+        notification.ExpiresOnReboot = true;
+        AppNotificationManager.Default.Show(notification);
+    }
+
+    // A reply that did not reach the phone is not lost: it stays in a notification that can send it again.
+    private void ShowReplyFailed(string id, int index, string reply)
+    {
+        var notification = new AppNotificationBuilder()
+            .AddText(_localization.GetString("Notification_ReplyFailed"))
+            .AddText(reply)
+            .AddButton(new AppNotificationButton(_localization.GetString("Notification_ReplyAgain")).AddArgument("action", "run").AddArgument("index", index.ToString(CultureInfo.InvariantCulture)).AddArgument("id", id).AddArgument("again", reply))
+            .AddButton(CopyButton(_localization.GetString("Notification_CopyReply"), reply))
+            .SetTag("reply-" + id)
+            .BuildNotification();
+        AppNotificationManager.Default.Show(notification);
+    }
+
     // Android's own buttons: the first reply action gets a text box, the others plain buttons; Windows shows at most
-    // five buttons, one of which stays for "Clear".
-    private void AddPhoneActions(AppNotificationBuilder builder, PhoneNotification notification, string id)
+    // five buttons, one of which stays for "Clear" and one for a code.
+    private void AddPhoneActions(AppNotificationBuilder builder, PhoneNotification notification, string id, int room)
     {
         var reply = notification.Actions.FirstOrDefault(a => a.AcceptsReply);
 
@@ -181,35 +334,40 @@ public sealed class NotificationRouter(
             builder.AddButton(new AppNotificationButton(reply.Title).AddArgument("action", "run").AddArgument("index", reply.Index.ToString(CultureInfo.InvariantCulture)).AddArgument("id", id).SetInputId("reply"));
         }
 
-        foreach (var action in notification.Actions.Where(a => !a.AcceptsReply).Take(reply is null ? 4 : 3))
+        foreach (var action in notification.Actions.Where(a => !a.AcceptsReply).Take(reply is null ? room : room - 1))
         {
             builder.AddButton(new AppNotificationButton(action.Title).AddArgument("action", "run").AddArgument("index", action.Index.ToString(CultureInfo.InvariantCulture)).AddArgument("id", id));
         }
     }
 
-    private string? SenderPhotoPath(PhoneNotification notification)
+    private string? SenderPhotoPath(PhoneNotification notification) => SaveImage(notification.LargeIconPng, "people", ".png");
+
+    private string? PicturePath(PhoneNotification notification) => SaveImage(notification.PictureJpeg, _pictures, ".jpg");
+
+    // Windows shows images of a notification from files only.
+    private string? SaveImage(byte[]? image, string name, string extension)
     {
-        if (notification.LargeIconPng is not { Length: > 0 } png)
+        if (image is not { Length: > 0 })
         {
             return null;
         }
 
         try
         {
-            var folder = Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "people");
-            var path = Path.Combine(folder, Convert.ToHexStringLower(SHA256.HashData(png))[..16] + ".png");
+            var folder = Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, name);
+            var path = Path.Combine(folder, Convert.ToHexStringLower(SHA256.HashData(image))[..16] + extension);
 
             if (!File.Exists(path))
             {
                 Directory.CreateDirectory(folder);
-                File.WriteAllBytes(path, png);
+                File.WriteAllBytes(path, image);
             }
 
             return path;
         }
         catch (IOException exception)
         {
-            _logger.LogDebug(exception, "Saving a sender photo failed");
+            _logger.LogDebug(exception, "Saving an image of a notification failed");
             return null;
         }
     }
@@ -240,9 +398,21 @@ public sealed class NotificationRouter(
             return;
         }
 
+        if (arguments.TryGetValue("copyfile", out var taken))
+        {
+            _ = _clipboard.CopyFileAsync(taken);
+            return;
+        }
+
         if (arguments.TryGetValue("page", out var page))
         {
             OpenRequested?.Invoke(this, page);
+            return;
+        }
+
+        if (arguments.TryGetValue("action", out var copy) && copy == "copy" && arguments.TryGetValue("text", out var copied))
+        {
+            _clipboard.CopyPrivately(copied);
             return;
         }
 
@@ -257,9 +427,15 @@ public sealed class NotificationRouter(
         {
             var key = _store.KeyOf(id);
             var index = arguments.TryGetValue("index", out var text) && int.TryParse(text, CultureInfo.InvariantCulture, out var parsed) ? parsed : -1;
-            var reply = userInput.TryGetValue("reply", out var typed) && typed.Length > 0 ? typed : null;
+            var reply = userInput.TryGetValue("reply", out var typed) && typed.Length > 0 ? typed : arguments.TryGetValue("again", out var again) ? again : null;
             var ran = key is not null && index >= 0 && await _source.RunActionAsync(key, index, reply);
             _logger.LogInformation("Toast phone action {Index} on {Id}: {Sent}", index, id, ran.ToString(CultureInfo.InvariantCulture));
+
+            if (!ran && reply is not null)
+            {
+                ShowReplyFailed(id, index, reply);
+            }
+
             return;
         }
 

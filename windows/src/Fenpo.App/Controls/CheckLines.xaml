@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Fenpo.App.Controls.CheckLines"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Fenpo.App.Controls"
+    xmlns:helpers="using:Fenpo.App.Helpers"
+    xmlns:vm="using:Fenpo.App.ViewModels">
+
+    <ItemsControl ItemsSource="{x:Bind Lines, Mode=OneWay}" IsTabStop="False">
+        <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:CheckLineViewModel">
+                <Border Style="{StaticResource FenpoCardStyle}" Padding="16,12" Margin="0,0,0,8">
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <controls:StateMark State="{x:Bind State, Mode=OneWay}" Width="20" Height="20" VerticalAlignment="Top" Margin="0,1,0,0" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />
+                            <TextBlock Text="{x:Bind Text, Mode=OneWay}" Style="{StaticResource FenpoSecondaryTextStyle}" />
+                            <TextBlock Text="{x:Bind LastGood, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" Visibility="{x:Bind helpers:BindHelpers.VisibleWhenText(LastGood), Mode=OneWay}" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Content="{x:Bind FixText, Mode=OneWay}" Tag="{x:Bind}" Click="OnFixClick" VerticalAlignment="Center" Visibility="{x:Bind helpers:BindHelpers.VisibleWhenText(FixText), Mode=OneWay}" />
+                    </Grid>
+                </Border>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>
