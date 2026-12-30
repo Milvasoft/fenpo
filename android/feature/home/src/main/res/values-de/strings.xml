@@ -117,8 +117,11 @@
     <string name="pc_sound_starting">Startet</string>
     <string name="pc_sound_on">Läuft, auch bei ausgeschaltetem Bildschirm</string>
     <string name="pc_sound_failed">Der PC hat keinen Ton gesendet. Versuche es erneut.</string>
-    <string name="pc_screen">PC-Bildschirm hier</string>
+    <string name="pc_screen">Fernsteuerung</string>
     <string name="pc_screen_summary">Sieh deinen PC und bediene ihn per Touch</string>
+    <string name="pc_screen_ask_summary">Dein PC fragt dort zuerst</string>
+    <string name="pc_screen_off_summary">Auf dem PC aus. Tippe, um zu sehen, wie es geht</string>
+    <string name="pc_screen_wifi_summary">Funktioniert bei WLAN-Verbindung</string>
     <string name="pc_notes">Notizen</string>
     <string name="pc_notes_summary">Notizen an dich selbst, auf beiden Geräten</string>
     <string name="pc_load_title">So geht es deinem PC</string>

@@ -120,8 +120,11 @@
     <string name="pc_sound_starting">Avvio</string>
     <string name="pc_sound_on">In riproduzione, anche a schermo spento</string>
     <string name="pc_sound_failed">Il PC non ha inviato audio. Riprova.</string>
-    <string name="pc_screen">Schermo del PC qui</string>
+    <string name="pc_screen">Controllo remoto</string>
     <string name="pc_screen_summary">Guarda il PC e usalo al tocco</string>
+    <string name="pc_screen_ask_summary">Prima il PC chiede il permesso</string>
+    <string name="pc_screen_off_summary">Disattivato sul PC. Tocca per vedere come attivarlo</string>
+    <string name="pc_screen_wifi_summary">Funziona con connessione Wi‑Fi</string>
     <string name="pc_notes">Note</string>
     <string name="pc_notes_summary">Note per te, su entrambi i dispositivi</string>
     <string name="pc_load_title">Come va il PC</string>

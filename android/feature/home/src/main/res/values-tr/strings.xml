@@ -124,8 +124,11 @@
     <string name="pc_sound_starting">Başlıyor</string>
     <string name="pc_sound_on">Çalıyor, ekran kapalıyken de</string>
     <string name="pc_sound_failed">PC ses göndermedi. Yeniden dene.</string>
-    <string name="pc_screen">PC’nin ekranı burada</string>
+    <string name="pc_screen">Uzaktan kontrol</string>
     <string name="pc_screen_summary">PC’ni gör, dokunarak kullan</string>
+    <string name="pc_screen_ask_summary">Önce PC’de izin istenir</string>
+    <string name="pc_screen_off_summary">PC’de kapalı. Nasıl açılacağını görmek için dokun</string>
+    <string name="pc_screen_wifi_summary">Wi‑Fi’den bağlıyken çalışır</string>
     <string name="pc_notes">Notlar</string>
     <string name="pc_notes_summary">Kendine notların, iki cihazda da</string>
     <string name="pc_load_title">PC’nin durumu</string>

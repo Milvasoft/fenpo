@@ -210,6 +210,29 @@ fun PcScreen(
                 emphasized = false,
             )
         }
+        // Always here, also while the PC does not allow it: the page behind it asks, or says what to do.
+        FenpoCard(modifier = Modifier.appear(1).padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
+            ActionRow(
+                FenpoIcons.Pc,
+                R.string.pc_screen,
+                when (tab.screen) {
+                    ScreenAccess.READY -> R.string.pc_screen_summary
+                    ScreenAccess.ASK -> R.string.pc_screen_ask_summary
+                    ScreenAccess.OFF -> R.string.pc_screen_off_summary
+                    ScreenAccess.NO_WIFI -> R.string.pc_screen_wifi_summary
+                },
+                onClick = onOpenPcScreen,
+            )
+            if (tab.extra) {
+                RowDivider()
+                ActionRow(
+                    FenpoIcons.Screens,
+                    R.string.pc_second_screen,
+                    R.string.pc_second_screen_summary,
+                    onClick = onOpenSecondScreen,
+                )
+            }
+        }
         var lastPage by remember { mutableStateOf(page) }
         LaunchedEffect(page) { page?.let { lastPage = it } }
         AnimatedVisibility(visible = page != null) {
@@ -235,32 +258,14 @@ fun PcScreen(
         LaunchedEffect(tab.sound) { tab.sound?.let { lastSound = it } }
         var lastMic by remember { mutableStateOf(tab.mic) }
         LaunchedEffect(tab.mic) { tab.mic?.let { lastMic = it } }
-        AnimatedVisibility(visible = tab.sound != null || tab.screen || tab.mic != null) {
+        AnimatedVisibility(visible = tab.sound != null || tab.mic != null) {
             Column(Modifier.appear(1)) {
                 SectionLabel(stringResource(R.string.pc_here))
                 FenpoCard(modifier = Modifier.padding(horizontal = 16.dp)) {
-                    if (tab.screen) {
-                        ActionRow(
-                            FenpoIcons.Pc,
-                            R.string.pc_screen,
-                            R.string.pc_screen_summary,
-                            onClick = onOpenPcScreen,
-                        )
-                    }
-                    if (tab.extra) {
-                        RowDivider()
-                        ActionRow(
-                            FenpoIcons.Screens,
-                            R.string.pc_second_screen,
-                            R.string.pc_second_screen_summary,
-                            onClick = onOpenSecondScreen,
-                        )
-                    }
                     val sound = tab.sound ?: lastSound
-                    if (tab.screen && sound != null) RowDivider()
                     sound?.let { SoundRow(it, onSound) }
                     (tab.mic ?: lastMic)?.let { mic ->
-                        if (tab.screen || sound != null) RowDivider()
+                        if (sound != null) RowDivider()
                         PhoneMicRow(mic, tab.rawMic, micLevel, micActions)
                     }
                 }

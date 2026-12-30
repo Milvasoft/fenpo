@@ -27,7 +27,9 @@
     <string name="touchpad_no_dictation">На этом телефоне нет голосового ввода. Попробуйте микрофон на клавиатуре.</string>
     <string name="pc_screen_connecting">Открываем экран ПК</string>
     <string name="pc_screen_locked">ПК заблокирован, а экран блокировки показать нельзя. Разблокируйте его за компьютером и повторите попытку.</string>
+    <string name="pc_screen_asking">Нажмите «Разрешить» на ПК. Fenpo спрашивает там, можно ли этому телефону видеть экран и управлять им.</string>
     <string name="pc_screen_not_allowed">ПК не показывает экран. Разрешите это в Fenpo в Windows и повторите попытку.</string>
+    <string name="pc_screen_not_offered">Удалённое управление на ПК отключено. В Fenpo для Windows откройте «Управление» и включите «Разрешить смотреть мой экран с телефона». Если не нашли, обновите Fenpo на ПК.</string>
     <string name="pc_screen_ended">ПК перестал показывать экран.</string>
     <string name="pc_screen_failed">Изображение не пришло. Проверьте, что оба устройства в одной сети Wi‑Fi, и повторите попытку.</string>
     <string name="pc_screen_no_wifi">Для этого нужно подключение к ПК по Wi‑Fi: Bluetooth слишком медленный для изображения.</string>

@@ -27,7 +27,9 @@
     <string name="touchpad_no_dictation">Ce téléphone n’a pas de saisie vocale. Le micro de votre clavier peut fonctionner.</string>
     <string name="pc_screen_connecting">Ouverture de l’écran du PC</string>
     <string name="pc_screen_locked">Le PC est verrouillé et son écran de verrouillage ne peut pas être affiché. Déverrouillez-le sur place, puis réessayez.</string>
+    <string name="pc_screen_asking">Cliquez sur « Autoriser » sur votre PC. Fenpo y demande si ce téléphone peut le voir et l’utiliser.</string>
     <string name="pc_screen_not_allowed">Le PC n’affiche pas son écran. Autorisez-le dans Fenpo sur Windows, puis réessayez.</string>
+    <string name="pc_screen_not_offered">Le contrôle à distance est désactivé sur votre PC. Dans Fenpo pour Windows, ouvrez Contrôle et activez « Laisser le téléphone voir mon écran ». Si vous ne le trouvez pas, mettez Fenpo à jour sur le PC.</string>
     <string name="pc_screen_ended">Le PC a cessé d’afficher son écran.</string>
     <string name="pc_screen_failed">L’image n’est pas arrivée. Vérifiez que les deux sont sur le même Wi‑Fi et réessayez.</string>
     <string name="pc_screen_no_wifi">Il faut une connexion Wi‑Fi avec le PC ; le Bluetooth est trop lent pour l’image.</string>

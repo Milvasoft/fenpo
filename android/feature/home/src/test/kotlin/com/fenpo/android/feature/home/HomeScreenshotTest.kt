@@ -245,7 +245,7 @@ class HomeScreenshotTest {
                                 volume_percent = 40,
                             ),
                         sound = PcSoundState.PLAYING,
-                        screen = true,
+                        screen = ScreenAccess.READY,
                         notes = true,
                         pad = true,
                     ),
@@ -258,7 +258,7 @@ class HomeScreenshotTest {
             PcScreen(
                 pc = paired.pc,
                 onPair = {},
-                tab = PcTabState(screen = true, sound = PcSoundState.OFF),
+                tab = PcTabState(screen = ScreenAccess.READY, sound = PcSoundState.OFF),
                 page =
                     PcPage(
                         url = "https://www.youtube.com/watch?v=abc&t=247s",
@@ -266,6 +266,17 @@ class HomeScreenshotTest {
                         app = "Chrome",
                         positionMs = 247_000,
                     ),
+            )
+        }
+
+    /** The PC does not allow remote control yet. */
+    @Test
+    fun pcTabAsksForTheScreen() =
+        captureScreenVariants("pc_tab_ask_screen") {
+            PcScreen(
+                pc = paired.pc,
+                onPair = {},
+                tab = PcTabState(screen = ScreenAccess.ASK, sound = PcSoundState.OFF),
             )
         }
 
@@ -280,7 +291,7 @@ class HomeScreenshotTest {
                 tab =
                     PcTabState(
                         sound = PcSoundState.OFF,
-                        screen = true,
+                        screen = ScreenAccess.READY,
                         extra = true,
                         notes = true,
                         pad = true,

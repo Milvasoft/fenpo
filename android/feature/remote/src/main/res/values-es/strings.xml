@@ -27,7 +27,9 @@
     <string name="touchpad_no_dictation">Este teléfono no tiene entrada de voz. Prueba el micrófono de tu teclado.</string>
     <string name="pc_screen_connecting">Abriendo la pantalla de tu PC</string>
     <string name="pc_screen_locked">El PC está bloqueado y su pantalla de bloqueo no se puede mostrar. Desbloquéalo en el PC y reintenta.</string>
+    <string name="pc_screen_asking">Pulsa «Permitir» en tu PC. Fenpo pregunta allí si este teléfono puede verlo y usarlo.</string>
     <string name="pc_screen_not_allowed">El PC no muestra su pantalla. Permítelo en Fenpo en Windows y vuelve a intentarlo.</string>
+    <string name="pc_screen_not_offered">El control remoto está desactivado en tu PC. En Fenpo para Windows, abre Control y activa «Permitir que el teléfono vea mi pantalla». Si no lo encuentras, actualiza Fenpo en el PC.</string>
     <string name="pc_screen_ended">El PC ha dejado de mostrar su pantalla.</string>
     <string name="pc_screen_failed">No ha llegado la imagen. Comprueba que ambos estén en la misma Wi‑Fi y reintenta.</string>
     <string name="pc_screen_no_wifi">Hace falta una conexión Wi‑Fi con tu PC; Bluetooth es demasiado lento para imagen.</string>

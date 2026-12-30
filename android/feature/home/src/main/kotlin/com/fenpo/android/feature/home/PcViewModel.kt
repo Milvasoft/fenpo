@@ -37,12 +37,27 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
+/** Whether this phone can look at the PC's screen and use it. */
+enum class ScreenAccess {
+    /** The PC allows it. */
+    READY,
+
+    /** Its user can be asked. */
+    ASK,
+
+    /** Switched off there, or an older Fenpo that cannot be asked. */
+    OFF,
+
+    /** No Wi-Fi path to the PC. */
+    NO_WIFI,
+}
+
 /**
  * The PC tab: what the PC plays, if it says, and what the phone can ask of it.
  *
  * @property media The PC's player, or `null` when nothing plays there or the PC does not report it.
  * @property notes The PC keeps notes too, or there are some on the phone.
- * @property screen The PC lets this phone look at its screen.
+ * @property screen Whether the PC lets this phone look at its screen; the way there always shows.
  * @property extra The PC can add a screen of its own for this phone.
  * @property pad The PC takes this phone as a game controller.
  * @property mic This phone as the PC's microphone, or `null` while that cannot be.
@@ -52,7 +67,7 @@ import kotlin.time.TimeSource
 data class PcTabState(
     val media: MediaState? = null,
     val sound: PcSoundState? = null,
-    val screen: Boolean = false,
+    val screen: ScreenAccess = ScreenAccess.NO_WIFI,
     val extra: Boolean = false,
     val notes: Boolean = false,
     val pad: Boolean = false,
@@ -82,12 +97,12 @@ class PcViewModel
                 .combine(onWifi(Capability.CAPABILITY_EXTRA_SCREEN)) { tab, extra ->
                     tab.copy(
                         extra =
-                            extra && tab.screen,
+                            extra && tab.screen == ScreenAccess.READY,
                     )
                 }.stateIn(
                     viewModelScope,
                     SharingStarted.WhileSubscribed(5_000),
-                    tabState(mediaBridge.pcMedia.value, null, false, false, false),
+                    tabState(mediaBridge.pcMedia.value, null, ScreenAccess.NO_WIFI, false, false),
                 )
 
         /** How loud the microphone is; many times a second, so not in [state]. */
@@ -134,7 +149,7 @@ class PcViewModel
         private fun tabState(
             media: MediaState?,
             sound: PcSoundState?,
-            screen: Boolean,
+            screen: ScreenAccess,
             notes: Boolean,
             pad: Boolean,
         ) = PcTabState(
@@ -157,7 +172,15 @@ class PcViewModel
 
         private fun pad() = onWifi(Capability.CAPABILITY_PAD)
 
-        private fun screen() = onWifi(Capability.CAPABILITY_PC_SCREEN)
+        private fun screen() =
+            combine(messenger.capabilities, messenger.wifi) { offered, wifi ->
+                when {
+                    !wifi -> ScreenAccess.NO_WIFI
+                    Capability.CAPABILITY_PC_SCREEN in offered -> ScreenAccess.READY
+                    Capability.CAPABILITY_PC_SCREEN_ASK in offered -> ScreenAccess.ASK
+                    else -> ScreenAccess.OFF
+                }
+            }
 
         private fun onWifi(capability: Capability) =
             combine(messenger.capabilities, messenger.wifi) { offered, wifi -> wifi && capability in offered }
