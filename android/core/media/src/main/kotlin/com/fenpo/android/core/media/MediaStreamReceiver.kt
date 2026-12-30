@@ -4,8 +4,10 @@ import android.util.Log
 import com.fenpo.android.core.connection.PcMessenger
 import com.fenpo.android.core.connection.WifiLine
 import com.fenpo.android.core.transport.MediaFraming
+import com.fenpo.android.core.transport.media.NewestFirst
 import com.fenpo.android.core.transport.tls.DataConnection
 import com.fenpo.protocol.v1.MediaStreamOpen
+import com.fenpo.protocol.v1.StreamKind
 import com.fenpo.protocol.v1.StreamPacket
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
@@ -19,6 +21,7 @@ import kotlin.time.Duration.Companion.hours
  * A media connection the phone opens and the PC writes on (protocol/README "Media connections"): the
  * PC's sound and the PC's screen. A PC with nothing to send is quiet, so only the control session
  * tells that it is gone. In a session that goes on after a break the stream does too, with the same id.
+ * The pictures of the PC's screen come as datagrams where the network lets them through.
  */
 class MediaStreamReceiver internal constructor(
     private val way: StreamWay,
@@ -31,16 +34,18 @@ class MediaStreamReceiver internal constructor(
     @Volatile private var closed = false
 
     /**
-     * Opens the connection and hands every packet to [onPacket] on an IO thread, until either side ends it.
+     * Opens the connection and hands every packet to [onPacket], one at a time but not always on the same
+     * thread, until either side ends it.
      *
      * @return `false` when the connection could not be opened or broke for good.
      */
     suspend fun run(onPacket: (StreamPacket) -> Unit): Boolean =
         coroutineScope {
             val watch = launch { closeWithTheSession() }
+            val joined = NewestFirst(onPacket)
             try {
                 withContext(Dispatchers.IO) {
-                    way.keepOpen(open.stream_id, { closed }) { data, line -> readUntilMoved(data, line, onPacket) }
+                    way.keepOpen(open.stream_id, { closed }) { data, line -> readUntilMoved(data, line, joined) }
                 }
             } finally {
                 watch.cancel()
@@ -51,7 +56,7 @@ class MediaStreamReceiver internal constructor(
     private suspend fun readUntilMoved(
         data: DataConnection,
         line: WifiLine,
-        onPacket: (StreamPacket) -> Unit,
+        joined: NewestFirst,
     ): StreamEnd =
         coroutineScope {
             var moved = false
@@ -63,7 +68,7 @@ class MediaStreamReceiver internal constructor(
                     data.abort()
                 }
             try {
-                val end = read(data, onPacket)
+                val end = read(data, joined)
                 if (moved) StreamEnd.BROKE else end
             } finally {
                 watch.cancel()
@@ -72,16 +77,22 @@ class MediaStreamReceiver internal constructor(
 
     private fun read(
         data: DataConnection,
-        onPacket: (StreamPacket) -> Unit,
+        joined: NewestFirst,
     ): StreamEnd {
         connection = data
+        val datagrams =
+            if (open.kind == StreamKind.STREAM_KIND_PC_SCREEN) {
+                WatchedDatagrams.open(data.bindDatagrams, joined::take)
+            } else {
+                null
+            }
         try {
             if (closed) return StreamEnd.ENDED
             data.use {
                 data.setReadTimeout(QUIET)
-                MediaFraming.writeOpen(data.sink, open)
+                MediaFraming.writeOpen(data.sink, open.copy(datagrams = datagrams?.offer))
                 data.sink.flush()
-                while (!closed) onPacket(MediaFraming.readPacket(data.source) ?: break)
+                while (!closed) joined.take(MediaFraming.readPacket(data.source) ?: break)
             }
             return StreamEnd.ENDED
         } catch (e: IOException) {
@@ -89,6 +100,8 @@ class MediaStreamReceiver internal constructor(
             if (closed) return StreamEnd.ENDED
             Log.i(TAG, "Media connection ${open.stream_id} ended: ${e.message}")
             return StreamEnd.BROKE
+        } finally {
+            datagrams?.close()
         }
     }
 

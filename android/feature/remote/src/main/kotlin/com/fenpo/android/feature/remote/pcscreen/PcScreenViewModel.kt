@@ -45,6 +45,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
+import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
 
 /** Where the PC's screen on the phone stands. */
@@ -117,6 +118,7 @@ class PcScreenViewModel
         private var receiver: MediaStreamReceiver? = null
         private var player: VideoPlayer? = null
         private var surface: Surface? = null
+        private var fps = USUAL_FPS
 
         /** The phone's own drawing area as it is held, and the one the added screen was asked for with. */
         private var area: ScreenArea? = null
@@ -151,6 +153,11 @@ class PcScreenViewModel
             }
         }
 
+        /** How often the phone's display draws. */
+        fun onDisplay(refreshRate: Float) {
+            fps = fpsFor(refreshRate)
+        }
+
         /** What the first [show] is for. */
         fun choose(extra: Boolean) = _state.update { it.copy(extra = extra) }
 
@@ -173,7 +180,14 @@ class PcScreenViewModel
                 viewModelScope.launch {
                     before?.cancelAndJoin()
                     _state.update { it.copy(phase = PcScreenPhase.CONNECTING, extra = extra) }
-                    val phase = if (extra) streamExtra() else stream(startOf(MAX_SIDE, MAX_SIDE, monitor = number))
+                    val phase =
+                        if (extra) {
+                            streamExtra()
+                        } else {
+                            stream(
+                                startOf(MAX_SIDE, MAX_SIDE, monitor = number, fps = fps),
+                            )
+                        }
                     // What the PC said about the end counts, not that the connection went with it.
                     _state.update { if (it.phase in RUNNING) it.copy(phase = phase) else it }
                 }
@@ -206,7 +220,7 @@ class PcScreenViewModel
                     area
                 } ?: return PcScreenPhase.FAILED
             asked = size
-            return stream(startOf(size.width, size.height, extra = true))
+            return stream(startOf(size.width, size.height, extra = true, fps = fps))
         }
 
         private suspend fun stream(start: PcScreenStart): PcScreenPhase {
@@ -357,14 +371,14 @@ class PcScreenViewModel
             private const val TAG = "FenpoPcScreen"
             private const val MAX_SIDE = 1920
             private const val MIN_SIDE = 16
-            private const val MAX_FPS = 30
+            private const val USUAL_FPS = 60
+            private const val MAX_FPS = 120
             private const val TURN_RESTS = 500L
             private val LAYOUT_TAKES = 3.seconds
             private const val LAYOUT_LOOK = 20L
 
             /** The PC gives its user 60 seconds. */
             private val USER_TAKES = 75.seconds
-            private const val MAX_KBPS = 8000
             private const val MAX_MONITORS = 16
             private const val MAX_NAME = 40
             private const val NOTCH_PX = 40f
@@ -375,18 +389,22 @@ class PcScreenViewModel
                 height: Int,
                 monitor: Int = 0,
                 extra: Boolean = false,
+                fps: Int = USUAL_FPS,
             ) = PcScreenStart(
                 max =
                     VideoFormat(
                         codec = VideoCodec.VIDEO_CODEC_H264,
                         width = width,
                         height = height,
-                        fps = MAX_FPS,
-                        bitrate_kbps = MAX_KBPS,
+                        // The PC lowers it when it cannot keep up, and chooses the bitrate itself.
+                        fps = fps,
                     ),
                 monitor = monitor,
                 extra = extra,
             )
+
+            /** Pictures a second for a display: more than it shows would only cost battery. */
+            fun fpsFor(refreshRate: Float): Int = refreshRate.roundToInt().coerceIn(USUAL_FPS, MAX_FPS)
 
             /** @param extra An added screen was asked for and has not come yet. */
             fun phaseOf(

@@ -44,6 +44,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
 import okio.ByteString.Companion.decodeHex
 import java.io.IOException
+import java.net.DatagramSocket
 import java.net.NetworkInterface
 import java.net.SocketException
 import java.net.SocketTimeoutException
@@ -222,7 +223,9 @@ internal class WifiLink(
                     openData = { port ->
                         val now = going.nextConnection() ?: throw IOException("The PC is gone")
                         val target = if (port == 0) now.endpoint else Endpoint(now.endpoint.host, port)
-                        connector.connectData(target, pc.certificateSha256.decodeHex(), now.route.sockets())
+                        connector
+                            .connectData(target, pc.certificateSha256.decodeHex(), now.route.sockets())
+                            .apply { bindDatagrams = { now.route.bind(it) } }
                     },
                     line = going.line,
                     onLeave = going::leave,
@@ -720,6 +723,13 @@ internal class WifiLink(
             is Route.Local -> network.socketFactory
             is Route.Vpn -> network.socketFactory
             Route.Own -> SocketFactory.getDefault()
+        }
+
+    private fun Route.bind(socket: DatagramSocket) =
+        when (this) {
+            is Route.Local -> network.bindSocket(socket)
+            is Route.Vpn -> network.bindSocket(socket)
+            Route.Own -> Unit
         }
 
     /** @property greeted The PC answered on it, and a session runs on it. */
