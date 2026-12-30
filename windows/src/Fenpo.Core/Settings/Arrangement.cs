@@ -26,6 +26,9 @@ public enum AppPart
     /// <summary>Sound, screen, mouse and settings the PC and the phone share.</summary>
     Control,
 
+    /// <summary>The user's other PCs.</summary>
+    Computers,
+
     /// <summary>Notes to yourself.</summary>
     Notes,
 

@@ -179,6 +179,7 @@ public sealed partial class ArrangementViewModel : ObservableObject, IDisposable
         AppPart.Files => "\uE8B7",
         AppPart.Clipboard => "\uF0E3",
         AppPart.Control => "\uE9E9",
+        AppPart.Computers => "\uE977",
         AppPart.Notes => "\uE70B",
         AppPart.Activity => "\uE81C",
         _ => "\uE722",

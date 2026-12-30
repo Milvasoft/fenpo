@@ -4,7 +4,6 @@ using Fenpo.Core.Channel;
 using Fenpo.Core.Media;
 using Fenpo.Core.Settings;
 using Fenpo.Protocol.V1;
-using Google.Protobuf;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
@@ -24,11 +23,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
     private const uint _fps = 30;
     private const uint _kbps = 8000;
 
-    // After the last change the picture is sent a few times more: the first one after a change is coarse.
-    private const int _refinements = 4;
-
     private static readonly TimeSpan _openWithin = TimeSpan.FromSeconds(10);
-    private static readonly TimeSpan _between = TimeSpan.FromSeconds(1d / _fps);
 
     private readonly PhoneChannel _channel = channel;
     private readonly ISettingsStore _settings = settings;
@@ -92,7 +87,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
             return;
         }
 
-        var area = (monitors.FirstOrDefault(m => m.Handle == _showing?.Monitor.Handle) ?? Primary(monitors)).Area;
+        var area = (monitors.FirstOrDefault(m => m.Handle == _showing?.Screen.Monitor.Handle) ?? Primary(monitors)).Area;
         InputInjector.MoveTo(
             area.Left + (int)(Math.Clamp(x, 0, 1) * (area.Right - area.Left - 1)),
             area.Top + (int)(Math.Clamp(y, 0, 1) * (area.Bottom - area.Top - 1)));
@@ -129,7 +124,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         {
             // The phone writes nothing here; the end of its side says that it is gone while the screen is still.
             var gone = EndWithAsync(connection, stop);
-            end = await Task.Run(() => SendAsync(showing, connection, stop.Token), stop.Token);
+            end = await Task.Run(() => ScreenSender.SendAsync(showing.Screen, connection, stop.Token), stop.Token);
             await stop.CancelAsync();
             await gone;
         }
@@ -153,93 +148,11 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
 
     private static MonitorPlace Primary(IReadOnlyList<MonitorPlace> monitors) => monitors.FirstOrDefault(m => m.Primary) ?? monitors[0];
 
-    // One after another: the next picture is taken once the last one is on its way, so a slow network gives fewer
-    // pictures instead of late ones.
-    private static async Task<PcScreenState> SendAsync(Showing showing, MediaConnection connection, CancellationToken cancellationToken)
-    {
-        using var screen = new ScreenPictures(showing.Monitor.Handle, showing.Video.Width, showing.Video.Height);
-        using var encoder = new H264Encoder(showing.Video.Width, showing.Video.Height, _fps, _kbps);
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        var lastSent = TimeSpan.FromSeconds(-1);
-        var lockCheck = TimeSpan.Zero;
-        var locked = 0;
-        var refinements = 0;
-        var first = true;
-        var renewals = 0;
-
-        while (true)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            // A new connection starts with a whole picture.
-            if (connection.Renewals != renewals)
-            {
-                renewals = connection.Renewals;
-                showing.KeyFrameWanted = true;
-            }
-
-            var changed = screen.Wait(refinements > 0 || showing.KeyFrameWanted ? TimeSpan.FromMilliseconds(100) : TimeSpan.FromMilliseconds(250));
-
-            if (clock.Elapsed - lockCheck > TimeSpan.FromSeconds(1))
-            {
-                lockCheck = clock.Elapsed;
-
-                // Windows' question for administrator rights looks the same for a moment; the picture stands still then.
-                locked = NativeMethods.IsLocked() ? locked + 1 : 0;
-
-                if (locked == 5)
-                {
-                    return PcScreenState.Locked;
-                }
-            }
-
-            if (changed)
-            {
-                refinements = _refinements;
-                first = false;
-            }
-            else if (first || (refinements == 0 && !showing.KeyFrameWanted))
-            {
-                continue;
-            }
-            else
-            {
-                refinements = Math.Max(0, refinements - 1);
-            }
-
-            if (_between - (clock.Elapsed - lastSent) is { Ticks: > 0 } early)
-            {
-                await Task.Delay(early, cancellationToken);
-            }
-
-            var time = lastSent = clock.Elapsed;
-            var wanted = showing.KeyFrameWanted;
-            var picture = AnnexB.Read(encoder.Encode(screen.Last, time, wanted));
-
-            if (picture.Picture.Length == 0 || (connection.Renewals != renewals && !picture.KeyFrame))
-            {
-                continue;
-            }
-
-            if (picture.KeyFrame)
-            {
-                showing.KeyFrameWanted = false;
-                await WriteAsync(connection, time, picture.Config, key: false, config: true, cancellationToken);
-            }
-
-            await WriteAsync(connection, time, picture.Picture, picture.KeyFrame, config: false, cancellationToken);
-        }
-    }
-
     private static async Task EndWithAsync(MediaConnection connection, CancellationTokenSource stop)
     {
         await connection.WatchAsync(stop.Token);
         await stop.CancelAsync();
     }
-
-    private static Task WriteAsync(MediaConnection connection, TimeSpan time, byte[] data, bool key, bool config, CancellationToken cancellationToken) => connection.WriteAsync(
-        new StreamPacket { Track = StreamTrack.Video, PtsUs = (ulong)(time.Ticks / 10), KeyFrame = key, CodecConfig = config, Data = UnsafeByteOperations.UnsafeWrap(data) },
-        cancellationToken);
 
     private void OnSettingsChanged(object? sender, AppSettings current)
     {
@@ -272,7 +185,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
                     await EndAsync(PcScreenState.Stopped);
                     break;
                 case Envelope.BodyOneofCase.RequestKeyFrame when _showing is { } showing && showing.Id == message.Envelope.RequestKeyFrame.StreamId:
-                    showing.KeyFrameWanted = true;
+                    showing.Screen.KeyFrameWanted = true;
                     break;
             }
         }
@@ -303,7 +216,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         var monitor = added is not null ? monitors.First(m => m.Device == added) : start.Monitor > 0 && start.Monitor <= monitors.Count ? monitors[(int)start.Monitor - 1] : Primary(monitors);
         var wanted = start.Max is { Width: > 0, Height: > 0 } max ? Math.Max(max.Width, max.Height) : _longestSide;
         var (width, height) = PictureSize.Fit(monitor.Area.Right - monitor.Area.Left, monitor.Area.Bottom - monitor.Area.Top, Math.Clamp(wanted, 320, _longestSide));
-        var showing = new Showing(Guid.NewGuid().ToString(), message.Device, monitor, new VideoFormat { Codec = VideoCodec.H264, Width = width, Height = height, Fps = _fps, BitrateKbps = _kbps }, added is not null);
+        var showing = new Showing(Guid.NewGuid().ToString(), message.Device, new ShownScreen(monitor, new VideoFormat { Codec = VideoCodec.H264, Width = width, Height = height, Fps = _fps, BitrateKbps = _kbps }), added is not null);
         Showing? before;
 
         lock (_lock)
@@ -323,7 +236,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
             }
         }
 
-        var status = new PcScreenStatus { State = PcScreenState.Streaming, StreamId = showing.Id, Video = showing.Video, Extra = showing.Added, Monitor = (uint)monitors.TakeWhile(m => m != monitor).Count() + 1 };
+        var status = new PcScreenStatus { State = PcScreenState.Streaming, StreamId = showing.Id, Video = showing.Screen.Video, Extra = showing.Added, Monitor = (uint)monitors.TakeWhile(m => m != monitor).Count() + 1 };
         status.Monitors.AddRange(monitors.Select((m, i) => new PcMonitor { Number = (uint)i + 1, Name = m.Name, Width = (uint)(m.Area.Right - m.Area.Left), Height = (uint)(m.Area.Bottom - m.Area.Top), Primary = m.Primary }));
         _logger.LogInformation("{Phone} asked for the PC's screen: {Width}x{Height}", message.Device.Name, width, height);
         await _channel.ReplyAsync(message, new Envelope { PcScreenStatus = status });
@@ -361,22 +274,18 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         await _channel.SendOverWifiToAsync(showing.Phone.DeviceId, new Envelope { PcScreenStatus = new PcScreenStatus { State = state } });
     }
 
-    private sealed class Showing(string id, PairedAppDevice phone, MonitorPlace monitor, VideoFormat video, bool added)
+    private sealed class Showing(string id, PairedAppDevice phone, ShownScreen screen, bool added)
     {
         public string Id { get; } = id;
 
         public PairedAppDevice Phone { get; } = phone;
 
-        public MonitorPlace Monitor { get; } = monitor;
-
-        public VideoFormat Video { get; } = video;
+        public ShownScreen Screen { get; } = screen;
 
         public bool Added { get; } = added;
 
         public CancellationTokenSource Stop { get; } = new();
 
         public bool Running { get; set; }
-
-        public bool KeyFrameWanted { get; set; } = true;
     }
 }

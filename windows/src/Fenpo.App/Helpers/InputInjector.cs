@@ -52,6 +52,61 @@ internal static partial class InputInjector
     public static void MoveTo(int x, int y) => _ = SetCursorPos(x, y);
 
     /// <summary>
+    /// Moves the pointer to a place the way a mouse does: programs and the screen saver notice.
+    /// </summary>
+    /// <param name="x">Left, in pixels of all screens together.</param>
+    /// <param name="y">Top.</param>
+    public static void MoveOnto(int x, int y)
+    {
+        // SM_XVIRTUALSCREEN and the three after it. MOVE | VIRTUALDESK | ABSOLUTE counts 65536 over all screens.
+        var (left, top, width, height) = (GetSystemMetrics(76), GetSystemMetrics(77), GetSystemMetrics(78), GetSystemMetrics(79));
+
+        if (width > 0 && height > 0)
+        {
+            Send(Mouse((int)((((x - left) * 65536L) + (width / 2)) / width), (int)((((y - top) * 65536L) + (height / 2)) / height), 0, _move | 0x4000 | 0x8000));
+        }
+    }
+
+    /// <summary>
+    /// Turns the wheel, also by parts of a notch.
+    /// </summary>
+    /// <param name="notchesRight">Positive scrolls the content right.</param>
+    /// <param name="notchesDown">Positive scrolls the content down.</param>
+    public static void Turn(float notchesRight, float notchesDown)
+    {
+        if ((int)MathF.Round(notchesDown * _wheelNotch) is var down and not 0)
+        {
+            Send(Mouse(0, 0, unchecked((uint)-down), _wheel));
+        }
+
+        if ((int)MathF.Round(notchesRight * _wheelNotch) is var right and not 0)
+        {
+            Send(Mouse(0, 0, unchecked((uint)right), _horizontalWheel));
+        }
+    }
+
+    /// <summary>
+    /// Presses or releases a button at the mouse's side.
+    /// </summary>
+    /// <param name="number">1 or 2.</param>
+    /// <param name="down">True to press.</param>
+    public static void SideButton(uint number, bool down) => Send(Mouse(0, 0, number, down ? 0x0080u : 0x0100u));
+
+    /// <summary>
+    /// Presses or releases a key by its place on the keyboard; this PC's layout decides what it writes.
+    /// </summary>
+    /// <param name="scan">Its place; 0 for a key without one.</param>
+    /// <param name="extended">Whether it is one of the later added places.</param>
+    /// <param name="virtualKey">Virtual-key code, for a key without a place.</param>
+    /// <param name="down">True to press.</param>
+    public static void KeyAt(ushort scan, bool extended, ushort virtualKey, bool down)
+    {
+        // Pause and Num Lock share a place.
+        var byPlace = scan != 0 && virtualKey is not (0x13 or 0x90);
+        Send(Keyboard(byPlace ? (ushort)0 : virtualKey, scan, (down ? 0 : _keyUp) | (extended ? _extendedKey : 0) | (byPlace ? 0x0008u : 0)));
+    }
+
+    /// <summary>
     /// Presses or releases a button.
     /// </summary>
     /// <param name="button">Button.</param>
@@ -123,6 +178,9 @@ internal static partial class InputInjector
 
     [LibraryImport("user32.dll")]
     private static partial uint MapVirtualKeyW(uint code, uint kind);
+
+    [LibraryImport("user32.dll")]
+    private static partial int GetSystemMetrics(int index);
 
     [LibraryImport("user32.dll")]
     private static partial int SetCursorPos(int x, int y);

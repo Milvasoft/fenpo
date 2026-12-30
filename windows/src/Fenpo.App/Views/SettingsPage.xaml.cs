@@ -148,6 +148,8 @@ public sealed partial class SettingsPage : Page
 
     private void OnPairClick(object sender, RoutedEventArgs e) => App.GetService<MainWindow>().ShowPairing();
 
+    private void OnAddComputerClick(object sender, RoutedEventArgs e) => App.GetService<MainWindow>().Navigate("Computers");
+
     private void OnConnectAppClick(object sender, RoutedEventArgs e) => App.GetService<MainWindow>().ShowAppPairing();
 
     private void OnCheckClick(object sender, RoutedEventArgs e) => App.GetService<MainWindow>().Navigate("Connection");

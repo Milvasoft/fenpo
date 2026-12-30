@@ -135,7 +135,7 @@ public sealed class TransportHostedService(
             }
 
             var host = _identity.DeviceName;
-            _dnsSd = DnsSdRegistration.Register($"{host}._fenpo._tcp.local", $"{host}.local", local, (ushort)_server.Port, new Dictionary<string, string> { ["id"] = _identity.DeviceId, ["v"] = "1" }, _logger);
+            _dnsSd = DnsSdRegistration.Register($"{host}._fenpo._tcp.local", $"{host}.local", local, (ushort)_server.Port, new Dictionary<string, string> { ["id"] = _identity.DeviceId, ["v"] = "1", ["pc"] = "1" }, _logger);
         }
     }
 }

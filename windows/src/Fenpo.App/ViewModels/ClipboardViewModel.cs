@@ -58,6 +58,7 @@ public sealed partial class ClipboardViewModel : ObservableObject, IDisposable
         {
             var caption = entry.FromPhone
                 ? _localization.Format("Clipboard_FromPhone", NotificationRowViewModel.RelativeTime(entry.At, _localization))
+                : entry.Pc is { } pc ? _localization.Format("Clipboard_FromOtherPc", pc, NotificationRowViewModel.RelativeTime(entry.At, _localization))
                 : _localization.GetString("Clipboard_FromPc");
             Items.Add(new ClipboardRowViewModel(entry, caption, () => _clipboard.CopyToPc(entry)));
         }

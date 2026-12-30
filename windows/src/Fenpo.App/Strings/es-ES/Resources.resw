@@ -231,6 +231,21 @@
   <data name="Camera_LightToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Luz del teléfono</value>
   </data>
+  <data name="Camera_4K.Text" xml:space="preserve">
+    <value>Imagen en 4K</value>
+  </data>
+  <data name="Camera_4KToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Imagen en 4K</value>
+  </data>
+  <data name="Camera_4KHint" xml:space="preserve">
+    <value>Cuatro veces más detalle si la aplicación también elige 4K. El teléfono se calienta y necesita un buen Wi‑Fi.</value>
+  </data>
+  <data name="Camera_4KNow" xml:space="preserve">
+    <value>Ahora llega en 4K.</value>
+  </data>
+  <data name="Camera_4KNone" xml:space="preserve">
+    <value>Esta cámara del teléfono no tiene 4K, así que llega en 1080p.</value>
+  </data>
   <data name="CameraTitle.Text" xml:space="preserve">
     <value>Cámara</value>
   </data>
@@ -281,6 +296,9 @@
   </data>
   <data name="Clipboard_EmptyNote.Text" xml:space="preserve">
     <value>Copia algo en el PC y pégalo en tu teléfono. Para enviar desde el teléfono, usa allí el botón de portapapeles de Fenpo. El texto que los gestores de contraseñas marcan como secreto no se envía.</value>
+  </data>
+  <data name="Clipboard_FromOtherPc" xml:space="preserve">
+    <value>De {0}, {1}</value>
   </data>
   <data name="ClipboardTitle.Text" xml:space="preserve">
     <value>Portapapeles</value>
@@ -1136,6 +1154,9 @@
   <data name="Nav_Activity.Content" xml:space="preserve">
     <value>Actividad</value>
   </data>
+  <data name="Nav_Computers.Content" xml:space="preserve">
+    <value>PC</value>
+  </data>
   <data name="NeedsApp_Connect.Content" xml:space="preserve">
     <value>Conectar con Fenpo en el teléfono</value>
   </data>
@@ -1288,15 +1309,6 @@
   </data>
   <data name="Search_Nothing" xml:space="preserve">
     <value>No se encontró nada</value>
-  </data>
-  <data name="Settings_AddPhone.Text" xml:space="preserve">
-    <value>Añadir teléfono</value>
-  </data>
-  <data name="Settings_AddPhoneButton.Content" xml:space="preserve">
-    <value>Añadir teléfono</value>
-  </data>
-  <data name="Settings_AddPhoneHint.Text" xml:space="preserve">
-    <value>Vincula otro teléfono o vuelve a conectar Fenpo en el teléfono con el código QR</value>
   </data>
   <data name="Settings_AppearanceHeader.Text" xml:space="preserve">
     <value>Apariencia e idioma</value>
@@ -1909,6 +1921,30 @@
   </data>
   <data name="Settings_PhoneAway" xml:space="preserve">
     <value>No conectado</value>
+  </data>
+  <data name="Settings_OpenPage.Text" xml:space="preserve">
+    <value>Continuar la página abierta en el teléfono</value>
+  </data>
+  <data name="Settings_OpenPageHint.Text" xml:space="preserve">
+    <value>Cuando lo pides en el teléfono, sabe qué página está abierta aquí en el navegador. Las ventanas privadas no se comunican nunca.</value>
+  </data>
+  <data name="Settings_OpenPageToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Continuar la página abierta en el teléfono</value>
+  </data>
+  <data name="Settings_AddDevice.Text" xml:space="preserve">
+    <value>Añadir un dispositivo</value>
+  </data>
+  <data name="Settings_AddDeviceHint.Text" xml:space="preserve">
+    <value>Añade un teléfono, una tableta u otro ordenador. El código QR vuelve a conectar Fenpo en el teléfono.</value>
+  </data>
+  <data name="Settings_AddDeviceButton.Content" xml:space="preserve">
+    <value>Añadir un dispositivo</value>
+  </data>
+  <data name="Settings_AddPhone.Text" xml:space="preserve">
+    <value>Teléfono o tableta</value>
+  </data>
+  <data name="Settings_AddComputer.Text" xml:space="preserve">
+    <value>PC</value>
   </data>
   <data name="Home_WhyNotConnected.Content" xml:space="preserve">
     <value>¿Por qué no se conecta?</value>
@@ -2533,6 +2569,12 @@
   </data>
   <data name="News_Languages.Text" xml:space="preserve">
     <value>Seis idiomas nuevos, entre ellos español, francés y alemán</value>
+  </data>
+  <data name="News_Computers.Text" xml:space="preserve">
+    <value>Usa el otro ordenador de tu mesa con el mismo ratón y abre aquí su pantalla</value>
+  </data>
+  <data name="News_Throw.Text" xml:space="preserve">
+    <value>Lanza una foto del teléfono al PC y continúa una página abierta en el otro dispositivo</value>
   </data>
   <data name="History_Keep.Text" xml:space="preserve">
     <value>Guardar notificaciones 7 días</value>
@@ -3465,5 +3507,254 @@ La pantalla puede quedarse en negro un momento. Puedes quitar el controlador en 
   </data>
   <data name="Shortcut_Off" xml:space="preserve">
     <value>Desactivado</value>
+  </data>
+  <data name="Shortcut_PhonePage" xml:space="preserve">
+    <value>Abrir la página del teléfono</value>
+  </data>
+  <data name="OpenPage_Title" xml:space="preserve">
+    <value>Página abierta en el teléfono</value>
+  </data>
+  <data name="OpenPage_Open" xml:space="preserve">
+    <value>Abrir aquí</value>
+  </data>
+  <data name="OpenPage_Close" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="OpenPage_At" xml:space="preserve">
+    <value>Continúa en {0}</value>
+  </data>
+  <data name="OpenPage_Nothing" xml:space="preserve">
+    <value>El navegador del teléfono no tiene ninguna página abierta.</value>
+  </data>
+  <data name="OpenPage_Private" xml:space="preserve">
+    <value>El teléfono tiene abierta una pestaña privada. Fenpo nunca comunica las pestañas privadas.</value>
+  </data>
+  <data name="OpenPage_NotAllowed" xml:space="preserve">
+    <value>El teléfono no lo permite. Puedes activarlo en los ajustes de Fenpo en el teléfono.</value>
+  </data>
+  <data name="OpenPage_NoAnswer" xml:space="preserve">
+    <value>El teléfono no ha respondido. Comprueba que esté encendido y cerca, y vuelve a intentarlo.</value>
+  </data>
+  <data name="OpenPage_Cannot" xml:space="preserve">
+    <value>Hace falta un teléfono Android conectado con el permiso de accesibilidad de Fenpo. En un iPhone, toca Compartir en Safari y elige Fenpo; la página se abre aquí.</value>
+  </data>
+  <data name="Thrown_Name" xml:space="preserve">
+    <value>Foto lanzada desde el teléfono: {0}</value>
+  </data>
+  <data name="Thrown_More" xml:space="preserve">
+    <value>+{0}</value>
+  </data>
+  <data name="Thrown_Close.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="PeersTitle.Text" xml:space="preserve">
+    <value>PC</value>
+  </data>
+  <data name="PeersLead.Text" xml:space="preserve">
+    <value>Usa los ordenadores de tu mesa con un solo ratón y teclado, y abre la pantalla de uno en otro.</value>
+  </data>
+  <data name="Peers_RowHeader.Text" xml:space="preserve">
+    <value>Cómo están en tu mesa</value>
+  </data>
+  <data name="Peers_RowHint.Text" xml:space="preserve">
+    <value>Sigue empujando el ratón contra el borde de la pantalla y pasará al ordenador de al lado. Ctrl+Alt+Esc lo trae de vuelta al momento.</value>
+  </data>
+  <data name="Peers_This" xml:space="preserve">
+    <value>Este ordenador</value>
+  </data>
+  <data name="Peers_Left.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Mover a la izquierda</value>
+  </data>
+  <data name="Peers_Left.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Mover a la izquierda</value>
+  </data>
+  <data name="Peers_Right.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Mover a la derecha</value>
+  </data>
+  <data name="Peers_Right.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Mover a la derecha</value>
+  </data>
+  <data name="Peers_PairedHeader.Text" xml:space="preserve">
+    <value>Ordenadores vinculados</value>
+  </data>
+  <data name="Peers_Show.Content" xml:space="preserve">
+    <value>Abrir su pantalla</value>
+  </data>
+  <data name="Peers_Forget.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Olvidar este ordenador</value>
+  </data>
+  <data name="Peers_Forget.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Olvidar este ordenador</value>
+  </data>
+  <data name="Peers_InRow.Text" xml:space="preserve">
+    <value>Mi ratón pasa allí</value>
+  </data>
+  <data name="Peers_InRowHint.Text" xml:space="preserve">
+    <value>El ratón y el teclado de este ordenador pasan a él por el borde de la pantalla.</value>
+  </data>
+  <data name="Peers_InRowToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Mi ratón pasa allí</value>
+  </data>
+  <data name="Peers_MayControl.Text" xml:space="preserve">
+    <value>Puede usar este ordenador</value>
+  </data>
+  <data name="Peers_MayControlHint.Text" xml:space="preserve">
+    <value>El ratón y el teclado de ese ordenador también funcionan aquí.</value>
+  </data>
+  <data name="Peers_MayControlToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>El ratón de ese ordenador funciona aquí</value>
+  </data>
+  <data name="Peers_MayWatch.Text" xml:space="preserve">
+    <value>Puede abrir mi pantalla</value>
+  </data>
+  <data name="Peers_MayWatchHint.Text" xml:space="preserve">
+    <value>Ese ordenador ve esta pantalla y oye su sonido. Mientras lo hace, esta pantalla lo indica.</value>
+  </data>
+  <data name="Peers_MayWatchToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Ese ordenador puede abrir esta pantalla</value>
+  </data>
+  <data name="Peers_Clipboard.Text" xml:space="preserve">
+    <value>Portapapeles compartido</value>
+  </data>
+  <data name="Peers_ClipboardHint.Text" xml:space="preserve">
+    <value>Copia texto e imágenes en uno y pégalos en el otro. Tiene que estar activado en los dos.</value>
+  </data>
+  <data name="Peers_ClipboardToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Portapapeles compartido</value>
+  </data>
+  <data name="Peers_NewHeader.Text" xml:space="preserve">
+    <value>Ordenador nuevo</value>
+  </data>
+  <data name="Peers_New.Text" xml:space="preserve">
+    <value>Añadir un PC</value>
+  </data>
+  <data name="Peers_NewHint.Text" xml:space="preserve">
+    <value>Instala Fenpo también en el otro ordenador y abre allí esta página. Si está en la misma red, aparece aquí.</value>
+  </data>
+  <data name="Peers_Mine" xml:space="preserve">
+    <value>Este ordenador: {0}, en {1}</value>
+  </data>
+  <data name="Peers_Looking.Text" xml:space="preserve">
+    <value>Buscando ordenadores en tu red</value>
+  </data>
+  <data name="Peers_Pair.Content" xml:space="preserve">
+    <value>Vincular</value>
+  </data>
+  <data name="Peers_PairAddress.Content" xml:space="preserve">
+    <value>Vincular</value>
+  </data>
+  <data name="Peers_Address.Header" xml:space="preserve">
+    <value>Si no aparece, escribe su dirección</value>
+  </data>
+  <data name="Peers_Address.PlaceholderText" xml:space="preserve">
+    <value>192.168.1.20:50000</value>
+  </data>
+  <data name="Peers_Away" xml:space="preserve">
+    <value>No conectado</value>
+  </data>
+  <data name="Peers_Connected" xml:space="preserve">
+    <value>Conectado</value>
+  </data>
+  <data name="Peers_NoScreen" xml:space="preserve">
+    <value>Conectado. Para abrir su pantalla, activa allí «Puede abrir mi pantalla».</value>
+  </data>
+  <data name="Peers_MouseIsThere" xml:space="preserve">
+    <value>Tu ratón está allí ahora</value>
+  </data>
+  <data name="Peers_MouseIsHere" xml:space="preserve">
+    <value>Su ratón está aquí ahora</value>
+  </data>
+  <data name="Peers_Watches" xml:space="preserve">
+    <value>Ahora está viendo esta pantalla</value>
+  </data>
+  <data name="Peers_MouseThere" xml:space="preserve">
+    <value>Ratón y teclado: {0}. Ctrl+Alt+Esc los trae de vuelta.</value>
+  </data>
+  <data name="Peers_CompareTitle" xml:space="preserve">
+    <value>¿Vincular con {0}?</value>
+  </data>
+  <data name="Peers_CompareText" xml:space="preserve">
+    <value>Los dos ordenadores deben mostrar las mismas seis cifras. Mira la pantalla de {0} y compáralas.</value>
+  </data>
+  <data name="Peers_Same" xml:space="preserve">
+    <value>Coinciden, vincular</value>
+  </data>
+  <data name="Peers_NotSame" xml:space="preserve">
+    <value>No coinciden</value>
+  </data>
+  <data name="Peers_Paired" xml:space="preserve">
+    <value>Vinculado con {0}.</value>
+  </data>
+  <data name="Peers_Refused" xml:space="preserve">
+    <value>Se rechazó la vinculación. No se guardó nada.</value>
+  </data>
+  <data name="Peers_NotReady" xml:space="preserve">
+    <value>Ese ordenador no acepta vinculaciones ahora. Abre también allí la página «PC» de Fenpo.</value>
+  </data>
+  <data name="Peers_Unreachable" xml:space="preserve">
+    <value>No se pudo llegar a ese ordenador. Comprueba la dirección y que los dos estén en la misma red.</value>
+  </data>
+  <data name="Peers_Lost" xml:space="preserve">
+    <value>La vinculación quedó a medias. Vuelve a intentarlo.</value>
+  </data>
+  <data name="Peers_ForgetTitle" xml:space="preserve">
+    <value>¿Olvidar {0}?</value>
+  </data>
+  <data name="Peers_ForgetText" xml:space="preserve">
+    <value>Se acaban el ratón, el portapapeles y la pantalla compartidos. Para volver a usarlos tendrás que vincular otra vez.</value>
+  </data>
+  <data name="Peers_ForgetConfirm" xml:space="preserve">
+    <value>Olvidar</value>
+  </data>
+  <data name="PeerScreen_Title" xml:space="preserve">
+    <value>Pantalla de {0}</value>
+  </data>
+  <data name="PeerScreen_Monitor.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Pantalla que se muestra</value>
+  </data>
+  <data name="PeerScreen_MonitorName" xml:space="preserve">
+    <value>Pantalla {0}, {1} × {2}</value>
+  </data>
+  <data name="PeerScreen_Sound.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Reproducir aquí su sonido</value>
+  </data>
+  <data name="PeerScreen_Sound.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Reproducir aquí su sonido</value>
+  </data>
+  <data name="PeerScreen_Full.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Pantalla completa</value>
+  </data>
+  <data name="PeerScreen_Full.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Pantalla completa</value>
+  </data>
+  <data name="PeerScreen_Leave.Content" xml:space="preserve">
+    <value>Salir de pantalla completa</value>
+  </data>
+  <data name="PeerScreen_Again.Content" xml:space="preserve">
+    <value>Conectar de nuevo</value>
+  </data>
+  <data name="PeerScreen_Waiting" xml:space="preserve">
+    <value>Esperando la pantalla</value>
+  </data>
+  <data name="PeerScreen_Locked" xml:space="preserve">
+    <value>Ese ordenador está bloqueado. Desbloquéalo allí y conecta de nuevo.</value>
+  </data>
+  <data name="PeerScreen_NotAllowed" xml:space="preserve">
+    <value>Ese ordenador no muestra su pantalla. Activa «Puede abrir mi pantalla» en su página «PC».</value>
+  </data>
+  <data name="PeerScreen_Failed" xml:space="preserve">
+    <value>La pantalla no llegó. Comprueba que el ordenador esté encendido y conectado.</value>
+  </data>
+  <data name="PeerScreen_Stopped" xml:space="preserve">
+    <value>La pantalla ya no se muestra</value>
+  </data>
+  <data name="PeerScreen_KeysHere" xml:space="preserve">
+    <value>Haz clic en la pantalla para pasarle el teclado</value>
+  </data>
+  <data name="PeerScreen_KeysThere" xml:space="preserve">
+    <value>El teclado está allí. Ctrl+Alt+Esc lo trae de vuelta.</value>
+  </data>
+  <data name="PeerScreen_OnlyWatch" xml:space="preserve">
+    <value>Solo ver: allí está desactivado el uso desde aquí</value>
   </data>
 </root>

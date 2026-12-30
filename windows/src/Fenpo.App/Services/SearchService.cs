@@ -61,7 +61,7 @@ public sealed class SearchService(
     private const int _messageCount = 100;
 
     private static readonly TimeSpan _fresh = TimeSpan.FromMinutes(1);
-    private static readonly string[] _pages = ["Home", "Notifications", "Messages", "Calls", "Files", "Clipboard", "Camera", "Control", "Notes", "Activity", "Settings"];
+    private static readonly string[] _pages = ["Home", "Notifications", "Messages", "Calls", "Files", "Clipboard", "Camera", "Control", "Computers", "Notes", "Activity", "Settings"];
 
     // Row labels of the settings page (x:Uid); the page scrolls to the row with the same label.
     private static readonly string[] _settings =
@@ -121,7 +121,7 @@ public sealed class SearchService(
         [
             .. _pages.Select(page => new SearchItem(SearchGroup.Page, Text($"Nav_{page}/Content"), Target: page)),
             new SearchItem(SearchGroup.Action, Text("Action_SendFileText/Text"), Target: SendFile),
-            new SearchItem(SearchGroup.Action, Text("Settings_AddPhone/Text"), Text("Settings_AddPhoneHint/Text"), Pair),
+            new SearchItem(SearchGroup.Action, Text("Settings_AddDevice/Text"), Text("Settings_AddDeviceHint/Text"), Pair),
             new SearchItem(SearchGroup.Action, Text("Settings_Check/Text"), Text("Settings_CheckHint/Text"), Check),
             new SearchItem(SearchGroup.Action, Text("Files_Share/Text"), Text("Files_ShareHint/Text"), Share),
             new SearchItem(SearchGroup.Action, Text("Shortcut_PhonePage"), Target: PhonePage),

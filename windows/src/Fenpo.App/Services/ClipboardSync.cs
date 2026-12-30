@@ -1,8 +1,10 @@
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Security.Cryptography;
 using Fenpo.App.Helpers;
+using Fenpo.Core.Peers;
 using Fenpo.Core.Settings;
 using Fenpo.Protocol.V1;
+using Fenpo.Transport.Peers;
 using Google.Protobuf;
 using Google.Protobuf.WellKnownTypes;
 using Microsoft.Extensions.Hosting;
@@ -22,16 +24,26 @@ namespace Fenpo.App.Services;
 /// <param name="ImagePng">PNG bytes of an image, or null.</param>
 /// <param name="FromPhone">True when it came from the phone, false when this PC sent it.</param>
 /// <param name="At">When it was copied.</param>
-public sealed record ClipboardEntry(string? Text, byte[]? ImagePng, bool FromPhone, DateTimeOffset At);
+/// <param name="Pc">Name of the other PC it came from, or null.</param>
+public sealed record ClipboardEntry(string? Text, byte[]? ImagePng, bool FromPhone, DateTimeOffset At, string? Pc = null);
 
 /// <summary>
 /// Shares the clipboard with Fenpo on the phone: what is copied on the PC goes to the phone while sharing is on, what
 /// the phone sends lands on the PC's clipboard, and the phone can ask for the PC's clipboard (ClipboardRequest).
-/// Content that password managers mark as private never leaves the PC.
+/// Content that password managers mark as private never leaves the PC. The user's other PCs share it too, those the user
+/// lets.
 /// </summary>
-public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings, ILogger<ClipboardSync> logger) : IHostedService
+/// <param name="channel">Channel to the phone.</param>
+/// <param name="link">Connections to other PCs.</param>
+/// <param name="pcs">The other PCs.</param>
+/// <param name="settings">Settings.</param>
+/// <param name="logger">Logger.</param>
+public sealed class ClipboardSync(PhoneChannel channel, PeerLink link, PairedPcs pcs, ISettingsStore settings, ILogger<ClipboardSync> logger) : IHostedService
 {
     private const int _maxImageBytes = 512 * 1024;
+
+    // A message to another PC is at most 1 MB.
+    private const int _maxForPc = (1024 * 1024) - 4096;
     private const int _historyLength = 20;
 
     // Apps often set the clipboard twice in a row (a preview, then the final image); the last one wins.
@@ -48,6 +60,8 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
     private static readonly string[] _privateFormats = ["ExcludeClipboardContentFromMonitorProcessing", "Clipboard Viewer Ignore"];
 
     private readonly PhoneChannel _channel = channel;
+    private readonly PeerLink _link = link;
+    private readonly PairedPcs _pcs = pcs;
     private readonly ISettingsStore _settings = settings;
     private readonly ILogger<ClipboardSync> _logger = logger;
     private readonly Lock _lock = new();
@@ -95,6 +109,13 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
     {
         _channel.MessageReceived += (sender, message) => _ = OnMessageAsync(message);
         _channel.HelloReceived += (sender, message) => _ = SendWaitingAsync(message);
+        _link.MessageReceived += (sender, message) =>
+        {
+            if (message.Envelope.BodyCase == Envelope.BodyOneofCase.Clipboard && message.Pc.SharesClipboard)
+            {
+                OnPcItem(message.Pc, message.Envelope.Clipboard);
+            }
+        };
         return Task.CompletedTask;
     }
 
@@ -177,7 +198,7 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
     }
 
     // UI thread: the clipboard can only be read there.
-    private async Task<(string? Text, byte[]? Image)?> ReadPcClipboardAsync()
+    private async Task<(string? Text, byte[]? Image)?> ReadPcClipboardAsync(int maxImage = _maxImageBytes)
     {
         var view = Clipboard.GetContent();
 
@@ -195,7 +216,7 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
         if (view.Contains(StandardDataFormats.Bitmap))
         {
             var png = await ReadImageAsPngAsync(view);
-            return png is { Length: > 0 and <= _maxImageBytes } ? (null, png) : null;
+            return png is { Length: > 0 } && png.Length <= maxImage ? (null, png) : null;
         }
 
         return null;
@@ -248,12 +269,15 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
             // The last copy counts, also when it is one that must not be sent.
             _waiting = null;
 
-            if (!_settings.Current.ClipboardShared || (_channel.IsConnected && !_channel.Supports(Capability.Clipboard)))
+            var toPhone = _settings.Current.ClipboardShared && (!_channel.IsConnected || _channel.Supports(Capability.Clipboard));
+            var toPcs = _pcs.All.Where(p => p.SharesClipboard && _link.GrantedBy(p.DeviceId).Clipboard).ToList();
+
+            if (!toPhone && toPcs.Count == 0)
             {
                 return;
             }
 
-            if (await ReadPcClipboardAsync() is not { } content)
+            if (await ReadPcClipboardAsync(toPcs.Count > 0 ? _maxForPc : _maxImageBytes) is not { } content)
             {
                 return;
             }
@@ -267,6 +291,29 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
             }
 
             _lastFingerprint = fingerprint;
+            var listed = false;
+
+            if (System.Text.Encoding.UTF8.GetByteCount(content.Text ?? string.Empty) <= _maxForPc)
+            {
+                foreach (var pc in toPcs)
+                {
+                    if (await _link.SendAsync(pc.DeviceId, ItemEnvelope(content.Text, content.Image)))
+                    {
+                        _logger.LogInformation("Clipboard {Kind} sent to {Name}", content.Text is null ? "image" : "text", pc.Name);
+                        listed = true;
+                    }
+                }
+            }
+
+            if (listed)
+            {
+                Remember(new ClipboardEntry(content.Text, content.Image, FromPhone: false, DateTimeOffset.Now));
+            }
+
+            if (!toPhone || content.Image?.Length > _maxImageBytes)
+            {
+                return;
+            }
 
             if (!_channel.IsConnected)
             {
@@ -277,7 +324,11 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
             if (await _channel.SendAsync(ItemEnvelope(content.Text, content.Image)))
             {
                 _logger.LogInformation("Clipboard {Kind} sent to the phone ({Length} characters or bytes)", content.Text is null ? "image" : "text", content.Text?.Length ?? content.Image!.Length);
-                Remember(new ClipboardEntry(content.Text, content.Image, FromPhone: false, DateTimeOffset.Now));
+
+                if (!listed)
+                {
+                    Remember(new ClipboardEntry(content.Text, content.Image, FromPhone: false, DateTimeOffset.Now));
+                }
             }
             else
             {
@@ -355,13 +406,7 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
         }
 
         var item = message.Envelope.Clipboard;
-        var (text, image) = item.ContentCase switch
-        {
-            ClipboardItem.ContentOneofCase.Text => (item.Text, (byte[]?)null),
-            ClipboardItem.ContentOneofCase.Url => (item.Url, null),
-            ClipboardItem.ContentOneofCase.Image => ((string?)null, item.Image.Data.ToByteArray()),
-            _ => (null, null),
-        };
+        var (text, image) = Read(item);
 
         if (text is null && image is null)
         {
@@ -375,6 +420,32 @@ public sealed class ClipboardSync(PhoneChannel channel, ISettingsStore settings,
         if (!item.Sensitive)
         {
             Remember(new ClipboardEntry(text, image, FromPhone: true, DateTimeOffset.Now));
+        }
+    }
+
+    private static (string? Text, byte[]? Image) Read(ClipboardItem item) => item.ContentCase switch
+    {
+        ClipboardItem.ContentOneofCase.Text => (item.Text, null),
+        ClipboardItem.ContentOneofCase.Url => (item.Url, null),
+        ClipboardItem.ContentOneofCase.Image => (null, item.Image.Data.ToByteArray()),
+        _ => (null, null),
+    };
+
+    private void OnPcItem(PairedPc pc, ClipboardItem item)
+    {
+        var (text, image) = Read(item);
+
+        if (text is null && image is null)
+        {
+            return;
+        }
+
+        _logger.LogInformation("Clipboard {Kind} from {Name}", item.ContentCase, pc.Name);
+        _dispatcher?.Post(() => _ = SetPcClipboardAsync(text, image));
+
+        if (!item.Sensitive)
+        {
+            Remember(new ClipboardEntry(text, image, FromPhone: false, DateTimeOffset.Now, pc.Name));
         }
     }
 

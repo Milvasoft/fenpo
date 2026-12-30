@@ -29,7 +29,8 @@ Windows kullanan bir iPhone sahibi bilgisayarına oturduğunda telefonuna dokunm
 | Find My (sesi çal) | Telefonu çaldır | Fenpo BLE kanalı uygulamayı uyandırır, bildirim + ses | Orta. Sessiz modda kısıtlı |
 | Odak eşitleme | Odak | iOS Focus Filter uzantısı → PC'de gösterge ve Fenpo bildirimlerini susturma | Orta. Windows'ta Rahatsız Etme'yi açmanın genel API'si yok |
 | Pil durumu | Pil | BLE Battery Service, uygulama gerekmez | Tam |
-| Sidecar, Universal Control | Yok | iOS ve Windows tarafında anlamlı bir yol yok | Kapsam dışı |
+| Sidecar | İkinci ekran | Telefon, ayrı kurulan imzalı bir ekran sürücüsüyle (DECISIONS #83) | Orta. Sürücüyü kullanıcı kurar |
+| Universal Control, ekran paylaşımı | Bilgisayarlar | İki Windows bilgisayarı arasında: ortak fare, klavye ve pano, öbürünün ekranı pencerede (DECISIONS #91, #92) | Yüksek. Dosya sürüklenemiyor |
 
 Detaylar ve kaynaklar: [RESEARCH.md](RESEARCH.md).
 
@@ -49,8 +50,8 @@ KDE Connect (masaüstü eklentileri ve iOS uygulaması, Ekim 2026) Fenpo'ya en y
 | PC bildirimlerini telefona gönderme (`sendnotifications`) | Yoktu | Aşama 4, kısıtlı: BLE ile uyandırılan uygulama yerel bildirim gösterir; sadece seçilen uygulamalar |
 | Bağlıyken ekran koruyucuyu engelleme (`screensaver-inhibit`) | Yoktu | Aşama 3, ayar: "Sunum sırasında ekranı açık tut" (sunum kumandasıyla birlikte) |
 | Telefonun şebeke sinyali (`connectivity-report`) | Yoktu | iOS'ta uygulamaya açık değil (ANCS ve MAP vermiyor, HFP beklemede). Android iş koluna not |
-| İkinci ekran (`virtualmonitor`), kalemle çizim tableti (`digitizer`) | Yoktu (Sidecar kapsam dışı) | Kapsam dışı kalır; sanal ekran Windows'ta imzalı bir sürücü (IddCx) ister. iPad gelirse yeniden değerlendirilir |
-| Birden fazla cihaz, PC ile PC arası | Tek telefon varsayılıyordu | Açık konu: birden fazla telefon ve birden fazla PC (S4'teki PC ayırt etme sorusuyla bağlantılı) |
+| İkinci ekran (`virtualmonitor`), kalemle çizim tableti (`digitizer`) | Yoktu (Sidecar kapsam dışı) | İkinci ekran yapıldı (DECISIONS #83). Kalemle çizim kapsam dışı; iPad gelirse yeniden değerlendirilir |
+| Birden fazla cihaz, PC ile PC arası | Tek telefon varsayılıyordu | Yapıldı: birden fazla telefon (#78), PC ile PC arası (#91, #92) |
 
 Zaten planda olanlar: pil, pano, dosya paylaşımı, bildirimler, SMS, aramalar, rehber eşitleme, telefonu çaldırma, PC'yi kilitleme, ping, PC'nin klavye ve faresini başka cihazla paylaşma (Aşama 5'teki HID over GATT).
 

@@ -39,6 +39,7 @@ public partial class App : Application
     private DropWindow? _dropWindow;
     private TrayIconService? _trayIcon;
     private ScreenMirrorWindow? _mirrorWindow;
+    private readonly Dictionary<string, PeerScreenWindow> _peerWindows = [];
 
     /// <summary>
     /// Initializes a new instance of the <see cref="App"/> class.
@@ -162,6 +163,12 @@ public partial class App : Application
                 .AddHostedService(sp => sp.GetRequiredService<OpenPageService>())
                 .AddSingleton<PhonePointerService>()
                 .AddHostedService(sp => sp.GetRequiredService<PhonePointerService>())
+                .AddSingleton(sp => new Fenpo.Core.Peers.PairedPcs(Path.Combine(localFolder, "paired-pcs.json"), sp.GetRequiredService<ILogger<Fenpo.Core.Peers.PairedPcs>>()))
+                .AddSingleton<Fenpo.Transport.Peers.PeerLink>()
+                .AddSingleton<PeerService>()
+                .AddSingleton<PeerInputService>()
+                .AddSingleton<PeerScreenService>()
+                .AddTransient<ComputersViewModel>()
                 .AddSingleton<CameraService>()
                 .AddHostedService(sp => sp.GetRequiredService<CameraService>())
                 .AddSingleton<Fenpo.Bluetooth.Hid.HidPeripheral>()
@@ -173,6 +180,9 @@ public partial class App : Application
                 .AddSingleton<ControlServer>()
                 .AddSingleton(_ => new LanWatcher())
                 .AddHostedService<TransportHostedService>()
+                .AddHostedService(sp => sp.GetRequiredService<PeerService>())
+                .AddHostedService(sp => sp.GetRequiredService<PeerInputService>())
+                .AddHostedService(sp => sp.GetRequiredService<PeerScreenService>())
                 .AddHostedService<WakeService>()
                 .AddSingleton<ConnectionCheckService>()
                 .AddHostedService(sp => sp.GetRequiredService<ConnectionCheckService>())
@@ -323,6 +333,25 @@ public partial class App : Application
     /// </summary>
     public void ShowScreenMirror() => ShowScreenMirror(askPhone: true);
 
+    /// <summary>
+    /// Shows the screen of another PC in its own window, or brings that window forward.
+    /// </summary>
+    /// <param name="deviceId">The PC.</param>
+    /// <param name="name">Its name.</param>
+    public void ShowPeerScreen(string deviceId, string name)
+    {
+        if (_peerWindows.TryGetValue(deviceId, out var open))
+        {
+            open.Activate();
+            return;
+        }
+
+        var window = _peerWindows[deviceId] = new PeerScreenWindow(deviceId, name, GetService<PeerService>(), GetService<PeerScreenService>(), GetService<PeerInputService>(), GetService<ThemeService>(), GetService<LocalizationService>(), GetService<ILogger<PeerScreenWindow>>());
+        window.Closed += (sender, e) => _peerWindows.Remove(deviceId);
+        GetService<CaptureGuard>().Register(window);
+        window.Start();
+    }
+
     // askPhone false: the phone started the stream itself (an iPhone broadcast), so the window only shows it.
     private void ShowScreenMirror(bool askPhone)
     {
@@ -391,9 +420,13 @@ public partial class App : Application
         _dropWindow = GetService<DropWindow>();
         var pointer = GetService<PhonePointerService>();
         var screen = GetService<PcScreenService>();
+        var peerInput = GetService<PeerInputService>();
+        var peerScreen = GetService<PeerScreenService>();
         control.Changed += (sender, e) => dispatcher.Post(ShowBanner);
         pointer.Changed += (sender, e) => dispatcher.Post(ShowBanner);
         screen.Changed += (sender, e) => dispatcher.Post(ShowBanner);
+        peerInput.Changed += (sender, e) => dispatcher.Post(ShowBanner);
+        peerScreen.Changed += (sender, e) => dispatcher.Post(ShowBanner);
         AppInstance.GetCurrent().Activated += (sender, e) => dispatcher.Post(() =>
         {
             // A second "fenpo --send ..." (File Explorer's right-click command) arrives here from the new process.
@@ -418,7 +451,8 @@ public partial class App : Application
             var localization = GetService<LocalizationService>();
             var text = control.Active ? localization.GetString(control.PhoneConnected ? "Control_Active" : "Control_Connecting")
                 : pointer.Active ? localization.GetString("Control_MouseOnPhone")
-                : screen.Viewer is { } viewer ? localization.Format("Control_Watching", viewer)
+                : peerInput.With is { } with ? localization.Format("Peers_MouseThere", with)
+                : (screen.Viewer ?? peerScreen.Viewer) is { } viewer ? localization.Format("Control_Watching", viewer)
                 : null;
 
             if (text is null)

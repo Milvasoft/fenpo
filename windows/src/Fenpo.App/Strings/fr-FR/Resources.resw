@@ -231,6 +231,21 @@
   <data name="Camera_LightToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Lampe du téléphone</value>
   </data>
+  <data name="Camera_4K.Text" xml:space="preserve">
+    <value>Image en 4K</value>
+  </data>
+  <data name="Camera_4KToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Image en 4K</value>
+  </data>
+  <data name="Camera_4KHint" xml:space="preserve">
+    <value>Quatre fois plus de détails si l’application choisit aussi la 4K. Le téléphone chauffe et il faut un bon Wi‑Fi.</value>
+  </data>
+  <data name="Camera_4KNow" xml:space="preserve">
+    <value>Arrive en 4K en ce moment.</value>
+  </data>
+  <data name="Camera_4KNone" xml:space="preserve">
+    <value>Cette caméra du téléphone n’a pas la 4K, l’image arrive donc en 1080p.</value>
+  </data>
   <data name="CameraTitle.Text" xml:space="preserve">
     <value>Caméra</value>
   </data>
@@ -281,6 +296,9 @@
   </data>
   <data name="Clipboard_EmptyNote.Text" xml:space="preserve">
     <value>Copiez quelque chose sur le PC et collez-le sur votre téléphone. Pour envoyer depuis le téléphone, utilisez le bouton presse-papiers de Fenpo. Le texte marqué comme secret par les gestionnaires de mots de passe n’est pas envoyé.</value>
+  </data>
+  <data name="Clipboard_FromOtherPc" xml:space="preserve">
+    <value>De {0}, {1}</value>
   </data>
   <data name="ClipboardTitle.Text" xml:space="preserve">
     <value>Presse-papiers</value>
@@ -1136,6 +1154,9 @@
   <data name="Nav_Activity.Content" xml:space="preserve">
     <value>Activité</value>
   </data>
+  <data name="Nav_Computers.Content" xml:space="preserve">
+    <value>Ordinateurs</value>
+  </data>
   <data name="NeedsApp_Connect.Content" xml:space="preserve">
     <value>Connecter avec Fenpo sur le téléphone</value>
   </data>
@@ -1288,15 +1309,6 @@
   </data>
   <data name="Search_Nothing" xml:space="preserve">
     <value>Aucun résultat</value>
-  </data>
-  <data name="Settings_AddPhone.Text" xml:space="preserve">
-    <value>Ajouter un téléphone</value>
-  </data>
-  <data name="Settings_AddPhoneButton.Content" xml:space="preserve">
-    <value>Ajouter un téléphone</value>
-  </data>
-  <data name="Settings_AddPhoneHint.Text" xml:space="preserve">
-    <value>Associez un autre téléphone, ou reconnectez Fenpo sur le téléphone avec le code QR</value>
   </data>
   <data name="Settings_AppearanceHeader.Text" xml:space="preserve">
     <value>Apparence et langue</value>
@@ -1909,6 +1921,30 @@
   </data>
   <data name="Settings_PhoneAway" xml:space="preserve">
     <value>Non connecté</value>
+  </data>
+  <data name="Settings_OpenPage.Text" xml:space="preserve">
+    <value>Continuer la page ouverte sur le téléphone</value>
+  </data>
+  <data name="Settings_OpenPageHint.Text" xml:space="preserve">
+    <value>Quand vous le demandez sur le téléphone, il apprend quelle page est ouverte ici dans le navigateur. Les fenêtres privées ne sont jamais indiquées.</value>
+  </data>
+  <data name="Settings_OpenPageToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Continuer la page ouverte sur le téléphone</value>
+  </data>
+  <data name="Settings_AddDevice.Text" xml:space="preserve">
+    <value>Ajouter un appareil</value>
+  </data>
+  <data name="Settings_AddDeviceHint.Text" xml:space="preserve">
+    <value>Ajoutez un téléphone, une tablette ou un autre ordinateur. Le code QR reconnecte Fenpo sur le téléphone.</value>
+  </data>
+  <data name="Settings_AddDeviceButton.Content" xml:space="preserve">
+    <value>Ajouter un appareil</value>
+  </data>
+  <data name="Settings_AddPhone.Text" xml:space="preserve">
+    <value>Téléphone ou tablette</value>
+  </data>
+  <data name="Settings_AddComputer.Text" xml:space="preserve">
+    <value>Ordinateur</value>
   </data>
   <data name="Home_WhyNotConnected.Content" xml:space="preserve">
     <value>Pourquoi pas connecté ?</value>
@@ -2533,6 +2569,12 @@
   </data>
   <data name="News_Languages.Text" xml:space="preserve">
     <value>Six nouvelles langues, dont le français, l’espagnol et l’allemand</value>
+  </data>
+  <data name="News_Computers.Text" xml:space="preserve">
+    <value>Utilisez l’autre ordinateur de votre bureau avec la même souris et ouvrez son écran ici</value>
+  </data>
+  <data name="News_Throw.Text" xml:space="preserve">
+    <value>Lancez une photo du téléphone vers le PC et continuez une page ouverte sur l’autre appareil</value>
   </data>
   <data name="History_Keep.Text" xml:space="preserve">
     <value>Garder les notifications 7 jours</value>
@@ -3465,5 +3507,254 @@ L’écran peut devenir noir un instant. Vous pouvez supprimer le pilote sur cet
   </data>
   <data name="Shortcut_Off" xml:space="preserve">
     <value>Désactivé</value>
+  </data>
+  <data name="Shortcut_PhonePage" xml:space="preserve">
+    <value>Ouvrir la page du téléphone</value>
+  </data>
+  <data name="OpenPage_Title" xml:space="preserve">
+    <value>Page ouverte sur le téléphone</value>
+  </data>
+  <data name="OpenPage_Open" xml:space="preserve">
+    <value>Ouvrir ici</value>
+  </data>
+  <data name="OpenPage_Close" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="OpenPage_At" xml:space="preserve">
+    <value>Reprend à {0}</value>
+  </data>
+  <data name="OpenPage_Nothing" xml:space="preserve">
+    <value>Aucune page n’est ouverte dans le navigateur du téléphone.</value>
+  </data>
+  <data name="OpenPage_Private" xml:space="preserve">
+    <value>Un onglet privé est ouvert sur le téléphone. Fenpo n’indique jamais les onglets privés.</value>
+  </data>
+  <data name="OpenPage_NotAllowed" xml:space="preserve">
+    <value>Le téléphone ne l’autorise pas. Vous pouvez l’activer dans les réglages de Fenpo sur le téléphone.</value>
+  </data>
+  <data name="OpenPage_NoAnswer" xml:space="preserve">
+    <value>Le téléphone n’a pas répondu. Vérifiez qu’il est allumé et à proximité, puis réessayez.</value>
+  </data>
+  <data name="OpenPage_Cannot" xml:space="preserve">
+    <value>Il faut un téléphone Android connecté avec l’autorisation d’accessibilité de Fenpo. Sur un iPhone, touchez Partager dans Safari et choisissez Fenpo ; la page s’ouvre ici.</value>
+  </data>
+  <data name="Thrown_Name" xml:space="preserve">
+    <value>Photo lancée depuis le téléphone : {0}</value>
+  </data>
+  <data name="Thrown_More" xml:space="preserve">
+    <value>+{0}</value>
+  </data>
+  <data name="Thrown_Close.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="PeersTitle.Text" xml:space="preserve">
+    <value>Ordinateurs</value>
+  </data>
+  <data name="PeersLead.Text" xml:space="preserve">
+    <value>Utilisez les ordinateurs de votre bureau avec une seule souris et un seul clavier, et ouvrez l’écran de l’un sur l’autre.</value>
+  </data>
+  <data name="Peers_RowHeader.Text" xml:space="preserve">
+    <value>Leur place sur votre bureau</value>
+  </data>
+  <data name="Peers_RowHint.Text" xml:space="preserve">
+    <value>Continuez à pousser la souris contre le bord de l’écran : elle passe sur l’ordinateur voisin. Ctrl+Alt+Échap la ramène aussitôt.</value>
+  </data>
+  <data name="Peers_This" xml:space="preserve">
+    <value>Cet ordinateur</value>
+  </data>
+  <data name="Peers_Left.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Déplacer à gauche</value>
+  </data>
+  <data name="Peers_Left.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Déplacer à gauche</value>
+  </data>
+  <data name="Peers_Right.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Déplacer à droite</value>
+  </data>
+  <data name="Peers_Right.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Déplacer à droite</value>
+  </data>
+  <data name="Peers_PairedHeader.Text" xml:space="preserve">
+    <value>Ordinateurs associés</value>
+  </data>
+  <data name="Peers_Show.Content" xml:space="preserve">
+    <value>Ouvrir son écran</value>
+  </data>
+  <data name="Peers_Forget.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Oublier cet ordinateur</value>
+  </data>
+  <data name="Peers_Forget.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Oublier cet ordinateur</value>
+  </data>
+  <data name="Peers_InRow.Text" xml:space="preserve">
+    <value>Ma souris y va</value>
+  </data>
+  <data name="Peers_InRowHint.Text" xml:space="preserve">
+    <value>La souris et le clavier de cet ordinateur passent sur lui par le bord de l’écran.</value>
+  </data>
+  <data name="Peers_InRowToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Ma souris y va</value>
+  </data>
+  <data name="Peers_MayControl.Text" xml:space="preserve">
+    <value>Il peut utiliser celui-ci</value>
+  </data>
+  <data name="Peers_MayControlHint.Text" xml:space="preserve">
+    <value>La souris et le clavier de cet autre ordinateur fonctionnent aussi ici.</value>
+  </data>
+  <data name="Peers_MayControlToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>La souris de cet autre ordinateur fonctionne ici</value>
+  </data>
+  <data name="Peers_MayWatch.Text" xml:space="preserve">
+    <value>Il peut ouvrir mon écran</value>
+  </data>
+  <data name="Peers_MayWatchHint.Text" xml:space="preserve">
+    <value>Cet autre ordinateur voit cet écran et entend le son. Pendant ce temps, cet écran l’indique.</value>
+  </data>
+  <data name="Peers_MayWatchToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Cet autre ordinateur peut ouvrir cet écran</value>
+  </data>
+  <data name="Peers_Clipboard.Text" xml:space="preserve">
+    <value>Presse-papiers partagé</value>
+  </data>
+  <data name="Peers_ClipboardHint.Text" xml:space="preserve">
+    <value>Copiez du texte et des images sur l’un et collez-les sur l’autre. À activer sur les deux.</value>
+  </data>
+  <data name="Peers_ClipboardToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Presse-papiers partagé</value>
+  </data>
+  <data name="Peers_NewHeader.Text" xml:space="preserve">
+    <value>Nouvel ordinateur</value>
+  </data>
+  <data name="Peers_New.Text" xml:space="preserve">
+    <value>Ajouter un ordinateur</value>
+  </data>
+  <data name="Peers_NewHint.Text" xml:space="preserve">
+    <value>Installez aussi Fenpo sur l’autre ordinateur et ouvrez-y cette page. Sur le même réseau, il apparaît ici.</value>
+  </data>
+  <data name="Peers_Mine" xml:space="preserve">
+    <value>Cet ordinateur : {0}, à l’adresse {1}</value>
+  </data>
+  <data name="Peers_Looking.Text" xml:space="preserve">
+    <value>Recherche d’ordinateurs sur votre réseau</value>
+  </data>
+  <data name="Peers_Pair.Content" xml:space="preserve">
+    <value>Associer</value>
+  </data>
+  <data name="Peers_PairAddress.Content" xml:space="preserve">
+    <value>Associer</value>
+  </data>
+  <data name="Peers_Address.Header" xml:space="preserve">
+    <value>S’il n’apparaît pas, saisissez son adresse</value>
+  </data>
+  <data name="Peers_Address.PlaceholderText" xml:space="preserve">
+    <value>192.168.1.20:50000</value>
+  </data>
+  <data name="Peers_Away" xml:space="preserve">
+    <value>Non connecté</value>
+  </data>
+  <data name="Peers_Connected" xml:space="preserve">
+    <value>Connecté</value>
+  </data>
+  <data name="Peers_NoScreen" xml:space="preserve">
+    <value>Connecté. Pour ouvrir son écran, activez-y « Il peut ouvrir mon écran ».</value>
+  </data>
+  <data name="Peers_MouseIsThere" xml:space="preserve">
+    <value>Votre souris est là-bas</value>
+  </data>
+  <data name="Peers_MouseIsHere" xml:space="preserve">
+    <value>Sa souris est ici</value>
+  </data>
+  <data name="Peers_Watches" xml:space="preserve">
+    <value>Regarde cet écran en ce moment</value>
+  </data>
+  <data name="Peers_MouseThere" xml:space="preserve">
+    <value>Souris et clavier : {0}. Ctrl+Alt+Échap les ramène.</value>
+  </data>
+  <data name="Peers_CompareTitle" xml:space="preserve">
+    <value>Associer avec {0} ?</value>
+  </data>
+  <data name="Peers_CompareText" xml:space="preserve">
+    <value>Les deux ordinateurs doivent afficher les six mêmes chiffres. Regardez l’écran de {0} et comparez-les.</value>
+  </data>
+  <data name="Peers_Same" xml:space="preserve">
+    <value>Identiques, associer</value>
+  </data>
+  <data name="Peers_NotSame" xml:space="preserve">
+    <value>Différents</value>
+  </data>
+  <data name="Peers_Paired" xml:space="preserve">
+    <value>Associé avec {0}.</value>
+  </data>
+  <data name="Peers_Refused" xml:space="preserve">
+    <value>L’association a été refusée. Rien n’a été enregistré.</value>
+  </data>
+  <data name="Peers_NotReady" xml:space="preserve">
+    <value>Cet ordinateur n’accepte pas d’association pour l’instant. Ouvrez-y aussi la page « Ordinateurs » de Fenpo.</value>
+  </data>
+  <data name="Peers_Unreachable" xml:space="preserve">
+    <value>Cet ordinateur est injoignable. Vérifiez l’adresse et que les deux sont sur le même réseau.</value>
+  </data>
+  <data name="Peers_Lost" xml:space="preserve">
+    <value>L’association n’a pas abouti. Réessayez.</value>
+  </data>
+  <data name="Peers_ForgetTitle" xml:space="preserve">
+    <value>Oublier {0} ?</value>
+  </data>
+  <data name="Peers_ForgetText" xml:space="preserve">
+    <value>La souris, le presse-papiers et l’écran partagés s’arrêtent. Pour les réutiliser, il faudra associer de nouveau.</value>
+  </data>
+  <data name="Peers_ForgetConfirm" xml:space="preserve">
+    <value>Oublier</value>
+  </data>
+  <data name="PeerScreen_Title" xml:space="preserve">
+    <value>Écran de {0}</value>
+  </data>
+  <data name="PeerScreen_Monitor.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Écran affiché</value>
+  </data>
+  <data name="PeerScreen_MonitorName" xml:space="preserve">
+    <value>Écran {0}, {1} × {2}</value>
+  </data>
+  <data name="PeerScreen_Sound.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Écouter le son ici</value>
+  </data>
+  <data name="PeerScreen_Sound.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Écouter le son ici</value>
+  </data>
+  <data name="PeerScreen_Full.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Plein écran</value>
+  </data>
+  <data name="PeerScreen_Full.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Plein écran</value>
+  </data>
+  <data name="PeerScreen_Leave.Content" xml:space="preserve">
+    <value>Quitter le plein écran</value>
+  </data>
+  <data name="PeerScreen_Again.Content" xml:space="preserve">
+    <value>Se reconnecter</value>
+  </data>
+  <data name="PeerScreen_Waiting" xml:space="preserve">
+    <value>En attente de l’écran</value>
+  </data>
+  <data name="PeerScreen_Locked" xml:space="preserve">
+    <value>Cet ordinateur est verrouillé. Déverrouillez-le sur place, puis reconnectez-vous.</value>
+  </data>
+  <data name="PeerScreen_NotAllowed" xml:space="preserve">
+    <value>Cet ordinateur ne montre pas son écran. Activez « Il peut ouvrir mon écran » sur sa page « Ordinateurs ».</value>
+  </data>
+  <data name="PeerScreen_Failed" xml:space="preserve">
+    <value>L’écran n’est pas arrivé. Vérifiez que l’ordinateur est allumé et connecté.</value>
+  </data>
+  <data name="PeerScreen_Stopped" xml:space="preserve">
+    <value>L’écran n’est plus affiché</value>
+  </data>
+  <data name="PeerScreen_KeysHere" xml:space="preserve">
+    <value>Cliquez sur l’écran pour lui donner le clavier</value>
+  </data>
+  <data name="PeerScreen_KeysThere" xml:space="preserve">
+    <value>Le clavier est là-bas. Ctrl+Alt+Échap le ramène.</value>
+  </data>
+  <data name="PeerScreen_OnlyWatch" xml:space="preserve">
+    <value>Affichage seul : l’utilisation y est désactivée</value>
   </data>
 </root>

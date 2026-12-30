@@ -297,6 +297,9 @@
   <data name="Clipboard_EmptyNote.Text" xml:space="preserve">
     <value>Bilgisayarda bir şey kopyala, telefonunda yapıştır. Telefondan göndermek için telefondaki Fenpo’nun pano düğmesini kullan. Şifre yöneticilerinin gizli dediği metinler gönderilmez.</value>
   </data>
+  <data name="Clipboard_FromOtherPc" xml:space="preserve">
+    <value>{0} bilgisayarından, {1}</value>
+  </data>
   <data name="ClipboardTitle.Text" xml:space="preserve">
     <value>Pano</value>
   </data>
@@ -1151,6 +1154,9 @@
   <data name="Nav_Activity.Content" xml:space="preserve">
     <value>Etkinlik</value>
   </data>
+  <data name="Nav_Computers.Content" xml:space="preserve">
+    <value>Bilgisayarlar</value>
+  </data>
   <data name="NeedsApp_Connect.Content" xml:space="preserve">
     <value>Telefondaki Fenpo ile bağla</value>
   </data>
@@ -1303,15 +1309,6 @@
   </data>
   <data name="Search_Nothing" xml:space="preserve">
     <value>Bir şey bulunamadı</value>
-  </data>
-  <data name="Settings_AddPhone.Text" xml:space="preserve">
-    <value>Telefon ekle</value>
-  </data>
-  <data name="Settings_AddPhoneButton.Content" xml:space="preserve">
-    <value>Telefon ekle</value>
-  </data>
-  <data name="Settings_AddPhoneHint.Text" xml:space="preserve">
-    <value>Başka bir telefonu eşleştir ya da telefondaki Fenpo'yu QR koduyla yeniden bağla</value>
   </data>
   <data name="Settings_AppearanceHeader.Text" xml:space="preserve">
     <value>Görünüm ve dil</value>
@@ -1933,6 +1930,21 @@
   </data>
   <data name="Settings_OpenPageToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Açık sayfaya telefonda devam et</value>
+  </data>
+  <data name="Settings_AddDevice.Text" xml:space="preserve">
+    <value>Cihaz ekle</value>
+  </data>
+  <data name="Settings_AddDeviceHint.Text" xml:space="preserve">
+    <value>Telefon, tablet ya da başka bir bilgisayar ekle. QR kod, telefondaki Fenpo’yu yeniden bağlar.</value>
+  </data>
+  <data name="Settings_AddDeviceButton.Content" xml:space="preserve">
+    <value>Cihaz ekle</value>
+  </data>
+  <data name="Settings_AddPhone.Text" xml:space="preserve">
+    <value>Telefon ya da tablet</value>
+  </data>
+  <data name="Settings_AddComputer.Text" xml:space="preserve">
+    <value>Bilgisayar</value>
   </data>
   <data name="Home_WhyNotConnected.Content" xml:space="preserve">
     <value>Neden bağlı değil?</value>
@@ -2557,6 +2569,12 @@
   </data>
   <data name="News_Languages.Text" xml:space="preserve">
     <value>Altı yeni dil: Almanca, İspanyolca, Fransızca, İtalyanca, Portekizce ve Rusça</value>
+  </data>
+  <data name="News_Computers.Text" xml:space="preserve">
+    <value>Masandaki öbür bilgisayarı aynı fareyle kullan, ekranını burada aç</value>
+  </data>
+  <data name="News_Throw.Text" xml:space="preserve">
+    <value>Fotoğrafı telefondan bilgisayara fırlat, açık sayfayı öteki cihazda sürdür</value>
   </data>
   <data name="History_Keep.Text" xml:space="preserve">
     <value>Son 7 günün bildirimlerini sakla</value>
@@ -3528,5 +3546,215 @@ Kurulurken ekran bir an kararabilir. Sürücüyü bu sayfadan kaldırabilirsin.<
   </data>
   <data name="Thrown_Close.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Kapat</value>
+  </data>
+  <data name="PeersTitle.Text" xml:space="preserve">
+    <value>Bilgisayarlar</value>
+  </data>
+  <data name="PeersLead.Text" xml:space="preserve">
+    <value>Masandaki bilgisayarları tek fare ve klavyeyle kullan, birinin ekranını diğerinde aç.</value>
+  </data>
+  <data name="Peers_RowHeader.Text" xml:space="preserve">
+    <value>Masadaki yerleri</value>
+  </data>
+  <data name="Peers_RowHint.Text" xml:space="preserve">
+    <value>Fareyi ekranın kenarına doğru itmeye devam et; yandaki bilgisayara geçer. Ctrl+Alt+Esc onu hemen geri getirir.</value>
+  </data>
+  <data name="Peers_This" xml:space="preserve">
+    <value>Bu bilgisayar</value>
+  </data>
+  <data name="Peers_Left.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sola al</value>
+  </data>
+  <data name="Peers_Left.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Sola al</value>
+  </data>
+  <data name="Peers_Right.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sağa al</value>
+  </data>
+  <data name="Peers_Right.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Sağa al</value>
+  </data>
+  <data name="Peers_PairedHeader.Text" xml:space="preserve">
+    <value>Eşleşen bilgisayarlar</value>
+  </data>
+  <data name="Peers_Show.Content" xml:space="preserve">
+    <value>Ekranını aç</value>
+  </data>
+  <data name="Peers_Forget.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Bilgisayarı unut</value>
+  </data>
+  <data name="Peers_Forget.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Bilgisayarı unut</value>
+  </data>
+  <data name="Peers_InRow.Text" xml:space="preserve">
+    <value>Farem oraya geçsin</value>
+  </data>
+  <data name="Peers_InRowHint.Text" xml:space="preserve">
+    <value>Bu bilgisayarın faresi ve klavyesi ekranın kenarından ona geçer.</value>
+  </data>
+  <data name="Peers_InRowToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Farem oraya geçsin</value>
+  </data>
+  <data name="Peers_MayControl.Text" xml:space="preserve">
+    <value>Burayı kullanabilsin</value>
+  </data>
+  <data name="Peers_MayControlHint.Text" xml:space="preserve">
+    <value>O bilgisayarın faresi ve klavyesi burada da çalışır.</value>
+  </data>
+  <data name="Peers_MayControlToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>O bilgisayarın faresi burada çalışsın</value>
+  </data>
+  <data name="Peers_MayWatch.Text" xml:space="preserve">
+    <value>Ekranımı açabilsin</value>
+  </data>
+  <data name="Peers_MayWatchHint.Text" xml:space="preserve">
+    <value>O bilgisayar bu ekranı görür, sesini duyar. Bakılırken burada yazar.</value>
+  </data>
+  <data name="Peers_MayWatchToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>O bilgisayar bu ekranı açabilsin</value>
+  </data>
+  <data name="Peers_Clipboard.Text" xml:space="preserve">
+    <value>Ortak pano</value>
+  </data>
+  <data name="Peers_ClipboardHint.Text" xml:space="preserve">
+    <value>Birinde kopyaladığın yazı ve görseli diğerinde yapıştır. İki bilgisayarda da açık olmalı.</value>
+  </data>
+  <data name="Peers_ClipboardToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Ortak pano</value>
+  </data>
+  <data name="Peers_NewHeader.Text" xml:space="preserve">
+    <value>Yeni bilgisayar</value>
+  </data>
+  <data name="Peers_New.Text" xml:space="preserve">
+    <value>Bilgisayar ekle</value>
+  </data>
+  <data name="Peers_NewHint.Text" xml:space="preserve">
+    <value>Diğer bilgisayarda da Fenpo’yu kur ve bu sayfayı aç. Aynı ağdaysa burada görünür.</value>
+  </data>
+  <data name="Peers_Mine" xml:space="preserve">
+    <value>Bu bilgisayar: {0}, adresi {1}</value>
+  </data>
+  <data name="Peers_Looking.Text" xml:space="preserve">
+    <value>Ağdaki bilgisayarlar aranıyor</value>
+  </data>
+  <data name="Peers_Pair.Content" xml:space="preserve">
+    <value>Eşleştir</value>
+  </data>
+  <data name="Peers_PairAddress.Content" xml:space="preserve">
+    <value>Eşleştir</value>
+  </data>
+  <data name="Peers_Address.Header" xml:space="preserve">
+    <value>Görünmüyorsa adresini yaz</value>
+  </data>
+  <data name="Peers_Address.PlaceholderText" xml:space="preserve">
+    <value>192.168.1.20:50000</value>
+  </data>
+  <data name="Peers_Away" xml:space="preserve">
+    <value>Bağlı değil</value>
+  </data>
+  <data name="Peers_Connected" xml:space="preserve">
+    <value>Bağlı</value>
+  </data>
+  <data name="Peers_NoScreen" xml:space="preserve">
+    <value>Bağlı. Ekranını açmak için orada “Ekranımı açabilsin” seçeneğini aç.</value>
+  </data>
+  <data name="Peers_MouseIsThere" xml:space="preserve">
+    <value>Faren şu an orada</value>
+  </data>
+  <data name="Peers_MouseIsHere" xml:space="preserve">
+    <value>Onun faresi şu an burada</value>
+  </data>
+  <data name="Peers_Watches" xml:space="preserve">
+    <value>Şu an bu ekrana bakıyor</value>
+  </data>
+  <data name="Peers_MouseThere" xml:space="preserve">
+    <value>Fare ve klavye: {0}. Geri almak için Ctrl+Alt+Esc.</value>
+  </data>
+  <data name="Peers_CompareTitle" xml:space="preserve">
+    <value>{0} ile eşleştirilsin mi?</value>
+  </data>
+  <data name="Peers_CompareText" xml:space="preserve">
+    <value>İki bilgisayar da aynı altı rakamı göstermeli. {0} ekranına bak ve karşılaştır.</value>
+  </data>
+  <data name="Peers_Same" xml:space="preserve">
+    <value>Aynı, eşleştir</value>
+  </data>
+  <data name="Peers_NotSame" xml:space="preserve">
+    <value>Farklı</value>
+  </data>
+  <data name="Peers_Paired" xml:space="preserve">
+    <value>{0} ile eşleştirildi.</value>
+  </data>
+  <data name="Peers_Refused" xml:space="preserve">
+    <value>Eşleştirme kabul edilmedi. Hiçbir şey kaydedilmedi.</value>
+  </data>
+  <data name="Peers_NotReady" xml:space="preserve">
+    <value>O bilgisayar şu an eşleştirme kabul etmiyor. Orada da Fenpo’da Bilgisayarlar sayfasını aç.</value>
+  </data>
+  <data name="Peers_Unreachable" xml:space="preserve">
+    <value>O bilgisayara ulaşılamadı. Adresi ve iki bilgisayarın aynı ağda olduğunu kontrol et.</value>
+  </data>
+  <data name="Peers_Lost" xml:space="preserve">
+    <value>Eşleştirme yarım kaldı. Bir daha dene.</value>
+  </data>
+  <data name="Peers_ForgetTitle" xml:space="preserve">
+    <value>{0} unutulsun mu?</value>
+  </data>
+  <data name="Peers_ForgetText" xml:space="preserve">
+    <value>Fare, pano ve ekran paylaşımı biter. Tekrar kullanmak için yeniden eşleştirmen gerekir.</value>
+  </data>
+  <data name="Peers_ForgetConfirm" xml:space="preserve">
+    <value>Unut</value>
+  </data>
+  <data name="PeerScreen_Title" xml:space="preserve">
+    <value>{0} ekranı</value>
+  </data>
+  <data name="PeerScreen_Monitor.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Gösterilen ekran</value>
+  </data>
+  <data name="PeerScreen_MonitorName" xml:space="preserve">
+    <value>{0}. ekran, {1} × {2}</value>
+  </data>
+  <data name="PeerScreen_Sound.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sesini burada çal</value>
+  </data>
+  <data name="PeerScreen_Sound.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Sesini burada çal</value>
+  </data>
+  <data name="PeerScreen_Full.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Tam ekran</value>
+  </data>
+  <data name="PeerScreen_Full.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Tam ekran</value>
+  </data>
+  <data name="PeerScreen_Leave.Content" xml:space="preserve">
+    <value>Tam ekrandan çık</value>
+  </data>
+  <data name="PeerScreen_Again.Content" xml:space="preserve">
+    <value>Tekrar bağlan</value>
+  </data>
+  <data name="PeerScreen_Waiting" xml:space="preserve">
+    <value>Ekran bekleniyor</value>
+  </data>
+  <data name="PeerScreen_Locked" xml:space="preserve">
+    <value>O bilgisayar kilitli. Kilidini orada açtıktan sonra tekrar bağlan.</value>
+  </data>
+  <data name="PeerScreen_NotAllowed" xml:space="preserve">
+    <value>O bilgisayar ekranını göstermiyor. Orada Bilgisayarlar sayfasında “Ekranımı açabilsin” seçeneğini aç.</value>
+  </data>
+  <data name="PeerScreen_Failed" xml:space="preserve">
+    <value>Ekran gelmedi. O bilgisayarın açık ve bağlı olduğunu kontrol et.</value>
+  </data>
+  <data name="PeerScreen_Stopped" xml:space="preserve">
+    <value>Ekran paylaşımı bitti</value>
+  </data>
+  <data name="PeerScreen_KeysHere" xml:space="preserve">
+    <value>Klavyeyi oraya vermek için ekrana tıkla</value>
+  </data>
+  <data name="PeerScreen_KeysThere" xml:space="preserve">
+    <value>Klavye orada. Geri almak için Ctrl+Alt+Esc.</value>
+  </data>
+  <data name="PeerScreen_OnlyWatch" xml:space="preserve">
+    <value>Yalnız izliyorsun: orada kullanım kapalı</value>
   </data>
 </root>

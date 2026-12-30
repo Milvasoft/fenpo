@@ -170,6 +170,11 @@
                         <ImageIcon Source="ms-appx:///Assets/Menu/Control.svg" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <NavigationViewItem x:Uid="Nav_Computers" Tag="Computers">
+                    <NavigationViewItem.Icon>
+                        <ImageIcon Source="ms-appx:///Assets/Menu/Computers.svg" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
                 <NavigationViewItem x:Uid="Nav_Notes" Tag="Notes">
                     <NavigationViewItem.Icon>
                         <ImageIcon Source="ms-appx:///Assets/Menu/Notes.svg" />

@@ -305,6 +305,11 @@ public sealed record AppSettings
     public Input.PhoneSide PhoneSide { get; init; }
 
     /// <summary>
+    /// Gets the ids of the user's PCs as their screens stand side by side, from the left; the mouse goes from one to the next.
+    /// </summary>
+    public IReadOnlyList<string> PcRow { get; init; } = [];
+
+    /// <summary>
     /// Gets the TLS port of the Fenpo control server, kept so paired phones find it again; 0 until first start.
     /// </summary>
     public int ControlPort { get; init; }

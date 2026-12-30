@@ -44,8 +44,9 @@ public sealed unsafe partial class ScreenPictures : IDisposable
     /// <param name="monitor">HMONITOR.</param>
     /// <param name="width">Width of the pictures, even.</param>
     /// <param name="height">Height, even.</param>
+    /// <param name="withPointer">Whether the pointer is in the pictures.</param>
     /// <exception cref="COMException">This PC cannot capture, e.g. without a graphics card.</exception>
-    public ScreenPictures(nint monitor, uint width, uint height)
+    public ScreenPictures(nint monitor, uint width, uint height, bool withPointer = true)
     {
         Width = width;
         Height = height;
@@ -67,6 +68,7 @@ public sealed unsafe partial class ScreenPictures : IDisposable
             _pool = Direct3D11CaptureFramePool.CreateFreeThreaded(_winrtDevice, DirectXPixelFormat.B8G8R8A8UIntNormalized, 2, _source);
             _pool.FrameArrived += OnArrived;
             _session = _pool.CreateCaptureSession(item);
+            _session.IsCursorCaptureEnabled = withPointer;
             _session.StartCapture();
         }
         catch

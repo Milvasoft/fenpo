@@ -9,6 +9,7 @@ using Fenpo.Core.Channel;
 using Fenpo.Core.Network;
 using Fenpo.Core.Pairing;
 using Fenpo.Core.Transfers;
+using Fenpo.Transport.Peers;
 using Fenpo.Protocol.V1;
 using Google.Protobuf;
 using Microsoft.Extensions.Logging;
@@ -60,6 +61,7 @@ public sealed class ControlServer(
     private long _nextNonce;
     private ITransferDataConnections? _transfers;
     private IMediaStreamConnections? _mediaStreams;
+    private IPeerConnections? _peers;
     private TcpListener? _listener;
     private CancellationTokenSource? _stop;
 
@@ -135,6 +137,12 @@ public sealed class ControlServer(
     /// </summary>
     /// <param name="mediaStreams">Media streams.</param>
     public void UseMediaStreams(IMediaStreamConnections mediaStreams) => _mediaStreams = mediaStreams;
+
+    /// <summary>
+    /// Sets who takes the connections of the user's other PCs; without one they are closed.
+    /// </summary>
+    /// <param name="peers">Other PCs.</param>
+    public void UsePeers(IPeerConnections peers) => _peers = peers;
 
     /// <summary>
     /// Starts listening on every interface.
@@ -649,9 +657,16 @@ public sealed class ControlServer(
                 return;
             }
 
+            // Another PC of the user: nothing of the phones' is open to it, and the other way round.
+            if (_peers is { } peers && (first.BodyCase == Envelope.BodyOneofCase.PcPairStart || peers.Knows(fingerprint)))
+            {
+                await peers.HandleAsync(ssl, first, fingerprint, cancellationToken);
+                return;
+            }
+
             PairedAppDevice? device;
 
-            switch (first?.BodyCase)
+            switch (first.BodyCase)
             {
                 case Envelope.BodyOneofCase.PairingRequest:
                     device = await PairAsync(ssl, first, fingerprint, cancellationToken);

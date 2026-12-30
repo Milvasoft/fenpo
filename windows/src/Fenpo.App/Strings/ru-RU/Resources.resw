@@ -231,6 +231,21 @@
   <data name="Camera_LightToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Фонарик телефона</value>
   </data>
+  <data name="Camera_4K.Text" xml:space="preserve">
+    <value>Изображение 4K</value>
+  </data>
+  <data name="Camera_4KToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Изображение 4K</value>
+  </data>
+  <data name="Camera_4KHint" xml:space="preserve">
+    <value>В четыре раза больше деталей, если приложение тоже выберет 4K. Телефон греется, нужен хороший Wi‑Fi.</value>
+  </data>
+  <data name="Camera_4KNow" xml:space="preserve">
+    <value>Сейчас приходит в 4K.</value>
+  </data>
+  <data name="Camera_4KNone" xml:space="preserve">
+    <value>У этой камеры телефона нет 4K, поэтому приходит 1080p.</value>
+  </data>
   <data name="CameraTitle.Text" xml:space="preserve">
     <value>Камера</value>
   </data>
@@ -281,6 +296,9 @@
   </data>
   <data name="Clipboard_EmptyNote.Text" xml:space="preserve">
     <value>Скопируйте что-нибудь на ПК и вставьте на телефоне. Чтобы отправить с телефона, нажмите кнопку буфера обмена в Fenpo на нём. Текст, который менеджеры паролей помечают как секретный, не отправляется.</value>
+  </data>
+  <data name="Clipboard_FromOtherPc" xml:space="preserve">
+    <value>С компьютера {0}, {1}</value>
   </data>
   <data name="ClipboardTitle.Text" xml:space="preserve">
     <value>Буфер обмена</value>
@@ -1136,6 +1154,9 @@
   <data name="Nav_Activity.Content" xml:space="preserve">
     <value>Активность</value>
   </data>
+  <data name="Nav_Computers.Content" xml:space="preserve">
+    <value>Компьютеры</value>
+  </data>
   <data name="NeedsApp_Connect.Content" xml:space="preserve">
     <value>Подключить через Fenpo на телефоне</value>
   </data>
@@ -1288,15 +1309,6 @@
   </data>
   <data name="Search_Nothing" xml:space="preserve">
     <value>Ничего не найдено</value>
-  </data>
-  <data name="Settings_AddPhone.Text" xml:space="preserve">
-    <value>Добавить телефон</value>
-  </data>
-  <data name="Settings_AddPhoneButton.Content" xml:space="preserve">
-    <value>Добавить телефон</value>
-  </data>
-  <data name="Settings_AddPhoneHint.Text" xml:space="preserve">
-    <value>Сопрячь ещё один телефон или снова подключить Fenpo на телефоне по QR-коду</value>
   </data>
   <data name="Settings_AppearanceHeader.Text" xml:space="preserve">
     <value>Оформление и язык</value>
@@ -1909,6 +1921,30 @@
   </data>
   <data name="Settings_PhoneAway" xml:space="preserve">
     <value>Не подключено</value>
+  </data>
+  <data name="Settings_OpenPage.Text" xml:space="preserve">
+    <value>Продолжить открытую страницу на телефоне</value>
+  </data>
+  <data name="Settings_OpenPageHint.Text" xml:space="preserve">
+    <value>Когда вы запрашиваете это на телефоне, он узнаёт, какая страница открыта здесь в браузере. О приватных окнах не сообщается никогда.</value>
+  </data>
+  <data name="Settings_OpenPageToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Продолжить открытую страницу на телефоне</value>
+  </data>
+  <data name="Settings_AddDevice.Text" xml:space="preserve">
+    <value>Добавить устройство</value>
+  </data>
+  <data name="Settings_AddDeviceHint.Text" xml:space="preserve">
+    <value>Добавьте телефон, планшет или другой компьютер. QR-код заново подключит Fenpo на телефоне.</value>
+  </data>
+  <data name="Settings_AddDeviceButton.Content" xml:space="preserve">
+    <value>Добавить устройство</value>
+  </data>
+  <data name="Settings_AddPhone.Text" xml:space="preserve">
+    <value>Телефон или планшет</value>
+  </data>
+  <data name="Settings_AddComputer.Text" xml:space="preserve">
+    <value>Компьютер</value>
   </data>
   <data name="Home_WhyNotConnected.Content" xml:space="preserve">
     <value>Почему нет подключения?</value>
@@ -2533,6 +2569,12 @@
   </data>
   <data name="News_Languages.Text" xml:space="preserve">
     <value>Шесть новых языков, в том числе русский, немецкий и французский</value>
+  </data>
+  <data name="News_Computers.Text" xml:space="preserve">
+    <value>Управляйте вторым компьютером на столе той же мышью и открывайте его экран здесь</value>
+  </data>
+  <data name="News_Throw.Text" xml:space="preserve">
+    <value>Бросьте фото с телефона на ПК и продолжите открытую страницу на другом устройстве</value>
   </data>
   <data name="History_Keep.Text" xml:space="preserve">
     <value>Хранить уведомления 7 дней</value>
@@ -3465,5 +3507,254 @@
   </data>
   <data name="Shortcut_Off" xml:space="preserve">
     <value>Выкл.</value>
+  </data>
+  <data name="Shortcut_PhonePage" xml:space="preserve">
+    <value>Открыть страницу с телефона</value>
+  </data>
+  <data name="OpenPage_Title" xml:space="preserve">
+    <value>Страница, открытая на телефоне</value>
+  </data>
+  <data name="OpenPage_Open" xml:space="preserve">
+    <value>Открыть здесь</value>
+  </data>
+  <data name="OpenPage_Close" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="OpenPage_At" xml:space="preserve">
+    <value>Продолжится с {0}</value>
+  </data>
+  <data name="OpenPage_Nothing" xml:space="preserve">
+    <value>В браузере телефона нет открытых страниц.</value>
+  </data>
+  <data name="OpenPage_Private" xml:space="preserve">
+    <value>На телефоне открыта приватная вкладка. Fenpo никогда не сообщает о приватных вкладках.</value>
+  </data>
+  <data name="OpenPage_NotAllowed" xml:space="preserve">
+    <value>Телефон этого не разрешает. Это можно включить в настройках Fenpo на телефоне.</value>
+  </data>
+  <data name="OpenPage_NoAnswer" xml:space="preserve">
+    <value>Телефон не ответил. Проверьте, что он включён и рядом, и попробуйте ещё раз.</value>
+  </data>
+  <data name="OpenPage_Cannot" xml:space="preserve">
+    <value>Нужен подключённый телефон Android с разрешением на специальные возможности для Fenpo. На iPhone нажмите «Поделиться» в Safari и выберите Fenpo — страница откроется здесь.</value>
+  </data>
+  <data name="Thrown_Name" xml:space="preserve">
+    <value>Фото, брошенное с телефона: {0}</value>
+  </data>
+  <data name="Thrown_More" xml:space="preserve">
+    <value>+{0}</value>
+  </data>
+  <data name="Thrown_Close.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="PeersTitle.Text" xml:space="preserve">
+    <value>Компьютеры</value>
+  </data>
+  <data name="PeersLead.Text" xml:space="preserve">
+    <value>Управляйте компьютерами на столе одной мышью и клавиатурой и открывайте экран одного на другом.</value>
+  </data>
+  <data name="Peers_RowHeader.Text" xml:space="preserve">
+    <value>Как они стоят на столе</value>
+  </data>
+  <data name="Peers_RowHint.Text" xml:space="preserve">
+    <value>Продолжайте двигать мышь за край экрана, и она перейдёт на соседний компьютер. Ctrl+Alt+Esc сразу вернёт её.</value>
+  </data>
+  <data name="Peers_This" xml:space="preserve">
+    <value>Этот компьютер</value>
+  </data>
+  <data name="Peers_Left.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Сдвинуть влево</value>
+  </data>
+  <data name="Peers_Left.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Сдвинуть влево</value>
+  </data>
+  <data name="Peers_Right.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Сдвинуть вправо</value>
+  </data>
+  <data name="Peers_Right.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Сдвинуть вправо</value>
+  </data>
+  <data name="Peers_PairedHeader.Text" xml:space="preserve">
+    <value>Сопряжённые компьютеры</value>
+  </data>
+  <data name="Peers_Show.Content" xml:space="preserve">
+    <value>Открыть экран</value>
+  </data>
+  <data name="Peers_Forget.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Забыть этот компьютер</value>
+  </data>
+  <data name="Peers_Forget.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Забыть этот компьютер</value>
+  </data>
+  <data name="Peers_InRow.Text" xml:space="preserve">
+    <value>Моя мышь переходит туда</value>
+  </data>
+  <data name="Peers_InRowHint.Text" xml:space="preserve">
+    <value>Мышь и клавиатура этого компьютера переходят на него через край экрана.</value>
+  </data>
+  <data name="Peers_InRowToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Моя мышь переходит туда</value>
+  </data>
+  <data name="Peers_MayControl.Text" xml:space="preserve">
+    <value>Может управлять этим компьютером</value>
+  </data>
+  <data name="Peers_MayControlHint.Text" xml:space="preserve">
+    <value>Мышь и клавиатура того компьютера работают и здесь.</value>
+  </data>
+  <data name="Peers_MayControlToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Мышь того компьютера работает здесь</value>
+  </data>
+  <data name="Peers_MayWatch.Text" xml:space="preserve">
+    <value>Может открывать мой экран</value>
+  </data>
+  <data name="Peers_MayWatchHint.Text" xml:space="preserve">
+    <value>Тот компьютер видит этот экран и слышит его звук. Пока это так, на экране есть надпись.</value>
+  </data>
+  <data name="Peers_MayWatchToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Тот компьютер может открывать этот экран</value>
+  </data>
+  <data name="Peers_Clipboard.Text" xml:space="preserve">
+    <value>Общий буфер обмена</value>
+  </data>
+  <data name="Peers_ClipboardHint.Text" xml:space="preserve">
+    <value>Копируйте текст и картинки на одном и вставляйте на другом. Нужно включить на обоих.</value>
+  </data>
+  <data name="Peers_ClipboardToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Общий буфер обмена</value>
+  </data>
+  <data name="Peers_NewHeader.Text" xml:space="preserve">
+    <value>Новый компьютер</value>
+  </data>
+  <data name="Peers_New.Text" xml:space="preserve">
+    <value>Добавить компьютер</value>
+  </data>
+  <data name="Peers_NewHint.Text" xml:space="preserve">
+    <value>Установите Fenpo и на другой компьютер и откройте там эту страницу. В той же сети он появится здесь.</value>
+  </data>
+  <data name="Peers_Mine" xml:space="preserve">
+    <value>Этот компьютер: {0}, адрес {1}</value>
+  </data>
+  <data name="Peers_Looking.Text" xml:space="preserve">
+    <value>Поиск компьютеров в вашей сети</value>
+  </data>
+  <data name="Peers_Pair.Content" xml:space="preserve">
+    <value>Сопрячь</value>
+  </data>
+  <data name="Peers_PairAddress.Content" xml:space="preserve">
+    <value>Сопрячь</value>
+  </data>
+  <data name="Peers_Address.Header" xml:space="preserve">
+    <value>Если его нет, введите адрес</value>
+  </data>
+  <data name="Peers_Address.PlaceholderText" xml:space="preserve">
+    <value>192.168.1.20:50000</value>
+  </data>
+  <data name="Peers_Away" xml:space="preserve">
+    <value>Не подключено</value>
+  </data>
+  <data name="Peers_Connected" xml:space="preserve">
+    <value>Подключено</value>
+  </data>
+  <data name="Peers_NoScreen" xml:space="preserve">
+    <value>Подключено. Чтобы открыть его экран, включите там «Может открывать мой экран».</value>
+  </data>
+  <data name="Peers_MouseIsThere" xml:space="preserve">
+    <value>Ваша мышь сейчас там</value>
+  </data>
+  <data name="Peers_MouseIsHere" xml:space="preserve">
+    <value>Его мышь сейчас здесь</value>
+  </data>
+  <data name="Peers_Watches" xml:space="preserve">
+    <value>Сейчас смотрит на этот экран</value>
+  </data>
+  <data name="Peers_MouseThere" xml:space="preserve">
+    <value>Мышь и клавиатура: {0}. Ctrl+Alt+Esc вернёт их.</value>
+  </data>
+  <data name="Peers_CompareTitle" xml:space="preserve">
+    <value>Выполнить сопряжение с {0}?</value>
+  </data>
+  <data name="Peers_CompareText" xml:space="preserve">
+    <value>На обоих компьютерах должны быть одинаковые шесть цифр. Посмотрите на экран {0} и сравните.</value>
+  </data>
+  <data name="Peers_Same" xml:space="preserve">
+    <value>Совпадают</value>
+  </data>
+  <data name="Peers_NotSame" xml:space="preserve">
+    <value>Не совпадают</value>
+  </data>
+  <data name="Peers_Paired" xml:space="preserve">
+    <value>Сопряжение с {0} выполнено.</value>
+  </data>
+  <data name="Peers_Refused" xml:space="preserve">
+    <value>Сопряжение отклонено. Ничего не сохранено.</value>
+  </data>
+  <data name="Peers_NotReady" xml:space="preserve">
+    <value>Тот компьютер сейчас не принимает сопряжение. Откройте и там страницу «Компьютеры» в Fenpo.</value>
+  </data>
+  <data name="Peers_Unreachable" xml:space="preserve">
+    <value>Не удалось связаться с тем компьютером. Проверьте адрес и что оба в одной сети.</value>
+  </data>
+  <data name="Peers_Lost" xml:space="preserve">
+    <value>Сопряжение не завершено. Попробуйте ещё раз.</value>
+  </data>
+  <data name="Peers_ForgetTitle" xml:space="preserve">
+    <value>Забыть {0}?</value>
+  </data>
+  <data name="Peers_ForgetText" xml:space="preserve">
+    <value>Общие мышь, буфер обмена и экран перестанут работать. Чтобы вернуть их, нужно будет снова выполнить сопряжение.</value>
+  </data>
+  <data name="Peers_ForgetConfirm" xml:space="preserve">
+    <value>Забыть</value>
+  </data>
+  <data name="PeerScreen_Title" xml:space="preserve">
+    <value>Экран {0}</value>
+  </data>
+  <data name="PeerScreen_Monitor.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Показываемый экран</value>
+  </data>
+  <data name="PeerScreen_MonitorName" xml:space="preserve">
+    <value>Экран {0}, {1} × {2}</value>
+  </data>
+  <data name="PeerScreen_Sound.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Воспроизводить звук здесь</value>
+  </data>
+  <data name="PeerScreen_Sound.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Воспроизводить звук здесь</value>
+  </data>
+  <data name="PeerScreen_Full.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Во весь экран</value>
+  </data>
+  <data name="PeerScreen_Full.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Во весь экран</value>
+  </data>
+  <data name="PeerScreen_Leave.Content" xml:space="preserve">
+    <value>Выйти из полного экрана</value>
+  </data>
+  <data name="PeerScreen_Again.Content" xml:space="preserve">
+    <value>Подключиться снова</value>
+  </data>
+  <data name="PeerScreen_Waiting" xml:space="preserve">
+    <value>Ожидание экрана</value>
+  </data>
+  <data name="PeerScreen_Locked" xml:space="preserve">
+    <value>Тот компьютер заблокирован. Разблокируйте его там и подключитесь снова.</value>
+  </data>
+  <data name="PeerScreen_NotAllowed" xml:space="preserve">
+    <value>Тот компьютер не показывает свой экран. Включите «Может открывать мой экран» на его странице «Компьютеры».</value>
+  </data>
+  <data name="PeerScreen_Failed" xml:space="preserve">
+    <value>Экран не пришёл. Проверьте, что компьютер включён и подключён.</value>
+  </data>
+  <data name="PeerScreen_Stopped" xml:space="preserve">
+    <value>Экран больше не показывается</value>
+  </data>
+  <data name="PeerScreen_KeysHere" xml:space="preserve">
+    <value>Щёлкните экран, чтобы передать ему клавиатуру</value>
+  </data>
+  <data name="PeerScreen_KeysThere" xml:space="preserve">
+    <value>Клавиатура там. Ctrl+Alt+Esc вернёт её.</value>
+  </data>
+  <data name="PeerScreen_OnlyWatch" xml:space="preserve">
+    <value>Только просмотр: управление там выключено</value>
   </data>
 </root>

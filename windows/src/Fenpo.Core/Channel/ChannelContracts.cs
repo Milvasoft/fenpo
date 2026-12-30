@@ -140,6 +140,22 @@ public static class PcHello
         return hello;
     }
 
+    /// <summary>
+    /// Creates this PC's Hello for another PC of the user.
+    /// </summary>
+    /// <param name="identity">PC identity.</param>
+    /// <returns>The Hello message.</returns>
+    public static Hello CreateForPc(PcIdentity identity) => new()
+    {
+        DeviceId = identity.DeviceId,
+        DeviceName = identity.DeviceName,
+        Platform = DevicePlatform.Windows,
+        AppVersion = identity.AppVersion,
+        ProtocolVersions = { 1 },
+        Capabilities = { Capability.PcLink, Capability.Clipboard },
+        OsVersion = identity.OsVersion,
+    };
+
     private static Hello Common(PcIdentity identity) => new()
     {
         DeviceId = identity.DeviceId,

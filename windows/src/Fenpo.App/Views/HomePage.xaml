@@ -104,6 +104,14 @@
                             <TextBlock x:Uid="News_Control" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE977;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
+                            <TextBlock x:Uid="News_Computers" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE91B;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
+                            <TextBlock x:Uid="News_Throw" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
                             <FontIcon Glyph="&#xE70B;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
                             <TextBlock x:Uid="News_Notes" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
                         </StackPanel>

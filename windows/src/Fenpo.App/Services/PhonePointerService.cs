@@ -19,11 +19,8 @@ namespace Fenpo.App.Services;
 /// <param name="logger">Logger.</param>
 public sealed partial class PhonePointerService(PhoneChannel channel, ISettingsStore settings, PhoneControlService control, ILogger<PhonePointerService> logger) : IHostedService
 {
-    private const uint _quit = 0x0012; // WM_QUIT
     private static readonly TimeSpan _frame = TimeSpan.FromMilliseconds(16);
     private static readonly TimeSpan _answerWithin = TimeSpan.FromSeconds(3);
-
-    private static PhonePointerService? _instance;
 
     private readonly PhoneChannel _channel = channel;
     private readonly ISettingsStore _settings = settings;
@@ -32,8 +29,7 @@ public sealed partial class PhonePointerService(PhoneChannel channel, ISettingsS
     private readonly PhonePointer _pointer = new();
     private readonly Lock _lock = new();
     private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
-    private Thread? _thread;
-    private uint _threadId;
+    private InputHooks? _hooks;
     private PhoneSide _side;
     private IReadOnlyList<ScreenArea> _screens = [];
 
@@ -52,10 +48,15 @@ public sealed partial class PhonePointerService(PhoneChannel channel, ISettingsS
     /// </summary>
     public bool Available => _channel.IsConnected && _channel.Supports(Capability.PhoneInput);
 
+    /// <summary>
+    /// Gets the side of the screens that leads to the phone now.
+    /// </summary>
+    public PhoneSide Side => _side;
+
     /// <inheritdoc/>
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        _instance = this;
+        _hooks = new InputHooks("Fenpo mouse to the phone", OnMouse, OnKey);
         _channel.MessageReceived += (sender, message) =>
         {
             if (message.Envelope.BodyCase == Envelope.BodyOneofCase.PhoneInputState)
@@ -99,12 +100,6 @@ public sealed partial class PhonePointerService(PhoneChannel channel, ISettingsS
         return AskAsync(0.5);
     }
 
-    [UnmanagedCallersOnly]
-    private static unsafe nint MouseHook(int code, nint wParam, nint lParam) => code >= 0 && _instance?.OnMouse((uint)wParam, (MouseData*)lParam) == true ? 1 : CallNextHookEx(0, code, wParam, lParam);
-
-    [UnmanagedCallersOnly]
-    private static unsafe nint KeyboardHook(int code, nint wParam, nint lParam) => code >= 0 && _instance?.OnKey((uint)wParam, (KeyData*)lParam) == true ? 1 : CallNextHookEx(0, code, wParam, lParam);
-
     private void Apply()
     {
         var available = Available;
@@ -120,87 +115,32 @@ public sealed partial class PhonePointerService(PhoneChannel channel, ISettingsS
 
     private void Hook(PhoneSide side)
     {
-        lock (_lock)
+        _side = side;
+
+        if (_hooks?.Set(side != PhoneSide.None) == true)
         {
-            _side = side;
-
-            if (side == PhoneSide.None)
-            {
-                if (_threadId != 0)
-                {
-                    PostThreadMessageW(_threadId, _quit, 0, 0);
-                    _threadId = 0;
-                    _thread = null;
-                }
-
-                return;
-            }
-
-            if (_thread is not null)
-            {
-                return;
-            }
-
-            using var ready = new ManualResetEventSlim();
-            _thread = new Thread(() => Run(ready)) { IsBackground = true, Name = "Fenpo mouse to the phone", Priority = ThreadPriority.AboveNormal };
-            _thread.Start();
-            ready.Wait();
+            _logger.LogInformation("Watching the screen's edge for the phone: {Side}", side);
         }
     }
 
-    // Hooks run on the thread that set them, between its messages.
-    private unsafe void Run(ManualResetEventSlim ready)
+    private bool OnMouse(MouseEvent e)
     {
-        _threadId = GetCurrentThreadId();
-        PeekMessageW(out _, 0, 0, 0, 0); // Gives the thread its queue before anyone posts to it.
-        var module = GetModuleHandleW(null);
-        var mouse = SetWindowsHookExW(14, &MouseHook, module, 0);
-        var keyboard = SetWindowsHookExW(13, &KeyboardHook, module, 0);
-        _logger.LogInformation("Watching the screen's edge for the phone: {Mouse}, {Keyboard}", mouse != 0, keyboard != 0);
-        ready.Set();
-
-        while (GetMessageW(out _, 0, 0, 0) > 0)
-        {
-        }
-
-        UnhookWindowsHookEx(mouse);
-        UnhookWindowsHookEx(keyboard);
-        _logger.LogInformation("The screen's edge is only an edge again");
-    }
-
-    private unsafe bool OnMouse(uint what, MouseData* data)
-    {
-        // Moves other programs make, Fenpo's own among them, are the PC's.
-        if ((data->Flags & 0x01) != 0 || _control.Active)
+        if (_control.Active)
         {
             return false;
         }
 
-        var (action, down) = what switch
-        {
-            0x0200 => (MouseAction.Move, false),
-            0x0201 => (MouseAction.Left, true),
-            0x0202 => (MouseAction.Left, false),
-            0x0204 => (MouseAction.Right, true),
-            0x0205 => (MouseAction.Right, false),
-            0x0207 => (MouseAction.Middle, true),
-            0x0208 => (MouseAction.Middle, false),
-            0x020A => (MouseAction.Wheel, false),
-            0x020E => (MouseAction.SideWheel, false),
-            _ => (MouseAction.Other, false),
-        };
-        GetCursorPos(out var at);
         bool keep;
         double? leave;
 
         lock (_lock)
         {
-            if (_pointer.Place == PointerPlace.OnPc && action == MouseAction.Move && NearEdge(data->X))
+            if (_pointer.Place == PointerPlace.OnPc && e.Action == MouseAction.Move && NearEdge(e.X))
             {
                 _screens = [.. Monitors.All().Select(m => m.Area)];
             }
 
-            keep = _pointer.Mouse(action, down, data->X, data->Y, at.X, at.Y, (short)(data->Data >> 16) / 120f, _side, _screens, _clock.Elapsed, out leave);
+            keep = _pointer.Mouse(e.Action, e.Down && e.Action != MouseAction.Other, e.X, e.Y, e.AtX, e.AtY, e.Notches, _side, _screens, _clock.Elapsed, out leave);
         }
 
         if (leave is { } height)
@@ -214,21 +154,19 @@ public sealed partial class PhonePointerService(PhoneChannel channel, ISettingsS
     // Screens are listed again only when the pointer is somewhere it could leave.
     private bool NearEdge(int x) => _screens.Count == 0 || (_side == PhoneSide.Left ? x <= _screens.Min(s => s.Left) : x >= _screens.Max(s => s.Right) - 1);
 
-    private unsafe bool OnKey(uint what, KeyData* data)
+    private bool OnKey(ushort key, uint scan, bool extended, bool down)
     {
-        if ((data->Flags & 0x10) != 0 || _control.Active)
+        if (_control.Active)
         {
             return false;
         }
 
-        var key = (ushort)data->Key;
-        var scan = data->Scan;
         bool keep;
         bool end;
 
         lock (_lock)
         {
-            keep = _pointer.Key(key, what is 0x0100 or 0x0104, () => TextOf(key, scan), out end);
+            keep = _pointer.Key(key, down, () => TextOf(key, scan), out end);
         }
 
         if (end)
@@ -300,6 +238,8 @@ public sealed partial class PhonePointerService(PhoneChannel channel, ISettingsS
             {
                 return;
             }
+
+            _hooks?.Hold(true);
         }
 
         _logger.LogInformation("The mouse and keyboard are the phone's");
@@ -351,6 +291,8 @@ public sealed partial class PhonePointerService(PhoneChannel channel, ISettingsS
                 return;
             }
 
+            _hooks?.Hold(false);
+
             if (back is { } height && _screens.Count > 0)
             {
                 var (x, y) = ScreenEdge.Back(_side, _screens, height);
@@ -368,67 +310,6 @@ public sealed partial class PhonePointerService(PhoneChannel channel, ISettingsS
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct Place
-    {
-        public int X;
-        public int Y;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct MouseData
-    {
-        public int X;
-        public int Y;
-        public uint Data;
-        public uint Flags;
-        public uint Time;
-        public nint Extra;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct KeyData
-    {
-        public uint Key;
-        public uint Scan;
-        public uint Flags;
-        public uint Time;
-        public nint Extra;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct Message
-    {
-        public nint Window;
-        public uint Kind;
-        public nint WParam;
-        public nint LParam;
-        public uint Time;
-        public Place At;
-        public uint Private;
-    }
-
-    [LibraryImport("user32", SetLastError = true)]
-    private static unsafe partial nint SetWindowsHookExW(int hook, delegate* unmanaged<int, nint, nint, nint> called, nint module, uint thread);
-
-    [LibraryImport("user32")]
-    private static partial int UnhookWindowsHookEx(nint hook);
-
-    [LibraryImport("user32")]
-    private static partial nint CallNextHookEx(nint hook, int code, nint wParam, nint lParam);
-
-    [LibraryImport("user32")]
-    private static partial int GetMessageW(out Message message, nint window, uint first, uint last);
-
-    [LibraryImport("user32")]
-    private static partial int PeekMessageW(out Message message, nint window, uint first, uint last, uint remove);
-
-    [LibraryImport("user32")]
-    private static partial int PostThreadMessageW(uint thread, uint message, nint wParam, nint lParam);
-
-    [LibraryImport("user32")]
-    private static partial int GetCursorPos(out Place place);
-
     [LibraryImport("user32")]
     private static partial short GetKeyState(int key);
 
@@ -443,10 +324,4 @@ public sealed partial class PhonePointerService(PhoneChannel channel, ISettingsS
 
     [LibraryImport("user32")]
     private static unsafe partial int ToUnicodeEx(uint key, uint scan, byte* state, char* text, int size, uint flags, nint layout);
-
-    [LibraryImport("kernel32", StringMarshalling = StringMarshalling.Utf16)]
-    private static partial nint GetModuleHandleW(string? name);
-
-    [LibraryImport("kernel32")]
-    private static partial uint GetCurrentThreadId();
 }

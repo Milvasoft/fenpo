@@ -1,6 +1,6 @@
 # Fenpo Privacy Policy / Gizlilik Politikası
 
-Last updated / Son güncelleme: 29 December 2026
+Last updated / Son güncelleme: 30 December 2026
 
 Published at / Yayınlandığı yer: <https://fenpo.milvasoft.com/privacy>. This file is its source; the two are
 updated together. / Bu dosya o sayfanın kaynağıdır; ikisi birlikte güncellenir.
@@ -32,7 +32,8 @@ enter them so the PC can join it (stored encrypted on the phone). This data:
 If you sync a folder of an Android phone with one on your PC, files are copied and deleted between those two folders only. What goes away on the PC is in the Recycle Bin.
 
 If you turn on photo backup, new photos and videos are copied to the folder you choose on your PC. They are yours: they
-stay there when you unpair or remove Fenpo. So that the phone can wake your PC, it keeps the PC's network adapter
+stay there when you unpair or remove Fenpo. The newest photos the phone shows you for throwing stay on it; only the one you throw
+or send goes to the PC, with a small preview. So that the phone can wake your PC, it keeps the PC's network adapter
 addresses with the pairing. Something you copy on an Android phone while the PC is away waits in the phone's memory for
 up to five minutes; what is marked as a password does not wait.
 
@@ -41,6 +42,14 @@ notification history, the notifications of the last 7 days are kept there in the
 off deletes them. The chat messages in those notifications (from apps like WhatsApp) stay under Chats for 30 days, encrypted in the
 same way, and are deleted with them. Notes to yourself stay only on the devices you paired. Pictures that come with an Android
 phone's notifications stay on the PC only while Fenpo runs.
+
+When you go on with an open page on the other device, only its address, its title and the place in a video are read, and nothing
+else of the page. Private windows are never told, and the address is not stored. The microphone of your phone is heard on the PC
+only while you have it on, and is not stored.
+
+If you pair two PCs with Fenpo, your mouse and keyboard, what you copy (never what is marked as a password) and, if you allow it,
+the screen and sound of one go to the other, encrypted in the same way and straight between the two. Nothing of it is stored except
+the clipboard history you see in Fenpo. The PC whose screen is seen says so all the time.
 
 If you share with a QR code, the files you pick are open to everyone on your PC's network who knows the code, until you close the
 window (30 minutes at most). The other device has no Fenpo, so these files travel the network unencrypted: share on a network you trust.
@@ -52,8 +61,8 @@ Pairing uses a QR code shown on your PC; the keys it creates never leave your de
 
 ### Permissions
 
-Fenpo asks for permissions such as Bluetooth, local network, notifications, camera, photos and screen recording
-and, on Android, microphone, notification access and an
+Fenpo asks for permissions such as Bluetooth, local network, notifications, camera, microphone, photos and screen recording
+and, on Android, notification access and an
 accessibility service. Each one is used only for the feature you turn on, and only to exchange data with your paired
 PC. You can turn any of them off in your phone's or PC's settings.
 
@@ -108,7 +117,8 @@ ve paylaşılan klasörler, bilgisayarda görmeyi seçtiğin Android telefon kla
 Android telefonundaki bir klasörü bilgisayarındaki bir klasörle eşitlersen dosyalar yalnızca bu iki klasör arasında kopyalanır ve silinir. Bilgisayarda silinenler Geri Dönüşüm Kutusu’na gider.
 
 Fotoğraf yedeklemeyi açarsan yeni fotoğraf ve videoların bilgisayarında seçtiğin klasöre kopyalanır. Onlar senindir:
-eşleşmeyi silince ya da Fenpo'yu kaldırınca da orada kalır. Telefon bilgisayarını uyandırabilsin diye bilgisayarın ağ
+eşleşmeyi silince ya da Fenpo'yu kaldırınca da orada kalır. Fırlatman için telefonda gösterilen en yeni fotoğraflar telefonda kalır;
+bilgisayara yalnız fırlattığın ya da gönderdiğin, küçük bir önizlemeyle gider. Telefon bilgisayarını uyandırabilsin diye bilgisayarın ağ
 bağdaştırıcısı adreslerini eşleşmeyle birlikte saklar. Bilgisayar yokken Android telefonda kopyaladığın şey en çok beş
 dakika telefonun belleğinde bekler; parola olarak işaretlenmiş olan beklemez.
 
@@ -117,6 +127,14 @@ açarsan son 7 günün bildirimleri de aynı şekilde orada tutulur, doğrulama 
 “Sohbetler” bölümünde 30 gün, aynı şekilde şifreli durur ve onlar da silinir. Kendine yazdığın notlar yalnızca
 eşleştirdiğin cihazlarda durur.
 Android telefonun bildirimleriyle gelen resimler bilgisayarda yalnızca Fenpo çalışırken durur.
+
+Açık bir sayfayı öteki cihazda sürdürürken sayfanın yalnız adresi, başlığı ve videonun kaldığı yer okunur, başka hiçbir yeri
+okunmaz. Gizli pencereler hiç bildirilmez, adres saklanmaz. Telefonunun mikrofonu yalnız sen açık tuttuğun sürece bilgisayarda
+duyulur ve saklanmaz.
+
+İki bilgisayarı Fenpo'yla eşleştirirsen fare ve klavyen, kopyaladıkların (parola olarak işaretlenenler hariç) ve izin verirsen
+birinin ekranı ve sesi ötekine gider; aynı şekilde şifreli, doğrudan ikisinin arasında. Fenpo'da gördüğün pano geçmişi dışında
+hiçbiri saklanmaz. Ekranına bakılan bilgisayarda bu hep yazar.
 
 QR kodla paylaşırsan seçtiğin dosyalar, bilgisayarının ağındaki kodu bilen herkese açılır ve pencereyi kapatana kadar açık
 kalır (en çok 30 dakika). Karşıdaki cihazda Fenpo olmadığı için bu dosyalar ağda şifrelenmeden gider; güvendiğin bir ağda paylaş.
@@ -128,7 +146,7 @@ Eşleşme bilgisayarında gösterilen bir QR koduyla yapılır; oluşan anahtarl
 
 ### İzinler
 
-Fenpo Bluetooth, yerel ağ, bildirimler, kamera, fotoğraflar ve ekran kaydı, Android'de ise mikrofon, bildirim erişimi ve erişilebilirlik hizmeti gibi izinler ister. Her
+Fenpo Bluetooth, yerel ağ, bildirimler, kamera, mikrofon, fotoğraflar ve ekran kaydı, Android'de ise bildirim erişimi ve erişilebilirlik hizmeti gibi izinler ister. Her
 biri yalnızca açtığın özellik için ve yalnızca eşleştirdiğin bilgisayarla veri alışverişi için kullanılır. Hepsini
 telefonunun ya da bilgisayarının ayarlarından kapatabilirsin.
 

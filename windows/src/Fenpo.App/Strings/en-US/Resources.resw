@@ -297,6 +297,9 @@
   <data name="Clipboard_EmptyNote.Text" xml:space="preserve">
     <value>Copy something on the PC and paste it on your phone. To send from the phone, use the clipboard button in Fenpo there. Text that password managers mark as secret is not sent.</value>
   </data>
+  <data name="Clipboard_FromOtherPc" xml:space="preserve">
+    <value>From {0}, {1}</value>
+  </data>
   <data name="ClipboardTitle.Text" xml:space="preserve">
     <value>Clipboard</value>
   </data>
@@ -1151,6 +1154,9 @@
   <data name="Nav_Activity.Content" xml:space="preserve">
     <value>Activity</value>
   </data>
+  <data name="Nav_Computers.Content" xml:space="preserve">
+    <value>Computers</value>
+  </data>
   <data name="NeedsApp_Connect.Content" xml:space="preserve">
     <value>Connect with Fenpo on the phone</value>
   </data>
@@ -1303,15 +1309,6 @@
   </data>
   <data name="Search_Nothing" xml:space="preserve">
     <value>Nothing found</value>
-  </data>
-  <data name="Settings_AddPhone.Text" xml:space="preserve">
-    <value>Add a phone</value>
-  </data>
-  <data name="Settings_AddPhoneButton.Content" xml:space="preserve">
-    <value>Add a phone</value>
-  </data>
-  <data name="Settings_AddPhoneHint.Text" xml:space="preserve">
-    <value>Pair another phone, or connect Fenpo on the phone again with the QR code</value>
   </data>
   <data name="Settings_AppearanceHeader.Text" xml:space="preserve">
     <value>Appearance and language</value>
@@ -1933,6 +1930,21 @@
   </data>
   <data name="Settings_OpenPageToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Continue the open page on the phone</value>
+  </data>
+  <data name="Settings_AddDevice.Text" xml:space="preserve">
+    <value>Add a device</value>
+  </data>
+  <data name="Settings_AddDeviceHint.Text" xml:space="preserve">
+    <value>Add a phone, a tablet or another computer. The QR code connects Fenpo on your phone again.</value>
+  </data>
+  <data name="Settings_AddDeviceButton.Content" xml:space="preserve">
+    <value>Add a device</value>
+  </data>
+  <data name="Settings_AddPhone.Text" xml:space="preserve">
+    <value>Phone or tablet</value>
+  </data>
+  <data name="Settings_AddComputer.Text" xml:space="preserve">
+    <value>Computer</value>
   </data>
   <data name="Home_WhyNotConnected.Content" xml:space="preserve">
     <value>Why is it not connected?</value>
@@ -2557,6 +2569,12 @@
   </data>
   <data name="News_Languages.Text" xml:space="preserve">
     <value>Six new languages: German, Spanish, French, Italian, Portuguese and Russian</value>
+  </data>
+  <data name="News_Computers.Text" xml:space="preserve">
+    <value>Use the other computer on your desk with the same mouse, and open its screen here</value>
+  </data>
+  <data name="News_Throw.Text" xml:space="preserve">
+    <value>Throw a photo from the phone to the PC, and go on with an open page on the other device</value>
   </data>
   <data name="History_Keep.Text" xml:space="preserve">
     <value>Keep notifications for 7 days</value>
@@ -3528,5 +3546,215 @@ The screen may go black for a moment. You can remove the driver on this page.</v
   </data>
   <data name="Thrown_Close.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Close</value>
+  </data>
+  <data name="PeersTitle.Text" xml:space="preserve">
+    <value>Computers</value>
+  </data>
+  <data name="PeersLead.Text" xml:space="preserve">
+    <value>Use the computers on your desk with one mouse and keyboard, and open the screen of one on another.</value>
+  </data>
+  <data name="Peers_RowHeader.Text" xml:space="preserve">
+    <value>How they stand on your desk</value>
+  </data>
+  <data name="Peers_RowHint.Text" xml:space="preserve">
+    <value>Keep pushing the mouse against the edge of the screen and it goes on to the computer beside it. Ctrl+Alt+Esc brings it back at once.</value>
+  </data>
+  <data name="Peers_This" xml:space="preserve">
+    <value>This computer</value>
+  </data>
+  <data name="Peers_Left.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Move left</value>
+  </data>
+  <data name="Peers_Left.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Move left</value>
+  </data>
+  <data name="Peers_Right.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Move right</value>
+  </data>
+  <data name="Peers_Right.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Move right</value>
+  </data>
+  <data name="Peers_PairedHeader.Text" xml:space="preserve">
+    <value>Paired computers</value>
+  </data>
+  <data name="Peers_Show.Content" xml:space="preserve">
+    <value>Open its screen</value>
+  </data>
+  <data name="Peers_Forget.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Forget this computer</value>
+  </data>
+  <data name="Peers_Forget.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Forget this computer</value>
+  </data>
+  <data name="Peers_InRow.Text" xml:space="preserve">
+    <value>My mouse goes there</value>
+  </data>
+  <data name="Peers_InRowHint.Text" xml:space="preserve">
+    <value>The mouse and keyboard of this computer go on to it over the edge of the screen.</value>
+  </data>
+  <data name="Peers_InRowToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>My mouse goes there</value>
+  </data>
+  <data name="Peers_MayControl.Text" xml:space="preserve">
+    <value>It may be used from there</value>
+  </data>
+  <data name="Peers_MayControlHint.Text" xml:space="preserve">
+    <value>The mouse and keyboard of that computer work here too.</value>
+  </data>
+  <data name="Peers_MayControlToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>The mouse of that computer works here</value>
+  </data>
+  <data name="Peers_MayWatch.Text" xml:space="preserve">
+    <value>It may open my screen</value>
+  </data>
+  <data name="Peers_MayWatchHint.Text" xml:space="preserve">
+    <value>That computer sees this screen and hears its sound. While it does, this screen says so.</value>
+  </data>
+  <data name="Peers_MayWatchToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>That computer may open this screen</value>
+  </data>
+  <data name="Peers_Clipboard.Text" xml:space="preserve">
+    <value>Shared clipboard</value>
+  </data>
+  <data name="Peers_ClipboardHint.Text" xml:space="preserve">
+    <value>Copy text and pictures on one and paste them on the other. It has to be on at both.</value>
+  </data>
+  <data name="Peers_ClipboardToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Shared clipboard</value>
+  </data>
+  <data name="Peers_NewHeader.Text" xml:space="preserve">
+    <value>New computer</value>
+  </data>
+  <data name="Peers_New.Text" xml:space="preserve">
+    <value>Add a computer</value>
+  </data>
+  <data name="Peers_NewHint.Text" xml:space="preserve">
+    <value>Install Fenpo on the other computer too and open this page there. In the same network it appears here.</value>
+  </data>
+  <data name="Peers_Mine" xml:space="preserve">
+    <value>This computer: {0}, at {1}</value>
+  </data>
+  <data name="Peers_Looking.Text" xml:space="preserve">
+    <value>Looking for computers in your network</value>
+  </data>
+  <data name="Peers_Pair.Content" xml:space="preserve">
+    <value>Pair</value>
+  </data>
+  <data name="Peers_PairAddress.Content" xml:space="preserve">
+    <value>Pair</value>
+  </data>
+  <data name="Peers_Address.Header" xml:space="preserve">
+    <value>If it does not appear, type its address</value>
+  </data>
+  <data name="Peers_Address.PlaceholderText" xml:space="preserve">
+    <value>192.168.1.20:50000</value>
+  </data>
+  <data name="Peers_Away" xml:space="preserve">
+    <value>Not connected</value>
+  </data>
+  <data name="Peers_Connected" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="Peers_NoScreen" xml:space="preserve">
+    <value>Connected. To open its screen, turn on “It may open my screen” there.</value>
+  </data>
+  <data name="Peers_MouseIsThere" xml:space="preserve">
+    <value>Your mouse is there now</value>
+  </data>
+  <data name="Peers_MouseIsHere" xml:space="preserve">
+    <value>Its mouse is here now</value>
+  </data>
+  <data name="Peers_Watches" xml:space="preserve">
+    <value>It is looking at this screen now</value>
+  </data>
+  <data name="Peers_MouseThere" xml:space="preserve">
+    <value>Mouse and keyboard: {0}. Ctrl+Alt+Esc brings them back.</value>
+  </data>
+  <data name="Peers_CompareTitle" xml:space="preserve">
+    <value>Pair with {0}?</value>
+  </data>
+  <data name="Peers_CompareText" xml:space="preserve">
+    <value>Both computers have to show the same six digits. Look at the screen of {0} and compare them.</value>
+  </data>
+  <data name="Peers_Same" xml:space="preserve">
+    <value>They match, pair</value>
+  </data>
+  <data name="Peers_NotSame" xml:space="preserve">
+    <value>They differ</value>
+  </data>
+  <data name="Peers_Paired" xml:space="preserve">
+    <value>Paired with {0}.</value>
+  </data>
+  <data name="Peers_Refused" xml:space="preserve">
+    <value>The pairing was turned down. Nothing was saved.</value>
+  </data>
+  <data name="Peers_NotReady" xml:space="preserve">
+    <value>That computer takes no pairing now. Open the Computers page in Fenpo there too.</value>
+  </data>
+  <data name="Peers_Unreachable" xml:space="preserve">
+    <value>That computer could not be reached. Check the address and that both are in the same network.</value>
+  </data>
+  <data name="Peers_Lost" xml:space="preserve">
+    <value>The pairing was not finished. Try again.</value>
+  </data>
+  <data name="Peers_ForgetTitle" xml:space="preserve">
+    <value>Forget {0}?</value>
+  </data>
+  <data name="Peers_ForgetText" xml:space="preserve">
+    <value>The shared mouse, clipboard and screen end. To use them again you have to pair again.</value>
+  </data>
+  <data name="Peers_ForgetConfirm" xml:space="preserve">
+    <value>Forget</value>
+  </data>
+  <data name="PeerScreen_Title" xml:space="preserve">
+    <value>Screen of {0}</value>
+  </data>
+  <data name="PeerScreen_Monitor.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Screen that is shown</value>
+  </data>
+  <data name="PeerScreen_MonitorName" xml:space="preserve">
+    <value>Screen {0}, {1} × {2}</value>
+  </data>
+  <data name="PeerScreen_Sound.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Play its sound here</value>
+  </data>
+  <data name="PeerScreen_Sound.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Play its sound here</value>
+  </data>
+  <data name="PeerScreen_Full.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Full screen</value>
+  </data>
+  <data name="PeerScreen_Full.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Full screen</value>
+  </data>
+  <data name="PeerScreen_Leave.Content" xml:space="preserve">
+    <value>Leave full screen</value>
+  </data>
+  <data name="PeerScreen_Again.Content" xml:space="preserve">
+    <value>Connect again</value>
+  </data>
+  <data name="PeerScreen_Waiting" xml:space="preserve">
+    <value>Waiting for the screen</value>
+  </data>
+  <data name="PeerScreen_Locked" xml:space="preserve">
+    <value>That computer is locked. Unlock it there, then connect again.</value>
+  </data>
+  <data name="PeerScreen_NotAllowed" xml:space="preserve">
+    <value>That computer does not show its screen. Turn on “It may open my screen” on its Computers page.</value>
+  </data>
+  <data name="PeerScreen_Failed" xml:space="preserve">
+    <value>The screen did not come. Check that the computer is on and connected.</value>
+  </data>
+  <data name="PeerScreen_Stopped" xml:space="preserve">
+    <value>The screen is no longer shown</value>
+  </data>
+  <data name="PeerScreen_KeysHere" xml:space="preserve">
+    <value>Click the screen to give it the keyboard</value>
+  </data>
+  <data name="PeerScreen_KeysThere" xml:space="preserve">
+    <value>The keyboard is there. Ctrl+Alt+Esc brings it back.</value>
+  </data>
+  <data name="PeerScreen_OnlyWatch" xml:space="preserve">
+    <value>Only watching: use from here is off there</value>
   </data>
 </root>
