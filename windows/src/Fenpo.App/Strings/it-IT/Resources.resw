@@ -349,7 +349,7 @@
     <value>Appare qui quando il telefono è connesso.</value>
   </data>
   <data name="Control_ScreenHeader.Text" xml:space="preserve">
-    <value>Lo schermo del PC</value>
+    <value>Controllo remoto</value>
   </data>
   <data name="Control_Screen.Text" xml:space="preserve">
     <value>Mostra il mio schermo sul telefono</value>
@@ -3759,5 +3759,17 @@ Lo schermo potrebbe diventare nero per un attimo. Puoi rimuovere il driver in qu
   </data>
   <data name="PeerScreen_OnlyWatch" xml:space="preserve">
     <value>Solo visione: lì l’uso da qui è disattivato</value>
+  </data>
+  <data name="ScreenAsk_Title" xml:space="preserve">
+    <value>{0} vuole usare questo PC a distanza</value>
+  </data>
+  <data name="ScreenAsk_Text" xml:space="preserve">
+    <value>Vede lo schermo e lo usa al tocco. Se lo consenti, non verrà più chiesto; puoi disattivarlo nella pagina Controllo.</value>
+  </data>
+  <data name="ScreenAsk_Allow" xml:space="preserve">
+    <value>Consenti</value>
+  </data>
+  <data name="ScreenAsk_Deny" xml:space="preserve">
+    <value>Non ora</value>
   </data>
 </root>

@@ -88,6 +88,11 @@ public sealed record PcIdentity(string DeviceId, string DeviceName, string AppVe
     public bool ScreenAllowed { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether a phone may ask the user to allow the screen (CAPABILITY_PC_SCREEN_ASK).
+    /// </summary>
+    public bool ScreenAskable { get; set; }
+
+    /// <summary>
     /// Gets or sets a value indicating whether the phone may be a game controller here (CAPABILITY_PAD).
     /// </summary>
     public bool PadAllowed { get; set; }
@@ -125,6 +130,11 @@ public static class PcHello
             {
                 hello.Capabilities.Add(Capability.ExtraScreen);
             }
+        }
+
+        if (identity.ScreenAskable)
+        {
+            hello.Capabilities.Add(Capability.PcScreenAsk);
         }
 
         if (identity.PadAllowed)

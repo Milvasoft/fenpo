@@ -14,7 +14,7 @@ namespace Fenpo.App.Services;
 /// laser pointer is a dot over the primary screen, and keep-awake holds the screen on until the phone lets go or
 /// leaves.
 /// </summary>
-public sealed partial class PcInputService(PhoneChannel channel, ISettingsStore settings, PcScreenService screen, ILogger<PcInputService> logger) : IHostedService
+public sealed partial class PcInputService(PhoneChannel channel, ISettingsStore settings, PcScreenService screen, ScreenPermission permission, ILogger<PcInputService> logger) : IHostedService
 {
     private const ushort _shift = 0x10;
     private const ushort _control = 0x11;
@@ -28,6 +28,7 @@ public sealed partial class PcInputService(PhoneChannel channel, ISettingsStore 
     private readonly PhoneChannel _channel = channel;
     private readonly ISettingsStore _settings = settings;
     private readonly PcScreenService _screen = screen;
+    private readonly ScreenPermission _permission = permission;
     private readonly ILogger<PcInputService> _logger = logger;
     private readonly Lock _lock = new();
     private DispatcherQueue? _dispatcher;
@@ -119,6 +120,12 @@ public sealed partial class PcInputService(PhoneChannel channel, ISettingsStore 
     {
         // Off by default: a phone may only drive the keyboard and mouse once the user allowed it (FNP-WIN-05).
         if (!_settings.Current.PcInputEnabled)
+        {
+            return;
+        }
+
+        // The phone asks to see the screen: only the PC's own user may press Allow.
+        if (_permission.IsAsking)
         {
             return;
         }

@@ -349,7 +349,7 @@
     <value>S’affiche ici dès que le téléphone est connecté.</value>
   </data>
   <data name="Control_ScreenHeader.Text" xml:space="preserve">
-    <value>L’écran du PC</value>
+    <value>Contrôle à distance</value>
   </data>
   <data name="Control_Screen.Text" xml:space="preserve">
     <value>Laisser le téléphone voir mon écran</value>
@@ -3759,5 +3759,17 @@ L’écran peut devenir noir un instant. Vous pouvez supprimer le pilote sur cet
   </data>
   <data name="PeerScreen_OnlyWatch" xml:space="preserve">
     <value>Affichage seul : l’utilisation y est désactivée</value>
+  </data>
+  <data name="ScreenAsk_Title" xml:space="preserve">
+    <value>{0} veut utiliser ce PC à distance</value>
+  </data>
+  <data name="ScreenAsk_Text" xml:space="preserve">
+    <value>Il voit l’écran et le commande au toucher. Si vous l’autorisez, la question ne sera plus posée ; vous pouvez le désactiver sur la page Contrôle.</value>
+  </data>
+  <data name="ScreenAsk_Allow" xml:space="preserve">
+    <value>Autoriser</value>
+  </data>
+  <data name="ScreenAsk_Deny" xml:space="preserve">
+    <value>Pas maintenant</value>
   </data>
 </root>

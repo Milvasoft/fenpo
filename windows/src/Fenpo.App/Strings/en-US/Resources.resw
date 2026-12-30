@@ -349,7 +349,7 @@
     <value>Shown here once the phone is connected.</value>
   </data>
   <data name="Control_ScreenHeader.Text" xml:space="preserve">
-    <value>The PC's screen</value>
+    <value>Remote control</value>
   </data>
   <data name="Control_Screen.Text" xml:space="preserve">
     <value>Let the phone look at my screen</value>
@@ -3759,5 +3759,17 @@ The screen may go black for a moment. You can remove the driver on this page.</v
   </data>
   <data name="PeerScreen_OnlyWatch" xml:space="preserve">
     <value>Only watching: use from here is off there</value>
+  </data>
+  <data name="ScreenAsk_Title" xml:space="preserve">
+    <value>{0} wants to use this PC remotely</value>
+  </data>
+  <data name="ScreenAsk_Text" xml:space="preserve">
+    <value>It sees the screen and uses it by touch. If you allow it, you won’t be asked again; you can turn it off on the Control page.</value>
+  </data>
+  <data name="ScreenAsk_Allow" xml:space="preserve">
+    <value>Allow</value>
+  </data>
+  <data name="ScreenAsk_Deny" xml:space="preserve">
+    <value>Not now</value>
   </data>
 </root>

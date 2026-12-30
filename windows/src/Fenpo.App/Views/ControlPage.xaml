@@ -15,6 +15,51 @@
             </StackPanel>
 
             <StackPanel>
+                <TextBlock x:Uid="Control_ScreenHeader" Style="{StaticResource FenpoSectionHeaderStyle}" />
+                <Border Style="{StaticResource FenpoCardStyle}">
+                    <StackPanel>
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xE7F4;" Tone="Plum" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Control_Screen" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Uid="Control_ScreenHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.ScreenAllowed, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Control_ScreenToggle" />
+                        </Grid>
+                        <Border Style="{StaticResource FenpoNoticeStyle}" Margin="16,0,16,14" Visibility="{x:Bind ViewModel.IsWatched, Mode=OneWay}">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{x:Bind ViewModel.Watching, Mode=OneWay}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{ThemeResource FenpoTextBrush}" AutomationProperties.LiveSetting="Polite" />
+                                <Button Grid.Column="1" x:Uid="Control_StopWatching" Command="{x:Bind ViewModel.StopWatchingCommand}" />
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xE7FB;" Tone="Sky" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Control_OwnScreen" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.OwnScreenHint, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                            </StackPanel>
+                            <Button Grid.Column="2" VerticalAlignment="Center" Content="{x:Bind ViewModel.OwnScreenAction, Mode=OneWay}" IsEnabled="{x:Bind helpers:BindHelpers.Not(ViewModel.SettingUp), Mode=OneWay}" Click="OnOwnScreenClick" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <StackPanel>
                 <TextBlock x:Uid="Control_SoundHeader" Style="{StaticResource FenpoSectionHeaderStyle}" />
                 <Border Style="{StaticResource FenpoCardStyle}">
                     <StackPanel>
@@ -77,51 +122,6 @@
                             <HyperlinkButton x:Uid="Control_GetCable" NavigateUri="https://vb-audio.com/Cable/" />
                             <Button x:Uid="Control_LookForCable" Command="{x:Bind ViewModel.LookForCableCommand}" />
                         </StackPanel>
-                    </StackPanel>
-                </Border>
-            </StackPanel>
-
-            <StackPanel>
-                <TextBlock x:Uid="Control_ScreenHeader" Style="{StaticResource FenpoSectionHeaderStyle}" />
-                <Border Style="{StaticResource FenpoCardStyle}">
-                    <StackPanel>
-                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <controls:IconTile Glyph="&#xE7F4;" Tone="Plum" />
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock x:Uid="Control_Screen" Style="{StaticResource FenpoRowLabelStyle}" />
-                                <TextBlock x:Uid="Control_ScreenHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
-                            </StackPanel>
-                            <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.ScreenAllowed, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Control_ScreenToggle" />
-                        </Grid>
-                        <Border Style="{StaticResource FenpoNoticeStyle}" Margin="16,0,16,14" Visibility="{x:Bind ViewModel.IsWatched, Mode=OneWay}">
-                            <Grid ColumnSpacing="12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{x:Bind ViewModel.Watching, Mode=OneWay}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{ThemeResource FenpoTextBrush}" AutomationProperties.LiveSetting="Polite" />
-                                <Button Grid.Column="1" x:Uid="Control_StopWatching" Command="{x:Bind ViewModel.StopWatchingCommand}" />
-                            </Grid>
-                        </Border>
-                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
-                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <controls:IconTile Glyph="&#xE7FB;" Tone="Sky" />
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock x:Uid="Control_OwnScreen" Style="{StaticResource FenpoRowLabelStyle}" />
-                                <TextBlock Text="{x:Bind ViewModel.OwnScreenHint, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-                            </StackPanel>
-                            <Button Grid.Column="2" VerticalAlignment="Center" Content="{x:Bind ViewModel.OwnScreenAction, Mode=OneWay}" IsEnabled="{x:Bind helpers:BindHelpers.Not(ViewModel.SettingUp), Mode=OneWay}" Click="OnOwnScreenClick" />
-                        </Grid>
                     </StackPanel>
                 </Border>
             </StackPanel>

@@ -141,6 +141,7 @@ public partial class App : Application
                 .AddHostedService(sp => sp.GetRequiredService<ScreenMirrorService>())
                 .AddSingleton<SoundService>()
                 .AddHostedService(sp => sp.GetRequiredService<SoundService>())
+                .AddSingleton<ScreenPermission>()
                 .AddSingleton<PcScreenService>()
                 .AddHostedService(sp => sp.GetRequiredService<PcScreenService>())
                 .AddHostedService<PcLoadService>()

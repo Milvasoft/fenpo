@@ -349,7 +349,7 @@
     <value>Aparecerá aquí cuando el teléfono esté conectado.</value>
   </data>
   <data name="Control_ScreenHeader.Text" xml:space="preserve">
-    <value>La pantalla del PC</value>
+    <value>Control remoto</value>
   </data>
   <data name="Control_Screen.Text" xml:space="preserve">
     <value>Permitir que el teléfono vea mi pantalla</value>
@@ -3759,5 +3759,17 @@ La pantalla puede quedarse en negro un momento. Puedes quitar el controlador en 
   </data>
   <data name="PeerScreen_OnlyWatch" xml:space="preserve">
     <value>Solo ver: allí está desactivado el uso desde aquí</value>
+  </data>
+  <data name="ScreenAsk_Title" xml:space="preserve">
+    <value>{0} quiere usar este PC a distancia</value>
+  </data>
+  <data name="ScreenAsk_Text" xml:space="preserve">
+    <value>Ve la pantalla y la maneja al tocarla. Si lo permites, no se volverá a preguntar; puedes desactivarlo en la página Control.</value>
+  </data>
+  <data name="ScreenAsk_Allow" xml:space="preserve">
+    <value>Permitir</value>
+  </data>
+  <data name="ScreenAsk_Deny" xml:space="preserve">
+    <value>Ahora no</value>
   </data>
 </root>
