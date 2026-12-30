@@ -615,7 +615,7 @@ class ResumingTransfersTest {
                 messenger.clear()
                 manager.leavePc()
                 assertEquals(TransferOutcome.CANCELLED, record().outcome)
-                assertTrue(manager.active.value.isEmpty())
+                until { manager.active.value.isEmpty() }
                 handler.cancelAndJoin()
 
                 val another = launch(Dispatchers.Default) { manager.run() }

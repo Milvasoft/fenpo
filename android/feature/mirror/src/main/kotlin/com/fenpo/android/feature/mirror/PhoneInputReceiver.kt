@@ -16,6 +16,7 @@ import com.fenpo.protocol.v1.PhoneInputStart
 import com.fenpo.protocol.v1.PhoneInputState
 import com.fenpo.protocol.v1.ScreenGlobalAction
 import dagger.Binds
+import dagger.Lazy
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -44,7 +45,8 @@ class PhoneInputReceiver
     constructor(
         @param:ApplicationContext private val context: Context,
         private val messenger: PcMessenger,
-        private val connection: PcConnection,
+        // It is built with all features, this one among them.
+        private val connection: Lazy<PcConnection>,
         private val control: PhoneControl,
     ) : PcFeature {
         private class Visit(
@@ -65,7 +67,7 @@ class PhoneInputReceiver
                         launch {
                             control.available.drop(1).collect { on ->
                                 if (!on) end("Accessibility service off")
-                                connection.offerChanged()
+                                connection.get().offerChanged()
                             }
                         }
                         launch { messenger.wifi.collect { if (!it) end(null) } }

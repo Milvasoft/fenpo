@@ -109,6 +109,19 @@ class ConnectionStarter
         /** See [PcConnection.leave]; takes a second at most. */
         internal suspend fun leave() = connection.get().leave()
 
+        /** A PC came near or went away. Another paired one than the one in use changes nothing. */
+        internal fun onPresence(
+            event: ConnectionEvent,
+            associationId: Int,
+            address: String?,
+        ) {
+            scope.launch {
+                val inUse = pairedPcRepository.pairedPc.first()?.id
+                val others = pairedPcRepository.pcs.first().filter { it.id != inUse }
+                if (!isUsed(others, associationId, address)) onEvent(event)
+            }
+        }
+
         /** An association is gone; only the paired PC's own one matters, not an outdated one Fenpo dropped. */
         internal fun associationRemoved(associationId: Int) {
             scope.launch {

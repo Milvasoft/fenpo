@@ -21,11 +21,11 @@ class FenpoCompanionService : CompanionDeviceService() {
         Log.i(TAG, "Presence event ${event.event} for association ${event.associationId}")
         when (event.event) {
             DevicePresenceEvent.EVENT_BLE_APPEARED, DevicePresenceEvent.EVENT_BT_CONNECTED -> {
-                onPresence(ConnectionEvent.PC_APPEARED)
+                onPresence(ConnectionEvent.PC_APPEARED, event.associationId)
             }
 
             DevicePresenceEvent.EVENT_BLE_DISAPPEARED -> {
-                onPresence(ConnectionEvent.PC_DISAPPEARED)
+                onPresence(ConnectionEvent.PC_DISAPPEARED, event.associationId)
             }
 
             DevicePresenceEvent.EVENT_ASSOCIATION_REMOVED -> {
@@ -39,32 +39,34 @@ class FenpoCompanionService : CompanionDeviceService() {
     @Deprecated("Replaced by onDevicePresenceEvent on Android 16")
     override fun onDeviceAppeared(associationInfo: AssociationInfo) {
         Log.i(TAG, "PC appeared: association ${associationInfo.id}")
-        onPresence(ConnectionEvent.PC_APPEARED)
+        onPresence(ConnectionEvent.PC_APPEARED, associationInfo.id, associationInfo.deviceMacAddress?.toString())
     }
 
     @RequiresApi(ANDROID_13)
     @Deprecated("Replaced by onDevicePresenceEvent on Android 16")
     override fun onDeviceDisappeared(associationInfo: AssociationInfo) {
         Log.i(TAG, "PC disappeared: association ${associationInfo.id}")
-        onPresence(ConnectionEvent.PC_DISAPPEARED)
+        onPresence(ConnectionEvent.PC_DISAPPEARED, associationInfo.id, associationInfo.deviceMacAddress?.toString())
     }
 
     // Android 12.
     @Deprecated("Replaced by the AssociationInfo overload on Android 13")
     override fun onDeviceAppeared(address: String) {
         Log.i(TAG, "PC appeared at $address")
-        onPresence(ConnectionEvent.PC_APPEARED)
+        onPresence(ConnectionEvent.PC_APPEARED, address = address)
     }
 
     @Deprecated("Replaced by the AssociationInfo overload on Android 13")
     override fun onDeviceDisappeared(address: String) {
         Log.i(TAG, "PC disappeared at $address")
-        onPresence(ConnectionEvent.PC_DISAPPEARED)
+        onPresence(ConnectionEvent.PC_DISAPPEARED, address = address)
     }
 
-    private fun onPresence(event: ConnectionEvent) {
-        connectionStarter(this).onEvent(event)
-    }
+    private fun onPresence(
+        event: ConnectionEvent,
+        associationId: Int = 0,
+        address: String? = null,
+    ) = connectionStarter(this).onPresence(event, associationId, address)
 
     private companion object {
         const val TAG = "FenpoPresence"
