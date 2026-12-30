@@ -21,6 +21,8 @@ struct PCView: View {
                             versionNotice(pcName: pc.name)
                                 .fenpoAppear(1)
 
+                            remoteScreen
+
                             if let media = model.snapshot.pcMedia, FeatureAccess.isAvailable(.pcMedia) {
                                 SectionCaption(title: "pc.section.nowPlaying")
                                     .fenpoAppear(1)
@@ -197,41 +199,62 @@ struct PCView: View {
 }
 
 extension PCView {
+    /// The PC's screen, near the top and always there: when the PC does not allow it, the screen behind it
+    /// asks the PC's user or says what to do.
+    @ViewBuilder
+    private var remoteScreen: some View {
+        CardRows {
+            Button {
+                model.openPCScreen()
+            } label: {
+                LinkRow(icon: .symbol("display"), color: .bloom, title: "pcScreen.title")
+            }
+            .buttonStyle(.fenpoRow)
+            if model.snapshot.offered.contains(.extraScreen) {
+                Button {
+                    model.openPCScreen(asExtra: true)
+                } label: {
+                    LinkRow(icon: .symbol("display.2"), color: .leaf, title: "pcScreen.extra.title")
+                }
+                .buttonStyle(.fenpoRow)
+            }
+        }
+        .padding(.top, 12)
+        .fenpoAppear(1)
+        Text(remoteScreenHint)
+            .font(.footnote)
+            .foregroundStyle(.textSecondary)
+            .padding(.horizontal, 16)
+            .padding(.top, 6)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fenpoAppear(1)
+    }
+
+    private var remoteScreenHint: LocalizedStringKey {
+        switch model.snapshot.pcScreen {
+        case .ready: "pcScreen.hint.ready"
+        case .ask: "pcScreen.hint.ask"
+        case .off: "pcScreen.hint.off"
+        case .noWiFi: "pcScreen.hint.noWiFi"
+        }
+    }
+
     /// What comes from the PC to this iPhone, while the PC offers it.
     @ViewBuilder
     private var pcOnPhone: some View {
         let hasSound = model.snapshot.offered.contains(.pcSound) || model.pcSoundPhase != .off
-        let hasScreen = model.snapshot.offered.contains(.pcScreen)
         let hasMic = model.snapshot.offered.contains(.phoneMic) || model.phoneMic.phase != .off
-        if hasSound || hasScreen || hasMic {
+        if hasSound || hasMic {
             SectionCaption(title: "pc.section.onPhone")
                 .fenpoAppear(2)
-            CardRows {
-                if hasScreen {
-                    Button {
-                        model.openPCScreen()
-                    } label: {
-                        LinkRow(icon: .symbol("display"), color: .bloom, title: "pcScreen.title")
-                    }
-                    .buttonStyle(.fenpoRow)
-                }
-                if model.snapshot.offered.contains(.extraScreen) {
-                    Button {
-                        model.openPCScreen(asExtra: true)
-                    } label: {
-                        LinkRow(icon: .symbol("display.2"), color: .leaf, title: "pcScreen.extra.title")
-                    }
-                    .buttonStyle(.fenpoRow)
-                }
-                if hasSound {
+            if hasSound {
+                CardRows {
                     ToggleRow(icon: .symbol("headphones"), color: .dusk, title: "pcSound.title", isOn: Binding(
                         get: { model.pcSoundPhase != .off },
                         set: { model.setPCSound($0) }
                     ))
                 }
-            }
-            .fenpoAppear(2)
-            if hasSound {
+                .fenpoAppear(2)
                 Text("pcSound.hint")
                     .font(.footnote)
                     .foregroundStyle(.textSecondary)
@@ -242,7 +265,7 @@ extension PCView {
             }
             if hasMic {
                 PhoneMicCard()
-                    .padding(.top, 12)
+                    .padding(.top, hasSound ? 12 : 0)
                     .fenpoAppear(2)
             }
         }

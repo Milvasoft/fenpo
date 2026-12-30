@@ -29955,55 +29955,479 @@
         }
       }
     },
+    "pcScreen.hint.ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sieh deinen PC und bediene ihn per Touch."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See your PC and use it by touch."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ve tu PC y manéjalo tocando."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voyez votre PC et commandez-le au toucher."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda il PC e usalo al tocco."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veja o PC e use pelo toque."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Смотрите на ПК и управляйте касаниями."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’ni gör, dokunarak kullan."
+          }
+        }
+      }
+    },
+    "pcScreen.hint.ask": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim ersten Mal fragt dein PC, ob dieses iPhone ihn sehen und bedienen darf."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The first time, your PC asks whether this iPhone may see and use it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La primera vez, tu PC pregunta si este iPhone puede verlo y usarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La première fois, votre PC demande si cet iPhone peut le voir et l’utiliser."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La prima volta il PC chiede se questo iPhone può vederlo e usarlo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na primeira vez, o PC pergunta se este iPhone pode vê-lo e usá-lo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В первый раз ПК спросит, можно ли этому iPhone видеть экран и управлять им."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İlk seferde PC’n, bu iPhone’un ekranı görüp kullanmasına izin verip vermediğini sorar."
+          }
+        }
+      }
+    },
+    "pcScreen.hint.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem PC aus. Öffne es, um zu sehen, wie du es aktivierst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off on your PC. Open it to see how to turn it on."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivado en tu PC. Ábrelo para ver cómo activarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivé sur votre PC. Ouvrez pour savoir comment l’activer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattivato sul PC. Aprilo per vedere come attivarlo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativado no PC. Abra para ver como ativar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отключено на ПК. Откройте, чтобы узнать, как включить."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’nde kapalı. Nasıl açılacağını görmek için dokun."
+          }
+        }
+      }
+    },
+    "pcScreen.hint.noWiFi": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funktioniert, wenn dein PC über WLAN verbunden ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Works while your PC is connected over Wi‑Fi."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funciona cuando tu PC está conectado por Wi‑Fi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonctionne quand votre PC est connecté en Wi‑Fi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funziona quando il PC è connesso tramite Wi‑Fi."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funciona quando o PC está conectado por Wi‑Fi."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Работает, когда ПК подключён по Wi‑Fi."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’ne Wi‑Fi’den bağlıyken çalışır."
+          }
+        }
+      }
+    },
+    "pcScreen.asking.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drücke am PC auf „Erlauben“"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press “Allow” at your PC"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulsa «Permitir» en tu PC"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez sur « Autoriser » sur votre PC"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premi «Consenti» sul PC"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clique em “Permitir” no PC"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажмите «Разрешить» на ПК"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC’nde “İzin ver”e bas"
+          }
+        }
+      }
+    },
+    "pcScreen.asking.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo fragt dort, ob dieses iPhone den Bildschirm sehen und bedienen darf."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo asks there whether this iPhone may see and use its screen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo pregunta allí si este iPhone puede ver y usar la pantalla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo y demande si cet iPhone peut voir et utiliser l’écran."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo chiede lì se questo iPhone può vedere e usare lo schermo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Fenpo pergunta lá se este iPhone pode ver e usar a tela."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo спрашивает там, можно ли этому iPhone видеть экран и управлять им."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenpo orada, bu iPhone’un ekranı görüp kullanmasına izin veriyor musun diye soruyor."
+          }
+        }
+      }
+    },
+    "pcScreen.notOffered.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fernsteuerung ist auf dem PC aus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remote control is off on your PC"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El control remoto está desactivado en tu PC"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le contrôle à distance est désactivé sur votre PC"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il controllo remoto è disattivato sul PC"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O controle remoto está desativado no PC"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалённое управление на ПК отключено"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzaktan kontrol PC’nde kapalı"
+          }
+        }
+      }
+    },
+    "pcScreen.notOffered.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne in Fenpo auf dem PC „Steuerung“ und aktiviere „Handy darf meinen Bildschirm sehen“. Findest du es nicht, aktualisiere Fenpo auf dem PC."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Fenpo on your PC, open Control and turn on “Let the phone look at my screen”. If you can’t find it, update Fenpo on the PC."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En Fenpo en tu PC, abre Control y activa «Permitir que el teléfono vea mi pantalla». Si no lo encuentras, actualiza Fenpo en el PC."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans Fenpo sur le PC, ouvrez Contrôle et activez « Laisser le téléphone voir mon écran ». Si vous ne le trouvez pas, mettez Fenpo à jour sur le PC."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Fenpo sul PC, apri Controllo e attiva «Mostra il mio schermo sul telefono». Se non lo trovi, aggiorna Fenpo sul PC."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Fenpo do PC, abra Controle e ative “Permitir que o celular veja minha tela”. Se não encontrar, atualize o Fenpo no PC."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В Fenpo на ПК откройте «Управление» и включите «Разрешить смотреть мой экран с телефона». Если не нашли, обновите Fenpo на ПК."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarındaki Fenpo’da Kontrol’ü aç ve “Telefondan ekranıma bakılabilsin”i aç. Bulamıyorsan PC’deki Fenpo’yu güncelle."
+          }
+        }
+      }
+    },
     "pcScreen.title": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "PC-Bildschirm"
+            "value": "Fernsteuerung"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "PC’s screen"
+            "value": "Remote control"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pantalla del PC"
+            "value": "Control remoto"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Écran du PC"
+            "value": "Contrôle à distance"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schermo del PC"
+            "value": "Controllo remoto"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tela do PC"
+            "value": "Controle remoto"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Экран ПК"
+            "value": "Удалённое управление"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PC’nin ekranı"
+            "value": "Uzaktan kontrol"
           }
         }
       }

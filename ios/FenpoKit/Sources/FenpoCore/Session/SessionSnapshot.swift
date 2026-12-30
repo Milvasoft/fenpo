@@ -60,6 +60,9 @@ public struct SessionSnapshot: Equatable, Sendable {
     /// What the connected PC offers of the features that show only then.
     public var offered: Set<Feature>
 
+    /// Whether the PC's screen can be opened here; the way there always shows.
+    public var pcScreen: PCScreenAccess
+
     /// Changing to another PC would stop a transfer the user started; a paused one from the PC waits there.
     public var stopsTransfersOnChange: Bool {
         activeTransfers.contains { !$0.isBackup && !($0.isPaused && $0.direction == .fromPC) }
@@ -85,6 +88,7 @@ public struct SessionSnapshot: Equatable, Sendable {
         versionGap: VersionGap? = nil,
         canWakePC: Bool = false,
         offered: Set<Feature> = [],
+        pcScreen: PCScreenAccess = .noWiFi,
         pcs: [PairedPC]? = nil
     ) {
         self.pc = pc
@@ -106,6 +110,7 @@ public struct SessionSnapshot: Equatable, Sendable {
         self.versionGap = versionGap
         self.canWakePC = canWakePC
         self.offered = offered
+        self.pcScreen = pcScreen
     }
 
     /// State before any pairing.

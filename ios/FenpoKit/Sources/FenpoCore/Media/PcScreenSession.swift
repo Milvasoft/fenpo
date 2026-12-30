@@ -75,6 +75,9 @@ public struct ExtraScreenSize: Equatable, Sendable {
 public struct PcScreenSession: Equatable, Sendable {
     /// Why there is no picture.
     public enum End: Equatable, Sendable, CaseIterable {
+        /// It is switched off on the PC, or its Fenpo is too old to ask its user.
+        case notOffered
+
         /// The PC's user has not allowed it.
         case notAllowed
 
@@ -104,6 +107,9 @@ public struct PcScreenSession: Equatable, Sendable {
 
         /// The PC was asked and has not answered.
         case asking
+
+        /// The PC asks its user whether this phone may.
+        case waitingForUser
 
         /// The PC is ready; the media connection is being opened.
         case opening
@@ -151,6 +157,9 @@ public struct PcScreenSession: Equatable, Sendable {
     /// The PC said that what it sends is the added screen.
     private var sendsExtra = false
 
+    /// The PC shows its screen or can ask its user; without that a start would get no answer.
+    public var isOffered = true
+
     /// Fenpo is in the background, where iOS shows nothing.
     private var isAway = false
 
@@ -159,7 +168,7 @@ public struct PcScreenSession: Equatable, Sendable {
     }
 
     private var isRunning: Bool {
-        phase == .asking || phase == .opening || phase == .showing
+        phase == .asking || phase == .waitingForUser || phase == .opening || phase == .showing
     }
 
     /// The phone is a screen of its own: as the PC says, and before it answered as the user wants.
@@ -179,6 +188,10 @@ public struct PcScreenSession: Equatable, Sendable {
         }
         guard isConnected else {
             phase = .ended(.notConnected)
+            return []
+        }
+        guard isOffered else {
+            phase = .ended(.notOffered)
             return []
         }
         phase = .asking
@@ -259,6 +272,11 @@ public struct PcScreenSession: Equatable, Sendable {
             streamID = status.streamID
             phase = .opening
             return isReplacing ? [.close, .open(status.streamID)] : [.open(status.streamID)]
+        case .asking:
+            if phase == .asking {
+                phase = .waitingForUser
+            }
+            return []
         case .locked:
             return finish(.locked)
         case .notAllowed:
@@ -297,9 +315,13 @@ public struct PcScreenSession: Equatable, Sendable {
         return isFault ? [.close, .stop] : [.close]
     }
 
-    /// The PC did not answer in time.
+    /// The PC did not answer in time, or its user did not.
     public mutating func unanswered() -> [Action] {
-        phase == .asking ? finish(.noAnswer) + [.stop] : []
+        switch phase {
+        case .asking: finish(.noAnswer) + [.stop]
+        case .waitingForUser: finish(.notAllowed) + [.stop]
+        default: []
+        }
     }
 
     /// The connection to the PC closed.
