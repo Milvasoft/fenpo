@@ -7,8 +7,11 @@
     xmlns:vm="using:Fenpo.App.ViewModels">
 
     <ScrollViewer>
-        <StackPanel Padding="32,28">
-            <TextBlock x:Uid="ClipboardTitle" Style="{StaticResource FenpoPageTitleStyle}" />
+        <StackPanel Style="{StaticResource FenpoPageStyle}">
+            <StackPanel>
+                <TextBlock x:Uid="ClipboardTitle" Style="{StaticResource FenpoPageTitleStyle}" />
+                <TextBlock x:Uid="ClipboardLead" Style="{StaticResource FenpoPageLeadStyle}" />
+            </StackPanel>
             <controls:NeedsAppBanner x:Uid="Clipboard_NeedsApp" Visibility="{x:Bind ViewModel.NeedsApp, Mode=OneWay}" />
 
             <!-- Design "Pano": sharing switch and what was copied on either side. -->
@@ -20,7 +23,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE71B;" Style="{StaticResource FenpoRowIconStyle}" />
+                        <controls:IconTile Glyph="&#xE71B;" Tone="Plum" />
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <TextBlock x:Uid="Clipboard_Share" Style="{StaticResource FenpoRowLabelStyle}" />
                             <TextBlock x:Uid="Clipboard_ShareHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
@@ -32,7 +35,7 @@
                 <Border Style="{StaticResource FenpoCardStyle}">
                     <StackPanel Padding="16,14">
                         <TextBlock x:Uid="Clipboard_History" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />
-                        <TextBlock x:Uid="Clipboard_Empty" Style="{StaticResource FenpoCaptionTextStyle}" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="{x:Bind Clipboard.IsEmpty, Mode=OneWay}" />
+                        <controls:EmptyNote x:Uid="Clipboard_EmptyNote" Glyph="&#xF0E3;" Margin="8,16,8,20" Visibility="{x:Bind Clipboard.IsEmpty, Mode=OneWay}" />
                         <ItemsControl ItemsSource="{x:Bind Clipboard.Items}" Margin="0,4,0,0" IsTabStop="False">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ClipboardRowViewModel">

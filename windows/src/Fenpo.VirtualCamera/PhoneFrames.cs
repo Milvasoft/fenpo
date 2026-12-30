@@ -13,9 +13,9 @@ public sealed unsafe partial class PhoneFrames : IDisposable
 {
     private static readonly TimeSpan _stale = TimeSpan.FromSeconds(2);
 
-    private readonly int _width;
-    private readonly int _height;
-    private readonly byte[] _latest;
+    private int _width;
+    private int _height;
+    private byte[] _latest;
     private readonly byte[] _packet = new byte[CameraRing.MaxFrame];
     private readonly H264Decoder _decoder;
     private readonly H264Decoder.PictureHandler _onPicture;
@@ -37,6 +37,29 @@ public sealed unsafe partial class PhoneFrames : IDisposable
         _latest = Placeholder(width, height);
         _decoder = new H264Decoder((uint)width, (uint)height, 0, useGpu: true, ComServer.Log);
         _onPicture = OnPicture;
+    }
+
+    /// <summary>
+    /// Gets the bytes of a frame.
+    /// </summary>
+    public int Length => _latest.Length;
+
+    /// <summary>
+    /// Changes the camera's size.
+    /// </summary>
+    /// <param name="width">The camera's width.</param>
+    /// <param name="height">The camera's height.</param>
+    public void Resize(int width, int height)
+    {
+        if (width == _width && height == _height)
+        {
+            return;
+        }
+
+        _width = width;
+        _height = height;
+        _latest = Placeholder(width, height);
+        _hasPicture = false;
     }
 
     /// <summary>
@@ -204,13 +227,26 @@ public sealed unsafe partial class PhoneFrames : IDisposable
         _hasPicture = true;
     }
 
-    // Decoded NV12 (decoder's size and stride) into the camera's frame, centred: a larger picture is cropped, a
-    // smaller one gets dark borders. The decoder's padding lines (1088 for 1080) are at the bottom and left out.
+    // Decoded NV12 (decoder's size and stride) into the camera's frame. A picture of the same shape is scaled; any other
+    // is centred: a larger one cropped, a smaller one with dark borders. The decoder's padding lines (1088 for 1080) are at
+    // the bottom and left out.
     private void Copy(byte* luma, byte* chroma, int stride, int decodedWidth, int decodedHeight)
     {
-        if (decodedHeight > _height && decodedHeight - _height < 16)
+        decodedHeight = decodedHeight switch
         {
-            decodedHeight = _height;
+            1088 => 1080,
+            _ when decodedHeight > _height && decodedHeight - _height < 16 => _height,
+            _ => decodedHeight,
+        };
+
+        if (decodedWidth != _width && Nv12Scale.SameShape(decodedWidth, decodedHeight, _width, _height))
+        {
+            fixed (byte* frame = _latest)
+            {
+                Nv12Scale.Copy(luma, chroma, stride, decodedWidth & ~1, decodedHeight & ~1, frame, _width, _height);
+            }
+
+            return;
         }
 
         var copyWidth = Math.Min(_width, decodedWidth) & ~1;

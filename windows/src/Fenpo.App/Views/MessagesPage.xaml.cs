@@ -1,3 +1,4 @@
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.App.ViewModels;
 using Microsoft.UI.Xaml;
@@ -20,7 +21,7 @@ public sealed partial class MessagesPage : Page
     {
         ViewModel = App.GetService<MessagesViewModel>();
         InitializeComponent();
-        ViewModel.Bubbles.CollectionChanged += (sender, e) => DispatcherQueue.TryEnqueue(() => ThreadScroller.ChangeView(null, ThreadScroller.ScrollableHeight, null, disableAnimation: true));
+        ViewModel.Bubbles.CollectionChanged += (sender, e) => DispatcherQueue.Post(() => ThreadScroller.ChangeView(null, ThreadScroller.ScrollableHeight, null, disableAnimation: true));
     }
 
     /// <summary>
@@ -33,6 +34,32 @@ public sealed partial class MessagesPage : Page
     {
         base.OnNavigatedFrom(e);
         ViewModel.Dispose();
+        (ChatsHost.Content as ChatsView)?.ViewModel.Dispose();
+    }
+
+    /// <summary>
+    /// Shows the messengers' chats instead of the text messages.
+    /// </summary>
+    public void ShowChats() => ChatsTab.IsChecked = true;
+
+    // Called while the page loads too.
+    private void OnSmsChecked(object sender, RoutedEventArgs e) => Show(chats: false);
+
+    private void OnChatsChecked(object sender, RoutedEventArgs e)
+    {
+        ChatsHost.Content ??= new ChatsView();
+        Show(chats: true);
+    }
+
+    private void Show(bool chats)
+    {
+        if (SmsPane is null || ChatsHost is null)
+        {
+            return;
+        }
+
+        SmsPane.Visibility = chats ? Visibility.Collapsed : Visibility.Visible;
+        ChatsHost.Visibility = chats ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void OnDraftKeyDown(object sender, KeyRoutedEventArgs e)
@@ -45,10 +72,26 @@ public sealed partial class MessagesPage : Page
         }
     }
 
-    private async void OnNewClick(object sender, RoutedEventArgs e)
+    /// <summary>
+    /// Opens the conversation with a person, or a new message to them when there is none yet.
+    /// </summary>
+    /// <param name="name">Name as listed.</param>
+    /// <param name="number">Normalized phone number, or empty when it is not known.</param>
+    /// <returns>A task that completes when it is open.</returns>
+    public async Task OpenAsync(string name, string number)
+    {
+        if (!await ViewModel.OpenAsync(name, number) && ViewModel.IsReady && MessagesViewModel.IsDialable(number) && XamlRoot is not null)
+        {
+            await ShowNewAsync(number);
+        }
+    }
+
+    private void OnNewClick(object sender, RoutedEventArgs e) => _ = ShowNewAsync(string.Empty);
+
+    private async Task ShowNewAsync(string to)
     {
         var localization = App.GetService<LocalizationService>();
-        var number = new TextBox { Header = localization.GetString("Messages_NewNumber"), InputScope = new InputScope { Names = { new InputScopeName(InputScopeNameValue.TelephoneNumber) } } };
+        var number = new TextBox { Header = localization.GetString("Messages_NewNumber"), InputScope = new InputScope { Names = { new InputScopeName(InputScopeNameValue.TelephoneNumber) } }, Text = to };
         var text = new TextBox { Header = localization.GetString("Messages_NewText"), TextWrapping = TextWrapping.Wrap, AcceptsReturn = true, MinHeight = 80 };
         var error = new TextBlock { Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["FenpoErrorBrush"], TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
         var dialog = new ContentDialog

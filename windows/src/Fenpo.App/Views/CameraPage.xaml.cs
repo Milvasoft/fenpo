@@ -1,11 +1,13 @@
 using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.App.ViewModels;
+using Fenpo.Core.Settings;
 using Fenpo.Protocol.V1;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Navigation;
 
 namespace Fenpo.App.Views;
@@ -23,6 +25,9 @@ public sealed partial class CameraPage : Page
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private LiveH264Player? _player;
 
+    // Until the first ApplyLiveOptions: the controls report their first values while the page is built.
+    private bool _applying = true;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="CameraPage"/> class.
     /// </summary>
@@ -30,13 +35,6 @@ public sealed partial class CameraPage : Page
     {
         ViewModel = App.GetService<AppFeatureViewModel>();
         InitializeComponent();
-        (ViewModel.LensIndex switch
-        {
-            1 => LensUltraWide,
-            2 => LensFront,
-            _ => LensWide,
-        }).IsChecked = true;
-
         _camera.Changed += OnCameraChanged;
         _camera.StreamOpened += OnStreamOpened;
         _virtualCamera.Changed += OnVirtualCameraChanged;
@@ -73,16 +71,16 @@ public sealed partial class CameraPage : Page
 
     private void OnStopClick(object sender, RoutedEventArgs e) => _ = _camera.StopCameraAsync();
 
-    private void OnCameraChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(ApplyState);
+    private void OnCameraChanged(object? sender, EventArgs e) => _dispatcher.Post(ApplyState);
 
-    private void OnStreamOpened(object? sender, MediaFeed feed) => _dispatcher.TryEnqueue(() =>
+    private void OnStreamOpened(object? sender, MediaFeed feed) => _dispatcher.Post(() =>
     {
         _player?.Dispose();
         _player = new LiveH264Player(feed.Packets, feed.Open.Video?.Width ?? 0, feed.Open.Video?.Height ?? 0, _logger, () => _ = _camera.RequestKeyFrameAsync());
         Preview.Show(_player);
     });
 
-    private void OnVirtualCameraChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(ApplyVirtualCamera);
+    private void OnVirtualCameraChanged(object? sender, EventArgs e) => _dispatcher.Post(ApplyVirtualCamera);
 
     private async void OnInstallCameraClick(object sender, RoutedEventArgs e)
     {
@@ -125,8 +123,51 @@ public sealed partial class CameraPage : Page
             : "VirtualCamera_Installed");
     }
 
+    private void OnZoomChanged(object sender, RangeBaseValueChangedEventArgs e)
+    {
+        ZoomText.Text = $"{e.NewValue.ToString("0.0", System.Globalization.CultureInfo.CurrentUICulture)}×";
+
+        if (!_applying)
+        {
+            _ = _camera.SetZoomAsync(e.NewValue);
+        }
+    }
+
+    private void OnLightToggled(object sender, RoutedEventArgs e)
+    {
+        if (!_applying)
+        {
+            _ = _camera.SetLightAsync(LightSwitch.IsOn);
+        }
+    }
+
+    private void ApplyLiveOptions()
+    {
+        // Also after a change on the phone.
+        (_camera.Lens switch
+        {
+            CameraLens.UltraWide => LensUltraWide,
+            CameraLens.Front => LensFront,
+            _ => LensWide,
+        }).IsChecked = true;
+
+        var streaming = _camera.State == CameraState.Streaming;
+        FourKHint.Text = _localization.GetString(_camera.No4K ? "Camera_4KNone" : streaming && _camera.Video is { Height: >= 2160 } ? "Camera_4KNow" : "Camera_4KHint");
+        var zooms = streaming && _camera.MaxZoom > 1 && _camera.Lens != CameraLens.UltraWide;
+        var light = streaming && _camera.HasLight;
+        LiveOptions.Visibility = zooms || light ? Visibility.Visible : Visibility.Collapsed;
+        ZoomRow.Visibility = zooms ? Visibility.Visible : Visibility.Collapsed;
+        LightRow.Visibility = light ? Visibility.Visible : Visibility.Collapsed;
+        _applying = true;
+        ZoomSlider.Maximum = Math.Max(1.1, _camera.MaxZoom);
+        ZoomSlider.Value = _camera.Zoom;
+        LightSwitch.IsOn = _camera.Light;
+        _applying = false;
+    }
+
     private void ApplyState()
     {
+        ApplyLiveOptions();
         var state = _camera.State;
         var live = state == CameraState.Streaming;
         PreviewState.Visibility = live ? Visibility.Collapsed : Visibility.Visible;

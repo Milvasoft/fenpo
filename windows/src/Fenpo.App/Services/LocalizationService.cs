@@ -1,11 +1,12 @@
 using System.Globalization;
+using System.Runtime.InteropServices;
 using Fenpo.Core.Settings;
 using Microsoft.Windows.ApplicationModel.Resources;
 
 namespace Fenpo.App.Services;
 
 /// <summary>
-/// Language setting (System, Türkçe, English). Resources load at startup, so a change takes effect after a restart;
+/// Language setting (System or one of <see cref="AppLanguages"/>). Resources load at startup, so a change takes effect after a restart;
 /// the settings page offers one.
 /// </summary>
 public sealed class LocalizationService(ISettingsStore settings)
@@ -23,16 +24,7 @@ public sealed class LocalizationService(ISettingsStore settings)
     /// <summary>
     /// Gets the language Windows would pick for the "System language" option, as a display name in that language.
     /// </summary>
-    public static string SystemLanguageName
-    {
-        get
-        {
-            var tag = Windows.System.UserProfile.GlobalizationPreferences.Languages.FirstOrDefault() ?? "en-US";
-            var culture = new CultureInfo(tag);
-            var name = culture.TwoLetterISOLanguageName == "tr" ? "Türkçe" : "English";
-            return name;
-        }
-    }
+    public static string SystemLanguageName => AppLanguages.For(Windows.System.UserProfile.GlobalizationPreferences.Languages).Name;
 
     /// <summary>
     /// Sets the primary language override before any resource is loaded.
@@ -62,8 +54,16 @@ public sealed class LocalizationService(ISettingsStore settings)
     /// <returns>The string, or the key when it is missing.</returns>
     public string GetString(string key)
     {
-        var value = _loader.GetString(key);
-        return string.IsNullOrEmpty(value) ? key : value;
+        try
+        {
+            var value = _loader.GetString(key);
+            return string.IsNullOrEmpty(value) ? key : value;
+        }
+        catch (COMException)
+        {
+            // The loader throws for a key it does not have.
+            return key;
+        }
     }
 
     /// <summary>

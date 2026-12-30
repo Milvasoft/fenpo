@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Fenpo colors from design/desktop/desktop.html. Fenpo's own color appears only on the selection
-     indicator, badges and primary buttons; everything else follows Windows. -->
+<!-- Fenpo colors from design/desktop/desktop.html, with the coloured tiles and the window's soft
+     background of DECISIONS #70. -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -19,8 +19,24 @@
             <SolidColorBrush x:Key="FenpoAccentBrush" Color="#C93A63" />
             <SolidColorBrush x:Key="FenpoOnAccentBrush" Color="#FFFFFF" />
             <SolidColorBrush x:Key="FenpoAccentSoftBrush" Color="#1FE8577E" />
+            <SolidColorBrush x:Key="FenpoAccentTintBrush" Color="#FCEBF0" />
             <SolidColorBrush x:Key="FenpoOkBrush" Color="#2F8F6B" />
             <SolidColorBrush x:Key="FenpoErrorBrush" Color="#D64545" />
+            <!-- The window: a soft change of colour over Mica. -->
+            <LinearGradientBrush x:Key="FenpoWindowBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#C8E3E8FF" Offset="0" />
+                <GradientStop Color="#B8EEEAFB" Offset="0.5" />
+                <GradientStop Color="#C8FCECF2" Offset="1" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="#D9FFFFFF" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#D9FFFFFF" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="#D9FFFFFF" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="#73FFFFFF" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundPressed" Color="#73FFFFFF" />
+            <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+            <CornerRadius x:Key="ControlCornerRadius">8</CornerRadius>
+            <CornerRadius x:Key="OverlayCornerRadius">12</CornerRadius>
             <SolidColorBrush x:Key="FenpoCardBrush" Color="#C7FFFFFF" />
             <SolidColorBrush x:Key="FenpoCardSecondaryBrush" Color="#80FFFFFF" />
             <SolidColorBrush x:Key="FenpoStrokeBrush" Color="#141B1F3B" />
@@ -30,7 +46,6 @@
             <SolidColorBrush x:Key="FenpoTextTertiaryBrush" Color="#8A90AC" />
             <SolidColorBrush x:Key="FenpoFlyoutBrush" Color="#E6F6F7FC" />
             <SolidColorBrush x:Key="FenpoIslandBrush" Color="#0E1022" />
-            <SolidColorBrush x:Key="FenpoSolidBrush" Color="#F3F4FA" />
             <SolidColorBrush x:Key="FenpoBubbleOutBrush" Color="#34A853" />
             <SolidColorBrush x:Key="FenpoOnBubbleOutBrush" Color="#FFFFFF" />
             <SolidColorBrush x:Key="FenpoIslandTextSecondaryBrush" Color="#A3A8C3" />
@@ -38,6 +53,7 @@
             <SolidColorBrush x:Key="FenpoAcceptBrush" Color="#2FB36B" />
             <!-- Design: the island's ringing outline, the answer green at 60 %. -->
             <SolidColorBrush x:Key="FenpoIslandRingBrush" Color="#992FB36B" />
+            <SolidColorBrush x:Key="FenpoIslandButtonBrush" Color="#4A4F66" />
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Dark">
@@ -52,9 +68,25 @@
             <SolidColorBrush x:Key="FenpoAccentBrush" Color="#FF86A6" />
             <SolidColorBrush x:Key="FenpoOnAccentBrush" Color="#1B1F3B" />
             <SolidColorBrush x:Key="FenpoAccentSoftBrush" Color="#24FF86A6" />
+            <SolidColorBrush x:Key="FenpoAccentTintBrush" Color="#4F3B4E" />
             <SolidColorBrush x:Key="FenpoOkBrush" Color="#5CC79A" />
             <SolidColorBrush x:Key="FenpoErrorBrush" Color="#FF8A8A" />
-            <SolidColorBrush x:Key="FenpoCardBrush" Color="#0EFFFFFF" />
+            <!-- The window: a soft change of colour over Mica. -->
+            <LinearGradientBrush x:Key="FenpoWindowBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#C8171A33" Offset="0" />
+                <GradientStop Color="#C0191628" Offset="0.5" />
+                <GradientStop Color="#C82A1626" Offset="1" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="#1FFFFFFF" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#1FFFFFFF" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="#1FFFFFFF" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="#12FFFFFF" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundPressed" Color="#12FFFFFF" />
+            <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+            <CornerRadius x:Key="ControlCornerRadius">8</CornerRadius>
+            <CornerRadius x:Key="OverlayCornerRadius">12</CornerRadius>
+            <SolidColorBrush x:Key="FenpoCardBrush" Color="#12FFFFFF" />
             <SolidColorBrush x:Key="FenpoCardSecondaryBrush" Color="#08FFFFFF" />
             <SolidColorBrush x:Key="FenpoStrokeBrush" Color="#14FFFFFF" />
             <SolidColorBrush x:Key="FenpoHoverBrush" Color="#0FFFFFFF" />
@@ -63,7 +95,6 @@
             <SolidColorBrush x:Key="FenpoTextTertiaryBrush" Color="#7E84A6" />
             <SolidColorBrush x:Key="FenpoFlyoutBrush" Color="#EB24263C" />
             <SolidColorBrush x:Key="FenpoIslandBrush" Color="#0E1022" />
-            <SolidColorBrush x:Key="FenpoSolidBrush" Color="#1F2136" />
             <SolidColorBrush x:Key="FenpoBubbleOutBrush" Color="#34A853" />
             <SolidColorBrush x:Key="FenpoOnBubbleOutBrush" Color="#FFFFFF" />
             <SolidColorBrush x:Key="FenpoIslandTextSecondaryBrush" Color="#A3A8C3" />
@@ -71,8 +102,47 @@
             <SolidColorBrush x:Key="FenpoAcceptBrush" Color="#2FB36B" />
             <!-- Design: the island's ringing outline, the answer green at 60 %. -->
             <SolidColorBrush x:Key="FenpoIslandRingBrush" Color="#992FB36B" />
+            <SolidColorBrush x:Key="FenpoIslandButtonBrush" Color="#4A4F66" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
+
+    <!-- Tiles behind white icons (Controls/IconTile, Assets/Menu). -->
+    <LinearGradientBrush x:Key="FenpoToneBloomBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#F0799A" Offset="0" />
+        <GradientStop Color="#C93A63" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FenpoToneLeafBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#4DB389" Offset="0" />
+        <GradientStop Color="#24795A" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FenpoToneDuskBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#7A80EA" Offset="0" />
+        <GradientStop Color="#4E54C8" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FenpoToneInkBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#666D9C" Offset="0" />
+        <GradientStop Color="#3A4070" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FenpoToneSkyBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#55A8EC" Offset="0" />
+        <GradientStop Color="#2673BE" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FenpoToneAmberBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#F0A548" Offset="0" />
+        <GradientStop Color="#C76C12" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FenpoToneOrangeBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#F28C5A" Offset="0" />
+        <GradientStop Color="#CF5B2A" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FenpoTonePlumBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#B27AE2" Offset="0" />
+        <GradientStop Color="#8445BC" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FenpoToneSlateBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#939AB6" Offset="0" />
+        <GradientStop Color="#646B8E" Offset="1" />
+    </LinearGradientBrush>
 
     <!-- Brand colors that do not change with the theme (logo, avatars). -->
     <Color x:Key="FenpoInk">#1B1F3B</Color>

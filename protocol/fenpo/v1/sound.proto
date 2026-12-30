@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package fenpo.v1;
+
+option csharp_namespace = "Fenpo.Protocol.V1";
+option java_package = "com.fenpo.protocol.v1";
+option java_multiple_files = true;
+
+import "fenpo/v1/screen.proto";
+import "fenpo/v1/video.proto";
+
+// Sound without a picture. The PC's sound on the phone (CAPABILITY_PC_SOUND, the phone's) and the phone's sound on the PC
+// (CAPABILITY_PHONE_SOUND, the phone's, Android only).
+//
+// Either way the phone opens the media connection (video.proto). With STREAM_KIND_PC_SOUND the PC writes the packets on
+// it, with STREAM_KIND_PHONE_SOUND the phone does. Closing the connection ends the sound.
+
+// PC → phone, when the PC's user turned it on or off, and as the answer to PcSoundRequest. With `on` the phone opens the
+// connection with this stream_id within 10 seconds.
+message PcSound {
+  bool on = 1;
+  string stream_id = 2;                  // Only with on.
+}
+
+// Phone → PC: start or stop the PC's sound on this phone.
+message PcSoundRequest {
+  bool on = 1;
+}
+
+// PC → phone: start or stop sending the phone's sound. Android asks its user every time, as for its screen.
+message PhoneSoundRequest {
+  bool on = 1;
+  AcceptedFormats accepted = 2;          // audio only.
+}
+
+// Phone → PC: where the phone's sound stands. While STREAMING with the stream_id of the connection the phone opens.
+message PhoneSoundStatus {
+  ScreenState state = 1;                 // PAUSED_LOCKED is not used: sound goes on while the phone is locked, or it stops.
+  string stream_id = 2;
+  string reason = 3;                     // Developer facing.
+}
+
+// The phone's microphone on the PC (CAPABILITY_PHONE_MIC, the phone's). Either side starts it: the PC with
+// PhoneMicRequest, the phone on its own with PhoneMicStatus STREAMING. The phone opens the media connection with
+// STREAM_KIND_PHONE_MIC and writes PCM_S16LE, 48 kHz, mono, in packets of 20 ms. The phone shows for as long as it
+// listens that it does.
+
+// PC → phone: start or stop. The phone may have to ask its user first.
+message PhoneMicRequest {
+  bool on = 1;
+}
+
+// Phone → PC, as the answer and on every change.
+message PhoneMicStatus {
+  ScreenState state = 1;                 // STARTING while its user is asked, STREAMING, STOPPED or FAILED.
+  string stream_id = 2;                  // While STREAMING.
+  bool muted = 3;                        // Its user muted it on the phone: the connection stays, silence comes.
+  string reason = 4;                     // Developer facing.
+}
+
+// PC → phone, as the answer to PhoneMicStatus STREAMING and on every change: where the PC plays it.
+message PhoneMicPlace {
+  bool as_microphone = 1;                // Apps on the PC can pick it as a microphone. False: the PC has no virtual cable,
+                                         // so nothing hears it, and the PC's user is told what to install.
+  string name = 2;                       // The microphone's name in the PC's apps, with as_microphone.
+}

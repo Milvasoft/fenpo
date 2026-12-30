@@ -36,6 +36,7 @@ public sealed class MapMessageSource(
     private readonly MapRetrySchedule _retries = new();
     private CancellationTokenSource? _retry;
     private bool _androidConnected;
+    private volatile bool _off;
 
     /// <inheritdoc/>
     public event EventHandler<MessagesAvailability>? AvailabilityChanged;
@@ -95,6 +96,29 @@ public sealed class MapMessageSource(
         _ = SwitchAsync(classicDeviceId, kind);
     }
 
+    /// <summary>
+    /// Turns reading messages off or on again. Off, the phone's message access is left alone.
+    /// </summary>
+    /// <param name="on">Whether the user wants messages.</param>
+    public void TurnOn(bool on)
+    {
+        if (on != _off)
+        {
+            return;
+        }
+
+        _off = !on;
+
+        if (on)
+        {
+            RetryNow();
+        }
+        else
+        {
+            _ = EndAsync();
+        }
+    }
+
     /// <inheritdoc/>
     public void RetryNow()
     {
@@ -138,7 +162,7 @@ public sealed class MapMessageSource(
 
     private async Task ConnectAsync()
     {
-        if (_classicDeviceId is null)
+        if (_classicDeviceId is null || _off)
         {
             return;
         }
@@ -147,7 +171,7 @@ public sealed class MapMessageSource(
 
         try
         {
-            if (_session is not null)
+            if (_session is not null || _off)
             {
                 return;
             }
@@ -203,6 +227,18 @@ public sealed class MapMessageSource(
     }
 
     private bool Reachable => _kind == PhoneKind.Android || _link.IsConnected;
+
+    // Turned on again while the session was still ending: that found it there and did nothing.
+    private async Task EndAsync()
+    {
+        await DropAsync(MessagesAvailability.Unavailable);
+
+        if (!_off && Reachable)
+        {
+            _retries.Reset();
+            await ConnectAsync();
+        }
+    }
 
     private async Task SwitchAsync(string? classicDeviceId, PhoneKind kind)
     {

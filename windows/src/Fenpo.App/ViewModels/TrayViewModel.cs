@@ -1,6 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
+using Fenpo.Core.Channel;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Media;
 using Fenpo.Core.Settings;
@@ -19,6 +21,7 @@ public sealed partial class TrayViewModel : ObservableObject
     private readonly LocalizationService _localization;
     private readonly PhoneActions _actions;
     private readonly HotspotService _hotspot;
+    private readonly ConnectionSwitch _connection;
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private bool _applyingSettings;
 
@@ -31,10 +34,12 @@ public sealed partial class TrayViewModel : ObservableObject
     /// <param name="localization">Strings.</param>
     /// <param name="actions">Ring the phone.</param>
     /// <param name="hotspot">The phone's hotspot.</param>
-    public TrayViewModel(IPhoneStatusSource status, IMediaSource media, ISettingsStore settings, LocalizationService localization, PhoneActions actions, HotspotService hotspot)
+    /// <param name="connection">Whether the user wants to be connected.</param>
+    public TrayViewModel(IPhoneStatusSource status, IMediaSource media, ISettingsStore settings, LocalizationService localization, PhoneActions actions, HotspotService hotspot, ConnectionSwitch connection)
     {
+        _connection = connection;
         _hotspot = hotspot;
-        _hotspot.Changed += (sender, e) => _dispatcher.TryEnqueue(ApplyHotspot);
+        _hotspot.Changed += (sender, e) => _dispatcher.Post(ApplyHotspot);
         ApplyHotspot();
         _actions = actions;
         _status = status;
@@ -42,14 +47,19 @@ public sealed partial class TrayViewModel : ObservableObject
         _settings = settings;
         _localization = localization;
 
-        _status.Changed += (sender, value) => _dispatcher.TryEnqueue(() => ApplyStatus(value));
-        _media.Changed += (sender, value) => _dispatcher.TryEnqueue(() => ApplyMedia(value));
-        _settings.Changed += (sender, value) => _dispatcher.TryEnqueue(() => ApplySettings(value));
+        _status.Changed += (sender, value) => _dispatcher.Post(() => ApplyStatus(value));
+        _media.Changed += (sender, value) => _dispatcher.Post(() => ApplyMedia(value));
+        _settings.Changed += (sender, value) => _dispatcher.Post(() => ApplySettings(value));
+        _connection.Changed += (sender, e) => _dispatcher.Post(() => ApplyStatus(_status.Current));
 
         ApplyStatus(_status.Current);
         ApplyMedia(_media.Current);
         ApplySettings(_settings.Current);
     }
+
+    /// <summary>Gets or sets a value indicating whether the phone is connected (the icon is faded while it is not).</summary>
+    [ObservableProperty]
+    public partial bool IsConnected { get; set; }
 
     /// <summary>Gets or sets the tray icon tooltip.</summary>
     [ObservableProperty]
@@ -74,6 +84,14 @@ public sealed partial class TrayViewModel : ObservableObject
     /// <summary>Gets or sets a value indicating whether phone notifications are shown.</summary>
     [ObservableProperty]
     public partial bool ShowNotifications { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether notifications are on in Fenpo, so the toggle has a meaning.</summary>
+    [ObservableProperty]
+    public partial bool NotificationsOn { get; set; } = true;
+
+    /// <summary>Gets or sets a value indicating whether the clipboard is on in Fenpo.</summary>
+    [ObservableProperty]
+    public partial bool ClipboardOn { get; set; } = true;
 
     /// <summary>Gets or sets a value indicating whether the clipboard is shared.</summary>
     [ObservableProperty]
@@ -103,6 +121,10 @@ public sealed partial class TrayViewModel : ObservableObject
     [ObservableProperty]
     public partial string PlayPauseGlyph { get; set; } = "";
 
+    /// <summary>Gets or sets a value indicating whether the phone lets the PC change its volume.</summary>
+    [ObservableProperty]
+    public partial bool CanSetVolume { get; set; }
+
     /// <summary>Gets or sets a value indicating whether Fenpo on the phone can ring.</summary>
     [ObservableProperty]
     public partial bool CanRing { get; set; }
@@ -111,6 +133,18 @@ public sealed partial class TrayViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasOtherPhone))]
     public partial string OtherPhoneText { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the text of the link that ends the connection or connects again; empty when there is nothing to end.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSwitch))]
+    public partial string SwitchText { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets a value indicating whether there is a connection to end, or one to open again.
+    /// </summary>
+    public bool CanSwitch => SwitchText.Length > 0;
 
     /// <summary>Gets a value indicating whether a second phone is paired (the switch link shows).</summary>
     public bool HasOtherPhone => OtherPhoneText.Length > 0;
@@ -153,10 +187,19 @@ public sealed partial class TrayViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void Switch() => _connection.Turn(_connection.IsOff);
+
+    [RelayCommand]
     private void UseOtherPhone() => _status.Use(_status.Active == PhoneKind.Iphone ? PhoneKind.Android : PhoneKind.Iphone);
 
     [RelayCommand]
     private Task PlayPauseAsync() => _media.SendAsync(MediaCommand.TogglePlayPause);
+
+    [RelayCommand]
+    private Task VolumeDownAsync() => _media.SendAsync(MediaCommand.VolumeDown);
+
+    [RelayCommand]
+    private Task VolumeUpAsync() => _media.SendAsync(MediaCommand.VolumeUp);
 
     [RelayCommand]
     private Task NextAsync() => _media.SendAsync(MediaCommand.NextTrack);
@@ -180,8 +223,10 @@ public sealed partial class TrayViewModel : ObservableObject
     private void ApplySettings(AppSettings settings)
     {
         _applyingSettings = true;
-        ShowNotifications = settings.ShowNotifications;
-        ShareClipboard = settings.ShareClipboard;
+        NotificationsOn = settings.IsOn(AppPart.Notifications);
+        ClipboardOn = settings.IsOn(AppPart.Clipboard);
+        ShowNotifications = settings.ShowNotifications && NotificationsOn;
+        ShareClipboard = settings.ClipboardShared;
         ProximityLock = settings.ProximityLock;
         FocusSync = settings.FocusSync;
         _applyingSettings = false;
@@ -190,8 +235,13 @@ public sealed partial class TrayViewModel : ObservableObject
     private void ApplyStatus(PhoneStatus status)
     {
         DeviceName = PhoneStatusText.Name(status, _localization);
-        Summary = PhoneStatusText.Summary(status, _localization);
-        StatusText = PhoneStatusText.State(status, _localization);
+        Summary = _connection.IsOff ? PhoneStatusText.State(status, _localization, off: true) : PhoneStatusText.Summary(status, _localization);
+        StatusText = PhoneStatusText.State(status, _localization, _connection.IsOff);
+        SwitchText = status.State == PhoneConnectionState.NotPaired ? string.Empty
+            : _connection.IsOff ? _localization.GetString("Tray_Connect")
+            : status.AppConnected || status.BluetoothConnected ? _localization.GetString("Tray_Disconnect")
+            : string.Empty;
+        IsConnected = status.AppConnected || status.BluetoothConnected;
         AppConnected = status.AppConnected;
         CanRing = _actions.CanRing;
         var other = _status.StatusOf(_status.Active == PhoneKind.Iphone ? PhoneKind.Android : PhoneKind.Iphone);
@@ -203,6 +253,7 @@ public sealed partial class TrayViewModel : ObservableObject
     {
         HasTrack = nowPlaying.HasTrack;
         TrackTitle = nowPlaying.Title;
+        CanSetVolume = nowPlaying.SupportedCommands.Contains(MediaCommand.VolumeUp) && nowPlaying.SupportedCommands.Contains(MediaCommand.VolumeDown);
         TrackArtist = nowPlaying.Artist;
         PlayPauseGlyph = nowPlaying.State == PlaybackState.Playing ? "" : "";
     }

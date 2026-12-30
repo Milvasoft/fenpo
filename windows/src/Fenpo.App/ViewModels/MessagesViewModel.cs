@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.Core.Contacts;
 using Fenpo.Core.Messages;
@@ -29,6 +30,7 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private readonly DispatcherQueueTimer _reload;
     private readonly DispatcherQueueTimer _retry;
+    private readonly TaskCompletionSource _firstLoad = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly HashSet<string> _lookedUp = [];
     private List<PhoneMessage> _messages = [];
 
@@ -54,12 +56,12 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
         _reload = _dispatcher.CreateTimer();
         _reload.Interval = TimeSpan.FromSeconds(1);
         _reload.IsRepeating = false;
-        _reload.Tick += (sender, e) => _ = LoadAsync();
+        _reload.OnTick(() => _ = LoadAsync());
 
         // The phone is asked rarely while it refuses; with this page open the user may be turning it on right now.
         _retry = _dispatcher.CreateTimer();
         _retry.Interval = TimeSpan.FromSeconds(20);
-        _retry.Tick += (sender, e) => RetryIfSeen();
+        _retry.OnTick(() => RetryIfSeen());
         _retry.Start();
         ((App)App.Current).MainWindowShown += OnMainWindowShown;
 
@@ -69,7 +71,7 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
         _notifications.Changed += OnContactsChanged;
         ApplyAvailability(_source.Availability);
         RetryIfSeen();
-        _ = LoadAsync();
+        _ = LoadFirstAsync();
     }
 
     /// <summary>Gets the conversations, newest first.</summary>
@@ -108,7 +110,7 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
 
     /// <summary>Gets or sets a value indicating whether messages can be read.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowState), nameof(ShowEmptyThread))]
+    [NotifyPropertyChangedFor(nameof(ShowState), nameof(ShowEmptyThread), nameof(ShowNoMessages))]
     [NotifyCanExecuteChangedFor(nameof(SendCommand))]
     public partial bool IsReady { get; set; }
 
@@ -130,7 +132,7 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
 
     /// <summary>Gets or sets a value indicating whether there are no conversations.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowEmptyThread))]
+    [NotifyPropertyChangedFor(nameof(ShowEmptyThread), nameof(ShowNoMessages))]
     public partial bool IsEmpty { get; set; } = true;
 
     /// <summary>Gets or sets a value indicating whether a send is in progress.</summary>
@@ -145,7 +147,15 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
     public bool ShowState => !IsReady;
 
     /// <summary>Gets a value indicating whether the "pick a conversation" hint is shown.</summary>
-    public bool ShowEmptyThread => IsReady && Selected is null;
+    public bool ShowEmptyThread => IsReady && Selected is null && !IsEmpty;
+
+    /// <summary>Gets a value indicating whether the phone answered and has no messages.</summary>
+    public bool ShowNoMessages => IsReady && IsEmpty && IsLoaded;
+
+    /// <summary>Gets or sets a value indicating whether the messages were read once.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowNoMessages))]
+    public partial bool IsLoaded { get; set; }
 
     /// <inheritdoc/>
     public void Dispose()
@@ -230,10 +240,24 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>
+    /// Opens the conversation with a person once the messages are read.
+    /// </summary>
+    /// <param name="name">Name as listed.</param>
+    /// <param name="number">Normalized phone number, or empty when it is not known.</param>
+    /// <returns>False when there is no conversation with that person.</returns>
+    public async Task<bool> OpenAsync(string name, string number)
+    {
+        await _firstLoad.Task;
+        var found = (number.Length > 0 ? Conversations.FirstOrDefault(c => PhoneNumbers.Normalize(c.Conversation.Address) == number) : null) ?? Conversations.FirstOrDefault(c => c.Name == name);
+        Selected = found ?? Selected;
+        return found is not null;
+    }
+
     [RelayCommand]
     private Task RefreshAsync() => LoadAsync();
 
-    private void OnAvailabilityChanged(object? sender, MessagesAvailability availability) => _dispatcher.TryEnqueue(() =>
+    private void OnAvailabilityChanged(object? sender, MessagesAvailability availability) => _dispatcher.Post(() =>
     {
         ApplyAvailability(availability);
 
@@ -253,9 +277,9 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void OnContactsChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(Rebuild);
+    private void OnContactsChanged(object? sender, EventArgs e) => _dispatcher.Post(Rebuild);
 
-    private void OnMessagesChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(() =>
+    private void OnMessagesChanged(object? sender, EventArgs e) => _dispatcher.Post(() =>
     {
         _reload.Stop();
         _reload.Start();
@@ -274,6 +298,18 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
         };
     }
 
+    private async Task LoadFirstAsync()
+    {
+        try
+        {
+            await LoadAsync();
+        }
+        finally
+        {
+            _firstLoad.TrySetResult();
+        }
+    }
+
     private async Task LoadAsync()
     {
         if (_source.Availability != MessagesAvailability.Ready)
@@ -287,6 +323,10 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
         var local = _sentMessages.All.Where(m => !sent.Any(s => PhoneNumbers.Normalize(s.Address) == PhoneNumbers.Normalize(m.Address) && s.Text == m.Text && (s.Date - m.Date).Duration() < TimeSpan.FromMinutes(5)));
         _messages = [.. inbox, .. sent, .. local];
         Rebuild();
+        IsLoaded = true;
+
+        // Names and numbers take a while longer; a conversation can be opened now.
+        _firstLoad.TrySetResult();
         await LearnContactsAsync();
     }
 
@@ -339,7 +379,7 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
         {
             if (previous is null || message.Date - previous > _separatorGap || message.Date.LocalDateTime.Date != previous.Value.LocalDateTime.Date)
             {
-                Bubbles.Add(new BubbleItem(BubbleKind.Day, DayText(message.Date)));
+                Bubbles.Add(new BubbleItem(BubbleKind.Day, DayText(message.Date, _localization)));
             }
 
             Bubbles.Add(new BubbleItem(message.IsOutgoing ? BubbleKind.Outgoing : BubbleKind.Incoming, message.Text));
@@ -358,18 +398,24 @@ public sealed partial class MessagesViewModel : ObservableObject, IDisposable
                 : _localization.GetString("Messages_FindingNumber");
     }
 
-    private string DayText(DateTimeOffset date)
+    /// <summary>
+    /// Gets the line between messages of different days or hours.
+    /// </summary>
+    /// <param name="date">When the next message was written.</param>
+    /// <param name="localization">Texts.</param>
+    /// <returns>"Today 14:05" and the like.</returns>
+    internal static string DayText(DateTimeOffset date, LocalizationService localization)
     {
         var local = date.LocalDateTime;
         var time = local.ToString("t", CultureInfo.CurrentCulture);
 
         if (local.Date == DateTime.Today)
         {
-            return _localization.Format("Messages_TodayAt", time);
+            return localization.Format("Messages_TodayAt", time);
         }
 
         return local.Date == DateTime.Today.AddDays(-1)
-            ? _localization.Format("Messages_YesterdayAt", time)
+            ? localization.Format("Messages_YesterdayAt", time)
             : local.ToString("d MMMM, t", CultureInfo.CurrentCulture);
     }
 

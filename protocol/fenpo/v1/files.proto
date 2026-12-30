@@ -17,6 +17,15 @@ import "google/protobuf/timestamp.proto";
 // Requests go on the control connection and are answered with the same reply_to.
 // File contents move as ordinary file transfers (transfer.proto): FileFetch makes the PC offer the file with the
 // phone's transfer_id; uploading is a TransferOffer from the phone with destination_path set.
+//
+// The same messages the other way are the phone's folders on the PC (CAPABILITY_PHONE_FOLDERS, Android). The PC asks, the
+// phone answers with the same reply_to, FileFetch makes the phone offer the file with the PC's transfer_id, and uploading is
+// a TransferOffer from the PC with destination_path set. The differences:
+// - The phone shows the folders its user picked in Fenpo, and lets the PC change them only when the user allowed that too.
+// - A path is a name the phone made up. The PC sends it back as it came and never takes it apart or builds one; "" is the
+//   list of the picked folders.
+// - The phone answers over Wi-Fi only, on BLE with Error BUSY. It does not send FolderChanged.
+// - DELETE is final: Android has no recycle bin. The PC asks its user first.
 
 // Phone → PC: what is in a folder.
 message FolderListRequest {
@@ -26,7 +35,10 @@ message FolderListRequest {
 // PC → phone.
 message FolderListing {
   string path = 1;
-  repeated FolderEntry entries = 2;
+  repeated FolderEntry entries = 2;      // From the phone: folders first, then by name.
+  bool truncated = 3;                    // There are more entries than fit into one message.
+  bool read_only = 4;                    // Nothing may be created in or uploaded into this folder. Phone only.
+  uint32 left_out = 5;                  // Entries the PC cannot get: hidden ones, documents without a file. Phone only.
 }
 
 message FolderEntry {
@@ -39,11 +51,13 @@ message FolderEntry {
   bool read_only = 7;                    // The phone may not change, delete or upload into it.
 }
 
-// Phone → PC: send this file. The PC answers with a TransferOffer whose transfer_id is the one given here, so the phone
+// Phone → PC (or the other way, see above): send this file. The PC answers with a TransferOffer whose transfer_id is the one given here, so the phone
 // knows it as the answer and accepts it without asking its user.
 message FileFetch {
   string path = 1;
   string transfer_id = 2;                // Chosen by the phone, unique.
+  repeated string more_paths = 3;        // To the phone only: further files for the same transfer, 100 in all. One that is
+                                         // gone is left out of the offer.
 }
 
 // Phone → PC: a small preview of an image, video or document the PC can render.
@@ -60,7 +74,7 @@ message FileThumbnail {
 
 enum FileChangeKind {
   FILE_CHANGE_KIND_UNSPECIFIED = 0;
-  FILE_CHANGE_KIND_DELETE = 1;           // The PC moves it to the Recycle Bin.
+  FILE_CHANGE_KIND_DELETE = 1;           // The PC moves it to the Recycle Bin; the phone deletes it for good.
   FILE_CHANGE_KIND_RENAME = 2;
   FILE_CHANGE_KIND_CREATE_FOLDER = 3;    // path is the parent folder, new_name the folder's name.
 }

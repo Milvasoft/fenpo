@@ -35,6 +35,9 @@ public sealed class PhonebookSource(IphoneLink link, PbapClientRecord record, IL
     /// <inheritdoc/>
     public IReadOnlyDictionary<string, string> NamesByNumber { get; private set; } = new Dictionary<string, string>();
 
+    /// <inheritdoc/>
+    public IReadOnlyList<ContactNumber> Numbers { get; private set; } = [];
+
     /// <summary>
     /// Starts following the link. Call once.
     /// </summary>
@@ -103,6 +106,7 @@ public sealed class PhonebookSource(IphoneLink link, PbapClientRecord record, IL
             PauseReading();
             var contacts = VCard.Parse(vcards);
             NamesByNumber = VCard.NamesByNumber(contacts);
+            Numbers = [.. contacts.SelectMany(c => c.Numbers.Select(n => new ContactNumber(c.Name, n)))];
             Availability = ContactsAvailability.Ready;
             _logger.LogInformation("Phone book read: {Contacts} contacts, {Numbers} numbers", contacts.Count, NamesByNumber.Count);
             ContactsChanged?.Invoke(this, EventArgs.Empty);

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="Fenpo.App.Views.ShareDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Fenpo.App.ViewModels"
+    x:Uid="ShareDialog"
+    DefaultButton="None">
+
+    <ScrollViewer HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto" Padding="0,0,16,0">
+        <StackPanel Width="440" Spacing="16">
+            <InfoBar x:Uid="Share_Offline" IsOpen="True" Severity="Warning" IsClosable="False" Visibility="{x:Bind ViewModel.IsOffline, Mode=OneWay}" />
+            <Grid ColumnSpacing="18" Visibility="{x:Bind ViewModel.IsSharing, Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Width="184" Height="184" CornerRadius="16" Background="White" Padding="14">
+                    <Image x:Uid="Share_Code" Source="{x:Bind ViewModel.Code, Mode=OneWay}" Stretch="Uniform" />
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock x:Uid="Share_How" TextWrapping="Wrap" Foreground="{ThemeResource FenpoTextBrush}" />
+                    <TextBlock x:Uid="Share_Trust" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                    <HyperlinkButton x:Uid="Share_Copy" Padding="0" Command="{x:Bind ViewModel.CopyAddressCommand}" />
+                </StackPanel>
+            </Grid>
+            <TextBlock Text="{x:Bind ViewModel.Status, Mode=OneWay}" Style="{StaticResource FenpoSecondaryTextStyle}" TextWrapping="Wrap" Visibility="{x:Bind ViewModel.IsSharing, Mode=OneWay}" AutomationProperties.LiveSetting="Polite" />
+            <ItemsControl ItemsSource="{x:Bind ViewModel.Items}" IsTabStop="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SharedFileRow">
+                        <Grid Padding="0,6" ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="{x:Bind Glyph}" FontSize="14" Foreground="{ThemeResource FenpoAccentBrush}" />
+                            <TextBlock Grid.Column="1" Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource FenpoTextBrush}" />
+                            <TextBlock Grid.Column="2" Text="{x:Bind State}" Style="{StaticResource FenpoCaptionTextStyle}" VerticalAlignment="Center" />
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.IsSharing, Mode=OneWay}">
+                <Button x:Uid="Share_Add" Click="OnAddClick" />
+                <CheckBox x:Uid="Share_Receives" IsChecked="{x:Bind ViewModel.Receives, Mode=TwoWay}" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</ContentDialog>

@@ -1,8 +1,10 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.Core.Settings;
+using Fenpo.Transport;
 using Microsoft.UI.Dispatching;
 
 namespace Fenpo.App.ViewModels;
@@ -73,7 +75,10 @@ public sealed partial class SharingSettingsViewModel : ObservableObject, IDispos
         _localization = localization;
         var current = settings.Current;
         PcNotificationsToPhone = current.PcNotificationsToPhone && forwarder.HasAccess;
+        PcNotificationsHeld = current.PcNotificationsHeld;
         LocalSendVisible = current.LocalSendVisible;
+        VpnConnections = current.VpnConnections;
+        _ = ShowVpnAsync();
         Apply(current);
         _settings.Changed += OnSettingsChanged;
         _loading = false;
@@ -84,6 +89,12 @@ public sealed partial class SharingSettingsViewModel : ObservableObject, IDispos
 
     /// <summary>Gets the shared folders.</summary>
     public ObservableCollection<SharedFolderItem> Folders { get; } = [];
+
+    /// <summary>
+    /// Gets or sets a value indicating whether notifications that come while the phone is away are sent once it is back.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool PcNotificationsHeld { get; set; }
 
     /// <summary>Gets or sets a value indicating whether the PC's notifications go to the phone.</summary>
     [ObservableProperty]
@@ -108,6 +119,18 @@ public sealed partial class SharingSettingsViewModel : ObservableObject, IDispos
     /// <summary>Gets or sets a value indicating whether LocalSend apps see this PC.</summary>
     [ObservableProperty]
     public partial bool LocalSendVisible { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether phones may connect through the user's VPN.</summary>
+    [ObservableProperty]
+    public partial bool VpnConnections { get; set; }
+
+    /// <summary>Gets or sets which VPN runs on this PC, or that none does.</summary>
+    [ObservableProperty]
+    public partial string VpnText { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets a value indicating whether no VPN runs, so where to get one shows.</summary>
+    [ObservableProperty]
+    public partial bool NoVpn { get; set; }
 
     /// <inheritdoc/>
     public void Dispose() => _settings.Changed -= OnSettingsChanged;
@@ -160,6 +183,30 @@ public sealed partial class SharingSettingsViewModel : ObservableObject, IDispos
         _settings.Update(s => s with { PcNotificationsToPhone = value });
     }
 
+    partial void OnPcNotificationsHeldChanged(bool value)
+    {
+        if (!_loading)
+        {
+            _settings.Update(s => s with { PcNotificationsHeld = value });
+        }
+    }
+
+    partial void OnVpnConnectionsChanged(bool value)
+    {
+        if (!_loading)
+        {
+            _settings.Update(s => s with { VpnConnections = value });
+        }
+    }
+
+    // Reading the adapters can take a moment.
+    private async Task ShowVpnAsync()
+    {
+        var names = await Task.Run(() => ControlServer.VpnAddresses().Select(v => v.Name).Distinct().ToList());
+        NoVpn = names.Count == 0;
+        VpnText = NoVpn ? _localization.GetString("Sharing_VpnNone") : _localization.Format("Sharing_VpnOn", string.Join(", ", names));
+    }
+
     partial void OnLocalSendVisibleChanged(bool value)
     {
         if (!_loading)
@@ -173,7 +220,7 @@ public sealed partial class SharingSettingsViewModel : ObservableObject, IDispos
         PcNotificationApps = [.. s.PcNotificationApps.Select(a => string.Equals(a.Id, item.Id, StringComparison.OrdinalIgnoreCase) ? a with { Send = item.Send } : a)],
     });
 
-    private void OnSettingsChanged(object? sender, AppSettings current) => _dispatcher.TryEnqueue(() => Apply(current));
+    private void OnSettingsChanged(object? sender, AppSettings current) => _dispatcher.Post(() => Apply(current));
 
     private void Apply(AppSettings current)
     {

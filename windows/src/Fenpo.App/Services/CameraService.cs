@@ -13,12 +13,23 @@ namespace Fenpo.App.Services;
 /// </summary>
 public sealed class CameraService(PhoneChannel channel, ISettingsStore settings, ILogger<CameraService> logger) : IHostedService
 {
+    private const float _largestZoom = 8;
+    private const uint _fullHd = 1080;
+    private const uint _ultraHd = 2160;
+    private static readonly TimeSpan _changeInterval = TimeSpan.FromMilliseconds(80);
+    private static readonly TimeSpan _settles = TimeSpan.FromMilliseconds(700);
+
     private readonly PhoneChannel _channel = channel;
     private readonly ISettingsStore _settings = settings;
     private readonly ILogger<CameraService> _logger = logger;
     private string? _streamId;
     private CameraSettings? _sent;
     private bool _adopting;
+    private float _zoom = 1;
+    private uint? _appHeight;
+    private DateTimeOffset _changedAt;
+    private bool _sendingChange;
+    private CameraSettings? _unsettled;
 
     /// <summary>
     /// Raised from a background thread when the state or what the camera offers changed.
@@ -41,6 +52,52 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
     public VideoFormat? Video { get; private set; }
 
     /// <summary>
+    /// Gets the lens in use, also when it was changed on the phone.
+    /// </summary>
+    public CameraLens Lens => _settings.Current.CameraLens;
+
+    /// <summary>
+    /// Gets the zoom of the wide and the front lens, from 1.
+    /// </summary>
+    public float Zoom => _zoom;
+
+    /// <summary>
+    /// Gets the largest zoom to offer; 1 when the phone offers none.
+    /// </summary>
+    public float MaxZoom { get; private set; } = 1;
+
+    /// <summary>
+    /// Gets a value indicating whether the phone's light is on.
+    /// </summary>
+    public bool Light { get; private set; }
+
+    /// <summary>
+    /// Gets a value indicating whether the camera in use has a light.
+    /// </summary>
+    public bool HasLight { get; private set; }
+
+    /// <summary>
+    /// Gets a value indicating whether the phone said that this camera has no 4K picture.
+    /// </summary>
+    public bool No4K { get; private set; }
+
+    /// <summary>
+    /// Gets or sets the height an app with Fenpo Kamera open takes; null while none has. More would only warm the phone.
+    /// </summary>
+    public uint? AppHeight
+    {
+        get => _appHeight;
+        set
+        {
+            if (_appHeight != value)
+            {
+                _appHeight = value;
+                _ = SendChangeAsync();
+            }
+        }
+    }
+
+    /// <summary>
     /// Gets a value indicating whether the last start failed because Fenpo on the phone does not offer the camera
     /// (an older version).
     /// </summary>
@@ -49,7 +106,7 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
     /// <summary>
     /// Gets a value indicating whether the phone in use has a camera Fenpo can use.
     /// </summary>
-    public bool CanUseCamera => _channel.IsConnected && _channel.Supports(Capability.Camera);
+    public bool CanUseCamera => _channel.IsConnected && _channel.Supports(Capability.Camera) && _settings.Current.IsOn(AppPart.Camera);
 
     /// <inheritdoc/>
     public Task StartAsync(CancellationToken cancellationToken)
@@ -67,10 +124,8 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
     /// Asks the phone to start its camera for an app; Android first asks for a tap on the phone.
     /// </summary>
     /// <param name="consumer">App using the camera, shown on the phone.</param>
-    /// <param name="width">Picture width asked for; 1280 asks for 720p.</param>
-    /// <param name="height">Picture height asked for.</param>
     /// <returns>False when the phone could not be reached.</returns>
-    public async Task<bool> StartCameraAsync(string consumer, uint width = 1920, uint height = 1080)
+    public async Task<bool> StartCameraAsync(string consumer)
     {
         if (!CanUseCamera)
         {
@@ -81,11 +136,15 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
         }
 
         Unsupported = false;
+        _zoom = 1;
+        Light = false;
+        _unsettled = null;
         _sent = ToWire(_settings.Current);
+        var (width, height) = _sent.PictureHeight == _ultraHd ? (3840u, _ultraHd) : (1920u, _fullHd);
         var start = new CameraStart
         {
             Settings = _sent,
-            Video = new VideoFormat { Codec = VideoCodec.H264, Width = width, Height = height, Fps = 30, BitrateKbps = width >= 1920 ? 6000u : 3500u },
+            Video = new VideoFormat { Codec = VideoCodec.H264, Width = width, Height = height, Fps = 30, BitrateKbps = height == _ultraHd ? 25000u : 6000u },
             Consumer = consumer,
 
             // No audio until the PC has a virtual microphone to put it in.
@@ -137,13 +196,37 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
         await RequestKeyFrameAsync();
     }
 
+    /// <summary>
+    /// Zooms the running camera.
+    /// </summary>
+    /// <param name="zoom">Ratio, from 1.</param>
+    /// <returns>A task that completes when the phone was told.</returns>
+    public Task SetZoomAsync(double zoom)
+    {
+        _zoom = (float)Math.Round(Math.Clamp(zoom, 1, Math.Max(1, MaxZoom)), 1);
+        return SendChangeAsync();
+    }
+
+    /// <summary>
+    /// Turns the phone's light on or off while the camera runs.
+    /// </summary>
+    /// <param name="on">On.</param>
+    /// <returns>A task that completes when the phone was told.</returns>
+    public Task SetLightAsync(bool on)
+    {
+        Light = on && HasLight;
+        return SendChangeAsync();
+    }
+
     // Lens choices on the PC: wide (back, 1×), ultra wide (back, 0.5×), front.
-    private static CameraSettings ToWire(AppSettings settings) => new()
+    private CameraSettings ToWire(AppSettings settings) => new()
     {
         Facing = settings.CameraLens == CameraLens.Front ? CameraFacing.Front : CameraFacing.Back,
-        Zoom = settings.CameraLens == CameraLens.UltraWide ? 0.5f : 1f,
+        Zoom = settings.CameraLens == CameraLens.UltraWide ? 0.5f : _zoom,
+        Light = Light,
         Microphone = false,
         CenterStage = false,
+        PictureHeight = settings.CameraIn4K && !No4K && (_appHeight ?? _ultraHd) > _fullHd ? _ultraHd : _fullHd,
     };
 
     private static CameraLens LensOf(CameraSettings settings) => settings.Facing == CameraFacing.Front ? CameraLens.Front : settings.Zoom is > 0 and < 1 ? CameraLens.UltraWide : CameraLens.Wide;
@@ -157,15 +240,47 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
             return;
         }
 
-        var wanted = ToWire(current);
+        // Another lens starts without zoom, and the front one has no light.
+        if (_sent is { } sent && LensOf(sent) != current.CameraLens)
+        {
+            // Another lens may have it.
+            No4K = false;
+            _zoom = 1;
+            Light &= current.CameraLens != CameraLens.Front;
+        }
 
-        if (State is not (CameraState.Starting or CameraState.Streaming or CameraState.WaitingForTap) || wanted.Equals(_sent))
+        await SendChangeAsync();
+    }
+
+    // A slider moves faster than the phone needs to know: one message at a time, the last value always goes.
+    private async Task SendChangeAsync()
+    {
+        // Every setting of Fenpo comes by here; only one of the camera starts the wait for the phone's answer.
+        if (!ToWire(_settings.Current).Equals(_sent))
+        {
+            _changedAt = DateTimeOffset.Now;
+        }
+
+        if (_sendingChange)
         {
             return;
         }
 
-        _sent = wanted;
-        await _channel.SendAsync(new Envelope { CameraSettings = new CameraSettingsChange { Settings = wanted } });
+        _sendingChange = true;
+
+        try
+        {
+            while (State is CameraState.Starting or CameraState.Streaming or CameraState.WaitingForTap && ToWire(_settings.Current) is { } wanted && !wanted.Equals(_sent))
+            {
+                _sent = wanted;
+                await _channel.SendAsync(new Envelope { CameraSettings = new CameraSettingsChange { Settings = wanted } });
+                await Task.Delay(_changeInterval);
+            }
+        }
+        finally
+        {
+            _sendingChange = false;
+        }
     }
 
     private void OnMessage(ChannelMessage message)
@@ -178,6 +293,12 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
                 Video = status.Video ?? Video;
                 _logger.LogInformation("Camera status {State} ({Width}x{Height}) {Reason}", status.State, status.Video?.Width, status.Video?.Height, status.Reason);
 
+                HasLight = status.LightAvailable;
+
+                // 0 is a phone that does not say, or has not looked yet.
+                No4K = status.MaxPictureHeight is > 0 and < _ultraHd;
+                MaxZoom = Math.Clamp(status.MaxZoom > 0 ? status.MaxZoom : status.ZoomPresets.DefaultIfEmpty(1).Max(), 1, _largestZoom);
+
                 if (status.Settings is { } applied)
                 {
                     Adopt(applied);
@@ -188,6 +309,7 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
             case Envelope.BodyOneofCase.CameraSettings:
                 // Changed on the phone's screen: the Camera page follows.
                 Adopt(message.Envelope.CameraSettings.Settings);
+                Changed?.Invoke(this, EventArgs.Empty);
                 break;
             case Envelope.BodyOneofCase.CameraStop:
                 SetState(CameraState.Stopped);
@@ -197,6 +319,25 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
 
     private void Adopt(CameraSettings applied)
     {
+        // The answer to an earlier step of the slider must not pull it back. The last one counts once the slider rests:
+        // the phone may have refused, or something was changed there.
+        if (IsSettling)
+        {
+            var waits = _unsettled is not null;
+            _unsettled = applied;
+
+            if (!waits)
+            {
+                _ = AdoptLaterAsync();
+            }
+
+            return;
+        }
+
+        _unsettled = null;
+
+        _zoom = Math.Max(1, applied.Zoom);
+        Light = applied.Light;
         _adopting = true;
 
         try
@@ -210,6 +351,22 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
 
         // What the phone applied, in the PC's own terms, so the next real change is compared against it.
         _sent = ToWire(_settings.Current);
+    }
+
+    private bool IsSettling => _sendingChange || DateTimeOffset.Now - _changedAt < _settles;
+
+    private async Task AdoptLaterAsync()
+    {
+        while (IsSettling)
+        {
+            await Task.Delay(_changeInterval);
+        }
+
+        if (_unsettled is { } last)
+        {
+            Adopt(last);
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     private void SetState(CameraState state)

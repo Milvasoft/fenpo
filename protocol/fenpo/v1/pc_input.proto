@@ -95,6 +95,12 @@ message PcLaser {
   float y = 3;                           // 0..1 from the top.
 }
 
+// A place on the monitor the phone is shown, the primary one when it is shown none.
+message PcPoint {
+  float x = 1;                           // 0..1 from the left.
+  float y = 2;                           // 0..1 from the top.
+}
+
 message PcInput {
   oneof action {
     PcPointerMove move = 1;
@@ -105,5 +111,6 @@ message PcInput {
     PcPresenterAction presenter = 6;     // The PC maps it to Right, Left, F5, Esc, B.
     PcLaser laser = 7;
     bool keep_awake = 8;                 // Keep the PC's screen on (presenting); dropped when the phone disconnects.
+    PcPoint point = 9;                   // Puts the pointer on a place of the screen the phone shows (pc_screen.proto).
   }
 }

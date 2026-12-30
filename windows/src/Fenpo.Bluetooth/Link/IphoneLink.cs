@@ -10,7 +10,9 @@ namespace Fenpo.Bluetooth.Link;
 /// </summary>
 /// <param name="Generation">Increases with every discovery; ANCS uids are only unique within one generation.</param>
 /// <param name="Services">Services by UUID.</param>
-public sealed record LinkServices(int Generation, IReadOnlyDictionary<Guid, GattDeviceService> Services);
+/// <param name="Complete">Whether the phone was still connected when they were read, so that none is missing for that.</param>
+/// <param name="Encrypted">Whether a protected value could be read, so the link is encrypted for sure.</param>
+public sealed record LinkServices(int Generation, IReadOnlyDictionary<Guid, GattDeviceService> Services, bool Complete, bool Encrypted);
 
 /// <summary>
 /// Keeps the Bluetooth LE link to the paired iPhone. The iPhone sends Service Changed after every reconnect, which
@@ -350,7 +352,7 @@ public sealed class IphoneLink(ILogger<IphoneLink> logger) : IAsyncDisposable
         var series = Interlocked.Increment(ref _dropSeries);
         _logger.LogWarning("{Name} keeps dropping right after connecting: out of range, or a broken bond", Name);
 
-        // Fenpo tells its user to pair again on this, so a good bond must not get here.
+        // Fenpo tells its user that the connection is unstable on this; a few drops while walking away must not.
         if (series >= _dropSeriesBeforeUnstable)
         {
             UnstableLinkDetected?.Invoke(this, EventArgs.Empty);
@@ -452,6 +454,7 @@ public sealed class IphoneLink(ILogger<IphoneLink> logger) : IAsyncDisposable
             // When that read fails the phone has no bond for this PC and is showing its user a pairing request; reading
             // again would show another one, so the discovery ends there.
             var unencrypted = false;
+            var encrypted = false;
 
             for (var attempt = 1; attempt <= 3; attempt++)
             {
@@ -473,6 +476,7 @@ public sealed class IphoneLink(ILogger<IphoneLink> logger) : IAsyncDisposable
 
                     if (!RefusedEncryption(read))
                     {
+                        encrypted |= read.Status == GattCommunicationStatus.Success;
                         await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
                         continue;
                     }
@@ -482,7 +486,7 @@ public sealed class IphoneLink(ILogger<IphoneLink> logger) : IAsyncDisposable
                 }
 
                 var generation = Interlocked.Increment(ref _generation);
-                Current = new LinkServices(generation, services);
+                Current = new LinkServices(generation, services, Complete: services.Count > 0 && IsConnected, Encrypted: encrypted && !unencrypted);
                 _logger.LogInformation("Discovery ({Reason}) generation {Generation}: {Count} services, ANCS {Ancs}, AMS {Ams}", reason, generation, services.Count, services.ContainsKey(GattUuids.Ancs), services.ContainsKey(GattUuids.Ams));
 
                 if (services.ContainsKey(GattUuids.Ancs))

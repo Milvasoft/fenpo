@@ -4,12 +4,14 @@
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
   xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+  xmlns:uap13="http://schemas.microsoft.com/appx/manifest/uap/windows10/13"
   xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:desktop2="http://schemas.microsoft.com/appx/manifest/desktop/windows10/2"
   xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
   xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
   xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  IgnorableNamespaces="uap uap3 uap10 desktop desktop4 desktop5 com rescap">
+  IgnorableNamespaces="uap uap3 uap10 uap13 desktop desktop2 desktop4 desktop5 com rescap">
 
   <!-- Development builds are signed with the self-signed "CN=Fenpo Development" certificate (DECISIONS #37). -->
   <Identity Name="Milvasoft.Fenpo" Publisher="CN=Fenpo Development" Version="1.0.14.0" />
@@ -72,6 +74,9 @@
             </desktop5:ItemType>
           </desktop4:FileExplorerContextMenus>
         </desktop4:Extension>
+        <!-- The phone's calls on the PC (DECISIONS #80): Windows gives the phone's line only to an app that says it takes
+             calls. Build-Release.ps1 leaves this and the three phone capabilities out of the Store's package. -->
+        <uap13:Extension Category="windows.phoneCallActivation" />
         <desktop:Extension Category="windows.startupTask">
           <desktop:StartupTask TaskId="FenpoStartup" Enabled="false" DisplayName="Fenpo" />
         </desktop:Extension>
@@ -79,10 +84,24 @@
     </Application>
   </Applications>
 
+  <!-- Phones reach Fenpo on home and work networks without Windows' question. On networks marked public nothing opens by
+       itself: the connection check offers it there (DECISIONS #46). -->
+  <Extensions>
+    <desktop2:Extension Category="windows.firewallRules">
+      <desktop2:FirewallRules Executable="Fenpo.exe">
+        <desktop2:Rule Direction="in" IPProtocol="TCP" Profile="domainAndPrivate" />
+        <desktop2:Rule Direction="in" IPProtocol="UDP" Profile="domainAndPrivate" />
+      </desktop2:FirewallRules>
+    </desktop2:Extension>
+  </Extensions>
+
   <Capabilities>
     <rescap:Capability Name="runFullTrust" />
+    <rescap:Capability Name="phoneLineTransportManagement" />
+    <rescap:Capability Name="phoneCallSystem" />
     <Capability Name="internetClient" />
     <Capability Name="privateNetworkClientServer" />
+    <uap:Capability Name="phoneCall" />
     <!-- The PC's own notifications, for the apps its user picks, go to the phone (pc_notification.proto). -->
     <uap3:Capability Name="userNotificationListener" />
     <DeviceCapability Name="bluetooth" />

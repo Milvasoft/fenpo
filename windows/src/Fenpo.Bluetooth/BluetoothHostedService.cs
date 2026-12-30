@@ -5,6 +5,7 @@ using Fenpo.Bluetooth.Link;
 using Fenpo.Bluetooth.Map;
 using Fenpo.Bluetooth.Pbap;
 using Fenpo.Bluetooth.Status;
+using Fenpo.Core.Channel;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Settings;
 using Microsoft.Extensions.Hosting;
@@ -27,6 +28,7 @@ public sealed class BluetoothHostedService(
     FenpoGattServer channel,
     PhoneStatusTracker status,
     ISettingsStore settings,
+    ConnectionSwitch connection,
     ILogger<BluetoothHostedService> logger) : BackgroundService
 {
     private static readonly TimeSpan _searchInterval = TimeSpan.FromSeconds(5);
@@ -37,16 +39,56 @@ public sealed class BluetoothHostedService(
     private readonly AmsClient _ams = ams;
     private readonly MapMessageSource _messages = messages;
     private readonly PhonebookSource _contacts = contacts;
+    private volatile bool _namesWanted = true;
     private readonly FenpoGattServer _channel = channel;
     private readonly PhoneStatusTracker _status = status;
     private readonly ISettingsStore _settings = settings;
     private readonly ILogger<BluetoothHostedService> _logger = logger;
     private readonly SemaphoreSlim _relocate = new(0, 1);
+    private readonly SemaphoreSlim _searchNow = new(0, 1);
+    private readonly ChannelSupervisor _supervisor = new(() => connection.IsOff ? Task.FromResult(BluetoothState.Paused) : channel.StartAsync(), channel.StopAsync, logger);
+    private readonly ConnectionSwitch _connection = connection;
+    private readonly RadioWatcher _radio = new(logger);
+    private readonly PairedPhoneWatcher _pairings = new(logger);
+    private readonly PhoneExclusions _exclusions = new(settings);
+    private readonly SemaphoreSlim _choosing = new(1, 1);
+    private volatile bool _radioWasOff;
+
+    /// <summary>
+    /// Raised on a background thread when <see cref="Choices"/> may have changed.
+    /// </summary>
+    public event EventHandler? ChoicesChanged;
+
+    /// <summary>
+    /// Raised on a background thread when <see cref="ChannelState"/> changed.
+    /// </summary>
+    public event EventHandler<BluetoothState>? ChannelStateChanged;
 
     /// <summary>
     /// Gets the phone in use, once found.
     /// </summary>
     public PairedPhone? Phone { get; private set; }
+
+    /// <summary>
+    /// Gets the paired phones the user may pick the iPhone from: when there are several, or when none was recognised as
+    /// an iPhone. Empty when there is nothing to pick.
+    /// </summary>
+    public IReadOnlyList<PairedPhone> Choices { get; private set; } = [];
+
+    /// <summary>
+    /// Gets what Bluetooth on this PC can do for the Fenpo channel.
+    /// </summary>
+    public BluetoothState ChannelState => _supervisor.State;
+
+    /// <summary>
+    /// The PC woke up: Windows keeps neither the Fenpo service nor the link to the iPhone reliably through sleep, so
+    /// both are made again.
+    /// </summary>
+    public void OnWake()
+    {
+        _supervisor.Rebuild();
+        _ = ReopenLinkAsync("the PC woke up");
+    }
 
     /// <summary>
     /// Removes the iPhone's Bluetooth pairing from Windows (its LE and classic records), and those of iPhones whose bond
@@ -61,6 +103,9 @@ public sealed class BluetoothHostedService(
         await _link.StopAsync();
         Phone = null;
         _settings.Update(s => s with { PhoneDeviceId = null, BrokenPhoneIds = [] });
+
+        // The iPhone itself may be on this list by mistake. An Android phone comes back on it with its next Hello.
+        _exclusions.Clear();
 
         var ids = new List<string>(new[] { phone?.LeDeviceId, phone?.ClassicDeviceId }.OfType<string>());
 
@@ -97,10 +142,26 @@ public sealed class BluetoothHostedService(
 
         _status.Update(s => s with { State = PhoneConnectionState.NotPaired });
 
-        if (_relocate.CurrentCount == 0)
+        // The loop holds the phone it had, or is between two looks for one.
+        Release(phone is null ? _searchNow : _relocate);
+    }
+
+    /// <summary>
+    /// Uses a paired phone the user picked as the iPhone, whatever its name; what was held against it is dropped.
+    /// </summary>
+    /// <param name="leDeviceId">BluetoothLEDevice id, from <see cref="Choices"/>.</param>
+    public void UseIphone(string leDeviceId)
+    {
+        if (IsInUse(leDeviceId))
         {
-            _relocate.Release();
+            return;
         }
+
+        _logger.LogInformation("The user picked {Id} as the iPhone", leDeviceId);
+        ClearMarks(leDeviceId);
+        _settings.Update(s => s with { PhoneDeviceId = leDeviceId });
+        _status.Update(s => s with { Name = string.Empty });
+        Release(Phone is null ? _searchNow : _relocate);
     }
 
     /// <inheritdoc/>
@@ -114,32 +175,99 @@ public sealed class BluetoothHostedService(
             _settings.Update(s => s with { BrokenPhoneIds = [] });
         }
 
+        _exclusions.CleanAfterUpdate();
         _ancs.Attach();
         _ams.Attach();
+        _messages.TurnOn(_settings.Current.IsOn(AppPart.Messages));
+        _namesWanted = NeedsNames(_settings.Current);
+        _settings.Changed += (sender, current) => OnSettingsChanged(current);
         _messages.Attach();
         _contacts.Attach();
 
-        // The Fenpo service is advertised all the time so the iPhone app can find and wake for this PC (S4).
-        await _channel.StartAsync();
         _channel.AndroidPhoneSeen += (sender, id) => OnAndroidPhoneSeen(id);
         _channel.IphoneSeen += (sender, id) => OnIphoneSeen(id);
         _link.ServicesReady += (sender, services) => OnServicesReady(services);
         _link.BrokenBondDetected += (sender, args) => OnBrokenBond();
         _status.ActiveChanged += (sender, kind) => _ = UseMessagesOfAsync(kind);
+        var android = _status.StatusOf(PhoneKind.Android).Name;
+        _status.Changed += (sender, status) =>
+        {
+            // Another Android phone took its place.
+            if (_status.Active == PhoneKind.Android && Interlocked.Exchange(ref android, status.Name) != status.Name)
+            {
+                _ = UseMessagesOfAsync(PhoneKind.Android);
+            }
+        };
         _status.Attach();
+        _connection.Changed += (sender, args) => OnConnectionSwitched();
 
+        // The Fenpo service is advertised all the time so the iPhone app can find and wake for this PC (S4). It has its
+        // own loop: Bluetooth that is off or a failing adapter must not hold up the search for the iPhone, nor end it.
+        _channel.ServiceLost += (sender, args) => _supervisor.Rebuild();
+        _supervisor.StateChanged += (sender, state) => ChannelStateChanged?.Invoke(this, state);
+        _radio.TurnedOff += (sender, args) => OnRadioOff();
+        _radio.TurnedOn += (sender, args) => OnRadioOn();
+        _radio.Start();
+        _pairings.Paired += (sender, id) => OnPairedInWindows(id);
+        _pairings.Changed += (sender, args) => _ = RefreshChoicesAsync();
+        _pairings.Start();
+        var supervising = Task.Run(() => _supervisor.RunAsync(stoppingToken), CancellationToken.None);
+
+        try
+        {
+            await SearchAsync(stoppingToken);
+        }
+        finally
+        {
+            _radio.Dispose();
+            _pairings.Dispose();
+            await supervising;
+        }
+    }
+
+    // Only messages and calls show names from the phone book.
+    private static bool NeedsNames(AppSettings settings) => settings.IsOn(AppPart.Messages) || settings.IsOn(AppPart.Calls);
+
+    private void OnSettingsChanged(AppSettings current)
+    {
+        _messages.TurnOn(current.IsOn(AppPart.Messages));
+        var wanted = NeedsNames(current);
+
+        if (wanted != _namesWanted)
+        {
+            _namesWanted = wanted;
+            _ = UseMessagesOfAsync(_status.Active);
+        }
+    }
+
+    private async Task SearchAsync(CancellationToken stoppingToken)
+    {
         while (!stoppingToken.IsCancellationRequested)
         {
+            if (_connection.IsOff)
+            {
+                if (_status.StatusOf(PhoneKind.Iphone).State is not (PhoneConnectionState.NotPaired or PhoneConnectionState.BrokenBond))
+                {
+                    _status.Update(s => s with { State = PhoneConnectionState.Disconnected });
+                }
+
+                await _searchNow.WaitAsync(_searchInterval, stoppingToken);
+                continue;
+            }
+
             try
             {
                 var broken = await ForgetUnpairedBrokenAsync(stoppingToken);
-                var excluded = _settings.Current.NonApplePhoneIds.Concat(broken).ToList();
+                var excluded = _exclusions.Ids.Concat(broken).ToList();
                 var preferred = excluded.Contains(_settings.Current.PhoneDeviceId ?? string.Empty, StringComparer.OrdinalIgnoreCase) ? null : _settings.Current.PhoneDeviceId;
                 var phone = await _locator.FindAsync(preferred, excluded, stoppingToken);
 
                 if (phone is not null && await _link.StartAsync(phone.LeDeviceId, stoppingToken))
                 {
+                    // Whatever was asked for before was about another phone.
+                    _relocate.Wait(0, CancellationToken.None);
                     Phone = phone;
+                    _ = RefreshChoicesAsync();
                     await UseMessagesOfAsync(_status.Active);
                     _settings.Update(s => s with { PhoneDeviceId = phone.LeDeviceId });
                     _status.Update(s => s with { Name = phone.Name, State = _link.IsConnected ? PhoneConnectionState.Connecting : PhoneConnectionState.Disconnected });
@@ -149,6 +277,7 @@ public sealed class BluetoothHostedService(
                     _logger.LogInformation("Letting go of {Name}; looking for the paired iPhone again", phone.Name);
                     Phone = null;
                     await _link.StopAsync();
+                    _ = RefreshChoicesAsync();
                     await UseMessagesOfAsync(_status.Active);
                     continue;
                 }
@@ -165,7 +294,66 @@ public sealed class BluetoothHostedService(
                 _logger.LogError(exception, "Looking for the paired phone failed");
             }
 
-            await Task.Delay(_searchInterval, stoppingToken);
+            await _searchNow.WaitAsync(_searchInterval, stoppingToken);
+        }
+    }
+
+    // Everything over Bluetooth goes with it: the iPhone's services, its messages and the channel to Fenpo on the phone.
+    private void OnConnectionSwitched()
+    {
+        _supervisor.Rebuild();
+        Release(_connection.IsOff && Phone is not null ? _relocate : _searchNow);
+        _ = UseMessagesOfAsync(_status.Active);
+    }
+
+    private void OnRadioOff()
+    {
+        _radioWasOff = true;
+
+        // The service went with the radio; the start then finds Bluetooth off and says so.
+        _supervisor.Rebuild();
+    }
+
+    private void OnRadioOn()
+    {
+        _supervisor.TryNow();
+
+        // Also raised once at the start, when nothing has to be opened again.
+        if (_radioWasOff)
+        {
+            _radioWasOff = false;
+            _ = ReopenLinkAsync("Bluetooth is back");
+        }
+    }
+
+    // The iPhone in use is opened again; without one the search goes on at once.
+    private async Task ReopenLinkAsync(string reason)
+    {
+        if (Phone is null)
+        {
+            Release(_searchNow);
+            return;
+        }
+
+        try
+        {
+            await _link.ReopenAsync(reason);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(exception, "Opening the iPhone again failed");
+        }
+    }
+
+    private static void Release(SemaphoreSlim semaphore)
+    {
+        try
+        {
+            semaphore.Release();
+        }
+        catch (SemaphoreFullException)
+        {
+            // Asked for already.
         }
     }
 
@@ -175,10 +363,17 @@ public sealed class BluetoothHostedService(
     {
         try
         {
+            if (_connection.IsOff)
+            {
+                _messages.UsePhone(null, kind);
+                _contacts.UsePhone(null);
+                return;
+            }
+
             if (kind == PhoneKind.Iphone)
             {
                 _messages.UsePhone(Phone?.ClassicDeviceId);
-                _contacts.UsePhone(Phone?.ClassicDeviceId);
+                _contacts.UsePhone(_namesWanted ? Phone?.ClassicDeviceId : null);
                 return;
             }
 
@@ -195,15 +390,42 @@ public sealed class BluetoothHostedService(
     }
 
     // An Android phone bonded for the Fenpo channel is a paired LE phone too, and it bonds again with a new address
-    // after a lost bond. Whatever has none of the iPhone services is not the iPhone (S1 saw all three on the iPhone).
+    // after a lost bond. Whatever keeps having none of the iPhone services is not the iPhone (S1 saw all three on it).
     private void OnServicesReady(LinkServices services)
     {
-        var apple = services.Services.ContainsKey(Gatt.GattUuids.Ancs) || services.Services.ContainsKey(Gatt.GattUuids.Ams) || services.Services.ContainsKey(Gatt.GattUuids.AppleContinuity);
-
-        if (!apple && Phone is { } phone)
+        if (Phone is not { } phone)
         {
-            _logger.LogInformation("{Name} has no iPhone services ({Count} services)", phone.Name, services.Services.Count);
-            OnAndroidPhoneSeen(phone.LeDeviceId);
+            return;
+        }
+
+        var apple = services.Services.ContainsKey(Gatt.GattUuids.Ancs) || services.Services.ContainsKey(Gatt.GattUuids.Ams) || services.Services.ContainsKey(Gatt.GattUuids.AppleContinuity);
+        var verdict = _exclusions.OnDiscovery(phone.LeDeviceId, apple, services.Complete, services.Encrypted);
+
+        if (apple)
+        {
+            return;
+        }
+
+        _logger.LogInformation("{Name} shows no iPhone services ({Count} services, complete {Complete}, encrypted {Encrypted}): {Verdict}", phone.Name, services.Services.Count, services.Complete, services.Encrypted, verdict);
+
+        if (verdict == DiscoveryVerdict.AskAgain)
+        {
+            _ = DiscoverAgainAsync(phone);
+        }
+        else if (verdict == DiscoveryVerdict.NotAnIphone)
+        {
+            Release(_relocate);
+        }
+    }
+
+    // A link that stays up brings no second discovery by itself.
+    private async Task DiscoverAgainAsync(PairedPhone phone)
+    {
+        await Task.Delay(PhoneExclusions.BetweenDiscoveries + TimeSpan.FromSeconds(5));
+
+        if (ReferenceEquals(Phone, phone) && !_exclusions.Trusts(phone.LeDeviceId))
+        {
+            _link.Rediscover("no iPhone services yet");
         }
     }
 
@@ -220,10 +442,7 @@ public sealed class BluetoothHostedService(
             _settings.Update(s => s with { BrokenPhoneIds = [.. s.BrokenPhoneIds, phone.LeDeviceId] });
         }
 
-        if (_relocate.CurrentCount == 0)
-        {
-            _relocate.Release();
-        }
+        Release(_relocate);
     }
 
     // Once Windows no longer has the pairing (removed in Settings, or paired again from scratch), the phone is no
@@ -249,30 +468,71 @@ public sealed class BluetoothHostedService(
         return stillPaired;
     }
 
-    // The iPhone's Fenpo app said hello over an encrypted channel, so its bond with this PC works: a broken mark on it
-    // was wrong (1.0.2 set one on a phone at the edge of range) and the search picks it up again.
-    private void OnIphoneSeen(string leDeviceId)
-    {
-        if (!_settings.Current.BrokenPhoneIds.Contains(leDeviceId, StringComparer.OrdinalIgnoreCase))
-        {
-            return;
-        }
-
-        _logger.LogInformation("The iPhone's Fenpo channel works; {Id} no longer counts as a broken bond", leDeviceId);
-        _settings.Update(s => s with { BrokenPhoneIds = [.. s.BrokenPhoneIds.Where(id => !string.Equals(id, leDeviceId, StringComparison.OrdinalIgnoreCase))] });
-    }
+    // The iPhone's Fenpo app said hello over an encrypted channel, so it is an iPhone and its bond with this PC works: a
+    // mark on it was wrong (1.0.2 set one on a phone at the edge of range) and the search picks it up again.
+    private void OnIphoneSeen(string leDeviceId) => ClearMarks(leDeviceId);
 
     private void OnAndroidPhoneSeen(string leDeviceId)
     {
-        if (!_settings.Current.NonApplePhoneIds.Contains(leDeviceId, StringComparer.OrdinalIgnoreCase))
+        _exclusions.OnAndroidHello(leDeviceId);
+
+        if (IsInUse(leDeviceId))
         {
-            _settings.Update(s => s with { NonApplePhoneIds = [.. s.NonApplePhoneIds, leDeviceId] });
+            Release(_relocate);
+        }
+    }
+
+    // Paired again, a phone keeps its id: whatever was held against it belongs to the old pairing. The link opened with
+    // the old one is of no use either.
+    private void OnPairedInWindows(string leDeviceId)
+    {
+        ClearMarks(leDeviceId);
+
+        if (IsInUse(leDeviceId))
+        {
+            Release(_relocate);
+        }
+        else
+        {
+            Release(_searchNow);
+        }
+    }
+
+    private bool IsInUse(string leDeviceId) => string.Equals(Phone?.LeDeviceId, leDeviceId, StringComparison.OrdinalIgnoreCase);
+
+    private void ClearMarks(string leDeviceId)
+    {
+        _exclusions.Remove(leDeviceId);
+
+        if (_settings.Current.BrokenPhoneIds.Contains(leDeviceId, StringComparer.OrdinalIgnoreCase))
+        {
+            _logger.LogInformation("{Id} no longer counts as a broken bond", leDeviceId);
+            _settings.Update(s => s with { BrokenPhoneIds = [.. s.BrokenPhoneIds.Where(id => !string.Equals(id, leDeviceId, StringComparison.OrdinalIgnoreCase))] });
+        }
+    }
+
+    // Asked when a pairing comes or goes and when the phone in use changes, not at every turn of the search: it opens
+    // each paired device.
+    private async Task RefreshChoicesAsync()
+    {
+        await _choosing.WaitAsync();
+
+        try
+        {
+            var phones = await _locator.PhonesAsync([.. _exclusions.Ids, .. _settings.Current.BrokenPhoneIds]);
+            Choices = phones.Count > 1 || Phone is null ? phones : [];
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(exception, "Listing the paired phones failed");
+            return;
+        }
+        finally
+        {
+            _choosing.Release();
         }
 
-        if (string.Equals(Phone?.LeDeviceId, leDeviceId, StringComparison.OrdinalIgnoreCase) && _relocate.CurrentCount == 0)
-        {
-            _relocate.Release();
-        }
+        ChoicesChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <inheritdoc/>

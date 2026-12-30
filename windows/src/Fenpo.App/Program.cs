@@ -25,8 +25,13 @@ public static class Program
         // every Windows App SDK class fails with REGDB_E_CLASSNOTREG. Start the package through its alias instead.
         if (!NativeMethods.HasPackageIdentity())
         {
-            RelaunchAsPackage();
-            return 0;
+            return RelaunchAsPackage();
+        }
+
+        // For scripts: tells the running Fenpo and ends.
+        if (Helpers.ScriptCommand.Run([.. Environment.GetCommandLineArgs().Skip(1)]) is { } exitCode)
+        {
+            return exitCode;
         }
 
         WinRT.ComWrappersSupport.InitializeComWrappers();
@@ -47,20 +52,20 @@ public static class Program
 
         Application.Start(parameters =>
         {
-            SynchronizationContext.SetSynchronizationContext(new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread()));
+            SynchronizationContext.SetSynchronizationContext(new Helpers.WindowThread.Context(DispatcherQueue.GetForCurrentThread()));
             _ = new App();
         });
 
         return 0;
     }
 
-    private static void RelaunchAsPackage()
+    private static int RelaunchAsPackage()
     {
         var alias = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "WindowsApps", "fenpo.exe");
 
         if (!File.Exists(alias))
         {
-            return;
+            return 1;
         }
 
         var start = new ProcessStartInfo(alias) { UseShellExecute = false };
@@ -70,7 +75,16 @@ public static class Program
             start.ArgumentList.Add(argument);
         }
 
-        Process.Start(start)?.Dispose();
+        using var process = Process.Start(start);
+
+        // A script waits for the answer, not for the window.
+        if (process is null || !Helpers.ScriptCommand.IsIn([.. start.ArgumentList]))
+        {
+            return 0;
+        }
+
+        process.WaitForExit();
+        return process.ExitCode;
     }
 
     private static bool RedirectedToRunningInstance()

@@ -62,6 +62,14 @@ public interface IBleCounters
     /// </summary>
     /// <param name="deviceId">Phone id.</param>
     void Reset(string deviceId);
+
+    /// <summary>
+    /// Gets a value indicating whether a phone's counters are lost: nothing more can be sent or accepted with its key, and
+    /// the phone has to pair again.
+    /// </summary>
+    /// <param name="deviceId">Phone id.</param>
+    /// <returns>True when it has to pair again.</returns>
+    bool IsLost(string deviceId) => false;
 }
 
 /// <summary>
@@ -72,7 +80,28 @@ public interface IBleCounters
 /// <param name="AppVersion">Fenpo version.</param>
 /// <param name="OsVersion">Windows version.</param>
 /// <param name="Model">Hardware model, if known.</param>
-public sealed record PcIdentity(string DeviceId, string DeviceName, string AppVersion, string OsVersion, string Model);
+public sealed record PcIdentity(string DeviceId, string DeviceName, string AppVersion, string OsVersion, string Model)
+{
+    /// <summary>
+    /// Gets or sets a value indicating whether the user lets the phone see this PC's screen; only then the PC offers it.
+    /// </summary>
+    public bool ScreenAllowed { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the phone may be a game controller here (CAPABILITY_PAD).
+    /// </summary>
+    public bool PadAllowed { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the PC can add a screen for the phone (CAPABILITY_EXTRA_SCREEN).
+    /// </summary>
+    public bool ExtraScreen { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the phone may ask which page is open here (CAPABILITY_OPEN_ITEM).
+    /// </summary>
+    public bool PageAllowed { get; set; }
+}
 
 /// <summary>
 /// Builds the PC's Hello, the same on the BLE and the Wi‑Fi channel.
@@ -84,7 +113,50 @@ public static class PcHello
     /// </summary>
     /// <param name="identity">PC identity.</param>
     /// <returns>The Hello message.</returns>
-    public static Hello Create(PcIdentity identity) => new()
+    public static Hello Create(PcIdentity identity)
+    {
+        var hello = Common(identity);
+
+        if (identity.ScreenAllowed)
+        {
+            hello.Capabilities.Add(Capability.PcScreen);
+
+            if (identity.ExtraScreen)
+            {
+                hello.Capabilities.Add(Capability.ExtraScreen);
+            }
+        }
+
+        if (identity.PadAllowed)
+        {
+            hello.Capabilities.Add(Capability.Pad);
+        }
+
+        if (identity.PageAllowed)
+        {
+            hello.Capabilities.Add(Capability.OpenItem);
+        }
+
+        return hello;
+    }
+
+    /// <summary>
+    /// Creates this PC's Hello for another PC of the user.
+    /// </summary>
+    /// <param name="identity">PC identity.</param>
+    /// <returns>The Hello message.</returns>
+    public static Hello CreateForPc(PcIdentity identity) => new()
+    {
+        DeviceId = identity.DeviceId,
+        DeviceName = identity.DeviceName,
+        Platform = DevicePlatform.Windows,
+        AppVersion = identity.AppVersion,
+        ProtocolVersions = { 1 },
+        Capabilities = { Capability.PcLink, Capability.Clipboard },
+        OsVersion = identity.OsVersion,
+    };
+
+    private static Hello Common(PcIdentity identity) => new()
     {
         DeviceId = identity.DeviceId,
         DeviceName = identity.DeviceName,
@@ -107,8 +179,18 @@ public static class PcHello
             Capability.Messages,
             Capability.PcNotifications,
             Capability.FileProvider,
+            Capability.PhoneFolders,
+            Capability.Capture,
             Capability.Photos,
             Capability.Hotspot,
+            Capability.PhotoAlbums,
+            Capability.PhotoBackup,
+            Capability.PcCommands,
+            Capability.Notes,
+            Capability.PcLoad,
+            Capability.TransferPause,
+            Capability.SessionResume,
+            Capability.Throw,
         },
         OsVersion = identity.OsVersion,
         Model = identity.Model,

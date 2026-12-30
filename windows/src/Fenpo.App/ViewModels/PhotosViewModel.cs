@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.Protocol.V1;
 using Microsoft.UI.Dispatching;
@@ -40,6 +41,13 @@ public sealed partial class PhotoItemViewModel : ObservableObject
 }
 
 /// <summary>
+/// One choice in the album list.
+/// </summary>
+/// <param name="Id">Album id, empty for the whole library.</param>
+/// <param name="Title">Name and how many items.</param>
+public sealed record PhotoAlbumItem(string Id, string Title);
+
+/// <summary>
 /// The phone's recent photos on the Files page (photos.proto): newest first, more on request; a click copies the
 /// original to the incoming folder and opens it, a drag copies it where it is dropped.
 /// </summary>
@@ -54,6 +62,9 @@ public sealed partial class PhotosViewModel : ObservableObject, IDisposable
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private bool _wasAvailable;
     private bool _stale;
+    private readonly DispatcherQueueTimer _typing;
+    private int _load;
+    private bool _choosing;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="PhotosViewModel"/> class.
@@ -68,6 +79,12 @@ public sealed partial class PhotosViewModel : ObservableObject, IDisposable
         _channel = channel;
         _transfers = transfers;
         _localization = localization;
+
+        // The phone is asked once the typing pauses.
+        _typing = _dispatcher.CreateTimer();
+        _typing.Interval = TimeSpan.FromMilliseconds(400);
+        _typing.IsRepeating = false;
+        _typing.OnTick(() => _ = LoadAsync(fresh: true));
         _photos.ThumbnailArrived += OnThumbnailArrived;
         _channel.Changed += OnChannelChanged;
         ((App)App.Current).MainWindowShown += OnMainWindowShown;
@@ -97,9 +114,29 @@ public sealed partial class PhotosViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool IsLoading { get; set; }
 
+    /// <summary>Gets the albums, the whole library first.</summary>
+    public ObservableCollection<PhotoAlbumItem> Albums { get; } = [];
+
+    /// <summary>Gets or sets a value indicating whether the phone gives albums and filters.</summary>
+    [ObservableProperty]
+    public partial bool CanFilter { get; set; }
+
+    /// <summary>Gets or sets the chosen album.</summary>
+    [ObservableProperty]
+    public partial PhotoAlbumItem? Album { get; set; }
+
+    /// <summary>Gets or sets what shows: 0 everything, 1 photos, 2 videos (<see cref="PhotoKind"/>).</summary>
+    [ObservableProperty]
+    public partial int KindIndex { get; set; }
+
+    /// <summary>Gets or sets the part of the file name to look for.</summary>
+    [ObservableProperty]
+    public partial string Query { get; set; } = string.Empty;
+
     /// <inheritdoc/>
     public void Dispose()
     {
+        _typing.Stop();
         _photos.ThumbnailArrived -= OnThumbnailArrived;
         _channel.Changed -= OnChannelChanged;
         ((App)App.Current).MainWindowShown -= OnMainWindowShown;
@@ -132,18 +169,72 @@ public sealed partial class PhotosViewModel : ObservableObject, IDisposable
         await Windows.System.Launcher.LaunchFileAsync(await Windows.Storage.StorageFile.GetFileFromPathAsync(saved[0]));
     }
 
+    partial void OnAlbumChanged(PhotoAlbumItem? value) => Choose(value is not null);
+
+    partial void OnKindIndexChanged(int value) => Choose(value >= 0);
+
+    partial void OnQueryChanged(string value)
+    {
+        _typing.Stop();
+        _typing.Start();
+    }
+
+    private void Choose(bool valid)
+    {
+        if (valid && !_choosing)
+        {
+            _ = LoadAsync(fresh: true);
+        }
+    }
+
     [RelayCommand]
-    private Task RefreshAsync() => LoadAsync(fresh: true);
+    private async Task RefreshAsync()
+    {
+        CanFilter = _photos.HasAlbums;
+        await LoadAsync(fresh: true);
+
+        if (_photos.HasAlbums)
+        {
+            await LoadAlbumsAsync();
+        }
+    }
+
+    private async Task LoadAlbumsAsync()
+    {
+        var albums = await _photos.AlbumsAsync();
+        var chosen = Album?.Id ?? string.Empty;
+
+        // Filling the list moves the choice; that is not the user choosing.
+        _choosing = true;
+        Albums.Clear();
+        Albums.Add(new PhotoAlbumItem(string.Empty, _localization.GetString("Photos_AllAlbums")));
+
+        foreach (var album in albums)
+        {
+            Albums.Add(new PhotoAlbumItem(album.Id, _localization.Format("Photos_Album", album.Name, album.Count)));
+        }
+
+        Album = Albums.FirstOrDefault(a => a.Id == chosen) ?? Albums[0];
+        _choosing = false;
+
+        if (Album.Id != chosen)
+        {
+            await LoadAsync(fresh: true);
+        }
+    }
 
     [RelayCommand]
     private Task LoadMoreAsync() => LoadAsync(fresh: false);
 
     private async Task LoadAsync(bool fresh)
     {
-        if (IsLoading)
+        // A new choice overtakes a page that is still coming; "more" waits for it.
+        if (IsLoading && !fresh)
         {
             return;
         }
+
+        var load = ++_load;
 
         _wasAvailable = _photos.Available;
 
@@ -152,6 +243,8 @@ public sealed partial class PhotosViewModel : ObservableObject, IDisposable
             Items.Clear();
             HasItems = false;
             HasMore = false;
+            CanFilter = false;
+            IsLoading = false;
             Notice = _localization.GetString(!_channel.IsConnected ? "Photos_NotConnected" : !_channel.Supports(Capability.Photos) ? "Photos_Unsupported" : "Photos_NeedsWifi");
             return;
         }
@@ -161,7 +254,12 @@ public sealed partial class PhotosViewModel : ObservableObject, IDisposable
         try
         {
             var before = fresh || Items.Count == 0 ? (DateTimeOffset?)null : Items[^1].Item.TakenAt?.ToDateTimeOffset();
-            var page = await _photos.ListAsync(before, _pageSize);
+            var page = await _photos.ListAsync(before, _pageSize, new PhotoFilter(Album?.Id ?? string.Empty, (PhotoKind)KindIndex, Query.Trim()));
+
+            if (load != _load)
+            {
+                return;
+            }
 
             if (page is null)
             {
@@ -187,18 +285,21 @@ public sealed partial class PhotosViewModel : ObservableObject, IDisposable
             {
                 PhotoAccess.Denied => _localization.GetString("Photos_Denied"),
                 PhotoAccess.Limited => _localization.GetString("Photos_Limited"),
-                _ when Items.Count == 0 => _localization.GetString("Photos_Empty"),
+                _ when Items.Count == 0 => _localization.GetString(Query.Trim().Length > 0 || KindIndex > 0 ? "Photos_NothingFound" : "Photos_Empty"),
                 _ => string.Empty,
             };
             await _photos.RequestThumbnailsAsync(page.Items.Select(i => i.Id));
         }
         finally
         {
-            IsLoading = false;
+            if (load == _load)
+            {
+                IsLoading = false;
+            }
         }
     }
 
-    private void OnThumbnailArrived(object? sender, string id) => _dispatcher.TryEnqueue(async () =>
+    private void OnThumbnailArrived(object? sender, string id) => _dispatcher.Post(async () =>
     {
         if (Items.FirstOrDefault(i => i.Id == id) is { } row)
         {
@@ -223,7 +324,7 @@ public sealed partial class PhotosViewModel : ObservableObject, IDisposable
 
     // The phone came or went, or Wi‑Fi did: the list follows. Reading it wakes the phone's Wi‑Fi, so while the window is
     // hidden in the tray it waits until someone looks.
-    private void OnChannelChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(() =>
+    private void OnChannelChanged(object? sender, EventArgs e) => _dispatcher.Post(() =>
     {
         _stale |= _photos.Available != _wasAvailable;
         Follow();

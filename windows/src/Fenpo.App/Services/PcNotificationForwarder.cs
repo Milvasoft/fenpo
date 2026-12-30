@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using Fenpo.Core.Notifications;
 using Fenpo.Core.Settings;
 using Fenpo.Protocol.V1;
 using Google.Protobuf;
@@ -37,6 +38,7 @@ public sealed class PcNotificationForwarder(PhoneChannel channel, ISettingsStore
     private HashSet<uint> _listed = [];
     private bool _primed;
     private bool _taking;
+    private DateTimeOffset? _left;
     private long _readAt;
     private string _ownId = string.Empty;
 
@@ -112,6 +114,7 @@ public sealed class PcNotificationForwarder(PhoneChannel channel, ISettingsStore
             return;
         }
 
+        var wasTaking = _taking;
         _taking = phoneTakes;
         var notifications = listed
             .Where(n => n.AppInfo?.AppUserModelId is { } id && id != _ownId)
@@ -120,10 +123,32 @@ public sealed class PcNotificationForwarder(PhoneChannel channel, ISettingsStore
 
         var current = notifications.Select(n => n.Id).ToHashSet();
 
+        if (_primed && wasTaking && !phoneTakes && _settings.Current.PcNotificationsToPhone)
+        {
+            _left = DateTimeOffset.Now;
+        }
+
+        // The phone was here before and is back: what came meanwhile and is still in the list goes to it, if wanted.
+        if (_primed && started && _left is { } left)
+        {
+            _left = null;
+
+            if (_settings.Current.PcNotificationsHeld)
+            {
+                _known = HeldNotifications.NotSent([.. notifications.Select(n => (n.Id, n.CreationTime))], _known, HeldNotifications.Since(left, DateTimeOffset.Now));
+                started = false;
+            }
+        }
+
         // What was already there when Fenpo started (or the phone came) is not news.
         if (!_primed || !phoneTakes || started)
         {
-            _known = current;
+            // While the phone is away, what it knew stays noted.
+            if (_left is null)
+            {
+                _known = current;
+            }
+
             _listed = ids;
             _sent.Clear();
             _primed = true;

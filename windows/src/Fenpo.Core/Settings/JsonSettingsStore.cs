@@ -1,10 +1,12 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Fenpo.Core.Storage;
 
 namespace Fenpo.Core.Settings;
 
 /// <summary>
-/// Settings store backed by a JSON file. A missing or unreadable file yields the defaults.
+/// Settings store backed by a JSON file. A damaged file is replaced by its copy from before the last change; without
+/// one, or without a file, the defaults apply.
 /// </summary>
 public sealed class JsonSettingsStore : ISettingsStore
 {
@@ -25,11 +27,17 @@ public sealed class JsonSettingsStore : ISettingsStore
     public JsonSettingsStore(string path)
     {
         _path = path;
-        _current = Load(path);
+        (var current, State) = SafeFile.Read(path, bytes => JsonSerializer.Deserialize<AppSettings>(bytes, _options));
+        _current = current ?? new AppSettings();
     }
 
     /// <inheritdoc/>
     public event EventHandler<AppSettings>? Changed;
+
+    /// <summary>
+    /// Gets how reading the file went at start.
+    /// </summary>
+    public StoredFileState State { get; }
 
     /// <inheritdoc/>
     public AppSettings Current
@@ -58,24 +66,9 @@ public sealed class JsonSettingsStore : ISettingsStore
             }
 
             _current = updated;
-            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            var temporary = _path + ".tmp";
-            File.WriteAllText(temporary, JsonSerializer.Serialize(updated, _options));
-            File.Move(temporary, _path, overwrite: true);
+            SafeFile.Write(_path, JsonSerializer.Serialize(updated, _options));
         }
 
         Changed?.Invoke(this, updated);
-    }
-
-    private static AppSettings Load(string path)
-    {
-        try
-        {
-            return File.Exists(path) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path), _options) ?? new AppSettings() : new AppSettings();
-        }
-        catch (JsonException)
-        {
-            return new AppSettings();
-        }
     }
 }

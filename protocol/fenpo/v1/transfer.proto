@@ -6,6 +6,8 @@ option csharp_namespace = "Fenpo.Protocol.V1";
 option java_package = "com.fenpo.protocol.v1";
 option java_multiple_files = true;
 
+import "google/protobuf/timestamp.proto";
+
 // File transfer negotiation runs on the control connection. File bodies move on a
 // separate TLS connection that starts with [uint32 big-endian length][TransferStreamHeader],
 // followed by the raw bytes of each file in offer order, sum of FileInfo.size in total.
@@ -15,8 +17,26 @@ message TransferOffer {
   string transfer_id = 1;
   repeated FileInfo files = 2;
   uint64 total_bytes = 3;
-  string destination_path = 4;           // Phone → PC only: a folder in the PC's shared folders (files.proto) instead
-                                         // of the PC's download folder. A name already there gets " (2)" added.
+  string destination_path = 4;           // A folder in the receiver's shared folders (files.proto) instead of its download
+                                         // folder. A name already there gets a number added. PC → phone only with
+                                         // CAPABILITY_PHONE_FOLDERS.
+  bool can_resume = 5;                   // The sender offers the same transfer again after an interruption, so the receiver
+                                         // keeps what it has (protocol/README.md, Resuming).
+  TransferPurpose purpose = 6;
+  PhotoThrow thrown = 7;                 // Phone → PC only with CAPABILITY_THROW: the user flicked these photos off the screen.
+}
+
+// How the photo left the phone's screen, so the PC can show it arriving the same way.
+message PhotoThrow {
+  float x = 1;                           // Where it left the top edge, 0..1 from the left.
+  float angle = 2;                       // Direction in degrees from straight up, positive to the right, -80..80.
+  float speed = 3;                       // Screen heights per second, 0.5..8.
+  bytes preview_jpeg = 4;                // At most 60 KB, the first photo, upright.
+}
+
+enum TransferPurpose {
+  TRANSFER_PURPOSE_UNSPECIFIED = 0;      // Files the user sent.
+  TRANSFER_PURPOSE_PHOTO_BACKUP = 1;     // Phone → PC, one item per offer, without the user (CAPABILITY_PHOTO_BACKUP).
 }
 
 message FileInfo {
@@ -25,16 +45,21 @@ message FileInfo {
   uint64 size = 3;
   string mime_type = 4;
   bytes sha256 = 5;                      // Optional. Checked by the receiver when present.
+  google.protobuf.Timestamp taken_at = 6; // When a photo or video was taken; the PC sorts the photo backup by it.
 }
 
 message TransferAccept {
   string transfer_id = 1;
   bool accepted = 2;
   uint32 data_port = 3;                  // Set by the PC only; 0 = the control server port.
+  uint64 resume_from = 4;                // Bytes of the whole transfer the receiver already has. The stream starts there.
+                                         // Only for an offer with can_resume.
+  bool already_have = 5;                 // Photo backup only: the PC has this item. No data connection follows.
 }
 
 message TransferStreamHeader {
   string transfer_id = 1;
+  uint64 offset = 2;                     // The resume_from of the accept. The PC closes a connection with another value.
 }
 
 message TransferProgress {
@@ -49,6 +74,14 @@ enum TransferState {
   TRANSFER_STATE_COMPLETED = 2;
   TRANSFER_STATE_CANCELLED = 3;
   TRANSFER_STATE_FAILED = 4;
+}
+
+// Either side pauses a transfer whose offer has can_resume, or lets it go on (CAPABILITY_TRANSFER_PAUSE, both sides). The
+// data connection closes and both keep what they have. Nothing runs out while paused, for at most a day. When it goes on,
+// the sender offers the transfer again.
+message TransferPause {
+  string transfer_id = 1;
+  bool paused = 2;
 }
 
 message TransferCancel {

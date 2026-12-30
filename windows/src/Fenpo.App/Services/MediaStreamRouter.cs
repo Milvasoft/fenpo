@@ -17,18 +17,79 @@ namespace Fenpo.App.Services;
 public sealed record MediaFeed(MediaStreamOpen Open, ChannelReader<StreamPacket> Packets, ChannelReader<StreamPacket> Audio);
 
 /// <summary>
-/// Takes the phone's media connections (video.proto) from the control server, reads their packets and hands the
-/// stream to the screen mirror or the camera by its kind.
+/// The side of a <see cref="MediaFeed"/> that fills it.
 /// </summary>
-public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService screen, CameraService camera, VirtualCameraService virtualCamera, ILogger<MediaStreamRouter> logger) : IMediaStreamConnections, IHostedService
+internal sealed class FeedWriter
 {
     // A backlog this long means the player is not keeping up; older video is dropped until the next key frame.
     private const int _maxQueued = 90;
 
+    // Not single-reader: that variant cannot count its backlog, which the drop below needs.
+    private readonly Channel<StreamPacket> _packets = Channel.CreateUnbounded<StreamPacket>(new UnboundedChannelOptions { SingleWriter = true });
+
+    // Sound has its own player; about a second of it is kept, the oldest dropped, so a feed nobody plays does not grow.
+    private readonly Channel<StreamPacket> _audio = Channel.CreateBounded<StreamPacket>(new BoundedChannelOptions(100) { SingleWriter = true, FullMode = BoundedChannelFullMode.DropOldest });
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="FeedWriter"/> class.
+    /// </summary>
+    /// <param name="open">The stream's first frame.</param>
+    public FeedWriter(MediaStreamOpen open) => Feed = new MediaFeed(open, _packets.Reader, _audio.Reader);
+
+    /// <summary>
+    /// Gets the feed.
+    /// </summary>
+    public MediaFeed Feed { get; }
+
+    /// <summary>
+    /// Gets how many pictures wait.
+    /// </summary>
+    public int Queued => _packets.Reader.Count;
+
+    /// <summary>
+    /// Adds a packet.
+    /// </summary>
+    /// <param name="packet">Packet.</param>
+    /// <returns>False when it was dropped.</returns>
+    public bool Add(StreamPacket packet)
+    {
+        if (packet.Track == StreamTrack.Audio)
+        {
+            return _audio.Writer.TryWrite(packet);
+        }
+
+        // Twice that means nobody plays it (the camera serves only Fenpo Kamera while the Camera page is closed):
+        // key frames go too, so the backlog stays bounded.
+        var queued = _packets.Reader.Count;
+        return (queued <= _maxQueued || packet.CodecConfig || (packet.KeyFrame && queued <= _maxQueued * 2)) && _packets.Writer.TryWrite(packet);
+    }
+
+    /// <summary>
+    /// Ends the feed.
+    /// </summary>
+    public void Complete()
+    {
+        _packets.Writer.TryComplete();
+        _audio.Writer.TryComplete();
+    }
+}
+
+/// <summary>
+/// Takes the phone's media connections (video.proto) from the control server, reads their packets and hands the
+/// stream to the screen mirror or the camera by its kind.
+/// </summary>
+public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService screen, CameraService camera, VirtualCameraService virtualCamera, SoundService sound, PcScreenService pcScreen, PhoneMicService microphone, ILogger<MediaStreamRouter> logger) : IMediaStreamConnections, IHostedService
+{
     private readonly ControlServer _server = server;
     private readonly ScreenMirrorService _screen = screen;
     private readonly CameraService _camera = camera;
+    private readonly SoundService _sound = sound;
+    private readonly PcScreenService _pcScreen = pcScreen;
+    private readonly PhoneMicService _microphone = microphone;
     private readonly ILogger<MediaStreamRouter> _logger = logger;
+
+    // Streams that are open or wait for the phone to open them again, by id.
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<(string Phone, string Stream), MediaConnection> _open = new();
 
     /// <inheritdoc/>
     public Task StartAsync(CancellationToken cancellationToken)
@@ -44,12 +105,41 @@ public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService 
     public async Task HandleAsync(PairedAppDevice device, MediaStreamOpen open, Stream stream, CancellationToken cancellationToken)
     {
         _logger.LogInformation("{Kind} stream from {Phone}: {Codec} {Width}x{Height} at {Fps} fps", open.Kind, device.Name, open.Video?.Codec, open.Video?.Width, open.Video?.Height, open.Video?.Fps);
-        // Not single-reader: that variant cannot count its backlog, which the drop below needs.
-        var packets = Channel.CreateUnbounded<StreamPacket>(new UnboundedChannelOptions { SingleWriter = true });
 
-        // Sound has its own player; about a second of it is kept, the oldest dropped, so a feed nobody plays does not grow.
-        var audio = Channel.CreateBounded<StreamPacket>(new BoundedChannelOptions(100) { SingleWriter = true, FullMode = BoundedChannelFullMode.DropOldest });
-        var feed = new MediaFeed(open, packets.Reader, audio.Reader);
+        // The phone changed to another connection: the stream goes on where it was.
+        if (_open.TryGetValue((device.DeviceId, open.StreamId), out var known) && known.Renew(stream))
+        {
+            _logger.LogInformation("The {Kind} stream goes on over a new connection", open.Kind);
+            await known.Ended.WaitAsync(cancellationToken);
+            return;
+        }
+
+        var connection = new MediaConnection(stream, _server.StreamsGoOn(device.DeviceId), TimeProvider.System);
+        _open[(device.DeviceId, open.StreamId)] = connection;
+
+        try
+        {
+            await ServeAsync(device, open, connection, cancellationToken);
+        }
+        finally
+        {
+            connection.End();
+            _open.TryRemove(new((device.DeviceId, open.StreamId), connection));
+        }
+    }
+
+    private async Task ServeAsync(PairedAppDevice device, MediaStreamOpen open, MediaConnection connection, CancellationToken cancellationToken)
+    {
+        // The PC writes on these.
+        if (open.Kind is StreamKind.PcSound or StreamKind.PcScreen)
+        {
+            await (open.Kind == StreamKind.PcSound ? _sound.ServeAsync(open, connection, cancellationToken) : _pcScreen.ServeAsync(open, connection, cancellationToken));
+            _logger.LogInformation("{Kind} stream to {Phone} closed", open.Kind, device.Name);
+            return;
+        }
+
+        var writer = new FeedWriter(open);
+        var feed = writer.Feed;
 
         try
         {
@@ -61,20 +151,18 @@ public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService 
                 case StreamKind.Camera:
                     await _camera.AcceptAsync(feed);
                     break;
+                case StreamKind.PhoneSound when _sound.Accept(feed):
+                case StreamKind.PhoneMic when _microphone.Accept(device, feed):
+                    break;
                 default:
                     return;
             }
 
             var traffic = new Traffic(open.Kind, _logger);
 
-            while (await EnvelopeFraming.ReadFrameAsync(stream, cancellationToken) is { } frame)
+            while (await connection.ReadAsync(cancellationToken) is { } frame)
             {
                 var packet = StreamPacket.Parser.ParseFrom(frame);
-                // Twice that means nobody plays it (the camera serves only Fenpo Kamera while the Camera page is closed):
-                // key frames go too, so the backlog stays bounded.
-                var queued = packets.Reader.Count;
-                var dropped = queued > _maxQueued && !packet.CodecConfig && (!packet.KeyFrame || queued > _maxQueued * 2);
-                traffic.Add(frame.Length, packets.Reader.Count, dropped);
 
                 // Fenpo Kamera gets every camera frame as it arrives, whatever the preview does.
                 if (open.Kind == StreamKind.Camera)
@@ -82,14 +170,7 @@ public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService 
                     virtualCamera.Write(packet);
                 }
 
-                if (packet.Track == StreamTrack.Audio)
-                {
-                    audio.Writer.TryWrite(packet);
-                }
-                else if (!dropped)
-                {
-                    packets.Writer.TryWrite(packet);
-                }
+                traffic.Add(frame.Length, writer.Queued, dropped: !writer.Add(packet));
             }
         }
         catch (Exception exception) when (exception is IOException or InvalidDataException or InvalidProtocolBufferException or OperationCanceledException or ObjectDisposedException)
@@ -102,8 +183,17 @@ public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService 
         }
         finally
         {
-            packets.Writer.TryComplete();
-            audio.Writer.TryComplete();
+            writer.Complete();
+
+            if (open.Kind == StreamKind.PhoneSound)
+            {
+                _sound.PhoneSoundEnded(open.StreamId);
+            }
+            else if (open.Kind == StreamKind.PhoneMic)
+            {
+                _microphone.Ended(open.StreamId);
+            }
+
             _logger.LogInformation("{Kind} stream from {Phone} closed", open.Kind, device.Name);
         }
     }

@@ -13,8 +13,9 @@ public interface ITransferDataConnections
     /// </summary>
     /// <param name="device">Phone whose pinned certificate opened the connection.</param>
     /// <param name="transferId">TransferStreamHeader.transfer_id.</param>
+    /// <param name="offset">TransferStreamHeader.offset, where in the transfer the bytes start.</param>
     /// <param name="stream">The TLS stream, past the header.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A task that completes when the transfer ended.</returns>
-    Task HandleAsync(PairedAppDevice device, string transferId, Stream stream, CancellationToken cancellationToken);
+    Task HandleAsync(PairedAppDevice device, string transferId, ulong offset, Stream stream, CancellationToken cancellationToken);
 }

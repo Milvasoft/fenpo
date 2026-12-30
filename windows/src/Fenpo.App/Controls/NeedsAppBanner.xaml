@@ -17,7 +17,7 @@
                 <Run x:Uid="NeedsApp_Title" FontWeight="SemiBold" />
                 <Run Text="{x:Bind Message, Mode=OneWay}" />
             </TextBlock>
-            <Button Grid.Column="2" x:Uid="NeedsApp_Connect" Style="{StaticResource AccentButtonStyle}" VerticalAlignment="Center" Click="OnConnectClick" />
+            <Button Grid.Column="2" x:Uid="NeedsApp_Connect" Style="{StaticResource FenpoPrimaryButtonStyle}" VerticalAlignment="Center" Click="OnConnectClick" />
         </Grid>
     </Border>
 </UserControl>

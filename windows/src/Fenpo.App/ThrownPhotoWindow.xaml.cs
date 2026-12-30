@@ -1,0 +1,305 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using Fenpo.App.Controls;
+using Fenpo.App.Services;
+using Fenpo.Core.Motion;
+using Fenpo.Protocol.V1;
+using Microsoft.Extensions.Logging;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
+using Windows.ApplicationModel.DataTransfer;
+using Windows.Graphics;
+using Windows.Storage;
+using WinRT.Interop;
+
+namespace Fenpo.App;
+
+/// <summary>
+/// A photo the user threw from the phone: it flies in over the desktop as a preview, becomes the photo once that is here,
+/// and stays for a moment to be opened or dragged into another program. Never takes the focus.
+/// </summary>
+public sealed partial class ThrownPhotoWindow : Window
+{
+    private const double _longSide = 260;
+
+    // Room for the photo to turn in without being cut off.
+    private const double _side = 340;
+
+    private static readonly TimeSpan _stays = TimeSpan.FromSeconds(8);
+    private static readonly TimeSpan _leaves = TimeSpan.FromMilliseconds(260);
+
+    private readonly FileTransfer _transfer;
+    private readonly PhotoThrow _thrown;
+    private readonly ILogger _logger;
+    private readonly DispatcherQueueTimer _rest;
+    private readonly Stopwatch _clock = new();
+    private ThrowFlight? _flight;
+    private RectInt32 _area;
+    private int _pixels;
+    private bool _landed;
+    private bool _over;
+    private bool _leaving;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ThrownPhotoWindow"/> class.
+    /// </summary>
+    /// <param name="transfer">The photos on their way.</param>
+    /// <param name="thrown">How they were thrown.</param>
+    /// <param name="localization">Texts.</param>
+    /// <param name="logger">Logger.</param>
+    public ThrownPhotoWindow(FileTransfer transfer, PhotoThrow thrown, LocalizationService localization, ILogger logger)
+    {
+        _transfer = transfer;
+        _thrown = thrown;
+        _logger = logger;
+        InitializeComponent();
+        var presenter = OverlappedPresenter.CreateForContextMenu();
+        presenter.IsAlwaysOnTop = true;
+        presenter.SetBorderAndTitleBar(false, false);
+        AppWindow.SetPresenter(presenter);
+        NativeMethods.HideFromSwitchers(WindowNative.GetWindowHandle(this));
+        AutomationProperties.SetName(Card, localization.Format("Thrown_Name", transfer.Files[0].Name));
+        Card.Width = _longSide;
+        Card.Height = _longSide * 0.75;
+
+        if (transfer.Files.Count > 1)
+        {
+            CountText.Text = localization.Format("Thrown_More", transfer.Files.Count - 1);
+            CountBadge.Visibility = Visibility.Visible;
+        }
+
+        _rest = DispatcherQueue.CreateTimer();
+        _rest.Interval = _stays;
+        _rest.IsRepeating = false;
+        _rest.Tick += (sender, e) => Leave();
+        Closed += OnClosed;
+    }
+
+    /// <summary>
+    /// Shows the photo coming in.
+    /// </summary>
+    /// <returns>A task that completes when it flies.</returns>
+    public async Task FlyAsync()
+    {
+        await ShowPreviewAsync();
+        var hwnd = WindowNative.GetWindowHandle(this);
+
+        // On the screen the user looks at.
+        _ = GetCursorPos(out var cursor);
+        _area = DisplayArea.GetFromPoint(new PointInt32(cursor.X, cursor.Y), DisplayAreaFallback.Primary).WorkArea;
+        AppWindow.Move(new PointInt32(_area.X, _area.Y));
+        _pixels = (int)(_side * NativeMethods.GetDpiForWindow(hwnd) / 96d);
+        _flight = new ThrowFlight(_area.Width, _area.Height, _pixels, _thrown.X, _thrown.Angle, _thrown.Speed);
+        MoveTo(Motion.IsOn ? TimeSpan.Zero : _flight.Length);
+        AppWindow.Show(activateWindow: false);
+        NativeMethods.RemoveFrame(hwnd);
+        _transfer.Changed += OnTransferChanged;
+        _clock.Restart();
+        CompositionTarget.Rendering += OnRendering;
+        Follow();
+    }
+
+    private void OnRendering(object? sender, object e)
+    {
+        var time = Motion.IsOn ? _clock.Elapsed : _flight!.Length;
+        MoveTo(time);
+
+        if (time >= _flight!.Length)
+        {
+            CompositionTarget.Rendering -= OnRendering;
+            _landed = true;
+            Rest();
+        }
+    }
+
+    private void MoveTo(TimeSpan time)
+    {
+        var (x, y, turn, scale) = _flight!.At(time);
+        AppWindow.MoveAndResize(new RectInt32(_area.X + (int)(x - (_pixels / 2d)), _area.Y + (int)(y - (_pixels / 2d)), _pixels, _pixels));
+        Turn.Rotation = turn;
+        Turn.ScaleX = scale;
+        Turn.ScaleY = scale;
+    }
+
+    private async Task ShowPreviewAsync()
+    {
+        if (_thrown.PreviewJpeg.Length == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            var picture = new BitmapImage();
+            using var stream = new MemoryStream(_thrown.PreviewJpeg.ToByteArray());
+            await picture.SetSourceAsync(stream.AsRandomAccessStream());
+
+            if (picture.PixelWidth > 0 && picture.PixelHeight > 0)
+            {
+                var scale = _longSide / Math.Max(picture.PixelWidth, picture.PixelHeight);
+                Card.Width = Math.Max(90, picture.PixelWidth * scale);
+                Card.Height = Math.Max(90, picture.PixelHeight * scale);
+            }
+
+            Preview.Source = picture;
+            Placeholder.Visibility = Visibility.Collapsed;
+        }
+        catch (Exception exception)
+        {
+            _logger.LogInformation("The preview of a thrown photo could not be shown: {Reason}", exception.Message);
+        }
+    }
+
+    private void OnTransferChanged(object? sender, EventArgs e) => DispatcherQueue.TryEnqueue(Follow);
+
+    private void Follow()
+    {
+        if (_leaving)
+        {
+            return;
+        }
+
+        Progress.Value = _transfer.TotalBytes == 0 ? 0 : (double)_transfer.BytesDone / _transfer.TotalBytes;
+
+        if (_transfer.State is FileTransferState.Failed or FileTransferState.Cancelled)
+        {
+            Leave();
+        }
+        else if (_transfer.State == FileTransferState.Completed && Progress.Visibility == Visibility.Visible)
+        {
+            Progress.Visibility = Visibility.Collapsed;
+            ShowPhoto();
+            Rest();
+        }
+    }
+
+    // In place of the preview, once it can be decoded; a video or a format Windows does not know keeps the preview.
+    private void ShowPhoto()
+    {
+        if (_transfer.SavedPaths.Count == 0)
+        {
+            return;
+        }
+
+        var picture = new BitmapImage { DecodePixelType = DecodePixelType.Logical, DecodePixelWidth = (int)Card.Width };
+        picture.ImageOpened += (sender, e) => Photo.Opacity = 1;
+        picture.UriSource = new Uri(_transfer.SavedPaths[0]);
+        Photo.Source = picture;
+    }
+
+    private void Rest()
+    {
+        if (_landed && !_over && _transfer.State == FileTransferState.Completed && !_leaving)
+        {
+            _rest.Stop();
+            _rest.Start();
+        }
+    }
+
+    private async void Leave()
+    {
+        if (_leaving)
+        {
+            return;
+        }
+
+        _leaving = true;
+        CompositionTarget.Rendering -= OnRendering;
+        _rest.Stop();
+
+        if (Motion.IsOn)
+        {
+            Root.Opacity = 0;
+            await Task.Delay(_leaves);
+        }
+
+        Close();
+    }
+
+    private void OnClosed(object sender, WindowEventArgs args)
+    {
+        CompositionTarget.Rendering -= OnRendering;
+        _transfer.Changed -= OnTransferChanged;
+        _rest.Stop();
+    }
+
+    private async void OnDragStarting(UIElement sender, DragStartingEventArgs args)
+    {
+        if (_transfer.State != FileTransferState.Completed || _transfer.SavedPaths.Count == 0)
+        {
+            args.Cancel = true;
+            return;
+        }
+
+        var deferral = args.GetDeferral();
+
+        try
+        {
+            var files = new List<IStorageItem>();
+
+            foreach (var path in _transfer.SavedPaths)
+            {
+                files.Add(await StorageFile.GetFileFromPathAsync(path));
+            }
+
+            args.Data.SetStorageItems(files);
+            args.Data.RequestedOperation = DataPackageOperation.Copy;
+            args.AllowedOperations = DataPackageOperation.Copy;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or COMException)
+        {
+            args.Cancel = true;
+        }
+        finally
+        {
+            deferral.Complete();
+        }
+    }
+
+    private void OnTapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (_transfer.State == FileTransferState.Completed && _transfer.SavedPaths.Count > 0)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(_transfer.SavedPaths[0]) { UseShellExecute = true });
+                Leave();
+            }
+            catch (System.ComponentModel.Win32Exception exception)
+            {
+                _logger.LogInformation("A thrown photo could not be opened: {Reason}", exception.Message);
+            }
+        }
+    }
+
+    private void OnPointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        _over = true;
+        _rest.Stop();
+        CloseButton.Opacity = 1;
+    }
+
+    private void OnPointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        _over = false;
+        CloseButton.Opacity = 0;
+        Rest();
+    }
+
+    private void OnCloseClick(object sender, RoutedEventArgs e) => Leave();
+
+    [LibraryImport("user32.dll")]
+    private static partial int GetCursorPos(out Place point);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Place
+    {
+        public int X;
+        public int Y;
+    }
+}

@@ -1,6 +1,6 @@
-using System.Text.Json;
+using System.Security.Cryptography;
+using Fenpo.Core.Storage;
 using Microsoft.Extensions.Logging;
-using Windows.Storage;
 
 namespace Fenpo.App.Services;
 
@@ -8,10 +8,10 @@ namespace Fenpo.App.Services;
 /// Names and numbers learned from full messages. The iPhone lists received messages under the contact's name only (S2),
 /// so the number needed for a reply is remembered here, on this PC only.
 /// </summary>
-public sealed class MessageContacts(ILogger<MessageContacts> logger)
+public sealed class MessageContacts(PrivateStorage storage, ILogger<MessageContacts> logger)
 {
     private readonly ILogger<MessageContacts> _logger = logger;
-    private readonly string _path = Path.Combine(ApplicationData.Current.LocalFolder.Path, "message-contacts.json");
+    private readonly PrivateFile<Dictionary<string, string>> _file = storage.Open<Dictionary<string, string>>("message-contacts");
     private Dictionary<string, string>? _contacts;
 
     /// <summary>
@@ -37,9 +37,9 @@ public sealed class MessageContacts(ILogger<MessageContacts> logger)
 
         try
         {
-            File.WriteAllText(_path, JsonSerializer.Serialize(contacts));
+            _file.Write(contacts);
         }
-        catch (IOException exception)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or CryptographicException)
         {
             _logger.LogWarning(exception, "Saving message contacts failed");
         }
@@ -54,9 +54,9 @@ public sealed class MessageContacts(ILogger<MessageContacts> logger)
 
         try
         {
-            _contacts = File.Exists(_path) ? JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(_path)) ?? [] : [];
+            _contacts = _file.Read() ?? [];
         }
-        catch (Exception exception) when (exception is IOException or JsonException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or CryptographicException)
         {
             _logger.LogWarning(exception, "Message contacts could not be read; starting empty");
             _contacts = [];

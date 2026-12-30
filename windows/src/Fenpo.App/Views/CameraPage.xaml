@@ -6,8 +6,11 @@
     xmlns:controls="using:Fenpo.App.Controls">
 
     <ScrollViewer>
-        <StackPanel Padding="32,28">
-            <TextBlock x:Uid="CameraTitle" Style="{StaticResource FenpoPageTitleStyle}" />
+        <StackPanel Style="{StaticResource FenpoPageStyle}">
+            <StackPanel>
+                <TextBlock x:Uid="CameraTitle" Style="{StaticResource FenpoPageTitleStyle}" />
+                <TextBlock x:Uid="CameraLead" Style="{StaticResource FenpoPageLeadStyle}" />
+            </StackPanel>
             <controls:NeedsAppBanner x:Uid="Camera_NeedsApp" Visibility="{x:Bind ViewModel.NeedsApp, Mode=OneWay}" />
 
             <!-- Design "Kamera": preview on the left, lens and options on the right. -->
@@ -19,7 +22,7 @@
 
                 <StackPanel Spacing="10">
                     <!-- Live preview from the phone's camera, with what is going on while it is not live. -->
-                    <Grid CornerRadius="8" Background="{ThemeResource FenpoIslandBrush}" Height="300">
+                    <Grid CornerRadius="16" Background="{ThemeResource FenpoIslandBrush}" Height="300">
                         <!-- Mirrored like Fenpo Kamera when that is on; only the picture, not what is drawn over it. -->
                         <controls:LiveVideoView x:Name="Preview" RenderTransformOrigin="0.5,0.5">
                             <controls:LiveVideoView.RenderTransform>
@@ -29,7 +32,7 @@
                         <StackPanel x:Name="PreviewState" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="300">
                             <FontIcon Glyph="&#xE722;" FontSize="32" Foreground="{ThemeResource FenpoIslandTextSecondaryBrush}" />
                             <TextBlock x:Name="PreviewText" TextWrapping="Wrap" TextAlignment="Center" FontSize="13" Foreground="{ThemeResource FenpoIslandTextSecondaryBrush}" />
-                            <Button x:Name="PreviewStart" x:Uid="Camera_StartPreview" HorizontalAlignment="Center" Style="{StaticResource AccentButtonStyle}" Click="OnStartClick" />
+                            <Button x:Name="PreviewStart" x:Uid="Camera_StartPreview" HorizontalAlignment="Center" Style="{StaticResource FenpoPrimaryButtonStyle}" Click="OnStartClick" />
                         </StackPanel>
                         <Button x:Name="PreviewStop" x:Uid="Camera_StopPreview" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="10" Click="OnStopClick" />
                         <!-- Design ".live": an app is using Fenpo Kamera. -->
@@ -62,6 +65,37 @@
                         </StackPanel>
                     </Border>
 
+                    <!-- While the camera runs, and only what the phone has. -->
+                    <Border x:Name="LiveOptions" Style="{StaticResource FenpoCardStyle}" Padding="14" Visibility="Collapsed">
+                        <StackPanel Spacing="12">
+                            <StackPanel x:Name="ZoomRow" Spacing="4">
+                                <Grid>
+                                    <TextBlock x:Uid="Camera_Zoom" Style="{StaticResource FenpoRowLabelStyle}" />
+                                    <TextBlock x:Name="ZoomText" HorizontalAlignment="Right" Style="{StaticResource FenpoCaptionTextStyle}" VerticalAlignment="Center" />
+                                </Grid>
+                                <Slider x:Name="ZoomSlider" x:Uid="Camera_ZoomSlider" Minimum="1" Maximum="2" StepFrequency="0.1" SmallChange="0.1" LargeChange="1" IsThumbToolTipEnabled="False" ValueChanged="OnZoomChanged" />
+                            </StackPanel>
+                            <Grid x:Name="LightRow">
+                                <TextBlock x:Uid="Camera_Light" Style="{StaticResource FenpoRowLabelStyle}" VerticalAlignment="Center" />
+                                <ToggleSwitch x:Name="LightSwitch" HorizontalAlignment="Right" OnContent="" OffContent="" MinWidth="0" x:Uid="Camera_LightToggle" Toggled="OnLightToggled" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource FenpoCardStyle}" Padding="14">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Uid="Camera_4K" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Name="FourKHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" IsOn="{x:Bind ViewModel.CameraIn4K, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Camera_4KToggle" />
+                        </Grid>
+                    </Border>
+
                     <!-- Mirroring is done on the PC, for the preview and Fenpo Kamera alike, and applies at once. -->
                     <Border Style="{StaticResource FenpoCardStyle}" Padding="14">
                         <Grid ColumnSpacing="12">
@@ -87,14 +121,14 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE8B8;" Style="{StaticResource FenpoRowIconStyle}" />
+                    <controls:IconTile Glyph="&#xE8B8;" Tone="Ink" />
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock x:Uid="Camera_Apps" Style="{StaticResource FenpoRowLabelStyle}" />
                         <TextBlock x:Name="VirtualCameraText" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                         <Button x:Name="RemoveCamera" x:Uid="Camera_Remove" Click="OnRemoveCameraClick" />
-                        <Button x:Name="InstallCamera" Style="{StaticResource AccentButtonStyle}" Click="OnInstallCameraClick" />
+                        <Button x:Name="InstallCamera" Style="{StaticResource FenpoPrimaryButtonStyle}" Click="OnInstallCameraClick" />
                     </StackPanel>
                 </Grid>
             </Border>

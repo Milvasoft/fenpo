@@ -1,5 +1,6 @@
 using Fenpo.Bluetooth.Link;
 using Fenpo.Bluetooth.Proximity;
+using Fenpo.Core.Channel;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Proximity;
 using Fenpo.Core.Settings;
@@ -18,6 +19,7 @@ public sealed class ProximityLockService(
     PhoneChannel channel,
     IPhoneStatusSource status,
     ISettingsStore settings,
+    ConnectionSwitch connection,
     ILogger<ProximityLockService> logger) : BackgroundService
 {
     private readonly AdvertisementRssiMonitor _monitor = monitor;
@@ -26,6 +28,7 @@ public sealed class ProximityLockService(
     private readonly IPhoneStatusSource _status = status;
     private readonly ISettingsStore _settings = settings;
     private readonly ILogger<ProximityLockService> _logger = logger;
+    private readonly ConnectionSwitch _connection = connection;
     private readonly ProximityDetector _detector = new();
     private readonly Lock _lock = new();
     private bool _measuring;
@@ -40,11 +43,24 @@ public sealed class ProximityLockService(
     /// </summary>
     public ProximityState State => _detector.State;
 
+    /// <summary>
+    /// Says whether leaving with the phone in use would lock the PC, or what is in the way.
+    /// </summary>
+    /// <param name="bluetooth">Bluetooth on the PC.</param>
+    /// <returns>The first thing in the way.</returns>
+    public ProximityReadiness Check(BluetoothState bluetooth)
+    {
+        var onBluetooth = _status.Active == PhoneKind.Iphone ? IphoneConnected() : _channel.OnBluetooth(PhoneKind.Android);
+        return ProximityCheck.Read(_status.Current, bluetooth is not (BluetoothState.Off or BluetoothState.NoAdapter), onBluetooth, _detector.AverageDbm is not null);
+    }
+
     /// <inheritdoc/>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         ApplySettings(_settings.Current);
         _settings.Changed += (_, current) => ApplySettings(current);
+        // A phone the user disconnected is not away.
+        _connection.Changed += (_, _) => ApplySettings(_settings.Current);
         // The iPhone's signal comes from its advertisements; an Android phone measures the PC on the BLE link instead.
         _monitor.Sample += (_, sample) => Locked(() =>
         {
@@ -112,13 +128,15 @@ public sealed class ProximityLockService(
         _detector.ThresholdDbm = current.ProximityThresholdDbm;
         _detector.Delay = TimeSpan.FromSeconds(current.ProximityDelaySeconds);
 
-        if (current.ProximityLock == _measuring)
+        var measure = current.ProximityLock && !_connection.IsOff;
+
+        if (measure == _measuring)
         {
             return;
         }
 
         // Scanning wakes Fenpo for every Bluetooth device around, so it only runs while the lock is on.
-        _measuring = current.ProximityLock;
+        _measuring = measure;
 
         if (_measuring)
         {
@@ -133,7 +151,7 @@ public sealed class ProximityLockService(
 
     private void LockIfEnabled()
     {
-        if (!_settings.Current.ProximityLock)
+        if (!_settings.Current.ProximityLock || _connection.IsOff)
         {
             return;
         }

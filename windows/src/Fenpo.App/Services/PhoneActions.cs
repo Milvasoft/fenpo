@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Fenpo.Core.Calls;
 using Fenpo.Protocol.V1;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -33,6 +34,11 @@ public sealed class PhoneActions(PhoneChannel channel, LocalizationService local
     /// </summary>
     public bool CanRing => _channel.IsConnected && _channel.Supports(Capability.Ring);
 
+    /// <summary>
+    /// Gets a value indicating whether the phone can open its dialer with a number from the PC.
+    /// </summary>
+    public bool CanDial => _channel.IsConnected && _channel.Supports(Capability.Dial);
+
     /// <inheritdoc/>
     public Task StartAsync(CancellationToken cancellationToken)
     {
@@ -57,6 +63,19 @@ public sealed class PhoneActions(PhoneChannel channel, LocalizationService local
 
         var sent = await _channel.SendAsync(new Envelope { Ring = new RingDevice { Stop = stop } });
         _logger.LogInformation("Ring {Action} sent: {Sent}", stop ? "stop" : "start", sent);
+        return sent;
+    }
+
+    /// <summary>
+    /// Has the phone ask its user to call a number.
+    /// </summary>
+    /// <param name="number">Number from <see cref="DialText.Clean"/>.</param>
+    /// <param name="name">Name to show on the phone; may be empty.</param>
+    /// <returns>False when the phone could not be reached.</returns>
+    public async Task<bool> DialAsync(string number, string name)
+    {
+        var sent = CanDial && await _channel.SendAsync(new Envelope { DialNumber = new DialNumber { Number = number, Name = name } });
+        _logger.LogInformation("Number to call sent to the phone: {Sent}", sent);
         return sent;
     }
 

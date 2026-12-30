@@ -44,6 +44,10 @@ enum StreamKind {
   STREAM_KIND_UNSPECIFIED = 0;
   STREAM_KIND_CAMERA = 1;
   STREAM_KIND_SCREEN = 2;
+  STREAM_KIND_PC_SOUND = 3;              // The PC writes on it (sound.proto).
+  STREAM_KIND_PC_SCREEN = 4;             // The PC writes on it (pc_screen.proto).
+  STREAM_KIND_PHONE_SOUND = 5;           // sound.proto.
+  STREAM_KIND_PHONE_MIC = 6;             // sound.proto.
 }
 
 // First frame of a media connection, as an Envelope body, so the PC can tell it from a control

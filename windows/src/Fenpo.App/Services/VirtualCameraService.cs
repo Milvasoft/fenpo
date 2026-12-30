@@ -35,6 +35,8 @@ public sealed partial class VirtualCameraService(CameraService camera, ISettings
     private unsafe byte* _memory;
     private byte[] _config = [];
     private bool _startedForApp;
+    private bool _firstLayout;
+    private bool _offered;
 
     /// <summary>
     /// Raised from any thread when installed or in use changed.
@@ -140,7 +142,7 @@ public sealed partial class VirtualCameraService(CameraService camera, ISettings
         _logger.LogInformation("Fenpo Kamera installed: {Installed}", IsInstalled);
         Changed?.Invoke(this, EventArgs.Empty);
 
-        if (IsInstalled)
+        if (IsInstalled && _settings.Current.IsOn(AppPart.Camera))
         {
             await Task.Run(CreateCamera);
         }
@@ -222,16 +224,17 @@ public sealed partial class VirtualCameraService(CameraService camera, ISettings
             return;
         }
 
-        if (IsInstalled)
-        {
-            CreateCamera();
-        }
-
         while (!cancellationToken.IsCancellationRequested)
         {
             try
             {
-                Follow();
+                Offer(_settings.Current.IsOn(AppPart.Camera));
+
+                if (_offered)
+                {
+                    Follow();
+                }
+
                 await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
             }
             catch (OperationCanceledException)
@@ -246,18 +249,44 @@ public sealed partial class VirtualCameraService(CameraService camera, ISettings
         }
     }
 
+    // While the camera is off in Fenpo, no app sees Fenpo Kamera.
+    private void Offer(bool on)
+    {
+        if (on == _offered)
+        {
+            return;
+        }
+
+        _offered = on;
+
+        if (on)
+        {
+            if (IsInstalled)
+            {
+                CreateCamera();
+            }
+
+            return;
+        }
+
+        RemoveCamera();
+        _startedForApp = false;
+        InUse = false;
+        _ = _camera.StopCameraAsync();
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     // The media source creates the shared memory when an app opens the camera; from then on it says whether it is in
     // use, and the phone's camera follows.
     private unsafe void Follow()
     {
-        if (_memory == null)
+        // The first layout is what a media source installed by an older Fenpo makes; once it is updated it makes the new one.
+        if ((_memory == null || (_firstLayout && !InUse)) && !TryOpenRing(CameraRing.Name, CameraRing.Size) && _memory == null && !TryOpenRing(CameraRing.FirstName, CameraRing.FirstSize))
         {
-            if (!TryOpenRing())
-            {
-                return;
-            }
+            return;
         }
 
+        _camera.AppHeight = CameraRing.ReaderActive(_memory, _readerStale) ? (uint)CameraRing.RequestedSize(_memory).Height : null;
         var inUse = CameraRing.ReaderActive(_memory, _readerStale);
 
         if (inUse == InUse)
@@ -281,28 +310,36 @@ public sealed partial class VirtualCameraService(CameraService camera, ISettings
         }
     }
 
-    private unsafe bool TryOpenRing()
+    private unsafe bool TryOpenRing(string name, long size)
     {
         try
         {
-            _mapping = MemoryMappedFile.OpenExisting(CameraRing.Name, MemoryMappedFileRights.ReadWrite);
-            _view = _mapping.CreateViewAccessor(0, CameraRing.Size, MemoryMappedFileAccess.ReadWrite);
+            var mapping = MemoryMappedFile.OpenExisting(name, MemoryMappedFileRights.ReadWrite);
+            var view = mapping.CreateViewAccessor(0, size, MemoryMappedFileAccess.ReadWrite);
             byte* pointer = null;
-            _view.SafeMemoryMappedViewHandle.AcquirePointer(ref pointer);
+            view.SafeMemoryMappedViewHandle.AcquirePointer(ref pointer);
 
             if (!CameraRing.IsReady(pointer))
             {
-                _view.SafeMemoryMappedViewHandle.ReleasePointer();
-                _view.Dispose();
-                _mapping.Dispose();
-                _view = null;
-                _mapping = null;
+                view.SafeMemoryMappedViewHandle.ReleasePointer();
+                view.Dispose();
+                mapping.Dispose();
                 return false;
             }
 
             lock (_writeLock)
             {
+                if (_memory != null)
+                {
+                    _view!.SafeMemoryMappedViewHandle.ReleasePointer();
+                    _view.Dispose();
+                    _mapping!.Dispose();
+                }
+
+                _mapping = mapping;
+                _view = view;
                 _memory = pointer;
+                _firstLayout = name == CameraRing.FirstName;
                 CameraRing.SetMirrored(_memory, _settings.Current.CameraMirrored);
             }
 
@@ -378,7 +415,8 @@ public sealed partial class VirtualCameraService(CameraService camera, ISettings
     {
         try
         {
-            using var process = Process.Start(new ProcessStartInfo("cmd.exe", $"/c {command}") { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden });
+            // Not on the window's thread, which would stand still while Windows asks.
+            using var process = await Task.Run(() => Process.Start(new ProcessStartInfo("cmd.exe", $"/c {command}") { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden }));
 
             if (process is null)
             {

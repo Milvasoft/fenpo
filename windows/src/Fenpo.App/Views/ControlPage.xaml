@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Fenpo.App.Views.ControlPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Fenpo.App.Controls"
+    xmlns:helpers="using:Fenpo.App.Helpers"
+    xmlns:vm="using:Fenpo.App.ViewModels">
+
+    <ScrollViewer>
+        <StackPanel Style="{StaticResource FenpoPageStyle}" Spacing="16">
+            <StackPanel>
+                <TextBlock x:Uid="ControlTitle" Style="{StaticResource FenpoPageTitleStyle}" />
+                <TextBlock x:Uid="ControlLead" Style="{StaticResource FenpoPageLeadStyle}" />
+            </StackPanel>
+
+            <StackPanel>
+                <TextBlock x:Uid="Control_SoundHeader" Style="{StaticResource FenpoSectionHeaderStyle}" />
+                <Border Style="{StaticResource FenpoCardStyle}">
+                    <StackPanel>
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xE8EA;" Tone="Amber" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Control_SoundOnPhone" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.SoundOnPhoneHint, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.SoundOnPhone, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.CanSoundOnPhone, Mode=OneWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Control_SoundOnPhoneToggle" />
+                        </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xE74F;" Tone="Slate" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Control_Quiet" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Uid="Control_QuietHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.Quiet, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Control_QuietToggle" />
+                        </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xE7F5;" Tone="Leaf" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Control_SoundOnPc" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.SoundOnPcHint, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.SoundOnPc, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.CanSoundOnPc, Mode=OneWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Control_SoundOnPcToggle" />
+                        </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xE720;" Tone="Bloom" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Control_Mic" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.MicHint, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.Mic, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.CanMic, Mode=OneWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Control_MicToggle" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="56,0,16,14" Visibility="{x:Bind ViewModel.NeedsCable, Mode=OneWay}">
+                            <HyperlinkButton x:Uid="Control_GetCable" NavigateUri="https://vb-audio.com/Cable/" />
+                            <Button x:Uid="Control_LookForCable" Command="{x:Bind ViewModel.LookForCableCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <StackPanel>
+                <TextBlock x:Uid="Control_ScreenHeader" Style="{StaticResource FenpoSectionHeaderStyle}" />
+                <Border Style="{StaticResource FenpoCardStyle}">
+                    <StackPanel>
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xE7F4;" Tone="Plum" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Control_Screen" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Uid="Control_ScreenHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.ScreenAllowed, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Control_ScreenToggle" />
+                        </Grid>
+                        <Border Style="{StaticResource FenpoNoticeStyle}" Margin="16,0,16,14" Visibility="{x:Bind ViewModel.IsWatched, Mode=OneWay}">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{x:Bind ViewModel.Watching, Mode=OneWay}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{ThemeResource FenpoTextBrush}" AutomationProperties.LiveSetting="Polite" />
+                                <Button Grid.Column="1" x:Uid="Control_StopWatching" Command="{x:Bind ViewModel.StopWatchingCommand}" />
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xE7FB;" Tone="Sky" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Control_OwnScreen" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.OwnScreenHint, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                            </StackPanel>
+                            <Button Grid.Column="2" VerticalAlignment="Center" Content="{x:Bind ViewModel.OwnScreenAction, Mode=OneWay}" IsEnabled="{x:Bind helpers:BindHelpers.Not(ViewModel.SettingUp), Mode=OneWay}" Click="OnOwnScreenClick" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <StackPanel>
+                <TextBlock x:Uid="Control_IphoneHeader" Style="{StaticResource FenpoSectionHeaderStyle}" />
+                <Border Style="{StaticResource FenpoCardStyle}">
+                    <StackPanel>
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xE8EA;" Tone="Leaf" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Control_Iphone" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.IphoneHint, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.Iphone, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.CanIphone, Mode=OneWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Control_IphoneToggle" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="56,0,16,14" Visibility="{x:Bind helpers:BindHelpers.CollapsedWhen(ViewModel.CanIphone), Mode=OneWay}">
+                            <HyperlinkButton x:Uid="Control_IphoneGet" NavigateUri="{x:Bind ViewModel.IphonePage}" />
+                            <Button x:Uid="Control_IphonePick" Click="OnPickReceiverClick" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <StackPanel>
+                <TextBlock x:Uid="Control_PointHeader" Style="{StaticResource FenpoSectionHeaderStyle}" />
+                <Border Style="{StaticResource FenpoCardStyle}">
+                    <StackPanel>
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xE962;" Tone="Dusk" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Control_Point" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.PointHint, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ComboBox Grid.Column="2" MinWidth="170" VerticalAlignment="Center" SelectedIndex="{x:Bind ViewModel.Side, Mode=TwoWay}" x:Uid="Control_SideBox">
+                                <ComboBoxItem x:Uid="Control_Side_None" />
+                                <ComboBoxItem x:Uid="Control_Side_Left" />
+                                <ComboBoxItem x:Uid="Control_Side_Right" />
+                            </ComboBox>
+                        </Grid>
+                        <Button x:Uid="Control_Go" Margin="56,0,16,14" Command="{x:Bind ViewModel.GoCommand}" Visibility="{x:Bind ViewModel.CanGo, Mode=OneWay}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <StackPanel>
+                <TextBlock x:Uid="Control_PadHeader" Style="{StaticResource FenpoSectionHeaderStyle}" />
+                <Border Style="{StaticResource FenpoCardStyle}">
+                    <StackPanel>
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xE7FC;" Tone="Orange" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Control_Pad" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.PadHint, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                            </StackPanel>
+                            <Button Grid.Column="2" x:Uid="Control_PadAllow" VerticalAlignment="Center" Command="{x:Bind ViewModel.AllowPadCommand}" Visibility="{x:Bind ViewModel.PadForbidden, Mode=OneWay}" />
+                            <Button Grid.Column="2" x:Uid="Control_PadStop" VerticalAlignment="Center" Command="{x:Bind ViewModel.StopPadCommand}" Visibility="{x:Bind ViewModel.PadPlays, Mode=OneWay}" />
+                        </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xE713;" Tone="Slate" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Control_PadHow" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.PadHowHint, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                            </StackPanel>
+                            <ComboBox Grid.Column="2" MinWidth="170" VerticalAlignment="Center" SelectedIndex="{x:Bind ViewModel.PadHow, Mode=TwoWay}" x:Uid="Control_PadHowBox">
+                                <ComboBoxItem x:Uid="Control_PadHow_Controller" IsEnabled="{x:Bind helpers:BindHelpers.Not(ViewModel.NeedsPadDriver), Mode=OneWay}" />
+                                <ComboBoxItem x:Uid="Control_PadHow_Keys" />
+                            </ComboBox>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="56,0,16,14">
+                            <Button x:Uid="Control_PadDriver" Click="OnPadDriverClick" IsEnabled="{x:Bind helpers:BindHelpers.Not(ViewModel.SettingUp), Mode=OneWay}" Visibility="{x:Bind ViewModel.NeedsPadDriver, Mode=OneWay}" />
+                            <Button x:Uid="Control_PadKeys" Click="OnPadKeysClick" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <StackPanel>
+                <TextBlock x:Uid="Control_PhoneHeader" Style="{StaticResource FenpoSectionHeaderStyle}" />
+                <Border Style="{StaticResource FenpoCardStyle}" Visibility="{x:Bind ViewModel.NoPhoneSettings, Mode=OneWay}">
+                    <TextBlock Text="{x:Bind ViewModel.PhoneSettingsHint, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" Margin="16,14" />
+                </Border>
+                <Border Style="{StaticResource FenpoCardStyle}" Visibility="{x:Bind ViewModel.HasPhoneSettings, Mode=OneWay}">
+                    <StackPanel>
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xE706;" Tone="Amber" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Control_Brightness" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.BrightnessHint, Mode=OneWay}" Visibility="{x:Bind helpers:BindHelpers.VisibleWhenText(ViewModel.BrightnessHint), Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Slider Grid.Column="2" Width="200" Minimum="0" Maximum="100" VerticalAlignment="Center" Value="{x:Bind ViewModel.Brightness, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.CanBrightness, Mode=OneWay}" x:Uid="Control_BrightnessSlider" />
+                        </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xE793;" Tone="Slate" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Control_BrightnessAuto" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Uid="Control_BrightnessAutoHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="2" IsOn="{x:Bind ViewModel.BrightnessAuto, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.CanBrightness, Mode=OneWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Control_BrightnessAutoToggle" />
+                        </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xE717;" Tone="Leaf" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Control_Ring" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Uid="Control_RingHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Slider Grid.Column="2" Width="200" Minimum="0" Maximum="100" VerticalAlignment="Center" Value="{x:Bind ViewModel.RingVolume, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.CanRing, Mode=OneWay}" x:Uid="Control_RingSlider" />
+                        </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xE823;" Tone="Sky" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Control_Alarm" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Uid="Control_AlarmHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Slider Grid.Column="2" Width="200" Minimum="0" Maximum="100" VerticalAlignment="Center" Value="{x:Bind ViewModel.AlarmVolume, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.CanAlarm, Mode=OneWay}" x:Uid="Control_AlarmSlider" />
+                        </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xEA8F;" Tone="Plum" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Control_RingMode" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.RingModeHint, Mode=OneWay}" Visibility="{x:Bind helpers:BindHelpers.VisibleWhenText(ViewModel.RingModeHint), Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ComboBox Grid.Column="2" MinWidth="170" VerticalAlignment="Center" SelectedIndex="{x:Bind ViewModel.RingModeIndex, Mode=TwoWay}" x:Uid="Control_RingModeBox">
+                                <ComboBoxItem x:Uid="Control_RingMode_Sound" />
+                                <ComboBoxItem x:Uid="Control_RingMode_Vibrate" />
+                                <ComboBoxItem x:Uid="Control_RingMode_Silent" />
+                            </ComboBox>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

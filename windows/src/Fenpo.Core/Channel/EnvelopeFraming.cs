@@ -15,15 +15,37 @@ public static class EnvelopeFraming
     public const int MaxLength = 1024 * 1024;
 
     /// <summary>
+    /// Largest frame accepted on a media connection: a key frame of a 4K picture.
+    /// </summary>
+    public const int MaxMediaLength = 4 * 1024 * 1024;
+
+    /// <summary>
     /// Writes one Envelope.
     /// </summary>
     /// <param name="stream">Stream.</param>
     /// <param name="envelope">Message.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A task that completes when written and flushed.</returns>
-    public static async Task WriteAsync(Stream stream, Envelope envelope, CancellationToken cancellationToken = default)
+    public static Task WriteAsync(Stream stream, Envelope envelope, CancellationToken cancellationToken = default) => WriteFrameAsync(stream, envelope, cancellationToken);
+
+    /// <summary>
+    /// Writes one frame of any kind, e.g. a stream packet on a media connection.
+    /// </summary>
+    /// <param name="stream">Stream.</param>
+    /// <param name="message">Message.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A task.</returns>
+    public static Task WriteFrameAsync(Stream stream, IMessage message, CancellationToken cancellationToken = default) => WriteFrameAsync(stream, message.ToByteArray(), cancellationToken);
+
+    /// <summary>
+    /// Writes one frame whose bytes are ready.
+    /// </summary>
+    /// <param name="stream">Stream.</param>
+    /// <param name="body">Message as bytes.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A task.</returns>
+    public static async Task WriteFrameAsync(Stream stream, byte[] body, CancellationToken cancellationToken = default)
     {
-        var body = envelope.ToByteArray();
         var frame = new byte[4 + body.Length];
         BinaryPrimitives.WriteUInt32BigEndian(frame, (uint)body.Length);
         body.CopyTo(frame, 4);
@@ -62,7 +84,17 @@ public static class EnvelopeFraming
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The frame body, or null when the peer closed the connection between frames.</returns>
     /// <exception cref="InvalidDataException">The frame is too long.</exception>
-    public static async Task<byte[]?> ReadFrameAsync(Stream stream, CancellationToken cancellationToken = default)
+    public static Task<byte[]?> ReadFrameAsync(Stream stream, CancellationToken cancellationToken = default) => ReadFrameAsync(stream, MaxLength, cancellationToken);
+
+    /// <summary>
+    /// Reads one frame's bytes without parsing them, up to a length of the caller's.
+    /// </summary>
+    /// <param name="stream">Stream.</param>
+    /// <param name="maxLength">Longest frame accepted.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The frame body, or null when the peer closed the connection between frames.</returns>
+    /// <exception cref="InvalidDataException">The frame is too long.</exception>
+    public static async Task<byte[]?> ReadFrameAsync(Stream stream, int maxLength, CancellationToken cancellationToken = default)
     {
         var prefix = new byte[4];
         var read = 0;
@@ -81,9 +113,9 @@ public static class EnvelopeFraming
 
         var length = BinaryPrimitives.ReadUInt32BigEndian(prefix);
 
-        if (length > MaxLength)
+        if (length > maxLength)
         {
-            throw new InvalidDataException($"Frame of {length} bytes is over the {MaxLength} byte limit");
+            throw new InvalidDataException($"Frame of {length} bytes is over the {maxLength} byte limit");
         }
 
         var body = new byte[length];
