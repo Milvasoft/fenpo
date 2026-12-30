@@ -577,8 +577,22 @@ class TransferManager
                                 // October): the PC's TLS 1.3 session tickets arrive on this connection and are never
                                 // read. Drain them.
                                 val drain = scope.launch { runCatching { data.source.readAll(blackholeSink()) } }
+
+                                // The last bytes may still wait in the socket when the PC pauses and closes. What it
+                                // said about the transfer comes over the session, maybe a little later.
+                                suspend fun cutOrClosed() =
+                                    coroutineScope {
+                                        select {
+                                            async { cut() }.onAwait { }
+                                            async {
+                                                drain.join()
+                                                if (!holds.isHeld(id)) delay(REPORT_WAIT)
+                                            }.onAwait { }
+                                        }
+                                        coroutineContext.cancelChildren()
+                                    }
                                 try {
-                                    done.orBroken(CONFIRM_TIMEOUT, ::cut)?.ending()
+                                    done.orBroken(CONFIRM_TIMEOUT, ::cutOrClosed)?.ending()
                                 } finally {
                                     drain.cancel()
                                 }

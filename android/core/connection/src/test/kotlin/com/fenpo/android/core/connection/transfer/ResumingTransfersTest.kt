@@ -472,6 +472,61 @@ class ResumingTransfersTest {
         }
 
     @Test
+    fun aSendPausedWithItsLastBytesOnTheWayGoesOn() =
+        runBlocking {
+            val bytes = Random.nextBytes(230_000)
+            val file = File(context.cacheDir, "last.mp4").apply { writeBytes(bytes) }
+            var got = ByteArray(0)
+            TestTls
+                .startDataServer(pc) { data ->
+                    val header = TransferStream.readHeader(data.source)
+                    if (got.isEmpty()) {
+                        got = data.source.readByteArray(200_000)
+                        // The rest fits into the socket: the phone has written everything, the PC has not read it.
+                        while (pauses.isEmpty()) Thread.sleep(10)
+                        return@startDataServer
+                    }
+                    got += data.source.readByteArray(bytes.size - header.offset)
+                    fromPc(completed(header.transfer_id))
+                    data.source.exhausted()
+                }.use { server ->
+                    connect(server) { body ->
+                        if (body !is Envelope.Body.TransferOffer) return@connect
+                        val id = body.value.transfer_id
+                        val accept = TransferAccept(transfer_id = id, accepted = true, resume_from = got.size.toLong())
+                        fromPc(Envelope.Body.TransferAccept(accept))
+                    }
+                    val handler = launch(Dispatchers.Default) { manager.run() }
+                    messenger.awaitListener()
+                    manager.send(listOf(Uri.fromFile(file)))
+                    until { got.isNotEmpty() }
+                    until {
+                        manager.active.value
+                            .single()
+                            .bytesDone == bytes.size.toLong()
+                    }
+                    val shown = manager.active.value.single()
+                    assertTrue(shown.canPause)
+                    manager.pause(shown.id, true)
+                    until { pauses.isNotEmpty() }
+                    assertTrue(
+                        manager.active.value
+                            .single()
+                            .paused,
+                    )
+                    delay(400)
+                    assertEquals(1, fromPhone.count { it is Envelope.Body.TransferOffer }, "Not offered while paused")
+
+                    manager.pause(shown.id, false)
+                    val record = record()
+                    handler.cancel()
+                    assertEquals(TransferOutcome.COMPLETED, record.outcome)
+                    assertContentEquals(bytes, got)
+                    assertEquals(listOf(true, false), pauses)
+                }
+        }
+
+    @Test
     fun thePcPausesWhatItSendsAndLetsItGoOn() =
         runBlocking {
             val offsets = CopyOnWriteArrayList<Long>()
