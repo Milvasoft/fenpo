@@ -273,6 +273,12 @@ public sealed record AppSettings
     public bool PcInputEnabled { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether the phone may ask which page is open in the browser here. It only learns it when its
+    /// user asks, and never of a private window.
+    /// </summary>
+    public bool TellsOpenPage { get; init; } = true;
+
+    /// <summary>
     /// Gets a value indicating whether the phone may show this PC's screen. Off until the user allows it.
     /// </summary>
     public bool PcScreenOnPhone { get; init; }

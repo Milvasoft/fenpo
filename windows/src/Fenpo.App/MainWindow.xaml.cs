@@ -276,6 +276,7 @@ public sealed partial class MainWindow : Window
     {
         Shortcut.Photo => OpenAsync(new SearchItem(SearchGroup.Action, string.Empty, Target: SearchService.Photo)),
         Shortcut.Scan => OpenAsync(new SearchItem(SearchGroup.Action, string.Empty, Target: SearchService.Document)),
+        Shortcut.PhonePage => OpenPageDialog.ShowAsync(ContentFrame),
         Shortcut.Share => OpenAsync(new SearchItem(SearchGroup.Action, string.Empty, Target: SearchService.Share)),
         _ => OpenAsync(new SearchItem(SearchGroup.Page, string.Empty, Target: Arrangement.PartOf(shortcut).ToString())),
     };
@@ -305,6 +306,9 @@ public sealed partial class MainWindow : Window
                     await files.ShareAsync([]);
                 }
 
+                break;
+            case SearchGroup.Action when item.Target == SearchService.PhonePage:
+                await OpenPageDialog.ShowAsync(ContentFrame);
                 break;
             case SearchGroup.Action when item.Target == SearchService.Tour:
                 StartTour();

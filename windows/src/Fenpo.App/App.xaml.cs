@@ -157,6 +157,8 @@ public partial class App : Application
                 .AddHostedService(sp => sp.GetRequiredService<NotesService>())
                 .AddSingleton<PhoneSettingsService>()
                 .AddHostedService(sp => sp.GetRequiredService<PhoneSettingsService>())
+                .AddSingleton<OpenPageService>()
+                .AddHostedService(sp => sp.GetRequiredService<OpenPageService>())
                 .AddSingleton<PhonePointerService>()
                 .AddHostedService(sp => sp.GetRequiredService<PhonePointerService>())
                 .AddSingleton<CameraService>()

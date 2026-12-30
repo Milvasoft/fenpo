@@ -55,6 +55,9 @@ public sealed class SearchService(
     /// <summary>Target that opens the connection check.</summary>
     public const string Check = "Connection";
 
+    /// <summary>Target that asks for the page the phone has open.</summary>
+    public const string PhonePage = "page";
+
     private const int _messageCount = 100;
 
     private static readonly TimeSpan _fresh = TimeSpan.FromMinutes(1);
@@ -64,7 +67,7 @@ public sealed class SearchService(
     private static readonly string[] _settings =
     [
         "Settings_Theme", "Settings_Language", "Layout_Menu", "Layout_Cards", "Settings_Startup", "Settings_Notifications", "Settings_Calls", "Settings_CallRing", "Settings_Clipboard", "Settings_Media",
-        "Settings_PcInput", "Settings_HideCapture", "Rules_Apps", "Rules_HideText", "Rules_Quiet", "Rules_Codes", "Rules_Battery", "Rules_Away", "Sharing_PcNotifications",
+        "Settings_PcInput", "Settings_OpenPage", "Settings_HideCapture", "Rules_Apps", "Rules_HideText", "Rules_Quiet", "Rules_Codes", "Rules_Battery", "Rules_Away", "Sharing_PcNotifications",
         "Sharing_Folders", "Sharing_LocalSend", "Sharing_Vpn", "Backup_Take", "Commands_Own", "Settings_ProximityLock", "Settings_Focus", "Settings_IncomingFiles",
     ];
 
@@ -121,6 +124,7 @@ public sealed class SearchService(
             new SearchItem(SearchGroup.Action, Text("Settings_AddPhone/Text"), Text("Settings_AddPhoneHint/Text"), Pair),
             new SearchItem(SearchGroup.Action, Text("Settings_Check/Text"), Text("Settings_CheckHint/Text"), Check),
             new SearchItem(SearchGroup.Action, Text("Files_Share/Text"), Text("Files_ShareHint/Text"), Share),
+            new SearchItem(SearchGroup.Action, Text("Shortcut_PhonePage"), Target: PhonePage),
             new SearchItem(SearchGroup.Action, Text("Settings_Tour/Text"), Text("Settings_TourHint/Text"), Tour),
             .. _settings.Select(setting => new SearchItem(SearchGroup.Setting, Text($"{setting}/Text"), Text($"{setting}Hint/Text"))),
         ];

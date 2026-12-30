@@ -96,6 +96,11 @@ public sealed record PcIdentity(string DeviceId, string DeviceName, string AppVe
     /// Gets or sets a value indicating whether the PC can add a screen for the phone (CAPABILITY_EXTRA_SCREEN).
     /// </summary>
     public bool ExtraScreen { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the phone may ask which page is open here (CAPABILITY_OPEN_ITEM).
+    /// </summary>
+    public bool PageAllowed { get; set; }
 }
 
 /// <summary>
@@ -125,6 +130,11 @@ public static class PcHello
         if (identity.PadAllowed)
         {
             hello.Capabilities.Add(Capability.Pad);
+        }
+
+        if (identity.PageAllowed)
+        {
+            hello.Capabilities.Add(Capability.OpenItem);
         }
 
         return hello;

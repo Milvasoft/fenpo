@@ -110,6 +110,7 @@ public sealed partial class ShortcutsViewModel : ObservableObject, IDisposable
         Shortcut.Note => "\uE70B",
         Shortcut.Share => "\uED14",
         Shortcut.PcScreen => "\uE7F4",
+        Shortcut.PhonePage => "\uE774",
         _ => "\uE8B7",
     };
 
@@ -157,6 +158,7 @@ public sealed partial class ShortcutsViewModel : ObservableObject, IDisposable
         Shortcut.Call => IconTone.Sky,
         Shortcut.Note => IconTone.Orange,
         Shortcut.PcScreen => IconTone.Plum,
+        Shortcut.PhonePage => IconTone.Sky,
         _ => IconTone.Dusk,
     };
 

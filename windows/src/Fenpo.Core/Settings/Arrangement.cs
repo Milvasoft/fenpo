@@ -91,6 +91,9 @@ public enum Shortcut
 
     /// <summary>The phone may look at the PC's screen.</summary>
     PcScreen,
+
+    /// <summary>Open the page the phone has open.</summary>
+    PhonePage,
 }
 
 /// <summary>

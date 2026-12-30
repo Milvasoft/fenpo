@@ -74,6 +74,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         ShareClipboard = current.ShareClipboard;
         MediaControl = current.MediaControl;
         PcInputEnabled = current.PcInputEnabled;
+        TellsOpenPage = current.TellsOpenPage;
         ProximityLock = current.ProximityLock;
         FocusSync = current.FocusSync;
         PhotoBackup = current.PhotoBackup;
@@ -257,6 +258,10 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool PcInputEnabled { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether the phone may ask which page is open here.</summary>
+    [ObservableProperty]
+    public partial bool TellsOpenPage { get; set; }
+
     /// <summary>
     /// Gets or sets a value indicating whether the PC locks when the phone moves away.
     /// </summary>
@@ -310,6 +315,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     partial void OnShareClipboardChanged(bool value) => _settings.Update(s => s with { ShareClipboard = value });
 
     partial void OnMediaControlChanged(bool value) => _settings.Update(s => s with { MediaControl = value });
+
+    partial void OnTellsOpenPageChanged(bool value) => _settings.Update(s => s with { TellsOpenPage = value });
 
     partial void OnPcInputEnabledChanged(bool value) => _settings.Update(s => s with { PcInputEnabled = value });
 

@@ -1910,6 +1910,15 @@
   <data name="Settings_PhoneAway" xml:space="preserve">
     <value>Not connected</value>
   </data>
+  <data name="Settings_OpenPage.Text" xml:space="preserve">
+    <value>Continue the open page on the phone</value>
+  </data>
+  <data name="Settings_OpenPageHint.Text" xml:space="preserve">
+    <value>When you ask on the phone, it learns which page is open in the browser here. Private windows are never told.</value>
+  </data>
+  <data name="Settings_OpenPageToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Continue the open page on the phone</value>
+  </data>
   <data name="Home_WhyNotConnected.Content" xml:space="preserve">
     <value>Why is it not connected?</value>
   </data>
@@ -3465,5 +3474,35 @@ The screen may go black for a moment. You can remove the driver on this page.</v
   </data>
   <data name="Shortcut_Off" xml:space="preserve">
     <value>Off</value>
+  </data>
+  <data name="Shortcut_PhonePage" xml:space="preserve">
+    <value>Open the phone's page</value>
+  </data>
+  <data name="OpenPage_Title" xml:space="preserve">
+    <value>The page open on the phone</value>
+  </data>
+  <data name="OpenPage_Open" xml:space="preserve">
+    <value>Open here</value>
+  </data>
+  <data name="OpenPage_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="OpenPage_At" xml:space="preserve">
+    <value>Goes on at {0}</value>
+  </data>
+  <data name="OpenPage_Nothing" xml:space="preserve">
+    <value>The phone's browser has no page open.</value>
+  </data>
+  <data name="OpenPage_Private" xml:space="preserve">
+    <value>The phone has a private tab open. Fenpo never tells private tabs.</value>
+  </data>
+  <data name="OpenPage_NotAllowed" xml:space="preserve">
+    <value>The phone does not allow this. You can turn it on in Fenpo's settings on the phone.</value>
+  </data>
+  <data name="OpenPage_NoAnswer" xml:space="preserve">
+    <value>The phone did not answer. Check that it is on and close by, then try again.</value>
+  </data>
+  <data name="OpenPage_Cannot" xml:space="preserve">
+    <value>This needs a connected Android phone with Fenpo's accessibility permission. On an iPhone, tap Share in Safari and choose Fenpo; the page opens here.</value>
   </data>
 </root>

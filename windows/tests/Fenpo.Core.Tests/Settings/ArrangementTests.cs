@@ -51,7 +51,7 @@ public sealed class ArrangementTests
     {
         var settings = new AppSettings { MenuParts = [new("Notes", false)], Shortcuts = [new("Call"), new("Share", false)] };
 
-        Assert.Equal([Shortcut.PhoneSound, Shortcut.PcSound, Shortcut.Microphone, Shortcut.Photo, Shortcut.Scan, Shortcut.Call, Shortcut.PcScreen], Arrangement.Shortcuts(settings));
+        Assert.Equal([Shortcut.PhoneSound, Shortcut.PcSound, Shortcut.Microphone, Shortcut.Photo, Shortcut.Scan, Shortcut.Call, Shortcut.PcScreen, Shortcut.PhonePage], Arrangement.Shortcuts(settings));
     }
 
     [Fact]

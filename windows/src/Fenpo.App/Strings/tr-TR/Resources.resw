@@ -1910,6 +1910,15 @@
   <data name="Settings_PhoneAway" xml:space="preserve">
     <value>Bağlı değil</value>
   </data>
+  <data name="Settings_OpenPage.Text" xml:space="preserve">
+    <value>Açık sayfaya telefonda devam et</value>
+  </data>
+  <data name="Settings_OpenPageHint.Text" xml:space="preserve">
+    <value>Telefonda istediğinde, buradaki tarayıcıda açık olan sayfa ona söylenir. Gizli pencereler hiç söylenmez.</value>
+  </data>
+  <data name="Settings_OpenPageToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Açık sayfaya telefonda devam et</value>
+  </data>
   <data name="Home_WhyNotConnected.Content" xml:space="preserve">
     <value>Neden bağlı değil?</value>
   </data>
@@ -3465,5 +3474,35 @@ Kurulurken ekran bir an kararabilir. Sürücüyü bu sayfadan kaldırabilirsin.<
   </data>
   <data name="Shortcut_Off" xml:space="preserve">
     <value>Kapalı</value>
+  </data>
+  <data name="Shortcut_PhonePage" xml:space="preserve">
+    <value>Telefondaki sayfayı aç</value>
+  </data>
+  <data name="OpenPage_Title" xml:space="preserve">
+    <value>Telefonda açık olan sayfa</value>
+  </data>
+  <data name="OpenPage_Open" xml:space="preserve">
+    <value>Burada aç</value>
+  </data>
+  <data name="OpenPage_Close" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="OpenPage_At" xml:space="preserve">
+    <value>{0} anından devam eder</value>
+  </data>
+  <data name="OpenPage_Nothing" xml:space="preserve">
+    <value>Telefonun tarayıcısında açık bir sayfa yok.</value>
+  </data>
+  <data name="OpenPage_Private" xml:space="preserve">
+    <value>Telefonda gizli bir sekme açık. Fenpo gizli sekmeleri söylemez.</value>
+  </data>
+  <data name="OpenPage_NotAllowed" xml:space="preserve">
+    <value>Telefon buna izin vermiyor. Telefondaki Fenpo'nun ayarlarından açabilirsin.</value>
+  </data>
+  <data name="OpenPage_NoAnswer" xml:space="preserve">
+    <value>Telefon yanıt vermedi. Açık ve yakında olduğuna bakıp yeniden dene.</value>
+  </data>
+  <data name="OpenPage_Cannot" xml:space="preserve">
+    <value>Bunun için bağlı bir Android telefon ve onda Fenpo'nun erişilebilirlik izni gerekir. iPhone'da Safari'de Paylaş'a basıp Fenpo'yu seç; sayfa burada açılır.</value>
   </data>
 </root>
