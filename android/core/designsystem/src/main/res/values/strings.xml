@@ -20,4 +20,5 @@
     <string name="pc_change_text">A transfer with the other PC is still running. It stops.</string>
     <string name="pc_change_confirm">Stop and change</string>
     <string name="pc_change_cancel">Cancel</string>
+    <string name="pane_nothing_chosen">What you choose on the left opens here</string>
 </resources>

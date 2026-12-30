@@ -22,6 +22,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fenpo.android.core.connection.photos.LatestPhoto
 import com.fenpo.android.core.data.permissions.PhotoLibraryAccess
 import com.fenpo.android.core.designsystem.theme.FenpoTheme
+import com.fenpo.android.core.testing.TABLET
 import com.fenpo.android.core.testing.captureScreenVariants
 import com.fenpo.protocol.v1.PhotoThrow
 import org.junit.Rule
@@ -80,6 +81,9 @@ class SendPhotosScreenshotTest {
 
     @Test
     fun ready() = captureScreenVariants("send_photos") { Screen(ready) }
+
+    @Test
+    fun onATablet() = captureScreenVariants("send_photos_tablet", size = TABLET) { Screen(ready) }
 
     @Test
     fun onItsWay() =

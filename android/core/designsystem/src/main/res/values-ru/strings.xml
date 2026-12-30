@@ -25,4 +25,5 @@
     <string name="pc_change_text">Ещё идёт передача с другим ПК. Она прервётся.</string>
     <string name="pc_change_confirm">Прервать и переключить</string>
     <string name="pc_change_cancel">Отмена</string>
+    <string name="pane_nothing_chosen">Выбранное слева откроется здесь</string>
 </resources>

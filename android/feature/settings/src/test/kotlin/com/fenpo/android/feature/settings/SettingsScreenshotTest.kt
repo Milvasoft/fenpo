@@ -11,8 +11,12 @@ import com.fenpo.android.core.data.notifications.NotificationApp
 import com.fenpo.android.core.data.notifications.NotificationAppSettings
 import com.fenpo.android.core.data.notifications.QuietHours
 import com.fenpo.android.core.data.permissions.PhotoLibraryAccess
+import com.fenpo.android.core.designsystem.component.FenpoPanes
 import com.fenpo.android.core.designsystem.component.PcChangeDialog
 import com.fenpo.android.core.designsystem.component.PcChoice
+import com.fenpo.android.core.designsystem.component.ReadableBox
+import com.fenpo.android.core.designsystem.component.paneListWidth
+import com.fenpo.android.core.testing.TABLET
 import com.fenpo.android.core.testing.captureScreenVariants
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -233,4 +237,40 @@ class SettingsScreenshotTest {
                 onClear = {},
             )
         }
+
+    private fun onATablet(
+        name: String,
+        chosen: Boolean,
+    ) = captureScreenVariants(name, size = TABLET) {
+        FenpoPanes(
+            listWidth = paneListWidth(1176.dp),
+            detail = if (chosen) Unit else null,
+            list = {
+                SettingsScreen(
+                    state = state,
+                    systemLanguageName = "Türkçe",
+                    onThemeModeChange = {},
+                    onLanguageChange = {},
+                    onFeatureChange = { _, _ -> },
+                    onOpenPermissions = {},
+                )
+            },
+            content = {
+                ReadableBox {
+                    HotspotScreen(
+                        state = HotspotUiState(HotspotDetails(ssid = "Buğra’nın telefonu", passphrase = "kayısı-2026")),
+                        onBack = {},
+                        onSave = { _, _ -> },
+                        onClear = {},
+                    )
+                }
+            },
+        )
+    }
+
+    @Test
+    fun aSettingBesideTheList() = onATablet("settings_tablet", chosen = true)
+
+    @Test
+    fun nothingChosenYet() = onATablet("settings_tablet_empty", chosen = false)
 }

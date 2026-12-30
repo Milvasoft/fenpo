@@ -45,11 +45,8 @@
     <string name="pc_now_playing">Läuft auf dem PC</string>
     <string name="pc_actions">PC-Aktionen</string>
     <string name="pc_ring">PC klingeln lassen</string>
-    <string name="pc_ring_summary">Spielt einen Ton, um ihn zu finden</string>
     <string name="pc_ringing">Dein PC klingelt</string>
     <string name="pc_lock">PC sperren</string>
-    <string name="pc_lock_summary">Sperrt die Windows-Sitzung</string>
-    <string name="pc_clipboard_summary">Zwischenablage des Handys geht an den PC</string>
     <string name="pc_play">Wiedergabe</string>
     <string name="pc_pause">Pausieren</string>
     <string name="pc_next">Weiter</string>

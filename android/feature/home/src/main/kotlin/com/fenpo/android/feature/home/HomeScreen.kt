@@ -41,6 +41,7 @@ import com.fenpo.android.core.data.settings.HomeSection
 import com.fenpo.android.core.data.settings.QuickAction
 import com.fenpo.android.core.designsystem.component.BottomBarSpacer
 import com.fenpo.android.core.designsystem.component.FenpoCard
+import com.fenpo.android.core.designsystem.component.FenpoColumns
 import com.fenpo.android.core.designsystem.component.FenpoListRow
 import com.fenpo.android.core.designsystem.component.FenpoRootTopBar
 import com.fenpo.android.core.designsystem.component.FileTypeBadge
@@ -152,81 +153,155 @@ fun HomeScreen(
             }
         }
         if (!state.ready) return@Column
-        Column(
-            modifier =
-                Modifier
-                    .appear(0)
-                    .padding(horizontal = 16.dp)
-                    // The chips, "Connect now" and the reminders come and go with the connection.
-                    .animateSize(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            if (state.pc != null) {
-                PcCard(
-                    state.pc,
+        FenpoColumns { wide ->
+            // In a wide window what to do is on the left, what went on is on the right.
+            val sections = state.layout.shownSections.filter { it.hasContent(state) }
+            val side = if (wide) sections.filter { it != HomeSection.QUICK_ACTIONS } else emptyList()
+            val first: @Composable () -> Unit = {
+                PcPart(
+                    state = state,
                     onPair = onPair,
                     onOpenPermissions = onOpenPermissions,
                     onConnect = onConnect,
                     onWake = onWake,
-                    pcs = state.pcs,
                     onUsePc = onUsePc,
+                    onSkipPermissions = onSkipPermissions,
+                    onOpenNews = onOpenNews,
+                    onCloseNews = onCloseNews,
                 )
-                if (state.missingPermissions > 0) {
-                    ReminderCard(
-                        text =
-                            pluralStringResource(
-                                R.plurals.permissions_reminder,
-                                state.missingPermissions,
-                                state.missingPermissions,
-                            ),
-                        open = stringResource(R.string.problem_open_permissions),
-                        close = stringResource(R.string.permissions_reminder_skip),
-                        onOpen = onOpenPermissions,
-                        onClose = onSkipPermissions,
-                    )
-                } else if (state.hasNews) {
-                    ReminderCard(
-                        text = stringResource(R.string.news_text),
-                        open = stringResource(R.string.news_open),
-                        close = stringResource(R.string.news_close),
-                        onOpen = onOpenNews,
-                        onClose = onCloseNews,
-                    )
-                }
-            } else {
-                NotPairedCard(onPair = onPair)
+                Sections(sections - side.toSet(), state, onQuickAction, onOpenNotificationSettings, onOpenTransfer)
             }
-        }
-        var afterTransfers = false
-        state.layout.shownSections.forEachIndexed { index, section ->
-            // The transfers have a heading; what comes after them stands apart, so it does not look like one of them.
-            val top = if (afterTransfers) 22.dp else 8.dp
-            val place = Modifier.appear(index + 1).padding(start = 16.dp, end = 16.dp, top = top)
-            when (section) {
-                HomeSection.QUICK_ACTIONS -> {
-                    QuickActions(state = state, onQuickAction = onQuickAction, modifier = place)
-                }
-
-                HomeSection.NOTIFICATIONS -> {
-                    if (state.mirroring != null) {
-                        MirroringRow(
-                            summary = state.mirroring,
-                            now = state.now,
-                            onClick = onOpenNotificationSettings,
-                            modifier = place,
-                        )
+            val second: (@Composable () -> Unit)? =
+                if (side.isEmpty()) {
+                    null
+                } else {
+                    {
+                        Sections(side, state, onQuickAction, onOpenNotificationSettings, onOpenTransfer, top = true)
                     }
                 }
-
-                HomeSection.RECENT_TRANSFERS -> {
-                    if (state.transfers.isNotEmpty()) {
-                        RecentTransfers(state, onOpen = onOpenTransfer, modifier = Modifier.appear(index + 1))
-                    }
-                }
-            }
-            afterTransfers = section == HomeSection.RECENT_TRANSFERS && state.transfers.isNotEmpty()
+            first to second
         }
         BottomBarSpacer()
+    }
+}
+
+/** The PC card, or how to pair, and one reminder. */
+@Composable
+private fun PcPart(
+    state: HomeUiState,
+    onPair: () -> Unit,
+    onOpenPermissions: () -> Unit,
+    onConnect: () -> Unit,
+    onWake: () -> Unit,
+    onUsePc: (PcChoice) -> Unit,
+    onSkipPermissions: () -> Unit,
+    onOpenNews: () -> Unit,
+    onCloseNews: () -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .appear(0)
+                .padding(horizontal = 16.dp)
+                // The chips, "Connect now" and the reminders come and go with the connection.
+                .animateSize(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (state.pc != null) {
+            PcCard(
+                state.pc,
+                onPair = onPair,
+                onOpenPermissions = onOpenPermissions,
+                onConnect = onConnect,
+                onWake = onWake,
+                pcs = state.pcs,
+                onUsePc = onUsePc,
+            )
+            if (state.missingPermissions > 0) {
+                ReminderCard(
+                    text =
+                        pluralStringResource(
+                            R.plurals.permissions_reminder,
+                            state.missingPermissions,
+                            state.missingPermissions,
+                        ),
+                    open = stringResource(R.string.problem_open_permissions),
+                    close = stringResource(R.string.permissions_reminder_skip),
+                    onOpen = onOpenPermissions,
+                    onClose = onSkipPermissions,
+                )
+            } else if (state.hasNews) {
+                ReminderCard(
+                    text = stringResource(R.string.news_text),
+                    open = stringResource(R.string.news_open),
+                    close = stringResource(R.string.news_close),
+                    onOpen = onOpenNews,
+                    onClose = onCloseNews,
+                )
+            }
+        } else {
+            NotPairedCard(onPair = onPair)
+        }
+    }
+}
+
+private fun HomeSection.hasContent(state: HomeUiState): Boolean =
+    when (this) {
+        HomeSection.QUICK_ACTIONS -> true
+        HomeSection.NOTIFICATIONS -> state.mirroring != null
+        HomeSection.RECENT_TRANSFERS -> state.transfers.isNotEmpty()
+    }
+
+/** [top]: they begin a column of their own. */
+@Composable
+private fun Sections(
+    sections: List<HomeSection>,
+    state: HomeUiState,
+    onQuickAction: (QuickAction) -> Unit,
+    onOpenNotificationSettings: () -> Unit,
+    onOpenTransfer: (String) -> Unit,
+    top: Boolean = false,
+) {
+    var afterTransfers = false
+    sections.forEachIndexed { index, section ->
+        // The transfers have a heading; what comes after them stands apart, so it does not look like one of them.
+        val above =
+            if (afterTransfers) {
+                22.dp
+            } else if (top && index == 0) {
+                0.dp
+            } else {
+                8.dp
+            }
+        val place = Modifier.appear(index + 1).padding(start = 16.dp, end = 16.dp, top = above)
+        when (section) {
+            HomeSection.QUICK_ACTIONS -> {
+                QuickActions(state = state, onQuickAction = onQuickAction, modifier = place)
+            }
+
+            HomeSection.NOTIFICATIONS -> {
+                if (state.mirroring != null) {
+                    MirroringRow(
+                        summary = state.mirroring,
+                        now = state.now,
+                        onClick = onOpenNotificationSettings,
+                        modifier = place,
+                    )
+                }
+            }
+
+            HomeSection.RECENT_TRANSFERS -> {
+                if (state.transfers.isNotEmpty()) {
+                    RecentTransfers(
+                        state,
+                        onOpen = onOpenTransfer,
+                        modifier = Modifier.appear(index + 1),
+                        first = top && index == 0,
+                    )
+                }
+            }
+        }
+        afterTransfers = section == HomeSection.RECENT_TRANSFERS && state.transfers.isNotEmpty()
     }
 }
 
@@ -391,9 +466,10 @@ private fun RecentTransfers(
     state: HomeUiState,
     onOpen: (String) -> Unit,
     modifier: Modifier = Modifier,
+    first: Boolean = false,
 ) {
     Column(modifier) {
-        SectionLabel(stringResource(R.string.recent_transfers))
+        SectionLabel(stringResource(R.string.recent_transfers), first = first)
         FenpoCard(modifier = Modifier.padding(horizontal = 16.dp)) {
             state.transfers.forEachIndexed { index, item ->
                 if (index > 0) RowDivider()

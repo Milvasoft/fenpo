@@ -47,11 +47,8 @@
     <string name="pc_now_playing">Lecture sur le PC</string>
     <string name="pc_actions">Demander au PC</string>
     <string name="pc_ring">Faire sonner le PC</string>
-    <string name="pc_ring_summary">Joue un son pour le retrouver</string>
     <string name="pc_ringing">Votre PC sonne</string>
     <string name="pc_lock">Verrouiller le PC</string>
-    <string name="pc_lock_summary">Verrouille la session Windows</string>
-    <string name="pc_clipboard_summary">Le presse-papiers du téléphone va sur le PC</string>
     <string name="pc_play">Lecture</string>
     <string name="pc_pause">Pause</string>
     <string name="pc_next">Suivant</string>

@@ -2,6 +2,7 @@ package com.fenpo.android.core.designsystem.component
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -31,9 +32,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -75,15 +79,20 @@ fun FenpoCard(
     }
 }
 
-/** Section heading above a group of rows, in the primary colour. */
+/**
+ * Section heading above a group of rows, in the primary colour.
+ *
+ * @param first At the top of a column, where it needs no distance to something above.
+ */
 @Composable
 fun SectionLabel(
     text: String,
     modifier: Modifier = Modifier,
+    first: Boolean = false,
 ) {
     Text(
         text = text,
-        modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 6.dp),
+        modifier = modifier.padding(start = 16.dp, end = 16.dp, top = if (first) 0.dp else 22.dp, bottom = 6.dp),
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
     )
@@ -92,6 +101,8 @@ fun SectionLabel(
 /**
  * One list or settings row: optional leading content, a title, optional supporting text and an
  * optional trailing slot (switch, button, status).
+ *
+ * @param selected What the row opens is shown beside the list.
  */
 @Composable
 fun FenpoListRow(
@@ -101,10 +112,15 @@ fun FenpoListRow(
     supporting: String? = null,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
+    selected: Boolean = false,
 ) {
+    val highlight = MaterialTheme.colorScheme.primary
+    val mark by animateFloatAsState(if (selected) SELECTED_ALPHA else 0f, label = "selected")
     Row(
         modifier =
             modifier
+                .drawBehind { if (mark > 0f) drawRect(highlight, alpha = mark) }
+                .then(if (selected) Modifier.semantics { this.selected = true } else Modifier)
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = if (supporting == null) 56.dp else 72.dp)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
@@ -227,3 +243,5 @@ fun NoteBox(
         Text(text = text, style = MaterialTheme.typography.bodyMedium, color = content)
     }
 }
+
+private const val SELECTED_ALPHA = 0.12f

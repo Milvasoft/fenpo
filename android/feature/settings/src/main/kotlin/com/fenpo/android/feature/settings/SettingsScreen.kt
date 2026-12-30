@@ -63,6 +63,7 @@ import com.fenpo.android.core.designsystem.component.PcChoice
 import com.fenpo.android.core.designsystem.component.RowDivider
 import com.fenpo.android.core.designsystem.component.SectionLabel
 import com.fenpo.android.core.designsystem.component.appear
+import com.fenpo.android.core.designsystem.component.rememberOpenRow
 import com.fenpo.android.core.designsystem.component.rememberPcChange
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import java.util.Locale
@@ -205,6 +206,7 @@ fun SettingsScreen(
     var languageDialog by rememberSaveable { mutableStateOf(showLanguageDialog) }
     var alertDialog by rememberSaveable { mutableStateOf(showAlertDialog) }
     var forget by rememberSaveable { mutableStateOf<String?>(null) }
+    val row = rememberOpenRow()
     Column(
         modifier =
             modifier
@@ -240,7 +242,12 @@ fun SettingsScreen(
                 title = stringResource(R.string.home_layout_row),
                 supporting = stringResource(R.string.home_layout_summary),
                 leading = { IconTile(FenpoIcons.House) },
-                modifier = Modifier.clickable(onClick = onOpenHomeLayout),
+                selected = row.isOpen("home"),
+                modifier =
+                    Modifier.clickable {
+                        row.choose("home")
+                        onOpenHomeLayout()
+                    },
             )
         }
 
@@ -261,7 +268,12 @@ fun SettingsScreen(
                         onCheckedChange = { onFeatureChange(Feature.NOTIFICATION_MIRRORING, it) },
                     )
                 },
-                modifier = Modifier.clickable(onClick = onOpenNotificationApps),
+                selected = row.isOpen("apps"),
+                modifier =
+                    Modifier.clickable {
+                        row.choose("apps")
+                        onOpenNotificationApps()
+                    },
             )
             RowDivider()
             FeatureRow(
@@ -325,7 +337,12 @@ fun SettingsScreen(
                         if (state.photoBackup) R.string.photo_backup_on else R.string.photo_backup_off,
                     ),
                 leading = { IconTile(FenpoIcons.Photo) },
-                modifier = Modifier.clickable(onClick = onOpenPhotoBackup),
+                selected = row.isOpen("backup"),
+                modifier =
+                    Modifier.clickable {
+                        row.choose("backup")
+                        onOpenPhotoBackup()
+                    },
             )
             RowDivider()
             FenpoListRow(
@@ -337,14 +354,24 @@ fun SettingsScreen(
                         pluralStringResource(R.plurals.phone_folders_count, state.phoneFolders, state.phoneFolders)
                     },
                 leading = { IconTile(FenpoIcons.Folder) },
-                modifier = Modifier.clickable(onClick = onOpenPhoneFolders),
+                selected = row.isOpen("folders"),
+                modifier =
+                    Modifier.clickable {
+                        row.choose("folders")
+                        onOpenPhoneFolders()
+                    },
             )
             RowDivider()
             FenpoListRow(
                 title = stringResource(R.string.hotspot_row),
                 supporting = state.hotspotName ?: stringResource(R.string.hotspot_not_set_up),
                 leading = { IconTile(FenpoIcons.Hotspot) },
-                modifier = Modifier.clickable(onClick = onOpenHotspot),
+                selected = row.isOpen("hotspot"),
+                modifier =
+                    Modifier.clickable {
+                        row.choose("hotspot")
+                        onOpenHotspot()
+                    },
             )
             RowDivider()
             // Control from the PC uses an accessibility service; its prominent disclosure opens from here as well as from
@@ -360,14 +387,24 @@ fun SettingsScreen(
                 title = stringResource(R.string.open_page_title),
                 supporting = stringResource(R.string.open_page_summary),
                 leading = { IconTile(FenpoIcons.Globe) },
-                modifier = Modifier.clickable(onClick = onOpenPage),
+                selected = row.isOpen("page"),
+                modifier =
+                    Modifier.clickable {
+                        row.choose("page")
+                        onOpenPage()
+                    },
             )
             RowDivider()
             FenpoListRow(
                 title = stringResource(R.string.from_pc_title),
                 supporting = stringResource(R.string.from_pc_summary),
                 leading = { IconTile(FenpoIcons.VolumeUp) },
-                modifier = Modifier.clickable(onClick = onOpenFromPc),
+                selected = row.isOpen("pc"),
+                modifier =
+                    Modifier.clickable {
+                        row.choose("pc")
+                        onOpenFromPc()
+                    },
             )
         }
 
@@ -393,7 +430,12 @@ fun SettingsScreen(
                         ) { Text(state.missingPermissions.toString()) }
                     }
                 },
-                modifier = Modifier.clickable(onClick = onOpenPermissions),
+                selected = row.isOpen("permissions"),
+                modifier =
+                    Modifier.clickable {
+                        row.choose("permissions")
+                        onOpenPermissions()
+                    },
             )
         }
 
@@ -415,7 +457,12 @@ fun SettingsScreen(
                     title = stringResource(R.string.ways_title),
                     supporting = stringResource(R.string.ways_summary),
                     leading = { IconTile(FenpoIcons.Wifi) },
-                    modifier = Modifier.clickable(onClick = onOpenConnectionWays),
+                    selected = row.isOpen("ways"),
+                    modifier =
+                        Modifier.clickable {
+                            row.choose("ways")
+                            onOpenConnectionWays()
+                        },
                 )
                 RowDivider()
                 FenpoListRow(
@@ -443,13 +490,23 @@ fun SettingsScreen(
                 title = stringResource(R.string.report_title),
                 supporting = stringResource(R.string.report_summary),
                 leading = { IconTile(FenpoIcons.Info) },
-                modifier = Modifier.clickable(onClick = onOpenReport),
+                selected = row.isOpen("report"),
+                modifier =
+                    Modifier.clickable {
+                        row.choose("report")
+                        onOpenReport()
+                    },
             )
             RowDivider()
             FenpoListRow(
                 title = stringResource(R.string.news_title),
                 leading = { IconTile(FenpoIcons.Plus) },
-                modifier = Modifier.clickable(onClick = onOpenNews),
+                selected = row.isOpen("news"),
+                modifier =
+                    Modifier.clickable {
+                        row.choose("news")
+                        onOpenNews()
+                    },
             )
         }
         BottomBarSpacer()

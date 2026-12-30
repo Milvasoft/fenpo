@@ -1,6 +1,8 @@
 package com.fenpo.android.feature.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,14 +27,18 @@ import com.fenpo.android.core.data.settings.show
 import com.fenpo.android.core.designsystem.component.BottomBarItem
 import com.fenpo.android.core.designsystem.component.FenpoBottomBar
 import com.fenpo.android.core.designsystem.component.FenpoCard
+import com.fenpo.android.core.designsystem.component.FenpoRail
 import com.fenpo.android.core.designsystem.component.LocalBottomBarSpace
 import com.fenpo.android.core.designsystem.component.PcChoice
+import com.fenpo.android.core.designsystem.component.RailSpace
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import com.fenpo.android.core.media.MicPermissionDialog
 import com.fenpo.android.core.media.MicPlace
 import com.fenpo.android.core.media.PcSoundState
 import com.fenpo.android.core.media.PhoneMicPhase
 import com.fenpo.android.core.media.PhoneMicState
+import com.fenpo.android.core.testing.TABLET
+import com.fenpo.android.core.testing.TABLET_UPRIGHT
 import com.fenpo.android.core.testing.captureScreenVariants
 import com.fenpo.protocol.v1.MediaState
 import com.fenpo.protocol.v1.PcCommand
@@ -99,6 +106,69 @@ class HomeScreenshotTest {
             }
         }
 
+    private val tabs =
+        listOf(
+            BottomBarItem(FenpoIcons.House, "Fenpo"),
+            BottomBarItem(FenpoIcons.Arrows, "Aktarımlar"),
+            BottomBarItem(FenpoIcons.Pc, "PC"),
+            BottomBarItem(FenpoIcons.Gear, "Ayarlar"),
+        )
+
+    /** The tab at [selected] as the app shows it in a wide window. */
+    @Composable
+    private fun BoxScope.BesideTheRail(
+        selected: Int,
+        content: @Composable () -> Unit,
+    ) {
+        Box(Modifier.padding(start = RailSpace)) { content() }
+        FenpoRail(
+            items = tabs,
+            selected = selected,
+            onSelect = {},
+            modifier = Modifier.align(Alignment.CenterStart).padding(start = 12.dp),
+        )
+    }
+
+    @Test
+    fun homeOnATablet() =
+        captureScreenVariants("home_tablet", size = TABLET) {
+            BesideTheRail(0) { HomeScreen(state = paired, onPair = {}, onOpenNotificationSettings = {}) }
+        }
+
+    @Test
+    fun homeOnATabletHeldUpright() =
+        captureScreenVariants("home_tablet_upright", size = TABLET_UPRIGHT) {
+            BesideTheRail(0) { HomeScreen(state = paired, onPair = {}, onOpenNotificationSettings = {}) }
+        }
+
+    /** Nothing for a second column. */
+    @Test
+    fun notPairedOnATablet() =
+        captureScreenVariants("home_tablet_not_paired", size = TABLET) {
+            BesideTheRail(
+                0,
+            ) { HomeScreen(state = HomeUiState(now = now), onPair = {}, onOpenNotificationSettings = {}) }
+        }
+
+    @Test
+    fun pcTabOnATablet() =
+        captureScreenVariants("pc_tab_tablet", size = TABLET) {
+            BesideTheRail(2) {
+                PcScreen(
+                    pc = paired.pc,
+                    onPair = {},
+                    tab =
+                        PcTabState(
+                            screen = ScreenAccess.READY,
+                            sound = PcSoundState.OFF,
+                            notes = true,
+                            pad = true,
+                            extra = true,
+                        ),
+                )
+            }
+        }
+
     /** As in the app: the floating bar over the end of the page, which can be scrolled above it. */
     @Test
     fun homeWithBar() =
@@ -107,13 +177,7 @@ class HomeScreenshotTest {
                 HomeScreen(state = paired, onPair = {}, onOpenNotificationSettings = {})
             }
             FenpoBottomBar(
-                items =
-                    listOf(
-                        BottomBarItem(FenpoIcons.House, "Fenpo"),
-                        BottomBarItem(FenpoIcons.Arrows, "Aktarımlar"),
-                        BottomBarItem(FenpoIcons.Pc, "PC"),
-                        BottomBarItem(FenpoIcons.Gear, "Ayarlar"),
-                    ),
+                items = tabs,
                 selected = 0,
                 onSelect = {},
                 modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 12.dp),

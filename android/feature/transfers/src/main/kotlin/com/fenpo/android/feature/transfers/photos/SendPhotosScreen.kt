@@ -11,6 +11,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -70,6 +72,7 @@ import com.fenpo.android.core.connection.photos.LatestPhoto
 import com.fenpo.android.core.connection.transfer.SendResult
 import com.fenpo.android.core.data.permissions.PhotoLibraryAccess
 import com.fenpo.android.core.data.permissions.PhotoPermissions
+import com.fenpo.android.core.designsystem.component.ColumnsFrom
 import com.fenpo.android.core.designsystem.component.FenpoSubTopBar
 import com.fenpo.android.core.designsystem.component.NoteBox
 import com.fenpo.android.core.designsystem.format.relativeTime
@@ -234,22 +237,26 @@ private fun PhotoRow(
     hand: ThrowState,
     modifier: Modifier = Modifier,
 ) {
-    HorizontalPager(
-        state = rememberPagerState { photos.size },
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 32.dp),
-        pageSpacing = 12.dp,
-        key = { photos[it].uri.toString() },
-    ) { page ->
-        val photo = photos[page]
-        PhotoCard(
-            photo = photo,
-            picture = picture,
-            shownBefore = shownBefore,
-            hand = hand,
-            sent = photo.uri in state.sent,
-            now = state.now,
-        )
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        HorizontalPager(
+            state = rememberPagerState { photos.size },
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 32.dp),
+            // Several beside each other where there is room.
+            pageSize = if (maxWidth >= ColumnsFrom) PageSize.Fixed(360.dp) else PageSize.Fill,
+            pageSpacing = 12.dp,
+            key = { photos[it].uri.toString() },
+        ) { page ->
+            val photo = photos[page]
+            PhotoCard(
+                photo = photo,
+                picture = picture,
+                shownBefore = shownBefore,
+                hand = hand,
+                sent = photo.uri in state.sent,
+                now = state.now,
+            )
+        }
     }
 }
 

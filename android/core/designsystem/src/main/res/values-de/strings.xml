@@ -19,4 +19,5 @@
     <string name="pc_change_text">Eine Übertragung mit dem anderen PC läuft noch. Sie wird gestoppt.</string>
     <string name="pc_change_confirm">Stoppen und wechseln</string>
     <string name="pc_change_cancel">Abbrechen</string>
+    <string name="pane_nothing_chosen">Was du links auswählst, öffnet sich hier</string>
 </resources>
