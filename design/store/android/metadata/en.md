@@ -34,8 +34,10 @@ Notifications and messages
 Camera and screen
 • Use your phone's camera as the PC's webcam: front or back camera, ultra-wide and zoom.
 • See your phone's screen on the PC and use it with the PC's mouse and keyboard.
+• See your PC's screen on the phone and use it with your finger.
+• Hear your PC on the phone, and your phone on the PC.
 
-Control from the PC uses Android's AccessibilityService API. Only while you share your screen with your PC, Fenpo performs on the phone the taps, swipes and typing you make on the PC. It does not read the screen for any other purpose and sends nothing anywhere but your own PC. You turn it on yourself, after Fenpo explains it, in Settings › Control from the PC, and you can turn it off there at any time.
+Control from the PC uses Android's AccessibilityService API. Only while you share your screen with your PC, or move the PC's mouse over the edge of its screen to the phone, Fenpo performs on the phone the taps, swipes and typing you make on the PC. It does not read the screen for any other purpose and sends nothing anywhere but your own PC. You turn it on yourself, after Fenpo explains it, in Settings › Control from the PC, and you can turn it off there at any time.
 
 Remote
 • The phone becomes the PC's touchpad and keyboard.
@@ -43,6 +45,9 @@ Remote
 • Control the music playing on your PC and its volume.
 
 And more
+• Write notes to yourself that stay the same on both.
+• Pair more than one PC and change between them.
+• See your PC's processor, memory and drives on the phone.
 • Lock the PC, find your phone by ringing it from the PC, open links on the PC.
 • Join your phone's hotspot from the PC in one click.
 • Battery level and Do Not Disturb sync.

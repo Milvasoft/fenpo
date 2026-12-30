@@ -108,7 +108,7 @@
     <string name="widget_get_clipboard">Panoyu al</string>
     <string name="widget_send_file">Dosya gönder</string>
     <string name="widget_get_file">Dosya al</string>
-    <string name="pc_older">PC’deki Fenpo bu telefondakinden eski. Windows’taki Fenpo’yu güncelleyince komutlar ve fotoğraf yedekleme de gelir.</string>
+    <string name="pc_older">PC’deki Fenpo bu telefondakinden eski. Yeni gelen her şeyi kullanmak için Windows’taki Fenpo’yu güncelle.</string>
     <string name="phone_older">PC’deki Fenpo bu telefondakinden yeni. Sunduğu her şeyi kullanmak için telefondaki Fenpo’yu güncelle.</string>
     <string name="news_text">Fenpo güncellendi. Artık neler yapabildiğine bak.</string>
     <string name="news_open">Yenilikleri gör</string>

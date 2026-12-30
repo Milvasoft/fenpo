@@ -56,15 +56,23 @@ fun WhatsNewRoute(
 
 private val NEWS =
     listOf(
+        Triple(FenpoIcons.Pc, R.string.news_screen, R.string.news_screen_text),
+        Triple(FenpoIcons.Speaker, R.string.news_sound, R.string.news_sound_text),
+        Triple(FenpoIcons.Cursor, R.string.news_mouse, R.string.news_mouse_text),
+        Triple(FenpoIcons.Note, R.string.news_notes, R.string.news_notes_text),
+        Triple(FenpoIcons.Wifi, R.string.news_ways, R.string.news_ways_text),
+        Triple(FenpoIcons.Plus, R.string.news_pcs, R.string.news_pcs_text),
         Triple(FenpoIcons.Photo, R.string.news_backup, R.string.news_backup_text),
         Triple(FenpoIcons.Folder, R.string.news_folders, R.string.news_folders_text),
         Triple(FenpoIcons.House, R.string.news_widget, R.string.news_widget_text),
-        Triple(FenpoIcons.Play, R.string.news_commands, R.string.news_commands_text),
-        Triple(FenpoIcons.Arrows, R.string.news_resume, R.string.news_resume_text),
+        Triple(FenpoIcons.Palette, R.string.news_commands, R.string.news_commands_text),
+        Triple(FenpoIcons.Pause, R.string.news_pause, R.string.news_pause_text),
+        Triple(FenpoIcons.Gauge, R.string.news_load, R.string.news_load_text),
+        Triple(FenpoIcons.Sun, R.string.news_levels, R.string.news_levels_text),
         Triple(FenpoIcons.Bell, R.string.news_rules, R.string.news_rules_text),
         Triple(FenpoIcons.Clipboard, R.string.news_clipboard, R.string.news_clipboard_text),
-        Triple(FenpoIcons.Pc, R.string.news_air, R.string.news_air_text),
-        Triple(FenpoIcons.Pause, R.string.news_connection, R.string.news_connection_text),
+        Triple(FenpoIcons.Keyboard, R.string.news_air, R.string.news_air_text),
+        Triple(FenpoIcons.Bluetooth, R.string.news_connection, R.string.news_connection_text),
     )
 
 /** What the last update brought and where it is. New texts here raise InstallRecord's NEWS_EDITION. */

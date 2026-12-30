@@ -211,8 +211,8 @@ android/
 │   ├── security/               Keystore kimliği, KeyManager, sabitleyen TrustManager, AES-GCM
 │   ├── ble/                    GATT istemcisi, bağ, MTU, yeniden bağlanma
 │   ├── connection/             CDM, connectedDevice servisi; BLE + TLS bağlantılarını yönetir; özellikler `PcFeature` ile takılır
-│   ├── media/                  (Aşama D'de eklendi) H.264 kodlayıcı, ses yakalama, görüntü bağlantısı göndericisi
-│   ├── data/                   DataStore: ayarlar (tema, dil, özellikler), eşleşmiş PC'ler
+│   ├── media/                  (Aşama D'de eklendi) H.264 kodlayıcı ve çözücü, ses yakalama ve çalma, görüntü bağlantısı
+│   ├── data/                   DataStore: ayarlar (tema, dil, özellikler), eşleşmiş PC'ler ve kullanılan PC
 │   ├── designsystem/           FenpoTheme, renk rolleri, ortak bileşenler
 │   └── testing/                sahteler, test dispatcher'ları, fixture yükleyici
 └── feature/
@@ -221,7 +221,9 @@ android/
     ├── transfers/              aktarımlar, paylaşım hedefleri
     ├── settings/               ayarlar, dil, bildirim gönderen uygulamalar
     ├── camera/                 (Aşama D'de eklendi) kamera ekranı, kamera servisi
-    └── mirror/                 (Aşama D'de eklendi) ekran yansıtma, PC'den kontrol (erişilebilirlik servisi)
+    ├── mirror/                 (Aşama D'de eklendi) ekran yansıtma, telefonun sesi, PC'den kontrol (erişilebilirlik servisi)
+    ├── remote/                 dokunmatik yüzey, klavye, sunum kumandası, PC'nin ekranı
+    └── notes/                  (Aralık 2026) kendine notlar, metin paylaşımından not
 ```
 
 - Bağımlılık yönü: `feature → core`, `app → feature + core`. Özellik modülleri birbirine bağlanmaz; Nav3 anahtarları her özelliğin kendi modülünde.
@@ -490,7 +492,7 @@ Kurulumdan sonraki "Paired with" kayıtları QR'ın elle yeniden okutulmasından
 | Ortak | `core:media`: yüzey girişli H.264 kodlayıcı (Annex-B, Main, B-kare yok, CBR, 2 sn GOP, istekle anahtar kare, her anahtar kareden önce codec config), PCM 48 kHz ya da AAC-LC ses, görüntü bağlantısı (telefon açar, ilk çerçeve `MediaStreamOpen`), geride kalınca bir sonraki anahtar kareye kadar görüntü atılır ve bit hızı düşer (6 Mbps hedef, 1,5 taban). | PC'nin çözebildikleri `accepted` listesinden seçilir. |
 | Web kamerası | PC `CameraStart` gönderince "Kamerayı başlat" bildirimi (`WAITING_FOR_TAP`), dokununca kamera ekranı ve `camera` FGS'si; tasarımdaki ekran: "Canlı: Teams", Wi‑Fi, 0,5/1×/2, Ortala, Mikrofon, Çevir, Ekranı karart. Ayarlar iki yönde eşitlenir. Mikrofon PC kabul ederse gider. | **Cihazda denenmedi:** Windows'ta Fenpo Kamera yok. Görüntü sensör yönünde gider; telefon yatay standdayken düz. Dikey tutuşta döndürme için ayrı bir GL adımı gerekir. "Teams'te canlı" yerine "Canlı: Teams" (Türkçe ek uygulama adına göre değişiyor). |
 | Ekran yansıtma | PC `ScreenStart` gönderince "Ekranı paylaş" bildirimi (`WAITING_FOR_CONSENT`), Android'in onayı, `mediaProjection` FGS'si, VirtualDisplay → kodlayıcı; uzun kenar en fazla 1920; döndürmede aynı bağlantıda yeni boyut ve anahtar kare; kilitlenince `PAUSED_LOCKED`; istenirse telefonun sesi (playback capture). | **Cihazda denenmedi:** Windows tarafı yok. |
-| PC'den kontrol | `FenpoAccessibilityService` (`isAccessibilityTool=false`): dokunma, uzun basma, kaydırma, Geri/Ana ekran/Son uygulamalar/Bildirimler, odaktaki alana yazma. Kapalıyken `ScreenInput` `UNSUPPORTED` ile cevaplanır; PC kontrol isterse paylaşım bildiriminde "Kontrole izin ver" düğmesi erişilebilirlik ayarını açar. | İzinler ekranına eklenmedi: kontrol istemeyen için sürekli "eksik izin" olurdu. Mağaza dışı kurulumda Android 13+ kısıtlanmış ayar adımı gerekir. |
+| PC'den kontrol | `FenpoAccessibilityService` (`isAccessibilityTool=false`): dokunma, uzun basma, kaydırma, Geri/Ana ekran/Son uygulamalar/Bildirimler, odaktaki alana yazma. Aralık 2026'dan beri ekran paylaşılmadan da çalışır: PC'nin faresi kenardan telefona geçince imleci çizer ve klavyesini uygular (§23). Kapalıyken `ScreenInput` `UNSUPPORTED` ile cevaplanır; PC kontrol isterse paylaşım bildiriminde "Kontrole izin ver" düğmesi erişilebilirlik ayarını açar. | İzinler ekranına eklenmedi: kontrol istemeyen için sürekli "eksik izin" olurdu. Mağaza dışı kurulumda Android 13+ kısıtlanmış ayar adımı gerekir. |
 
 **Akşam eklenenler (16 Ekim):**
 
@@ -527,7 +529,15 @@ Kurulumdan sonraki "Paired with" kayıtları QR'ın elle yeniden okutulmasından
 
 ## 23. Aralık 2026 özellikleri (uygulandı, cihazda denenmedi)
 
-Yeni kütüphane yok. Kararlar:
+Yeni kütüphane yok. Yeni izinler:
+
+| İzin | Ne için | Ne zaman istenir |
+|---|---|---|
+| `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `WAKE_LOCK` | PC'nin sesini ekran kapalıyken de çalmak | Sorulmaz |
+| `WRITE_SETTINGS` | Parlaklığı PC'den ayarlamak | Ayarlar > PC'den parlaklık ve ses, isteğe bağlı |
+| `ACCESS_NOTIFICATION_POLICY` | Telefonu PC'den sessize almak | Aynı sayfa, isteğe bağlı |
+
+Kararlar:
 
 | Özellik | Karar |
 |---|---|
@@ -538,7 +548,7 @@ Yeni kütüphane yok. Kararlar:
 | Widget | Tek `AppWidgetProvider`, `RemoteViews` ile üç boy. Glance eklenmedi: ek kütüphane ve bu kadar düğme için kazancı yok. "Dosya al" PC'den gelen son dosyayı açar. Renkler `Color.kt`'deki rollerin kopyası (`widget_colors.xml`), biri değişince diğeri de değişmeli. |
 | Bağlantı uyarısı | Varsayılan kapalı; 1, 5, 15, 30 dakika. PC kapatılınca da gelir, protokolde "kapanıyorum" yok. Alarm `setAndAllowWhileIdle` ile kurulur, izin istemez; Android birkaç dakika kaydırabilir. |
 | Sorun raporu | Log'dan ya da saklanan veriden kopyalanmaz, sadece adı belli durum, sürüm ve sayılardan yazılır; bu yüzden ad, adres, metin içeremez (testli). Kullanıcı önce okur, sonra paylaşır. İngilizce. |
-| Hangi taraf eski | PC komutları ya da fotoğraf yedekleme yoksa PC eski; `Hello`'da bu sürümün bilmediği bir alan ya da yetenek varsa telefon eski. |
+| Hangi taraf eski | PC komutları, fotoğraf yedekleme ya da notlar yoksa PC eski; `Hello`'da bu sürümün bilmediği bir alan ya da yetenek varsa telefon eski. |
 | Havada fare | Jiroskop; parmak yüzeyde basılıyken oynar, bırakınca durur. |
 | Klasörler PC'de | Storage Access Framework (`OpenDocumentTree`), kalıcı izinle; `MANAGE_EXTERNAL_STORAGE` istenmez. PC'ye giden yol, seçilen klasörün kısa özeti ile Android'in belge kimliğidir; her istekte klasörün hâlâ seçili ve izinli olduğuna bakılır, gerisini Android'in kendisi engeller. Değişiklik izni ayrı, başta kapalı. Seçilen klasörün kendisi PC'den silinemez, adı değişmez. PC'nin kendi paylaşılan klasörü seçilemez. Liste 900 KB'de kesilir. Yüklenen dosya bitene kadar `.fenpo-part` ile durur ve listede görünmez; bir günden eski kalıntılar silinir. Okunamayan ya da hâlâ yüklenen klasör boş sayılmaz, hata döner. Gizli dosyalar ve Google Dokümanlar gibi dosyası olmayanlar gitmez, sayıları `left_out` ile bildirilir. |
 | İptal bildirimi | PC uzaktayken yapılan iptal saklanır (yalnız bellekte), PC yeniden bağlanınca gönderilir. |

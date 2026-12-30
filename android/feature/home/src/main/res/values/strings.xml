@@ -110,7 +110,7 @@
     <string name="widget_get_clipboard">Get clipboard</string>
     <string name="widget_send_file">Send file</string>
     <string name="widget_get_file">Get file</string>
-    <string name="pc_older">Fenpo on your PC is older than on this phone. Commands and photo backup come when you update Fenpo on Windows.</string>
+    <string name="pc_older">Fenpo on your PC is older than on this phone. Update Fenpo on Windows to use everything new.</string>
     <string name="phone_older">Fenpo on your PC is newer than on this phone. Update Fenpo here to use everything it offers.</string>
     <string name="news_text">Fenpo has been updated. See what it can do now.</string>
     <string name="news_open">See what’s new</string>

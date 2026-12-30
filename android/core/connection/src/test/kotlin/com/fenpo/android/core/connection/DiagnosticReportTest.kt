@@ -33,7 +33,8 @@ import kotlin.test.assertTrue
 class DiagnosticReportTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val status = ConnectionStatus()
-    private val current = listOf(Capability.CAPABILITY_PC_COMMANDS, Capability.CAPABILITY_PHOTO_BACKUP)
+    private val current =
+        listOf(Capability.CAPABILITY_PC_COMMANDS, Capability.CAPABILITY_PHOTO_BACKUP, Capability.CAPABILITY_NOTES)
 
     @Test
     fun saysHowThingsAreButNotWhoseTheyAre() =
@@ -105,6 +106,7 @@ class DiagnosticReportTest {
     fun knowsWhichSideIsOlder() {
         assertEquals(VersionGap.NONE, Hello(capabilities = current).versionGap())
         assertEquals(VersionGap.PC_OLDER, Hello(capabilities = current.take(1)).versionGap())
+        assertEquals(VersionGap.PC_OLDER, Hello(capabilities = current.dropLast(1)).versionGap())
         // Capability 99, which does not exist yet.
         val newer = Hello.ADAPTER.decode(Hello(capabilities = current).encode() + "3063".decodeHex().toByteArray())
         assertEquals(VersionGap.PHONE_OLDER, newer.versionGap())

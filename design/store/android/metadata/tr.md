@@ -34,8 +34,10 @@ Bildirimler ve mesajlar
 Kamera ve ekran
 • Telefonunun kamerasını PC'de web kamerası olarak kullan; ön ya da arka kamera, geniş açı ve yakınlaştırmayla.
 • Telefonunun ekranını PC'de gör ve PC'nin faresi ve klavyesiyle kullan.
+• PC'nin ekranını telefonunda gör ve parmağınla kullan.
+• PC'nin sesini telefonunda, telefonunun sesini PC'de dinle.
 
-PC'den kontrol, Android'in AccessibilityService API'sini kullanır. Yalnızca ekranını PC'nle paylaşırken, PC'de yaptığın dokunma, kaydırma ve yazmaları Fenpo telefonda uygular. Ekranı başka hiçbir amaçla okumaz ve kendi PC'n dışında hiçbir yere bir şey göndermez. Fenpo açıkladıktan sonra Ayarlar › PC'den kontrol bölümünden kendin açarsın ve istediğin zaman oradan kapatabilirsin.
+PC'den kontrol, Android'in AccessibilityService API'sini kullanır. Yalnızca ekranını PC'nle paylaşırken ya da PC'nin faresini ekranın kenarından telefona geçirdiğinde, PC'de yaptığın dokunma, kaydırma ve yazmaları Fenpo telefonda uygular. Ekranı başka hiçbir amaçla okumaz ve kendi PC'n dışında hiçbir yere bir şey göndermez. Fenpo açıkladıktan sonra Ayarlar › PC'den kontrol bölümünden kendin açarsın ve istediğin zaman oradan kapatabilirsin.
 
 Kumanda
 • Telefonun PC'nin dokunmatik yüzeyi ve klavyesi olur.
@@ -43,6 +45,9 @@ Kumanda
 • PC'de çalan müziği telefondan yönet, sesi aç kıs.
 
 Diğerleri
+• Kendine not yaz; notların iki cihazda da aynı kalır.
+• Birden fazla bilgisayar eşleştir, birinden öbürüne geç.
+• Bilgisayarının işlemcisini, belleğini ve disklerini telefondan izle.
 • PC'yi kilitle, telefonunu PC'den çaldırarak bul, PC'de bağlantı aç.
 • Telefonunun hotspot'una PC'den tek tıkla bağlan.
 • Pil durumu ve Rahatsız Etmeyin eşitlemesi.
