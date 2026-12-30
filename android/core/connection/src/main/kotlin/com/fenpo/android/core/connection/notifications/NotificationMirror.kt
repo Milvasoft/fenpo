@@ -260,7 +260,8 @@ class NotificationMirror
             }
 
         private suspend fun sendOnWifi(notification: PhoneNotification): Boolean {
-            val session = messenger.sessions.value[LinkPath.WIFI] ?: return false
+            // While it waits for its next connection, Bluetooth is faster.
+            val session = messenger.sessions.value[LinkPath.WIFI]?.takeUnless { it.waits } ?: return false
             if (Capability.CAPABILITY_NOTIFICATION_MIRROR !in messenger.capabilities.value) return false
             return try {
                 session.send(Envelope.Body.PhoneNotification(notification))

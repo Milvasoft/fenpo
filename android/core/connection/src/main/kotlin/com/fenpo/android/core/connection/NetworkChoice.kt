@@ -52,6 +52,12 @@ internal class NetworkChoice<N : Any>(
     /** Those to prefer to [network], which the link uses only for want of them. */
     fun betterThan(network: N): List<N> = inOrder().filter { rank(it) < rank(network) }
 
+    /** Those as good as [network] that came after it: the phone may be about to leave the older one. */
+    fun newerThan(network: N): List<N> {
+        val all = _available.value.toList()
+        return all.drop(all.indexOf(network) + 1).filter { network in all && rank(it) == rank(network) }.reversed()
+    }
+
     /** The PC can be reached on [network] too: move the link there. */
     fun prefer(network: N) {
         if (network in _available.value) _current.value = network

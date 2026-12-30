@@ -7,6 +7,7 @@ import com.fenpo.protocol.v1.Capability
 import com.fenpo.protocol.v1.Envelope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,7 +18,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.withTimeoutOrNull
@@ -39,6 +43,18 @@ sealed interface PcReach {
         val session: Any,
     ) : PcReach
 }
+
+/**
+ * The connection below the Wi-Fi session: another value once it broke and once there is another one, while
+ * the session itself may go on (protocol/README, "A session that goes on").
+ *
+ * @property open `false` while the session waits for its next connection.
+ */
+data class WifiLine(
+    private val session: Any,
+    private val number: Int,
+    val open: Boolean,
+)
 
 /**
  * How features talk to the PC without knowing which path is open: sends go on Wi-Fi when it is up,
@@ -72,11 +88,27 @@ class PcMessenger
         /** `true` while at least one path has finished `Hello`. */
         val connected: Boolean get() = sessions.value.isNotEmpty()
 
-        /** `true` while the Wi-Fi path is open; files need it. */
+        /** `true` while the Wi-Fi session lasts, also while it waits for its next connection; files need it. */
         val wifiOpen: Boolean get() = sessions.value[LinkPath.WIFI] != null
 
         /** Follows [wifiOpen]. */
         val wifi: Flow<Boolean> = sessions.map { LinkPath.WIFI in it }.distinctUntilChanged()
+
+        /** The connection below the Wi-Fi session, `null` without one: what else runs to the PC breaks with it. */
+        @OptIn(ExperimentalCoroutinesApi::class)
+        val wifiLine: Flow<WifiLine?> =
+            sessions
+                .map { it[LinkPath.WIFI] }
+                .distinctUntilChanged { before, now -> before === now }
+                .flatMapLatest { session ->
+                    session?.line?.map { WifiLine(session, it.number, it.open) } ?: flowOf(null)
+                }.distinctUntilChanged()
+
+        /** Waits until the Wi-Fi session has a connection; `null` when there is no session (any more). */
+        suspend fun openWifiLine(): WifiLine? = wifiLine.first { it == null || it.open }
+
+        /** The Wi-Fi session goes on when its connection breaks, and media connections with it. */
+        val wifiGoesOn: Boolean get() = sessions.value[LinkPath.WIFI]?.goesOn == true
 
         /**
          * A value for each new Wi-Fi session with a PC that offers [capability], and when it starts to: the
@@ -114,7 +146,9 @@ class PcMessenger
             }.distinctUntilChanged()
 
         /**
-         * Sends [body] on the best open path, if the PC offers [capability].
+         * Sends [body] on the best open path, if the PC offers [capability]. While the Wi-Fi session waits for
+         * its next connection that is Bluetooth; what does not fit there, or answers something that came on
+         * Wi-Fi, waits with it.
          *
          * @return `false` when no path is open, the PC does not offer [capability], or the message
          *   needs Wi-Fi (too large for Bluetooth) and only Bluetooth is up.
@@ -126,7 +160,31 @@ class PcMessenger
         ): Boolean {
             if (capability != null && capability !in _capabilities.value) return false
             val open = sessions.value
-            for (path in PREFERENCE) {
+            val gap = open[LinkPath.WIFI]?.waits == true && (replyTo == 0L || cameOverBluetooth(replyTo))
+            return send(body, replyTo, if (gap) PREFERENCE.reversed() else PREFERENCE, open)
+        }
+
+        /** Answers [request] on the path it came on, and on the other one when that is gone. */
+        internal suspend fun answer(
+            request: Envelope,
+            body: Envelope.Body,
+        ): Boolean {
+            val bluetooth = synchronized(waiting) { overBluetooth.any { it === request } }
+            return send(
+                body,
+                request.id,
+                if (bluetooth) PREFERENCE.reversed() else PREFERENCE,
+                sessions.value,
+            )
+        }
+
+        private suspend fun send(
+            body: Envelope.Body,
+            replyTo: Long,
+            paths: List<LinkPath>,
+            open: Map<LinkPath, PcSession>,
+        ): Boolean {
+            for (path in paths) {
                 val session = open[path] ?: continue
                 try {
                     session.send(body, replyTo)
@@ -144,6 +202,11 @@ class PcMessenger
 
         private val waiting = HashMap<Long, CompletableDeferred<Envelope>>()
         private val earlyAnswers = LinkedHashMap<Long, Envelope>()
+
+        /** The last messages that came over Bluetooth, whose ids are counted apart from those on Wi-Fi. */
+        private val overBluetooth = ArrayDeque<Envelope>()
+
+        private fun cameOverBluetooth(id: Long): Boolean = synchronized(waiting) { overBluetooth.any { it.id == id } }
 
         /**
          * Sends [body] on Wi-Fi and waits for the PC's answer (the envelope whose `reply_to` is this
@@ -179,8 +242,8 @@ class PcMessenger
         }
 
         /**
-         * Opens a file transfer data connection on Wi-Fi, or returns `null` when Wi-Fi is not open:
-         * Bluetooth cannot carry files.
+         * Opens a data connection on Wi-Fi, or returns `null` when Wi-Fi is not open: Bluetooth cannot carry
+         * files. Waits while the session waits for its next connection.
          */
         suspend fun openDataConnection(port: Int): DataConnection? =
             sessions.value[LinkPath.WIFI]?.openData?.invoke(port)
@@ -210,13 +273,25 @@ class PcMessenger
             sessions.value = emptyMap()
             _capabilities.value = emptySet()
             // The next PC counts its messages from the start too.
-            synchronized(waiting) { earlyAnswers.clear() }
+            synchronized(waiting) {
+                earlyAnswers.clear()
+                overBluetooth.clear()
+            }
         }
+
+        /** Tells the PC that the phone leaves on purpose, before the connection is closed. */
+        internal suspend fun leave() = sessions.value.values.forEach { it.leave() }
 
         internal fun deliver(
             envelope: Envelope,
             path: LinkPath,
         ) {
+            if (path == LinkPath.BLUETOOTH) {
+                synchronized(waiting) {
+                    overBluetooth += envelope
+                    if (overBluetooth.size > EARLY_ANSWERS) overBluetooth.removeFirst()
+                }
+            }
             if (path == LinkPath.WIFI && envelope.reply_to != 0L) {
                 val waiter =
                     synchronized(waiting) {

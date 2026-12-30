@@ -8,15 +8,21 @@ import com.fenpo.android.core.transport.tls.DataConnection
 import com.fenpo.protocol.v1.MediaStreamOpen
 import com.fenpo.protocol.v1.StreamPacket
 import com.fenpo.protocol.v1.StreamTrack
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.isActive
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okio.blackholeSink
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -24,17 +30,36 @@ import java.util.concurrent.atomic.AtomicInteger
  * [offer] from their own threads; a writer sends them in order. When the connection falls behind,
  * video is dropped up to the next key frame instead of piling up, and [onCongestion] lets the
  * owner lower the bitrate and ask for that key frame.
+ *
+ * In a session that goes on after a break the stream does too, with the same id: what is offered while
+ * there is no connection is dropped, and the next one starts with the codec config and a key frame.
+ *
+ * @param onReopened The stream goes on on another connection: the owner asks its encoder for a key frame.
  */
-class MediaStreamSender(
-    private val messenger: PcMessenger,
+class MediaStreamSender internal constructor(
+    private val way: StreamWay,
     private val open: MediaStreamOpen,
     private val onCongestion: () -> Unit,
+    private val onReopened: () -> Unit,
 ) {
+    constructor(
+        messenger: PcMessenger,
+        open: MediaStreamOpen,
+        onCongestion: () -> Unit,
+        onReopened: () -> Unit = {},
+    ) : this(PcStreamWay(messenger), open, onCongestion, onReopened)
+
     private val queue = Channel<StreamPacket>(QUEUE)
 
     @Volatile private var waitingForKeyFrame = false
 
-    @Volatile private var connection: DataConnection? = null
+    /** The connection broke: nothing is worth keeping for the next one. */
+    @Volatile private var paused = false
+
+    @Volatile private var closed = false
+
+    /** The last codec config of each track, which every connection starts with. */
+    private val configs = ConcurrentHashMap<StreamTrack, StreamPacket>()
 
     // Counters for the 5-second log line: frames from the encoder, frames dropped, bytes written.
     private val framesIn = AtomicInteger()
@@ -43,6 +68,8 @@ class MediaStreamSender(
     /** Called from encoder threads. */
     fun offer(packet: StreamPacket) {
         val video = packet.track == StreamTrack.STREAM_TRACK_VIDEO
+        if (packet.codec_config) configs[packet.track] = packet
+        if (paused) return
         if (video && !packet.codec_config) framesIn.incrementAndGet()
         if (video && waitingForKeyFrame) {
             if (!packet.codec_config && !packet.key_frame) {
@@ -60,54 +87,103 @@ class MediaStreamSender(
     }
 
     /**
-     * Opens the connection and writes until [close] or a network failure.
+     * Opens the connection and writes until [close] or a network failure the session does not get over.
      *
-     * @return `false` when the connection could not be opened (no Wi-Fi) or broke.
+     * @return `false` when the connection could not be opened (no Wi-Fi) or broke for good.
      */
     suspend fun run(): Boolean =
         withContext(Dispatchers.IO) {
-            val data = messenger.openDataConnection(0) ?: return@withContext false
-            connection = data
-            // Read whatever the PC sends (TLS session tickets) so closing does not reset the connection.
-            val drain = CoroutineScope(Dispatchers.IO).launch { runCatching { data.source.readAll(blackholeSink()) } }
-            try {
-                MediaFraming.writeOpen(data.sink, open)
-                var bytes = 0L
-                var oldestMs = 0L
-                var since = SystemClock.elapsedRealtime()
-                for (packet in queue) {
-                    MediaFraming.writePacket(data.sink, packet)
-                    bytes += packet.data_.size
-                    if (queue.isEmpty) data.sink.flush()
-                    if (packet.track == StreamTrack.STREAM_TRACK_VIDEO && !packet.codec_config) {
-                        oldestMs = maxOf(oldestMs, ageMs(packet.pts_us))
-                    }
-                    val now = SystemClock.elapsedRealtime()
-                    if (now - since >= STATS_MS) {
-                        val seconds = (now - since) / MILLIS
-                        val fps = framesIn.getAndSet(0) / seconds
-                        val dropped = framesDropped.getAndSet(0)
-                        val kbps = bytes * BITS / seconds / KILO
-                        Log.i(
-                            TAG,
-                            "Stream ${open.stream_id.take(ID_CHARS)}: $fps fps in, $dropped dropped, $kbps kbps, " +
-                                "queue ${queueDepth()}, oldest frame $oldestMs ms after capture",
-                        )
-                        bytes = 0
-                        oldestMs = 0
-                        since = now
-                    }
-                    if (!isActive) break
+            var first = true
+            way.keepOpen(open.stream_id, { closed }) { data, line ->
+                try {
+                    writeUntil({ way.line.first { it != null && it != line } }, data, again = !first)
+                } finally {
+                    first = false
+                    paused = !closed
                 }
-                true
-            } catch (e: IOException) {
-                Log.i(TAG, "Media connection ${open.stream_id} ended: ${e.message}")
-                false
-            } finally {
-                drain.cancel()
-                data.close()
             }
         }
+
+    /** Writes on [data] until the stream ends, the connection breaks or [moved] returns. */
+    private suspend fun writeUntil(
+        moved: suspend () -> Unit,
+        data: DataConnection,
+        again: Boolean,
+    ): StreamEnd =
+        coroutineScope {
+            val writer = async { write(data, again) }
+            val watch =
+                launch {
+                    moved()
+                    // A write may hang, and without anything to send none would notice.
+                    data.abort()
+                    writer.cancel()
+                }
+            try {
+                writer.await()
+            } catch (e: CancellationException) {
+                ensureActive()
+                StreamEnd.BROKE
+            } finally {
+                watch.cancel()
+            }
+        }
+
+    private suspend fun write(
+        data: DataConnection,
+        again: Boolean,
+    ): StreamEnd {
+        // Read whatever the PC sends (TLS session tickets) so closing does not reset the connection.
+        val drain = CoroutineScope(Dispatchers.IO).launch { runCatching { data.source.readAll(blackholeSink()) } }
+        try {
+            MediaFraming.writeOpen(data.sink, open)
+            if (again) startAgain(data)
+            var bytes = 0L
+            var oldestMs = 0L
+            var since = SystemClock.elapsedRealtime()
+            for (packet in queue) {
+                MediaFraming.writePacket(data.sink, packet)
+                bytes += packet.data_.size
+                if (queue.isEmpty) data.sink.flush()
+                if (packet.track == StreamTrack.STREAM_TRACK_VIDEO && !packet.codec_config) {
+                    oldestMs = maxOf(oldestMs, ageMs(packet.pts_us))
+                }
+                val now = SystemClock.elapsedRealtime()
+                if (now - since >= STATS_MS) {
+                    val seconds = (now - since) / MILLIS
+                    val fps = framesIn.getAndSet(0) / seconds
+                    val dropped = framesDropped.getAndSet(0)
+                    val kbps = bytes * BITS / seconds / KILO
+                    Log.i(
+                        TAG,
+                        "Stream ${open.stream_id.take(ID_CHARS)}: $fps fps in, $dropped dropped, $kbps kbps, " +
+                            "queue ${queueDepth()}, oldest frame $oldestMs ms after capture",
+                    )
+                    bytes = 0
+                    oldestMs = 0
+                    since = now
+                }
+                currentCoroutineContext().ensureActive()
+            }
+            return StreamEnd.ENDED
+        } catch (e: IOException) {
+            Log.i(TAG, "Media connection ${open.stream_id} ended: ${e.message}")
+            return StreamEnd.BROKE
+        } finally {
+            drain.cancel()
+            data.close()
+        }
+    }
+
+    /** What was left in the queue belongs to pictures the PC cannot show any more. */
+    private fun startAgain(data: DataConnection) {
+        while (queue.tryReceive().isSuccess) Unit
+        configs.values.forEach { MediaFraming.writePacket(data.sink, it) }
+        data.sink.flush()
+        waitingForKeyFrame = true
+        paused = false
+        onReopened()
+    }
 
     /**
      * How long ago a frame was captured. Camera timestamps use either the boot clock or the
@@ -124,6 +200,7 @@ class MediaStreamSender(
 
     /** Ends the stream after what is queued. */
     fun close() {
+        closed = true
         queue.close()
     }
 

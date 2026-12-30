@@ -8,6 +8,7 @@ import com.fenpo.protocol.v1.Envelope
 import com.fenpo.protocol.v1.Hello
 import com.fenpo.protocol.v1.Pong
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
@@ -16,6 +17,19 @@ import kotlin.time.Duration.Companion.seconds
 
 /** The two ways the phone reaches the PC (docs/ARCHITECTURE.md, ③ and ④). */
 enum class LinkPath { BLUETOOTH, WIFI }
+
+/**
+ * The connection below a session.
+ *
+ * @property number Another one whenever it broke and whenever there is another connection.
+ * @property open `false` while the session waits for its next connection (protocol/README, "A session that goes on").
+ * @property over The session has ended.
+ */
+internal data class SessionLine(
+    val number: Int = 0,
+    val open: Boolean = true,
+    val over: Boolean = false,
+)
 
 /**
  * What every channel to the PC does with the PC's messages, whichever path it runs on: `Hello`,
@@ -31,6 +45,8 @@ enum class LinkPath { BLUETOOTH, WIFI }
  *   Bluetooth (`WifiWanted`, sent only on Bluetooth), with its reason.
  * @param onHelloAgain Called when the PC said `Hello` once more: it offers something else now, or has
  *   another name.
+ * @param line The connection below it; only a Wi-Fi session may outlive one.
+ * @param onLeave Tells the PC that the phone leaves on purpose, so that it does not wait.
  */
 internal class PcSession(
     val path: LinkPath,
@@ -41,6 +57,8 @@ internal class PcSession(
     val openData: (suspend (Int) -> DataConnection)? = null,
     private val onWifiWanted: (String) -> Unit = {},
     private val onHelloAgain: () -> Unit = {},
+    val line: StateFlow<SessionLine> = MutableStateFlow(SessionLine()),
+    private val onLeave: suspend () -> Unit = {},
 ) {
     private val hello = MutableStateFlow<Hello?>(null)
 
@@ -74,6 +92,26 @@ internal class PcSession(
      * together with the notes.
      */
     val takesHelloAgain: Boolean get() = Capability.CAPABILITY_NOTES in hello.value?.capabilities.orEmpty()
+
+    /** The phone said [local] on a new connection of this session. */
+    fun said(local: Hello) {
+        said = local
+    }
+
+    /** Both sides go on with this session when its connection breaks. */
+    val goesOn: Boolean
+        get() =
+            path == LinkPath.WIFI &&
+                Capability.CAPABILITY_SESSION_RESUME in
+                hello.value
+                    ?.capabilities
+                    .orEmpty()
+
+    /** The connection broke and the next one is not there yet: what is sent now arrives later. */
+    val waits: Boolean get() = line.value.run { !open && !over }
+
+    /** The user disconnects, or goes to another PC. */
+    suspend fun leave() = onLeave()
 
     /** Sends [body] on this channel, answering [replyTo] (0 if none); returns the envelope id. */
     suspend fun send(

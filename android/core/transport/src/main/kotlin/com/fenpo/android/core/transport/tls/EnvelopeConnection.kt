@@ -12,6 +12,7 @@ import okio.buffer
 import okio.sink
 import okio.source
 import java.io.Closeable
+import java.net.Socket
 import java.security.cert.X509Certificate
 import java.util.concurrent.atomic.AtomicLong
 import javax.net.ssl.SSLSocket
@@ -20,9 +21,12 @@ import kotlin.time.Duration
 /**
  * A TLS connection that carries framed [Envelope]s. Sending is safe from several coroutines;
  * receiving is meant for one reader at a time.
+ *
+ * @param tcp The connection below [socket].
  */
 public class EnvelopeConnection(
     private val socket: SSLSocket,
+    private val tcp: Socket = socket,
 ) : Closeable {
     private val source = socket.inputStream.source().buffer()
     private val sink = socket.outputStream.sink().buffer()
@@ -45,12 +49,20 @@ public class EnvelopeConnection(
         body: Envelope.Body,
         replyTo: Long = 0,
     ): Long {
-        val id = nextId.getAndIncrement()
-        val envelope = Envelope(version = ProtocolVersion.V1, id = id, reply_to = replyTo, body = body)
+        // Numbered where it is written, so that the ids arrive in order.
+        writeLock.withLock {
+            val id = nextId.getAndIncrement()
+            val envelope = Envelope(version = ProtocolVersion.V1, id = id, reply_to = replyTo, body = body)
+            withContext(Dispatchers.IO) { EnvelopeFraming.write(sink, envelope) }
+            return id
+        }
+    }
+
+    /** Sends [envelope] with the id it has: for a session that numbers its messages over several connections. */
+    public suspend fun send(envelope: Envelope) {
         writeLock.withLock {
             withContext(Dispatchers.IO) { EnvelopeFraming.write(sink, envelope) }
         }
-        return id
     }
 
     /**
@@ -64,6 +76,13 @@ public class EnvelopeConnection(
             socket.soTimeout = timeout.inWholeMilliseconds.toInt().coerceAtLeast(1)
             EnvelopeFraming.read(source)
         }
+
+    /** Ends the connection at once, without TLS's goodbye: [close] waits for a write that does not get through. */
+    public fun abort() {
+        runCatching { tcp.shutdownInput() }
+        runCatching { tcp.shutdownOutput() }
+        runCatching { tcp.close() }
+    }
 
     override fun close() {
         runCatching { socket.close() }

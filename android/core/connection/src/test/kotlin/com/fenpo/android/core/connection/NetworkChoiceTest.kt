@@ -87,4 +87,15 @@ class NetworkChoiceTest {
         ranked.tryNext("vpn")
         assertEquals("wifi", ranked.current.value)
     }
+
+    @Test
+    fun knowsWhichNetworksAreNewer() {
+        val choice = NetworkChoice<String> { if (it == "vpn") 1 else 0 }
+        listOf("old", "vpn", "new").forEach { choice.onAvailable(it, linked = true) }
+        assertEquals(listOf("new"), choice.newerThan("old"))
+        assertEquals(emptyList(), choice.newerThan("new"))
+        assertEquals(emptyList(), choice.newerThan("gone"))
+        choice.onLost("new")
+        assertEquals(emptyList(), choice.newerThan("old"))
+    }
 }

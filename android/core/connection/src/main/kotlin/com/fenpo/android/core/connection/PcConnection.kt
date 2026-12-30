@@ -131,7 +131,10 @@ class PcConnection
         }
 
         /** Ends the transfers and tells the PC, before [stop] for good: the user disconnects or removes it. */
-        suspend fun leave() = transferManager.leave()
+        suspend fun leave() {
+            transferManager.leave()
+            messenger.leave()
+        }
 
         /**
          * Ends everything with the PC in use, so that nothing meant for it can reach the next one: streams,
@@ -149,6 +152,7 @@ class PcConnection
             }
             clipboardSync.leavePc()
             transferManager.leavePc()
+            messenger.leave()
             val running = job
             stop()
             // What still stores something about this PC gets to the end of it.

@@ -2,12 +2,11 @@ package com.fenpo.android.core.media
 
 import android.util.Log
 import com.fenpo.android.core.connection.PcMessenger
+import com.fenpo.android.core.connection.WifiLine
 import com.fenpo.android.core.transport.MediaFraming
 import com.fenpo.android.core.transport.tls.DataConnection
 import com.fenpo.protocol.v1.MediaStreamOpen
 import com.fenpo.protocol.v1.StreamPacket
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
@@ -19,12 +18,14 @@ import kotlin.time.Duration.Companion.hours
 /**
  * A media connection the phone opens and the PC writes on (protocol/README "Media connections"): the
  * PC's sound and the PC's screen. A PC with nothing to send is quiet, so only the control session
- * tells that it is gone.
+ * tells that it is gone. In a session that goes on after a break the stream does too, with the same id.
  */
-class MediaStreamReceiver(
-    private val messenger: PcMessenger,
+class MediaStreamReceiver internal constructor(
+    private val way: StreamWay,
     private val open: MediaStreamOpen,
 ) {
+    constructor(messenger: PcMessenger, open: MediaStreamOpen) : this(PcStreamWay(messenger), open)
+
     @Volatile private var connection: DataConnection? = null
 
     @Volatile private var closed = false
@@ -32,43 +33,67 @@ class MediaStreamReceiver(
     /**
      * Opens the connection and hands every packet to [onPacket] on an IO thread, until either side ends it.
      *
-     * @return `false` when the connection could not be opened or broke.
+     * @return `false` when the connection could not be opened or broke for good.
      */
     suspend fun run(onPacket: (StreamPacket) -> Unit): Boolean =
         coroutineScope {
             val watch = launch { closeWithTheSession() }
             try {
-                withContext(Dispatchers.IO) { read(onPacket) }
+                withContext(Dispatchers.IO) {
+                    way.keepOpen(open.stream_id, { closed }) { data, line -> readUntilMoved(data, line, onPacket) }
+                }
             } finally {
                 watch.cancel()
                 close()
             }
         }
 
-    private suspend fun read(onPacket: (StreamPacket) -> Unit): Boolean {
+    private suspend fun readUntilMoved(
+        data: DataConnection,
+        line: WifiLine,
+        onPacket: (StreamPacket) -> Unit,
+    ): StreamEnd =
+        coroutineScope {
+            var moved = false
+            val watch =
+                launch {
+                    way.line.first { it != null && it != line }
+                    // The PC may be silent, so nothing else tells that this connection is dead.
+                    moved = true
+                    data.abort()
+                }
+            try {
+                val end = read(data, onPacket)
+                if (moved) StreamEnd.BROKE else end
+            } finally {
+                watch.cancel()
+            }
+        }
+
+    private fun read(
+        data: DataConnection,
+        onPacket: (StreamPacket) -> Unit,
+    ): StreamEnd {
+        connection = data
         try {
-            val data = messenger.openDataConnection(0) ?: return false
-            connection = data
-            if (closed) return true
+            if (closed) return StreamEnd.ENDED
             data.use {
                 data.setReadTimeout(QUIET)
                 MediaFraming.writeOpen(data.sink, open)
                 data.sink.flush()
                 while (!closed) onPacket(MediaFraming.readPacket(data.source) ?: break)
             }
-            return true
-        } catch (e: CancellationException) {
-            throw e
+            return StreamEnd.ENDED
         } catch (e: IOException) {
             // Ending it from here breaks the read that waits.
-            if (closed) return true
+            if (closed) return StreamEnd.ENDED
             Log.i(TAG, "Media connection ${open.stream_id} ended: ${e.message}")
-            return false
+            return StreamEnd.BROKE
         }
     }
 
-    private suspend fun CoroutineScope.closeWithTheSession() {
-        messenger.wifi.first { !it }
+    private suspend fun closeWithTheSession() {
+        way.line.first { it == null }
         close()
     }
 

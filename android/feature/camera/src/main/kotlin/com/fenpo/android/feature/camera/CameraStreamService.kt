@@ -108,6 +108,7 @@ class CameraStreamService :
                     videoEncoder.setBitrate(bitrate.onDrop(SystemClock.elapsedRealtime()))
                     videoEncoder.requestKeyFrame()
                 },
+                onReopened = { videoEncoder.requestKeyFrame() },
             )
         videoEncoder = VideoEncoder(codec, width, height, fps, TARGET_KBPS, mediaSender::offer)
         encoder = videoEncoder

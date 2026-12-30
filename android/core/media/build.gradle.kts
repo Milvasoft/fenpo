@@ -14,6 +14,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
 
+    testImplementation(testFixtures(project(":core:transport")))
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.ext.junit)
 }

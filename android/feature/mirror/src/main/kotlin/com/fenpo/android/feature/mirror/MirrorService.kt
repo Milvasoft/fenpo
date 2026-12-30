@@ -159,6 +159,7 @@ class MirrorService :
                     encoder?.setBitrate(bitrate.onDrop(SystemClock.elapsedRealtime()))
                     encoder?.requestKeyFrame()
                 },
+                onReopened = { encoder?.requestKeyFrame() },
             )
         sender = mediaSender
         val (width, height) = format.width to format.height

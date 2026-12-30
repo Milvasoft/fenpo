@@ -32,7 +32,6 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.channels.Channel
@@ -472,6 +471,7 @@ class TransferManager
             val run = currentRun.value
             val clock = ResumeClock()
             while (true) {
+                val line = messenger.wifiLine.first()
                 val ending =
                     sendOnce(offer, files) {
                         clock.onBytes(it)
@@ -490,7 +490,12 @@ class TransferManager
                     return Ending.FAILED
                 }
                 onWaiting(true)
-                if (hold == Hold.NONE) delay(retryPause)
+                if (hold == Hold.NONE) {
+                    withTimeoutOrNull(retryPause) {
+                        // A session that goes on takes the offer with it: the PC has it as soon as it is back.
+                        messenger.wifiLine.first { it != line && messenger.wifiGoesOn }
+                    }
+                }
                 withTimeoutOrNull(clock.left) {
                     combine(messenger.sessions, currentRun, holds.of(offer.transfer_id)) { open, now, held ->
                         LinkPath.WIFI in open || now !== run || held
@@ -522,11 +527,14 @@ class TransferManager
             val done = CompletableDeferred<TransferState>().also { outcomes[id] = it }
 
             /** `null` when the Wi-Fi session ends or the transfer is paused before the PC says anything. */
-            suspend fun <T> CompletableDeferred<T>.orBroken(limit: Duration): T? =
+            suspend fun <T> CompletableDeferred<T>.orBroken(
+                limit: Duration,
+                end: suspend () -> Unit = ::over,
+            ): T? =
                 withTimeout(limit) {
                     select {
                         onAwait { it }
-                        async { over() }.onAwait { null }
+                        async { end() }.onAwait { null }
                     }.also { coroutineContext.cancelChildren() }
                 }
             try {
@@ -543,11 +551,19 @@ class TransferManager
                         Log.w(TAG, "The PC wants $id from ${accept.resume_from}, which is past its end")
                         return Ending.FAILED
                     }
+                val line = messenger.openWifiLine() ?: return Ending.BROKEN
+
+                // The session may go on over another connection; the file starts again where it is then.
+                suspend fun cut() {
+                    combine(messenger.wifiLine, holds.of(id)) { now, held ->
+                        now != line || (held && !written.get())
+                    }.first { it }
+                }
                 val ending =
                     try {
                         messenger.openDataConnection(accept.data_port)?.use { data ->
                             // Without the session nobody says that the PC is gone, and a write waits very long.
-                            data.closingAfter(::over) {
+                            data.closingAfter(::cut) {
                                 val header = TransferStreamHeader(transfer_id = id, offset = accept.resume_from)
                                 TransferStream.writeHeader(data.sink, header)
                                 write(files, start, accept.resume_from, data, onBytes)
@@ -558,7 +574,7 @@ class TransferManager
                                 // read. Drain them.
                                 val drain = scope.launch { runCatching { data.source.readAll(blackholeSink()) } }
                                 try {
-                                    done.orBroken(CONFIRM_TIMEOUT)?.ending()
+                                    done.orBroken(CONFIRM_TIMEOUT, ::cut)?.ending()
                                 } finally {
                                     drain.cancel()
                                 }
@@ -569,7 +585,16 @@ class TransferManager
                     } catch (e: IOException) {
                         Log.i(TAG, "The data connection of $id broke: ${e.message}")
                         // The PC may have ended the transfer; an older one says "failed" and forgets it.
-                        if (holds.isHeld(id)) null else withTimeoutOrNull(REPORT_WAIT) { done.await() }?.ending()
+                        if (holds.isHeld(
+                                id,
+                            )
+                        ) {
+                            null
+                        } else {
+                            withTimeoutOrNull(
+                                REPORT_WAIT,
+                            ) { done.orBroken(REPORT_WAIT * 2, ::cut) }?.ending()
+                        }
                     }
                 return ending ?: Ending.BROKEN
             } catch (e: TimeoutCancellationException) {
@@ -804,10 +829,14 @@ class TransferManager
                 val accept = TransferAccept(transfer_id = id, accepted = true, data_port = 0, resume_from = from)
                 messenger.send(Envelope.Body.TransferAccept(accept))
                 // The PC fails the transfer when the phone has not connected within 30 s.
-                val data =
-                    withTimeout(CONNECT_TIMEOUT) { messenger.openDataConnection(0) } ?: throw IOException("No Wi-Fi")
+                val (line, data) =
+                    withTimeout(CONNECT_TIMEOUT) {
+                        messenger.openWifiLine() to messenger.openDataConnection(0)
+                    }
+                if (data == null) throw IOException("No Wi-Fi")
                 data.use {
-                    data.closingAfter {
+                    // The PC offers it again as soon as the session has another connection.
+                    data.closingAfter({ messenger.wifiLine.first { it != line } }) {
                         data.setReadTimeout(READ_TIMEOUT)
                         TransferStream.writeHeader(data.sink, TransferStreamHeader(transfer_id = id, offset = from))
                         download.receive(data.source) { progress(id, it, report = true) }
@@ -840,7 +869,7 @@ class TransferManager
          * read or write notices nothing else.
          */
         private suspend fun <T> DataConnection.closingAfter(
-            end: suspend () -> Unit = { awaitCancellation() },
+            end: suspend () -> Unit,
             block: suspend () -> T,
         ): T =
             coroutineScope {

@@ -137,6 +137,7 @@ internal class AndroidLocalDeviceRepository
                     Capability.CAPABILITY_NOTES,
                     Capability.CAPABILITY_TRANSFER_PAUSE,
                     Capability.CAPABILITY_PHONE_SETTINGS,
+                    Capability.CAPABILITY_SESSION_RESUME,
                 )
         }
     }

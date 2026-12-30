@@ -15,6 +15,7 @@ import com.fenpo.android.core.connection.ConnectionStatus
 import com.fenpo.android.core.connection.LinkPath
 import com.fenpo.android.core.connection.PcMessenger
 import com.fenpo.android.core.connection.PcSession
+import com.fenpo.android.core.connection.SessionLine
 import com.fenpo.android.core.data.transfer.TransferHistory
 import com.fenpo.android.core.data.transfer.TransferOutcome
 import com.fenpo.android.core.data.transfer.TransferRecord
@@ -57,6 +58,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /** Transfers whose data connection breaks, against an in-process TLS server that plays the PC. */
@@ -91,6 +93,7 @@ class ResumingTransfersTest {
     /** Opens a Wi-Fi session to [server]; [onSent] sees everything the phone sends. */
     private suspend fun connect(
         server: TestTlsServer,
+        line: MutableStateFlow<SessionLine>? = null,
         onSent: (Envelope.Body) -> Unit = {},
     ) {
         val session =
@@ -104,9 +107,18 @@ class ResumingTransfersTest {
                 },
                 onAddresses = {},
                 openData = { TlsConnector(phone).connectData(server.endpoint, pc.certificate.sha256()) },
+                line = line ?: MutableStateFlow(SessionLine()),
             )
+        val goesOn = Capability.CAPABILITY_SESSION_RESUME.takeIf { line != null }
         val hello =
-            Hello(capabilities = listOf(Capability.CAPABILITY_FILE_TRANSFER, Capability.CAPABILITY_TRANSFER_PAUSE))
+            Hello(
+                capabilities =
+                    listOfNotNull(
+                        Capability.CAPABILITY_FILE_TRANSFER,
+                        Capability.CAPABILITY_TRANSFER_PAUSE,
+                        goesOn,
+                    ),
+            )
         session.onEnvelope(Envelope(id = 1, body = Envelope.Body.Hello(hello)))
         messenger.onSession(LinkPath.WIFI, session)
     }
@@ -117,6 +129,54 @@ class ResumingTransfersTest {
         Envelope.Body.TransferProgress(
             TransferProgress(transfer_id = id, state = TransferState.TRANSFER_STATE_COMPLETED),
         )
+
+    /** The session goes on over another connection: the file is offered at once and goes on where it stopped. */
+    @Test
+    fun goesOnAtOnceInASessionThatGoesOn() =
+        runBlocking {
+            manager.retryPause = 1.minutes
+            val bytes = Random.nextBytes(3_000_000)
+            val file = File(context.cacheDir, "film.mp4").apply { writeBytes(bytes) }
+            val line = MutableStateFlow(SessionLine())
+            val offsets = CopyOnWriteArrayList<Long>()
+            var got = ByteArray(0)
+            TestTls
+                .startDataServer(pc) { data ->
+                    val header = TransferStream.readHeader(data.source)
+                    offsets += header.offset
+                    if (got.isEmpty()) {
+                        got = data.source.readByteArray(200_000)
+                        // The connection hangs; only the session's own one tells that it is dead.
+                        line.value = SessionLine(1, open = false)
+                        runCatching { while (!data.source.exhausted()) data.source.skip(1) }
+                        line.value = SessionLine(2)
+                        return@startDataServer
+                    }
+                    got += data.source.readByteArray(bytes.size - header.offset)
+                    fromPc(completed(header.transfer_id))
+                    data.source.exhausted()
+                }.use { server ->
+                    val handler = launch(Dispatchers.Default) { manager.run() }
+                    connect(server, line) { body ->
+                        val offer = (body as? Envelope.Body.TransferOffer)?.value ?: return@connect
+                        fromPc(
+                            Envelope.Body.TransferAccept(
+                                TransferAccept(
+                                    transfer_id = offer.transfer_id,
+                                    accepted = true,
+                                    resume_from = got.size.toLong(),
+                                ),
+                            ),
+                        )
+                    }
+                    assertEquals(SendResult.STARTED, manager.send(listOf(Uri.fromFile(file))))
+                    val record = withTimeout(20.seconds) { history.records.first { it.isNotEmpty() } }.single()
+                    assertEquals(TransferOutcome.COMPLETED, record.outcome)
+                    handler.cancelAndJoin()
+                }
+            assertEquals(listOf(0L, 200_000L), offsets.toList())
+            assertContentEquals(bytes, got)
+        }
 
     @Test
     fun goesOnSendingWhereThePcStopped() =
