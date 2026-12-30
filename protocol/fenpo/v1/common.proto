@@ -54,5 +54,6 @@ enum Capability {
   CAPABILITY_OPEN_ITEM = 36;         // Says what page its user has open when the other device asks (content.proto).
   CAPABILITY_THROW = 37;             // PC: shows a thrown photo fly in (transfer.proto).
   CAPABILITY_PC_LINK = 38;           // PC: works together with another PC (pc_link.proto).
+  CAPABILITY_PC_SCREEN_ASK = 39;     // PC: its user can be asked to allow its screen (pc_screen.proto).
   reserved 17;                       // Was unlocking the PC with the phone; dropped (DECISIONS #40).
 }
