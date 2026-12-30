@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_channel_name">Запросы камеры</string>
+    <string name="camera_request_title">ПК хочет использовать камеру</string>
+    <string name="camera_request_title_app">%1$s хочет использовать камеру</string>
+    <string name="camera_request_text">Android открывает камеру только после касания.</string>
+    <string name="camera_start">Включить камеру</string>
+    <string name="camera_live_channel_name">Камера</string>
+    <string name="camera_live_title">Телефон служит камерой ПК</string>
+    <string name="camera_live_text">Fenpo Kamera</string>
+    <string name="camera_stop">Остановить</string>
+    <string name="camera_live">Эфир</string>
+    <string name="camera_live_app">В эфире: %1$s</string>
+    <string name="camera_starting">Запуск</string>
+    <string name="camera_failed">Камера остановилась</string>
+    <string name="camera_idle">Ожидание ПК</string>
+    <string name="camera_path_wifi">Wi‑Fi</string>
+    <string name="camera_flip">Сменить</string>
+    <string name="camera_light">Свет</string>
+    <string name="camera_dim">Затемнить экран</string>
+    <string name="camera_dimmed_hint">Коснитесь, чтобы увидеть камеру</string>
+    <string name="camera_permission_needed">Чтобы быть камерой ПК, Fenpo нужно разрешение на камеру. Дайте его в настройках.</string>
+    <string name="camera_no_request">Откройте Fenpo Kamera в приложении на ПК, и камера включится здесь.</string>
+    <string name="capture_channel_name">Фото и документы для ПК</string>
+    <string name="capture_ask_photo">ПК просит фото</string>
+    <string name="capture_ask_document">ПК просит документ</string>
+    <string name="capture_ask_text">Коснитесь, чтобы открыть камеру.</string>
+    <string name="capture_permission_needed">Чтобы открыть камеру, Fenpo нужно разрешение на неё. Дайте его в настройках.</string>
+    <string name="capture_no_camera">На этом телефоне нет приложения камеры.</string>
+    <string name="capture_sending">Отправка на ПК</string>
+    <string name="capture_not_wanted">ПК больше этого не ждёт</string>
+    <string name="capture_corners">Перетащите углы на углы листа.</string>
+    <string name="capture_close">Отмена</string>
+    <string name="capture_whiten">Отбелить бумагу</string>
+    <string name="capture_page">Страница %1$d</string>
+    <string name="capture_page_picture">Страница %1$d, углы можно перетаскивать</string>
+    <string name="capture_retake">Переснять</string>
+    <string name="capture_add">Добавить лист</string>
+    <string name="capture_send">Отправить на ПК</string>
+    <string name="capture_discard_title">Удалить снятые страницы?</string>
+    <string name="capture_discard_text">На ПК ничего не отправится.</string>
+    <string name="capture_discard">Удалить</string>
+    <string name="capture_keep">Оставить</string>
+    <string name="capture_not_made">Не получилось. Проверьте, есть ли на телефоне свободное место, и повторите попытку.</string>
+</resources>

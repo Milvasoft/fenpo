@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pc_sound_channel">Ton des PCs</string>
+    <string name="pc_sound_playing">Der Ton deines PCs läuft hier</string>
+    <string name="pc_sound_playing_text">Er stoppt bei einem Anruf oder wenn die Verbindung endet.</string>
+    <string name="pc_sound_stop">Stopp</string>
+    <string name="pc_sound_ask_channel">Der PC will Ton abspielen</string>
+    <string name="pc_sound_ask">Dein PC will seinen Ton hier abspielen</string>
+    <string name="pc_sound_ask_text">Zum Anhören tippen.</string>
+    <string name="phone_mic_channel">Handymikrofon am PC</string>
+    <string name="phone_mic_on">Dein PC hört das Mikrofon dieses Handys</string>
+    <string name="phone_mic_on_text">Läuft bei ausgeschaltetem Bildschirm weiter. Ein Anruf pausiert es.</string>
+    <string name="phone_mic_muted">Das Mikrofon ist stumm</string>
+    <string name="phone_mic_in_call">Das Mikrofon wartet, bis dein Anruf endet</string>
+    <string name="phone_mic_mute">Stumm</string>
+    <string name="phone_mic_unmute">Stumm aus</string>
+    <string name="phone_mic_stop">Stopp</string>
+    <string name="phone_mic_ask_channel">Der PC will das Mikrofon</string>
+    <string name="phone_mic_ask">Dein PC will das Mikrofon dieses Handys nutzen</string>
+    <string name="phone_mic_ask_text">Zum Einschalten tippen. Vorher ist nichts zu hören.</string>
+    <string name="phone_mic_why">Mikrofon am PC verwenden?</string>
+    <string name="phone_mic_why_text">Fenpo sendet, was das Mikrofon dieses Handys hört, verschlüsselt über dein eigenes Wi‑Fi an deinen PC. Niemand sonst bekommt es, und nichts wird aufgezeichnet. Es hört nur zu, solange du es einschaltest, und so lange bleibt eine Benachrichtigung mit „Stumm“ und „Stopp“. Als Nächstes fragt Android nach deiner Erlaubnis.</string>
+    <string name="phone_mic_why_yes">Weiter</string>
+    <string name="phone_mic_why_no">Jetzt nicht</string>
+    <string name="phone_mic_allow_in_settings">Erlaube Fenpo unter „Berechtigungen“ das Mikrofon.</string>
+</resources>

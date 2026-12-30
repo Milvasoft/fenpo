@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="time_now">à l’instant</string>
+    <plurals name="time_minutes_ago">
+        <item quantity="one">il y a %1$d min</item>
+        <item quantity="many">il y a %1$d min</item>
+        <item quantity="other">il y a %1$d min</item>
+    </plurals>
+    <plurals name="time_hours_ago">
+        <item quantity="one">il y a %1$d h</item>
+        <item quantity="many">il y a %1$d h</item>
+        <item quantity="other">il y a %1$d h</item>
+    </plurals>
+    <string name="time_yesterday">hier</string>
+    <plurals name="time_days_ago">
+        <item quantity="one">il y a %1$d jour</item>
+        <item quantity="many">il y a %1$d jours</item>
+        <item quantity="other">il y a %1$d jours</item>
+    </plurals>
+    <string name="navigate_back">Retour</string>
+    <string name="pc_change_title">Passer à %1$s ?</string>
+    <string name="pc_change_text">Un transfert avec l’autre PC est en cours. Il sera interrompu.</string>
+    <string name="pc_change_confirm">Arrêter et changer</string>
+    <string name="pc_change_cancel">Annuler</string>
+</resources>

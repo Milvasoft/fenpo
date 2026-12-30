@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pc_sound_channel">Som do PC</string>
+    <string name="pc_sound_playing">O som do PC toca aqui</string>
+    <string name="pc_sound_playing_text">Para numa ligação ou quando a conexão termina.</string>
+    <string name="pc_sound_stop">Parar</string>
+    <string name="pc_sound_ask_channel">O PC quer tocar som</string>
+    <string name="pc_sound_ask">Seu PC quer tocar o som dele aqui</string>
+    <string name="pc_sound_ask_text">Toque para ouvir.</string>
+    <string name="phone_mic_channel">Microfone do celular no PC</string>
+    <string name="phone_mic_on">O PC está ouvindo o microfone deste celular</string>
+    <string name="phone_mic_on_text">Continua com a tela apagada. Uma ligação pausa.</string>
+    <string name="phone_mic_muted">O microfone está desativado</string>
+    <string name="phone_mic_in_call">O microfone espera sua ligação terminar</string>
+    <string name="phone_mic_mute">Desativar microfone</string>
+    <string name="phone_mic_unmute">Ativar microfone</string>
+    <string name="phone_mic_stop">Parar</string>
+    <string name="phone_mic_ask_channel">O PC quer o microfone</string>
+    <string name="phone_mic_ask">Seu PC quer usar o microfone deste celular</string>
+    <string name="phone_mic_ask_text">Toque para ativar. Nada é ouvido até lá.</string>
+    <string name="phone_mic_why">Usar o microfone no PC?</string>
+    <string name="phone_mic_why_text">O Fenpo envia ao PC o que o microfone deste celular capta, pela sua rede Wi-Fi e criptografado. Ninguém mais recebe e nada é gravado. Só ouve enquanto você deixar ativado, e uma notificação com Desativar microfone e Parar fica visível o tempo todo. A seguir, o Android pede sua permissão.</string>
+    <string name="phone_mic_why_yes">Continuar</string>
+    <string name="phone_mic_why_no">Agora não</string>
+    <string name="phone_mic_allow_in_settings">Permita o microfone para o Fenpo em Permissões.</string>
+</resources>

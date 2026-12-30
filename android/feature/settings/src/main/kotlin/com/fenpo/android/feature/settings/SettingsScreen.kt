@@ -630,7 +630,7 @@ private fun <T : Any> ChoiceDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 options.forEach { (option, label) ->
                     Row(
                         modifier =
@@ -674,6 +674,12 @@ private fun languageLabel(
         AppLanguage.SYSTEM -> stringResource(R.string.language_system, systemLanguageName)
         AppLanguage.TURKISH -> stringResource(R.string.language_turkish)
         AppLanguage.ENGLISH -> stringResource(R.string.language_english)
+        AppLanguage.GERMAN -> stringResource(R.string.language_german)
+        AppLanguage.SPANISH -> stringResource(R.string.language_spanish)
+        AppLanguage.FRENCH -> stringResource(R.string.language_french)
+        AppLanguage.ITALIAN -> stringResource(R.string.language_italian)
+        AppLanguage.PORTUGUESE -> stringResource(R.string.language_portuguese)
+        AppLanguage.RUSSIAN -> stringResource(R.string.language_russian)
     }
 
 /** "Türkçe", "English": a language's name in that language, capitalized. */

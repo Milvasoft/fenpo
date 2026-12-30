@@ -126,6 +126,7 @@ private fun ActiveRow(
     Column(modifier = Modifier.clickable { onOpen(transfer.id) }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         FenpoListRow(
             title = transfer.fileName,
+            titleLines = 1,
             supporting =
                 withCount(
                     stringResource(
@@ -198,6 +199,7 @@ private fun HistoryRow(
         }
     FenpoListRow(
         title = record.fileName,
+        titleLines = 1,
         supporting = withCount(supporting, record.fileCount),
         leading = { TransferBadge(record.fileName) },
         trailing = { Chevron() },

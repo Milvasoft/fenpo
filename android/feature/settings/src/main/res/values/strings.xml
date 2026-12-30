@@ -11,6 +11,12 @@
     <string name="language_system">System language (%1$s)</string>
     <string name="language_turkish" translatable="false">Türkçe</string>
     <string name="language_english" translatable="false">English</string>
+    <string name="language_german" translatable="false">Deutsch</string>
+    <string name="language_spanish" translatable="false">Español</string>
+    <string name="language_french" translatable="false">Français</string>
+    <string name="language_italian" translatable="false">Italiano</string>
+    <string name="language_portuguese" translatable="false">Português (Brasil)</string>
+    <string name="language_russian" translatable="false">Русский</string>
     <string name="language_dialog_note">Same as Android’s app language setting. The choice applies right away, no restart needed.</string>
     <string name="cancel">Cancel</string>
     <string name="apply">Apply</string>

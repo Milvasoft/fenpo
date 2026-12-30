@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_channel_name">Pedidos de câmera</string>
+    <string name="camera_request_title">Seu PC quer usar a câmera</string>
+    <string name="camera_request_title_app">%1$s quer usar a câmera</string>
+    <string name="camera_request_text">O Android só abre a câmera depois de um toque.</string>
+    <string name="camera_start">Iniciar câmera</string>
+    <string name="camera_live_channel_name">Câmera</string>
+    <string name="camera_live_title">O celular é a câmera do PC</string>
+    <string name="camera_live_text">Fenpo Kamera</string>
+    <string name="camera_stop">Parar</string>
+    <string name="camera_live">Ao vivo</string>
+    <string name="camera_live_app">Ao vivo em %1$s</string>
+    <string name="camera_starting">Iniciando</string>
+    <string name="camera_failed">A câmera parou</string>
+    <string name="camera_idle">Aguardando o PC</string>
+    <string name="camera_path_wifi">Wi‑Fi</string>
+    <string name="camera_flip">Virar</string>
+    <string name="camera_light">Luz</string>
+    <string name="camera_dim">Escurecer tela</string>
+    <string name="camera_dimmed_hint">Toque para ver a câmera</string>
+    <string name="camera_permission_needed">O Fenpo precisa da permissão de câmera para ser a câmera do PC. Permita nas Configurações.</string>
+    <string name="camera_no_request">Abra o Fenpo Kamera em um app no PC; a câmera liga aqui.</string>
+    <string name="capture_channel_name">Fotos e documentos para o PC</string>
+    <string name="capture_ask_photo">Seu PC pede uma foto</string>
+    <string name="capture_ask_document">Seu PC pede um documento</string>
+    <string name="capture_ask_text">Toque para abrir a câmera.</string>
+    <string name="capture_permission_needed">O Fenpo precisa da permissão de câmera para abri-la. Permita nas Configurações.</string>
+    <string name="capture_no_camera">Este celular não tem app de câmera.</string>
+    <string name="capture_sending">Enviando ao PC</string>
+    <string name="capture_not_wanted">O PC não espera mais por isso</string>
+    <string name="capture_corners">Arraste os cantos até os cantos da folha.</string>
+    <string name="capture_close">Cancelar</string>
+    <string name="capture_whiten">Clarear o papel</string>
+    <string name="capture_page">Página %1$d</string>
+    <string name="capture_page_picture">Página %1$d, os cantos podem ser arrastados</string>
+    <string name="capture_retake">Refazer</string>
+    <string name="capture_add">Adicionar página</string>
+    <string name="capture_send">Enviar ao PC</string>
+    <string name="capture_discard_title">Excluir as páginas capturadas?</string>
+    <string name="capture_discard_text">Nada vai para o PC.</string>
+    <string name="capture_discard">Excluir</string>
+    <string name="capture_keep">Manter</string>
+    <string name="capture_not_made">Não deu certo. Veja se o celular tem espaço livre e tente de novo.</string>
+</resources>

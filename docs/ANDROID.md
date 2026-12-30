@@ -256,14 +256,14 @@ Kaynaklar: [Now in Android](https://github.com/android/nowinandroid)
 
 - Asenkron iş `suspend` fonksiyon ve `Flow`; `GlobalScope` yok, kapsamlar sahibine bağlı (servis, ViewModel). Bloklayan G/Ç `Dispatchers.IO`'da, dispatcher enjekte edilir.
 - UI durumu ViewModel'de `StateFlow`, ekranda `collectAsStateWithLifecycle`. Composable'lar durumsuz, durum ve olaylar parametreyle.
-- Metin sadece `strings.xml`'de (`values` English, `values-tr` Türkçe, ikisi birlikte güncellenir); renk sadece `MaterialTheme.colorScheme` ve Fenpo'nun genişletilmiş rolleri. Kodda sabit metin ve renk yok; Android Lint `HardcodedText` hata seviyesinde.
+- Metin sadece `strings.xml`'de (`values` English, `values-tr` Türkçe, ikisi birlikte güncellenir; `values-de`, `-es`, `-fr`, `-it`, `-pt-rBR`, `-ru` sonra çevrilir, eksik kalanı lint söyler); renk sadece `MaterialTheme.colorScheme` ve Fenpo'nun genişletilmiş rolleri. Kodda sabit metin ve renk yok; Android Lint `HardcodedText` hata seviyesinde.
 - Protokol ve ayrıştırıcı kodunda Java'nın `toLowerCase()`/`toUpperCase()`'i yok (Türkçe "I" sorunu); Kotlin'in `lowercase()`'i yerel ayardan bağımsız.
 - Testler: saf JVM modüllerde birim testleri; Android modüllerinde Robolectric; her ekran için Roborazzi görüntüsü (açık, koyu × Türkçe, English). Ayrıştırıcı fixture'ları `src/test/resources/fixtures/`.
 
 Kaynaklar: [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventions.html), [Android Kotlin style guide](https://developer.android.com/kotlin/style-guide), [ktlint](https://pinterest.github.io/ktlint/), [compose-rules](https://mrmans0n.github.io/compose-rules/)
 
 ## 17. Tema ve dil
-**Karar: Görünüm (Sistem, Açık, Koyu) DataStore'da; Dil (Sistem dili, Türkçe, English) AppCompat'ın uygulama dili API'siyle, yeniden başlatmasız. Dinamik renk (duvar kâğıdı) kapalı.**
+**Karar: Görünüm (Sistem, Açık, Koyu) DataStore'da; Dil (Sistem dili, Türkçe, English; 30 Aralık 2026'dan beri Deutsch, Español, Français, Italiano, Português (Brasil), Русский da) AppCompat'ın uygulama dili API'siyle, yeniden başlatmasız. Dinamik renk (duvar kâğıdı) kapalı.**
 - Renk şemaları `design/android/android.html`'deki "Renk rolleri" tablosundan; `lightColorScheme`/`darkColorScheme` + başarı (Yaprak) için genişletilmiş renk. Sistem çubukları `enableEdgeToEdge`.
 - Tema: `theme_mode` DataStore'da, ilk kare doğru temayla çizilsin diye açılış ekranı değer gelene kadar tutulur. Seçim Compose'da uygulanır (`FenpoTheme(darkTheme = …)`), sistem çubuklarının simge rengi `enableEdgeToEdge` ile aynı değerden gelir. `AppCompatDelegate.setDefaultNightMode` kullanılmıyor: her değişiklikte aktiviteyi yeniden oluşturuyor, Compose ise anında geçiyor.
 - Dil: `androidResources { generateLocaleConfig = true }`, `res/resources.properties` içinde `unqualifiedResLocale=en-US`; `AppLocalesMetadataHolderService` + `autoStoreLocales=true`. API 33+'te seçim sistemin Ayarlar > Uygulamalar > Fenpo > Dil ayarıyla aynı yerde; paylaşım hedefleri, kutucuklar ve bildirimler de aynı dili kullanır. iOS'taki gibi sistem ayarına yönlendirmek yerine uygulama içinde seçim, çünkü Android bunu tutarlı biçimde destekliyor.
@@ -436,6 +436,7 @@ Kod, birim testleri ve ekran görüntüleri var; hiçbiri cihazda denenmedi. Win
 | C88 | İkinci ekrandan “PC’nin ekranı”na geç, geri dön, sayfadan çık | Çıkınca Windows’taki ek ekran kaybolur, pencereler geri gelir |
 | C89 | PC’de ekran sürücüsü yokken ve ekran açıkken sürücü kaldırılınca | Seçenek görünmez; açılamazsa bunu söyler ve PC’nin kendi ekranını önerir |
 | C90 | PC’de telefonun doluluğuna bak, Ayarlar › Depolama ile karşılaştır; 1 GB’lık dosya gönder | Toplam, telefonun kutusundaki boyuttur; boş yer bir dakika içinde güncellenir |
+| C91 | Ayarlar › Dil’den sırayla altı yeni dili seç; bir de Android’in kendi uygulama dili ayarından | Fenpo hemen o dilde açılır, iki ayar aynı şeyi gösterir; bildirimler, widget ve hızlı ayar düğmeleri de o dilde, taşan yazı yok |
 
 ### Sonuçlar (16 Ekim, Galaxy S10+ SM-G975F, Android 12 / API 31, One UI; PC'de S4 PeripheralSpike, MediaTek adaptör)
 

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="time_now">только что</string>
+    <plurals name="time_minutes_ago">
+        <item quantity="one">%1$d мин назад</item>
+        <item quantity="few">%1$d мин назад</item>
+        <item quantity="many">%1$d мин назад</item>
+        <item quantity="other">%1$d мин назад</item>
+    </plurals>
+    <plurals name="time_hours_ago">
+        <item quantity="one">%1$d ч назад</item>
+        <item quantity="few">%1$d ч назад</item>
+        <item quantity="many">%1$d ч назад</item>
+        <item quantity="other">%1$d ч назад</item>
+    </plurals>
+    <string name="time_yesterday">вчера</string>
+    <plurals name="time_days_ago">
+        <item quantity="one">%1$d день назад</item>
+        <item quantity="few">%1$d дня назад</item>
+        <item quantity="many">%1$d дней назад</item>
+        <item quantity="other">%1$d дня назад</item>
+    </plurals>
+    <string name="navigate_back">Назад</string>
+    <string name="pc_change_title">Переключиться на %1$s?</string>
+    <string name="pc_change_text">Ещё идёт передача с другим ПК. Она прервётся.</string>
+    <string name="pc_change_confirm">Прервать и переключить</string>
+    <string name="pc_change_cancel">Отмена</string>
+</resources>

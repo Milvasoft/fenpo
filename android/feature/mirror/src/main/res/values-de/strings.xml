@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_channel_name">Bildschirmanfragen</string>
+    <string name="mirror_request_title">Dein PC will den Bildschirm sehen</string>
+    <string name="mirror_request_text">Zum Teilen tippen. Android fragt jedes Mal.</string>
+    <string name="mirror_request_control_text">Zum Teilen tippen; Android fragt jedes Mal. Um das Handy auch vom PC zu bedienen, aktiviere Fenpo in den Bedienungshilfen.</string>
+    <string name="mirror_share">Bildschirm teilen</string>
+    <string name="mirror_allow_control">Steuerung erlauben</string>
+    <string name="mirror_live_channel_name">Bildschirmfreigabe</string>
+    <string name="mirror_live_title">Der Bildschirm ist auf deinem PC</string>
+    <string name="mirror_live_text">Das Sperren des Handys beendet die Freigabe.</string>
+    <string name="mirror_stop">Stopp</string>
+    <string name="mirror_accessibility_description">Erlaubt deinem PC, auf diesem Handy zu tippen, zu wischen und zu schreiben, während du den Bildschirm mit Fenpo teilst oder die PC-Maus hierher bewegst. Sonst tut es nichts.</string>
+    <string name="mirror_accessibility_label">Fenpo: Steuerung vom PC</string>
+    <string name="mirror_disclosure_title">Handy vom PC aus bedienen</string>
+    <string name="mirror_disclosure_what">Fenpo nutzt die AccessibilityService API (Bedienungshilfe) von Android, damit dein Tippen, Wischen und Schreiben am PC auf diesem Handy ankommt. Das geschieht, während du den Bildschirm mit deinem PC teilst und während du die PC-Maus über den Bildschirmrand auf dieses Handy bewegst; dann erscheint hier ein Zeiger. Dafür sucht es auf dem Bildschirm das Feld, in das du schreibst.</string>
+    <string name="mirror_disclosure_data">Es funktioniert nur in diesen Zeiten. Es liest oder speichert deinen Bildschirm für nichts anderes und sendet nichts an jemand anderen als deinen eigenen PC.</string>
+    <string name="mirror_disclosure_how">Aktiviere als Nächstes „Fenpo: Steuerung vom PC“ in den Bedienungshilfen. Du kannst es dort jederzeit ausschalten.</string>
+    <string name="mirror_disclosure_accept">Zustimmen und Einstellungen öffnen</string>
+    <string name="mirror_disclosure_decline">Jetzt nicht</string>
+    <string name="phone_sound_request_channel">Tonanfragen</string>
+    <string name="phone_sound_request_title">Dein PC will den Ton dieses Handys abspielen</string>
+    <string name="phone_sound_request_text">Zum Erlauben tippen. Android fragt nach Bildschirmaufnahme, aber Fenpo nimmt nur den Ton.</string>
+    <string name="phone_sound_share">Ton teilen</string>
+    <string name="phone_sound_channel">Ton auf dem PC</string>
+    <string name="phone_sound_live_title">Der Ton dieses Handys läuft auf dem PC</string>
+    <string name="phone_sound_live_text">Nur der Ton wird übertragen, nicht der Bildschirm. Manche Apps erlauben das nicht.</string>
+</resources>

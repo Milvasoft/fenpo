@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pc_sound_channel">Le son du PC</string>
+    <string name="pc_sound_playing">Le son de votre PC est diffusé ici</string>
+    <string name="pc_sound_playing_text">S’arrête lors d’un appel ou à la fin de la connexion.</string>
+    <string name="pc_sound_stop">Arrêter</string>
+    <string name="pc_sound_ask_channel">Le PC veut diffuser du son</string>
+    <string name="pc_sound_ask">Votre PC veut diffuser son son ici</string>
+    <string name="pc_sound_ask_text">Touchez pour l’écouter.</string>
+    <string name="phone_mic_channel">Micro du téléphone sur le PC</string>
+    <string name="phone_mic_on">Votre PC entend le micro de ce téléphone</string>
+    <string name="phone_mic_on_text">Continue écran éteint. Un appel le met en pause.</string>
+    <string name="phone_mic_muted">Le micro est coupé</string>
+    <string name="phone_mic_in_call">Le micro attend la fin de votre appel</string>
+    <string name="phone_mic_mute">Couper le son</string>
+    <string name="phone_mic_unmute">Rétablir le son</string>
+    <string name="phone_mic_stop">Arrêter</string>
+    <string name="phone_mic_ask_channel">Le PC veut le micro</string>
+    <string name="phone_mic_ask">Votre PC veut utiliser le micro de ce téléphone</string>
+    <string name="phone_mic_ask_text">Touchez pour l’activer. Rien n’est entendu avant.</string>
+    <string name="phone_mic_why">Utiliser le micro sur le PC ?</string>
+    <string name="phone_mic_why_text">Fenpo envoie à votre PC ce que le micro de ce téléphone entend, via votre propre réseau Wi-Fi et chiffré. Personne d’autre ne le reçoit et rien n’est enregistré. Il n’écoute que lorsque vous l’activez, et une notification avec Couper le son et Arrêter reste affichée pendant ce temps. Android va maintenant demander votre autorisation.</string>
+    <string name="phone_mic_why_yes">Continuer</string>
+    <string name="phone_mic_why_no">Pas maintenant</string>
+    <string name="phone_mic_allow_in_settings">Autorisez le micro pour Fenpo sous Autorisations.</string>
+</resources>

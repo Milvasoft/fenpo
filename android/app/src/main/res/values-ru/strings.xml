@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_transfers">Передачи</string>
+    <string name="nav_pc">ПК</string>
+    <string name="nav_settings">Настройки</string>
+</resources>

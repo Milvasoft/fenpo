@@ -97,7 +97,7 @@ fun SectionLabel(
 fun FenpoListRow(
     title: String,
     modifier: Modifier = Modifier,
-    titleLines: Int = 1,
+    titleLines: Int = 2,
     supporting: String? = null,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,

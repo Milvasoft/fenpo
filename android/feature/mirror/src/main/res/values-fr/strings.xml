@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_channel_name">Demandes d’écran</string>
+    <string name="mirror_request_title">Votre PC veut voir l’écran</string>
+    <string name="mirror_request_text">Touchez pour le partager. Android demande à chaque fois.</string>
+    <string name="mirror_request_control_text">Touchez pour le partager ; Android demande à chaque fois. Pour commander aussi le téléphone depuis le PC, activez Fenpo dans Accessibilité.</string>
+    <string name="mirror_share">Partager l’écran</string>
+    <string name="mirror_allow_control">Autoriser le contrôle</string>
+    <string name="mirror_live_channel_name">Partage d’écran</string>
+    <string name="mirror_live_title">L’écran est sur votre PC</string>
+    <string name="mirror_live_text">Verrouiller le téléphone arrête le partage.</string>
+    <string name="mirror_stop">Arrêter</string>
+    <string name="mirror_accessibility_description">Permet à votre PC de toucher, balayer et écrire sur ce téléphone pendant que vous partagez son écran avec Fenpo ou y déplacez la souris du PC. Il ne fait rien d’autre le reste du temps.</string>
+    <string name="mirror_accessibility_label">Fenpo : contrôle depuis le PC</string>
+    <string name="mirror_disclosure_title">Contrôlez votre téléphone depuis le PC</string>
+    <string name="mirror_disclosure_what">Fenpo utilise l’API AccessibilityService d’Android (service d’accessibilité) pour que les appuis, balayages et saisies faits sur le PC se produisent sur ce téléphone. Cela quand vous partagez son écran avec votre PC, et quand vous faites passer la souris du PC au-delà du bord vers ce téléphone ; un pointeur s’affiche alors ici. Pour cela, il repère à l’écran le champ où vous écrivez.</string>
+    <string name="mirror_disclosure_data">Il ne fonctionne qu’à ces moments. Il ne lit ni ne conserve votre écran pour autre chose, et n’envoie rien à personne sauf à votre PC.</string>
+    <string name="mirror_disclosure_how">Ensuite, activez « Fenpo : contrôle depuis le PC » dans Accessibilité. Vous pouvez le désactiver là à tout moment.</string>
+    <string name="mirror_disclosure_accept">Accepter et ouvrir les paramètres</string>
+    <string name="mirror_disclosure_decline">Pas maintenant</string>
+    <string name="phone_sound_request_channel">Demandes de son</string>
+    <string name="phone_sound_request_title">Votre PC veut diffuser le son de ce téléphone</string>
+    <string name="phone_sound_request_text">Touchez pour autoriser. Android parle d’enregistrer l’écran, mais Fenpo ne prend que le son.</string>
+    <string name="phone_sound_share">Partager le son</string>
+    <string name="phone_sound_channel">Son sur le PC</string>
+    <string name="phone_sound_live_title">Le son de ce téléphone est diffusé sur votre PC</string>
+    <string name="phone_sound_live_text">Seul le son est transmis, pas l’écran. Certaines applications le refusent.</string>
+</resources>

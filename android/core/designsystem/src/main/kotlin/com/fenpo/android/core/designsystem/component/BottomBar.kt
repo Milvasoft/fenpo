@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -40,6 +41,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.fenpo.android.core.designsystem.theme.FenpoTheme
 
 /** One tab of [FenpoBottomBar]. */
@@ -144,6 +146,12 @@ private fun Tab(
             text = item.label,
             style = MaterialTheme.typography.labelMedium,
             color = color,
+            // Four tabs leave little room for words like "Transferencias": those get smaller instead of cut.
+            autoSize =
+                TextAutoSize.StepBased(
+                    minFontSize = 9.sp,
+                    maxFontSize = MaterialTheme.typography.labelMedium.fontSize,
+                ),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

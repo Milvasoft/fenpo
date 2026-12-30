@@ -168,8 +168,10 @@ class PhotoBackupTest {
             until { "2" in sent }
             assertEquals(listOf("1", "2"), sent.take(2))
             status(PhotoBackupStatus.NotSaved(1))
-            // Five times another photo got through after it: this one is left out.
+            // Five times another photo got through after it: this one is left out. Each needs its own
+            // round, so the next one waits until the round before it is over.
             for (id in 3L..6L) {
+                status(PhotoBackupStatus.NotSaved(1))
                 library.add(id)
                 until {
                     repository.progress.value.done
