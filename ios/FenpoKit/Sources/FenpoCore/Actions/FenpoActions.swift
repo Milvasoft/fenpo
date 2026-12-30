@@ -33,6 +33,9 @@ public protocol FenpoActions: Sendable {
     /// - Parameter isActive: The Focus filter's state; the Settings switch is applied on top.
     func reportFocus(_ isActive: Bool) async throws
 
+    /// Tells the PC how full the iPhone is, or that it may not know any more, as the Settings switch says.
+    func reportStorage() async
+
     /// A presentation remote step, for Shortcuts and the Action button.
     /// - Parameter command: Next or previous slide.
     func presenter(_ command: PresenterCommand) async throws

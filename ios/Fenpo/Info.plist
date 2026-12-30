@@ -9,6 +9,12 @@
 	<array>
 		<string>en</string>
 		<string>tr</string>
+		<string>de</string>
+		<string>es</string>
+		<string>fr</string>
+		<string>it</string>
+		<string>pt-BR</string>
+		<string>ru</string>
 	</array>
 	<!-- Standard TLS and AES-GCM from Network.framework and CryptoKit only: exempt (Buğra's decision). -->
 	<key>ITSAppUsesNonExemptEncryption</key>

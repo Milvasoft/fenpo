@@ -815,6 +815,7 @@ public final class FenpoServices {
             pcScreen.connected()
             pad.connected()
             notes.connected()
+            Task { await actions.sendStorage() }
         case .bluetooth:
             backUpPhotosInBackground()
         }

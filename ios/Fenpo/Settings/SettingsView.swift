@@ -18,6 +18,9 @@ struct SettingsView: View {
     @AppStorage(FocusSync.enabledKey, store: UserDefaults(suiteName: FenpoIdentifiers.appGroup))
     private var focusSync = true
 
+    @AppStorage(StorageShare.enabledKey, store: UserDefaults(suiteName: FenpoIdentifiers.appGroup))
+    private var showsStorage = false
+
     @AppStorage(PcNotificationPresenter.enabledKey, store: UserDefaults(suiteName: FenpoIdentifiers.appGroup))
     private var pcNotifications = true
 
@@ -105,6 +108,10 @@ struct SettingsView: View {
                                 Task { await model.focusSyncChanged() }
                             }
                         ToggleRow(icon: .bell, color: .dusk, title: "settings.pcNotifications", isOn: $pcNotifications)
+                        ToggleRow(icon: .symbol("internaldrive"), color: .slate, title: "settings.storage", isOn: $showsStorage)
+                            .onChange(of: showsStorage) {
+                                Task { await model.storageShareChanged() }
+                            }
                         NavigationLink {
                             HotspotSettingsView()
                         } label: {

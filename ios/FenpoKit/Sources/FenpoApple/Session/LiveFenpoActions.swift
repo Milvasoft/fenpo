@@ -66,6 +66,10 @@ public final class LiveFenpoActions: FenpoActions {
         try await performReportFocus(isActive)
     }
 
+    public nonisolated func reportStorage() async {
+        await sendStorage(evenWhenOff: true)
+    }
+
     public nonisolated func presenter(_ command: PresenterCommand) async throws {
         try await performPresenter(command)
     }
@@ -208,6 +212,26 @@ public final class LiveFenpoActions: FenpoActions {
                     log.info("Focus state not sent over Wi-Fi: \(String(describing: error))")
                 }
             }
+        }
+    }
+
+    /// Sends the iPhone's storage over Wi-Fi: Bluetooth stays free for what is urgent, and a VPN is not allowed.
+    /// - Parameter evenWhenOff: Tells a PC that already knows it to forget it when the switch is off.
+    func sendStorage(evenWhenOff: Bool = false) async {
+        let isOn = StorageShare.isEnabled(in: UserDefaults(suiteName: FenpoIdentifiers.appGroup))
+        guard wifi.state == .connected, StorageShare.mayGo(over: wifi.way), isOn || evenWhenOff else {
+            return
+        }
+        let keys: Set<URLResourceKey> = [.volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey]
+        let values = isOn ? try? URL.documentsDirectory.resourceValues(forKeys: keys) : nil
+        let storage = StorageShare.state(total: values?.volumeTotalCapacity.map(Int64.init), free: values?.volumeAvailableCapacityForImportantUsage)
+        var state = Fenpo_V1_DeviceState()
+        state.storageTotal = storage.total
+        state.storageFree = storage.free
+        do {
+            _ = try await wifi.send(.deviceState(state))
+        } catch {
+            log.info("Storage not sent: \(String(describing: error))")
         }
     }
 

@@ -399,6 +399,8 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G106 | Ekran menüsünden **PC’nin ekranı** ile **İkinci ekran** arasında geçin; Fenpo’dan çıkıp dönün; ekranı kapatın | Geçişler çalışır, çok ekranlı PC’de önceki ekran seçimi korunur; dönünce ikinci ekran yeniden gelir; kapatınca PC’den ekran kalkar ve pencereler ana ekrana döner |
 | G107 | İkinci ekran açılamazken (PC’de sürücüyü devre dışı bırakıp hemen deneyin) | “İkinci ekran açılmadı” yazar, **PC’nin ekranını göster** normal görünümü açar |
 | G108 | Oyun kolu, mikrofon ve ikinci ekranı koyu ve açık temada, iPhone dili English iken, en büyük yazıyla ve Hareketi Azalt açıkken gezin; iPad’de de açın | Metinler sığar ve çevrilidir; Hareketi Azalt’ta bir şey kaymaz. iPad’de Fenpo iPhone uygulaması olarak açılır, ikinci ekran o pencere kadardır |
+| G109 | Fenpo Ayarlar › **Depolamayı PC’de göster**’i açın, PC’de Genel bakış’a bakın; sonra kapatın. Bir de Tailscale ile evin dışından bağlıyken açın | Aynı ağda dolu alan görünür ve iPhone Ayarları’ndaki sayıya yakındır; kapatınca PC’den kalkar; Tailscale’de hiç gitmez |
+| G110 | iPhone Ayarlar › Fenpo › Dil’den sırayla Deutsch, Español, Français, Italiano, Português, Русский seçin | Uygulama, widget, Paylaş menüsü, Kestirmeler ve izin pencereleri o dilde; taşan yazı yok |
 
 ## Pano, Fenpo'yu açmadan
 

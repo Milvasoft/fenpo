@@ -500,6 +500,11 @@ final class AppModel {
         }
     }
 
+    /// The storage switch in Settings changed: the PC shows the storage, or forgets it.
+    func storageShareChanged() async {
+        await actions.reportStorage()
+    }
+
     /// Controls what plays on the PC; only failures show a message.
     func pcMedia(_ command: PCMediaCommand) {
         Task {

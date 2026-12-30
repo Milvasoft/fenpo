@@ -31,6 +31,16 @@
 				<string>C617.1</string>
 			</array>
 		</dict>
+		<dict>
+			<!-- How full the iPhone is, for Fenpo on the user's own PC: only when switched on in Settings,
+			     only inside the network both are in, never over a VPN. -->
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryDiskSpace</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>85F4.1</string>
+			</array>
+		</dict>
 	</array>
 </dict>
 </plist>

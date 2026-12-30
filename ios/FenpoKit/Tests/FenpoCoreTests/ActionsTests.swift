@@ -32,6 +32,31 @@ struct ActionsTests {
     }
 }
 
+struct StorageShareTests {
+    @Test
+    func isOffUntilTheUserTurnsItOn() throws {
+        let defaults = try #require(UserDefaults(suiteName: "StorageShareTests.\(UUID().uuidString)"))
+        #expect(!StorageShare.isEnabled(in: defaults))
+        defaults.set(true, forKey: StorageShare.enabledKey)
+        #expect(StorageShare.isEnabled(in: defaults))
+        #expect(!StorageShare.isEnabled(in: nil))
+    }
+
+    @Test
+    func neverGoesThroughAVPN() {
+        #expect(NetworkWay.allCases.filter(StorageShare.mayGo) == [.wifi, .hotspot])
+    }
+
+    @Test
+    func unknownSizesMakeThePCForget() {
+        #expect(StorageShare.state(total: 128, free: 40) == (128, 40))
+        #expect(StorageShare.state(total: 128, free: 200) == (128, 128))
+        #expect(StorageShare.state(total: 128, free: -1) == (128, 0))
+        #expect(StorageShare.state(total: nil, free: 40) == (0, 0))
+        #expect(StorageShare.state(total: 128, free: nil) == (0, 0))
+    }
+}
+
 struct FocusSyncTests {
     @Test
     func switchIsOnUntilTurnedOff() throws {
