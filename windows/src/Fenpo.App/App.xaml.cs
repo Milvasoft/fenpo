@@ -200,6 +200,8 @@ public partial class App : Application
                 .AddHostedService<MediaBridge>()
                 .AddSingleton<Fenpo.Core.Api.IApiPhone, ApiPhone>()
                 .AddHostedService<LocalApiServer>()
+                .AddSingleton<IphoneScreenService>()
+                .AddHostedService(sp => sp.GetRequiredService<IphoneScreenService>())
                 .AddSingleton<DriverSetup>()
                 .AddSingleton<ExtraScreenService>()
                 .AddHostedService(sp => sp.GetRequiredService<ExtraScreenService>())

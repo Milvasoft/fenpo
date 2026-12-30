@@ -56,6 +56,17 @@ public sealed partial class ControlPage : Page
         }
     }
 
+    private async void OnPickReceiverClick(object sender, RoutedEventArgs e)
+    {
+        var picker = new Windows.Storage.Pickers.FileOpenPicker { FileTypeFilter = { ".exe" } };
+        WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.GetService<MainWindow>()));
+
+        if (await picker.PickSingleFileAsync() is { } file && !ViewModel.UseReceiver(file.Path))
+        {
+            await TellAsync(Text("Control_IphoneWrong"));
+        }
+    }
+
     private async void OnPadKeysClick(object sender, RoutedEventArgs e)
     {
         await new PadKeysDialog(App.GetService<ISettingsStore>()) { XamlRoot = XamlRoot, RequestedTheme = ActualTheme }.ShowAsync();

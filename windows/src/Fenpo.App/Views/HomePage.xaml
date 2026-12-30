@@ -98,8 +98,12 @@
                             <TextBlock x:Uid="News_Chats" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <FontIcon Glyph="&#xE769;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
-                            <TextBlock x:Uid="News_Pause" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
+                            <FontIcon Glyph="&#xE717;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
+                            <TextBlock x:Uid="News_Calls" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE7FC;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
+                            <TextBlock x:Uid="News_Pad" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <FontIcon Glyph="&#xE895;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />

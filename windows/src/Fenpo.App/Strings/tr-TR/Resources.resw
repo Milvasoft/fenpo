@@ -549,6 +549,36 @@
   <data name="Control_PadAllow.Content" xml:space="preserve">
     <value>İzin ver</value>
   </data>
+  <data name="Control_IphoneHeader.Text" xml:space="preserve">
+    <value>iPhone'un ekranı</value>
+  </data>
+  <data name="Control_Iphone.Text" xml:space="preserve">
+    <value>iPhone'un ekranı burada görünsün</value>
+  </data>
+  <data name="Control_IphoneToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>iPhone'un ekranı burada görünsün</value>
+  </data>
+  <data name="Control_IphoneNone" xml:space="preserve">
+    <value>Ekran sesle birlikte gelir, telefonda Fenpo gerekmez. Bunun için ayrı ve ücretsiz bir program gerekir: uxplay-windows. Kurduktan sonra bu sayfayı yeniden aç.</value>
+  </data>
+  <data name="Control_IphoneHint" xml:space="preserve">
+    <value>Aç, sonra iPhone'da Ekran Yansıtma'dan bu bilgisayarı seç. İkisi aynı Wi‑Fi'de olmalı.</value>
+  </data>
+  <data name="Control_IphoneOn" xml:space="preserve">
+    <value>iPhone'da Denetim Merkezi'ni aç, Ekran Yansıtma'ya dokun ve "{0}" seç.</value>
+  </data>
+  <data name="Control_IphoneOnTray" xml:space="preserve">
+    <value>iPhone'da Denetim Merkezi'ni aç, Ekran Yansıtma'ya dokun ve "uxplay" ile başlayan adı seç.</value>
+  </data>
+  <data name="Control_IphoneGet.Content" xml:space="preserve">
+    <value>Programı indir</value>
+  </data>
+  <data name="Control_IphonePick.Content" xml:space="preserve">
+    <value>Programı göster</value>
+  </data>
+  <data name="Control_IphoneWrong" xml:space="preserve">
+    <value>Bu dosya uxplay değil. uxplay-windows.exe ya da uxplay.exe dosyasını seç.</value>
+  </data>
   <data name="Files_AndMore" xml:space="preserve">
     <value>{0} ve {1} dosya daha</value>
   </data>
@@ -2435,9 +2465,6 @@
   <data name="News_Chats.Text" xml:space="preserve">
     <value>WhatsApp gibi uygulamaların sohbetleri “Mesajlar” sayfasında</value>
   </data>
-  <data name="News_Pause.Text" xml:space="preserve">
-    <value>Süren dosya aktarımını duraklat, sonra kaldığın yerden sürdür</value>
-  </data>
   <data name="News_Tour.Content" xml:space="preserve">
     <value>Kısa tura çık</value>
   </data>
@@ -2446,6 +2473,12 @@
   </data>
   <data name="News_DropBox.Text" xml:space="preserve">
     <value>Masaüstünde duran kutuya bıraktığın dosya telefona gider</value>
+  </data>
+  <data name="News_Calls.Text" xml:space="preserve">
+    <value>Telefonuna gelen aramada bilgisayardan konuş</value>
+  </data>
+  <data name="News_Pad.Text" xml:space="preserve">
+    <value>Telefonun oyun kolu, mikrofon ya da ikinci ekran olsun</value>
   </data>
   <data name="History_Keep.Text" xml:space="preserve">
     <value>Son 7 günün bildirimlerini sakla</value>

@@ -549,6 +549,36 @@
   <data name="Control_PadAllow.Content" xml:space="preserve">
     <value>Allow</value>
   </data>
+  <data name="Control_IphoneHeader.Text" xml:space="preserve">
+    <value>iPhone screen</value>
+  </data>
+  <data name="Control_Iphone.Text" xml:space="preserve">
+    <value>Show the iPhone's screen here</value>
+  </data>
+  <data name="Control_IphoneToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Show the iPhone's screen here</value>
+  </data>
+  <data name="Control_IphoneNone" xml:space="preserve">
+    <value>The screen comes with its sound, and the phone does not need Fenpo. It takes a separate free program, uxplay-windows. Open this page again once it is installed.</value>
+  </data>
+  <data name="Control_IphoneHint" xml:space="preserve">
+    <value>Turn it on, then choose this PC under Screen Mirroring on the iPhone. Both have to be on the same Wi‑Fi.</value>
+  </data>
+  <data name="Control_IphoneOn" xml:space="preserve">
+    <value>On the iPhone, open Control Center, tap Screen Mirroring and choose "{0}".</value>
+  </data>
+  <data name="Control_IphoneOnTray" xml:space="preserve">
+    <value>On the iPhone, open Control Center, tap Screen Mirroring and choose the name that starts with "uxplay".</value>
+  </data>
+  <data name="Control_IphoneGet.Content" xml:space="preserve">
+    <value>Get the program</value>
+  </data>
+  <data name="Control_IphonePick.Content" xml:space="preserve">
+    <value>Locate the program</value>
+  </data>
+  <data name="Control_IphoneWrong" xml:space="preserve">
+    <value>This file is not uxplay. Choose uxplay-windows.exe or uxplay.exe.</value>
+  </data>
   <data name="Files_AndMore" xml:space="preserve">
     <value>{0} and {1} more</value>
   </data>
@@ -2435,9 +2465,6 @@
   <data name="News_Chats.Text" xml:space="preserve">
     <value>Chats from apps like WhatsApp are on the Messages page</value>
   </data>
-  <data name="News_Pause.Text" xml:space="preserve">
-    <value>Pause a running file transfer and go on where it stopped</value>
-  </data>
   <data name="News_Tour.Content" xml:space="preserve">
     <value>Take a short tour</value>
   </data>
@@ -2446,6 +2473,12 @@
   </data>
   <data name="News_DropBox.Text" xml:space="preserve">
     <value>Files dropped on a small box on the desktop go to the phone</value>
+  </data>
+  <data name="News_Calls.Text" xml:space="preserve">
+    <value>Talk on the PC when somebody calls your phone</value>
+  </data>
+  <data name="News_Pad.Text" xml:space="preserve">
+    <value>Make your phone a game controller, a microphone or a second screen</value>
   </data>
   <data name="History_Keep.Text" xml:space="preserve">
     <value>Keep notifications for 7 days</value>

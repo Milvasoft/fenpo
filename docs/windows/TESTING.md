@@ -110,6 +110,7 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W100 | Kontrol › Telefonu mikrofon yap, VB-Cable kurulu | Aç, telefonda izin ver, ses kaydedicide "CABLE Output" seç | Telefona konuşulan bilgisayarda duyulur; telefonda sessize alınca kart söyler | — |
 | W101 | Kontrol › Telefonu ikinci ekran yap | Kur, telefonda ikinci ekranı seç, bir pencereyi sağ kenardan oraya sürükle | Telefon kendi ekranını siyah kenar olmadan gösterir; bitirince ekran gider, pencereler öteki ekrana döner | — |
 | W102 | İkinci ekran açıkken | Fenpo'yu Görev Yöneticisi'nden sonlandır, yeniden aç; sonra **Kaldır** | Açılışta ekran kaldırılır; Kaldır'dan sonra Aygıt Yöneticisi'nde ve `C:\VirtualDisplayDriver`'da iz kalmaz | — |
+| W103 | Kontrol › iPhone'un ekranı burada görünsün | uxplay-windows'u kur, aç, iPhone'da Denetim Merkezi › Ekran Yansıtma'dan bilgisayarı seç; sonra kapat | iPhone'un ekranı ve sesi bilgisayarda; kapatınca program da kapanır, kullanıcının kendi açtığı kapanmaz | — |
 
 ## Aramalar
 

@@ -25,6 +25,7 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
     private readonly ExtraScreenService _extra;
     private readonly PadService _pad;
     private readonly DriverSetup _setup;
+    private readonly IphoneScreenService _iphone;
     private readonly LocalizationService _localization;
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private readonly DispatcherQueueTimer _settle;
@@ -45,8 +46,9 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
     /// <param name="extra">The phone as a screen of its own.</param>
     /// <param name="pad">The phone as a game controller.</param>
     /// <param name="setup">Sets drivers up.</param>
+    /// <param name="iphone">The iPhone's screen mirroring.</param>
     /// <param name="localization">Strings.</param>
-    public ControlViewModel(PhoneChannel channel, ISettingsStore settings, SoundService sound, PcScreenService screen, PhonePointerService pointer, PhoneSettingsService phone, PhoneMicService microphone, ExtraScreenService extra, PadService pad, DriverSetup setup, LocalizationService localization)
+    public ControlViewModel(PhoneChannel channel, ISettingsStore settings, SoundService sound, PcScreenService screen, PhonePointerService pointer, PhoneSettingsService phone, PhoneMicService microphone, ExtraScreenService extra, PadService pad, DriverSetup setup, IphoneScreenService iphone, LocalizationService localization)
     {
         _channel = channel;
         _settings = settings;
@@ -58,6 +60,7 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
         _extra = extra;
         _pad = pad;
         _setup = setup;
+        _iphone = iphone;
         _localization = localization;
 
         // While a slider is held, the phone's answers must not pull it back.
@@ -73,6 +76,7 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
         _microphone.Changed += OnChanged;
         _extra.Changed += OnChanged;
         _pad.Changed += OnChanged;
+        _iphone.Changed += OnChanged;
         Follow();
         _ = _microphone.LookForCableAsync();
     }
@@ -147,6 +151,21 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
     /// <summary>Gets or sets a value indicating whether a driver is being set up.</summary>
     [ObservableProperty]
     public partial bool SettingUp { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the PC waits for the iPhone's screen.</summary>
+    [ObservableProperty]
+    public partial bool Iphone { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the program for it is there.</summary>
+    [ObservableProperty]
+    public partial bool CanIphone { get; set; }
+
+    /// <summary>Gets or sets the line under it.</summary>
+    [ObservableProperty]
+    public partial string IphoneHint { get; set; } = string.Empty;
+
+    /// <summary>Gets where the program comes from.</summary>
+    public Uri IphonePage => IphoneScreenService.Page;
 
     /// <summary>Gets or sets the line under the game controller.</summary>
     [ObservableProperty]
@@ -252,6 +271,7 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
         _microphone.Changed -= OnChanged;
         _extra.Changed -= OnChanged;
         _pad.Changed -= OnChanged;
+        _iphone.Changed -= OnChanged;
     }
 
     partial void OnSoundOnPhoneChanged(bool value) => _ = _following ? Task.CompletedTask : SwitchAsync(value, _sound.PlayOnPhoneAsync);
@@ -294,6 +314,42 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
         {
             Save(s => s with { PadAsKeys = value == 1 });
         }
+    }
+
+    partial void OnIphoneChanged(bool value)
+    {
+        if (_following)
+        {
+            return;
+        }
+
+        if (value)
+        {
+            _iphone.Begin();
+        }
+        else
+        {
+            _iphone.End();
+        }
+
+        _dispatcher.Post(Follow);
+    }
+
+    /// <summary>
+    /// Takes the program the user pointed at.
+    /// </summary>
+    /// <param name="path">The file.</param>
+    /// <returns>False when it is another program.</returns>
+    public bool UseReceiver(string path)
+    {
+        if (!Core.Media.ScreenReceiver.IsKnown(path))
+        {
+            return false;
+        }
+
+        _settings.Update(s => s with { ScreenReceiver = path });
+        Follow();
+        return true;
     }
 
     /// <summary>
@@ -421,6 +477,13 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
             MicHint = Hint(CanMic, onIphone: true, MicText());
             OwnScreenHint = _localization.GetString(!_extra.IsInstalled ? "Control_OwnScreenOff" : _screen.ViewerHasOwnScreen ? "Control_OwnScreenOn" : settings.PcScreenOnPhone ? "Control_OwnScreenReady" : "Control_OwnScreenNotAllowed");
             OwnScreenAction = _localization.GetString(_extra.IsInstalled ? "Control_OwnScreenRemove" : "Control_OwnScreenSetUp");
+            var receiver = _iphone.Program;
+            CanIphone = receiver is not null;
+            Iphone = _iphone.Running;
+            IphoneHint = receiver is null ? _localization.GetString("Control_IphoneNone")
+                : !Iphone ? _localization.GetString("Control_IphoneHint")
+                : receiver.Name is { } shown ? _localization.Format("Control_IphoneOn", shown)
+                : _localization.GetString("Control_IphoneOnTray");
             PadPlays = _pad.Mode != PadMode.Unspecified;
             PadForbidden = !settings.PcInputEnabled;
             PadHint = _localization.GetString(PadPlays ? _pad.Mode == PadMode.Controller ? "Control_PadIsController" : "Control_PadIsKeys" : settings.PcInputEnabled ? "Control_PadReady" : "Control_PadNotAllowed");

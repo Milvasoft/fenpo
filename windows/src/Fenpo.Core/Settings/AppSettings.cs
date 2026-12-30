@@ -256,6 +256,11 @@ public sealed record AppSettings
     public bool PadAsKeys { get; init; }
 
     /// <summary>
+    /// Gets the program that receives the iPhone's screen mirroring, when the user pointed at one (DECISIONS #84).
+    /// </summary>
+    public string ScreenReceiver { get; init; } = string.Empty;
+
+    /// <summary>
     /// Gets a value indicating whether the sound of the phone's calls comes to the PC (DECISIONS #80). Off until the user
     /// turns it on.
     /// </summary>
