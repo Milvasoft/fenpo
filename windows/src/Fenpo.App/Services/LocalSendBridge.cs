@@ -45,8 +45,8 @@ public sealed class LocalSendBridge(
         _server.Folder = () => _transfers.IncomingFolder;
         _server.Received += (sender, e) => ShowReceived(e.Offer, e.Saved);
         _router.LocalSendAnswered += (sender, e) => Answer(e.Session, e.Accept);
-        _settings.Changed += (sender, current) => _ = ApplyAsync(current.LocalSendVisible);
-        await ApplyAsync(_settings.Current.LocalSendVisible);
+        _settings.Changed += (sender, current) => _ = ApplyAsync(current.LocalSendOn);
+        await ApplyAsync(_settings.Current.LocalSendOn);
     }
 
     /// <inheritdoc/>
@@ -88,6 +88,7 @@ public sealed class LocalSendBridge(
 
             // Its own certificate: LocalSend apps do not pin it, and the paired phones' one stays apart.
             _certificate ??= PcCertificate.LoadOrCreate(Path.Combine(ApplicationData.Current.LocalFolder.Path, "localsend-certificate.pfx"), Environment.MachineName);
+            _certificate.Keep();
             _server.Start(Environment.MachineName, _certificate.Certificate);
         }
         finally

@@ -113,10 +113,24 @@ public sealed class LocalSendServerTests : IAsyncLifetime
         return _client.PostAsJsonAsync("prepare-upload", body, TestContext.Current.CancellationToken);
     }
 
+    /// <summary>A port free for TCP and UDP: Windows keeps other ranges for each, for example for Hyper-V.</summary>
     private static int FreePort()
     {
-        using var probe = new TcpListener(IPAddress.Loopback, 0);
-        probe.Start();
-        return ((IPEndPoint)probe.LocalEndpoint).Port;
+        while (true)
+        {
+            using var probe = new TcpListener(IPAddress.Any, 0);
+            probe.Start();
+            var port = ((IPEndPoint)probe.LocalEndpoint).Port;
+
+            try
+            {
+                using var udp = new UdpClient(port);
+                return port;
+            }
+            catch (SocketException)
+            {
+                // Taken or kept for UDP: try the next one.
+            }
+        }
     }
 }

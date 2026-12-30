@@ -1,15 +1,18 @@
-using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Fenpo.App.Helpers;
 using Microsoft.Extensions.Logging;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
 namespace Fenpo.App.Controls;
 
 /// <summary>
-/// Shows a <see cref="LiveH264Player"/>'s pictures on this control's own swap chain: each decoded picture is copied
-/// into the back buffer and presented right away, as Fenpo Kamera hands its frames to the apps that use it. The
-/// picture keeps its aspect ratio.
+/// Shows a <see cref="LiveH264Player"/>'s pictures on this control's own swap chain: each picture is copied into the
+/// back buffer and presented right away, as Fenpo Kamera hands its frames to the apps that use it. With a graphics
+/// card the swap chain is on the player's device and the picture is a texture copied on the card; without one the
+/// picture comes as bytes and the swap chain is on Windows' software renderer. While the picture cannot be seen (the
+/// window is minimized or hidden, or another app's full-screen window, a game, covers its screen) the player skips
+/// frames instead of decoding them. The picture keeps its aspect ratio.
 /// </summary>
 public sealed unsafe partial class LiveVideoView : UserControl
 {
@@ -20,6 +23,7 @@ public sealed unsafe partial class LiveVideoView : UserControl
 
     private readonly ILogger<LiveVideoView> _logger = App.GetService<ILogger<LiveVideoView>>();
     private readonly Lock _gate = new();
+    private readonly DispatcherTimer _visibility = new() { Interval = TimeSpan.FromSeconds(1) };
     private LiveH264Player? _player;
     private nint _device;
     private nint _context;
@@ -36,6 +40,7 @@ public sealed unsafe partial class LiveVideoView : UserControl
     {
         InitializeComponent();
         Unloaded += (sender, e) => Show(null);
+        _visibility.Tick += (sender, e) => UpdatePaused();
     }
 
     /// <summary>
@@ -55,7 +60,7 @@ public sealed unsafe partial class LiveVideoView : UserControl
 
         try
         {
-            CreateSwapChain(width, height);
+            CreateSwapChain(width, height, player.Device);
         }
         catch (Exception exception) when (exception is COMException or InvalidOperationException)
         {
@@ -73,26 +78,42 @@ public sealed unsafe partial class LiveVideoView : UserControl
         }
 
         player.FrameReady += OnFrameReady;
+        UpdatePaused();
+        _visibility.Start();
     }
 
-    // On the player's thread, for every decoded picture.
-    private void OnFrameReady(ReadOnlySpan<byte> bgra)
+    // On the player's thread, for every picture.
+    private void OnFrameReady(nint texture, ReadOnlySpan<byte> bgra)
     {
         lock (_gate)
         {
-            if (_backBuffer == 0 || bgra.Length < _width * _height * 4)
+            if (_backBuffer == 0)
             {
                 return;
             }
 
             try
             {
-                fixed (byte* pixels = bgra)
+                if (texture != 0)
                 {
-                    // ID3D11DeviceContext::UpdateSubresource, then IDXGISwapChain::Present at the next refresh.
-                    ((delegate* unmanaged[Stdcall]<nint, nint, uint, nint, byte*, uint, uint, void>)Slot(_context, 48))(_context, _backBuffer, 0, 0, pixels, _width * 4, 0);
+                    // ID3D11DeviceContext::CopyResource: the converted picture into the back buffer, on the card.
+                    ((delegate* unmanaged[Stdcall]<nint, nint, nint, void>)Slot(_context, 47))(_context, _backBuffer, texture);
+                }
+                else
+                {
+                    if (bgra.Length < _width * _height * 4)
+                    {
+                        return;
+                    }
+
+                    fixed (byte* pixels = bgra)
+                    {
+                        // ID3D11DeviceContext::UpdateSubresource
+                        ((delegate* unmanaged[Stdcall]<nint, nint, uint, nint, byte*, uint, uint, void>)Slot(_context, 48))(_context, _backBuffer, 0, 0, pixels, _width * 4, 0);
+                    }
                 }
 
+                // IDXGISwapChain::Present at the next refresh.
                 Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint, uint, int>)Slot(_swapChain, 8))(_swapChain, 1, 0));
             }
             catch (COMException exception)
@@ -105,10 +126,67 @@ public sealed unsafe partial class LiveVideoView : UserControl
         }
     }
 
-    private void CreateSwapChain(uint width, uint height)
+    // Nobody sees the picture when the window is minimized or hidden, or when another app's full-screen window (a game)
+    // is in front on the same screen; a second screen with the picture on it still counts as seen.
+    private void UpdatePaused()
     {
-        // BGRA for the swap chain.
-        Marshal.ThrowExceptionForHR(D3D11CreateDevice(0, 1, 0, 0x20, 0, 0, 7, out var device, out _, out var context));
+        LiveH264Player? player;
+
+        lock (_gate)
+        {
+            player = _player;
+        }
+
+        if (player is null)
+        {
+            return;
+        }
+
+        var paused = XamlRoot is not { IsHostVisible: true } root || OtherAppFullScreen(root);
+
+        if (paused != player.Paused)
+        {
+            player.Paused = paused;
+            _logger.LogInformation("Live picture {State}", paused ? "out of sight: frames are skipped" : "in sight again");
+        }
+    }
+
+    private static bool OtherAppFullScreen(XamlRoot root)
+    {
+        var own = Microsoft.UI.Win32Interop.GetWindowFromWindowId(root.ContentIslandEnvironment.AppWindowId);
+        var front = GetForegroundWindow();
+
+        if (front == 0 || front == own)
+        {
+            return false;
+        }
+
+        _ = GetWindowThreadProcessId(front, out var process);
+        const uint nearest = 2; // MONITOR_DEFAULTTONEAREST
+
+        return process != (uint)Environment.ProcessId
+            && MonitorFromWindow(front, nearest) == MonitorFromWindow(own, nearest)
+            && NativeMethods.IsFullScreenAppInFront();
+    }
+
+    private void CreateSwapChain(uint width, uint height, nint sharedDevice)
+    {
+        nint device, context;
+
+        if (sharedDevice != 0)
+        {
+            // The player's device: its textures are copied into this swap chain's buffer.
+            Marshal.AddRef(sharedDevice);
+            device = sharedDevice;
+            nint immediate;
+            ((delegate* unmanaged[Stdcall]<nint, nint*, void>)Slot(device, 40))(device, &immediate);
+            context = immediate;
+        }
+        else if (D3D11CreateDevice(0, 1, 0, 0x20, 0, 0, 7, out device, out _, out context) < 0)
+        {
+            // No graphics card: Windows' software renderer still shows the picture.
+            Marshal.ThrowExceptionForHR(D3D11CreateDevice(0, 5, 0, 0x20, 0, 0, 7, out device, out _, out context));
+        }
 
         nint dxgiDevice = 0, adapter = 0, factory = 0, backBuffer = 0, panel = 0, swapChain = 0;
 
@@ -161,6 +239,7 @@ public sealed unsafe partial class LiveVideoView : UserControl
 
     private void Release()
     {
+        _visibility.Stop();
         LiveH264Player? player;
         nint device, context, swapChain, backBuffer;
 
@@ -173,6 +252,7 @@ public sealed unsafe partial class LiveVideoView : UserControl
         if (player is not null)
         {
             player.FrameReady -= OnFrameReady;
+            player.Paused = false;
         }
 
         if (swapChain != 0 && Marshal.QueryInterface(((WinRT.IWinRTObject)Panel).NativeObject.ThisPtr, in IidSwapChainPanelNative, out var panel) == 0)
@@ -195,6 +275,15 @@ public sealed unsafe partial class LiveVideoView : UserControl
 
     [LibraryImport("d3d11.dll")]
     private static partial int D3D11CreateDevice(nint adapter, int driverType, nint software, uint flags, nint featureLevels, uint featureLevelCount, uint sdkVersion, out nint device, out int featureLevel, out nint context);
+
+    [LibraryImport("user32.dll")]
+    private static partial nint GetForegroundWindow();
+
+    [LibraryImport("user32.dll")]
+    private static partial uint GetWindowThreadProcessId(nint window, out uint process);
+
+    [LibraryImport("user32.dll")]
+    private static partial nint MonitorFromWindow(nint window, uint flags);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct SwapChainDescription

@@ -58,7 +58,20 @@ Bu makinenin Insider'da olmadığı görüldü (WindowsSelfHost kanalı boş): y
 | `RegisterApp` / `IsRegistered` | Hata yok, **false** |
 | `ConnectAsync` | `False` |
 
-Sonuç iPhone'dakiyle aynı: telefondan bağımsız olarak Windows, LAF token'ı olmayan uygulamanın HFP kaydını sessizce reddediyor. "Kararlı Windows'ta denemek" seçeneği bu makinede zaten denenmiş oldu. Geriye Microsoft'tan LAF erişimi istemek kalıyor.
+(30 Aralık denemesi bu sonucu düzeltir, aşağıya bak.) Sonuç iPhone'dakiyle aynı: telefondan bağımsız olarak Windows, LAF token'ı olmayan uygulamanın HFP kaydını sessizce reddediyor. "Kararlı Windows'ta denemek" seçeneği bu makinede zaten denenmiş oldu. Geriye Microsoft'tan LAF erişimi istemek kalıyor.
+
+## Üçüncü deneme (30 Aralık 2026, Windows 11 26H2 build 26300.10251, Sena'nın bilgisayarı, iPhone)
+
+Aynı paket iki kez çalıştırıldı. Tek fark, ikincisinde bildirimdeki `uap13:Extension Category="windows.phoneCallActivation"` satırı.
+
+| Adım | Eski bildirim | `phoneCallActivation` ile |
+|---|---|---|
+| `RequestAccessAsync` | `Allowed` | `Allowed` |
+| `RegisterApp` / `IsRegistered` | **false** | **true** |
+| `PhoneLine` | denenmedi | iPhone için hat **oluştu** (`TransportDeviceId` bizim, `canDial=False`) |
+| `ConnectAsync` | denenmedi | `False` (2 ila 4 saniye arayla dört kez, `phoneCallSystem` yeteneğiyle de) |
+
+Yukarıdaki "LAF token'ı olmayan uygulamanın kaydı sessizce reddediliyor" sonucu **yanlıştı**: kaydı engelleyen LAF değil, eksik bildirimdi. Bağlantının neden kurulmadığı bilinmiyor. iPhone o sırada mesaj ve rehber erişimini de reddediyordu (0xC3, 0xC1). Sıradaki deneme: iPhone'u iki taraftan kaldırıp bu bildirim kuruluyken yeniden eşleştirmek ve gerçek bir aramayla bakmak. Bu koşuldaki ses hiç denenmedi.
 
 ## Karar
 

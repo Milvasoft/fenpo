@@ -25,6 +25,16 @@ public enum NotificationFlags
     /// Already on the phone when the connection started; never shown as a new toast.
     /// </summary>
     PreExisting = 4,
+
+    /// <summary>
+    /// The phone asks the PC not to pop it up (Android; ANCS has only <see cref="Silent"/>, which still pops up).
+    /// </summary>
+    Quiet = 8,
+
+    /// <summary>
+    /// An update that brought a new message; it pops up like a new notification.
+    /// </summary>
+    NewMessage = 16,
 }
 
 /// <summary>
@@ -140,6 +150,11 @@ public sealed record PhoneNotification
     /// Gets the sender photo or thumbnail as PNG (Android), or null.
     /// </summary>
     public byte[]? LargeIconPng { get; init; }
+
+    /// <summary>
+    /// Gets the picture the notification shows, as JPEG (Android), or null.
+    /// </summary>
+    public byte[]? PictureJpeg { get; init; }
 
     /// <summary>
     /// Gets when Fenpo learned about it.

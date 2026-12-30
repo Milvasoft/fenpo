@@ -13,6 +13,11 @@
     <ProjectReference Include="..\..\src\Fenpo.Bluetooth\Fenpo.Bluetooth.csproj" />
   </ItemGroup>
 
+  <!-- The clock the transport tests use too. -->
+  <ItemGroup>
+    <Compile Include="..\Fenpo.Transport.Tests\TestClock.cs" Link="TestClock.cs" />
+  </ItemGroup>
+
   <!-- Byte sequences recorded from a real iPhone in S1 (anonymized), see spikes/S1-ancs-ams/README.md. -->
   <ItemGroup>
     <None Include="Fixtures\**" CopyToOutputDirectory="PreserveNewest" />

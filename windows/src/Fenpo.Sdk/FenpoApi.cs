@@ -36,6 +36,9 @@ public static class FenpoApi
     /// <summary>Method: make the phone ring. Needs Fenpo on the iPhone.</summary>
     public const string Ring = "fenpo.ring";
 
+    /// <summary>Method: show a notification on the phone, parameters { title, text }. Needs Fenpo on the phone.</summary>
+    public const string NotifyPhone = "fenpo.notifications.sendToPhone";
+
     /// <summary>Event: <see cref="PhoneStatusInfo"/>.</summary>
     public const string StatusChanged = "status.changed";
 

@@ -1,0 +1,374 @@
+using System.Runtime.InteropServices;
+using DirectN;
+using Windows.Graphics;
+using Windows.Graphics.Capture;
+using Windows.Graphics.DirectX;
+using Windows.Graphics.DirectX.Direct3D11;
+using WinRT;
+
+namespace Fenpo.App.Helpers;
+
+/// <summary>
+/// Pictures of one of the PC's screens (Windows.Graphics.Capture) in the size and form the encoder takes. Windows draws
+/// its border around the screen meanwhile. A picture comes only when something on the screen changed.
+/// </summary>
+public sealed unsafe partial class ScreenPictures : IDisposable
+{
+    private static readonly Guid _videoDeviceId = new("10ec4d5b-975a-4689-b9e4-d0aac30fe333");
+    private static readonly Guid _videoContextId = new("61f21c45-3c0e-4a74-9cea-67100d9ad5e4");
+    private static readonly Guid _dxgiDeviceId = new("54ec77fa-1377-44e6-8c32-88fd5f44c84c");
+    private static readonly Guid _dxgiAccessId = new("A9B3D012-3DF2-4EE3-B8D1-8695F457D3C1");
+    private static readonly Guid _texture2DId = new("6f15aaf2-d208-4e89-9ab4-489535d34f9c");
+    private static readonly Guid _itemInteropId = new("3628E81B-3CAC-4C60-B7F4-23CE0E0C3356");
+    private static readonly Guid _itemId = new("79C3F95B-31F7-4EC2-A464-632EF5D30760");
+
+    private readonly AutoResetEvent _arrived = new(false);
+    private readonly Direct3D11CaptureFramePool _pool;
+    private readonly GraphicsCaptureSession _session;
+    private readonly IDirect3DDevice _winrtDevice;
+    private readonly byte[] _picture;
+    private nint _device;
+    private nint _context;
+    private nint _video;
+    private nint _videoContext;
+    private nint _enumerator;
+    private nint _processor;
+    private nint _target;
+    private nint _targetView;
+    private nint _readable;
+    private SizeInt32 _source;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ScreenPictures"/> class and starts capturing.
+    /// </summary>
+    /// <param name="monitor">HMONITOR.</param>
+    /// <param name="width">Width of the pictures, even.</param>
+    /// <param name="height">Height, even.</param>
+    /// <param name="withPointer">Whether the pointer is in the pictures.</param>
+    /// <exception cref="COMException">This PC cannot capture, e.g. without a graphics card.</exception>
+    public ScreenPictures(nint monitor, uint width, uint height, bool withPointer = true)
+    {
+        Width = width;
+        Height = height;
+        _picture = new byte[width * height * 3 / 2];
+
+        try
+        {
+            // D3D11_CREATE_DEVICE_VIDEO_SUPPORT | D3D11_CREATE_DEVICE_BGRA_SUPPORT
+            Check(D3D11CreateDevice(0, 1, 0, 0x800 | 0x20, 0, 0, 7, out _device, out _, out _context), "D3D11CreateDevice");
+            Fenpo.Video.H264Decoder.EnableMultithread(_device);
+            Check(Marshal.QueryInterface(_device, in _videoDeviceId, out _video), "ID3D11VideoDevice");
+            Check(Marshal.QueryInterface(_context, in _videoContextId, out _videoContext), "ID3D11VideoContext");
+            _target = Texture(bind: 0x20, usage: 0, access: 0); // D3D11_BIND_RENDER_TARGET
+            _readable = Texture(bind: 0, usage: 3, access: 0x20000); // D3D11_USAGE_STAGING, D3D11_CPU_ACCESS_READ
+
+            var item = ItemOf(monitor);
+            _winrtDevice = DeviceOf(_device);
+            _source = item.Size;
+            _pool = Direct3D11CaptureFramePool.CreateFreeThreaded(_winrtDevice, DirectXPixelFormat.B8G8R8A8UIntNormalized, 2, _source);
+            _pool.FrameArrived += OnArrived;
+            _session = _pool.CreateCaptureSession(item);
+            _session.IsCursorCaptureEnabled = withPointer;
+            _session.StartCapture();
+        }
+        catch
+        {
+            Free();
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Gets the width of the pictures.
+    /// </summary>
+    public uint Width { get; }
+
+    /// <summary>
+    /// Gets the height of the pictures.
+    /// </summary>
+    public uint Height { get; }
+
+    /// <summary>
+    /// Gets the last picture as NV12; black before the first.
+    /// </summary>
+    public ReadOnlySpan<byte> Last => _picture;
+
+    /// <summary>
+    /// Waits for the screen to change.
+    /// </summary>
+    /// <param name="most">Longest wait.</param>
+    /// <returns>True when <see cref="Last"/> is new.</returns>
+    public bool Wait(TimeSpan most)
+    {
+        if (!_arrived.WaitOne(most))
+        {
+            return false;
+        }
+
+        Direct3D11CaptureFrame? newest = null;
+
+        while (_pool.TryGetNextFrame() is { } frame)
+        {
+            newest?.Dispose();
+            newest = frame;
+        }
+
+        if (newest is null)
+        {
+            return false;
+        }
+
+        using (newest)
+        {
+            var size = newest.ContentSize;
+
+            if (_processor == 0 || size != _source)
+            {
+                Prepare(size);
+
+                if (size != _source)
+                {
+                    _source = size;
+                    _pool.Recreate(_winrtDevice, DirectXPixelFormat.B8G8R8A8UIntNormalized, 2, size);
+                }
+            }
+
+            Convert(newest.Surface);
+        }
+
+        Read();
+        return true;
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        _pool.FrameArrived -= OnArrived;
+        _session.Dispose();
+        _pool.Dispose();
+        Free();
+        _arrived.Dispose();
+    }
+
+    private static nint Slot(nint instance, int slot) => (*(nint**)instance)[slot];
+
+    private static void Release(ref nint pointer)
+    {
+        if (pointer != 0)
+        {
+            Marshal.Release(pointer);
+            pointer = 0;
+        }
+    }
+
+    private static void Check(int result, string what)
+    {
+        if (result < 0)
+        {
+            throw new COMException(what, result);
+        }
+    }
+
+    private static GraphicsCaptureItem ItemOf(nint monitor)
+    {
+        using var factory = ActivationFactory.Get("Windows.Graphics.Capture.GraphicsCaptureItem");
+        Check(Marshal.QueryInterface(factory.ThisPtr, in _itemInteropId, out var interop), "IGraphicsCaptureItemInterop");
+
+        try
+        {
+            // IGraphicsCaptureItemInterop::CreateForMonitor
+            var iid = _itemId;
+            nint item;
+            Check(((delegate* unmanaged[Stdcall]<nint, nint, Guid*, nint*, int>)Slot(interop, 4))(interop, monitor, &iid, &item), "CreateForMonitor");
+
+            try
+            {
+                return GraphicsCaptureItem.FromAbi(item);
+            }
+            finally
+            {
+                Marshal.Release(item);
+            }
+        }
+        finally
+        {
+            Marshal.Release(interop);
+        }
+    }
+
+    private static IDirect3DDevice DeviceOf(nint device)
+    {
+        Check(Marshal.QueryInterface(device, in _dxgiDeviceId, out var dxgi), "IDXGIDevice");
+
+        try
+        {
+            Check(CreateDirect3D11DeviceFromDXGIDevice(dxgi, out var inspectable), "CreateDirect3D11DeviceFromDXGIDevice");
+
+            try
+            {
+                return MarshalInterface<IDirect3DDevice>.FromAbi(inspectable);
+            }
+            finally
+            {
+                Marshal.Release(inspectable);
+            }
+        }
+        finally
+        {
+            Marshal.Release(dxgi);
+        }
+    }
+
+    private void OnArrived(Direct3D11CaptureFramePool sender, object args)
+    {
+        try
+        {
+            _arrived.Set();
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
+
+    private nint Texture(uint bind, int usage, uint access)
+    {
+        var description = new D3D11_TEXTURE2D_DESC
+        {
+            Width = Width,
+            Height = Height,
+            MipLevels = 1,
+            ArraySize = 1,
+            Format = DXGI_FORMAT.DXGI_FORMAT_NV12,
+            SampleDesc = new DXGI_SAMPLE_DESC { Count = 1 },
+            Usage = (D3D11_USAGE)usage,
+            BindFlags = bind,
+            CPUAccessFlags = access,
+        };
+        nint texture;
+        Check(((delegate* unmanaged[Stdcall]<nint, D3D11_TEXTURE2D_DESC*, nint, nint*, int>)Slot(_device, 5))(_device, &description, 0, &texture), "CreateTexture2D");
+        return texture;
+    }
+
+    // Screen pixels (RGB, full range) to BT.709 with limited range, scaled, with black bars when the shape changed.
+    private void Prepare(SizeInt32 size)
+    {
+        Release(ref _targetView);
+        Release(ref _processor);
+        Release(ref _enumerator);
+        var content = new D3D11_VIDEO_PROCESSOR_CONTENT_DESC
+        {
+            InputFrameFormat = D3D11_VIDEO_FRAME_FORMAT.D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE,
+            InputFrameRate = new DXGI_RATIONAL { Numerator = 30, Denominator = 1 },
+            InputWidth = (uint)size.Width,
+            InputHeight = (uint)size.Height,
+            OutputFrameRate = new DXGI_RATIONAL { Numerator = 30, Denominator = 1 },
+            OutputWidth = Width,
+            OutputHeight = Height,
+            Usage = D3D11_VIDEO_USAGE.D3D11_VIDEO_USAGE_PLAYBACK_NORMAL,
+        };
+        nint enumerator, processor, view;
+        Check(((delegate* unmanaged[Stdcall]<nint, D3D11_VIDEO_PROCESSOR_CONTENT_DESC*, nint*, int>)Slot(_video, 10))(_video, &content, &enumerator), "CreateVideoProcessorEnumerator");
+        _enumerator = enumerator;
+        Check(((delegate* unmanaged[Stdcall]<nint, nint, uint, nint*, int>)Slot(_video, 4))(_video, enumerator, 0, &processor), "CreateVideoProcessor");
+        _processor = processor;
+        var viewDescription = new D3D11_VIDEO_PROCESSOR_OUTPUT_VIEW_DESC { ViewDimension = D3D11_VPOV_DIMENSION.D3D11_VPOV_DIMENSION_TEXTURE2D };
+        Check(((delegate* unmanaged[Stdcall]<nint, nint, nint, D3D11_VIDEO_PROCESSOR_OUTPUT_VIEW_DESC*, nint*, int>)Slot(_video, 9))(_video, _target, enumerator, &viewDescription, &view), "CreateVideoProcessorOutputView");
+        _targetView = view;
+
+        // SetStreamFrameFormat, SetStreamColorSpace, SetOutputColorSpace, SetStreamAutoProcessingMode, SetStreamDestRect.
+        ((delegate* unmanaged[Stdcall]<nint, nint, uint, D3D11_VIDEO_FRAME_FORMAT, void>)Slot(_videoContext, 27))(_videoContext, processor, 0, D3D11_VIDEO_FRAME_FORMAT.D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE);
+        var rgb = new D3D11_VIDEO_PROCESSOR_COLOR_SPACE { _bitfield = 0 };
+        ((delegate* unmanaged[Stdcall]<nint, nint, uint, D3D11_VIDEO_PROCESSOR_COLOR_SPACE*, void>)Slot(_videoContext, 28))(_videoContext, processor, 0, &rgb);
+        var yuv = new D3D11_VIDEO_PROCESSOR_COLOR_SPACE { _bitfield = 0b01_0100 }; // BT.709, 16-235
+        ((delegate* unmanaged[Stdcall]<nint, nint, D3D11_VIDEO_PROCESSOR_COLOR_SPACE*, void>)Slot(_videoContext, 15))(_videoContext, processor, &yuv);
+        ((delegate* unmanaged[Stdcall]<nint, nint, uint, int, void>)Slot(_videoContext, 37))(_videoContext, processor, 0, 0);
+        var scale = Math.Min(Width / (double)size.Width, Height / (double)size.Height);
+        var (wide, high) = ((int)Math.Round(size.Width * scale), (int)Math.Round(size.Height * scale));
+        var place = new Rect { Left = ((int)Width - wide) / 2, Top = ((int)Height - high) / 2 };
+        place.Right = place.Left + wide;
+        place.Bottom = place.Top + high;
+        ((delegate* unmanaged[Stdcall]<nint, nint, uint, int, Rect*, void>)Slot(_videoContext, 31))(_videoContext, processor, 0, 1, &place);
+    }
+
+    private void Convert(IDirect3DSurface surface)
+    {
+        nint access = 0, texture = 0, view = 0;
+        var native = MarshalInterface<IDirect3DSurface>.FromManaged(surface);
+
+        try
+        {
+            Check(Marshal.QueryInterface(native, in _dxgiAccessId, out access), "IDirect3DDxgiInterfaceAccess");
+            var iid = _texture2DId;
+            Check(((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)Slot(access, 3))(access, &iid, &texture), "GetInterface");
+            var description = new D3D11_VIDEO_PROCESSOR_INPUT_VIEW_DESC { ViewDimension = D3D11_VPIV_DIMENSION.D3D11_VPIV_DIMENSION_TEXTURE2D };
+            Check(((delegate* unmanaged[Stdcall]<nint, nint, nint, D3D11_VIDEO_PROCESSOR_INPUT_VIEW_DESC*, nint*, int>)Slot(_video, 8))(_video, texture, _enumerator, &description, &view), "CreateVideoProcessorInputView");
+            var stream = new D3D11_VIDEO_PROCESSOR_STREAM { Enable = true, pInputSurface = view };
+            Check(((delegate* unmanaged[Stdcall]<nint, nint, nint, uint, uint, D3D11_VIDEO_PROCESSOR_STREAM*, int>)Slot(_videoContext, 53))(_videoContext, _processor, _targetView, 0, 1, &stream), "VideoProcessorBlt");
+        }
+        finally
+        {
+            Release(ref view);
+            Release(ref texture);
+            Release(ref access);
+            Marshal.Release(native);
+        }
+    }
+
+    private void Read()
+    {
+        // ID3D11DeviceContext: CopyResource, Map, Unmap.
+        ((delegate* unmanaged[Stdcall]<nint, nint, nint, void>)Slot(_context, 47))(_context, _readable, _target);
+        Mapped mapped;
+        Check(((delegate* unmanaged[Stdcall]<nint, nint, uint, int, uint, Mapped*, int>)Slot(_context, 14))(_context, _readable, 0, 1, 0, &mapped), "Map");
+
+        try
+        {
+            var width = (int)Width;
+
+            for (var row = 0; row < Height * 3 / 2; row++)
+            {
+                new ReadOnlySpan<byte>(mapped.Data + (row * (long)mapped.Pitch), width).CopyTo(_picture.AsSpan(row * width));
+            }
+        }
+        finally
+        {
+            ((delegate* unmanaged[Stdcall]<nint, nint, uint, void>)Slot(_context, 15))(_context, _readable, 0);
+        }
+    }
+
+    private void Free()
+    {
+        Release(ref _targetView);
+        Release(ref _processor);
+        Release(ref _enumerator);
+        Release(ref _readable);
+        Release(ref _target);
+        Release(ref _videoContext);
+        Release(ref _video);
+        Release(ref _context);
+        Release(ref _device);
+    }
+
+    [LibraryImport("d3d11.dll")]
+    private static partial int D3D11CreateDevice(nint adapter, int driverType, nint software, uint flags, nint featureLevels, uint featureLevelCount, uint sdkVersion, out nint device, out int featureLevel, out nint context);
+
+    [LibraryImport("d3d11.dll")]
+    private static partial int CreateDirect3D11DeviceFromDXGIDevice(nint dxgi, out nint device);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Rect
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Mapped
+    {
+        public byte* Data;
+        public uint Pitch;
+        public uint Depth;
+    }
+}

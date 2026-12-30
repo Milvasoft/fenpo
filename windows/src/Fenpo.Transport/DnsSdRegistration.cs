@@ -51,7 +51,7 @@ public sealed partial class DnsSdRegistration : IDisposable
     /// <param name="hostName">Host, e.g. "BUGRAKOSEN.local".</param>
     /// <param name="address">IPv4 address.</param>
     /// <param name="port">TLS port.</param>
-    /// <param name="text">TXT entries (id, v).</param>
+    /// <param name="text">TXT entries (id, v, and pc for one that other PCs can be paired with).</param>
     /// <param name="logger">Logger.</param>
     /// <returns>The registration; dispose to withdraw it.</returns>
     public static DnsSdRegistration Register(string instanceName, string hostName, IPAddress address, ushort port, IReadOnlyDictionary<string, string> text, ILogger logger)
