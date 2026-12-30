@@ -301,7 +301,7 @@ public final class FenpoServices {
         }
         central.onWrongPC = { [weak self] wrongPC in
             switch wrongPC {
-            case .name:
+            case .name, .silent:
                 self?.questionBluetoothPC()
             case .helloID:
                 self?.forgetWrongBluetoothPC()

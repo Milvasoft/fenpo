@@ -14862,49 +14862,49 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der gewählte PC hat einen anderen Bluetooth-Namen. Wurde dein PC umbenannt, kann es trotzdem deiner sein. Nutzt jemand in der Nähe auch Fenpo, wähle deinen eigenen."
+            "value": "Der gewählte PC hat sich nicht als der gekoppelte gemeldet. Wurde dein PC umbenannt, kann es trotzdem deiner sein. Nutzt jemand in der Nähe auch Fenpo, wähle deinen eigenen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The PC you picked has a different Bluetooth name. It can still be yours if your PC was renamed. If someone nearby also uses Fenpo, choose your own PC."
+            "value": "The PC you picked did not identify itself as the paired one. It can still be yours if your PC was renamed. If someone nearby also uses Fenpo, choose your own PC."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El PC elegido tiene otro nombre Bluetooth. Puede ser el tuyo si lo renombraste. Si alguien cerca también usa Fenpo, elige tu propio PC."
+            "value": "El PC elegido no se identificó como el emparejado. Puede ser el tuyo si lo renombraste. Si alguien cerca también usa Fenpo, elige tu propio PC."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le PC choisi a un autre nom Bluetooth. Ce peut être le vôtre s’il a été renommé. Si quelqu’un à côté utilise aussi Fenpo, choisissez votre PC."
+            "value": "Le PC choisi ne s’est pas identifié comme le PC jumelé. Ce peut être le vôtre s’il a été renommé. Si quelqu’un à côté utilise aussi Fenpo, choisissez votre PC."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il PC scelto ha un nome Bluetooth diverso. Può comunque essere il tuo se è stato rinominato. Se qualcuno vicino usa Fenpo, scegli il tuo PC."
+            "value": "Il PC scelto non si è identificato come quello abbinato. Può comunque essere il tuo se è stato rinominato. Se qualcuno vicino usa Fenpo, scegli il tuo PC."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O PC escolhido tem outro nome Bluetooth. Ainda pode ser o seu, se ele foi renomeado. Se alguém por perto também usa o Fenpo, escolha o seu PC."
+            "value": "O PC escolhido não se identificou como o emparelhado. Ainda pode ser o seu, se ele foi renomeado. Se alguém por perto também usa o Fenpo, escolha o seu PC."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "У выбранного ПК другое имя Bluetooth. Это всё равно может быть ваш ПК, если его переименовали. Если рядом кто-то тоже пользуется Fenpo, выберите свой."
+            "value": "Выбранный ПК не подтвердил, что он подключаемый. Это всё равно может быть ваш ПК, если его переименовали. Если рядом кто-то тоже пользуется Fenpo, выберите свой."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seçtiğin bilgisayarın Bluetooth adı farklı. Bilgisayarının adı değiştiyse doğru olabilir. Yakında Fenpo kullanan başka biri varsa kendi bilgisayarını seç."
+            "value": "Seçtiğin bilgisayarın eşleştirdiğin bilgisayar olduğu doğrulanamadı. Bilgisayarının adı değiştiyse doğru olabilir. Yakında Fenpo kullanan başka biri varsa kendi bilgisayarını seç."
           }
         }
       }
