@@ -204,11 +204,11 @@ public final class LivePairing: PairingProviding {
         if let identifier = record.bluetoothIdentifier, choice == .automatic, central.isUp(to: identifier) {
             return
         }
-        switch central.state {
-        case .bluetoothOff, .unauthorized, .unsupported:
-            throw BLECentral.Error.bluetoothUnavailable(central.state)
-        case .idle, .connecting, .ready:
-            break
+        try await accessories.waitUntilReady()
+        // Without an accessory iOS says Bluetooth is off even when it is on. The picker, which adds the
+        // first one, does not need Bluetooth to be on for the app.
+        if !accessories.accessories.isEmpty {
+            try await central.waitUntilAvailable(for: .seconds(2))
         }
         let (identifier, isKnown) = try await accessory(for: record, choice: choice)
 
@@ -225,7 +225,7 @@ public final class LivePairing: PairingProviding {
 
         let central = central
         try await withTimeout(.seconds(120)) {
-            try await central.waitUntilReady()
+            try await central.waitUntilReady(offLimit: .seconds(15))
         }
     }
 
@@ -233,7 +233,6 @@ public final class LivePairing: PairingProviding {
     /// else the one the user picks. When the picker closes without a new accessory and the app has one
     /// with the PC's name, that one is the PC (it is never listed again).
     private func accessory(for record: PairedPCRecord, choice: BluetoothChoice) async throws -> (identifier: UUID, isKnown: Bool) {
-        try await accessories.waitUntilReady()
         let list = store.list()
         let added = accessories.accessories.compactMap(\.bluetoothIdentifier)
         if let identifier = record.bluetoothIdentifier, added.contains(identifier), !list.isUsed(identifier, byOtherThan: record.pcID) {
