@@ -600,6 +600,7 @@ public sealed class ControlServer(
     private async Task ServeAsync(TcpClient client, CancellationToken cancellationToken)
     {
         var remote = client.Client.RemoteEndPoint?.ToString() ?? "?";
+        var address = (client.Client.RemoteEndPoint as IPEndPoint)?.Address;
         KeepAlive(client);
         var ssl = new SslStream(client.GetStream(), leaveInnerStreamOpen: false, (sender, certificate, chain, errors) => certificate is not null);
         Session? session = null;
@@ -660,7 +661,7 @@ public sealed class ControlServer(
             // Another PC of the user: nothing of the phones' is open to it, and the other way round.
             if (_peers is { } peers && (first.BodyCase == Envelope.BodyOneofCase.PcPairStart || peers.Knows(fingerprint)))
             {
-                await peers.HandleAsync(ssl, first, fingerprint, cancellationToken);
+                await peers.HandleAsync(ssl, first, fingerprint, address, cancellationToken);
                 return;
             }
 
@@ -695,7 +696,7 @@ public sealed class ControlServer(
                             return;
                         }
 
-                        await _mediaStreams.HandleAsync(streaming, first.MediaStreamOpen, Watched(ssl, streaming), cancellationToken);
+                        await _mediaStreams.HandleAsync(streaming, first.MediaStreamOpen, Watched(ssl, streaming), address, cancellationToken);
                     }
 
                     return;

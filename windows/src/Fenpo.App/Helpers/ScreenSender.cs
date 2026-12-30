@@ -3,6 +3,7 @@ using System.Threading.Channels;
 using Fenpo.Core.Channel;
 using Fenpo.Core.Media;
 using Fenpo.Protocol.V1;
+using Fenpo.Transport.Media;
 using Google.Protobuf;
 using Microsoft.Extensions.Logging;
 
@@ -35,6 +36,9 @@ internal static class ScreenSender
 {
     // After the last change the picture is sent a few times more: the first one after a change is coarse.
     private const int _refinements = 4;
+
+    // Between the parts of a large picture, so that it does not flood a Wi-Fi router.
+    private static readonly TimeSpan _breath = TimeSpan.FromMilliseconds(0.5);
 
     // About 200 ms: when the network holds the sound up, the oldest goes, so it does not play later and later.
     private const int _mostSoundWaiting = 10;
@@ -70,6 +74,8 @@ internal static class ScreenSender
     {
         using var screen = new ScreenPictures(shown.Monitor.Handle, shown.Video.Width, shown.Video.Height, shown.WithPointer);
         using var timer = new HighTimer();
+        using var datagrams = new ScreenDatagrams(connection, logger);
+        var viaDatagrams = false;
         using var encoding = new Encoding(shown.Video, screen, logger);
         var bitrate = new BitrateControl(shown.Video.BitrateKbps);
         var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -95,6 +101,15 @@ internal static class ScreenSender
             if (next - clock.Elapsed is { Ticks: > 0 } early)
             {
                 timer.Wait(early);
+            }
+
+            // The other way starts with a whole picture too.
+            var line = datagrams.Current();
+
+            if (line is not null != viaDatagrams || line?.TakeKeyFrameWish() == true)
+            {
+                viaDatagrams = line is not null;
+                shown.KeyFrameWanted = true;
             }
 
             var changed = screen.Wait(refinements > 0 || shown.KeyFrameWanted ? TimeSpan.FromMilliseconds(100) : TimeSpan.FromMilliseconds(250));
@@ -138,6 +153,22 @@ internal static class ScreenSender
             if (picture.KeyFrame)
             {
                 shown.KeyFrameWanted = false;
+            }
+
+            if (line is not null)
+            {
+                line.SendPicture(picture, Micro(time), () => timer.Wait(_breath));
+
+                if (line.Delay is { } delay && bitrate.Sent(delay, clock.Elapsed))
+                {
+                    encoding.SetBitrate(bitrate.Kbps);
+                }
+
+                continue;
+            }
+
+            if (picture.KeyFrame)
+            {
                 await WriteAsync(connection, gate, new StreamPacket { Track = StreamTrack.Video, PtsUs = Micro(time), CodecConfig = true, Data = UnsafeByteOperations.UnsafeWrap(picture.Config) }, cancellationToken);
             }
 

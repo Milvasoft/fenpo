@@ -1,3 +1,4 @@
+using System.Net;
 using Fenpo.Protocol.V1;
 
 namespace Fenpo.Core.Channel;
@@ -14,7 +15,8 @@ public interface IMediaStreamConnections
     /// <param name="device">Phone whose pinned certificate opened the connection.</param>
     /// <param name="open">What the stream carries.</param>
     /// <param name="stream">The TLS stream, past the first frame.</param>
+    /// <param name="address">Address the phone has on this connection, when known.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A task that completes when the stream ended.</returns>
-    Task HandleAsync(PairedAppDevice device, MediaStreamOpen open, Stream stream, CancellationToken cancellationToken);
+    Task HandleAsync(PairedAppDevice device, MediaStreamOpen open, Stream stream, IPAddress? address, CancellationToken cancellationToken);
 }

@@ -129,6 +129,8 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W119 | Kontrol › Uzaktan kontrol kapalı | Telefonda PC › **Uzaktan kontrol**; bir kere **Şimdi değil**, 30 saniye sonra **İzin ver**; bir kere de 60 saniye bekle, bir kere soru dururken telefonda kapat; bir kere PC kilitliyken dene | Hayır ve bekleme telefonda "izin vermiyor" der; evet deyince görüntü yeniden dokunmadan gelir ve ayar açılır; telefonda kapatınca soru kaybolur; kilitliyken soru çıkmaz | — |
 | W120 | Kontrol › Uzaktan kontrol, telefonda PC'nin ekranı | Bilgisayarda bir video oynat, pencere sürükle; aynısını Intel ya da AMD ekran kartlı bir bilgisayarda yap | Kayıtta "Encoding the screen: … up to 60" ve ekran kartının adı yazar; görüntü akıcıdır. Kart olmazsa "processor" yazar ve görüntü yine gelir | — |
 | W121 | Aynısı | Telefonu ağın zayıf olduğu yere götür, geri getir | Görüntü bulanıklaşır ama geriden gelmez; geri gelince netleşir | — |
+| W122 | Kontrol › Uzaktan kontrol, telefonda PC'nin ekranı | Bir video oynatırken kaydı aç; aynısını Tailscale üzerinden yap; bir kere de telefonu Wi-Fi'dan hücresele geçir | Kayıtta "The screen's pictures go as datagrams" yazar, görüntü takılmaz; ağ değişince görüntü sürer | — |
+| W123 | Aynısı | Bilgisayarda giden UDP'yi engelleyen bir güvenlik duvarı kuralı ekle | Görüntü yine gelir; kayıtta datagram satırı çıkmaz | — |
 
 ## Aramalar
 
