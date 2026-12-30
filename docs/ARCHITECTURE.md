@@ -149,8 +149,9 @@ Taslak v1 dosyaları hazır: `protocol/fenpo/v1/` (ayrıntı `protocol/README.md
 | `camera.proto` | Telefonun web kamerası olması: `CameraStart`, `CameraStop`, `CameraStatus`, `CameraSettingsChange` |
 | `capture.proto` | PC'nin istediği fotoğraf ya da taranmış belge: `CaptureRequest`, `CaptureStatus`, `CaptureCancel` |
 | `screen.proto` | Android ekranının PC'de görünmesi ve PC'den kontrolü: `ScreenStart`, `ScreenStop`, `ScreenStatus`, `ScreenInput` |
-| `pc_screen.proto` | PC ekranının telefonda görünmesi (PC'de izin verilirse): `PcScreenStart`, `PcScreenStop`, `PcScreenStatus`. Dokunuşlar `PcInput` ile döner |
-| `sound.proto` | PC'nin sesi telefonda (`PcSound`, `PcSoundRequest`), Android'in sesi PC'de (`PhoneSoundRequest`, `PhoneSoundStatus`) |
+| `pc_screen.proto` | PC ekranının telefonda görünmesi (PC'de izin verilirse): `PcScreenStart` (`extra` ile telefona ait ek ekran), `PcScreenStop`, `PcScreenStatus`. Dokunuşlar `PcInput` ile döner |
+| `sound.proto` | PC'nin sesi telefonda (`PcSound`, `PcSoundRequest`), Android'in sesi PC'de (`PhoneSoundRequest`, `PhoneSoundStatus`), telefonun mikrofonu PC'de (`PhoneMicRequest`, `PhoneMicStatus`, `PhoneMicPlace`) |
+| `pad.proto` | Telefon PC'nin oyun kolu: `PadOpen`, `PadStatus`, `PadState`, `PadClose`, titreşim `PadRumble` |
 | `phone_input.proto` | PC'nin faresi ve klavyesi Android telefonda: `PhoneInputStart`, `PhoneInputStop`, `PhoneInputState`, `PhoneInput` |
 | `note.proto` | İki cihazda birden duran notlar: `Notes` |
 | `notification.proto` | Android bildirim aynalama: `PhoneNotification` (kategori ve sıra numarasıyla), `NotificationRemoved`, `NotificationSnapshotDone`, `DismissNotification`, `RunNotificationAction`, `AppIconRequest`, `AppIcon` |

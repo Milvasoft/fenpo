@@ -39,3 +39,28 @@ message PhoneSoundStatus {
   string stream_id = 2;
   string reason = 3;                     // Developer facing.
 }
+
+// The phone's microphone on the PC (CAPABILITY_PHONE_MIC, the phone's). Either side starts it: the PC with
+// PhoneMicRequest, the phone on its own with PhoneMicStatus STREAMING. The phone opens the media connection with
+// STREAM_KIND_PHONE_MIC and writes PCM_S16LE, 48 kHz, mono, in packets of 20 ms. The phone shows for as long as it
+// listens that it does.
+
+// PC → phone: start or stop. The phone may have to ask its user first.
+message PhoneMicRequest {
+  bool on = 1;
+}
+
+// Phone → PC, as the answer and on every change.
+message PhoneMicStatus {
+  ScreenState state = 1;                 // STARTING while its user is asked, STREAMING, STOPPED or FAILED.
+  string stream_id = 2;                  // While STREAMING.
+  bool muted = 3;                        // Its user muted it on the phone: the connection stays, silence comes.
+  string reason = 4;                     // Developer facing.
+}
+
+// PC → phone, as the answer to PhoneMicStatus STREAMING and on every change: where the PC plays it.
+message PhoneMicPlace {
+  bool as_microphone = 1;                // Apps on the PC can pick it as a microphone. False: the PC has no virtual cable,
+                                         // so nothing hears it, and the PC's user is told what to install.
+  string name = 2;                       // The microphone's name in the PC's apps, with as_microphone.
+}
