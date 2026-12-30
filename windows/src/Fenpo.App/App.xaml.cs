@@ -381,13 +381,23 @@ public partial class App : Application
     /// <returns>A task that completes when the services stopped.</returns>
     public async Task QuitAsync()
     {
+        EndProcessAfter(TimeSpan.FromSeconds(10));
         GetService<WindowWatchdog>().Dispose();
         _trayIcon?.Dispose();
         await _host.StopAsync(TimeSpan.FromSeconds(3));
         _trayWindow?.Close();
         _window?.CloseForExit();
+        EndProcessAfter(TimeSpan.FromSeconds(2));
         Exit();
     }
+
+    // The window's loop was seen to go on after Exit. Such a process shows nothing, yet every new start is handed to it,
+    // so Fenpo could not be opened again. A thread of its own, because the window's may be the one that hangs.
+    private static void EndProcessAfter(TimeSpan patience) => new Thread(() =>
+    {
+        Thread.Sleep(patience);
+        System.Diagnostics.Process.GetCurrentProcess().Kill();
+    }) { IsBackground = true, Name = "Quit" }.Start();
 
     private async Task LaunchAsync()
     {
