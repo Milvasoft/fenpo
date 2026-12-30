@@ -26,6 +26,20 @@ import javax.inject.Singleton
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
+/** Whether something can be asked of the PC. */
+sealed interface PcReach {
+    /** Not connected. */
+    data object Away : PcReach
+
+    /** Connected, but the PC does not offer it (any more). */
+    data object NotOffered : PcReach
+
+    /** @property session Stands for the connection: another one after a reconnect or on another path. */
+    data class Open(
+        val session: Any,
+    ) : PcReach
+}
+
 /**
  * How features talk to the PC without knowing which path is open: sends go on Wi-Fi when it is up,
  * else on Bluetooth; messages the session layer does not handle itself arrive on [incoming].
@@ -87,6 +101,17 @@ class PcMessenger
                     if (new) emit(Unit)
                 }
             }
+
+        /** Whether the PC can be asked for [capability] over Wi-Fi now. */
+        fun reach(capability: Capability): Flow<PcReach> =
+            combine(sessions, _capabilities) { open, offered ->
+                val session = open[LinkPath.WIFI]
+                when {
+                    session == null -> PcReach.Away
+                    capability !in offered -> PcReach.NotOffered
+                    else -> PcReach.Open(session)
+                }
+            }.distinctUntilChanged()
 
         /**
          * Sends [body] on the best open path, if the PC offers [capability].

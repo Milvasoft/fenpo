@@ -28,6 +28,14 @@ class DataStoreSettingsRepositoryTest {
         }
 
     @Test
+    fun storesWhetherAPressIsFelt() =
+        runTest {
+            val repository = DataStoreSettingsRepository(InMemoryPreferences())
+            repository.setPadFeedback(false)
+            assertEquals(false, repository.settings.first().padFeedback)
+        }
+
+    @Test
     fun keepsTheHomeLayout() =
         runTest {
             val repository = DataStoreSettingsRepository(InMemoryPreferences())

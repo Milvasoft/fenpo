@@ -240,7 +240,20 @@ class HomeScreenshotTest {
                         sound = PcSoundState.PLAYING,
                         screen = true,
                         notes = true,
+                        pad = true,
                     ),
+            )
+        }
+
+    /** What else the newest PC offers, down to the end of the tab. */
+    @Test
+    @Config(qualifiers = "w412dp-h1500dp-xhdpi")
+    fun pcTabWithEverything() =
+        captureScreenVariants("pc_tab_everything") {
+            PcScreen(
+                pc = paired.pc,
+                onPair = {},
+                tab = PcTabState(sound = PcSoundState.OFF, screen = true, notes = true, pad = true),
             )
         }
 

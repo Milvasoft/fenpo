@@ -30,6 +30,7 @@ import javax.inject.Inject
  * @property media The PC's player, or `null` when nothing plays there or the PC does not report it.
  * @property notes The PC keeps notes too, or there are some on the phone.
  * @property screen The PC lets this phone look at its screen.
+ * @property pad The PC takes this phone as a game controller.
  * @property sound The PC's sound on this phone, or `null` while the PC cannot be asked for it.
  */
 data class PcTabState(
@@ -37,6 +38,7 @@ data class PcTabState(
     val sound: PcSoundState? = null,
     val screen: Boolean = false,
     val notes: Boolean = false,
+    val pad: Boolean = false,
 )
 
 /** What a PC tab action came to; the screen turns it into a short message. */
@@ -53,11 +55,11 @@ class PcViewModel
         pcLoads: PcLoads,
     ) : ViewModel() {
         val state: StateFlow<PcTabState> =
-            combine(mediaBridge.pcMedia, sound(), screen(), notes(), ::tabState)
+            combine(mediaBridge.pcMedia, sound(), screen(), notes(), pad(), ::tabState)
                 .stateIn(
                     viewModelScope,
                     SharingStarted.WhileSubscribed(5_000),
-                    tabState(mediaBridge.pcMedia.value, null, false, false),
+                    tabState(mediaBridge.pcMedia.value, null, false, false, false),
                 )
 
         /** How busy the PC is; asked for only while somebody collects this. */
@@ -69,17 +71,26 @@ class PcViewModel
             sound: PcSoundState?,
             screen: Boolean,
             notes: Boolean,
-        ) = PcTabState(media = media?.takeIf { it.active }, sound = sound, screen = screen, notes = notes)
+            pad: Boolean,
+        ) = PcTabState(
+            media = media?.takeIf { it.active },
+            sound = sound,
+            screen = screen,
+            notes = notes,
+            pad = pad,
+        )
 
         private fun notes() =
             combine(messenger.capabilities, notesSync.items) { offered, notes ->
                 Capability.CAPABILITY_NOTES in offered || notes.isNotEmpty()
             }.onStart { emit(false) }
 
-        private fun screen() =
-            combine(messenger.capabilities, messenger.wifi) { offered, wifi ->
-                wifi && Capability.CAPABILITY_PC_SCREEN in offered
-            }
+        private fun pad() = onWifi(Capability.CAPABILITY_PAD)
+
+        private fun screen() = onWifi(Capability.CAPABILITY_PC_SCREEN)
+
+        private fun onWifi(capability: Capability) =
+            combine(messenger.capabilities, messenger.wifi) { offered, wifi -> wifi && capability in offered }
 
         private fun sound() = combine(pcSound.available, pcSound.state) { there, now -> now.takeIf { there } }
 

@@ -9,6 +9,7 @@ import com.fenpo.protocol.v1.FolderListRequest
 import com.fenpo.protocol.v1.FolderListing
 import com.fenpo.protocol.v1.Hello
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -104,4 +105,16 @@ class RequestsTest {
         assertFalse(PcPaths.isInside("Documents2/a", "Documents"))
         assertFalse(PcPaths.isInside("Documents", "Documents"))
     }
+
+    @Test
+    fun aFeatureIsInReachOnWifiWithAPcThatOffersIt() =
+        runTest {
+            suspend fun offered(capability: Capability) = messenger.reach(capability).first()
+            assertEquals(PcReach.Away, offered(Capability.CAPABILITY_FILE_PROVIDER))
+            connect()
+            assertTrue(offered(Capability.CAPABILITY_FILE_PROVIDER) is PcReach.Open)
+            assertEquals(PcReach.NotOffered, offered(Capability.CAPABILITY_PAD))
+            messenger.onSession(LinkPath.WIFI, null)
+            assertEquals(PcReach.Away, offered(Capability.CAPABILITY_FILE_PROVIDER))
+        }
 }

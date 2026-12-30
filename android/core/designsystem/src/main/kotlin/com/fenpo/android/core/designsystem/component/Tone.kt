@@ -53,12 +53,21 @@ enum class IconTone(
         ): IconTone =
             when (icon) {
                 FenpoIcons.Bell, FenpoIcons.Lock, FenpoIcons.Battery, FenpoIcons.Note -> AMBER
-                FenpoIcons.Message, FenpoIcons.Photo, FenpoIcons.Hotspot, FenpoIcons.Plus, FenpoIcons.Gauge -> LEAF
+
+                FenpoIcons.Message, FenpoIcons.Photo, FenpoIcons.Hotspot, FenpoIcons.Plus, FenpoIcons.Gauge,
+                FenpoIcons.Game,
+                -> LEAF
+
                 FenpoIcons.Bluetooth, FenpoIcons.Wifi, FenpoIcons.Globe, FenpoIcons.Pc -> SKY
+
                 FenpoIcons.Folder, FenpoIcons.DoNotDisturb, FenpoIcons.Sun, FenpoIcons.Paste, FenpoIcons.Next -> DUSK
+
                 FenpoIcons.Clipboard, FenpoIcons.Palette, FenpoIcons.Screenshot -> PLUM
+
                 FenpoIcons.Camera, FenpoIcons.Pause -> INK
+
                 FenpoIcons.Info, FenpoIcons.Gear, FenpoIcons.Keyboard -> SLATE
+
                 else -> BLOOM
             }
     }

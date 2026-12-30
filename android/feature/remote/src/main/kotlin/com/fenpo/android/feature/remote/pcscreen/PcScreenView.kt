@@ -23,11 +23,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalIconButton
@@ -60,10 +57,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
+import com.fenpo.android.feature.remote.FullScreenNotice
 import com.fenpo.android.feature.remote.KeyRow
+import com.fenpo.android.feature.remote.NoticeAction
 import com.fenpo.android.feature.remote.R
 import com.fenpo.android.feature.remote.TypingField
 import com.fenpo.protocol.v1.PcKeyCode
@@ -252,7 +250,7 @@ private fun Monitors(
 
 /** What is wrong, in words that say what to do, or that it is on its way. */
 @Composable
-private fun BoxScope.Notice(
+private fun Notice(
     phase: PcScreenPhase,
     onRetry: () -> Unit,
     onClose: () -> Unit,
@@ -266,32 +264,13 @@ private fun BoxScope.Notice(
             PcScreenPhase.FAILED -> R.string.pc_screen_failed
             PcScreenPhase.NO_WIFI -> R.string.pc_screen_no_wifi
         }
-    Column(
-        modifier =
-            Modifier
-                .align(Alignment.Center)
-                .safeDrawingPadding()
-                .padding(24.dp)
-                .widthIn(max = 420.dp)
-                .clip(RoundedCornerShape(28.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        val connecting = phase == PcScreenPhase.CONNECTING
-        if (connecting) CircularProgressIndicator()
-        Text(
-            text = stringResource(text),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = onClose) { Text(stringResource(R.string.pc_screen_close)) }
-            if (!connecting) Button(onClick = onRetry) { Text(stringResource(R.string.pc_screen_retry)) }
-        }
-    }
+    val connecting = phase == PcScreenPhase.CONNECTING
+    FullScreenNotice(
+        text = stringResource(text),
+        onClose = onClose,
+        busy = connecting,
+        main = if (connecting) null else NoticeAction(stringResource(R.string.pc_screen_retry), onRetry),
+    )
 }
 
 /** Gestures on the picture; see [PcScreenView]. */

@@ -60,11 +60,15 @@ object FenpoIcons {
 
     @DrawableRes val Previous = R.drawable.ic_prev
 
+    @DrawableRes val Vibrate = R.drawable.ic_vibrate
+
     @DrawableRes val VolumeDown = R.drawable.ic_vol_down
 
     @DrawableRes val VolumeUp = R.drawable.ic_vol_up
 
     @DrawableRes val Logo = R.drawable.ic_fenpo_logo
+
+    @DrawableRes val Menu = R.drawable.ic_menu
 
     @DrawableRes val Message = R.drawable.ic_msg
 

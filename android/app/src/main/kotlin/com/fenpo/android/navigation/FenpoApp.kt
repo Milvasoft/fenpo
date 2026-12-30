@@ -78,6 +78,7 @@ import com.fenpo.android.feature.remote.PresenterKey
 import com.fenpo.android.feature.remote.PresenterRoute
 import com.fenpo.android.feature.remote.TouchpadKey
 import com.fenpo.android.feature.remote.TouchpadRoute
+import com.fenpo.android.feature.remote.pad.PadActivity
 import com.fenpo.android.feature.remote.pcscreen.PcScreenActivity
 import com.fenpo.android.feature.settings.ConnectionWaysKey
 import com.fenpo.android.feature.settings.ConnectionWaysRoute
@@ -202,6 +203,7 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                                 onOpenTouchpad = { backStack.add(TouchpadKey) },
                                 onOpenPcScreen = { context.startActivity(PcScreenActivity.intent(context)) },
                                 onOpenPresenter = { backStack.add(PresenterKey) },
+                                onOpenPad = { context.startActivity(PadActivity.intent(context)) },
                                 onOpenPermissions = { backStack.add(PermissionsKey) },
                                 onOpenCommands = { backStack.add(PcCommandsKey) },
                                 onOpenNotes = { backStack.add(NotesKey) },

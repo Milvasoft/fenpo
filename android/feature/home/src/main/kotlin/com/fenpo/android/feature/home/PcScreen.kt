@@ -65,6 +65,7 @@ fun PcRoute(
     onOpenTouchpad: () -> Unit = {},
     onOpenPcScreen: () -> Unit = {},
     onOpenPresenter: () -> Unit = {},
+    onOpenPad: () -> Unit = {},
     onOpenPermissions: () -> Unit = {},
     onOpenCommands: () -> Unit = {},
     onOpenNotes: () -> Unit = {},
@@ -109,6 +110,7 @@ fun PcRoute(
         onOpenTouchpad = onOpenTouchpad,
         onOpenPcScreen = onOpenPcScreen,
         onOpenPresenter = onOpenPresenter,
+        onOpenPad = onOpenPad,
         onOpenPermissions = onOpenPermissions,
         onConnect = viewModel::connectNow,
         onWake = {
@@ -146,6 +148,7 @@ fun PcScreen(
     onOpenTouchpad: () -> Unit = {},
     onOpenPcScreen: () -> Unit = {},
     onOpenPresenter: () -> Unit = {},
+    onOpenPad: () -> Unit = {},
     onOpenPermissions: () -> Unit = {},
     onConnect: () -> Unit = {},
     onWake: () -> Unit = {},
@@ -243,6 +246,10 @@ fun PcScreen(
             ActionRow(FenpoIcons.Pc, R.string.pc_touchpad, R.string.pc_touchpad_summary, onClick = onOpenTouchpad)
             RowDivider()
             ActionRow(FenpoIcons.Next, R.string.pc_presenter, R.string.pc_presenter_summary, onClick = onOpenPresenter)
+            if (tab.pad) {
+                RowDivider()
+                ActionRow(FenpoIcons.Game, R.string.pc_pad, R.string.pc_pad_summary, onClick = onOpenPad)
+            }
             RowDivider()
             ActionRow(FenpoIcons.Play, R.string.commands_title, R.string.commands_summary, onClick = onOpenCommands)
             if (tab.notes) {

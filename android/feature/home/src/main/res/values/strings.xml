@@ -143,4 +143,6 @@
     <string name="pc_load_on_hours">On for %1$d h %2$d min</string>
     <string name="pc_load_on_minutes">On for %1$d min</string>
     <string name="pc_menu_open">Show your PCs</string>
+    <string name="pc_pad">Game controller</string>
+    <string name="pc_pad_summary">Play your PC’s games with the phone</string>
 </resources>

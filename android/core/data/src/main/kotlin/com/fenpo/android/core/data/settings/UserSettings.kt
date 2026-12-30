@@ -28,6 +28,7 @@ data class FeatureSettings(
  * @property connectionPaused The user disconnected; it stays so until they connect again.
  * @property disconnectAlertMinutes After how long without the PC a notification says so; 0 is never.
  * @property connectOverVpn Fenpo may reach the PC over the user's own VPN when no Wi-Fi leads to it.
+ * @property padFeedback A press on the game controller is felt in the fingers.
  * @property homeLayout Order of the home screen and what the user hid there.
  */
 data class UserSettings(
@@ -37,6 +38,7 @@ data class UserSettings(
     val connectionPaused: Boolean = false,
     val disconnectAlertMinutes: Int = 0,
     val connectOverVpn: Boolean = true,
+    val padFeedback: Boolean = true,
     val homeLayout: HomeLayout = HomeLayout(),
 )
 
