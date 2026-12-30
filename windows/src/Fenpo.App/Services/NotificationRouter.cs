@@ -52,6 +52,11 @@ public sealed class NotificationRouter(
     /// </summary>
     public event EventHandler<(string Session, bool Accept)>? LocalSendAnswered;
 
+    /// <summary>
+    /// Raised when the question whether a phone may see the screen is answered on its notification, with its id.
+    /// </summary>
+    public event EventHandler<(string Question, bool Allow)>? ScreenAnswered;
+
     /// <inheritdoc/>
     public Task StartAsync(CancellationToken cancellationToken)
     {
@@ -377,6 +382,13 @@ public sealed class NotificationRouter(
         if (arguments.TryGetValue(LocalSendBridge.Argument, out var session))
         {
             LocalSendAnswered?.Invoke(this, (session, arguments.TryGetValue("answer", out var answer) && answer == "accept"));
+            return;
+        }
+
+        // A click beside the buttons is no answer; the question stays open in the notification center.
+        if (arguments.TryGetValue(ScreenPermission.Argument, out var question))
+        {
+            ScreenAnswered?.Invoke(this, (question, arguments.TryGetValue("answer", out var said) && said == "allow"));
             return;
         }
 

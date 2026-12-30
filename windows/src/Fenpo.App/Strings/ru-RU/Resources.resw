@@ -349,7 +349,7 @@
     <value>Появится здесь, когда телефон подключится.</value>
   </data>
   <data name="Control_ScreenHeader.Text" xml:space="preserve">
-    <value>Экран ПК</value>
+    <value>Удалённое управление</value>
   </data>
   <data name="Control_Screen.Text" xml:space="preserve">
     <value>Разрешить смотреть мой экран с телефона</value>
@@ -3759,5 +3759,17 @@
   </data>
   <data name="PeerScreen_OnlyWatch" xml:space="preserve">
     <value>Только просмотр: управление там выключено</value>
+  </data>
+  <data name="ScreenAsk_Title" xml:space="preserve">
+    <value>{0} хочет управлять этим ПК удалённо</value>
+  </data>
+  <data name="ScreenAsk_Text" xml:space="preserve">
+    <value>Телефон видит экран и управляет им касаниями. Если разрешить, вопрос больше не появится; отключить можно на странице «Управление».</value>
+  </data>
+  <data name="ScreenAsk_Allow" xml:space="preserve">
+    <value>Разрешить</value>
+  </data>
+  <data name="ScreenAsk_Deny" xml:space="preserve">
+    <value>Не сейчас</value>
   </data>
 </root>

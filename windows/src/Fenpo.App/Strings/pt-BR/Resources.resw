@@ -349,7 +349,7 @@
     <value>Aparece aqui quando o celular estiver conectado.</value>
   </data>
   <data name="Control_ScreenHeader.Text" xml:space="preserve">
-    <value>A tela do PC</value>
+    <value>Controle remoto</value>
   </data>
   <data name="Control_Screen.Text" xml:space="preserve">
     <value>Permitir que o celular veja minha tela</value>
@@ -3759,5 +3759,17 @@ A tela pode ficar preta por um instante. Você pode remover o driver nesta pági
   </data>
   <data name="PeerScreen_OnlyWatch" xml:space="preserve">
     <value>Só assistindo: o uso daqui está desativado lá</value>
+  </data>
+  <data name="ScreenAsk_Title" xml:space="preserve">
+    <value>{0} quer usar este PC a distância</value>
+  </data>
+  <data name="ScreenAsk_Text" xml:space="preserve">
+    <value>Ele vê a tela e a usa pelo toque. Se você permitir, não será perguntado de novo; dá para desativar na página Controle.</value>
+  </data>
+  <data name="ScreenAsk_Allow" xml:space="preserve">
+    <value>Permitir</value>
+  </data>
+  <data name="ScreenAsk_Deny" xml:space="preserve">
+    <value>Agora não</value>
   </data>
 </root>

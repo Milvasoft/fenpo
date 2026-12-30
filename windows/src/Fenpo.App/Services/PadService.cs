@@ -17,8 +17,9 @@ namespace Fenpo.App.Services;
 /// <param name="channel">Channel to the phone.</param>
 /// <param name="settings">Settings.</param>
 /// <param name="identity">What the PC says about itself.</param>
+/// <param name="permission">Asks about the screen; the controller must not answer.</param>
 /// <param name="logger">Logger.</param>
-public sealed class PadService(PhoneChannel channel, ISettingsStore settings, PcIdentity identity, ILogger<PadService> logger) : IHostedService
+public sealed class PadService(PhoneChannel channel, ISettingsStore settings, PcIdentity identity, ScreenPermission permission, ILogger<PadService> logger) : IHostedService
 {
     // Nothing for this long while something is held: the phone is gone, and a car would drive on for ever.
     private static readonly TimeSpan _silence = TimeSpan.FromSeconds(3);
@@ -28,6 +29,7 @@ public sealed class PadService(PhoneChannel channel, ISettingsStore settings, Pc
     private readonly PhoneChannel _channel = channel;
     private readonly ISettingsStore _settings = settings;
     private readonly PcIdentity _identity = identity;
+    private readonly ScreenPermission _permission = permission;
     private readonly ILogger<PadService> _logger = logger;
     private readonly Lock _lock = new();
     private readonly Stopwatch _clock = Stopwatch.StartNew();
@@ -191,7 +193,9 @@ public sealed class PadService(PhoneChannel channel, ISettingsStore settings, Pc
             }
 
             _heard = _clock.Elapsed;
-            Apply(state);
+
+            // As keys it could press Allow. Everything is let go meanwhile.
+            Apply(_permission.IsAsking && _keys is not null ? new PadState() : state);
         }
     }
 

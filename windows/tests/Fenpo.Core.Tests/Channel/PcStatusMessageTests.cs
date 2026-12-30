@@ -29,5 +29,14 @@ public sealed class PcStatusMessageTests
     }
 
     [Fact]
+    public void AskingForTheScreenIsOfferedApartFromTheScreen()
+    {
+        var pc = new PcIdentity("pc", "PC", "1.0", "Windows", "") { ScreenAskable = true };
+
+        Assert.Contains(Capability.PcScreenAsk, PcHello.Create(pc).Capabilities);
+        Assert.DoesNotContain(Capability.PcScreen, PcHello.Create(pc).Capabilities);
+    }
+
+    [Fact]
     public void NothingIsAllowedBeforeTheUserAddsIt() => Assert.Empty(new AppSettings().PcCommands);
 }

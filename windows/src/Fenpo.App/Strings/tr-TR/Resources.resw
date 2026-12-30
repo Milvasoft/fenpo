@@ -349,7 +349,7 @@
     <value>Telefon bağlanınca burada görünür.</value>
   </data>
   <data name="Control_ScreenHeader.Text" xml:space="preserve">
-    <value>Bilgisayarın ekranı</value>
+    <value>Uzaktan kontrol</value>
   </data>
   <data name="Control_Screen.Text" xml:space="preserve">
     <value>Telefondan ekranıma bakılabilsin</value>
@@ -3759,5 +3759,17 @@ Kurulurken ekran bir an kararabilir. Sürücüyü bu sayfadan kaldırabilirsin.<
   </data>
   <data name="PeerScreen_OnlyWatch" xml:space="preserve">
     <value>Yalnız izliyorsun: orada kullanım kapalı</value>
+  </data>
+  <data name="ScreenAsk_Title" xml:space="preserve">
+    <value>{0} bu bilgisayarı uzaktan kullanmak istiyor</value>
+  </data>
+  <data name="ScreenAsk_Text" xml:space="preserve">
+    <value>Ekranını görür ve dokunarak kullanır. İzin verirsen sonraki seferlerde sorulmaz; Kontrol sayfasından kapatabilirsin.</value>
+  </data>
+  <data name="ScreenAsk_Allow" xml:space="preserve">
+    <value>İzin ver</value>
+  </data>
+  <data name="ScreenAsk_Deny" xml:space="preserve">
+    <value>Şimdi değil</value>
   </data>
 </root>

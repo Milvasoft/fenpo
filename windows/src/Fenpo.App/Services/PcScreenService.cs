@@ -16,8 +16,9 @@ namespace Fenpo.App.Services;
 /// <param name="settings">Settings.</param>
 /// <param name="identity">What the PC says about itself.</param>
 /// <param name="extra">The screen that can be added for the phone.</param>
+/// <param name="permission">Asks the user when it is not allowed yet.</param>
 /// <param name="logger">Logger.</param>
-public sealed class PcScreenService(PhoneChannel channel, ISettingsStore settings, PcIdentity identity, ExtraScreenService extra, ILogger<PcScreenService> logger) : IHostedService
+public sealed class PcScreenService(PhoneChannel channel, ISettingsStore settings, PcIdentity identity, ExtraScreenService extra, ScreenPermission permission, ILogger<PcScreenService> logger) : IHostedService
 {
     private const uint _longestSide = 1920;
     private const uint _fps = 30;
@@ -29,6 +30,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
     private readonly ISettingsStore _settings = settings;
     private readonly PcIdentity _identity = identity;
     private readonly ExtraScreenService _extra = extra;
+    private readonly ScreenPermission _permission = permission;
     private readonly ILogger<PcScreenService> _logger = logger;
     private readonly Lock _lock = new();
     private Showing? _showing;
@@ -55,6 +57,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
     public Task StartAsync(CancellationToken cancellationToken)
     {
         _identity.ScreenAllowed = Allowed(_settings.Current);
+        _identity.ScreenAskable = _settings.Current.IsOn(AppPart.Control);
         _settings.Changed += OnSettingsChanged;
         _channel.MessageReceived += (sender, message) => _ = OnMessageAsync(message);
         return Task.CompletedTask;
@@ -156,12 +159,13 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
 
     private void OnSettingsChanged(object? sender, AppSettings current)
     {
-        if (Allowed(current) == _identity.ScreenAllowed)
+        if (Allowed(current) == _identity.ScreenAllowed && current.IsOn(AppPart.Control) == _identity.ScreenAskable)
         {
             return;
         }
 
         _identity.ScreenAllowed = Allowed(current);
+        _identity.ScreenAskable = current.IsOn(AppPart.Control);
 
         // Phones with an app from before take a second Hello for a new connection; the notes tell which ones are newer.
         _ = _channel.SendToEveryAsync(Capability.Notes, new Envelope { Hello = PcHello.Create(_identity) });
@@ -182,6 +186,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
                     await BeginAsync(message);
                     break;
                 case Envelope.BodyOneofCase.PcScreenStop:
+                    _permission.TakeBack();
                     await EndAsync(PcScreenState.Stopped);
                     break;
                 case Envelope.BodyOneofCase.RequestKeyFrame when _showing is { } showing && showing.Id == message.Envelope.RequestKeyFrame.StreamId:
@@ -195,8 +200,58 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         }
     }
 
+    // Nobody asks at the lock screen, where whoever stands there may not be the user.
+    private bool CanAsk() => !Allowed(_settings.Current) && _settings.Current.IsOn(AppPart.Control) && !NativeMethods.IsLocked();
+
+    // Tells the phone that its user is asked, and waits. True when the start goes on.
+    private async Task<bool> AskAsync(ChannelMessage message)
+    {
+        var asking = new Envelope { PcScreenStatus = new PcScreenStatus { State = PcScreenState.Asking } };
+
+        // The phone asked again while the question is open: what was asked first gets the answer.
+        if (_permission.IsAsking)
+        {
+            await _channel.ReplyAsync(message, asking);
+            return false;
+        }
+
+        if (_permission.Ask(message.Device.Name) is not { } question)
+        {
+            await _channel.ReplyAsync(message, new Envelope { PcScreenStatus = new PcScreenStatus { State = PcScreenState.NotAllowed } });
+            return false;
+        }
+
+        _logger.LogInformation("{Phone} asks for the PC's screen; its user is asked", message.Device.Name);
+        await _channel.ReplyAsync(message, asking);
+
+        switch (await _permission.WaitAsync(question))
+        {
+            case true:
+                return true;
+            case false:
+                await _channel.SendOverWifiToAsync(message.Device.DeviceId, new Envelope { PcScreenStatus = new PcScreenStatus { State = PcScreenState.NotAllowed } });
+                return false;
+            default:
+                return false;
+        }
+    }
+
     private async Task BeginAsync(ChannelMessage message)
     {
+        var asked = CanAsk();
+
+        if (asked && !await AskAsync(message))
+        {
+            return;
+        }
+
+        // The phone's request was answered with ASKING; what follows is a message of its own.
+        Task AnswerAsync(PcScreenStatus status)
+        {
+            var envelope = new Envelope { PcScreenStatus = status };
+            return asked ? _channel.SendOverWifiToAsync(message.Device.DeviceId, envelope) : _channel.ReplyAsync(message, envelope);
+        }
+
         var start = message.Envelope.PcScreenStart;
         var refusedEarly = !Allowed(_settings.Current) || NativeMethods.IsLocked();
         var added = start.Extra && !refusedEarly ? await _extra.AddAsync(start.Max?.Width ?? 0, start.Max?.Height ?? 0) : null;
@@ -209,7 +264,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         if (refused != PcScreenState.Unspecified)
         {
             _logger.LogInformation("{Phone} asked for the PC's screen: {State}", message.Device.Name, refused);
-            await _channel.ReplyAsync(message, new Envelope { PcScreenStatus = new PcScreenStatus { State = refused } });
+            await AnswerAsync(new PcScreenStatus { State = refused });
             return;
         }
 
@@ -239,7 +294,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         var status = new PcScreenStatus { State = PcScreenState.Streaming, StreamId = showing.Id, Video = showing.Screen.Video, Extra = showing.Added, Monitor = (uint)monitors.TakeWhile(m => m != monitor).Count() + 1 };
         status.Monitors.AddRange(monitors.Select((m, i) => new PcMonitor { Number = (uint)i + 1, Name = m.Name, Width = (uint)(m.Area.Right - m.Area.Left), Height = (uint)(m.Area.Bottom - m.Area.Top), Primary = m.Primary }));
         _logger.LogInformation("{Phone} asked for the PC's screen: {Width}x{Height}", message.Device.Name, width, height);
-        await _channel.ReplyAsync(message, new Envelope { PcScreenStatus = status });
+        await AnswerAsync(status);
         await Task.Delay(_openWithin);
 
         if (_showing == showing && !showing.Running)

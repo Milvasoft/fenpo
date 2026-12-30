@@ -352,6 +352,11 @@ Only Android phones send their notifications over the Fenpo channel (`CAPABILITY
 
 - `CAPABILITY_PC_SCREEN` is the PC's and offered only while its user allows it. When that changes the PC sends its `Hello`
   again. The PC shows that a phone is looking for as long as it does.
+- `CAPABILITY_PC_SCREEN_ASK` is the PC's too, and there whether its screen is allowed or not. With it a phone that is not
+  allowed may still send `PcScreenStart`. The PC shows its user a question, answers `ASKING`, and then `STREAMING` or
+  `NOT_ALLOWED`. Yes turns the PC's setting on, so its `Hello` comes first; no answer within 60 seconds is a no, and for 30
+  seconds after a no it is not asked again. A locked PC asks nothing and answers `LOCKED`. What the phone types and clicks
+  does not count while the question is open: only the PC's own user can answer. `PcScreenStop` takes the question back.
 - `PcScreenStart`, `PcScreenStatus` `STREAMING`, then the media connection within 10 seconds. H.264, at most 1920 px on the
   long side, 30 frames a second, 8 Mbps. A still screen sends nothing; the PC sends a key frame when the phone asks.
 - One phone at a time. `LOCKED` ends the stream; the PC's lock screen and the questions for administrator rights cannot be

@@ -126,6 +126,7 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W116 | Telefon ekle | Telefon türünü sormadan önceki ekranda **Sonra yap**, telefonu kendi uygulamasından bağla | Genel bakıştaki "Telefonunu bağlamayı bitir" kendiliğinden kalkar | — |
 | W117 | Ayarlar › Bağlantı denetimi | TwinDesk açıkken Fenpo'yu başlat, 1 dakika bekle; sonra TwinDesk'i kapat | Bluetooth satırı "telefonlar bu bilgisayarı bulamıyor" der; kapattıktan sonra en geç 1 dakikada düzelir | — |
 | W118 | Tepsi simgesi › **Çık** | Telefon bağlıyken çık, 15 saniye bekle, Görev Yöneticisi'ne bak, Fenpo'yu yeniden aç | Fenpo.exe kalmaz, yeniden açılınca pencere gelir | — |
+| W119 | Kontrol › Uzaktan kontrol kapalı | Telefonda PC › **Uzaktan kontrol**; bir kere **Şimdi değil**, 30 saniye sonra **İzin ver**; bir kere de 60 saniye bekle, bir kere soru dururken telefonda kapat; bir kere PC kilitliyken dene | Hayır ve bekleme telefonda "izin vermiyor" der; evet deyince görüntü yeniden dokunmadan gelir ve ayar açılır; telefonda kapatınca soru kaybolur; kilitliyken soru çıkmaz | — |
 
 ## Aramalar
 
