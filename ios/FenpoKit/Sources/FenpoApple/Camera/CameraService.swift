@@ -62,6 +62,7 @@ public final class CameraService {
     private var encoder: H264Encoder?
     private var sender: MediaSender?
     private let slot = MediaSenderSlot()
+    private var window = ReopenWindow()
     private var format = Fenpo_V1_VideoFormat()
     /// Changes on every start and stop, so work from an older start stops where it is.
     private var generation = 0
@@ -106,6 +107,13 @@ public final class CameraService {
             Task {
                 await begin(pending)
             }
+        }
+    }
+
+    /// The session goes on over another connection: the picture follows it.
+    func sessionWentOn() async {
+        if let sender, await wifi.leaves(behind: sender.connection) {
+            sender.giveUp("the session goes another way")
         }
     }
 
@@ -202,6 +210,7 @@ public final class CameraService {
 
         let id = UUID().uuidString
         streamID = id
+        window = ReopenWindow()
         let wanted = start.video
         let fullHD = wanted.width == 0 || wanted.width >= 1920
         let pipeline = CapturePipeline()
@@ -302,14 +311,22 @@ public final class CameraService {
         return sender
     }
 
-    /// The media connection broke while the camera runs: open a new one for the same stream.
+    /// The media connection broke while the camera runs: open a new one for the same stream. The camera and the
+    /// encoder keep running meanwhile.
     private func mediaLost(reason: String, id: String, token: Int) async {
         guard token == generation, streamID == id, state != nil else {
             return
         }
         slot.set(nil)
         sender = nil
-        for attempt in 1...Self.reconnectAttempts {
+        window.broke(at: .now)
+        var attempt = 0
+        while let pause = pauseBeforeReopening(after: attempt) {
+            try? await Task.sleep(for: pause)
+            guard token == generation else {
+                return
+            }
+            attempt += 1
             log.info("Reopening the media connection, attempt \(attempt)")
             do {
                 let sender = try await openMedia(id: id, token: token)
@@ -317,6 +334,7 @@ public final class CameraService {
                     sender.close()
                     return
                 }
+                window.opened(at: .now)
                 self.sender = sender
                 slot.set(sender)
                 encoder?.requestKeyFrame()
@@ -324,13 +342,24 @@ public final class CameraService {
             } catch {
                 log.error("Reopening failed: \(String(describing: error))")
             }
-            try? await Task.sleep(for: .seconds(1))
             guard token == generation else {
                 return
             }
         }
         stop(reason: "media connection lost: \(reason)", sendStop: false, reportStopped: false)
         await report(.failed, reason: "The media connection to the PC was lost", streamID: id)
+    }
+
+    /// The wait before the next try; `nil` when it is too late. A PC that does not wait for the session to go on
+    /// gets a few tries.
+    private func pauseBeforeReopening(after attempts: Int) -> Duration? {
+        guard !wifi.goesOn else {
+            return window.next(at: .now)
+        }
+        guard wifi.state == .connected, attempts < Self.reconnectAttempts else {
+            return nil
+        }
+        return attempts == 0 ? .zero : .seconds(1)
     }
 
     /// Logs memory warnings and heat while streaming; a hot phone gets half the bitrate so it can

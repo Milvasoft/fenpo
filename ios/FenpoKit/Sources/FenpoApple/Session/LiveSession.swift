@@ -215,6 +215,8 @@ public final class FenpoServices {
     /// Wi-Fi opened in the background because the PC asked (`WifiWanted`): the background task
     /// that keeps Fenpo running meanwhile, and when the channel was last used.
     private var wifiTask: UIBackgroundTaskIdentifier = .invalid
+    /// Keeps Fenpo running until the PC heard that it leaves.
+    private var goodbyeTask: UIBackgroundTaskIdentifier = .invalid
     private var lastWifiActivity = Date.distantPast
     /// When the PC last asked for Wi-Fi, and whether it was for a clipboard item that has not come yet.
     private var wifiWantedAt: Date?
@@ -326,10 +328,24 @@ public final class FenpoServices {
             self?.browser.found ?? []
         }
         browser.onFound = { [weak self] pc in
-            guard let self, self.wifi.state == .idle, pc.id == self.pairedStore.load()?.pcID else {
+            guard let self, self.wifi.state == .idle || self.wifi.isWaiting, pc.id == self.pairedStore.load()?.pcID else {
                 return
             }
+            wifi.tryAgain()
             reconnectNow()
+        }
+        wifi.sendElsewhere = { [weak self] body in
+            self?.sendOverBluetooth(body) ?? false
+        }
+        wifi.onWaiting = { [weak self] isWaiting in
+            if isWaiting {
+                self?.browser.start(for: .session)
+            } else {
+                self?.browser.stop(for: .session)
+            }
+        }
+        wifi.onRenewed = { [weak self] in
+            self?.sessionWentOn()
         }
         session.hasWiFi = { [weak self] in
             self?.network.hasWiFi
@@ -363,7 +379,7 @@ public final class FenpoServices {
                 return
             }
             if wifi.state == .connected {
-                wifi.checkNow()
+                wifi.networkChanged()
             } else {
                 reconnectNow()
             }
@@ -507,7 +523,6 @@ public final class FenpoServices {
     /// Fenpo went to the background: iOS suspends sockets, so close the channel unless a transfer runs.
     public func appEnteredBackground() {
         isActive = false
-        network.stop()
         stopReconnecting()
         enteredBackgroundAt = .now
         backgroundMessages = [:]
@@ -520,13 +535,62 @@ public final class FenpoServices {
         pad.appEnteredBackground()
         pcLoad.appIsInFront(false)
         if !transfers.isMoving, !usesSound {
-            wifi.disconnect()
+            network.stop()
+            sayGoodbye()
         } else {
+            // Another network is noticed here too: what goes on moves over to it.
             // Finish the transfer, the sound or the microphone in the background, then close like a channel the PC asked for.
             lastWifiActivity = .now
             beginWifiTask()
             watchWifiIdle()
         }
+    }
+
+    /// Closes the Wi-Fi channel because iOS is about to suspend Fenpo, and stays awake until the PC heard it:
+    /// it then uses Bluetooth at once instead of waiting for the session to go on.
+    private func sayGoodbye() {
+        guard let goodbye = wifi.disconnect() else {
+            return
+        }
+        endGoodbyeTask()
+        goodbyeTask = UIApplication.shared.beginBackgroundTask(withName: "Fenpo says goodbye") {
+            MainActor.assumeIsolated {
+                self.endGoodbyeTask()
+            }
+        }
+        Task {
+            await goodbye.value
+            endGoodbyeTask()
+        }
+    }
+
+    private func endGoodbyeTask() {
+        if goodbyeTask != .invalid {
+            UIApplication.shared.endBackgroundTask(goodbyeTask)
+            goodbyeTask = .invalid
+        }
+    }
+
+    /// While the Wi-Fi session waits for another connection, what fits goes over Bluetooth.
+    private func sendOverBluetooth(_ body: Fenpo_V1_Envelope.OneOf_Body) -> Bool {
+        guard central.state == .ready, central.session != nil else {
+            return false
+        }
+        return (try? central.send(body)) != nil
+    }
+
+    /// The Wi-Fi session goes on over another connection: what has a connection of its own follows it.
+    private func sessionWentOn() {
+        Task {
+            await camera.sessionWentOn()
+            await pcSound.sessionWentOn()
+            await phoneMic.sessionWentOn()
+            await pcScreen.sessionWentOn()
+        }
+        transfers.sessionWentOn()
+        pad.sessionWentOn()
+        // It is not kept for sending again, because the way decides whether it may go.
+        Task { await actions.sendStorage() }
     }
 
     /// Sends a message on a channel, for replies.
@@ -589,11 +653,12 @@ public final class FenpoServices {
             publishStatus()
         }
         central.tryAgainIfStopped()
+        wifi.tryAgain()
         reconnectNow()
         let limit = ContinuousClock.now + .seconds(8)
         repeat {
             try? await Task.sleep(for: .milliseconds(200))
-        } while wifi.state == .connecting && ContinuousClock.now < limit && !Task.isCancelled
+        } while (wifi.state == .connecting || wifi.isWaiting) && ContinuousClock.now < limit && !Task.isCancelled
     }
 
     /// The user disconnects on purpose: closes both ways and opens neither until they connect again.
@@ -789,6 +854,9 @@ public final class FenpoServices {
         case .connecting:
             break
         case .idle:
+            if !isActive {
+                network.stop()
+            }
             // Also the end of an attempt that failed; the loop that made it goes on by itself.
             guard let since = wifiUpSince else {
                 return
@@ -901,10 +969,19 @@ public final class FenpoServices {
                 self.log.info("Background time ran out; closing the Wi-Fi channel\(self.awaitingClipboardOverWifi ? " before the PC's clipboard item arrived" : "")")
                 self.awaitingClipboardOverWifi = false
                 // While the PC's sound plays or the microphone listens iOS lets Fenpo run without a background task.
+                var goodbye: Task<Void, Never>?
                 if !self.isActive, self.pcSound.phase != .playing, !self.phoneMic.keepsRunning {
-                    self.wifi.disconnect()
+                    goodbye = self.wifi.disconnect()
                 }
-                self.endWifiTask()
+                guard let goodbye else {
+                    self.endWifiTask()
+                    return
+                }
+                // iOS leaves a moment, and the PC then does not wait for this iPhone.
+                Task {
+                    await goodbye.value
+                    self.endWifiTask()
+                }
             }
         }
     }
@@ -941,7 +1018,7 @@ public final class FenpoServices {
                         log.error("Closing Wi-Fi without the clipboard item the PC asked Wi-Fi for")
                         awaitingClipboardOverWifi = false
                     }
-                    wifi.disconnect()
+                    sayGoodbye()
                     endWifiTask()
                     return
                 }
@@ -1222,6 +1299,7 @@ public final class FenpoServices {
         if !addresses.isEmpty, var record = pairedStore.load(), record.endpoints != addresses {
             record.endpoints = addresses
             try? pairedStore.update(record)
+            wifi.tryAgain()
             if wifi.state != .connected {
                 reconnectNow()
             }

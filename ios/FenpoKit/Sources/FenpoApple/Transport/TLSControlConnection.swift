@@ -167,6 +167,11 @@ public actor TLSControlConnection {
         )
     }
 
+    /// The iPhone's address and network interface on this connection, once it is ready: another one means another way.
+    public var localAddress: String? {
+        Self.address(of: connection.currentPath?.localEndpoint).map { "\($0.text) \($0.interface ?? "")" }
+    }
+
     private static func address(of endpoint: NWEndpoint?) -> (text: String, interface: String?)? {
         guard case .hostPort(let host, _)? = endpoint, case .ipv4(let address) = host else {
             return nil
@@ -187,6 +192,18 @@ public actor TLSControlConnection {
                 }
             })
         }
+    }
+
+    /// Hands an Envelope to the network at once: several leave in the order of the calls, which a session that
+    /// goes on needs, since the PC ignores an id below one it has.
+    /// - Parameters:
+    ///   - envelope: Message to send.
+    ///   - completion: Called from any thread once the network took it, or refused it.
+    nonisolated func post(_ envelope: Fenpo_V1_Envelope, completion: @escaping @Sendable (TLSConnectionError?) -> Void) throws {
+        let frame = try EnvelopeFraming.frame(try envelope.serializedBytes())
+        connection.send(content: Data(frame), completion: .contentProcessed { error in
+            completion(error.map { TLSConnectionError.network(String(describing: $0)) })
+        })
     }
 
     /// Waits for the next Envelope.

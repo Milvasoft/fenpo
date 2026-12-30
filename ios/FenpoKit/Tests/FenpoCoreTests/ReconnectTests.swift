@@ -61,6 +61,30 @@ struct ChannelLivenessTests {
         let wait = liveness.next(at: start + .seconds(20))
         #expect(wait == .wait(.seconds(5)))
     }
+
+    @Test
+    func aSessionThatCanGoOnIsNotWaitedForLong() {
+        var liveness = ChannelLiveness(now: start)
+        _ = liveness.next(at: start + .seconds(15))
+        liveness.probeUrgently()
+        // What moves on other connections proves nothing about this one now.
+        liveness.movedElsewhere(at: start + .seconds(16))
+        let steps = [16, 17, 18].map { liveness.next(at: start + .seconds($0)) }
+        #expect(steps == [.ping, .wait(.seconds(1)), .close])
+    }
+
+    @Test
+    func anAnswerEndsTheHurry() {
+        var liveness = ChannelLiveness(now: start)
+        liveness.probeUrgently()
+        _ = liveness.next(at: start)
+        #expect(liveness.answerTime == .seconds(2))
+        liveness.heard(at: start + .seconds(1))
+        #expect(liveness.answerTime == .seconds(10))
+        liveness.movedElsewhere(at: start + .seconds(5))
+        let wait = liveness.next(at: start + .seconds(6))
+        #expect(wait == .wait(.seconds(14)))
+    }
 }
 
 struct PCAddressesTests {

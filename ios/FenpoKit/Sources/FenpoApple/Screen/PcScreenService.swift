@@ -143,6 +143,14 @@ public final class PcScreenService {
         perform(session.disconnected())
     }
 
+    /// The session goes on over another connection: the picture follows it.
+    func sessionWentOn() async {
+        if let connection, await wifi.leaves(behind: connection) {
+            // Its reader opens another one for the same stream.
+            await connection.cancel()
+        }
+    }
+
     /// Fenpo came to the front.
     func appBecameActive() {
         perform(session.comeBack(isConnected: wifi.state == .connected))
@@ -225,7 +233,7 @@ public final class PcScreenService {
             var open = Fenpo_V1_MediaStreamOpen()
             open.streamID = id
             open.kind = .pcScreen
-            let connection = try await PcMediaStream.open(open, over: wifi)
+            var connection = try await PcMediaStream.open(open, over: wifi)
             guard session.streamID == id, !Task.isCancelled else {
                 await connection.cancel()
                 intake.finish()
@@ -238,11 +246,32 @@ public final class PcScreenService {
             onChange?()
             log.info("PC screen shows")
             let wifi = wifi
-            try await PcMediaStream.read(connection, heard: {
-                await wifi.noteActivity()
-            }, take: { packet in
-                intake.take(packet)
-            })
+            var window = ReopenWindow()
+            while true {
+                do {
+                    try await PcMediaStream.read(connection, heard: {
+                        await wifi.noteActivity()
+                    }, take: { packet in
+                        intake.take(packet)
+                    })
+                    break
+                } catch {
+                    await connection.cancel()
+                    try Task.checkCancellation()
+                    log.info("PC screen broke off: \(String(describing: error))")
+                    // The last picture stays; the PC starts the new connection with a key frame.
+                    intake.startOver()
+                    connection = try await PcMediaStream.reopen(open, over: wifi, within: &window, after: error)
+                    guard session.streamID == id, !Task.isCancelled else {
+                        await connection.cancel()
+                        intake.finish()
+                        drawing.cancel()
+                        return
+                    }
+                    self.connection = connection
+                    log.info("PC screen goes on")
+                }
+            }
             isFault = false
         } catch {
             if !Task.isCancelled {

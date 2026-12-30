@@ -50,7 +50,7 @@ public final class PcInputService {
         }
         ticker = Task { [weak self] in
             while !Task.isCancelled {
-                let overWiFi = self?.wifi.state == .connected
+                let overWiFi = self?.wifi.state == .connected && self?.wifi.isWaiting == false
                 try? await Task.sleep(for: .milliseconds(overWiFi ? 16 : 33))
                 self?.flush()
             }

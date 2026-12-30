@@ -79,6 +79,14 @@ public final class PcSoundService {
         perform(session.disconnected())
     }
 
+    /// The session goes on over another connection: the sound follows it.
+    func sessionWentOn() async {
+        if let connection, await wifi.leaves(behind: connection) {
+            // Its reader opens another one for the same stream.
+            await connection.cancel()
+        }
+    }
+
     // MARK: - Private
 
     private func perform(_ actions: [PcSoundSession.Action]) {
@@ -136,7 +144,7 @@ public final class PcSoundService {
             open.audio = .pcmS16Le
             open.audioSampleRate = UInt32(SoundBuffer.sampleRate)
             open.audioChannels = 2
-            let connection = try await PcMediaStream.open(open, over: wifi)
+            var connection = try await PcMediaStream.open(open, over: wifi)
             guard session.streamID == id, !Task.isCancelled else {
                 await connection.cancel()
                 return
@@ -147,16 +155,24 @@ public final class PcSoundService {
             heardSound()
             onChange?()
             log.info("PC sound plays")
-            let sink = player.sink
-            let wifi = wifi
-            try await PcMediaStream.read(connection, heard: { [weak self] in
-                await wifi.noteActivity()
-                await self?.heardSound()
-            }, take: { packet in
-                if packet.track != .video, !packet.codecConfig {
-                    sink.push(packet.data)
+            var window = ReopenWindow()
+            while true {
+                do {
+                    try await read(connection, into: player.sink)
+                    break
+                } catch {
+                    await connection.cancel()
+                    try Task.checkCancellation()
+                    log.info("PC sound broke off: \(String(describing: error))")
+                    connection = try await PcMediaStream.reopen(open, over: wifi, within: &window, after: error)
+                    guard session.streamID == id, !Task.isCancelled else {
+                        await connection.cancel()
+                        return
+                    }
+                    self.connection = connection
+                    log.info("PC sound goes on")
                 }
-            })
+            }
             isFault = false
         } catch {
             if !Task.isCancelled {
@@ -164,6 +180,18 @@ public final class PcSoundService {
             }
         }
         perform(session.ended(id, isFault: isFault))
+    }
+
+    private func read(_ connection: TLSControlConnection, into sink: SoundSink) async throws {
+        let wifi = wifi
+        try await PcMediaStream.read(connection, heard: { [weak self] in
+            await wifi.noteActivity()
+            await self?.heardSound()
+        }, take: { packet in
+            if packet.track != .video, !packet.codecConfig {
+                sink.push(packet.data)
+            }
+        })
     }
 
     /// Sound arrived: the wait for silence starts again.

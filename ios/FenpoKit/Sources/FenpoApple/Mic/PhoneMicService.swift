@@ -80,6 +80,7 @@ public final class PhoneMicService {
     private var sender: MediaSender?
     private var opening: Task<Void, Never>?
     private var sending: Task<Void, Never>?
+    private var window = ReopenWindow()
     private var tapTimer: Task<Void, Never>?
     private var restarting: Task<Void, Never>?
     private var observers: [any NSObjectProtocol] = []
@@ -142,6 +143,13 @@ public final class PhoneMicService {
     /// The connection to the PC closed.
     func disconnected() {
         perform(session.disconnected())
+    }
+
+    /// The session goes on over another connection: the sound follows it.
+    func sessionWentOn() async {
+        if let sender, await wifi.leaves(behind: sender.connection) {
+            sender.giveUp("the session goes another way")
+        }
     }
 
     /// Fenpo came to the front.
@@ -221,29 +229,9 @@ public final class PhoneMicService {
     }
 
     private func open(_ id: String) async {
+        window = ReopenWindow()
         do {
-            var open = Fenpo_V1_MediaStreamOpen()
-            open.streamID = id
-            open.kind = .phoneMic
-            open.audio = .pcmS16Le
-            open.audioSampleRate = UInt32(SoundBuffer.sampleRate)
-            open.audioChannels = 1
-            let connection = try await PcMediaStream.open(open, over: wifi)
-            guard session.streamID == id, !Task.isCancelled else {
-                await connection.cancel()
-                return
-            }
-            let sender = MediaSender(connection: connection, log: log) { [weak self] reason in
-                Task { @MainActor [weak self] in
-                    guard let self else {
-                        return
-                    }
-                    perform(session.broke(id, reason: reason))
-                }
-            }
-            self.sender = sender
-            sender.start()
-            startSending(to: sender)
+            try await connect(id)
             perform(session.opened(id))
         } catch {
             guard !Task.isCancelled else {
@@ -252,6 +240,66 @@ public final class PhoneMicService {
             log.error("No connection for the microphone: \(String(describing: error))")
             perform(session.broke(id, reason: "The media connection did not open"))
         }
+    }
+
+    /// The media connection broke. While the session goes on the microphone keeps listening and another one is
+    /// opened for the same stream; what it hears meanwhile is not sent.
+    private func connectionLost(_ id: String, reason: String) {
+        guard session.isListening, session.streamID == id else {
+            return
+        }
+        sending?.cancel()
+        sending = nil
+        sender = nil
+        window.broke(at: .now)
+        opening = Task { [weak self] in
+            while let pause = self?.pauseBeforeReopening(id) {
+                try? await Task.sleep(for: pause)
+                guard !Task.isCancelled else {
+                    return
+                }
+                do {
+                    try await self?.connect(id)
+                    self?.window.opened(at: .now)
+                    self?.log.info("The microphone goes on")
+                    return
+                } catch {
+                    self?.log.info("The microphone has no connection yet: \(String(describing: error))")
+                }
+            }
+            guard let self, !Task.isCancelled else {
+                return
+            }
+            perform(session.broke(id, reason: reason))
+        }
+    }
+
+    /// The wait before the next try; `nil` when it is too late or the PC does not wait.
+    private func pauseBeforeReopening(_ id: String) -> Duration? {
+        wifi.goesOn && session.streamID == id ? window.next(at: .now) : nil
+    }
+
+    /// Opens the media connection of a stream and sends what the microphone hears from now on.
+    private func connect(_ id: String) async throws {
+        var open = Fenpo_V1_MediaStreamOpen()
+        open.streamID = id
+        open.kind = .phoneMic
+        open.audio = .pcmS16Le
+        open.audioSampleRate = UInt32(SoundBuffer.sampleRate)
+        open.audioChannels = 1
+        let connection = try await PcMediaStream.open(open, over: wifi)
+        guard session.streamID == id, !Task.isCancelled else {
+            await connection.cancel()
+            throw CancellationError()
+        }
+        let sender = MediaSender(connection: connection, log: log) { [weak self] reason in
+            Task { @MainActor [weak self] in
+                self?.connectionLost(id, reason: reason)
+            }
+        }
+        self.sender = sender
+        sender.start()
+        startSending(to: sender)
     }
 
     /// Takes what the microphone heard and sends it; without a microphone, as during a call, nothing goes out.

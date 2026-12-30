@@ -46,10 +46,15 @@ public struct ChannelLiveness: Sendable {
     /// Unanswered Pings in a row that end the connection.
     public static let allowedMisses = 2
 
+    /// Time for the answer when the network changed under a session that can go on: closing the connection
+    /// costs nothing then, and until it is closed nothing goes over Bluetooth.
+    public static let urgentLimit: Duration = .seconds(2)
+
     private var lastHeard: ContinuousClock.Instant
     private var pingSent: ContinuousClock.Instant?
     private var misses = 0
     private var isProbing = false
+    private var isUrgent = false
 
     /// Starts watching a connection that just came up.
     /// - Parameter now: Current time.
@@ -64,6 +69,16 @@ public struct ChannelLiveness: Sendable {
         pingSent = nil
         misses = 0
         isProbing = false
+        isUrgent = false
+    }
+
+    /// Something moved on another connection to the PC. After a change of the network that proves nothing about
+    /// this one.
+    /// - Parameter now: Current time.
+    public mutating func movedElsewhere(at now: ContinuousClock.Instant) {
+        if !isUrgent {
+            heard(at: now)
+        }
     }
 
     /// The network changed: ask at once instead of waiting for silence.
@@ -71,16 +86,29 @@ public struct ChannelLiveness: Sendable {
         isProbing = true
     }
 
+    /// The network changed and the session can go on over another connection: ask at once, also when an older
+    /// question is open, and close after one short wait.
+    public mutating func probeUrgently() {
+        isProbing = true
+        isUrgent = true
+        pingSent = nil
+    }
+
+    /// Time the PC has to answer the Ping sent last.
+    public var answerTime: Duration {
+        isUrgent ? Self.urgentLimit : Self.answerLimit
+    }
+
     /// Decides the next step. A `ping` is taken as sent.
     /// - Parameter now: Current time.
     public mutating func next(at now: ContinuousClock.Instant) -> Step {
         if let pingSent {
             let waited = pingSent.duration(to: now)
-            guard waited >= Self.answerLimit else {
-                return .wait(Self.answerLimit - waited)
+            guard waited >= answerTime else {
+                return .wait(answerTime - waited)
             }
             misses += 1
-            if misses >= Self.allowedMisses {
+            if isUrgent || misses >= Self.allowedMisses {
                 return .close
             }
         } else if !isProbing {

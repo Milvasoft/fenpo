@@ -117,6 +117,12 @@ Uygulama ile uzantılar App Group (`group.com.fenpo`) ve paylaşılan anahtar zi
 - Oyun kolu veri kanalından gider (`PadSession`, `PadPacer`, `PadLayout`); titreşim PC'den gelir.
 - Yalnız bağlı PC'nin sunduğu özellikler görünür (`OfferedFeatures`); PC oturum içinde yeniden `Hello` gönderince liste yenilenir.
 
+### Süren oturum
+
+- `WiFiChannel` bir oturumdur, bağlantısı değişebilir: `ResumableSession` (`FenpoCore`) kimlikleri sayar, gideni saklar, geleni bir kez alır; `ChannelLiveness` eski bağlantının yaşayıp yaşamadığına bakar. Ağ değişince ya da bağlantı kopunca `DataChannelClient` bütün adresleri aynı anda dener ve ilk açılanda `Hello` der.
+- Bağlantı yokken durum `connected` kalır (en çok 12 saniye); `FenpoServices` bu sürede Bonjour'u açar ve sığan mesajları BLE'den yollar. PC oturumu hatırlamıyorsa kanal bir kez kapanıp açılmış sayılır ve servisler baştan başlar.
+- Medya bağlantıları aynı `stream_id` ile yeniden açılır (`ReopenWindow`): kamera ve mikrofon durmaz, okuyanlar son resmi ve ses oturumunu tutar. Oturum başka yola geçtiyse eskisi beklenmeden bırakılır. Aktarımlar kendi süren aktarım yolunu kullanır (`FileTransferService`).
+
 ### Birden fazla PC
 
 - `PairedPCStore` eşlenen PC'lerin listesini App Group'ta tutar (`PairedPCList`, `FenpoCore`); ilk sıradaki etkin olandır ve `load()` onu verir. Uygulama, uzantılar, widget'lar ve intent'ler yalnız bunu okur, bu yüzden hepsi aynı PC'ye gider. Bluetooth anahtarı ve sayaçları anahtar zincirinde PC'nin kimliğiyle durur.

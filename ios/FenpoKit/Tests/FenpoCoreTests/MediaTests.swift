@@ -70,6 +70,20 @@ struct MediaPacketQueueTests {
         #expect(out == ["k", "p3", "p4"])
         #expect(queue.droppedVideoFrames == 2)
     }
+
+    @Test
+    func aConnectionThatTakesOverStartsWithAKeyFrame() {
+        var queue = Queue(startsWithKeyFrame: true)
+        for entry in [video("p1"), audio("a1"), video("c", key: true, config: true), video("p2"), video("k", key: true), video("p3")] {
+            queue.push(entry)
+        }
+        var out: [String] = []
+        while let next = queue.pop() {
+            out.append(next)
+        }
+        #expect(out == ["a1", "c", "k", "p3"])
+        #expect(queue.droppedVideoFrames == 2)
+    }
 }
 
 struct FrameCropTests {

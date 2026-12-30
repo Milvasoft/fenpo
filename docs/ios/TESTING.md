@@ -401,6 +401,11 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G108 | Oyun kolu, mikrofon ve ikinci ekranı koyu ve açık temada, iPhone dili English iken, en büyük yazıyla ve Hareketi Azalt açıkken gezin; iPad’de de açın | Metinler sığar ve çevrilidir; Hareketi Azalt’ta bir şey kaymaz. iPad’de Fenpo iPhone uygulaması olarak açılır, ikinci ekran o pencere kadardır |
 | G109 | Fenpo Ayarlar › **Depolamayı PC’de göster**’i açın, PC’de Genel bakış’a bakın; sonra kapatın. Bir de Tailscale ile evin dışından bağlıyken açın | Aynı ağda dolu alan görünür ve iPhone Ayarları’ndaki sayıya yakındır; kapatınca PC’den kalkar; Tailscale’de hiç gitmez |
 | G110 | iPhone Ayarlar › Fenpo › Dil’den sırayla Deutsch, Español, Français, Italiano, Português, Русский seçin | Uygulama, widget, Paylaş menüsü, Kestirmeler ve izin pencereleri o dilde; taşan yazı yok |
+| G111 | PC’nin sesi çalarken ve PC’nin ekranı açıkken iPhone’u aynı evdeki başka bir Wi‑Fi’a (ör. 2,4 ve 5 GHz ayrı adlı) geçirin; bir de PC’de Ethernet’ten Wi‑Fi’a geçin | Hiçbiri kapanmaz: ses en çok birkaç saniye susar, ekranda son resim durur ve sürer; ana ekranda “bağlı değil” görünmez. Kayıtta `The session goes on over …`. Aranın süresini yazın |
+| G112 | G111’i kamera web kamerası olarak çalışırken, mikrofon açıkken ve 500 MB’lık bir aktarım sırasında yapın | Kamera ve mikrofon durmaz, PC’deki görüntü sürer; aktarım üç-dört saniye içinde kaldığı yerden devam eder |
+| G113 | Yönlendiricinin Wi‑Fi’ını 5 saniye, sonra bir kez de 30 saniye kapatın; kapalıyken bir bağlantı gönderin ve dokunmatik yüzeye dokunun | 5 saniyede hiçbir şey kapanmaz; bağlantı Bluetooth’tan ya da dönünce bir kez açılır, eski tıklamalar sonradan gelmez. 30 saniyede bugünkü gibi kopar ve yeniden bağlanır |
+| G114 | Bağlıyken Fenpo’yu arkaya atın; bir de Ayarlar’dan **Bağlantıyı kes** ve başka PC’ye geçin | PC iPhone’un Wi‑Fi’dan ayrıldığını hemen görür, 12 saniye beklemez |
+| G115 | Fenpo Windows’ta bağlıyken PC’de Fenpo’yu kapatıp açın; bir de `CAPABILITY_SESSION_RESUME` bilmeyen eski sürümle deneyin | Oturum baştan başlar, her şey yeniden açılabilir; eski sürümle her şey bugünkü gibidir |
 
 ## Pano, Fenpo'yu açmadan
 

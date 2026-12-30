@@ -23,6 +23,30 @@ enum PcMediaStream {
         return connection
     }
 
+    /// Opens one again that broke while the session goes on, for the same stream (protocol/README.md, "A
+    /// session that goes on").
+    /// - Parameters:
+    ///   - message: What it was opened with.
+    ///   - wifi: The control connection to the same PC.
+    ///   - window: How long it may take; the caller keeps it for the stream.
+    ///   - fault: What broke it.
+    /// - Throws: `fault` when it cannot be opened again.
+    @MainActor
+    static func reopen(_ message: Fenpo_V1_MediaStreamOpen, over wifi: WiFiChannel, within window: inout ReopenWindow, after fault: any Error) async throws -> TLSControlConnection {
+        window.broke(at: .now)
+        while wifi.goesOn, let pause = window.next(at: .now) {
+            try await Task.sleep(for: pause)
+            do {
+                let connection = try await open(message, over: wifi)
+                window.opened(at: .now)
+                return connection
+            } catch {
+                try Task.checkCancellation()
+            }
+        }
+        throw fault
+    }
+
     /// Reads packets, off the main thread, until the PC closes the connection.
     /// - Parameters:
     ///   - connection: The open connection.

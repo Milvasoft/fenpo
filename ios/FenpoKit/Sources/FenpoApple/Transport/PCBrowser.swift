@@ -12,6 +12,7 @@ public final class PCBrowser {
     public enum Use: Sendable {
         case scanner
         case reconnect
+        case session
     }
 
     /// The PCs that are visible now.

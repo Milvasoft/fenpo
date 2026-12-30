@@ -65,6 +65,8 @@ public final class FileTransferService {
     private static let reportEvery: UInt64 = 1024 * 1024
     /// How long the PC may take to say that it has everything.
     private static let verdictLimit: Duration = .seconds(120)
+    /// How long nothing may move after the session went on over another connection.
+    private static let standstillLimit: Duration = .seconds(3)
     /// Longer than any transfer; what limits it is `ResumeWindow`.
     private static let noLimit: Duration = .seconds(86_400)
 
@@ -213,6 +215,26 @@ public final class FileTransferService {
         for wish in holds.untold {
             Task {
                 await tellPaused(wish.id, wish.isPaused)
+            }
+        }
+    }
+
+    /// The session goes on over another connection. A data connection may still stand on the way that is gone,
+    /// and notice that only much later: one on which nothing moves is closed, and the transfer goes on.
+    func sessionWentOn() {
+        let standing = active.compactMap { id, transfer in
+            (outgoing[id]?.movingStream ?? incoming[id]?.movingStream).map { (id: id, stream: $0, bytes: transfer.bytesDone) }
+        }
+        guard !standing.isEmpty else {
+            return
+        }
+        Task {
+            try? await Task.sleep(for: Self.standstillLimit)
+            for (id, stream, bytes) in standing where active[id]?.bytesDone == bytes {
+                if (outgoing[id]?.movingStream ?? incoming[id]?.movingStream) === stream {
+                    log.info("A transfer stands still since the network changed; opening another connection")
+                    await stream.cancel()
+                }
             }
         }
     }
@@ -389,7 +411,9 @@ public final class FileTransferService {
     /// Connects to the PC again, for as long as the transfer may wait. Returns early when it is paused.
     private func reconnect(for job: Outgoing) async throws {
         while true {
-            await job.pause(for: job.schedule.next())
+            let pause = job.schedule.next()
+            // The session goes on: there is nothing to wait for before the first try.
+            await job.pause(for: wifi.goesOn && pause == ReconnectSchedule.waits[0] ? .zero : pause)
             try Task.checkCancellation()
             guard !cancelled.contains(job.offer.transferID) else {
                 throw FenpoActionError.cancelled
@@ -528,6 +552,10 @@ public final class FileTransferService {
 
     private func write(_ job: Outgoing, from start: (fileIndex: Int, inFile: UInt64), offset: UInt64, to stream: TLSControlConnection) async throws {
         let id = job.offer.transferID
+        job.movingStream = stream
+        defer {
+            job.movingStream = nil
+        }
         try await stream.sendRaw(Data(try TransferPlan.headerFrame(transferID: id, offset: offset)))
         var written = offset
         active[id]?.bytesDone = written
@@ -742,7 +770,7 @@ public final class FileTransferService {
                 try await report(id, bytes: offer.totalBytes, state: .completed)
                 active[id] = nil
             } else {
-                try await read(files, partial: partial, from: stream)
+                try await read(files, partial: partial, from: stream, of: job)
                 try await check(files, in: partial)
                 let names = try place(files, of: partial, at: destination)
                 partials.finish(id)
@@ -787,8 +815,12 @@ public final class FileTransferService {
     }
 
     /// Writes the stream into the partial files until every byte is there.
-    private func read(_ files: [Fenpo_V1_FileInfo], partial: PartialTransfer, from stream: TLSControlConnection) async throws {
+    private func read(_ files: [Fenpo_V1_FileInfo], partial: PartialTransfer, from stream: TLSControlConnection, of job: Incoming) async throws {
         let id = partial.id
+        job.movingStream = stream
+        defer {
+            job.movingStream = nil
+        }
         var handles: [FileHandle] = []
         defer {
             for handle in handles {
@@ -1008,6 +1040,9 @@ private final class Outgoing {
     /// What the current attempt waits for and writes to.
     var wait: Task<Fenpo_V1_Envelope, any Error>?
     var stream: TLSControlConnection?
+
+    /// The same while bytes should be moving on it.
+    var movingStream: TLSControlConnection?
     private var pausing: Task<Void, Never>?
 
     private(set) var bytesDone: UInt64 = 0
@@ -1073,6 +1108,9 @@ private final class Outgoing {
 private final class Incoming {
     var task: Task<Void, Never>?
     var stream: TLSControlConnection?
+
+    /// The same while bytes should be moving on it.
+    var movingStream: TLSControlConnection?
 
     /// The PC offered the transfer again: that offer goes on, this one leaves no trace.
     var isReplaced = false

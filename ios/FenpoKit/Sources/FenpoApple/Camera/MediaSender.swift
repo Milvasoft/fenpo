@@ -14,8 +14,9 @@ final class MediaSender: Sendable {
         var bytes = 0
     }
 
-    private let connection: TLSControlConnection
-    private let queue = Mutex(MediaPacketQueue<Data>())
+    /// Where the packets go.
+    let connection: TLSControlConnection
+    private let queue = Mutex(MediaPacketQueue<Data>(startsWithKeyFrame: true))
     private let wake: AsyncStream<Void>.Continuation
     private let signals: AsyncStream<Void>
     private let tasks = Mutex<[Task<Void, Never>]>([])
@@ -145,6 +146,12 @@ final class MediaSender: Sendable {
         let stats = written
         log.info("Media connection closed by the iPhone after \(stats.packets) packets, \(stats.bytes) bytes, \(self.droppedVideoFrames) frames dropped")
         shutDown()
+    }
+
+    /// Gives the connection up as if it had broken: `onClosed` is called.
+    /// - Parameter reason: For the log.
+    func giveUp(_ reason: String) {
+        fail(reason)
     }
 
     private func fail(_ reason: String) {

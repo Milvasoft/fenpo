@@ -100,6 +100,7 @@ public enum Handshake {
         .pad,
         .phoneMic,
         .extraScreen,
+        .sessionResume,
     ]
 
     /// Builds this device's `Hello`.
@@ -126,7 +127,8 @@ public enum Handshake {
         hello.platform = .ios
         hello.appVersion = appVersion
         hello.protocolVersions = supportedVersions
-        hello.capabilities = capabilities
+        // Only the app's session goes on; an extension's is over with its one job.
+        hello.capabilities = role == .app ? capabilities : capabilities.filter { $0 != .sessionResume }
         hello.osVersion = osVersion
         hello.model = model
         hello.sessionRole = role

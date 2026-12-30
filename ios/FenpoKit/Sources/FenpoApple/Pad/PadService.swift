@@ -121,6 +121,14 @@ public final class PadService {
         perform(session.connected())
     }
 
+    /// The session goes on over another connection: what was let go of meanwhile is not sent again, so the PC
+    /// hears how it stands now.
+    func sessionWentOn() {
+        if session.isOpen {
+            send(.padState(fingers.joined(with: held).message))
+        }
+    }
+
     /// The connection to the PC closed.
     func disconnected() {
         session.disconnected()
