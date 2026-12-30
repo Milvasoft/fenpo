@@ -21,6 +21,7 @@ Single source of truth for every message exchanged between Fenpo apps. Windows (
 | `fenpo/v1/pc_screen.proto` | The PC's screen on the phone |
 | `fenpo/v1/sound.proto` | The PC's sound on the phone, the phone's on the PC, and the phone as a microphone |
 | `fenpo/v1/pad.proto` | The phone as a game controller |
+| `fenpo/v1/pc_link.proto` | Two PCs: pairing, one mouse and keyboard |
 | `fenpo/v1/phone_input.proto` | The PC's mouse and keyboard on the phone (Android) |
 | `fenpo/v1/note.proto` | Notes to yourself, kept on both devices |
 | `fenpo/v1/notification.proto` | Notification mirroring from Android phones |
@@ -52,6 +53,31 @@ Include path is this `protocol/` folder, so imports are written as `fenpo/v1/<fi
 - Every session answers `Ping` with a `Pong` carrying the same nonce, extensions too. The PC pings an open session every 15 seconds and waits 10 seconds for the answer; after two misses in a row it closes the session. Any message from the phone counts as an answer, and so do bytes the phone moves on its file and media connections. When a phone opens another session, the PC pings its other ones at once and closes those that stay silent for 4 seconds.
 - An app that is suspended cannot answer. Its session is closed, and it connects again when it runs.
 - The PC sends its own messages to the app's session when there is one, and its answers on the session the request came on.
+
+### A session that goes on
+
+`CAPABILITY_SESSION_RESUME`, both sides, for the app's Wi‑Fi session (also through a VPN, a cable or the hotspot). The
+connection under a session may break or be replaced by a better one; the session, its features and its messages go on.
+
+- The phone makes a random `Hello.session_id` for a new session, with `received` 0. The PC answers with its `Hello`,
+  `resumed` false. Message ids of a session count on over all its connections.
+- `received` is the highest id a side has received in the session, `Hello` not counted. A side ignores a message whose id is
+  not higher than that. `Ping` and `Pong` carry it too.
+- Each side keeps a copy of what it sent until the other confirmed it, except `Hello`, `Ping`, `Pong` and what is only true at
+  the moment: pointer moves and points, the laser, `PadState`, `PadRumble`, `PcLoad`. It keeps at most 512 messages or 8 MB
+  and forgets the oldest over that.
+- To go on, the phone opens a connection, also while the old one is still open, and sends `Hello` with the same `session_id`
+  and its `received`. From then on it takes nothing from the old connection. The PC closes the old one and answers `Hello`
+  with `resumed` true and its own `received`. After the two `Hello`s each side sends again, in order and with their ids, the
+  kept messages after the other's `received`, then whatever is new. A message older than 15 seconds is not sent again.
+- `resumed` false means the PC does not know the session or had to forget a message the phone lacks. Both then start over
+  under the same id: `received` is 0, nothing is sent again, and features start as with any new session.
+- After a connection broke, each side waits 12 seconds before it treats the other as gone. The phone tries every way it has
+  at once. What can go over Bluetooth goes there meanwhile, everything else waits in the kept messages.
+- `SessionEnd` says that the sender leaves on purpose (its user disconnected, iOS is about to suspend it). Nobody waits then.
+- Media connections (camera, screen, sound, microphone) that broke are opened again with the same `stream_id` within those
+  12 seconds. The receiver keeps the stream open for it. The writer starts with `codec_config` and a key frame; what was
+  missed meanwhile is not sent. File connections go on as in "Resuming": the sender offers again right away.
 
 ## Fenpo BLE channel
 
@@ -186,6 +212,11 @@ Only Android phones send their notifications over the Fenpo channel (`CAPABILITY
 - Android opens the camera only after a tap on the phone: the phone answers `CameraStatus` `WAITING_FOR_TAP` and shows a "Start camera" notification, then reports `STARTING` with `stream_id`, opens the media connection and reports `STREAMING`.
 - The camera's microphone needs a virtual microphone on the PC, which Windows offers only through an audio driver; until the PC has one it does not ask for audio in `accepted`.
 - `CameraSettingsChange` goes both ways for facing, zoom, microphone and center stage; the phone confirms what it applied with `CameraStatus`. Either side may send `CameraStop`; the phone then reports `STOPPED` and closes the media connection.
+
+- `CameraSettings.picture_height` 2160 asks for a 4K picture, in `CameraStart` or while the camera runs; then the phone starts
+  its encoder again on the same connection, sends `codec_config` and a key frame, and says the new size in `CameraStatus`. It
+  streams 1080 when the camera, the encoder or the heat does not allow more, and says that too. 4K H.264 (level 5.1) aims at
+  25 Mbps with a 10 Mbps floor. `CameraStatus.max_picture_height` tells the PC whether to offer it.
 
 ## A photo or a document for the PC
 
@@ -408,3 +439,39 @@ Only Android phones send their notifications over the Fenpo channel (`CAPABILITY
 - Never reuse or renumber a field. Remove with `reserved`.
 - New features get a `Capability` value and stay inside their `Envelope` field range.
 - A protocol change is its own commit (`protocol: ...`) and updates `docs/ARCHITECTURE.md` in the same commit.
+
+## Going on with a page
+
+- `CAPABILITY_OPEN_ITEM` is offered by a side that can say what page its user has open: the PC while its user allows it, an
+  Android phone while Fenpo's accessibility service is on and its user allows it. An iPhone only asks, and shares from Safari.
+- `OpenItemRequest` is sent when the user looks for it: they open the place in Fenpo where it is offered, or press its button.
+  It is never repeated by itself. `OpenItem` goes back with `reply_to`, on the same channel.
+- Only the browser window used last is told, and only its address and title. A private window gives `PRIVATE`. Neither side
+  keeps the address, writes it to its log or sends it anywhere else.
+- For a video the answering side puts the time into the address where the site has a way for it (`t` on YouTube and Vimeo).
+
+## A thrown photo
+
+- `CAPABILITY_THROW` is the PC's. The phone sends the photo as any other file, with `TransferOffer.thrown`. The PC shows the
+  preview flying in at the place, angle and speed it left the phone, and the photo in the same place once it is there. To a
+  PC without the capability it is an ordinary transfer.
+
+## Two PCs
+
+- `CAPABILITY_PC_LINK`. Each PC is a server for the other as it is for a phone, on the same port with the same mutual TLS 1.3.
+  Paired PCs are kept apart from phones: a phone's certificate opens nothing here, and a PC's opens no phone feature.
+- Pairing: a PC finds others with DNS-SD or by address, connects and sends `PcPairStart`. After `PcPairNonce` and
+  `PcPairReveal` both show six digits: the first 8 bytes, big-endian, of SHA-256 over `fenpo-pc-pair-v1`, the asking PC's
+  certificate hash, the other's, the asking PC's nonce and the other's, modulo 1 000 000. Both users compare and accept within
+  60 seconds. A reveal that does not match its commitment ends it. One attempt at a time, and nothing is kept unless both
+  accepted.
+- Both paired PCs try to connect. When two connections meet, the one opened by the PC with the lower `device_id` stays.
+  After `Hello` each sends `PeerPermissions`. The receiver enforces them; the sender uses them only to show what works.
+- One mouse and keyboard: the PC whose mouse it is keeps the pointer at the side, sends `PeerInputStart` and, once `active`
+  came, `PeerInput`, moves summed to at most 125 a second. The other PC moves its pointer and presses keys by scan code.
+  When the pointer goes out at a side it answers `active` false with `left_over`; the first PC takes it back or hands it to
+  the PC that stands next in the row. Everything held is let go when it ends for any reason. Ctrl+Alt+Esc brings it home at once.
+- Clipboard: `ClipboardItem` when the clipboard changed, text, links and images up to 1 MB. Not while `sensitive`.
+- One PC's screen in a window of the other: `PcScreenStart`, `PcScreenStatus`, then the PC that watches opens the media
+  connection. Up to 3840 px on the long side and 60 frames a second. Input comes as `PeerInputStart` without `edge` and
+  `PeerInput` with `point`. The watched PC shows who watches for as long as it lasts, and `LOCKED` ends it.

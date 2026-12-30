@@ -25,6 +25,7 @@ import "fenpo/v1/sound.proto";
 import "fenpo/v1/pc_screen.proto";
 import "fenpo/v1/phone_input.proto";
 import "fenpo/v1/note.proto";
+import "fenpo/v1/pc_link.proto";
 
 option csharp_namespace = "Fenpo.Protocol.V1";
 option java_package = "com.fenpo.protocol.v1";
@@ -48,11 +49,14 @@ message Envelope {
     PairingRequest pairing_request = 14;
     PairingResult pairing_result = 15;
     WifiWanted wifi_wanted = 16;
+    SessionEnd session_end = 17;
 
     // 20-29: content
     ClipboardItem clipboard = 20;
     ClipboardRequest clipboard_request = 21;
     OpenUrl open_url = 22;
+    OpenItemRequest open_item_request = 23;
+    OpenItem open_item = 24;
 
     // 30-39: file transfer
     TransferOffer transfer_offer = 30;
@@ -170,6 +174,17 @@ message Envelope {
     PhoneMicRequest phone_mic_request = 140;
     PhoneMicStatus phone_mic_status = 141;
     PhoneMicPlace phone_mic_place = 142;
+
+    // 160-169: two PCs (pc_link.proto)
+    PcPairStart pc_pair_start = 160;
+    PcPairNonce pc_pair_nonce = 161;
+    PcPairReveal pc_pair_reveal = 162;
+    PcPairAnswer pc_pair_answer = 163;
+    PeerInputStart peer_input_start = 164;
+    PeerInputStop peer_input_stop = 165;
+    PeerInputState peer_input_state = 166;
+    PeerInput peer_input = 167;
+    PeerPermissions peer_permissions = 168;
   }
 
   // 69 camera additions, 78-79 folder additions, 87-89 screen additions, 99 notification additions,

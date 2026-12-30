@@ -23,6 +23,15 @@ message TransferOffer {
   bool can_resume = 5;                   // The sender offers the same transfer again after an interruption, so the receiver
                                          // keeps what it has (protocol/README.md, Resuming).
   TransferPurpose purpose = 6;
+  PhotoThrow thrown = 7;                 // Phone → PC only with CAPABILITY_THROW: the user flicked these photos off the screen.
+}
+
+// How the photo left the phone's screen, so the PC can show it arriving the same way.
+message PhotoThrow {
+  float x = 1;                           // Where it left the top edge, 0..1 from the left.
+  float angle = 2;                       // Direction in degrees from straight up, positive to the right, -80..80.
+  float speed = 3;                       // Screen heights per second, 0.5..8.
+  bytes preview_jpeg = 4;                // At most 60 KB, the first photo, upright.
 }
 
 enum TransferPurpose {

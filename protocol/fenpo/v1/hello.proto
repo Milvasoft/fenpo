@@ -20,6 +20,11 @@ message Hello {
   string os_version = 7;                 // e.g. "iOS 27.0.1", "Windows 11 26300".
   string model = 8;                      // Hardware model identifier, e.g. "iPhone14,5".
   SessionRole session_role = 9;          // Which part of the phone's app opened this session. Missing means APP.
+
+  // CAPABILITY_SESSION_RESUME (protocol/README.md, "A session that goes on"). Only on Wi-Fi and only in the app's session.
+  string session_id = 10;                // Phone: random, made for a new session, the same again to go on with it.
+  uint64 received = 11;                  // Highest id received in that session so far, 0 for a new one.
+  bool resumed = 12;                     // PC: it goes on with that session. False: whatever was before is lost.
 }
 
 // A phone may hold several sessions with the same device_id at once: its app's own and short ones from its extensions.
@@ -36,15 +41,21 @@ enum SessionRole {
 // an extension's too: after two unanswered pings the other side closes it (protocol/README.md, Sessions).
 message Ping {
   uint64 nonce = 1;
+  uint64 received = 2;                   // As in Hello: the sender need not keep messages up to this id any longer.
 }
 
 message Pong {
   uint64 nonce = 1;
+  uint64 received = 2;                   // As in Ping.
 }
 
 // PC → phone, on the BLE channel while the phone has no control connection over Wi‑Fi: the PC has something that
 // needs Wi‑Fi (a file, a large clipboard item, photos, folders). The phone opens its control connection now, also
 // from the background, and keeps it while the work lasts. Not answered; the PC waits for the phone's Wi‑Fi Hello.
+// Ends a session on purpose (CAPABILITY_SESSION_RESUME): the other side does not wait for it to go on.
+message SessionEnd {
+}
+
 message WifiWanted {
   string reason = 1;                     // Developer facing, English, e.g. "file transfer". Never shown to users.
 }
