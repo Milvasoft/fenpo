@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -87,6 +88,7 @@ class PcScreenActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        viewModel.onDisplay(ContextCompat.getDisplayOrDefault(this).refreshRate)
         viewModel.show()
     }
 

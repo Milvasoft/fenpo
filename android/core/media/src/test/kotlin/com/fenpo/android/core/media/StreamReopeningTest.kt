@@ -3,11 +3,15 @@ package com.fenpo.android.core.media
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fenpo.android.core.connection.WifiLine
 import com.fenpo.android.core.transport.MediaFraming
+import com.fenpo.android.core.transport.media.DatagramSeal
 import com.fenpo.android.core.transport.testing.TestTls
 import com.fenpo.android.core.transport.testing.TestTlsServer
 import com.fenpo.android.core.transport.tls.TlsConnector
 import com.fenpo.android.core.transport.tls.sha256
+import com.fenpo.protocol.v1.DatagramPiece
+import com.fenpo.protocol.v1.MediaDatagram
 import com.fenpo.protocol.v1.MediaStreamOpen
+import com.fenpo.protocol.v1.StreamKind
 import com.fenpo.protocol.v1.StreamPacket
 import com.fenpo.protocol.v1.StreamTrack
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +24,9 @@ import kotlinx.coroutines.withTimeout
 import okio.ByteString.Companion.encodeUtf8
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.InetAddress
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -142,6 +149,45 @@ class StreamReopeningTest {
                     }
                     assertEquals("stream", opened.receive())
                     assertEquals("stream", opened.receive())
+                }
+        }
+
+    @Test
+    fun picturesOfThePcsScreenComeAsDatagramsToo() =
+        runBlocking(Dispatchers.Default) {
+            val answered = Channel<Boolean>(Channel.UNLIMITED)
+            TestTls
+                .startDataServer(pc) { data ->
+                    val offer = MediaFraming.readOpen(data.source)!!.datagrams!!
+                    val seal = DatagramSeal(offer.key.toByteArray(), DatagramSeal.Side.PC)
+                    DatagramSocket().use { socket ->
+                        val piece =
+                            DatagramPiece(
+                                picture = 1,
+                                count = 1,
+                                pts_us = 5,
+                                key_frame = true,
+                                data_ = "picture".encodeUtf8(),
+                            )
+                        val sealed = seal.seal(MediaDatagram(body = MediaDatagram.Body.Piece(piece)))
+                        socket.send(DatagramPacket(sealed, sealed.size, InetAddress.getLoopbackAddress(), offer.port))
+                        val answer = DatagramPacket(ByteArray(2048), 2048)
+                        socket.soTimeout = 5000
+                        socket.receive(answer)
+                        answered.send(seal.open(answer.data, answer.length)?.message?.body is MediaDatagram.Body.Report)
+                    }
+                    MediaFraming.writePacket(data.sink, video("late", key = true).copy(pts_us = 4))
+                    MediaFraming.writePacket(data.sink, video("next").copy(pts_us = 6))
+                    data.sink.flush()
+                }.use { server ->
+                    val got = Channel<String>(Channel.UNLIMITED)
+                    val receiver = MediaStreamReceiver(Way(server), open.copy(kind = StreamKind.STREAM_KIND_PC_SCREEN))
+                    val ran = async { receiver.run { got.trySend(it.data_.utf8()) } }
+                    withTimeout(20.seconds) {
+                        assertEquals(listOf("picture", "next"), List(2) { got.receive() })
+                        assertTrue(answered.receive())
+                        assertTrue(ran.await())
+                    }
                 }
         }
 

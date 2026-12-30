@@ -2,8 +2,10 @@ package com.fenpo.android.feature.remote
 
 import com.fenpo.android.feature.remote.pcscreen.MonitorChoice
 import com.fenpo.android.feature.remote.pcscreen.PcScreenPhase
+import com.fenpo.android.feature.remote.pcscreen.PcScreenViewModel.Companion.fpsFor
 import com.fenpo.android.feature.remote.pcscreen.PcScreenViewModel.Companion.monitorsOf
 import com.fenpo.android.feature.remote.pcscreen.PcScreenViewModel.Companion.phaseOf
+import com.fenpo.android.feature.remote.pcscreen.PcScreenViewModel.Companion.startOf
 import com.fenpo.android.feature.remote.pcscreen.PcScreenViewModel.Companion.usable
 import com.fenpo.protocol.v1.PcMonitor
 import com.fenpo.protocol.v1.PcScreenState
@@ -28,6 +30,13 @@ class PcScreenStatusTest {
         assertEquals(PcScreenPhase.NO_EXTRA, phaseOf(PcScreenState.PC_SCREEN_STATE_FAILED, extra = true))
         assertEquals(PcScreenPhase.LOCKED, phaseOf(PcScreenState.PC_SCREEN_STATE_LOCKED, extra = true))
         assertEquals(PcScreenPhase.NOT_ALLOWED, phaseOf(PcScreenState.PC_SCREEN_STATE_NOT_ALLOWED, extra = true))
+    }
+
+    @Test
+    fun asksForAsManyPicturesAsTheDisplayShows() {
+        assertEquals(listOf(60, 60, 90, 120, 120), listOf(0f, 59.94f, 90f, 120.0001f, 144f).map(::fpsFor))
+        assertEquals(90, startOf(1920, 1920, fps = 90).max?.fps)
+        assertEquals(0, startOf(1920, 1920).max?.bitrate_kbps)
     }
 
     @Test
