@@ -164,10 +164,10 @@ public sealed class SoundService(PhoneChannel channel, ISettingsStore settings, 
     /// Writes the PC's sound on a connection the phone opened, until either side ends it.
     /// </summary>
     /// <param name="open">First frame.</param>
-    /// <param name="stream">Connection.</param>
+    /// <param name="connection">Connection.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A task that ends with the sound.</returns>
-    public async Task ServeAsync(MediaStreamOpen open, Stream stream, CancellationToken cancellationToken)
+    public async Task ServeAsync(MediaStreamOpen open, MediaConnection connection, CancellationToken cancellationToken)
     {
         CancellationTokenSource stop;
 
@@ -197,11 +197,11 @@ public sealed class SoundService(PhoneChannel channel, ISettingsStore settings, 
             Changed?.Invoke(this, EventArgs.Empty);
 
             // The phone writes nothing here; the end of its side is the only way to notice that it is gone while the PC is quiet.
-            var gone = StreamEnd.WaitAsync(stream, stop);
+            var gone = EndWithAsync(connection, stop);
 
             await foreach (var packet in waiting.Reader.ReadAllAsync(stop.Token))
             {
-                await EnvelopeFraming.WriteFrameAsync(stream, new StreamPacket { Track = StreamTrack.Audio, PtsUs = packet.TimeUs, Data = UnsafeByteOperations.UnsafeWrap(packet.Data) }, stop.Token);
+                await connection.WriteAsync(new StreamPacket { Track = StreamTrack.Audio, PtsUs = packet.TimeUs, Data = UnsafeByteOperations.UnsafeWrap(packet.Data) }, stop.Token);
             }
 
             await gone;
@@ -246,6 +246,12 @@ public sealed class SoundService(PhoneChannel channel, ISettingsStore settings, 
     /// </summary>
     /// <param name="streamId">Its id.</param>
     public void PhoneSoundEnded(string streamId) => EndOf(streamId);
+
+    private static async Task EndWithAsync(MediaConnection connection, CancellationTokenSource stop)
+    {
+        await connection.WatchAsync(stop.Token);
+        await stop.CancelAsync();
+    }
 
     private string Begin(SoundDirection direction, string? id)
     {

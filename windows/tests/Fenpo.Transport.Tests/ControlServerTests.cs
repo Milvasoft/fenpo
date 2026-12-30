@@ -433,6 +433,114 @@ public sealed class ControlServerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ASessionGoesOnOverANewConnectionWithoutLosingAMessage()
+    {
+        using var certificate = PhoneCertificate();
+        await PairAsync(certificate);
+        var hellos = 0;
+        var resumed = 0;
+        _server.HelloReceived += (_, _) => Interlocked.Increment(ref hellos);
+        _server.SessionResumed += (_, _) => Interlocked.Increment(ref resumed);
+        var (old, hello) = await OpenResumableAsync(certificate);
+        Assert.False(hello.Resumed);
+        Assert.True(await _server.SendAsync("phone-1", Message("arrived"), TestContext.Current.CancellationToken));
+        var arrived = await ReadAsync(old);
+        await EnvelopeFraming.WriteAsync(old, new Envelope { Version = 1, Id = 9, WifiWanted = new WifiWanted { Reason = "from the phone" } }, TestContext.Current.CancellationToken);
+        Assert.Equal(1ul, (await RequestAsync(old, new Envelope { Id = 10, Ping = new Ping { Nonce = 1 } })).Pong.Nonce);
+        await old.DisposeAsync();
+        await UntilAsync(() => !_server.IsAnswering("phone-1"));
+
+        // Nobody noticed: the phone counts as connected and what is said to it waits.
+        Assert.True(_server.IsConnected("phone-1"));
+        Assert.True(await _server.SendAsync("phone-1", Message("while away"), TestContext.Current.CancellationToken));
+
+        var (current, again) = await OpenResumableAsync(certificate, received: arrived!.Id);
+        await using var phone = current;
+
+        Assert.True(again.Resumed);
+        Assert.Equal(10ul, again.Received);
+        Assert.Equal("while away", (await ReadAsync(phone))?.WifiWanted.Reason);
+        Assert.True(await _server.SendAsync("phone-1", Message("after"), TestContext.Current.CancellationToken));
+        Assert.Equal("after", (await ReadAsync(phone))?.WifiWanted.Reason);
+        Assert.True(_server.IsAnswering("phone-1"));
+        await UntilAsync(() => resumed == 1);
+        Assert.Equal(1, hellos);
+        Assert.DoesNotContain(false, _sessionChanges);
+    }
+
+    [Fact]
+    public async Task ANewConnectionTakesTheSessionOverWhileTheOldOneIsOpen()
+    {
+        using var certificate = PhoneCertificate();
+        await PairAsync(certificate);
+        var (old, _) = await OpenResumableAsync(certificate);
+        await using var before = old;
+
+        var (current, hello) = await OpenResumableAsync(certificate, received: 2);
+        await using var phone = current;
+
+        Assert.True(hello.Resumed);
+        Assert.Null(await ReadAsync(before));
+        Assert.Equal(1ul, (await RequestAsync(phone, new Envelope { Id = 20, Ping = new Ping { Nonce = 1 } })).Pong.Nonce);
+        Assert.True(_server.IsAnswering("phone-1"));
+    }
+
+    [Fact]
+    public async Task APhoneThatDoesNotComeBackIsGoneAfterTheGrace()
+    {
+        using var certificate = PhoneCertificate();
+        await PairAsync(certificate);
+        var (phone, _) = await OpenResumableAsync(certificate);
+        await phone.DisposeAsync();
+        await UntilAsync(() => !_server.IsAnswering("phone-1"));
+
+        Check(after: 11);
+        Assert.True(_server.IsConnected("phone-1"));
+        Check(after: 1);
+
+        await UntilAsync(() => !_server.IsConnected("phone-1"));
+        await UntilAsync(() => _sessionChanges.Contains(false));
+        var (late, hello) = await OpenResumableAsync(certificate, received: 2);
+        await using var again = late;
+        Assert.False(hello.Resumed);
+        Assert.Equal(0ul, hello.Received);
+    }
+
+    [Fact]
+    public async Task APhoneThatSaysGoodbyeIsNotWaitedFor()
+    {
+        using var certificate = PhoneCertificate();
+        await PairAsync(certificate);
+        var (phone, _) = await OpenResumableAsync(certificate);
+        await using var app = phone;
+
+        await EnvelopeFraming.WriteAsync(phone, new Envelope { Version = 1, Id = 2, SessionEnd = new SessionEnd() }, TestContext.Current.CancellationToken);
+
+        await UntilAsync(() => !_server.IsConnected("phone-1"));
+    }
+
+    [Fact]
+    public async Task ASilentResumablePhoneIsWaitedForAndMayComeBack()
+    {
+        using var certificate = PhoneCertificate();
+        await PairAsync(certificate);
+        var (phone, _) = await OpenResumableAsync(certificate);
+        await using var silent = phone;
+
+        Check(after: 15);
+        Check(after: 10);
+        Check(after: 5);
+        Check(after: 10);
+        await UntilAsync(() => !_server.IsAnswering("phone-1"));
+        Assert.True(_server.IsConnected("phone-1"));
+
+        var (current, hello) = await OpenResumableAsync(certificate, received: 2);
+        await using var again = current;
+        Assert.True(hello.Resumed);
+        Assert.DoesNotContain(false, _sessionChanges);
+    }
+
+    [Fact]
     public async Task OneLateAnswerKeepsTheSession()
     {
         using var certificate = PhoneCertificate();
@@ -562,6 +670,17 @@ public sealed class ControlServerTests : IAsyncLifetime
         var hello = await RequestAsync(phone, new Envelope { Id = 1, Hello = new Hello { DeviceId = "phone-1", Platform = DevicePlatform.Ios, SessionRole = role } });
         Assert.Equal(Envelope.BodyOneofCase.Hello, hello.BodyCase);
         return phone;
+    }
+
+    private async Task<(SslStream Phone, Hello Hello)> OpenResumableAsync(X509Certificate2 certificate, ulong received = 0)
+    {
+        var phone = await ConnectAsync(certificate, _pcCertificate.Fingerprint);
+        var hello = await RequestAsync(phone, new Envelope
+        {
+            Id = 1,
+            Hello = new Hello { DeviceId = "phone-1", Platform = DevicePlatform.Ios, SessionRole = SessionRole.App, SessionId = "s-1", Received = received, Capabilities = { Capability.SessionResume } },
+        });
+        return (phone, hello.Hello);
     }
 
     // What a released phone does with a ping.

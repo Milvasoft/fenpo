@@ -63,6 +63,8 @@ public sealed class FileTransferService(
     private static readonly TimeSpan _receiverKeepsFor = TimeSpan.FromHours(1);
     private static readonly TimeSpan _pausedAtMost = TimeSpan.FromDays(1);
     private static readonly TimeSpan _retryPause = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan _firstRetryPause = TimeSpan.FromMilliseconds(500);
+    private static readonly TimeSpan _movesAtLeastEvery = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan _reportWait = TimeSpan.FromSeconds(3);
     private const int _historyLength = 30;
 
@@ -135,6 +137,7 @@ public sealed class FileTransferService(
             _ = SendWaitingAsync();
             _ = TellHoldsAsync(hello.Device.DeviceId);
         };
+        _server.SessionResumed += (sender, device) => _ = CutStuckAsync(device.DeviceId);
         _settings.Changed += OnSettingsChanged;
         _server.UseTransfers(this);
 
@@ -759,11 +762,25 @@ public sealed class FileTransferService(
         _ => FileTransferState.Failed,
     };
 
+    // The phone changed its connection. Bytes on one that broke with the old would wait for minutes: what stands still is
+    // cut, so it is offered again and goes on where it was.
+    private async Task CutStuckAsync(string deviceId)
+    {
+        await Task.Delay(_movesAtLeastEvery);
+
+        foreach (var transfer in _active.Values.Where(t => t.DeviceId == deviceId && t.State == FileTransferState.InProgress && t.SinceLastByte >= _movesAtLeastEvery).ToList())
+        {
+            _logger.LogInformation("Transfer {Id} stood still after the phone changed its connection", transfer.Id);
+            await transfer.Attempt.Cancellation.CancelAsync();
+        }
+    }
+
     private async Task<bool> WaitForPhoneAsync(FileTransfer transfer, CancellationToken cancellationToken)
     {
-        while (transfer.SinceLastByte < _senderGivesUpAfter)
+        // Right away when the phone is there; one that keeps breaking gets a pause.
+        for (var pause = _firstRetryPause; transfer.SinceLastByte < _senderGivesUpAfter; pause = _retryPause)
         {
-            await Task.Delay(_retryPause, cancellationToken);
+            await Task.Delay(pause, cancellationToken);
 
             if (_channel.Phone?.DeviceId == transfer.DeviceId && await _channel.EnsureWifiAsync("file transfer", cancellationToken))
             {

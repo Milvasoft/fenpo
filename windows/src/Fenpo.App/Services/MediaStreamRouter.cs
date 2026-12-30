@@ -33,6 +33,9 @@ public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService 
     private readonly PhoneMicService _microphone = microphone;
     private readonly ILogger<MediaStreamRouter> _logger = logger;
 
+    // Streams that are open or wait for the phone to open them again, by id.
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<(string Phone, string Stream), MediaConnection> _open = new();
+
     /// <inheritdoc/>
     public Task StartAsync(CancellationToken cancellationToken)
     {
@@ -48,10 +51,34 @@ public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService 
     {
         _logger.LogInformation("{Kind} stream from {Phone}: {Codec} {Width}x{Height} at {Fps} fps", open.Kind, device.Name, open.Video?.Codec, open.Video?.Width, open.Video?.Height, open.Video?.Fps);
 
+        // The phone changed to another connection: the stream goes on where it was.
+        if (_open.TryGetValue((device.DeviceId, open.StreamId), out var known) && known.Renew(stream))
+        {
+            _logger.LogInformation("The {Kind} stream goes on over a new connection", open.Kind);
+            await known.Ended.WaitAsync(cancellationToken);
+            return;
+        }
+
+        var connection = new MediaConnection(stream, _server.StreamsGoOn(device.DeviceId), TimeProvider.System);
+        _open[(device.DeviceId, open.StreamId)] = connection;
+
+        try
+        {
+            await ServeAsync(device, open, connection, cancellationToken);
+        }
+        finally
+        {
+            connection.End();
+            _open.TryRemove(new((device.DeviceId, open.StreamId), connection));
+        }
+    }
+
+    private async Task ServeAsync(PairedAppDevice device, MediaStreamOpen open, MediaConnection connection, CancellationToken cancellationToken)
+    {
         // The PC writes on these.
         if (open.Kind is StreamKind.PcSound or StreamKind.PcScreen)
         {
-            await (open.Kind == StreamKind.PcSound ? _sound.ServeAsync(open, stream, cancellationToken) : _pcScreen.ServeAsync(open, stream, cancellationToken));
+            await (open.Kind == StreamKind.PcSound ? _sound.ServeAsync(open, connection, cancellationToken) : _pcScreen.ServeAsync(open, connection, cancellationToken));
             _logger.LogInformation("{Kind} stream to {Phone} closed", open.Kind, device.Name);
             return;
         }
@@ -82,7 +109,7 @@ public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService 
 
             var traffic = new Traffic(open.Kind, _logger);
 
-            while (await EnvelopeFraming.ReadFrameAsync(stream, cancellationToken) is { } frame)
+            while (await connection.ReadAsync(cancellationToken) is { } frame)
             {
                 var packet = StreamPacket.Parser.ParseFrom(frame);
                 // Twice that means nobody plays it (the camera serves only Fenpo Kamera while the Camera page is closed):

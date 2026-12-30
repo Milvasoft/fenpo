@@ -102,10 +102,10 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
     /// Writes the screen on a connection the phone opened, until either side ends it.
     /// </summary>
     /// <param name="open">First frame.</param>
-    /// <param name="stream">Connection.</param>
+    /// <param name="connection">Connection.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A task that ends with the picture.</returns>
-    public async Task ServeAsync(MediaStreamOpen open, Stream stream, CancellationToken cancellationToken)
+    public async Task ServeAsync(MediaStreamOpen open, MediaConnection connection, CancellationToken cancellationToken)
     {
         Showing showing;
 
@@ -128,8 +128,8 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         try
         {
             // The phone writes nothing here; the end of its side says that it is gone while the screen is still.
-            var gone = StreamEnd.WaitAsync(stream, stop);
-            end = await Task.Run(() => SendAsync(showing, stream, stop.Token), stop.Token);
+            var gone = EndWithAsync(connection, stop);
+            end = await Task.Run(() => SendAsync(showing, connection, stop.Token), stop.Token);
             await stop.CancelAsync();
             await gone;
         }
@@ -155,7 +155,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
 
     // One after another: the next picture is taken once the last one is on its way, so a slow network gives fewer
     // pictures instead of late ones.
-    private static async Task<PcScreenState> SendAsync(Showing showing, Stream stream, CancellationToken cancellationToken)
+    private static async Task<PcScreenState> SendAsync(Showing showing, MediaConnection connection, CancellationToken cancellationToken)
     {
         using var screen = new ScreenPictures(showing.Monitor.Handle, showing.Video.Width, showing.Video.Height);
         using var encoder = new H264Encoder(showing.Video.Width, showing.Video.Height, _fps, _kbps);
@@ -165,10 +165,19 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         var locked = 0;
         var refinements = 0;
         var first = true;
+        var renewals = 0;
 
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
+
+            // A new connection starts with a whole picture.
+            if (connection.Renewals != renewals)
+            {
+                renewals = connection.Renewals;
+                showing.KeyFrameWanted = true;
+            }
+
             var changed = screen.Wait(refinements > 0 || showing.KeyFrameWanted ? TimeSpan.FromMilliseconds(100) : TimeSpan.FromMilliseconds(250));
 
             if (clock.Elapsed - lockCheck > TimeSpan.FromSeconds(1))
@@ -207,7 +216,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
             var wanted = showing.KeyFrameWanted;
             var picture = AnnexB.Read(encoder.Encode(screen.Last, time, wanted));
 
-            if (picture.Picture.Length == 0)
+            if (picture.Picture.Length == 0 || (connection.Renewals != renewals && !picture.KeyFrame))
             {
                 continue;
             }
@@ -215,15 +224,20 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
             if (picture.KeyFrame)
             {
                 showing.KeyFrameWanted = false;
-                await WriteAsync(stream, time, picture.Config, key: false, config: true, cancellationToken);
+                await WriteAsync(connection, time, picture.Config, key: false, config: true, cancellationToken);
             }
 
-            await WriteAsync(stream, time, picture.Picture, picture.KeyFrame, config: false, cancellationToken);
+            await WriteAsync(connection, time, picture.Picture, picture.KeyFrame, config: false, cancellationToken);
         }
     }
 
-    private static Task WriteAsync(Stream stream, TimeSpan time, byte[] data, bool key, bool config, CancellationToken cancellationToken) => EnvelopeFraming.WriteFrameAsync(
-        stream,
+    private static async Task EndWithAsync(MediaConnection connection, CancellationTokenSource stop)
+    {
+        await connection.WatchAsync(stop.Token);
+        await stop.CancelAsync();
+    }
+
+    private static Task WriteAsync(MediaConnection connection, TimeSpan time, byte[] data, bool key, bool config, CancellationToken cancellationToken) => connection.WriteAsync(
         new StreamPacket { Track = StreamTrack.Video, PtsUs = (ulong)(time.Ticks / 10), KeyFrame = key, CodecConfig = config, Data = UnsafeByteOperations.UnsafeWrap(data) },
         cancellationToken);
 

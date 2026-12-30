@@ -103,6 +103,11 @@ public sealed class ControlServer(
     public event EventHandler<(PairedAppDevice Device, Hello Hello)>? HelloReceived;
 
     /// <summary>
+    /// Raised when a phone's session went on over a new connection. Its other connections may have broken with the old one.
+    /// </summary>
+    public event EventHandler<PairedAppDevice>? SessionResumed;
+
+    /// <summary>
     /// Raised for session messages the server does not answer itself, with the session to answer on
     /// (<see cref="ReplyAsync"/>).
     /// </summary>
@@ -217,6 +222,14 @@ public sealed class ControlServer(
         catch (Exception exception) when (exception is IOException or ObjectDisposedException)
         {
             _logger.LogDebug("Sending to {Phone} over Wi-Fi failed: {Reason}", session.Device.Name, exception.Message);
+
+            // The message is kept, and goes out when the session goes on.
+            if (session.Memory is not null && _sessions.ContainsKey(session))
+            {
+                session.DropConnection();
+                return true;
+            }
+
             await CloseAsync(session);
             return false;
         }
@@ -228,7 +241,7 @@ public sealed class ControlServer(
     /// </summary>
     public void PingAll()
     {
-        foreach (var session in _sessions.Keys)
+        foreach (var session in _sessions.Keys.Where(s => !s.IsAway))
         {
             session.Liveness.Ask(quick: false);
             _ = PingAsync(session);
@@ -245,10 +258,25 @@ public sealed class ControlServer(
     {
         foreach (var session in _sessions.Keys)
         {
+            if (session.IsAway)
+            {
+                if (session.Remaining <= TimeSpan.Zero)
+                {
+                    _logger.LogInformation("Fenpo app on {Phone} did not come back; its Wi-Fi session is over", session.Device.Name);
+                    _ = CloseAsync(session);
+                }
+
+                continue;
+            }
+
             switch (session.Liveness.Check())
             {
                 case SessionCheck.Ping:
                     _ = PingAsync(session);
+                    break;
+                case SessionCheck.Dead when session.Memory is not null:
+                    _logger.LogInformation("Fenpo app on {Phone} stopped answering; waiting for it to come back", session.Device.Name);
+                    session.DropConnection();
                     break;
                 case SessionCheck.Dead:
                     _logger.LogInformation("Fenpo app on {Phone} stopped answering; closing its Wi-Fi session", session.Device.Name);
@@ -285,7 +313,7 @@ public sealed class ControlServer(
     {
         lock (_checkLock)
         {
-            var next = _sessions.Keys.Select(s => (TimeSpan?)s.Liveness.NextCheck()).Min();
+            var next = _sessions.Keys.Select(s => (TimeSpan?)(s.IsAway ? s.Remaining : s.Liveness.NextCheck())).Min();
             _checkTimer?.Change(next is { } due ? (due > _shortestCheckWait ? due : _shortestCheckWait) : Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
         }
     }
@@ -348,6 +376,7 @@ public sealed class ControlServer(
 
         foreach (var session in sessions)
         {
+            await session.SayGoodbyeAsync();
             await CloseAsync(session);
         }
 
@@ -388,12 +417,20 @@ public sealed class ControlServer(
     public bool IsConnected(string deviceId) => SessionsOf(deviceId).Any();
 
     /// <summary>
+    /// Gets how long a phone's media stream without a connection is waited for: a phone whose session goes on over a new
+    /// connection opens its streams again.
+    /// </summary>
+    /// <param name="deviceId">Phone id.</param>
+    /// <returns>The time; zero for a phone that does not.</returns>
+    public TimeSpan StreamsGoOn(string deviceId) => SessionsOf(deviceId).Any(s => s.Memory is not null) ? SessionMemory.Grace : TimeSpan.Zero;
+
+    /// <summary>
     /// Gets a value indicating whether a phone has a session that is not waiting unusually long for an answer. While
     /// none has, the phone may be gone already, and another channel is the better choice.
     /// </summary>
     /// <param name="deviceId">Phone id.</param>
     /// <returns>True when a message over Wi‑Fi can be expected to arrive.</returns>
-    public bool IsAnswering(string deviceId) => SessionsOf(deviceId).Any(s => !s.Liveness.IsDoubtful);
+    public bool IsAnswering(string deviceId) => SessionsOf(deviceId).Any(s => !s.IsDoubtful);
 
     /// <summary>
     /// Gets how long a phone took to answer the last time it was asked over Wi‑Fi (<see cref="PingAll"/> asks).
@@ -453,7 +490,8 @@ public sealed class ControlServer(
     {
         foreach (var session in _sessions.Keys.Where(s => s.OverVpn))
         {
-            await session.DisposeAsync();
+            await session.SayGoodbyeAsync();
+            await CloseAsync(session);
         }
     }
 
@@ -465,7 +503,7 @@ public sealed class ControlServer(
 
     private IEnumerable<Session> SessionsOf(string deviceId) => _sessions.Keys.Where(s => s.Device.DeviceId == deviceId);
 
-    private IReadOnlyList<Session> BestFirst(string deviceId) => SessionLiveness.BestFirst(SessionsOf(deviceId), s => s.Liveness);
+    private IReadOnlyList<Session> BestFirst(string deviceId) => [.. SessionLiveness.BestFirst(SessionsOf(deviceId), s => s.Liveness).OrderBy(s => s.IsAway)];
 
     private Stream Watched(SslStream ssl, PairedAppDevice device) => new WatchedStream(ssl, _time, () =>
     {
@@ -498,6 +536,7 @@ public sealed class ControlServer(
 
         foreach (var session in _sessions.Keys)
         {
+            await session.SayGoodbyeAsync();
             await session.DisposeAsync();
         }
 
@@ -660,23 +699,43 @@ public sealed class ControlServer(
                     return;
             }
 
-            session = new Session(device, ssl, new SessionLiveness(_time, first.Hello.SessionRole), overVpn);
-            _sessions[session] = 0;
-
             // Turned off while this phone was saying hello.
             if (Closed)
             {
                 return;
             }
 
-            await session.SendAsync(new Envelope { ReplyTo = first.Id, Hello = PcHello.Create(_identity) }, cancellationToken);
-            _logger.LogInformation("Fenpo app on {Phone} connected over {Path} ({Platform} {Os}, {Count} sessions)", device.Name, overVpn ? "VPN" : "Wi-Fi", first.Hello.Platform, first.Hello.OsVersion, SessionsOf(device.DeviceId).Count());
-            HelloReceived?.Invoke(this, (device, first.Hello));
+            session = await GoOnAsync(device, ssl, first, overVpn, cancellationToken);
+            var goesOn = session is not null;
+
+            if (session is null)
+            {
+                session = new Session(device, ssl, new SessionLiveness(_time, first.Hello.SessionRole), overVpn, MemoryFor(first.Hello), _time);
+                _sessions[session] = 0;
+
+                if (Closed)
+                {
+                    return;
+                }
+
+                await session.SendAsync(new Envelope { ReplyTo = first.Id, Hello = PcHello.Create(_identity) }, cancellationToken);
+                _logger.LogInformation("Fenpo app on {Phone} connected over {Path} ({Platform} {Os}, {Count} sessions)", device.Name, overVpn ? "VPN" : "Wi-Fi", first.Hello.Platform, first.Hello.OsVersion, SessionsOf(device.DeviceId).Count());
+                HelloReceived?.Invoke(this, (device, first.Hello));
+            }
+
             UpdateSending(device);
+
+            if (goesOn)
+            {
+                // Nothing starts over. The way it came may be another one, and the phone may offer something else by now.
+                MessageReceived?.Invoke(this, (device, first, session));
+                SessionChanged?.Invoke(this, (device, true));
+                SessionResumed?.Invoke(this, device);
+            }
 
             // A phone that comes back opens a new session while its old one looks open for a long time. The others are
             // not closed for being older: the iPhone's extensions open their own next to the app's.
-            foreach (var other in SessionsOf(device.DeviceId).Where(s => s != session))
+            foreach (var other in SessionsOf(device.DeviceId).Where(s => s != session && !s.IsAway))
             {
                 other.Liveness.Ask(quick: true);
                 _ = PingAsync(other);
@@ -686,6 +745,18 @@ public sealed class ControlServer(
 
             while (await EnvelopeFraming.ReadAsync(ssl, cancellationToken) is { } envelope)
             {
+                // Another connection took the session over: what still comes here comes again there.
+                if (!session.Accept(ssl, envelope))
+                {
+                    continue;
+                }
+
+                if (envelope.BodyCase == Envelope.BodyOneofCase.SessionEnd)
+                {
+                    session.Leaves = true;
+                    break;
+                }
+
                 session.Liveness.Heard(ownMessage: envelope.BodyCase is not (Envelope.BodyOneofCase.Ping or Envelope.BodyOneofCase.Pong));
 
                 if (_sessions.Count > 1)
@@ -709,15 +780,61 @@ public sealed class ControlServer(
         }
         finally
         {
-            if (session is not null && _sessions.TryRemove(session, out _))
+            if (session is not null)
             {
-                UpdateSending(session.Device);
+                if (session.LoseConnection(ssl) && !Closed && !cancellationToken.IsCancellationRequested)
+                {
+                    if (_sessions.ContainsKey(session))
+                    {
+                        _logger.LogInformation("The connection to {Phone} broke; its session waits {Seconds} s for another one", session.Device.Name, SessionMemory.Grace.TotalSeconds);
+                        ScheduleCheck();
+                    }
+                }
+                else if (session.Holds(ssl) && _sessions.TryRemove(session, out _))
+                {
+                    UpdateSending(session.Device);
+                }
             }
 
             await ssl.DisposeAsync();
             client.Dispose();
             _connectionSlots.Release();
         }
+    }
+
+    private SessionMemory? MemoryFor(Hello hello) => hello.SessionId.Length > 0 && hello.SessionRole is SessionRole.App or SessionRole.Unspecified && hello.Capabilities.Contains(Capability.SessionResume)
+        ? new SessionMemory(hello.SessionId, _time)
+        : null;
+
+    // A phone that comes back with a session the PC still has: the session takes the new connection and both sides send what
+    // the other one lacks. Null when there is nothing to go on with.
+    private async Task<Session?> GoOnAsync(PairedAppDevice device, SslStream ssl, Envelope first, bool overVpn, CancellationToken cancellationToken)
+    {
+        var hello = first.Hello;
+
+        if (hello.SessionId.Length == 0 || SessionsOf(device.DeviceId).FirstOrDefault(s => s.Memory?.Id == hello.SessionId) is not { } session)
+        {
+            return null;
+        }
+
+        var answer = new Envelope { ReplyTo = first.Id, Hello = PcHello.Create(_identity) };
+
+        try
+        {
+            if (!await session.GoOnAsync(ssl, overVpn, answer, hello.Received, cancellationToken))
+            {
+                _logger.LogInformation("{Phone} lacks a message that is gone: its session starts over", device.Name);
+                await CloseAsync(session);
+                return null;
+            }
+        }
+        finally
+        {
+            ScheduleCheck();
+        }
+
+        _logger.LogInformation("The session of {Phone} goes on over {Path}", device.Name, overVpn ? "VPN" : "Wi-Fi");
+        return session;
     }
 
     private static Envelope? ParseEnvelope(byte[] frame)
@@ -854,16 +971,54 @@ public sealed class ControlServer(
         return device;
     }
 
-    private sealed class Session(PairedAppDevice device, SslStream stream, SessionLiveness liveness, bool overVpn) : IAsyncDisposable
+    private sealed class Session(PairedAppDevice device, SslStream stream, SessionLiveness liveness, bool overVpn, SessionMemory? memory, TimeProvider time) : IAsyncDisposable
     {
+        private static readonly TimeSpan _goodbye = TimeSpan.FromMilliseconds(300);
+
         private readonly SemaphoreSlim _writeGate = new(1, 1);
+        private readonly TimeProvider _time = time;
+        private readonly Lock _lock = new();
+        private SslStream _stream = stream;
+        private long? _awaySince;
+        private bool _closed;
         private ulong _nextId = 2;
 
         public PairedAppDevice Device { get; } = device;
 
         public SessionLiveness Liveness { get; } = liveness;
 
-        public bool OverVpn { get; } = overVpn;
+        public bool OverVpn { get; private set; } = overVpn;
+
+        // Null for a phone whose session ends with its connection.
+        public SessionMemory? Memory { get; } = memory;
+
+        // The phone said goodbye: nobody waits for it.
+        public bool Leaves { get; set; }
+
+        // Its connection is gone and the phone may come back with another one.
+        public bool IsAway
+        {
+            get
+            {
+                lock (_lock)
+                {
+                    return _awaySince is not null;
+                }
+            }
+        }
+
+        public bool IsDoubtful => IsAway || Liveness.IsDoubtful;
+
+        public TimeSpan Remaining
+        {
+            get
+            {
+                lock (_lock)
+                {
+                    return _awaySince is { } since ? SessionMemory.Grace - _time.GetElapsedTime(since) : TimeSpan.Zero;
+                }
+            }
+        }
 
         // Cancelling ends the wait, not the write: a write stopped half way would break the TLS stream for every later
         // message. One stuck on a phone that is gone ends when the session is closed.
@@ -873,13 +1028,101 @@ public sealed class ControlServer(
             await WriteAsync(envelope).WaitAsync(cancellationToken);
         }
 
-        private async Task WriteAsync(Envelope envelope)
+        public bool Accept(SslStream from, Envelope envelope)
         {
+            lock (_lock)
+            {
+                return ReferenceEquals(from, _stream) && (Memory?.Accept(envelope) ?? true);
+            }
+        }
+
+        public bool Holds(SslStream stream)
+        {
+            lock (_lock)
+            {
+                return ReferenceEquals(stream, _stream);
+            }
+        }
+
+        // True when the session waits for another connection now.
+        public bool LoseConnection(SslStream lost)
+        {
+            lock (_lock)
+            {
+                if (!ReferenceEquals(lost, _stream) || Memory is null || Leaves || _closed)
+                {
+                    return false;
+                }
+
+                _awaySince ??= _time.GetTimestamp();
+                return true;
+            }
+        }
+
+        // The reading loop notices and reports it.
+        public void DropConnection()
+        {
+            lock (_lock)
+            {
+                _awaySince ??= _time.GetTimestamp();
+                _stream.Dispose();
+            }
+        }
+
+        // False when the phone lacks a message that is not kept any more.
+        public async Task<bool> GoOnAsync(SslStream stream, bool overVpn, Envelope hello, ulong received, CancellationToken cancellationToken)
+        {
+            if (Memory!.Missing(received) is null)
+            {
+                return false;
+            }
+
+            // From here nothing is taken from the old connection, and a write that hangs on it ends.
+            lock (_lock)
+            {
+                if (_closed)
+                {
+                    return false;
+                }
+
+                var before = _stream;
+                _stream = stream;
+                OverVpn = overVpn;
+                before.Dispose();
+            }
+
+            await _writeGate.WaitAsync(cancellationToken);
+
             try
             {
-                envelope.Version = 1;
-                envelope.Id = _nextId++;
-                await EnvelopeFraming.WriteAsync(stream, envelope);
+                var missing = Memory.Missing(received) ?? [];
+                hello.Hello.Resumed = true;
+                hello.Hello.Received = Memory.Received;
+                hello.Version = 1;
+                await WriteRawAsync(stream, Memory.Take(hello));
+
+                foreach (var message in missing)
+                {
+                    await WriteRawAsync(stream, message);
+                }
+
+                lock (_lock)
+                {
+                    _awaySince = null;
+                }
+
+                Liveness.Heard(ownMessage: true);
+                return true;
+            }
+            catch
+            {
+                // The new connection broke at once. The session waits for the next one.
+                lock (_lock)
+                {
+                    _awaySince ??= _time.GetTimestamp();
+                }
+
+                throw;
             }
             finally
             {
@@ -887,6 +1130,63 @@ public sealed class ControlServer(
             }
         }
 
-        public async ValueTask DisposeAsync() => await stream.DisposeAsync();
+        public async Task SayGoodbyeAsync()
+        {
+            if (Memory is null || IsAway)
+            {
+                return;
+            }
+
+            try
+            {
+                await SendAsync(new Envelope { SessionEnd = new SessionEnd() }, CancellationToken.None).WaitAsync(_goodbye);
+            }
+            catch (Exception exception) when (exception is IOException or ObjectDisposedException or TimeoutException)
+            {
+                // It notices by itself.
+            }
+        }
+
+        private async Task WriteAsync(Envelope envelope)
+        {
+            try
+            {
+                envelope.Version = 1;
+
+                if (Memory is null)
+                {
+                    envelope.Id = _nextId++;
+                    await EnvelopeFraming.WriteAsync(_stream, envelope);
+                    return;
+                }
+
+                var bytes = Memory.Take(envelope);
+
+                // Kept until the phone is back.
+                if (!IsAway)
+                {
+                    await WriteRawAsync(_stream, bytes);
+                }
+            }
+            finally
+            {
+                _writeGate.Release();
+            }
+        }
+
+        private static Task WriteRawAsync(SslStream stream, byte[] message) => EnvelopeFraming.WriteFrameAsync(stream, message);
+
+        public async ValueTask DisposeAsync()
+        {
+            SslStream stream;
+
+            lock (_lock)
+            {
+                _closed = true;
+                stream = _stream;
+            }
+
+            await stream.DisposeAsync();
+        }
     }
 }

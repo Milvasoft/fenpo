@@ -63,9 +63,10 @@ connection under a session may break or be replaced by a better one; the session
   `resumed` false. Message ids of a session count on over all its connections.
 - `received` is the highest id a side has received in the session, `Hello` not counted. A side ignores a message whose id is
   not higher than that. `Ping` and `Pong` carry it too.
-- Each side keeps a copy of what it sent until the other confirmed it, except `Hello`, `Ping`, `Pong` and what is only true at
-  the moment: pointer moves and points, the laser, `PadState`, `PadRumble`, `PcLoad`. It keeps at most 512 messages or 8 MB
-  and forgets the oldest over that.
+- Each side keeps a copy of what it sent until the other confirmed it, at most 512 messages or 8 MB; over that it forgets the
+  oldest. It does not keep `Hello`, `Ping`, `Pong` and what is only true at the moment: `PcInput`, `PhoneInput`, `PeerInput`,
+  `ScreenInput`, `PadState`, `PadRumble`, `PcLoad`, `PcLoadRequest`, `RequestKeyFrame`. A click or a key must not arrive seconds
+  later. The release of a button or key is kept, so nothing stays held.
 - To go on, the phone opens a connection, also while the old one is still open, and sends `Hello` with the same `session_id`
   and its `received`. From then on it takes nothing from the old connection. The PC closes the old one and answers `Hello`
   with `resumed` true and its own `received`. After the two `Hello`s each side sends again, in order and with their ids, the

@@ -115,6 +115,7 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W105 | Genel bakış › Kısayollar | Her düğmeye bir kez bas; **Düzenle** ile birini kapat, birinin yerini değiştir; Fenpo'yu yeniden aç | Açılıp kapanan düğmeler durumunu gösterir, ötekiler kendi sayfasını açar; düzen kalır | — |
 | W106 | Genel bakış › Telefona gönder | Klasörden birkaç dosyayı karta bırak; bir de telefon bağlı değilken dene | Dosyalar telefona gider, "Son aktarılanlar"da görünür; bağlı değilken bırakılamaz | — |
 | W107 | Ayarlar › Dil | Sırayla Deutsch, Español, Français, Italiano, Português, Русский seç | Fenpo o dilde açılır; menü, bildirim, tepsi paneli ve ada da aynı dilde, taşan yazı yok | — |
+| W108 | Kesintisiz geçiş | Telefon ekranı PC'deyken ve büyük bir dosya giderken telefonu başka bir Wi‑Fi'ye geçir; bir kez de modemden uzaklaşıp dön | Görüntü birkaç saniye durup sürer, dosya baştan başlamaz, "telefon ayrıldı" görünmez, mesajlar iki kez gelmez | — |
 
 ## Aramalar
 

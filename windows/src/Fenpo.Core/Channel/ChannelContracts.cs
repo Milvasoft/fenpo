@@ -163,6 +163,7 @@ public static class PcHello
             Capability.Notes,
             Capability.PcLoad,
             Capability.TransferPause,
+            Capability.SessionResume,
         },
         OsVersion = identity.OsVersion,
         Model = identity.Model,

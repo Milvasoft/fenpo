@@ -30,9 +30,17 @@ public static class EnvelopeFraming
     /// <param name="message">Message.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A task.</returns>
-    public static async Task WriteFrameAsync(Stream stream, IMessage message, CancellationToken cancellationToken = default)
+    public static Task WriteFrameAsync(Stream stream, IMessage message, CancellationToken cancellationToken = default) => WriteFrameAsync(stream, message.ToByteArray(), cancellationToken);
+
+    /// <summary>
+    /// Writes one frame whose bytes are ready.
+    /// </summary>
+    /// <param name="stream">Stream.</param>
+    /// <param name="body">Message as bytes.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A task.</returns>
+    public static async Task WriteFrameAsync(Stream stream, byte[] body, CancellationToken cancellationToken = default)
     {
-        var body = message.ToByteArray();
         var frame = new byte[4 + body.Length];
         BinaryPrimitives.WriteUInt32BigEndian(frame, (uint)body.Length);
         body.CopyTo(frame, 4);

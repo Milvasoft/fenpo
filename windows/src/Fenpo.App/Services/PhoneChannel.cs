@@ -440,6 +440,13 @@ public sealed class PhoneChannel(
     }
 
     /// <summary>
+    /// Gets how long a stream of a phone whose connection broke is waited for.
+    /// </summary>
+    /// <param name="deviceId">Phone id.</param>
+    /// <returns>The time; zero for a phone that does not open it again.</returns>
+    public TimeSpan StreamsGoOn(string deviceId) => _wifi.StreamsGoOn(deviceId);
+
+    /// <summary>
     /// Gets a value indicating whether a phone, in use or not, is on Wi‑Fi.
     /// </summary>
     /// <param name="deviceId">Phone id.</param>
@@ -573,6 +580,12 @@ public sealed class PhoneChannel(
         if (!_wifiHellos.TryGetValue(device.DeviceId, out var hello) || KindOf(hello) is not { } kind || !IsInUse(device.DeviceId, kind))
         {
             return;
+        }
+
+        // It came back with the session it had, perhaps because it was asked to.
+        if (_wifi.IsAnswering(device.DeviceId))
+        {
+            Interlocked.Exchange(ref _wifiWaiter, null)?.TrySetResult();
         }
 
         _status.Update(kind, s => s with { AppConnected = IsOnAnyChannel(device.DeviceId), WifiConnected = _wifiHellos.ContainsKey(device.DeviceId), OverVpn = _wifi.IsOverVpn(device.DeviceId) });
