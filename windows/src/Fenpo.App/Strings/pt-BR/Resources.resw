@@ -1865,6 +1865,9 @@
   <data name="CheckResult_AppAway" xml:space="preserve">
     <value>Não conectado. Abra o Fenpo no celular, com ele e este PC na mesma rede Wi‑Fi (uma rede de convidados ou VPN pode atrapalhar).</value>
   </data>
+  <data name="CheckResult_AppAsleep" xml:space="preserve">
+    <value>Em repouso. Notificações e chamadas continuam chegando; para arquivos e a tela, abra o Fenpo no celular.</value>
+  </data>
   <data name="CheckResult_AppNotUsed" xml:space="preserve">
     <value>Você usa sem o app. Para arquivos, área de transferência, câmera e fotos, instale o Fenpo no celular e conecte.</value>
   </data>

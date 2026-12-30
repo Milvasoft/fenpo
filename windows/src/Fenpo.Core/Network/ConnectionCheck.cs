@@ -172,6 +172,9 @@ public enum CheckResult
     /// <summary>Fenpo on the phone is not connected.</summary>
     AppAway,
 
+    /// <summary>The iPhone is there over Bluetooth while iOS lets its Fenpo sleep.</summary>
+    AppAsleep,
+
     /// <summary>The iPhone is used without the app.</summary>
     AppNotUsed,
 
@@ -452,6 +455,8 @@ public static class ConnectionCheck
 
     private static CheckLine App(ConnectionFacts facts) => facts.Phone.WifiConnected ? new(CheckSubject.PhoneApp, CheckState.Good, facts.Phone.OverVpn ? CheckResult.AppOnVpn : CheckResult.AppOnWifi)
         : facts.Phone.AppConnected || facts.AppOnBluetooth ? new(CheckSubject.PhoneApp, CheckState.Good, CheckResult.AppOnBluetooth)
+        // iOS puts apps that are not on the screen to sleep. The iPhone itself is there, so that is no fault.
+        : facts.HasApp && facts.Kind == PhoneKind.Iphone && facts.Phone.BluetoothConnected ? new(CheckSubject.PhoneApp, CheckState.Neutral, CheckResult.AppAsleep)
         : facts.HasApp || facts.Kind == PhoneKind.Android ? new(CheckSubject.PhoneApp, CheckState.Bad, CheckResult.AppAway)
         : new(CheckSubject.PhoneApp, CheckState.Neutral, CheckResult.AppNotUsed, CheckFix.Pair);
 

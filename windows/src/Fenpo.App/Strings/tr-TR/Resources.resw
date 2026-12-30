@@ -1865,6 +1865,9 @@
   <data name="CheckResult_AppAway" xml:space="preserve">
     <value>Bağlı değil. Telefonda Fenpo’yu aç; telefon ve bilgisayar aynı Wi‑Fi’de olsun (misafir ağı ve VPN bağlantıyı engelleyebilir).</value>
   </data>
+  <data name="CheckResult_AppAsleep" xml:space="preserve">
+    <value>Uykuda. Bildirimler ve aramalar gelmeye devam eder; dosya ve ekran için telefonda Fenpo’yu aç.</value>
+  </data>
   <data name="CheckResult_AppNotUsed" xml:space="preserve">
     <value>Uygulama olmadan kullanıyorsun. Dosya, pano, kamera ve fotoğraflar için telefona Fenpo’yu yükleyip bağlayabilirsin.</value>
   </data>

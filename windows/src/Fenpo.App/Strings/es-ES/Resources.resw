@@ -1865,6 +1865,9 @@
   <data name="CheckResult_AppAway" xml:space="preserve">
     <value>No conectado. Abre Fenpo en el teléfono, con él y este PC en la misma Wi‑Fi (una red de invitados o una VPN pueden estorbar).</value>
   </data>
+  <data name="CheckResult_AppAsleep" xml:space="preserve">
+    <value>En reposo. Las notificaciones y llamadas siguen llegando; para archivos y la pantalla, abre Fenpo en el teléfono.</value>
+  </data>
   <data name="CheckResult_AppNotUsed" xml:space="preserve">
     <value>Lo usas sin la app. Para archivos, portapapeles, cámara y fotos puedes instalar Fenpo en el teléfono y conectarlo.</value>
   </data>
