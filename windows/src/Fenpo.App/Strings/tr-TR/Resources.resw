@@ -45,11 +45,14 @@
   <data name="Action_SendFileText.Text" xml:space="preserve">
     <value>Dosya gönder</value>
   </data>
+  <data name="AnotherCopy_Text" xml:space="preserve">
+    <value>Fenpo'nun başka bir kurulumu şu anda çalışıyor. İki kopya aynı telefona bağlanmaya çalışır. Önce diğerini sistem tepsisinden kapat, sonra Fenpo'yu yeniden aç.</value>
+  </data>
+  <data name="AnotherCopy_Title" xml:space="preserve">
+    <value>Fenpo zaten açık</value>
+  </data>
   <data name="AppDescription" xml:space="preserve">
     <value>Telefonun ve Windows, aynı masada.</value>
-  </data>
-  <data name="AppPair_AudioDone.Content" xml:space="preserve">
-    <value>Tamam</value>
   </data>
   <data name="AppPair_AudioSettings.Content" xml:space="preserve">
     <value>Bluetooth ayarlarını aç</value>
@@ -60,8 +63,8 @@
   <data name="AppPair_AudioTitle.Text" xml:space="preserve">
     <value>Telefonun sesi bu bilgisayara gelebilir.</value>
   </data>
-  <data name="AppPair_Intro.Text" xml:space="preserve">
-    <value>Bir kere eşleştir, sonra telefon yanına geldiğinde Fenpo kendiliğinden bağlanır.</value>
+  <data name="AppPair_Finish.Content" xml:space="preserve">
+    <value>Bitti</value>
   </data>
   <data name="AppPair_NoNetworkText.Text" xml:space="preserve">
     <value>Bilgisayarı telefonla aynı Wi‑Fi ağına bağla, kod kendiliğinden çıkar.</value>
@@ -69,41 +72,8 @@
   <data name="AppPair_NoNetworkTitle.Text" xml:space="preserve">
     <value>Bu bilgisayar bir ağa bağlı değil</value>
   </data>
-  <data name="AppPair_QrHint.Text" xml:space="preserve">
-    <value>Kod 5 dakika geçerli, sonra kendiliğinden yenilenir</value>
-  </data>
-  <data name="AppPair_Step1.Hint" xml:space="preserve">
-    <value>iPhone’da App Store’da, Android’de F-Droid’de “Fenpo” ara</value>
-  </data>
-  <data name="AppPair_Step1.Title" xml:space="preserve">
-    <value>Telefona Fenpo’yu yükle</value>
-  </data>
-  <data name="AppPair_Step2.Hint" xml:space="preserve">
-    <value>Telefon ve bilgisayar aynı Wi‑Fi ağında olmalı</value>
-  </data>
-  <data name="AppPair_Step2.Title" xml:space="preserve">
-    <value>Kodu telefondaki Fenpo ile okut</value>
-  </data>
-  <data name="AppPair_Step3.Hint" xml:space="preserve">
-    <value>Telefon eşleşmeyi ve bildirim paylaşımını soracak, onayla</value>
-  </data>
-  <data name="AppPair_Step3.Title" xml:space="preserve">
-    <value>Bluetooth eşleşmesini onayla</value>
-  </data>
-  <data name="AppPair_Step4.Hint" xml:space="preserve">
-    <value>Telefon mesajlara ve aramalara erişim isterse izin ver</value>
-  </data>
-  <data name="AppPair_Step4.Title" xml:space="preserve">
-    <value>Mesajlar ve aramalar için izin ver</value>
-  </data>
-  <data name="AppPair_Title.Text" xml:space="preserve">
-    <value>Telefonunu bağla</value>
-  </data>
   <data name="Battery_Percent" xml:space="preserve">
     <value>%{0}</value>
-  </data>
-  <data name="Calls_Empty.Text" xml:space="preserve">
-    <value>Fenpo açıkken gelen aramalar burada listelenir.</value>
   </data>
   <data name="Calls_Incoming" xml:space="preserve">
     <value>Gelen arama</value>
@@ -111,17 +81,83 @@
   <data name="Calls_Missed" xml:space="preserve">
     <value>Cevapsız arama</value>
   </data>
-  <data name="Calls_OnPhoneNote.Text" xml:space="preserve">
-    <value>Bilgisayardan arama yapmak ve sesi bilgisayara almak Windows’un izin vermesini bekliyor.</value>
-  </data>
-  <data name="Calls_OnPhoneText.Text" xml:space="preserve">
-    <value>Gelen arama ekranın üstünde çıkar. Yanıtla ve Reddet telefona gider, görüşme telefonda sürer.</value>
-  </data>
-  <data name="Calls_OnPhoneTitle.Text" xml:space="preserve">
-    <value>Görüşmeler telefonda</value>
-  </data>
   <data name="Calls_Recent.Text" xml:space="preserve">
     <value>Son aramalar</value>
+  </data>
+  <data name="Calls_EmptyNote.Title" xml:space="preserve">
+    <value>Henüz arama yok</value>
+  </data>
+  <data name="Calls_EmptyNote.Text" xml:space="preserve">
+    <value>Telefonun çalınca arayan ekranın üstünde görünür, buradan yanıtlar ya da reddedersin. Fenpo açıkken gelen aramalar burada listelenir.</value>
+  </data>
+  <data name="Calls_Here.Text" xml:space="preserve">
+    <value>Aramalar bilgisayara gelsin</value>
+  </data>
+  <data name="Calls_HereToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Aramalar bilgisayara gelsin</value>
+  </data>
+  <data name="Calls_HereOff" xml:space="preserve">
+    <value>Açarsan karşındakini bilgisayarın hoparlöründen duyar, bilgisayarın mikrofonuyla konuşursun. Kapalıyken gelen arama yine ekranın üstünde çıkar, görüşme telefonda sürer.</value>
+  </data>
+  <data name="Calls_HereNotOffered" xml:space="preserve">
+    <value>Bu bilgisayarda kullanılamıyor: Windows 11 ve Fenpo'nun GitHub sürümü gerekir.</value>
+  </data>
+  <data name="Calls_HereNoPhone" xml:space="preserve">
+    <value>Telefonun Bluetooth ses eşleşmesi yok. Windows'un Bluetooth ayarlarından telefonu kaldırıp yeniden ekle.</value>
+  </data>
+  <data name="Calls_HereNoMicrophone" xml:space="preserve">
+    <value>Bilgisayarda mikrofon yok, bu yüzden aramalar telefonda kalıyor. Bir mikrofon takınca kendiliğinden başlar.</value>
+  </data>
+  <data name="Calls_HereTakenElsewhere" xml:space="preserve">
+    <value>Windows aramaları Fenpo'ya vermedi. Telefon Bağlantısı uygulaması bu telefona bağlıysa oradan kaldır, sonra yeniden dene.</value>
+  </data>
+  <data name="Calls_HereWaiting" xml:space="preserve">
+    <value>Telefon bekleniyor. Yakındaysa ve Bluetooth'u açıksa birazdan bağlanır. Bağlanmazsa telefonu Bluetooth ayarlarından kaldırıp yeniden ekle.</value>
+  </data>
+  <data name="Calls_HereReady" xml:space="preserve">
+    <value>Hazır. Aramayı buradan yanıtlar, numarayı buradan çevirirsin.</value>
+  </data>
+  <data name="Calls_Retry.Content" xml:space="preserve">
+    <value>Yeniden dene</value>
+  </data>
+  <data name="Calls_Bluetooth.Content" xml:space="preserve">
+    <value>Bluetooth ayarları</value>
+  </data>
+  <data name="Calls_SoundHere" xml:space="preserve">
+    <value>ses bilgisayarda</value>
+  </data>
+  <data name="Calls_SoundOnPhone" xml:space="preserve">
+    <value>ses telefonda</value>
+  </data>
+  <data name="Calls_Held" xml:space="preserve">
+    <value>Beklemede</value>
+  </data>
+  <data name="Calls_ToPhone" xml:space="preserve">
+    <value>Telefona al</value>
+  </data>
+  <data name="Calls_ToPc" xml:space="preserve">
+    <value>Bilgisayara al</value>
+  </data>
+  <data name="Calls_Mute" xml:space="preserve">
+    <value>Mikrofonu kapat</value>
+  </data>
+  <data name="Calls_Unmute" xml:space="preserve">
+    <value>Mikrofonu aç</value>
+  </data>
+  <data name="Calls_Answer.Content" xml:space="preserve">
+    <value>Yanıtla</value>
+  </data>
+  <data name="Calls_Decline.Content" xml:space="preserve">
+    <value>Reddet</value>
+  </data>
+  <data name="Calls_Keys.Content" xml:space="preserve">
+    <value>Tuşlar</value>
+  </data>
+  <data name="Calls_End.Content" xml:space="preserve">
+    <value>Bitir</value>
+  </data>
+  <data name="Calls_Unknown" xml:space="preserve">
+    <value>Bilinmeyen numara</value>
   </data>
   <data name="CallsTitle.Text" xml:space="preserve">
     <value>Aramalar</value>
@@ -129,20 +165,20 @@
   <data name="Camera_Apps.Text" xml:space="preserve">
     <value>Uygulamalarda Fenpo Kamera</value>
   </data>
-  <data name="Camera_CenterStage.Text" xml:space="preserve">
-    <value>Kişiyi ortala</value>
-  </data>
-  <data name="Camera_CenterStageHint.Text" xml:space="preserve">
-    <value>Hareket ettikçe kadraj seni takip eder</value>
-  </data>
-  <data name="Camera_CenterStageToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Kişiyi ortala</value>
-  </data>
   <data name="Camera_Failed" xml:space="preserve">
     <value>Kamera açılamadı. Kamerayı kullanan başka bir uygulamayı kapatıp yeniden dene.</value>
   </data>
   <data name="Camera_Hint.Text" xml:space="preserve">
     <value>Önizleme telefonun kamerasını gösterir. Fenpo Kamera kuruluysa Teams, Zoom, Meet ve OBS'de normal bir web kamerası olarak görünür. Telefonda Fenpo açık kalmalı; en iyisi telefonu yatay bir standa koymak.</value>
+  </data>
+  <data name="Camera_Mirror.Text" xml:space="preserve">
+    <value>Görüntüyü aynala</value>
+  </data>
+  <data name="Camera_MirrorHint.Text" xml:space="preserve">
+    <value>Görüntüyü sağdan sola çevirir, ayna gibi. Önizlemede ve Fenpo Kamera'yı kullanan uygulamalarda hemen uygulanır.</value>
+  </data>
+  <data name="Camera_MirrorToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Görüntüyü aynala</value>
   </data>
   <data name="Camera_Idle" xml:space="preserve">
     <value>Telefonun kamerasını burada önizle.</value>
@@ -162,23 +198,11 @@
   <data name="Camera_LensWide.Content" xml:space="preserve">
     <value>Geniş</value>
   </data>
-  <data name="Camera_Microphone.Text" xml:space="preserve">
-    <value>Telefonun mikrofonunu kullan</value>
-  </data>
-  <data name="Camera_MicrophoneToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Telefonun mikrofonunu kullan</value>
-  </data>
   <data name="Camera_NeedsApp.Message" xml:space="preserve">
     <value>Telefonu kamera olarak kullanmak için uygulamayı aç.</value>
   </data>
   <data name="Camera_NotOffered" xml:space="preserve">
     <value>Telefondaki Fenpo kamerayı paylaşmıyor. Telefonda Fenpo'yu güncelle ve açık tut.</value>
-  </data>
-  <data name="Camera_Portrait.Text" xml:space="preserve">
-    <value>Portre bulanıklığı</value>
-  </data>
-  <data name="Camera_PortraitToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Portre bulanıklığı</value>
   </data>
   <data name="Camera_Remove.Content" xml:space="preserve">
     <value>Kaldır</value>
@@ -194,6 +218,33 @@
   </data>
   <data name="Camera_WaitingTap" xml:space="preserve">
     <value>Telefonda Fenpo'nun “Kamerayı başlat” bildirimine dokun.</value>
+  </data>
+  <data name="Camera_Zoom.Text" xml:space="preserve">
+    <value>Yakınlaştır</value>
+  </data>
+  <data name="Camera_ZoomSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Yakınlaştır</value>
+  </data>
+  <data name="Camera_Light.Text" xml:space="preserve">
+    <value>Telefonun ışığı</value>
+  </data>
+  <data name="Camera_LightToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefonun ışığı</value>
+  </data>
+  <data name="Camera_4K.Text" xml:space="preserve">
+    <value>4K görüntü</value>
+  </data>
+  <data name="Camera_4KToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>4K görüntü</value>
+  </data>
+  <data name="Camera_4KHint" xml:space="preserve">
+    <value>Uygulama da 4K seçerse dört kat ayrıntı. Telefon ısınır, iyi bir Wi‑Fi ister.</value>
+  </data>
+  <data name="Camera_4KNow" xml:space="preserve">
+    <value>Şu an 4K geliyor.</value>
+  </data>
+  <data name="Camera_4KNone" xml:space="preserve">
+    <value>Telefonun bu kamerası 4K veremiyor, 1080p gelir.</value>
   </data>
   <data name="CameraTitle.Text" xml:space="preserve">
     <value>Kamera</value>
@@ -213,11 +264,11 @@
   <data name="Chip_WifiOn" xml:space="preserve">
     <value>Aynı Wi‑Fi ağı</value>
   </data>
+  <data name="Chip_Vpn" xml:space="preserve">
+    <value>VPN üzerinden</value>
+  </data>
   <data name="Clipboard_Copy.Text" xml:space="preserve">
     <value>Kopyala</value>
-  </data>
-  <data name="Clipboard_Empty.Text" xml:space="preserve">
-    <value>İki tarafta kopyaladıkların burada listelenir.</value>
   </data>
   <data name="Clipboard_FromPc" xml:space="preserve">
     <value>Bu bilgisayardan, telefona gönderildi</value>
@@ -240,6 +291,15 @@
   <data name="Clipboard_ShareToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Pano paylaşımı</value>
   </data>
+  <data name="Clipboard_EmptyNote.Title" xml:space="preserve">
+    <value>Henüz bir şey kopyalanmadı</value>
+  </data>
+  <data name="Clipboard_EmptyNote.Text" xml:space="preserve">
+    <value>Bilgisayarda bir şey kopyala, telefonunda yapıştır. Telefondan göndermek için telefondaki Fenpo’nun pano düğmesini kullan. Şifre yöneticilerinin gizli dediği metinler gönderilmez.</value>
+  </data>
+  <data name="Clipboard_FromOtherPc" xml:space="preserve">
+    <value>{0} bilgisayarından, {1}</value>
+  </data>
   <data name="ClipboardTitle.Text" xml:space="preserve">
     <value>Pano</value>
   </data>
@@ -248,6 +308,294 @@
   </data>
   <data name="Control_Connecting" xml:space="preserve">
     <value>Telefona bağlanıyor… İmleç için iPhone'da AssistiveTouch açık olmalı · Ctrl+Alt+I ile vazgeç</value>
+  </data>
+  <data name="Control_SoundHeader.Text" xml:space="preserve">
+    <value>Ses</value>
+  </data>
+  <data name="Control_SoundOnPhone.Text" xml:space="preserve">
+    <value>Bilgisayarın sesi telefonda çalsın</value>
+  </data>
+  <data name="Control_SoundOnPhoneHint" xml:space="preserve">
+    <value>Bilgisayarda ne çalıyorsa telefondan ya da ona bağlı kulaklıktan duyarsın.</value>
+  </data>
+  <data name="Control_Quiet.Text" xml:space="preserve">
+    <value>Bu sırada bilgisayarın hoparlörü sussun</value>
+  </data>
+  <data name="Control_QuietHint.Text" xml:space="preserve">
+    <value>Ses telefona geçince bilgisayarda kapanır, bitince eski hâline döner.</value>
+  </data>
+  <data name="Control_SoundOnPc.Text" xml:space="preserve">
+    <value>Telefonun sesi bilgisayarda çalsın</value>
+  </data>
+  <data name="Control_SoundOnPcHint" xml:space="preserve">
+    <value>Telefondaki video ve müziği bilgisayarın hoparlöründen duyarsın. Telefon her seferinde izin sorar; aramaların sesi geçmez.</value>
+  </data>
+  <data name="Control_SoundPlays" xml:space="preserve">
+    <value>Şu anda çalıyor.</value>
+  </data>
+  <data name="Control_SoundWaits" xml:space="preserve">
+    <value>Telefon bekleniyor. Telefonda bir soru çıktıysa onayla.</value>
+  </data>
+  <data name="Control_SoundFailed" xml:space="preserve">
+    <value>Ses başlamadı. Telefonla bilgisayar aynı Wi‑Fi ağında mı, bak ve yeniden dene.</value>
+  </data>
+  <data name="Control_NotOnIphone" xml:space="preserve">
+    <value>iPhone bunu uygulamalara açmıyor; Android telefonlarda çalışır.</value>
+  </data>
+  <data name="Control_OldPhoneApp" xml:space="preserve">
+    <value>Telefondaki Fenpo bunu henüz bilmiyor. Telefondaki uygulamayı güncelle.</value>
+  </data>
+  <data name="Control_PhoneAway" xml:space="preserve">
+    <value>Telefon bağlanınca burada görünür.</value>
+  </data>
+  <data name="Control_ScreenHeader.Text" xml:space="preserve">
+    <value>Bilgisayarın ekranı</value>
+  </data>
+  <data name="Control_Screen.Text" xml:space="preserve">
+    <value>Telefondan ekranıma bakılabilsin</value>
+  </data>
+  <data name="Control_ScreenHint.Text" xml:space="preserve">
+    <value>Açıkken eşleştirdiğin telefon ekranı görür ve dokunarak kullanır. Biri bakarken üstte bir yazı durur. Bilgisayar kilitliyken görüntü gitmez.</value>
+  </data>
+  <data name="Control_Watching" xml:space="preserve">
+    <value>{0} bu ekrana bakıyor</value>
+  </data>
+  <data name="Control_StopWatching.Content" xml:space="preserve">
+    <value>Durdur</value>
+  </data>
+  <data name="Control_PointHeader.Text" xml:space="preserve">
+    <value>Fare ve klavye</value>
+  </data>
+  <data name="Control_Point.Text" xml:space="preserve">
+    <value>Telefon bilgisayarın neresinde duruyor?</value>
+  </data>
+  <data name="Control_PointHint" xml:space="preserve">
+    <value>Fareyi o kenardan dışarı itince telefona geçer, klavye de onunla gider. Geri dönmek için Ctrl⁠+⁠Alt⁠+⁠Esc.</value>
+  </data>
+  <data name="Control_Side_None.Content" xml:space="preserve">
+    <value>Kapalı</value>
+  </data>
+  <data name="Control_Side_Left.Content" xml:space="preserve">
+    <value>Solunda</value>
+  </data>
+  <data name="Control_Side_Right.Content" xml:space="preserve">
+    <value>Sağında</value>
+  </data>
+  <data name="Control_Go.Content" xml:space="preserve">
+    <value>Şimdi telefona geç</value>
+  </data>
+  <data name="Control_MouseOnPhone" xml:space="preserve">
+    <value>Fare ve klavye telefonda · geri almak için Ctrl+Alt+Esc</value>
+  </data>
+  <data name="Control_PhoneHeader.Text" xml:space="preserve">
+    <value>Telefonun ayarları</value>
+  </data>
+  <data name="Control_Brightness.Text" xml:space="preserve">
+    <value>Ekran parlaklığı</value>
+  </data>
+  <data name="Control_BrightnessPermission" xml:space="preserve">
+    <value>Önce telefonda Fenpo'ya sistem ayarlarını değiştirme izni ver.</value>
+  </data>
+  <data name="Control_BrightnessAuto.Text" xml:space="preserve">
+    <value>Parlaklığı telefon ayarlasın</value>
+  </data>
+  <data name="Control_BrightnessAutoHint.Text" xml:space="preserve">
+    <value>Ortamın ışığına göre.</value>
+  </data>
+  <data name="Control_Ring.Text" xml:space="preserve">
+    <value>Zil sesi</value>
+  </data>
+  <data name="Control_RingHint.Text" xml:space="preserve">
+    <value>Aramalar ve bildirimler.</value>
+  </data>
+  <data name="Control_Alarm.Text" xml:space="preserve">
+    <value>Alarm sesi</value>
+  </data>
+  <data name="Control_AlarmHint.Text" xml:space="preserve">
+    <value>Telefon sessizdeyken de geçerlidir.</value>
+  </data>
+  <data name="Control_RingMode.Text" xml:space="preserve">
+    <value>Telefon çalınca</value>
+  </data>
+  <data name="Control_RingModeHint" xml:space="preserve">
+    <value>Toplantıya girerken telefonu eline almadan sustur.</value>
+  </data>
+  <data name="Control_SilentPermission" xml:space="preserve">
+    <value>Sessize almak için telefonda Fenpo'ya Rahatsız Etmeyin izni ver.</value>
+  </data>
+  <data name="Control_RingMode_Sound.Content" xml:space="preserve">
+    <value>Ses çıkarsın</value>
+  </data>
+  <data name="Control_RingMode_Vibrate.Content" xml:space="preserve">
+    <value>Titresin</value>
+  </data>
+  <data name="Control_RingMode_Silent.Content" xml:space="preserve">
+    <value>Sessiz kalsın</value>
+  </data>
+  <data name="Control_SoundOnPhoneToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Bilgisayarın sesi telefonda çalsın</value>
+  </data>
+  <data name="Control_QuietToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Bilgisayarın hoparlörü sussun</value>
+  </data>
+  <data name="Control_SoundOnPcToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefonun sesi bilgisayarda çalsın</value>
+  </data>
+  <data name="Control_ScreenToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefondan ekranıma bakılabilsin</value>
+  </data>
+  <data name="Control_SideBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefonun yeri</value>
+  </data>
+  <data name="Control_BrightnessSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefonun parlaklığı</value>
+  </data>
+  <data name="Control_BrightnessAutoToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Parlaklığı telefon ayarlasın</value>
+  </data>
+  <data name="Control_RingSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Zil sesi</value>
+  </data>
+  <data name="Control_AlarmSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Alarm sesi</value>
+  </data>
+  <data name="Control_RingModeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefon çalınca</value>
+  </data>
+  <data name="Control_Mic.Text" xml:space="preserve">
+    <value>Telefonu mikrofon yap</value>
+  </data>
+  <data name="Control_MicToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefonu mikrofon yap</value>
+  </data>
+  <data name="Control_MicHint" xml:space="preserve">
+    <value>Toplantı, oyun ve kayıt programlarında telefonun mikrofonuyla konuş.</value>
+  </data>
+  <data name="Control_MicNeedsCable" xml:space="preserve">
+    <value>Bunun için bilgisayara bir kez ücretsiz bir sanal ses kablosu kurulur. Kurduktan sonra "Yeniden bak"a bas.</value>
+  </data>
+  <data name="Control_MicNoCable" xml:space="preserve">
+    <value>Telefon dinliyor ama sesi verecek sanal ses kablosu yok. Kablo kurulunca kapatıp yeniden aç.</value>
+  </data>
+  <data name="Control_MicOn" xml:space="preserve">
+    <value>Çalışıyor. Konuştuğun programda mikrofon olarak "{0}" seç.</value>
+  </data>
+  <data name="Control_MicMuted" xml:space="preserve">
+    <value>Mikrofon telefondan kapatıldı.</value>
+  </data>
+  <data name="Control_MicWaits" xml:space="preserve">
+    <value>Telefon bekleniyor. Telefonda izin sorarsa onayla.</value>
+  </data>
+  <data name="Control_MicFailed" xml:space="preserve">
+    <value>Telefonun mikrofonu açılamadı. Telefonda Fenpo'yu açıp yeniden dene.</value>
+  </data>
+  <data name="Control_GetCable.Content" xml:space="preserve">
+    <value>VB-Cable'ı indir</value>
+  </data>
+  <data name="Control_LookForCable.Content" xml:space="preserve">
+    <value>Yeniden bak</value>
+  </data>
+  <data name="Control_OwnScreen.Text" xml:space="preserve">
+    <value>Telefonu ikinci ekran yap</value>
+  </data>
+  <data name="Control_OwnScreenOff" xml:space="preserve">
+    <value>Bilgisayara telefonda görünen fazladan bir ekran ekler. Bunun için bir kez sürücü kurulur.</value>
+  </data>
+  <data name="Control_OwnScreenReady" xml:space="preserve">
+    <value>Hazır. Telefonda Fenpo'nun bilgisayar ekranı bölümünden "İkinci ekran"ı seç.</value>
+  </data>
+  <data name="Control_OwnScreenOn" xml:space="preserve">
+    <value>Telefon şu an ikinci ekran. Pencereleri masaüstünün sağ kenarından oraya sürükle.</value>
+  </data>
+  <data name="Control_OwnScreenNotAllowed" xml:space="preserve">
+    <value>Kurulu. Kullanmak için yukarıdan ekranın telefonda görünmesine izin ver.</value>
+  </data>
+  <data name="Control_OwnScreenSetUp" xml:space="preserve">
+    <value>Kur</value>
+  </data>
+  <data name="Control_OwnScreenRemove" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="Control_PadHeader.Text" xml:space="preserve">
+    <value>Oyun kolu</value>
+  </data>
+  <data name="Control_Pad.Text" xml:space="preserve">
+    <value>Telefonu oyun kolu yap</value>
+  </data>
+  <data name="Control_PadReady" xml:space="preserve">
+    <value>Telefonda Fenpo'nun oyun kolu bölümünü aç, sonra oyuna geç.</value>
+  </data>
+  <data name="Control_PadNotAllowed" xml:space="preserve">
+    <value>Bunun için telefonun bu bilgisayarda fare ve klavye kullanmasına izin vermen gerekir.</value>
+  </data>
+  <data name="Control_PadIsController" xml:space="preserve">
+    <value>Telefon şu an oyun kolu. Oyunlar onu Xbox kolu olarak görüyor.</value>
+  </data>
+  <data name="Control_PadIsKeys" xml:space="preserve">
+    <value>Telefon şu an oyun kolu. Düğmeler klavye tuşlarına basıyor, sağ çubuk fareyi oynatıyor.</value>
+  </data>
+  <data name="Control_PadStop.Content" xml:space="preserve">
+    <value>Bitir</value>
+  </data>
+  <data name="Control_PadHow.Text" xml:space="preserve">
+    <value>Oyunlar nasıl görsün</value>
+  </data>
+  <data name="Control_PadHowBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Oyunlar nasıl görsün</value>
+  </data>
+  <data name="Control_PadHow_Controller.Content" xml:space="preserve">
+    <value>Xbox kolu</value>
+  </data>
+  <data name="Control_PadHow_Keys.Content" xml:space="preserve">
+    <value>Klavye ve fare</value>
+  </data>
+  <data name="Control_PadHowController" xml:space="preserve">
+    <value>Kol destekleyen her oyunda çalışır, titreşim telefona da gelir.</value>
+  </data>
+  <data name="Control_PadHowKeys" xml:space="preserve">
+    <value>Kol desteklemeyen oyunlar için. Her düğmenin tuşunu değiştirebilirsin.</value>
+  </data>
+  <data name="Control_PadNeedsDriver" xml:space="preserve">
+    <value>Sürücü olmadan klavye ve fare gibi çalışır. Xbox kolu olarak görünmesi için sürücüyü bir kez kur.</value>
+  </data>
+  <data name="Control_PadDriver.Content" xml:space="preserve">
+    <value>Sürücüyü kur</value>
+  </data>
+  <data name="Control_PadKeys.Content" xml:space="preserve">
+    <value>Tuşları ayarla</value>
+  </data>
+  <data name="Control_PadAllow.Content" xml:space="preserve">
+    <value>İzin ver</value>
+  </data>
+  <data name="Control_IphoneHeader.Text" xml:space="preserve">
+    <value>iPhone'un ekranı</value>
+  </data>
+  <data name="Control_Iphone.Text" xml:space="preserve">
+    <value>iPhone'un ekranı burada görünsün</value>
+  </data>
+  <data name="Control_IphoneToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>iPhone'un ekranı burada görünsün</value>
+  </data>
+  <data name="Control_IphoneNone" xml:space="preserve">
+    <value>Ekran sesle birlikte gelir, telefonda Fenpo gerekmez. Bunun için ayrı ve ücretsiz bir program gerekir: uxplay-windows. Kurduktan sonra bu sayfayı yeniden aç.</value>
+  </data>
+  <data name="Control_IphoneHint" xml:space="preserve">
+    <value>Aç, sonra iPhone'da Ekran Yansıtma'dan bu bilgisayarı seç. İkisi aynı Wi‑Fi'de olmalı.</value>
+  </data>
+  <data name="Control_IphoneOn" xml:space="preserve">
+    <value>iPhone'da Denetim Merkezi'ni aç, Ekran Yansıtma'ya dokun ve "{0}" seç.</value>
+  </data>
+  <data name="Control_IphoneOnTray" xml:space="preserve">
+    <value>iPhone'da Denetim Merkezi'ni aç, Ekran Yansıtma'ya dokun ve "uxplay" ile başlayan adı seç.</value>
+  </data>
+  <data name="Control_IphoneGet.Content" xml:space="preserve">
+    <value>Programı indir</value>
+  </data>
+  <data name="Control_IphonePick.Content" xml:space="preserve">
+    <value>Programı göster</value>
+  </data>
+  <data name="Control_IphoneWrong" xml:space="preserve">
+    <value>Bu dosya uxplay değil. uxplay-windows.exe ya da uxplay.exe dosyasını seç.</value>
   </data>
   <data name="Files_AndMore" xml:space="preserve">
     <value>{0} ve {1} dosya daha</value>
@@ -271,7 +619,7 @@
     <value>Dosyaları buraya bırak, telefona gitsin</value>
   </data>
   <data name="Files_NeedsApp.Message" xml:space="preserve">
-    <value>Dosya ve fotoğraf göndermek için telefondaki Fenpo’yu bu bilgisayara bağla.</value>
+    <value>Telefondaki Fenpo bağlı değil. Bıraktığın dosyalar telefon bağlanınca gider, fotoğraflar o zaman görünür.</value>
   </data>
   <data name="Files_NeedsWifi" xml:space="preserve">
     <value>Dosyalar Wi‑Fi ile gider. Telefonu bilgisayarla aynı Wi‑Fi ağına bağla ve telefonda Fenpo’yu aç.</value>
@@ -284,9 +632,6 @@
   </data>
   <data name="Files_NothingToSend" xml:space="preserve">
     <value>Klasör gönderilemiyor. Klasörün içindeki dosyaları seç.</value>
-  </data>
-  <data name="Files_NoTransfers.Text" xml:space="preserve">
-    <value>Henüz aktarım yok</value>
   </data>
   <data name="Files_OpenFolder.Content" xml:space="preserve">
     <value>Klasörü aç</value>
@@ -342,6 +687,66 @@
   <data name="Files_WaitingPhone" xml:space="preserve">
     <value>Telefonun kabul etmesi bekleniyor</value>
   </data>
+  <data name="Files_Queued" xml:space="preserve">
+    <value>Telefon şu an uzakta. Dosyalar sırada bekliyor, telefon bağlanınca kendiliğinden gider.</value>
+  </data>
+  <data name="Files_WaitsForPhone" xml:space="preserve">
+    <value>Telefon bağlanınca gidecek</value>
+  </data>
+  <data name="Files_Paused" xml:space="preserve">
+    <value>Bağlantı koptu, {0} / {1}. Telefon dönünce kaldığı yerden sürer.</value>
+  </data>
+  <data name="Files_EmptyNote.Title" xml:space="preserve">
+    <value>Henüz aktarım yok</value>
+  </data>
+  <data name="Files_EmptyNote.Text" xml:space="preserve">
+    <value>Yukarıya dosya bırak ya da telefonda Paylaş menüsünden Fenpo’yu seç. Bağlantı koparsa aktarım kaldığı yerden sürer.</value>
+  </data>
+  <data name="Files_Paste.Content" xml:space="preserve">
+    <value>Kopyalananı gönder</value>
+  </data>
+  <data name="Files_Paste.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Dosya Gezgini'nde kopyaladığın dosyaları telefona gönderir (Ctrl+V)</value>
+  </data>
+  <data name="Files_NothingCopied" xml:space="preserve">
+    <value>Kopyalanmış dosya yok. Dosya Gezgini'nde dosyaları seçip Ctrl+C'ye bas, sonra buraya dön.</value>
+  </data>
+  <data name="Files_OnHold" xml:space="preserve">
+    <value>Duraklatıldı, {0} / {1}</value>
+  </data>
+  <data name="Files_First.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Önce bunu gönder</value>
+  </data>
+  <data name="Files_First.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Önce bunu gönder</value>
+  </data>
+  <data name="Files_Pause.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Duraklat</value>
+  </data>
+  <data name="Files_Pause.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Duraklat</value>
+  </data>
+  <data name="Files_GoOn.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Sürdür</value>
+  </data>
+  <data name="Files_GoOn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sürdür</value>
+  </data>
+  <data name="Files_Share.Text" xml:space="preserve">
+    <value>QR kodla paylaş</value>
+  </data>
+  <data name="Files_ShareHint.Text" xml:space="preserve">
+    <value>Fenpo’su olmayan bir telefon ya da bilgisayar için: kodu okutan dosyayı indirir, sana da gönderebilir.</value>
+  </data>
+  <data name="Files_ShareButton.Content" xml:space="preserve">
+    <value>Paylaş</value>
+  </data>
+  <data name="Files_DropBox.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Bırakma kutusunu masaüstünde tut</value>
+  </data>
+  <data name="Files_DropBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Bırakma kutusunu masaüstünde tut</value>
+  </data>
   <data name="FilesTitle.Text" xml:space="preserve">
     <value>Dosyalar ve fotoğraflar</value>
   </data>
@@ -357,6 +762,38 @@
   <data name="Filter_Other.Content" xml:space="preserve">
     <value>Diğer</value>
   </data>
+  <data name="Filter_History.Content" xml:space="preserve">
+    <value>Geçmiş</value>
+  </data>
+  <data name="Choose_Button.Content" xml:space="preserve">
+    <value>Telefonu seç</value>
+  </data>
+  <data name="Choose_Confirm" xml:space="preserve">
+    <value>Bunu kullan</value>
+  </data>
+  <data name="Choose_Hint.Text" xml:space="preserve">
+    <value>Windows’ta eşleşmiş bir telefon var ama Fenpo onun iPhone olduğundan emin değil. iPhone’unu kendin seçebilirsin.</value>
+  </data>
+  <data name="Choose_Text" xml:space="preserve">
+    <value>Windows’ta eşleşmiş telefonlar:</value>
+  </data>
+  <data name="Choose_Title" xml:space="preserve">
+    <value>Hangisi senin iPhone’un?</value>
+  </data>
+  <data name="Repair_Button.Content" xml:space="preserve">
+    <value>Eşleşmeyi onar</value>
+  </data>
+  <data name="Repair_Confirm" xml:space="preserve">
+    <value>Kaldır ve yeniden eşleştir</value>
+  </data>
+  <data name="Repair_Text" xml:space="preserve">
+    <value>1. iPhone’da Ayarlar › Bluetooth’u aç, bu bilgisayarın yanındaki (i) simgesine dokun ve “Bu Aygıtı Unut”u seç.
+2. Aşağıdaki düğmeye bas; Fenpo eşleşmeyi bu bilgisayardan da kaldırır.
+3. Açılan ekrandaki adımlarla yeniden eşleştir.</value>
+  </data>
+  <data name="Repair_Title" xml:space="preserve">
+    <value>iPhone eşleşmesi onarılsın mı?</value>
+  </data>
   <data name="Forget_Cancel" xml:space="preserve">
     <value>Vazgeç</value>
   </data>
@@ -367,10 +804,31 @@
     <value>Bu bilgisayar telefonu artık tanımaz. Yeniden bağlamak için telefondaki Fenpo ile QR kodu okut.</value>
   </data>
   <data name="Forget_TextIphone" xml:space="preserve">
-    <value>Bu bilgisayar iPhone'u artık tanımaz; Windows'taki Bluetooth eşleşmesi de kaldırılır. Yeniden bağlamak için Ayarlar › Telefon ekle'yi kullan. iPhone'da da Ayarlar › Bluetooth'tan bu bilgisayarı unutabilirsin.</value>
+    <value>Bu bilgisayar iPhone'u artık tanımaz; Windows'taki Bluetooth eşleşmesi de kaldırılır. iPhone'da da kaldırman gerekir: Ayarlar › Bluetooth › bu bilgisayarın yanındaki (i) › Bu Aygıtı Unut. Yalnızca bir tarafta kalırsa bağlantı sürekli kopar. Yeniden bağlamak için Ayarlar › Telefon ekle'yi kullan.</value>
   </data>
   <data name="Forget_Title" xml:space="preserve">
     <value>{0} eşleşmesi kaldırılsın mı?</value>
+  </data>
+  <data name="PairApprove_Title" xml:space="preserve">
+    <value>{0} eşleştirilsin mi?</value>
+  </data>
+  <data name="PairFail_CodeExpired" xml:space="preserve">
+    <value>{0} süresi dolmuş bir kod okuttu.</value>
+  </data>
+  <data name="PairFail_CodeForeign" xml:space="preserve">
+    <value>{0} bu bilgisayara ait olmayan bir kod okuttu.</value>
+  </data>
+  <data name="PairFail_CodeUsed" xml:space="preserve">
+    <value>{0} daha önce kullanılmış bir kod okuttu.</value>
+  </data>
+  <data name="PairFail_NoAnswer" xml:space="preserve">
+    <value>{0} eşleşmek istedi ama bu bilgisayarda yanıt verilmedi.</value>
+  </data>
+  <data name="PairFail_OtherKey" xml:space="preserve">
+    <value>{0} burada {1} adıyla zaten eşleşmiş ama telefondaki Fenpo yeniden kurulmuş. Bu senin telefonunsa eski eşleşmeyi kaldır, sonra yeni kodu okut.</value>
+  </data>
+  <data name="PairFail_Refused" xml:space="preserve">
+    <value>{0} isteğini reddettin.</value>
   </data>
   <data name="Home_Files.Content" xml:space="preserve">
     <value>Dosyalar</value>
@@ -406,7 +864,7 @@
     <value>Tümünü gör</value>
   </data>
   <data name="HomeTitle.Text" xml:space="preserve">
-    <value>Telefonum</value>
+    <value>Genel bakış</value>
   </data>
   <data name="Hotspot_Connected" xml:space="preserve">
     <value>Hotspot'a bağlı</value>
@@ -443,6 +901,15 @@
   </data>
   <data name="Island_Decline.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>Reddet</value>
+  </data>
+  <data name="Island_CallHere" xml:space="preserve">
+    <value>Yanıtlarsan ses bilgisayara gelir</value>
+  </data>
+  <data name="Island_CallHereWith" xml:space="preserve">
+    <value>{0} · ses bilgisayara gelir</value>
+  </data>
+  <data name="Island_Calling" xml:space="preserve">
+    <value>Aranıyor…</value>
   </data>
   <data name="Language_System" xml:space="preserve">
     <value>Sistem dili ({0})</value>
@@ -488,6 +955,12 @@
   </data>
   <data name="Media_Previous.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Önceki</value>
+  </data>
+  <data name="Media_VolumeDown.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefonun sesini kıs</value>
+  </data>
+  <data name="Media_VolumeUp.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefonun sesini aç</value>
   </data>
   <data name="Messages_ConnectingText" xml:space="preserve">
     <value>Telefondan mesaj listesi isteniyor.</value>
@@ -570,6 +1043,18 @@
   <data name="Messages_YesterdayAt" xml:space="preserve">
     <value>Dün {0}</value>
   </data>
+  <data name="Messages_EmptyNote.Title" xml:space="preserve">
+    <value>Henüz mesaj yok</value>
+  </data>
+  <data name="Messages_EmptyNote.Text" xml:space="preserve">
+    <value>Telefonundaki son mesajlar burada görünür. Soldaki yeni mesaj düğmesiyle bir numaraya yazabilirsin.</value>
+  </data>
+  <data name="Messages_TabSms.Content" xml:space="preserve">
+    <value>SMS</value>
+  </data>
+  <data name="Messages_TabChats.Content" xml:space="preserve">
+    <value>Sohbetler</value>
+  </data>
   <data name="MessagesTitle.Text" xml:space="preserve">
     <value>Mesajlar</value>
   </data>
@@ -649,7 +1134,7 @@
     <value>Dosyalar ve fotoğraflar</value>
   </data>
   <data name="Nav_Home.Content" xml:space="preserve">
-    <value>Telefonum</value>
+    <value>Genel bakış</value>
   </data>
   <data name="Nav_Messages.Content" xml:space="preserve">
     <value>Mesajlar</value>
@@ -659,6 +1144,18 @@
   </data>
   <data name="Nav_Settings.Content" xml:space="preserve">
     <value>Ayarlar</value>
+  </data>
+  <data name="Nav_Control.Content" xml:space="preserve">
+    <value>Kontrol</value>
+  </data>
+  <data name="Nav_Notes.Content" xml:space="preserve">
+    <value>Notlar</value>
+  </data>
+  <data name="Nav_Activity.Content" xml:space="preserve">
+    <value>Etkinlik</value>
+  </data>
+  <data name="Nav_Computers.Content" xml:space="preserve">
+    <value>Bilgisayarlar</value>
   </data>
   <data name="NeedsApp_Connect.Content" xml:space="preserve">
     <value>Telefondaki Fenpo ile bağla</value>
@@ -678,14 +1175,35 @@
   <data name="Notification_ReplyHint" xml:space="preserve">
     <value>Yanıt yaz</value>
   </data>
+  <data name="Notification_CopyCode" xml:space="preserve">
+    <value>Kodu kopyala: {0}</value>
+  </data>
+  <data name="Notification_CopiedCode" xml:space="preserve">
+    <value>Kopyalandı: {0}</value>
+  </data>
+  <data name="Notification_CopyHiddenCode" xml:space="preserve">
+    <value>Kodu kopyala</value>
+  </data>
+  <data name="Notification_CopyCodeButton.Content" xml:space="preserve">
+    <value>Kodu kopyala</value>
+  </data>
+  <data name="Notification_HiddenText" xml:space="preserve">
+    <value>Yeni bildirim</value>
+  </data>
+  <data name="Notification_ReplyFailed" xml:space="preserve">
+    <value>Yanıtın gönderilemedi</value>
+  </data>
+  <data name="Notification_ReplyAgain" xml:space="preserve">
+    <value>Yeniden gönder</value>
+  </data>
+  <data name="Notification_CopyReply" xml:space="preserve">
+    <value>Yanıtı kopyala</value>
+  </data>
   <data name="Notifications_ClearAll.Content" xml:space="preserve">
     <value>Tümünü temizle</value>
   </data>
   <data name="Notifications_Count" xml:space="preserve">
     <value>{0} bildirim</value>
-  </data>
-  <data name="Notifications_Empty.Text" xml:space="preserve">
-    <value>Telefonda bildirim yok</value>
   </data>
   <data name="Notifications_Footnote.Text" xml:space="preserve">
     <value>iPhone’da WhatsApp gibi uygulamalara buradan yanıt yazılamıyor, iOS buna izin vermiyor. SMS ve iMessage’lar Mesajlar sayfasından yanıtlanabiliyor.</value>
@@ -696,89 +1214,29 @@
   <data name="Notifications_Refused.Title" xml:space="preserve">
     <value>iPhone bu bilgisayarla bildirim paylaşmıyor</value>
   </data>
+  <data name="Notifications_EmptyNote.Title" xml:space="preserve">
+    <value>Bildirim yok</value>
+  </data>
+  <data name="Notifications_EmptyNote.Text" xml:space="preserve">
+    <value>Telefonuna gelen bildirimler burada uygulamaya göre toplanır ve buradan kapatılır. Android’de yanıt da yazabilirsin; bunun için telefonda Fenpo’ya bildirim erişimi ver.</value>
+  </data>
+  <data name="Notifications_One" xml:space="preserve">
+    <value>1 bildirim</value>
+  </data>
   <data name="NotificationsTitle.Text" xml:space="preserve">
     <value>Bildirimler</value>
   </data>
   <data name="Pair_BrokenText.Text" xml:space="preserve">
-    <value>Windows Ayarlar’da ve iPhone’da bu eşleşmeyi kaldırıp yeniden eşleştir.</value>
+    <value>iPhone bu bilgisayarın eşleşmesini artık kabul etmiyor. İki tarafta da kaldırıp yeniden eşleştirmek gerekiyor.</value>
   </data>
   <data name="Pair_BrokenTitle.Text" xml:space="preserve">
     <value>Eşleşme bozuk görünüyor.</value>
-  </data>
-  <data name="Pair_CheckBluetooth.Hint" xml:space="preserve">
-    <value>Bu bilgisayar telefonla eşleşebilir</value>
-  </data>
-  <data name="Pair_CheckBluetooth.Title" xml:space="preserve">
-    <value>Bluetooth açık</value>
-  </data>
-  <data name="Pair_CheckMessages.Hint" xml:space="preserve">
-    <value>İsteğe bağlı, sonra da açılabilir</value>
-  </data>
-  <data name="Pair_CheckMessages.Title" xml:space="preserve">
-    <value>Mesajlar</value>
-  </data>
-  <data name="Pair_CheckNotifications.Hint" xml:space="preserve">
-    <value>İzin verince kendiliğinden işaretlenir</value>
-  </data>
-  <data name="Pair_CheckNotifications.Title" xml:space="preserve">
-    <value>Bildirimler</value>
-  </data>
-  <data name="Pair_CheckPhone.Hint" xml:space="preserve">
-    <value>Eşleşme bitince burada görünür</value>
-  </data>
-  <data name="Pair_CheckPhone.Title" xml:space="preserve">
-    <value>iPhone</value>
-  </data>
-  <data name="Pair_Intro.Text" xml:space="preserve">
-    <value>iPhone’a bir şey yüklemeden başlayabilirsin: bildirimler, mesajlar ve çalan müzik Bluetooth ile gelir. Android telefonun varsa aşağıdaki “Telefondaki Fenpo ile bağla”yı kullan.</value>
   </data>
   <data name="Pair_Later.Content" xml:space="preserve">
     <value>Sonra yap</value>
   </data>
   <data name="Pair_OpenSettings.Content" xml:space="preserve">
     <value>Bluetooth ayarlarını aç</value>
-  </data>
-  <data name="Pair_PhoneLinkClose.Content" xml:space="preserve">
-    <value>Kapat</value>
-  </data>
-  <data name="Pair_PhoneLinkText.Text" xml:space="preserve">
-    <value>Aynı anda çalışırsa bildirimler gelmeyebilir.</value>
-  </data>
-  <data name="Pair_PhoneLinkTitle.Text" xml:space="preserve">
-    <value>Telefon Bağlantısı açık.</value>
-  </data>
-  <data name="Pair_StatusHeader.Text" xml:space="preserve">
-    <value>Bağlantı durumu</value>
-  </data>
-  <data name="Pair_Step1.Hint" xml:space="preserve">
-    <value>Ayarlar &gt; Bluetooth ekranında kal, iPhone böylece görünür olur</value>
-  </data>
-  <data name="Pair_Step1.Title" xml:space="preserve">
-    <value>iPhone’da Bluetooth ayarlarını aç</value>
-  </data>
-  <data name="Pair_Step2.Hint" xml:space="preserve">
-    <value>Cihaz ekle &gt; Bluetooth &gt; iPhone’unu seç, iki ekrandaki kodu onayla</value>
-  </data>
-  <data name="Pair_Step2.Title" xml:space="preserve">
-    <value>Bu bilgisayarda eşleştir</value>
-  </data>
-  <data name="Pair_Step3.Hint" xml:space="preserve">
-    <value>iPhone “Bildirimleri paylaş” diye soracak, İzin Ver’e dokun</value>
-  </data>
-  <data name="Pair_Step3.Title" xml:space="preserve">
-    <value>Bildirimleri paylaşmaya izin ver</value>
-  </data>
-  <data name="Pair_Step4.Hint" xml:space="preserve">
-    <value>Ayarlar &gt; Bluetooth &gt; bu bilgisayarın yanındaki (i) &gt; Mesaj bildirimlerini göster</value>
-  </data>
-  <data name="Pair_Step4.Title" xml:space="preserve">
-    <value>Mesajlara izin ver</value>
-  </data>
-  <data name="Pair_Title.Text" xml:space="preserve">
-    <value>iPhone’unu bağla</value>
-  </data>
-  <data name="Pair_WithApp.Content" xml:space="preserve">
-    <value>Telefondaki Fenpo ile bağla</value>
   </data>
   <data name="Phone_SwitchTo" xml:space="preserve">
     <value>{0} telefonuna geç</value>
@@ -807,6 +1265,36 @@
   <data name="Photos_Unsupported" xml:space="preserve">
     <value>Telefondaki Fenpo fotoğraflarını paylaşmıyor. Telefonda Fenpo'yu güncelle ve Ayarlar'da fotoğraf paylaşımını aç.</value>
   </data>
+  <data name="Photos_AllAlbums" xml:space="preserve">
+    <value>Bütün fotoğraflar</value>
+  </data>
+  <data name="Photos_Album" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Photos_NothingFound" xml:space="preserve">
+    <value>Bu seçime uyan bir şey yok.</value>
+  </data>
+  <data name="Photos_AlbumBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Albüm</value>
+  </data>
+  <data name="Photos_KindBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Tür</value>
+  </data>
+  <data name="Photos_KindAll.Content" xml:space="preserve">
+    <value>Hepsi</value>
+  </data>
+  <data name="Photos_KindPhotos.Content" xml:space="preserve">
+    <value>Fotoğraflar</value>
+  </data>
+  <data name="Photos_KindVideos.Content" xml:space="preserve">
+    <value>Videolar</value>
+  </data>
+  <data name="Photos_SearchBox.PlaceholderText" xml:space="preserve">
+    <value>Dosya adında ara</value>
+  </data>
+  <data name="Photos_SearchBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Dosya adında ara</value>
+  </data>
   <data name="Ring_PcStop" xml:space="preserve">
     <value>Durdur</value>
   </data>
@@ -817,16 +1305,10 @@
     <value>{0} bu bilgisayarı çaldırıyor</value>
   </data>
   <data name="Search.PlaceholderText" xml:space="preserve">
-    <value>Mesaj, kişi veya dosya ara</value>
+    <value>Fenpo’da ara</value>
   </data>
-  <data name="Settings_AddPhone.Text" xml:space="preserve">
-    <value>Telefon ekle</value>
-  </data>
-  <data name="Settings_AddPhoneButton.Content" xml:space="preserve">
-    <value>Telefon ekle</value>
-  </data>
-  <data name="Settings_AddPhoneHint.Text" xml:space="preserve">
-    <value>Başka bir telefonu eşleştir ya da telefondaki Fenpo'yu QR koduyla yeniden bağla</value>
+  <data name="Search_Nothing" xml:space="preserve">
+    <value>Bir şey bulunamadı</value>
   </data>
   <data name="Settings_AppearanceHeader.Text" xml:space="preserve">
     <value>Görünüm ve dil</value>
@@ -851,6 +1333,18 @@
   </data>
   <data name="Settings_ChangeFolder.Content" xml:space="preserve">
     <value>Değiştir</value>
+  </data>
+  <data name="Settings_Choose.Text" xml:space="preserve">
+    <value>iPhone seçimi</value>
+  </data>
+  <data name="Settings_ChooseHint.Text" xml:space="preserve">
+    <value>Birden çok telefon eşleşmişse ya da iPhone’un tanınmadıysa hangisi olduğunu seç</value>
+  </data>
+  <data name="Settings_Repair.Text" xml:space="preserve">
+    <value>iPhone eşleşmesi bozuk</value>
+  </data>
+  <data name="Settings_RepairHint.Text" xml:space="preserve">
+    <value>iPhone bu bilgisayarın eşleşmesini artık kabul etmiyor; iki tarafta da kaldırıp yeniden eşleştir</value>
   </data>
   <data name="Settings_Clipboard.Text" xml:space="preserve">
     <value>Pano paylaşımı</value>
@@ -905,6 +1399,15 @@
   </data>
   <data name="Settings_MediaToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Medya kontrolü</value>
+  </data>
+  <data name="Settings_PcInput.Text" xml:space="preserve">
+    <value>Telefondan klavye ve fareyi kabul et</value>
+  </data>
+  <data name="Settings_PcInputHint.Text" xml:space="preserve">
+    <value>Telefon bu bilgisayarın imlecini oynatabilir ve yazabilir.</value>
+  </data>
+  <data name="Settings_PcInputToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefondan klavye ve fareyi kabul et</value>
   </data>
   <data name="Settings_NoDevice" xml:space="preserve">
     <value>Eşleşmiş telefon yok</value>
@@ -1011,6 +1514,27 @@
   <data name="Sharing_RemoveFolder.Content" xml:space="preserve">
     <value>Kaldır</value>
   </data>
+  <data name="Sharing_Vpn.Text" xml:space="preserve">
+    <value>Evin dışından bağlan (Tailscale, VPN)</value>
+  </data>
+  <data name="Sharing_VpnHint.Text" xml:space="preserve">
+    <value>Tailscale ya da kendi VPN’in hem burada hem telefonda açıksa telefon başka bir ağdayken de bağlanır. Fenpo’nun sunucusu yok, trafik senin VPN’inden geçer.</value>
+  </data>
+  <data name="Sharing_VpnOn" xml:space="preserve">
+    <value>{0} bu bilgisayarda açık. Telefon, burası ile aynı Wi‑Fi’deyken bir kez bağlanınca adresi öğrenir.</value>
+  </data>
+  <data name="Sharing_VpnNone" xml:space="preserve">
+    <value>Bu bilgisayarda açık bir VPN bulunamadı.</value>
+  </data>
+  <data name="Sharing_VpnGet.Content" xml:space="preserve">
+    <value>Tailscale’i indir</value>
+  </data>
+  <data name="Sharing_VpnToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Evin dışından bağlan</value>
+  </data>
+  <data name="Sharing_NotificationsHeld.Content" xml:space="preserve">
+    <value>Telefon uzaktayken gelenleri bağlanınca gönder</value>
+  </data>
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Fenpo ile telefona gönder</value>
   </data>
@@ -1040,6 +1564,12 @@
   </data>
   <data name="Status_NotPaired" xml:space="preserve">
     <value>Eşleşmiş telefon yok</value>
+  </data>
+  <data name="Status_Unstable" xml:space="preserve">
+    <value>Bağlantı kararsız, yeniden deneniyor</value>
+  </data>
+  <data name="Status_Paused" xml:space="preserve">
+    <value>Bağlantıyı sen kestin</value>
   </data>
   <data name="Theme_Dark.Content" xml:space="preserve">
     <value>Koyu</value>
@@ -1122,6 +1652,15 @@
   <data name="Tray_Summary" xml:space="preserve">
     <value>{0}, {1}</value>
   </data>
+  <data name="Tray_LinksVpn" xml:space="preserve">
+    <value>VPN üzerinden</value>
+  </data>
+  <data name="Tray_Connect" xml:space="preserve">
+    <value>Bağlan</value>
+  </data>
+  <data name="Tray_Disconnect" xml:space="preserve">
+    <value>Bağlantıyı kes</value>
+  </data>
   <data name="VirtualCamera_Failed" xml:space="preserve">
     <value>Kurulum tamamlanmadı. Yönetici onayını verip yeniden dene.</value>
   </data>
@@ -1137,10 +1676,2085 @@
   <data name="VirtualCamera_NeedsUpdate" xml:space="preserve">
     <value>Fenpo Kamera'nın yeni sürümü var. Güncelle'ye bas, Windows yönetici onayı ister.</value>
   </data>
+  <data name="VirtualCamera_NeedsWindows11" xml:space="preserve">
+    <value>Telefonun kamerasını Teams, Zoom, Meet ve OBS'de seçebilmek için Windows 11 gerekir. Önizleme bu bilgisayarda da çalışır.</value>
+  </data>
   <data name="VirtualCamera_NotInstalled" xml:space="preserve">
     <value>Teams, Zoom, Meet ve OBS'de telefonun kamerasını seçebilmek için Fenpo Kamera'yı kur. Windows bir kez yönetici onayı ister.</value>
   </data>
   <data name="VirtualCamera_Update" xml:space="preserve">
     <value>Güncelle</value>
+  </data>
+  <data name="Check_Title.Text" xml:space="preserve">
+    <value>Bağlantı kontrolü</value>
+  </data>
+  <data name="Check_Again.Content" xml:space="preserve">
+    <value>Yeniden kontrol et</value>
+  </data>
+  <data name="Check_CopyReport.Content" xml:space="preserve">
+    <value>Raporu kopyala</value>
+  </data>
+  <data name="Check_Copied.Text" xml:space="preserve">
+    <value>Kopyalandı</value>
+  </data>
+  <data name="Check_ReportHint.Text" xml:space="preserve">
+    <value>Raporda yalnızca durumlar var: mesaj, bildirim, telefon numarası, ad ve ağ adresi yazmaz.</value>
+  </data>
+  <data name="Check_Open.Content" xml:space="preserve">
+    <value>Bağlantıyı kontrol et</value>
+  </data>
+  <data name="Check_LastGood" xml:space="preserve">
+    <value>Son çalıştığı an: {0}</value>
+  </data>
+  <data name="Check_FirewallNotChanged" xml:space="preserve">
+    <value>Güvenlik duvarı değişmedi. Yönetici onayı verilmediyse yeniden deneyebilirsin.</value>
+  </data>
+  <data name="Check_FixFailed" xml:space="preserve">
+    <value>Bu işlem yapılamadı. Windows ayarlarından kendin yapabilirsin.</value>
+  </data>
+  <data name="Check_Storage" xml:space="preserve">
+    <value>Fenpo’nun kayıtları</value>
+  </data>
+  <data name="Check_Network" xml:space="preserve">
+    <value>Ağ</value>
+  </data>
+  <data name="Check_Firewall" xml:space="preserve">
+    <value>Güvenlik duvarı</value>
+  </data>
+  <data name="Check_Bluetooth" xml:space="preserve">
+    <value>Bilgisayarın Bluetooth’u</value>
+  </data>
+  <data name="Check_PhoneLink" xml:space="preserve">
+    <value>Telefon Bağlantısı</value>
+  </data>
+  <data name="Check_PhoneBluetooth" xml:space="preserve">
+    <value>iPhone’un Bluetooth bağlantısı</value>
+  </data>
+  <data name="Check_PhoneApp" xml:space="preserve">
+    <value>Telefondaki Fenpo</value>
+  </data>
+  <data name="Check_Notifications" xml:space="preserve">
+    <value>Bildirimler</value>
+  </data>
+  <data name="Check_Messages" xml:space="preserve">
+    <value>Mesajlar</value>
+  </data>
+  <data name="Check_Version" xml:space="preserve">
+    <value>Fenpo sürümleri</value>
+  </data>
+  <data name="Check_Lead.Text" xml:space="preserve">
+    <value>Telefona giden yolun her adımı sınanır, takılan yer gösterilir.</value>
+  </data>
+  <data name="CheckVerdict_NoPhone" xml:space="preserve">
+    <value>Eşleşmiş telefon yok</value>
+  </data>
+  <data name="CheckVerdict_NoPhoneText" xml:space="preserve">
+    <value>Aşağıda bu bilgisayarın bir telefonu bağlamaya hazır olup olmadığını görürsün.</value>
+  </data>
+  <data name="CheckVerdict_Good" xml:space="preserve">
+    <value>Her şey çalışıyor</value>
+  </data>
+  <data name="CheckVerdict_GoodText" xml:space="preserve">
+    <value>Telefonun bağlı, yolda bir engel yok.</value>
+  </data>
+  <data name="CheckVerdict_Partly" xml:space="preserve">
+    <value>Telefon bağlı ama bir şey eksik</value>
+  </data>
+  <data name="CheckVerdict_PartlyText" xml:space="preserve">
+    <value>İşaretli satırlara bak; çoğu tek düğmeyle düzelir.</value>
+  </data>
+  <data name="CheckVerdict_NotConnected" xml:space="preserve">
+    <value>Telefon bağlı değil</value>
+  </data>
+  <data name="CheckVerdict_NotConnectedText" xml:space="preserve">
+    <value>Kırmızı satırlar nedenini gösterir. Hepsi iyiyse telefon uzakta ya da kapalı olabilir.</value>
+  </data>
+  <data name="CheckFix_OpenNetworkSettings" xml:space="preserve">
+    <value>Ağ ayarlarını aç</value>
+  </data>
+  <data name="CheckFix_AllowInFirewall" xml:space="preserve">
+    <value>İzin ver</value>
+  </data>
+  <data name="CheckFix_TurnOnBluetooth" xml:space="preserve">
+    <value>Bluetooth’u aç</value>
+  </data>
+  <data name="CheckFix_ClosePhoneLink" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="CheckFix_Repair" xml:space="preserve">
+    <value>Eşleşmeyi onar</value>
+  </data>
+  <data name="CheckFix_Pair" xml:space="preserve">
+    <value>Telefonu bağla</value>
+  </data>
+  <data name="CheckResult_SettingsLost" xml:space="preserve">
+    <value>Ayar dosyası bozulmuştu, Fenpo varsayılan ayarlarla başladı. Ayarlarına bir göz at.</value>
+  </data>
+  <data name="CheckResult_IdentityLost" xml:space="preserve">
+    <value>Bu bilgisayarın Fenpo kimliği okunamıyor. Eşleşmiş telefonlar onu tanımaz; telefonunu yeniden bağla.</value>
+  </data>
+  <data name="CheckResult_PhonesLost" xml:space="preserve">
+    <value>Eşleşmiş bir telefonun kaydı bozulmuş. O telefonu yeniden bağla.</value>
+  </data>
+  <data name="CheckResult_CountersLost" xml:space="preserve">
+    <value>Bluetooth kanalının güvenlik sayaçları kaybolmuş. Telefonu yeniden bağla; o zamana kadar yalnızca Wi‑Fi çalışır.</value>
+  </data>
+  <data name="CheckResult_NetworkGood" xml:space="preserve">
+    <value>Bu bilgisayar yerel ağa bağlı.</value>
+  </data>
+  <data name="CheckResult_NetworkMissing" xml:space="preserve">
+    <value>Bu bilgisayar bir ağa bağlı değil. Telefonla aynı Wi‑Fi’ye bağlan.</value>
+  </data>
+  <data name="CheckResult_FirewallGood" xml:space="preserve">
+    <value>Telefonlar Fenpo’ya ulaşabiliyor.</value>
+  </data>
+  <data name="CheckResult_FirewallNoRule" xml:space="preserve">
+    <value>Güvenlik duvarında Fenpo için izin yok, telefon Wi‑Fi üzerinden ulaşamayabilir. İzin ver dersen yalnızca Fenpo’ya, yerel ağa ve kendi VPN’ine açılır; Windows yönetici onayı ister.</value>
+  </data>
+  <data name="CheckResult_FirewallPublic" xml:space="preserve">
+    <value>Windows bu ağı “Ortak” sayıyor ve Fenpo’ya gelen bağlantıları kapatıyor. Burası evin ya da işyerin ise izin verebilirsin; yalnızca Fenpo’ya, yerel ağa ve kendi VPN’ine açılır.</value>
+  </data>
+  <data name="CheckResult_FirewallBlocked" xml:space="preserve">
+    <value>Güvenlik duvarında Fenpo’yu engelleyen bir kural var. İzin ver dersen o kural kaldırılır ve Fenpo yalnızca yerel ağa ve kendi VPN’ine açılır; Windows yönetici onayı ister.</value>
+  </data>
+  <data name="CheckResult_FirewallUnknown" xml:space="preserve">
+    <value>Güvenlik duvarının durumu okunamadı. Telefon Wi‑Fi’den bağlanıyorsa sorun yok.</value>
+  </data>
+  <data name="CheckResult_BluetoothGood" xml:space="preserve">
+    <value>Bluetooth açık, telefonlar bu bilgisayarı bulabiliyor.</value>
+  </data>
+  <data name="CheckResult_BluetoothStarting" xml:space="preserve">
+    <value>Bluetooth başlatılıyor.</value>
+  </data>
+  <data name="CheckResult_BluetoothOff" xml:space="preserve">
+    <value>Bluetooth kapalı.</value>
+  </data>
+  <data name="CheckResult_BluetoothMissing" xml:space="preserve">
+    <value>Bu bilgisayarda Bluetooth yok. Telefondaki Fenpo aynı Wi‑Fi’de çalışır; iPhone’un bildirimleri, mesajları ve aramaları Bluetooth olmadan gelmez.</value>
+  </data>
+  <data name="CheckResult_BluetoothUnsuitable" xml:space="preserve">
+    <value>Bu Bluetooth kartını telefonlar kendiliğinden bulamıyor. Telefondaki Fenpo yalnızca aynı Wi‑Fi’de çalışır.</value>
+  </data>
+  <data name="CheckResult_PhoneLinkRunning" xml:space="preserve">
+    <value>Telefon Bağlantısı açık. Aynı anda çalışırsa iPhone’un bildirimleri gelmeyebilir.</value>
+  </data>
+  <data name="CheckResult_PhoneBluetoothGood" xml:space="preserve">
+    <value>iPhone Bluetooth’tan bağlı.</value>
+  </data>
+  <data name="CheckResult_PhoneBluetoothAway" xml:space="preserve">
+    <value>iPhone Bluetooth’tan bağlı değil. Yakında ve Bluetooth’u açık olmalı.</value>
+  </data>
+  <data name="CheckResult_PhoneBluetoothUnstable" xml:space="preserve">
+    <value>Bağlantı sık kopuyor. iPhone’u bilgisayara yaklaştır.</value>
+  </data>
+  <data name="CheckResult_PhoneBluetoothBroken" xml:space="preserve">
+    <value>iPhone bu bilgisayarın eşleşmesini artık kabul etmiyor. İki tarafta da kaldırıp yeniden eşleştirmek gerekiyor.</value>
+  </data>
+  <data name="CheckResult_AppOnWifi" xml:space="preserve">
+    <value>Wi‑Fi üzerinden bağlı.</value>
+  </data>
+  <data name="CheckResult_AppOnWifiTime" xml:space="preserve">
+    <value>Wi‑Fi üzerinden bağlı, {0} ms’de yanıt verdi.</value>
+  </data>
+  <data name="CheckResult_AppOnBluetooth" xml:space="preserve">
+    <value>Bluetooth üzerinden bağlı. Büyük dosyalar, kamera ve ekran için aynı Wi‑Fi’de olmalı.</value>
+  </data>
+  <data name="CheckResult_AppAway" xml:space="preserve">
+    <value>Bağlı değil. Telefonda Fenpo’yu aç; telefon ve bilgisayar aynı Wi‑Fi’de olsun (misafir ağı ve VPN bağlantıyı engelleyebilir).</value>
+  </data>
+  <data name="CheckResult_AppNotUsed" xml:space="preserve">
+    <value>Uygulama olmadan kullanıyorsun. Dosya, pano, kamera ve fotoğraflar için telefona Fenpo’yu yükleyip bağlayabilirsin.</value>
+  </data>
+  <data name="CheckResult_NotificationsGood" xml:space="preserve">
+    <value>Bildirimler geliyor.</value>
+  </data>
+  <data name="CheckResult_NotificationsRefused" xml:space="preserve">
+    <value>iPhone bildirimlerini paylaşmıyor. iPhone’da Ayarlar › Bluetooth › bu bilgisayarın yanındaki (i) › Sistem Bildirimlerini Paylaş’ı aç.</value>
+  </data>
+  <data name="CheckResult_NotificationsWaiting" xml:space="preserve">
+    <value>Telefon bağlanınca gelmeye başlar.</value>
+  </data>
+  <data name="CheckResult_MessagesGood" xml:space="preserve">
+    <value>Mesajlara ulaşılıyor.</value>
+  </data>
+  <data name="CheckResult_MessagesOff" xml:space="preserve">
+    <value>Mesajlar paylaşılmıyor. İsteğe bağlı; telefonda izin verince açılır.</value>
+  </data>
+  <data name="CheckResult_PhoneIsOlder" xml:space="preserve">
+    <value>Telefondaki Fenpo daha eski. Albümler ve yeni özellikler için telefonda güncelle.</value>
+  </data>
+  <data name="CheckResult_PcIsOlder" xml:space="preserve">
+    <value>Bu bilgisayardaki Fenpo daha eski. Telefondaki yeni özellikler için burada güncelle.</value>
+  </data>
+  <data name="CheckResult_AppOnVpn" xml:space="preserve">
+    <value>VPN üzerinden bağlı.</value>
+  </data>
+  <data name="CheckResult_BluetoothPaused" xml:space="preserve">
+    <value>Bağlantıyı sen kestin. Ana sayfadan yeniden bağlan.</value>
+  </data>
+  <data name="Settings_Check.Text" xml:space="preserve">
+    <value>Bağlantı kontrolü</value>
+  </data>
+  <data name="Settings_CheckHint.Text" xml:space="preserve">
+    <value>Ağ, güvenlik duvarı, Bluetooth ve telefonun durumunu gösterir</value>
+  </data>
+  <data name="Settings_HideCapture.Text" xml:space="preserve">
+    <value>Fenpo’yu ekran paylaşımında gizle</value>
+  </data>
+  <data name="Settings_HideCaptureHint.Text" xml:space="preserve">
+    <value>Fenpo pencereleri paylaşılan ekranda ve ekran görüntüsünde çıkmaz. Windows bildirimleri çıkar; onlar için içeriği gizle.</value>
+  </data>
+  <data name="Settings_HideCaptureToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Fenpo’yu ekran paylaşımında gizle</value>
+  </data>
+  <data name="Settings_Tour.Text" xml:space="preserve">
+    <value>Kısa tur</value>
+  </data>
+  <data name="Settings_TourHint.Text" xml:space="preserve">
+    <value>Fenpo’nun bölümlerini tek tek gösterir.</value>
+  </data>
+  <data name="Settings_TourStart.Content" xml:space="preserve">
+    <value>Başlat</value>
+  </data>
+  <data name="Settings_PhonePresent" xml:space="preserve">
+    <value>Hazır · bağlı</value>
+  </data>
+  <data name="Settings_PhoneAway" xml:space="preserve">
+    <value>Bağlı değil</value>
+  </data>
+  <data name="Settings_OpenPage.Text" xml:space="preserve">
+    <value>Açık sayfaya telefonda devam et</value>
+  </data>
+  <data name="Settings_OpenPageHint.Text" xml:space="preserve">
+    <value>Telefonda istediğinde, buradaki tarayıcıda açık olan sayfa ona söylenir. Gizli pencereler hiç söylenmez.</value>
+  </data>
+  <data name="Settings_OpenPageToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Açık sayfaya telefonda devam et</value>
+  </data>
+  <data name="Settings_AddDevice.Text" xml:space="preserve">
+    <value>Cihaz ekle</value>
+  </data>
+  <data name="Settings_AddDeviceHint.Text" xml:space="preserve">
+    <value>Telefon, tablet ya da başka bir bilgisayar ekle. QR kod, telefondaki Fenpo’yu yeniden bağlar.</value>
+  </data>
+  <data name="Settings_AddDeviceButton.Content" xml:space="preserve">
+    <value>Cihaz ekle</value>
+  </data>
+  <data name="Settings_AddPhone.Text" xml:space="preserve">
+    <value>Telefon ya da tablet</value>
+  </data>
+  <data name="Settings_AddComputer.Text" xml:space="preserve">
+    <value>Bilgisayar</value>
+  </data>
+  <data name="Home_WhyNotConnected.Content" xml:space="preserve">
+    <value>Neden bağlı değil?</value>
+  </data>
+  <data name="Home_SetupTitle.Text" xml:space="preserve">
+    <value>Telefonunu bağlamayı bitir.</value>
+  </data>
+  <data name="Home_SetupText.Text" xml:space="preserve">
+    <value>Kaldığın yerden devam edebilirsin.</value>
+  </data>
+  <data name="Home_SetupContinue.Content" xml:space="preserve">
+    <value>Devam et</value>
+  </data>
+  <data name="Home_SetupDismiss.Content" xml:space="preserve">
+    <value>Hatırlatma</value>
+  </data>
+  <data name="Home_Disconnect.Content" xml:space="preserve">
+    <value>Bağlantıyı kes</value>
+  </data>
+  <data name="Home_Connect.Content" xml:space="preserve">
+    <value>Bağlan</value>
+  </data>
+  <data name="Home_OffHint.Text" xml:space="preserve">
+    <value>Telefon sen “Bağlan” diyene kadar bu bilgisayara bağlanmaz. Fenpo yeniden açılınca bağlantı da açılır.</value>
+  </data>
+  <data name="Home_Edit.Content" xml:space="preserve">
+    <value>Düzenle</value>
+  </data>
+  <data name="Home_Edit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Genel bakıştaki kartları düzenle</value>
+  </data>
+  <data name="Home_Storage" xml:space="preserve">
+    <value>{1} GB'ın {0} GB'ı dolu</value>
+  </data>
+  <data name="Home_Shortcuts.Text" xml:space="preserve">
+    <value>Kısayollar</value>
+  </data>
+  <data name="Home_ShortcutsEdit.Content" xml:space="preserve">
+    <value>Düzenle</value>
+  </data>
+  <data name="Home_ShortcutsNote.Text" xml:space="preserve">
+    <value>Kapattığın düğme kaybolur, oklar yerini değiştirir.</value>
+  </data>
+  <data name="Home_PhoneControls.Text" xml:space="preserve">
+    <value>Telefonun sesi ve ekranı</value>
+  </data>
+  <data name="Home_PhoneControlsAll.Content" xml:space="preserve">
+    <value>Hepsi</value>
+  </data>
+  <data name="Home_Copied.Text" xml:space="preserve">
+    <value>Son kopyalananlar</value>
+  </data>
+  <data name="Home_CopiedAll.Content" xml:space="preserve">
+    <value>Tümünü gör</value>
+  </data>
+  <data name="Home_NothingCopied.Text" xml:space="preserve">
+    <value>Telefonda ya da bilgisayarda kopyaladıkların burada durur.</value>
+  </data>
+  <data name="Home_CopyAgain.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Yeniden kopyala</value>
+  </data>
+  <data name="Home_CopyAgain.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Yeniden kopyala</value>
+  </data>
+  <data name="Home_Drop.Text" xml:space="preserve">
+    <value>Telefona gönder</value>
+  </data>
+  <data name="Home_DropPick.Content" xml:space="preserve">
+    <value>Dosya seç</value>
+  </data>
+  <data name="Home_DropHint.Text" xml:space="preserve">
+    <value>Dosyaları buraya bırak</value>
+  </data>
+  <data name="Pair_Back.Content" xml:space="preserve">
+    <value>Geri</value>
+  </data>
+  <data name="PairPage_WelcomeTitle" xml:space="preserve">
+    <value>Telefonun ve bilgisayarın bir arada</value>
+  </data>
+  <data name="PairPage_WelcomeIntro" xml:space="preserve">
+    <value>Fenpo telefonunun bildirimlerini, mesajlarını, dosyalarını ve panosunu bu bilgisayara getirir. Bir kere bağla, sonra kendiliğinden bağlanır.</value>
+  </data>
+  <data name="PairWelcome_Begin.Content" xml:space="preserve">
+    <value>Telefonumu bağla</value>
+  </data>
+  <data name="PairPage_PhoneTypeTitle" xml:space="preserve">
+    <value>Hangi telefonu kullanıyorsun?</value>
+  </data>
+  <data name="PairPage_PhoneTypeIntro" xml:space="preserve">
+    <value>Adımlar telefona göre değişir. Sonra geri dönüp değiştirebilirsin.</value>
+  </data>
+  <data name="PairType_Iphone.Text" xml:space="preserve">
+    <value>Uygulamayla ya da uygulama yüklemeden</value>
+  </data>
+  <data name="PairType_Android.Text" xml:space="preserve">
+    <value>Google Play’deki Fenpo ile</value>
+  </data>
+  <data name="PairPage_ReadyTitle" xml:space="preserve">
+    <value>Önce bu bilgisayara bakalım</value>
+  </data>
+  <data name="PairPage_ReadyIntro" xml:space="preserve">
+    <value>Aşağıdakiler bağlantıyı zorlaştırabilir. Düzelttiğin satır kendiliğinden işaretlenir.</value>
+  </data>
+  <data name="PairReady_Continue.Content" xml:space="preserve">
+    <value>Devam et</value>
+  </data>
+  <data name="PairReady_Hint.Text" xml:space="preserve">
+    <value>Düzeltmeden de devam edebilirsin; bir kısmı telefonuna gerekmeyebilir.</value>
+  </data>
+  <data name="PairPage_IphoneWayTitle" xml:space="preserve">
+    <value>Fenpo’dan ne kadarını istiyorsun?</value>
+  </data>
+  <data name="PairPage_IphoneWayIntro" xml:space="preserve">
+    <value>İki yol da ücretsiz ve ikisi de bilgisayarla telefonun arasında kalır.</value>
+  </data>
+  <data name="PairWay_WithApp.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>iPhone’daki Fenpo ile</value>
+  </data>
+  <data name="PairWay_WithAppTitle.Text" xml:space="preserve">
+    <value>iPhone’daki Fenpo ile</value>
+  </data>
+  <data name="PairWay_Recommended.Text" xml:space="preserve">
+    <value>Önerilen</value>
+  </data>
+  <data name="PairWay_WithAppText.Text" xml:space="preserve">
+    <value>Bildirimler, mesajlar, aramalar, müzik ve pilin yanında dosyalar, pano, kamera, fotoğraflar ve paylaşılan klasörler.</value>
+  </data>
+  <data name="PairWay_WithoutApp.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Hiçbir şey yüklemeden</value>
+  </data>
+  <data name="PairWay_WithoutAppTitle.Text" xml:space="preserve">
+    <value>Hiçbir şey yüklemeden</value>
+  </data>
+  <data name="PairWay_WithoutAppText.Text" xml:space="preserve">
+    <value>Bildirimler, mesajlar, ekranda aramalar, müzik ve pil. Windows’un Bluetooth’u ile bağlanır.</value>
+  </data>
+  <data name="PairWay_Later.Text" xml:space="preserve">
+    <value>Uygulamasız başlayıp uygulamayı sonra ekleyebilirsin.</value>
+  </data>
+  <data name="PairPage_CodeTitle" xml:space="preserve">
+    <value>Kodu telefondaki Fenpo ile okut</value>
+  </data>
+  <data name="PairPage_CodeIntro" xml:space="preserve">
+    <value>Telefon ve bilgisayar aynı Wi‑Fi ağında olmalı.</value>
+  </data>
+  <data name="PairCode_Pair.Content" xml:space="preserve">
+    <value>Eşleştir</value>
+  </data>
+  <data name="PairCode_Store.Content" xml:space="preserve">
+    <value>Uygulamayı yükle</value>
+  </data>
+  <data name="PairCode_Image.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Eşleştirme kodu</value>
+  </data>
+  <data name="PairCode_StoreImage.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Uygulamanın sayfasını açan kod</value>
+  </data>
+  <data name="PairCode_StoreAndroid" xml:space="preserve">
+    <value>Telefonun kamerasıyla okut, Google Play’de Fenpo açılır.</value>
+  </data>
+  <data name="PairCode_StoreIphone" xml:space="preserve">
+    <value>iPhone’un kamerasıyla okut, Fenpo’nun sitesi açılır. App Store’da “Fenpo” diye de arayabilirsin.</value>
+  </data>
+  <data name="PairCode_Renews.Text" xml:space="preserve">
+    <value>Kod kendiliğinden yenilenir</value>
+  </data>
+  <data name="PairCode_New.Content" xml:space="preserve">
+    <value>Yeni kod göster</value>
+  </data>
+  <data name="PairCode_Linking.Text" xml:space="preserve">
+    <value>Eşleşti, telefonun bağlanması bekleniyor</value>
+  </data>
+  <data name="PairCode_Step1.Text" xml:space="preserve">
+    <value>1. Telefona Fenpo’yu yükle ve aç</value>
+  </data>
+  <data name="PairCode_Step1Text.Text" xml:space="preserve">
+    <value>Yüklü değilse soldan “Uygulamayı yükle”yi seç.</value>
+  </data>
+  <data name="PairCode_Step2.Text" xml:space="preserve">
+    <value>2. Telefondaki Fenpo ile bu kodu okut</value>
+  </data>
+  <data name="PairCode_Step2Text.Text" xml:space="preserve">
+    <value>Fenpo’da bilgisayar bağlama ekranını aç; kamera ve yerel ağ izni isterse izin ver.</value>
+  </data>
+  <data name="PairCode_Step3.Text" xml:space="preserve">
+    <value>3. Bu ekranda “Eşleştir”i seç</value>
+  </data>
+  <data name="PairCode_Step3Text.Text" xml:space="preserve">
+    <value>Telefonun adı burada görünür. Kendi telefonun değilse reddet.</value>
+  </data>
+  <data name="PairWait_ScanIphone" xml:space="preserve">
+    <value>iPhone’un kodu okutması bekleniyor</value>
+  </data>
+  <data name="PairWait_ScanAndroid" xml:space="preserve">
+    <value>Telefonun kodu okutması bekleniyor</value>
+  </data>
+  <data name="PairWait_Answer" xml:space="preserve">
+    <value>Bu bilgisayarda yanıtın bekleniyor</value>
+  </data>
+  <data name="PairWait_Linking" xml:space="preserve">
+    <value>Telefondaki Fenpo’nun bağlanması bekleniyor</value>
+  </data>
+  <data name="PairApprove_Countdown" xml:space="preserve">
+    <value>{0} saniye içinde yanıt vermezsen telefon reddedilir</value>
+  </data>
+  <data name="PairFail_ReplaceOld" xml:space="preserve">
+    <value>{0} eşleşmesini kaldır ve yeniden dene</value>
+  </data>
+  <data name="PairHelp_Code" xml:space="preserve">
+    <value>Telefon kodu okuttu ama burada bir şey olmadıysa: ikisi de aynı Wi‑Fi’de mi, misafir ağı ya da VPN açık mı, bir bak. Güvenlik duvarı da engelliyor olabilir.</value>
+  </data>
+  <data name="PairPage_PhoneBluetoothTitle" xml:space="preserve">
+    <value>iPhone’da Bluetooth ekranını aç</value>
+  </data>
+  <data name="PairPage_PhoneBluetoothIntro" xml:space="preserve">
+    <value>iPhone’da Ayarlar › Bluetooth’a gir ve o ekranda kal. iPhone yalnızca bu ekran açıkken görünür.</value>
+  </data>
+  <data name="PairStep_PageOpen.Content" xml:space="preserve">
+    <value>Açtım, devam et</value>
+  </data>
+  <data name="PairPage_PcBluetoothTitle" xml:space="preserve">
+    <value>Bu bilgisayarda eşleştir</value>
+  </data>
+  <data name="PairPage_PcBluetoothIntro" xml:space="preserve">
+    <value>Açılan Windows ekranında Cihaz ekle › Bluetooth’u seç, listeden iPhone’una tıkla ve iki ekrandaki sayının aynı olduğunu onayla. Sonra buraya dön.</value>
+  </data>
+  <data name="PairStep_WaitingPair.Text" xml:space="preserve">
+    <value>iPhone’un eşleşmesi bekleniyor</value>
+  </data>
+  <data name="PairHelp_PcBluetooth" xml:space="preserve">
+    <value>iPhone listede yok mu? iPhone’da Bluetooth ekranı açık kalsın, iPhone’u bilgisayara yaklaştır. Daha önce eşleştiyse iPhone’da bu bilgisayarın yanındaki (i) › Bu Aygıtı Unut’u seç ve yeniden dene.</value>
+  </data>
+  <data name="PairPage_NotificationsTitle" xml:space="preserve">
+    <value>Bildirimleri paylaşmaya izin ver</value>
+  </data>
+  <data name="PairPage_NotificationsIntro" xml:space="preserve">
+    <value>iPhone bu bilgisayarla bildirimleri paylaşmak için soracak, İzin Ver’e dokun.</value>
+  </data>
+  <data name="PairStep_WaitingNotifications.Text" xml:space="preserve">
+    <value>iPhone’da izin bekleniyor</value>
+  </data>
+  <data name="PairStep_Skip.Content" xml:space="preserve">
+    <value>Şimdilik geç</value>
+  </data>
+  <data name="PairHelp_Notifications" xml:space="preserve">
+    <value>Soru çıkmadıysa: iPhone’da Ayarlar › Bluetooth › bu bilgisayarın yanındaki (i) › Sistem Bildirimlerini Paylaş’ı aç.</value>
+  </data>
+  <data name="PairPage_ResultTitle" xml:space="preserve">
+    <value>{0} bağlandı</value>
+  </data>
+  <data name="PairPage_ResultPairedTitle" xml:space="preserve">
+    <value>{0} eşleşti</value>
+  </data>
+  <data name="PairResult_Ready" xml:space="preserve">
+    <value>Fenpo bundan sonra kendiliğinden bağlanır. Şu anda çalışanlar:</value>
+  </data>
+  <data name="PairResult_Waiting" xml:space="preserve">
+    <value>Eşleşme kaydedildi. Kalan izinleri telefonda sonra da verebilirsin.</value>
+  </data>
+  <data name="PairResult_ConfirmAndroid" xml:space="preserve">
+    <value>Fenpo’yu kullanabilirsin. Telefon şimdi Bluetooth eşleşmesini soruyorsa onayla: Wi‑Fi olmayan yerde de bağlanır.</value>
+  </data>
+  <data name="PairResult_ConfirmIphone" xml:space="preserve">
+    <value>Fenpo’yu kullanabilirsin. iPhone şimdi Bluetooth eşleşmesini ve bildirim paylaşımını soruyorsa ikisini de onayla.</value>
+  </data>
+  <data name="PairResult_Test.Content" xml:space="preserve">
+    <value>Dene: telefonu çaldır</value>
+  </data>
+  <data name="PairResult_TestSent" xml:space="preserve">
+    <value>Telefon birkaç saniye çalıyor</value>
+  </data>
+  <data name="PairResult_TestFailed" xml:space="preserve">
+    <value>Telefona ulaşılamadı</value>
+  </data>
+  <data name="Feature_Notifications" xml:space="preserve">
+    <value>Bildirimler</value>
+  </data>
+  <data name="Feature_Messages" xml:space="preserve">
+    <value>Mesajlar</value>
+  </data>
+  <data name="Feature_Calls" xml:space="preserve">
+    <value>Ekranda aramalar</value>
+  </data>
+  <data name="Feature_Media" xml:space="preserve">
+    <value>Müzik</value>
+  </data>
+  <data name="Feature_Files" xml:space="preserve">
+    <value>Dosya gönderip alma</value>
+  </data>
+  <data name="Feature_Clipboard" xml:space="preserve">
+    <value>Ortak pano</value>
+  </data>
+  <data name="Feature_Photos" xml:space="preserve">
+    <value>Telefonun fotoğrafları</value>
+  </data>
+  <data name="Feature_Camera" xml:space="preserve">
+    <value>Telefon kamera olarak</value>
+  </data>
+  <data name="Feature_Screen" xml:space="preserve">
+    <value>Telefonun ekranı</value>
+  </data>
+  <data name="FeatureState_Works" xml:space="preserve">
+    <value>Çalışıyor</value>
+  </data>
+  <data name="FeatureState_NeedsApp" xml:space="preserve">
+    <value>Telefonda Fenpo gerekiyor</value>
+  </data>
+  <data name="FeatureState_NotPossible" xml:space="preserve">
+    <value>Bu telefon ya da bilgisayar desteklemiyor</value>
+  </data>
+  <data name="FeatureStep_Iphone_Notifications" xml:space="preserve">
+    <value>iPhone’da Ayarlar › Bluetooth › (i) › Sistem Bildirimlerini Paylaş’ı aç</value>
+  </data>
+  <data name="FeatureStep_Iphone_Messages" xml:space="preserve">
+    <value>iPhone’da Ayarlar › Bluetooth › (i) › Mesaj Bildirimlerini Göster’i aç</value>
+  </data>
+  <data name="FeatureStep_Android_Notifications" xml:space="preserve">
+    <value>Telefondaki Fenpo’da bildirim erişimine izin ver</value>
+  </data>
+  <data name="FeatureStep_Android_Messages" xml:space="preserve">
+    <value>Telefondaki Fenpo’da SMS iznini ver</value>
+  </data>
+  <data name="FeatureStep_Android_Media" xml:space="preserve">
+    <value>Telefondaki Fenpo’da bildirim erişimine izin ver</value>
+  </data>
+  <data name="PairApprove_Text.Text" xml:space="preserve">
+    <value>Bu telefon QR kodunu okuttu. Yalnızca kendi telefonunsa “Eşleştir”i seç. Eşleşince bu bilgisayarı kullanabilir.</value>
+  </data>
+  <data name="PairApprove_Allow.Content" xml:space="preserve">
+    <value>Eşleştir</value>
+  </data>
+  <data name="PairApprove_Deny.Content" xml:space="preserve">
+    <value>Benim telefonum değil</value>
+  </data>
+  <data name="Rules_Header.Text" xml:space="preserve">
+    <value>Bildirimler ve uyarılar</value>
+  </data>
+  <data name="Rules_Apps.Text" xml:space="preserve">
+    <value>Uygulamalara göre</value>
+  </data>
+  <data name="Rules_AppsHint.Text" xml:space="preserve">
+    <value>Hangi uygulamanın bildirimi Windows’ta çıksın, hangisi yalnızca Fenpo’da dursun</value>
+  </data>
+  <data name="Rules_PickApps.Content" xml:space="preserve">
+    <value>Uygulamalar</value>
+  </data>
+  <data name="Rules_PickAppsTitle.Text" xml:space="preserve">
+    <value>Telefondaki uygulamalar</value>
+  </data>
+  <data name="Rules_NoApps.Text" xml:space="preserve">
+    <value>Bir uygulamadan ilk bildirim geldiğinde burada görünür.</value>
+  </data>
+  <data name="Rules_Show" xml:space="preserve">
+    <value>Göster</value>
+  </data>
+  <data name="Rules_WithoutText" xml:space="preserve">
+    <value>İçeriği gizle</value>
+  </data>
+  <data name="Rules_ListOnly" xml:space="preserve">
+    <value>Yalnızca Fenpo’da</value>
+  </data>
+  <data name="Rules_HideText.Text" xml:space="preserve">
+    <value>Bildirimlerde içeriği gizle</value>
+  </data>
+  <data name="Rules_HideTextHint.Text" xml:space="preserve">
+    <value>Windows bildirimi yalnızca uygulamanın adını gösterir</value>
+  </data>
+  <data name="Rules_HideTextToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Bildirimlerde içeriği gizle</value>
+  </data>
+  <data name="Rules_Quiet.Text" xml:space="preserve">
+    <value>Sessiz saatler</value>
+  </data>
+  <data name="Rules_QuietHint.Text" xml:space="preserve">
+    <value>Bu saatlerde bildirim çıkmaz, Fenpo’daki listede durur. Aramalar yine gösterilir.</value>
+  </data>
+  <data name="Rules_QuietToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sessiz saatler</value>
+  </data>
+  <data name="Rules_QuietFrom.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Başlangıç</value>
+  </data>
+  <data name="Rules_QuietTo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Bitiş</value>
+  </data>
+  <data name="Rules_Codes.Text" xml:space="preserve">
+    <value>Doğrulama kodlarını kopyala</value>
+  </data>
+  <data name="Rules_CodesHint.Text" xml:space="preserve">
+    <value>Kod geldiği anda panoya geçer. Kapalıyken bildirimdeki düğmeyle kopyalarsın. Telefona ve pano geçmişine gitmez.</value>
+  </data>
+  <data name="Rules_CodesToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Doğrulama kodlarını kopyala</value>
+  </data>
+  <data name="Rules_Battery.Text" xml:space="preserve">
+    <value>Telefonun pili azalınca haber ver</value>
+  </data>
+  <data name="Rules_BatteryHint.Text" xml:space="preserve">
+    <value>%20’de ve %10’da birer kez</value>
+  </data>
+  <data name="Rules_BatteryToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefonun pili azalınca haber ver</value>
+  </data>
+  <data name="Rules_Away.Text" xml:space="preserve">
+    <value>Telefon uzaklaşınca haber ver</value>
+  </data>
+  <data name="Rules_AwayHint.Text" xml:space="preserve">
+    <value>Bağlantı iki dakika geri gelmezse; telefonunu bir yerde unutmaman için</value>
+  </data>
+  <data name="Rules_AwayToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefon uzaklaşınca haber ver</value>
+  </data>
+  <data name="Proximity_NoPhone" xml:space="preserve">
+    <value>Şu an çalışmaz: eşleşmiş telefon yok.</value>
+  </data>
+  <data name="Proximity_BluetoothOff" xml:space="preserve">
+    <value>Şu an çalışmaz: uzaklık Bluetooth ile ölçülür, bu bilgisayarda kapalı ya da yok.</value>
+  </data>
+  <data name="Proximity_WifiOnly" xml:space="preserve">
+    <value>Şu an çalışmaz: telefon yalnızca Wi‑Fi’den bağlı, uzaklığı Bluetooth olmadan bilinmez.</value>
+  </data>
+  <data name="Proximity_NotConnected" xml:space="preserve">
+    <value>Telefon bağlı değil; yanına gelip bağlanınca çalışmaya başlar.</value>
+  </data>
+  <data name="Proximity_NoSignal" xml:space="preserve">
+    <value>Telefonun sinyali henüz ölçülmedi. Birkaç dakika sürerse telefondaki Bluetooth’u kapatıp aç.</value>
+  </data>
+  <data name="Alert_BatteryTitle" xml:space="preserve">
+    <value>{0}: pil %{1}</value>
+  </data>
+  <data name="Alert_BatteryText" xml:space="preserve">
+    <value>Telefonunu şarja tak.</value>
+  </data>
+  <data name="Alert_AwayTitle" xml:space="preserve">
+    <value>{0} artık yakında değil</value>
+  </data>
+  <data name="Alert_AwayText" xml:space="preserve">
+    <value>Bağlantı iki dakikadır yok. Telefonun yanında mı?</value>
+  </data>
+  <data name="Backup_Take.Text" xml:space="preserve">
+    <value>Telefonun fotoğraf yedeğini al</value>
+  </data>
+  <data name="Backup_TakeHint.Text" xml:space="preserve">
+    <value>Yedeği telefondaki Fenpo’dan başlat. Yeni fotoğraflar aynı Wi‑Fi’deyken yıl ve ay klasörlerine gelir.</value>
+  </data>
+  <data name="Backup_TakeToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefonun fotoğraf yedeğini al</value>
+  </data>
+  <data name="Backup_Change.Content" xml:space="preserve">
+    <value>Klasörü değiştir</value>
+  </data>
+  <data name="Backup_Came" xml:space="preserve">
+    <value>{0} · Fenpo açıldığından beri {1} öğe geldi</value>
+  </data>
+  <data name="Commands_Header.Text" xml:space="preserve">
+    <value>Yedek ve komutlar</value>
+  </data>
+  <data name="Commands_Own.Text" xml:space="preserve">
+    <value>Telefondan başlatılan komutlar</value>
+  </data>
+  <data name="Commands_OwnHint.Text" xml:space="preserve">
+    <value>Telefon yalnızca burada eklediklerini başlatabilir ve yalnızca adlarını görür</value>
+  </data>
+  <data name="Commands_Add.Content" xml:space="preserve">
+    <value>Ekle</value>
+  </data>
+  <data name="Commands_AddOwn.Text" xml:space="preserve">
+    <value>Kendi komutun…</value>
+  </data>
+  <data name="Commands_AddSleep.Text" xml:space="preserve">
+    <value>Uyku</value>
+  </data>
+  <data name="Commands_AddShutdown.Text" xml:space="preserve">
+    <value>Bilgisayarı kapat</value>
+  </data>
+  <data name="Commands_AddRestart.Text" xml:space="preserve">
+    <value>Yeniden başlat</value>
+  </data>
+  <data name="Commands_Sleep" xml:space="preserve">
+    <value>Bilgisayarı uyut</value>
+  </data>
+  <data name="Commands_Shutdown" xml:space="preserve">
+    <value>Bilgisayarı kapat</value>
+  </data>
+  <data name="Commands_Restart" xml:space="preserve">
+    <value>Yeniden başlat</value>
+  </data>
+  <data name="Commands_SleepDetail" xml:space="preserve">
+    <value>Windows’u uykuya alır</value>
+  </data>
+  <data name="Commands_WithConfirm" xml:space="preserve">
+    <value>{0} · telefonda önce sorulur</value>
+  </data>
+  <data name="Commands_None.Text" xml:space="preserve">
+    <value>Henüz komut yok. Örneğin bir programı açan ya da bilgisayarı uyutan bir komut ekle.</value>
+  </data>
+  <data name="Commands_Edit.Content" xml:space="preserve">
+    <value>Düzenle</value>
+  </data>
+  <data name="Commands_Remove.Content" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="Commands_KeysDetail" xml:space="preserve">
+    <value>{0} tuşlarına basar</value>
+  </data>
+  <data name="Commands_TextDetail" xml:space="preserve">
+    <value>Kayıtlı bir metin yazar</value>
+  </data>
+  <data name="CommandDialog.Title" xml:space="preserve">
+    <value>Telefondan başlatılan komut</value>
+  </data>
+  <data name="CommandDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Kaydet</value>
+  </data>
+  <data name="CommandDialog.SecondaryButtonText" xml:space="preserve">
+    <value>Dene</value>
+  </data>
+  <data name="CommandDialog.CloseButtonText" xml:space="preserve">
+    <value>Vazgeç</value>
+  </data>
+  <data name="CommandDialog_Name.Header" xml:space="preserve">
+    <value>Telefonda görünen ad</value>
+  </data>
+  <data name="CommandDialog_Target.Header" xml:space="preserve">
+    <value>Program, dosya ya da bağlantı</value>
+  </data>
+  <data name="CommandDialog_Target.PlaceholderText" xml:space="preserve">
+    <value>C:\…\program.exe ya da https://…</value>
+  </data>
+  <data name="CommandDialog_Browse.Content" xml:space="preserve">
+    <value>Gözat</value>
+  </data>
+  <data name="CommandDialog_Arguments.Header" xml:space="preserve">
+    <value>Parametreler (gerekiyorsa)</value>
+  </data>
+  <data name="CommandDialog_Confirm.Content" xml:space="preserve">
+    <value>Telefon başlatmadan önce sorsun</value>
+  </data>
+  <data name="CommandDialog_Locked.Content" xml:space="preserve">
+    <value>Bilgisayar kilitliyken de çalışsın</value>
+  </data>
+  <data name="CommandDialog_Failed" xml:space="preserve">
+    <value>Windows bunu başlatamadı. Yolu ve parametreleri kontrol et.</value>
+  </data>
+  <data name="CommandDialog_Kind.Header" xml:space="preserve">
+    <value>Ne yapsın?</value>
+  </data>
+  <data name="CommandDialog_KindProgram.Content" xml:space="preserve">
+    <value>Program, dosya ya da bağlantı açsın</value>
+  </data>
+  <data name="CommandDialog_KindKeys.Content" xml:space="preserve">
+    <value>Tuş kısayoluna bassın</value>
+  </data>
+  <data name="CommandDialog_KindText.Content" xml:space="preserve">
+    <value>Bir metin yazsın</value>
+  </data>
+  <data name="CommandDialog_KindPlay.Content" xml:space="preserve">
+    <value>Çal ya da duraklat</value>
+  </data>
+  <data name="CommandDialog_KindMute.Content" xml:space="preserve">
+    <value>Sesi kapat ya da aç</value>
+  </data>
+  <data name="CommandDialog_KindLock.Content" xml:space="preserve">
+    <value>Bilgisayarı kilitle</value>
+  </data>
+  <data name="CommandDialog_KindSleep.Content" xml:space="preserve">
+    <value>Bilgisayarı uyut</value>
+  </data>
+  <data name="CommandDialog_Keys.Header" xml:space="preserve">
+    <value>Tuşlar</value>
+  </data>
+  <data name="CommandDialog_Keys.PlaceholderText" xml:space="preserve">
+    <value>Buraya tıkla ve tuşlara bas</value>
+  </data>
+  <data name="CommandDialog_Typed.Header" xml:space="preserve">
+    <value>Yazılacak metin</value>
+  </data>
+  <data name="CommandDialog_Look.Text" xml:space="preserve">
+    <value>Telefondaki simgesi ve rengi</value>
+  </data>
+  <data name="CommandDialog_Icon.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Simge</value>
+  </data>
+  <data name="CommandDialog_Color.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Renk</value>
+  </data>
+  <data name="News_Title.Text" xml:space="preserve">
+    <value>Fenpo’da yenilikler</value>
+  </data>
+  <data name="News_Close.Content" xml:space="preserve">
+    <value>Tamam</value>
+  </data>
+  <data name="News_Control.Text" xml:space="preserve">
+    <value>“Kontrol” sayfası: ses, ekran, fare ve telefonun ayarları iki yöne de gidiyor</value>
+  </data>
+  <data name="News_Notes.Text" xml:space="preserve">
+    <value>Kendine not yaz, telefonunda da dursun</value>
+  </data>
+  <data name="News_Share.Text" xml:space="preserve">
+    <value>Fenpo’su olmayan birine QR kodla dosya ver</value>
+  </data>
+  <data name="News_Chats.Text" xml:space="preserve">
+    <value>WhatsApp gibi uygulamaların sohbetleri “Mesajlar” sayfasında</value>
+  </data>
+  <data name="News_Tour.Content" xml:space="preserve">
+    <value>Kısa tura çık</value>
+  </data>
+  <data name="News_Sync.Text" xml:space="preserve">
+    <value>Android telefonundaki bir klasörü bilgisayarınla eşitle</value>
+  </data>
+  <data name="News_DropBox.Text" xml:space="preserve">
+    <value>Masaüstünde duran kutuya bıraktığın dosya telefona gider</value>
+  </data>
+  <data name="News_Calls.Text" xml:space="preserve">
+    <value>Telefonuna gelen aramada bilgisayardan konuş</value>
+  </data>
+  <data name="News_Pad.Text" xml:space="preserve">
+    <value>Telefonun oyun kolu, mikrofon ya da ikinci ekran olsun</value>
+  </data>
+  <data name="News_Overview.Text" xml:space="preserve">
+    <value>Yeni “Genel bakış”: kısayollar, telefonun ayarları ve son kopyaladıkların tek sayfada</value>
+  </data>
+  <data name="News_Languages.Text" xml:space="preserve">
+    <value>Altı yeni dil: Almanca, İspanyolca, Fransızca, İtalyanca, Portekizce ve Rusça</value>
+  </data>
+  <data name="News_Computers.Text" xml:space="preserve">
+    <value>Masandaki öbür bilgisayarı aynı fareyle kullan, ekranını burada aç</value>
+  </data>
+  <data name="News_Throw.Text" xml:space="preserve">
+    <value>Fotoğrafı telefondan bilgisayara fırlat, açık sayfayı öteki cihazda sürdür</value>
+  </data>
+  <data name="History_Keep.Text" xml:space="preserve">
+    <value>Son 7 günün bildirimlerini sakla</value>
+  </data>
+  <data name="History_KeepHint.Text" xml:space="preserve">
+    <value>Telefonda kapatsan da burada kalır. Yalnızca bu bilgisayarda, şifreli durur; doğrulama kodları saklanmaz. Kapatınca “Sohbetler”dekilerle birlikte hepsi silinir.</value>
+  </data>
+  <data name="History_KeepToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Son 7 günün bildirimlerini sakla</value>
+  </data>
+  <data name="History_EmptyNote.Title" xml:space="preserve">
+    <value>Henüz bir şey yok</value>
+  </data>
+  <data name="History_EmptyNote.Text" xml:space="preserve">
+    <value>Bundan sonra gelen bildirimler burada 7 gün kalır.</value>
+  </data>
+  <data name="Api_ScriptName" xml:space="preserve">
+    <value>Bilgisayar</value>
+  </data>
+  <data name="Dial_Title.Text" xml:space="preserve">
+    <value>Numara çevir</value>
+  </data>
+  <data name="Dial_Box.PlaceholderText" xml:space="preserve">
+    <value>İsim ya da numara</value>
+  </data>
+  <data name="Dial_Box.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Aranacak isim ya da numara</value>
+  </data>
+  <data name="Dial_Call.Content" xml:space="preserve">
+    <value>Telefonla ara</value>
+  </data>
+  <data name="Dial_NeedsPhone.Text" xml:space="preserve">
+    <value>Telefonda Fenpo bağlanınca açılır.</value>
+  </data>
+  <data name="Dial_Sent" xml:space="preserve">
+    <value>Numara telefonunda. Aramak için telefondaki bildirime dokun.</value>
+  </data>
+  <data name="Dial_NotSent" xml:space="preserve">
+    <value>Telefona ulaşılamadı. Bağlanınca yeniden dene.</value>
+  </data>
+  <data name="Dial_NotANumber" xml:space="preserve">
+    <value>Bir numara yaz ya da listeden bir kişi seç.</value>
+  </data>
+  <data name="Dial_CallName" xml:space="preserve">
+    <value>{0} kişisini ara</value>
+  </data>
+  <data name="Folders_Title.Text" xml:space="preserve">
+    <value>Telefondaki klasörler</value>
+  </data>
+  <data name="Folders_Refresh.Content" xml:space="preserve">
+    <value>Yenile</value>
+  </data>
+  <data name="Folders_Way.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Açık klasör</value>
+  </data>
+  <data name="Folders_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telefondaki dosyalar</value>
+  </data>
+  <data name="Folders_New.Content" xml:space="preserve">
+    <value>Yeni klasör</value>
+  </data>
+  <data name="Folders_Add.Content" xml:space="preserve">
+    <value>Dosya ekle</value>
+  </data>
+  <data name="Folders_Copy.Content" xml:space="preserve">
+    <value>PC’ye kopyala</value>
+  </data>
+  <data name="Folders_CancelCopy.Content" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="Folders_Phone" xml:space="preserve">
+    <value>Telefon</value>
+  </data>
+  <data name="Folders_NotConnected" xml:space="preserve">
+    <value>Telefondaki Fenpo bağlı değil. Klasörler telefon bağlanınca burada görünür.</value>
+  </data>
+  <data name="Folders_Unsupported" xml:space="preserve">
+    <value>Telefondaki Fenpo eski bir sürüm, klasörlerini gösteremiyor. Telefonda Fenpo’yu güncelle.</value>
+  </data>
+  <data name="Folders_NeedsWifi" xml:space="preserve">
+    <value>Klasörler Wi‑Fi ile açılır. Telefonu bu bilgisayarla aynı Wi‑Fi’ye bağla.</value>
+  </data>
+  <data name="Folders_NoAnswer" xml:space="preserve">
+    <value>Telefon cevap vermedi. Telefonda Fenpo’yu aç, sonra Yenile’ye bas.</value>
+  </data>
+  <data name="Folders_NothingPicked" xml:space="preserve">
+    <value>Telefonda henüz klasör seçilmedi. Telefonda Fenpo &gt; Ayarlar &gt; PC’de görünen klasörler’den ekle.</value>
+  </data>
+  <data name="Folders_Empty" xml:space="preserve">
+    <value>Bu klasör boş.</value>
+  </data>
+  <data name="Folders_Gone" xml:space="preserve">
+    <value>Bu klasör artık telefonda yok ya da PC’ye gösterilmiyor.</value>
+  </data>
+  <data name="Folders_Truncated" xml:space="preserve">
+    <value>Bu klasörde çok dosya var, yalnızca ilk kısmı görünüyor.</value>
+  </data>
+  <data name="Folders_ChangeFailed" xml:space="preserve">
+    <value>Telefon bunu yapmadı. İzni ve adı kontrol et.</value>
+  </data>
+  <data name="Folders_Busy" xml:space="preserve">
+    <value>Önceki kopyalama sürüyor. Bitince yeniden dene.</value>
+  </data>
+  <data name="Folders_Copying" xml:space="preserve">
+    <value>{0} dosya kopyalandı…</value>
+  </data>
+  <data name="Folders_Copied" xml:space="preserve">
+    <value>{0} dosya kopyalandı: {1}</value>
+  </data>
+  <data name="Folders_CopyPartly" xml:space="preserve">
+    <value>Bazı dosyalar gelmedi. Gelenler bilgisayarda.</value>
+  </data>
+  <data name="Folders_CopyFailed" xml:space="preserve">
+    <value>Dosyalar telefondan alınamadı. Telefonun Wi‑Fi’ye bağlı olduğuna bak ve yeniden dene.</value>
+  </data>
+  <data name="Folders_CopyCancelled" xml:space="preserve">
+    <value>Kopyalama iptal edildi. O ana kadar gelen dosyalar bilgisayarda.</value>
+  </data>
+  <data name="Folders_DropCaption" xml:space="preserve">
+    <value>{0} klasörüne ekle</value>
+  </data>
+  <data name="Folders_MenuOpen" xml:space="preserve">
+    <value>Aç</value>
+  </data>
+  <data name="Folders_MenuCopy" xml:space="preserve">
+    <value>PC’ye kopyala</value>
+  </data>
+  <data name="Folders_MenuSaveTo" xml:space="preserve">
+    <value>Başka yere kaydet…</value>
+  </data>
+  <data name="Folders_MenuRename" xml:space="preserve">
+    <value>Yeniden adlandır</value>
+  </data>
+  <data name="Folders_MenuDelete" xml:space="preserve">
+    <value>Telefondan sil</value>
+  </data>
+  <data name="Folders_Name" xml:space="preserve">
+    <value>Ad</value>
+  </data>
+  <data name="Folders_NewTitle" xml:space="preserve">
+    <value>Telefonda yeni klasör</value>
+  </data>
+  <data name="Folders_NewConfirm" xml:space="preserve">
+    <value>Oluştur</value>
+  </data>
+  <data name="Folders_RenameTitle" xml:space="preserve">
+    <value>Yeniden adlandır</value>
+  </data>
+  <data name="Folders_RenameConfirm" xml:space="preserve">
+    <value>Kaydet</value>
+  </data>
+  <data name="Folders_DeleteOne" xml:space="preserve">
+    <value>{0} silinsin mi?</value>
+  </data>
+  <data name="Folders_DeleteMany" xml:space="preserve">
+    <value>{0} öğe silinsin mi?</value>
+  </data>
+  <data name="Folders_DeleteText" xml:space="preserve">
+    <value>Telefondan kalıcı olarak silinir, geri alınamaz.</value>
+  </data>
+  <data name="Folders_DeleteConfirm" xml:space="preserve">
+    <value>Sil</value>
+  </data>
+  <data name="Folders_CopyStarting" xml:space="preserve">
+    <value>Telefondan kopyalanıyor…</value>
+  </data>
+  <data name="Folders_CopiedLeftOut" xml:space="preserve">
+    <value>{0} dosya kopyalandı: {1}. Gizli ya da kopyalanamayan {2} öğe telefonda kaldı.</value>
+  </data>
+  <data name="Folders_OnlyHidden" xml:space="preserve">
+    <value>Bu klasörde yalnızca gizli ya da kopyalanamayan öğeler var.</value>
+  </data>
+  <data name="Folders_ChangeSlow" xml:space="preserve">
+    <value>Telefondan cevap gelmedi. İşlem telefonda sürüyor olabilir, biraz sonra Yenile’ye bas.</value>
+  </data>
+  <data name="Folders_Sync.Content" xml:space="preserve">
+    <value>Eşitle</value>
+  </data>
+  <data name="Capture_Title.Text" xml:space="preserve">
+    <value>Telefonla çek</value>
+  </data>
+  <data name="Capture_Hint.Text" xml:space="preserve">
+    <value>Telefonun kamerası açılır, çektiğin buraya gelir.</value>
+  </data>
+  <data name="Capture_Photo.Content" xml:space="preserve">
+    <value>Fotoğraf çek</value>
+  </data>
+  <data name="Capture_Document.Content" xml:space="preserve">
+    <value>Belge tara</value>
+  </data>
+  <data name="Capture_Cancel.Content" xml:space="preserve">
+    <value>Vazgeç</value>
+  </data>
+  <data name="Capture_Copy.Content" xml:space="preserve">
+    <value>Kopyala</value>
+  </data>
+  <data name="Capture_Open.Content" xml:space="preserve">
+    <value>Aç</value>
+  </data>
+  <data name="Capture_Asking" xml:space="preserve">
+    <value>Telefona soruluyor…</value>
+  </data>
+  <data name="Capture_WaitingForTap" xml:space="preserve">
+    <value>Telefondaki bildirime dokun.</value>
+  </data>
+  <data name="Capture_OpenPhoto" xml:space="preserve">
+    <value>Telefonun kamerası açık. Fotoğrafı çek.</value>
+  </data>
+  <data name="Capture_OpenDocument" xml:space="preserve">
+    <value>Telefonun kamerası açık. Sayfaları çek, bitince gönder.</value>
+  </data>
+  <data name="Capture_Coming" xml:space="preserve">
+    <value>Geliyor…</value>
+  </data>
+  <data name="Capture_PhotoCame" xml:space="preserve">
+    <value>Fotoğraf geldi</value>
+  </data>
+  <data name="Capture_DocumentCame" xml:space="preserve">
+    <value>Belge geldi</value>
+  </data>
+  <data name="Capture_Refused" xml:space="preserve">
+    <value>Vazgeçildi.</value>
+  </data>
+  <data name="Capture_Failed" xml:space="preserve">
+    <value>Telefondan gelmedi. Telefonda Fenpo'nun kamera ve bildirim izinlerine bak, telefonun Wi‑Fi'de olduğundan emin ol ve yeniden dene.</value>
+  </data>
+  <data name="Capture_TimedOut" xml:space="preserve">
+    <value>Uzun süre bir şey gelmedi.</value>
+  </data>
+  <data name="Capture_Copied" xml:space="preserve">
+    <value>Kopyalandı. Ctrl+V ile yapıştır.</value>
+  </data>
+  <data name="Capture_Gone" xml:space="preserve">
+    <value>Dosya açılamadı. Taşınmış ya da silinmiş olabilir.</value>
+  </data>
+  <data name="Capture_CameraBusy" xml:space="preserve">
+    <value>Telefon şu an web kamerası. Önce onu kapat.</value>
+  </data>
+  <data name="Layout_Menu.Text" xml:space="preserve">
+    <value>Menü ve özellikler</value>
+  </data>
+  <data name="Layout_MenuHint.Text" xml:space="preserve">
+    <value>Sırala, kullanmadığın özelliği tamamen kapat</value>
+  </data>
+  <data name="Layout_MenuEdit.Content" xml:space="preserve">
+    <value>Düzenle</value>
+  </data>
+  <data name="Layout_MenuEdit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Menüyü ve özellikleri düzenle</value>
+  </data>
+  <data name="Layout_MenuNote.Text" xml:space="preserve">
+    <value>Kapattığın özellik menüden kalkar ve çalışmaz: telefonla o konuda bir şey alınıp gönderilmez. Yeniden açınca ayarları olduğu gibi durur.</value>
+  </data>
+  <data name="Layout_Cards.Text" xml:space="preserve">
+    <value>Ana sayfa kartları</value>
+  </data>
+  <data name="Layout_CardsHint.Text" xml:space="preserve">
+    <value>“Genel bakış” sayfasında hangileri görünsün, hangi sırayla</value>
+  </data>
+  <data name="Layout_CardsEdit.Content" xml:space="preserve">
+    <value>Düzenle</value>
+  </data>
+  <data name="Layout_CardsEdit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Ana sayfa kartlarını düzenle</value>
+  </data>
+  <data name="Layout_CardsNote.Text" xml:space="preserve">
+    <value>Telefonun kartı hep en üsttedir. Ötekiler bu sırayla iki sütuna dizilir.</value>
+  </data>
+  <data name="Layout_Media" xml:space="preserve">
+    <value>Çalan müzik</value>
+  </data>
+  <data name="Layout_Up" xml:space="preserve">
+    <value>{0}: yukarı taşı</value>
+  </data>
+  <data name="Layout_Down" xml:space="preserve">
+    <value>{0}: aşağı taşı</value>
+  </data>
+  <data name="Layout_SomeOff.Text" xml:space="preserve">
+    <value>Soluk ayarlar kapattığın özelliklere ait. “Menü ve özellikler” bölümünden açabilirsin.</value>
+  </data>
+  <data name="Hang_Title" xml:space="preserve">
+    <value>Fenpo kendini yeniden başlattı</value>
+  </data>
+  <data name="Hang_Text" xml:space="preserve">
+    <value>Penceresi uzun süre yanıt vermedi. Telefonun kendiliğinden yeniden bağlanır.</value>
+  </data>
+  <data name="CallsLead.Text" xml:space="preserve">
+    <value>Telefonundaki son aramalar. Aradığın kişiyi buradan geri arayabilirsin.</value>
+  </data>
+  <data name="CameraLead.Text" xml:space="preserve">
+    <value>Telefonun kamerası, görüntülü görüşmelerde web kameran olur.</value>
+  </data>
+  <data name="ClipboardLead.Text" xml:space="preserve">
+    <value>Kopyaladığın yazı ve bağlantılar iki cihazda da elinin altında.</value>
+  </data>
+  <data name="FilesLead.Text" xml:space="preserve">
+    <value>Telefonla bu bilgisayar arasında gidip gelen her şey.</value>
+  </data>
+  <data name="NotificationsLead.Text" xml:space="preserve">
+    <value>Telefonuna gelenler burada da görünür. Gerekirse buradan yanıtla.</value>
+  </data>
+  <data name="SettingsLead.Text" xml:space="preserve">
+    <value>Fenpo’nun nasıl göründüğü ve ne yaptığı.</value>
+  </data>
+  <data name="ControlTitle.Text" xml:space="preserve">
+    <value>Kontrol</value>
+  </data>
+  <data name="ControlLead.Text" xml:space="preserve">
+    <value>Ses, ekran ve fare bilgisayarla telefon arasında geçsin; telefonun parlaklığını ve sesini buradan ayarla.</value>
+  </data>
+  <data name="NotesTitle.Text" xml:space="preserve">
+    <value>Notlar</value>
+  </data>
+  <data name="NotesLead.Text" xml:space="preserve">
+    <value>Kendine bir şey yaz; bilgisayarda ve telefonda aynı liste durur.</value>
+  </data>
+  <data name="Notes_Box.PlaceholderText" xml:space="preserve">
+    <value>Bir not yaz, Ctrl+Enter ile kaydet</value>
+  </data>
+  <data name="Notes_Save" xml:space="preserve">
+    <value>Kaydet</value>
+  </data>
+  <data name="Notes_SaveChange" xml:space="preserve">
+    <value>Değişikliği kaydet</value>
+  </data>
+  <data name="Notes_Cancel.Content" xml:space="preserve">
+    <value>Vazgeç</value>
+  </data>
+  <data name="Notes_Deleted.Text" xml:space="preserve">
+    <value>Not silindi, telefondan da silinir.</value>
+  </data>
+  <data name="Notes_Undo.Content" xml:space="preserve">
+    <value>Geri al</value>
+  </data>
+  <data name="Notes_EmptyNote.Title" xml:space="preserve">
+    <value>Henüz not yok</value>
+  </data>
+  <data name="Notes_EmptyNote.Text" xml:space="preserve">
+    <value>Telefonda aklına gelen bir şeyi burada, burada yazdığını telefonda bulursun.</value>
+  </data>
+  <data name="Notes_Copy.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Kopyala</value>
+  </data>
+  <data name="Notes_Copy.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Kopyala</value>
+  </data>
+  <data name="Notes_Edit.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Düzenle</value>
+  </data>
+  <data name="Notes_Edit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Düzenle</value>
+  </data>
+  <data name="Notes_Delete.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Sil</value>
+  </data>
+  <data name="Notes_Delete.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sil</value>
+  </data>
+  <data name="Notes_Box.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Not</value>
+  </data>
+  <data name="ActivityTitle.Text" xml:space="preserve">
+    <value>Etkinlik</value>
+  </data>
+  <data name="ActivityLead.Text" xml:space="preserve">
+    <value>Son 30 günde telefonla bilgisayar arasında olanlar. Yalnız bu bilgisayarda, şifreli durur; mesajların içeriği yazılmaz.</value>
+  </data>
+  <data name="Activity_EmptyNote.Title" xml:space="preserve">
+    <value>Henüz bir şey olmadı</value>
+  </data>
+  <data name="Activity_EmptyNote.Text" xml:space="preserve">
+    <value>Giden ve gelen dosyalar, bağlantılar ve telefondan verilen komutlar burada sıralanır.</value>
+  </data>
+  <data name="Activity_Clear.Content" xml:space="preserve">
+    <value>Listeyi temizle</value>
+  </data>
+  <data name="Activity_Today" xml:space="preserve">
+    <value>Bugün</value>
+  </data>
+  <data name="Activity_Connected" xml:space="preserve">
+    <value>Telefon bağlandı</value>
+  </data>
+  <data name="Activity_Disconnected" xml:space="preserve">
+    <value>Telefon ayrıldı</value>
+  </data>
+  <data name="Activity_FilesSent" xml:space="preserve">
+    <value>Dosya telefona gitti</value>
+  </data>
+  <data name="Activity_FilesReceived" xml:space="preserve">
+    <value>Dosya telefondan geldi</value>
+  </data>
+  <data name="Activity_TransferFailed" xml:space="preserve">
+    <value>Aktarım tamamlanamadı</value>
+  </data>
+  <data name="Activity_CommandRun" xml:space="preserve">
+    <value>Telefondan komut çalıştı</value>
+  </data>
+  <data name="Activity_PcLocked" xml:space="preserve">
+    <value>Bilgisayar telefondan kilitlendi</value>
+  </data>
+  <data name="Activity_PcScreenShown" xml:space="preserve">
+    <value>Telefondan bu ekrana bakıldı</value>
+  </data>
+  <data name="Activity_PhoneScreenShown" xml:space="preserve">
+    <value>Telefonun ekranı açıldı</value>
+  </data>
+  <data name="Activity_PcSoundPlayed" xml:space="preserve">
+    <value>Bilgisayarın sesi telefonda çaldı</value>
+  </data>
+  <data name="Activity_PhoneSoundPlayed" xml:space="preserve">
+    <value>Telefonun sesi bilgisayarda çaldı</value>
+  </data>
+  <data name="Activity_MouseOnPhone" xml:space="preserve">
+    <value>Fare ve klavye telefona geçti</value>
+  </data>
+  <data name="Activity_SharedByLink" xml:space="preserve">
+    <value>QR kodla paylaşıldı</value>
+  </data>
+  <data name="Activity_Other" xml:space="preserve">
+    <value>Başka bir şey</value>
+  </data>
+  <data name="CommandIcon_terminal" xml:space="preserve">
+    <value>Komut</value>
+  </data>
+  <data name="CommandIcon_play" xml:space="preserve">
+    <value>Çal</value>
+  </data>
+  <data name="CommandIcon_stop" xml:space="preserve">
+    <value>Durdur</value>
+  </data>
+  <data name="CommandIcon_folder" xml:space="preserve">
+    <value>Klasör</value>
+  </data>
+  <data name="CommandIcon_globe" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="CommandIcon_music" xml:space="preserve">
+    <value>Müzik</value>
+  </data>
+  <data name="CommandIcon_volume" xml:space="preserve">
+    <value>Ses</value>
+  </data>
+  <data name="CommandIcon_mic" xml:space="preserve">
+    <value>Mikrofon</value>
+  </data>
+  <data name="CommandIcon_screen" xml:space="preserve">
+    <value>Ekran</value>
+  </data>
+  <data name="CommandIcon_lock" xml:space="preserve">
+    <value>Kilit</value>
+  </data>
+  <data name="CommandIcon_moon" xml:space="preserve">
+    <value>Ay</value>
+  </data>
+  <data name="CommandIcon_power" xml:space="preserve">
+    <value>Güç</value>
+  </data>
+  <data name="CommandIcon_camera" xml:space="preserve">
+    <value>Kamera</value>
+  </data>
+  <data name="CommandIcon_game" xml:space="preserve">
+    <value>Oyun</value>
+  </data>
+  <data name="CommandIcon_mail" xml:space="preserve">
+    <value>Posta</value>
+  </data>
+  <data name="CommandIcon_chat" xml:space="preserve">
+    <value>Sohbet</value>
+  </data>
+  <data name="CommandIcon_code" xml:space="preserve">
+    <value>Kod</value>
+  </data>
+  <data name="CommandIcon_print" xml:space="preserve">
+    <value>Yazıcı</value>
+  </data>
+  <data name="CommandIcon_star" xml:space="preserve">
+    <value>Yıldız</value>
+  </data>
+  <data name="CommandIcon_home" xml:space="preserve">
+    <value>Ev</value>
+  </data>
+  <data name="CommandIcon_light" xml:space="preserve">
+    <value>Işık</value>
+  </data>
+  <data name="CommandIcon_keyboard" xml:space="preserve">
+    <value>Klavye</value>
+  </data>
+  <data name="ChatsTitle.Text" xml:space="preserve">
+    <value>Sohbetler</value>
+  </data>
+  <data name="Chats_EmptyNote.Title" xml:space="preserve">
+    <value>Henüz sohbet yok</value>
+  </data>
+  <data name="Chats_EmptyNote.Text" xml:space="preserve">
+    <value>WhatsApp, Telegram, Signal gibi uygulamalardan bildirim gelince sohbet burada açılır. Android telefonda buradan yanıt da yazabilirsin.</value>
+  </data>
+  <data name="Chats_OffNote.Title" xml:space="preserve">
+    <value>Sohbetler tutulmuyor</value>
+  </data>
+  <data name="Chats_OffNote.Text" xml:space="preserve">
+    <value>Sohbetler bildirimlerden toplanır. Açarsan bildirimler 7 gün, sohbetler 30 gün bu bilgisayarda şifreli durur ve başka yere gitmez.</value>
+  </data>
+  <data name="Chats_Note.Text" xml:space="preserve">
+    <value>Yalnızca bildirimlerle gelen mesajlar görünür; eskileri telefondadır.</value>
+  </data>
+  <data name="Chats_Draft.PlaceholderText" xml:space="preserve">
+    <value>Yanıt yaz</value>
+  </data>
+  <data name="Chats_NoAnswer.Text" xml:space="preserve">
+    <value>Şu anda buradan yanıtlanamıyor: bildirimi telefonda duran Android sohbetleri yanıtlanabilir.</value>
+  </data>
+  <data name="Chats_Delete.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sohbeti bu bilgisayardan sil</value>
+  </data>
+  <data name="Chats_Delete.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Sohbeti bu bilgisayardan sil</value>
+  </data>
+  <data name="Chats_Keep.Content" xml:space="preserve">
+    <value>Sohbetleri tut</value>
+  </data>
+  <data name="ShareDialog.Title" xml:space="preserve">
+    <value>QR kodla paylaş</value>
+  </data>
+  <data name="ShareDialog.CloseButtonText" xml:space="preserve">
+    <value>Paylaşmayı bitir</value>
+  </data>
+  <data name="Share_Offline.Message" xml:space="preserve">
+    <value>Bilgisayar bir ağa bağlı değil. Wi‑Fi’ye bağlanıp yeniden dene.</value>
+  </data>
+  <data name="Share_Code.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Paylaşım sayfasını açan QR kod</value>
+  </data>
+  <data name="Share_How.Text" xml:space="preserve">
+    <value>Diğer cihaz aynı Wi‑Fi’deyken kamerasıyla kodu okut.</value>
+  </data>
+  <data name="Share_Trust.Text" xml:space="preserve">
+    <value>Dosyalar şifrelenmeden gider; güvendiğin bir ağda paylaş. Bu pencere kapanınca paylaşım biter.</value>
+  </data>
+  <data name="Share_Copy.Content" xml:space="preserve">
+    <value>Adresi kopyala</value>
+  </data>
+  <data name="Share_Copied" xml:space="preserve">
+    <value>Adres kopyalandı.</value>
+  </data>
+  <data name="Share_Waiting" xml:space="preserve">
+    <value>Diğer cihaz bekleniyor…</value>
+  </data>
+  <data name="Share_Opened" xml:space="preserve">
+    <value>Diğer cihaz sayfayı açtı.</value>
+  </data>
+  <data name="Share_Downloaded" xml:space="preserve">
+    <value>İndirildi</value>
+  </data>
+  <data name="Share_Arrived" xml:space="preserve">
+    <value>Geldi</value>
+  </data>
+  <data name="Share_Add.Content" xml:space="preserve">
+    <value>Dosya ekle</value>
+  </data>
+  <data name="Share_Receives.Content" xml:space="preserve">
+    <value>Diğer cihaz da dosya gönderebilsin</value>
+  </data>
+  <data name="SharePage_Title" xml:space="preserve">
+    <value>{0} ile dosya paylaşımı</value>
+  </data>
+  <data name="SharePage_Lead" xml:space="preserve">
+    <value>İstediğin dosyayı indir.</value>
+  </data>
+  <data name="SharePage_Empty" xml:space="preserve">
+    <value>Şu anda indirilecek dosya yok. Yeni dosya eklendiyse sayfayı yenile.</value>
+  </data>
+  <data name="SharePage_Download" xml:space="preserve">
+    <value>İndir</value>
+  </data>
+  <data name="SharePage_SendTitle" xml:space="preserve">
+    <value>Bilgisayara dosya gönder</value>
+  </data>
+  <data name="SharePage_Send" xml:space="preserve">
+    <value>Dosya seç</value>
+  </data>
+  <data name="SharePage_Sending" xml:space="preserve">
+    <value>Gönderiliyor: %{0}</value>
+  </data>
+  <data name="SharePage_Sent" xml:space="preserve">
+    <value>Gönderildi</value>
+  </data>
+  <data name="SharePage_Failed" xml:space="preserve">
+    <value>Gönderilemedi</value>
+  </data>
+  <data name="SharePage_Full" xml:space="preserve">
+    <value>Bilgisayarda yer kalmamış</value>
+  </data>
+  <data name="Tour_Next" xml:space="preserve">
+    <value>İleri</value>
+  </data>
+  <data name="Tour_Stop" xml:space="preserve">
+    <value>Turu bitir</value>
+  </data>
+  <data name="Tour_End" xml:space="preserve">
+    <value>Tamam</value>
+  </data>
+  <data name="Tour_Home" xml:space="preserve">
+    <value>Telefonunun durumu, son bildirimler ve aktarımlar burada. Telefonunu buradan çaldırabilir, ekranını açabilirsin.</value>
+  </data>
+  <data name="Tour_Notifications" xml:space="preserve">
+    <value>Telefonuna gelen bildirimler. Buradan silersen telefondan da silinir.</value>
+  </data>
+  <data name="Tour_Messages" xml:space="preserve">
+    <value>SMS’lerini oku ve yaz. “Sohbetler”de WhatsApp gibi uygulamaların mesajları toplanır.</value>
+  </data>
+  <data name="Tour_Calls" xml:space="preserve">
+    <value>Gelen aramayı buradan yanıtla ya da reddet, son aramalarına bak.</value>
+  </data>
+  <data name="Tour_Files" xml:space="preserve">
+    <value>Dosyayı bu sayfaya bırak, telefonuna gitsin. Telefondaki fotoğraflar ve klasörler de burada.</value>
+  </data>
+  <data name="Tour_Clipboard" xml:space="preserve">
+    <value>Bir cihazda kopyala, diğerinde yapıştır. Son kopyaladıkların listede durur.</value>
+  </data>
+  <data name="Tour_Camera" xml:space="preserve">
+    <value>Telefonun kamerasını bilgisayarın web kamerası olarak kullan.</value>
+  </data>
+  <data name="Tour_Control" xml:space="preserve">
+    <value>Sesi, ekranı ve fareyi iki cihaz arasında taşı, telefonun parlaklığını ve zil sesini ayarla.</value>
+  </data>
+  <data name="Tour_Notes" xml:space="preserve">
+    <value>Kendine bıraktığın notlar. Telefonunda da aynı liste durur.</value>
+  </data>
+  <data name="Tour_Activity" xml:space="preserve">
+    <value>Hangi dosya ne zaman gitti, telefon ne zaman bağlandı: son 30 gün.</value>
+  </data>
+  <data name="Tour_Settings" xml:space="preserve">
+    <value>Kullanmadığın bölümleri menüden kaldır, sıralarını değiştir, izinleri buradan ver.</value>
+  </data>
+  <data name="Sync_Title.Text" xml:space="preserve">
+    <value>Eşitlenen klasörler</value>
+  </data>
+  <data name="Sync_Now.Content" xml:space="preserve">
+    <value>Şimdi eşitle</value>
+  </data>
+  <data name="Sync_End.Content" xml:space="preserve">
+    <value>Eşitlemeyi bitir</value>
+  </data>
+  <data name="Sync_Back.Content" xml:space="preserve">
+    <value>Silinenleri geri getir</value>
+  </data>
+  <data name="Sync_Delete.Content" xml:space="preserve">
+    <value>Öbür taraftan da sil</value>
+  </data>
+  <data name="Sync_AskTitle" xml:space="preserve">
+    <value>“{0}” eşitlensin mi?</value>
+  </data>
+  <data name="Sync_AskText" xml:space="preserve">
+    <value>Telefondaki klasör ile seçeceğin bilgisayar klasörü aynı kalır: eklenen, değişen ve silinen dosyalar iki yöne de geçer. Bilgisayarda silinenler Geri Dönüşüm Kutusu’na gider, telefonda silinenler geri gelmez. İki tarafta da değişen dosyanın iki hâli de kalır. Telefon Wi‑Fi’deyken çalışır.</value>
+  </data>
+  <data name="Sync_AskConfirm" xml:space="preserve">
+    <value>Klasör seç</value>
+  </data>
+  <data name="Sync_ProblemClose" xml:space="preserve">
+    <value>Tamam</value>
+  </data>
+  <data name="Sync_TooWide" xml:space="preserve">
+    <value>Bu klasör çok geniş. İçinden bir klasör seç ya da yeni bir klasör aç.</value>
+  </data>
+  <data name="Sync_Overlaps" xml:space="preserve">
+    <value>Bu klasörlerden biri zaten eşitleniyor ya da eşitlenen bir klasörün içinde.</value>
+  </data>
+  <data name="Sync_Waiting" xml:space="preserve">
+    <value>Telefon Wi‑Fi’den bağlanınca eşitlenir</value>
+  </data>
+  <data name="Sync_Running" xml:space="preserve">
+    <value>Eşitleniyor… {0} dosya geçti</value>
+  </data>
+  <data name="Sync_Asks" xml:space="preserve">
+    <value>{0} dosya bir tarafta silinmiş. Öbür tarafta ne olsun?</value>
+  </data>
+  <data name="Sync_NoPcFolder" xml:space="preserve">
+    <value>Bilgisayardaki klasör yerinde yok; bir şey silinmedi</value>
+  </data>
+  <data name="Sync_NoPhoneFolder" xml:space="preserve">
+    <value>Telefondaki klasör okunamadı. Telefonda Fenpo › Ayarlar’dan klasörün hâlâ seçili olduğuna bak</value>
+  </data>
+  <data name="Sync_TooLarge" xml:space="preserve">
+    <value>Klasörde çok fazla dosya var (en çok 20.000)</value>
+  </data>
+  <data name="Sync_DoneAt" xml:space="preserve">
+    <value>Eşit · {0}</value>
+  </data>
+  <data name="Sync_PartlyAt" xml:space="preserve">
+    <value>Bazı dosyalar kaldı, yeniden denenecek · {0}</value>
+  </data>
+  <data name="Sync_ToPhone" xml:space="preserve">
+    <value>telefona {0}</value>
+  </data>
+  <data name="Sync_ToPc" xml:space="preserve">
+    <value>bilgisayara {0}</value>
+  </data>
+  <data name="Sync_Deleted" xml:space="preserve">
+    <value>{0} silindi</value>
+  </data>
+  <data name="Sync_Conflicts" xml:space="preserve">
+    <value>{0} dosyanın iki hâli de kaldı</value>
+  </data>
+  <data name="Sync_LeftOut" xml:space="preserve">
+    <value>{0} dosyanın adı Windows’ta olamıyor</value>
+  </data>
+  <data name="Drop_Idle" xml:space="preserve">
+    <value>Dosyayı bırak, telefona gitsin</value>
+  </data>
+  <data name="Drop_Over" xml:space="preserve">
+    <value>Bırak</value>
+  </data>
+  <data name="Drop_Started" xml:space="preserve">
+    <value>Gidiyor</value>
+  </data>
+  <data name="Drop_Queued" xml:space="preserve">
+    <value>Telefon gelince gidecek</value>
+  </data>
+  <data name="Drop_Nothing" xml:space="preserve">
+    <value>Klasör gönderilemez, dosya bırak</value>
+  </data>
+  <data name="Drop_NotSent" xml:space="preserve">
+    <value>Gönderilemedi, telefon bağlı değil</value>
+  </data>
+  <data name="Drop_Close.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Kutuyu kapat</value>
+  </data>
+  <data name="Setup_Confirm" xml:space="preserve">
+    <value>İndir ve kur</value>
+  </data>
+  <data name="Setup_PadTitle" xml:space="preserve">
+    <value>Oyun kolu sürücüsü kurulsun mu?</value>
+  </data>
+  <data name="Setup_PadText" xml:space="preserve">
+    <value>{0} indirilip kurulacak ({3}, {2}).
+
+Sürücüyü Fenpo değil, {1} yapıyor. Ücretsiz ve açık kaynaklı, ama artık yenilenmiyor. Fenpo indirdiği dosyayı kurmadan önce denetler; Windows yönetici onayı ister.
+
+İstediğin zaman Windows'un Yüklü uygulamalar listesinden kaldırabilirsin.</value>
+  </data>
+  <data name="Setup_ScreenTitle" xml:space="preserve">
+    <value>İkinci ekran sürücüsü kurulsun mu?</value>
+  </data>
+  <data name="Setup_ScreenText" xml:space="preserve">
+    <value>{0} indirilip kurulacak ({3}, {2}).
+
+Sürücüyü Fenpo değil, Virtual Display Driver projesi yapıyor ve {1} imzalıyor. Ücretsiz ve açık kaynaklı. Windows önce yönetici onayı ister, ardından yayıncıya güvenip güvenmediğini sorar.
+
+Kurulurken ekran bir an kararabilir. Sürücüyü bu sayfadan kaldırabilirsin.</value>
+  </data>
+  <data name="Setup_ScreenRemoveTitle" xml:space="preserve">
+    <value>İkinci ekran kaldırılsın mı?</value>
+  </data>
+  <data name="Setup_ScreenRemoveText" xml:space="preserve">
+    <value>Sürücü bilgisayardan silinir. Yeniden kullanmak için tekrar kurman gerekir. Windows yönetici onayı ister.</value>
+  </data>
+  <data name="Setup_ScreenRemoveConfirm" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="Setup_PadDone" xml:space="preserve">
+    <value>Sürücü kuruldu. Telefon artık oyunlarda Xbox kolu olarak görünecek.</value>
+  </data>
+  <data name="Setup_ScreenDone" xml:space="preserve">
+    <value>İkinci ekran hazır. Telefonda bilgisayar ekranını açıp "İkinci ekran"ı seç.</value>
+  </data>
+  <data name="Setup_ScreenGone" xml:space="preserve">
+    <value>İkinci ekran kaldırıldı.</value>
+  </data>
+  <data name="Setup_AfterRestart" xml:space="preserve">
+    <value>İşlem tamam. Bilgisayarı yeniden başlatınca etkili olacak.</value>
+  </data>
+  <data name="Setup_NoDownload" xml:space="preserve">
+    <value>Dosya indirilemedi. İnternet bağlantını denetleyip yeniden dene.</value>
+  </data>
+  <data name="Setup_WrongFile" xml:space="preserve">
+    <value>İnen dosya beklenen dosya değil, bu yüzden kurulmadı ve silindi.</value>
+  </data>
+  <data name="Setup_Taken" xml:space="preserve">
+    <value>Bu sürücü zaten başka bir program tarafından kurulmuş. Fenpo ona dokunmuyor.</value>
+  </data>
+  <data name="Setup_Failed" xml:space="preserve">
+    <value>Windows sürücüyü kurmadı. Bilgisayarı yeniden başlatıp bir kez daha dene.</value>
+  </data>
+  <data name="PadKeys_Title" xml:space="preserve">
+    <value>Düğmeler hangi tuşa bassın?</value>
+  </data>
+  <data name="PadKeys_Save" xml:space="preserve">
+    <value>Kaydet</value>
+  </data>
+  <data name="PadKeys_Reset" xml:space="preserve">
+    <value>Sıfırla</value>
+  </data>
+  <data name="PadKeys_A" xml:space="preserve">
+    <value>A düğmesi</value>
+  </data>
+  <data name="PadKeys_B" xml:space="preserve">
+    <value>B düğmesi</value>
+  </data>
+  <data name="PadKeys_X" xml:space="preserve">
+    <value>X düğmesi</value>
+  </data>
+  <data name="PadKeys_Y" xml:space="preserve">
+    <value>Y düğmesi</value>
+  </data>
+  <data name="PadKeys_LeftShoulder" xml:space="preserve">
+    <value>Sol üst düğme (LB)</value>
+  </data>
+  <data name="PadKeys_RightShoulder" xml:space="preserve">
+    <value>Sağ üst düğme (RB)</value>
+  </data>
+  <data name="PadKeys_LeftTrigger" xml:space="preserve">
+    <value>Sol tetik (LT)</value>
+  </data>
+  <data name="PadKeys_RightTrigger" xml:space="preserve">
+    <value>Sağ tetik (RT)</value>
+  </data>
+  <data name="PadKeys_Back" xml:space="preserve">
+    <value>Geri</value>
+  </data>
+  <data name="PadKeys_Start" xml:space="preserve">
+    <value>Başlat</value>
+  </data>
+  <data name="PadKeys_LeftStick" xml:space="preserve">
+    <value>Sol çubuğa basma</value>
+  </data>
+  <data name="PadKeys_RightStick" xml:space="preserve">
+    <value>Sağ çubuğa basma</value>
+  </data>
+  <data name="PadKeys_Up" xml:space="preserve">
+    <value>Yön tuşu, yukarı</value>
+  </data>
+  <data name="PadKeys_Down" xml:space="preserve">
+    <value>Yön tuşu, aşağı</value>
+  </data>
+  <data name="PadKeys_Left" xml:space="preserve">
+    <value>Yön tuşu, sol</value>
+  </data>
+  <data name="PadKeys_Right" xml:space="preserve">
+    <value>Yön tuşu, sağ</value>
+  </data>
+  <data name="PadKeys_StickUp" xml:space="preserve">
+    <value>Sol çubuk, yukarı</value>
+  </data>
+  <data name="PadKeys_StickDown" xml:space="preserve">
+    <value>Sol çubuk, aşağı</value>
+  </data>
+  <data name="PadKeys_StickLeft" xml:space="preserve">
+    <value>Sol çubuk, sol</value>
+  </data>
+  <data name="PadKeys_StickRight" xml:space="preserve">
+    <value>Sol çubuk, sağ</value>
+  </data>
+  <data name="PadKeys_Key_None" xml:space="preserve">
+    <value>Hiçbiri</value>
+  </data>
+  <data name="PadKeys_Key_MouseLeft" xml:space="preserve">
+    <value>Farenin sol düğmesi</value>
+  </data>
+  <data name="PadKeys_Key_MouseRight" xml:space="preserve">
+    <value>Farenin sağ düğmesi</value>
+  </data>
+  <data name="PadKeys_Key_MouseMiddle" xml:space="preserve">
+    <value>Farenin orta düğmesi</value>
+  </data>
+  <data name="PadKeys_Key_Space" xml:space="preserve">
+    <value>Boşluk</value>
+  </data>
+  <data name="PadKeys_Key_Enter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="PadKeys_Key_Escape" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="PadKeys_Key_Tab" xml:space="preserve">
+    <value>Sekme (Tab)</value>
+  </data>
+  <data name="PadKeys_Key_Backspace" xml:space="preserve">
+    <value>Geri silme</value>
+  </data>
+  <data name="PadKeys_Key_Shift" xml:space="preserve">
+    <value>Sol Shift</value>
+  </data>
+  <data name="PadKeys_Key_Control" xml:space="preserve">
+    <value>Sol Ctrl</value>
+  </data>
+  <data name="PadKeys_Key_Alt" xml:space="preserve">
+    <value>Sol Alt</value>
+  </data>
+  <data name="PadKeys_Key_Up" xml:space="preserve">
+    <value>Yukarı ok</value>
+  </data>
+  <data name="PadKeys_Key_Down" xml:space="preserve">
+    <value>Aşağı ok</value>
+  </data>
+  <data name="PadKeys_Key_Left" xml:space="preserve">
+    <value>Sol ok</value>
+  </data>
+  <data name="PadKeys_Key_Right" xml:space="preserve">
+    <value>Sağ ok</value>
+  </data>
+  <data name="Shortcut_PhoneSound" xml:space="preserve">
+    <value>Telefonun sesi burada</value>
+  </data>
+  <data name="Shortcut_PcSound" xml:space="preserve">
+    <value>Ses telefonda çalsın</value>
+  </data>
+  <data name="Shortcut_Microphone" xml:space="preserve">
+    <value>Telefon mikrofon olsun</value>
+  </data>
+  <data name="Shortcut_Photo" xml:space="preserve">
+    <value>Fotoğraf çek</value>
+  </data>
+  <data name="Shortcut_Scan" xml:space="preserve">
+    <value>Belge tara</value>
+  </data>
+  <data name="Shortcut_Call" xml:space="preserve">
+    <value>Birini ara</value>
+  </data>
+  <data name="Shortcut_Note" xml:space="preserve">
+    <value>Not yaz</value>
+  </data>
+  <data name="Shortcut_Share" xml:space="preserve">
+    <value>QR ile ver</value>
+  </data>
+  <data name="Shortcut_PcScreen" xml:space="preserve">
+    <value>Ekranıma bakılabilsin</value>
+  </data>
+  <data name="Shortcut_On" xml:space="preserve">
+    <value>Açık</value>
+  </data>
+  <data name="Shortcut_Off" xml:space="preserve">
+    <value>Kapalı</value>
+  </data>
+  <data name="Shortcut_PhonePage" xml:space="preserve">
+    <value>Telefondaki sayfayı aç</value>
+  </data>
+  <data name="OpenPage_Title" xml:space="preserve">
+    <value>Telefonda açık olan sayfa</value>
+  </data>
+  <data name="OpenPage_Open" xml:space="preserve">
+    <value>Burada aç</value>
+  </data>
+  <data name="OpenPage_Close" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="OpenPage_At" xml:space="preserve">
+    <value>{0} anından devam eder</value>
+  </data>
+  <data name="OpenPage_Nothing" xml:space="preserve">
+    <value>Telefonun tarayıcısında açık bir sayfa yok.</value>
+  </data>
+  <data name="OpenPage_Private" xml:space="preserve">
+    <value>Telefonda gizli bir sekme açık. Fenpo gizli sekmeleri söylemez.</value>
+  </data>
+  <data name="OpenPage_NotAllowed" xml:space="preserve">
+    <value>Telefon buna izin vermiyor. Telefondaki Fenpo'nun ayarlarından açabilirsin.</value>
+  </data>
+  <data name="OpenPage_NoAnswer" xml:space="preserve">
+    <value>Telefon yanıt vermedi. Açık ve yakında olduğuna bakıp yeniden dene.</value>
+  </data>
+  <data name="OpenPage_Cannot" xml:space="preserve">
+    <value>Bunun için bağlı bir Android telefon ve onda Fenpo'nun erişilebilirlik izni gerekir. iPhone'da Safari'de Paylaş'a basıp Fenpo'yu seç; sayfa burada açılır.</value>
+  </data>
+  <data name="Thrown_Name" xml:space="preserve">
+    <value>Telefondan fırlatılan fotoğraf: {0}</value>
+  </data>
+  <data name="Thrown_More" xml:space="preserve">
+    <value>+{0}</value>
+  </data>
+  <data name="Thrown_Close.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="PeersTitle.Text" xml:space="preserve">
+    <value>Bilgisayarlar</value>
+  </data>
+  <data name="PeersLead.Text" xml:space="preserve">
+    <value>Masandaki bilgisayarları tek fare ve klavyeyle kullan, birinin ekranını diğerinde aç.</value>
+  </data>
+  <data name="Peers_RowHeader.Text" xml:space="preserve">
+    <value>Masadaki yerleri</value>
+  </data>
+  <data name="Peers_RowHint.Text" xml:space="preserve">
+    <value>Fareyi ekranın kenarına doğru itmeye devam et; yandaki bilgisayara geçer. Ctrl+Alt+Esc onu hemen geri getirir.</value>
+  </data>
+  <data name="Peers_This" xml:space="preserve">
+    <value>Bu bilgisayar</value>
+  </data>
+  <data name="Peers_Left.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sola al</value>
+  </data>
+  <data name="Peers_Left.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Sola al</value>
+  </data>
+  <data name="Peers_Right.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sağa al</value>
+  </data>
+  <data name="Peers_Right.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Sağa al</value>
+  </data>
+  <data name="Peers_PairedHeader.Text" xml:space="preserve">
+    <value>Eşleşen bilgisayarlar</value>
+  </data>
+  <data name="Peers_Show.Content" xml:space="preserve">
+    <value>Ekranını aç</value>
+  </data>
+  <data name="Peers_Forget.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Bilgisayarı unut</value>
+  </data>
+  <data name="Peers_Forget.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Bilgisayarı unut</value>
+  </data>
+  <data name="Peers_InRow.Text" xml:space="preserve">
+    <value>Farem oraya geçsin</value>
+  </data>
+  <data name="Peers_InRowHint.Text" xml:space="preserve">
+    <value>Bu bilgisayarın faresi ve klavyesi ekranın kenarından ona geçer.</value>
+  </data>
+  <data name="Peers_InRowToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Farem oraya geçsin</value>
+  </data>
+  <data name="Peers_MayControl.Text" xml:space="preserve">
+    <value>Burayı kullanabilsin</value>
+  </data>
+  <data name="Peers_MayControlHint.Text" xml:space="preserve">
+    <value>O bilgisayarın faresi ve klavyesi burada da çalışır.</value>
+  </data>
+  <data name="Peers_MayControlToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>O bilgisayarın faresi burada çalışsın</value>
+  </data>
+  <data name="Peers_MayWatch.Text" xml:space="preserve">
+    <value>Ekranımı açabilsin</value>
+  </data>
+  <data name="Peers_MayWatchHint.Text" xml:space="preserve">
+    <value>O bilgisayar bu ekranı görür, sesini duyar. Bakılırken burada yazar.</value>
+  </data>
+  <data name="Peers_MayWatchToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>O bilgisayar bu ekranı açabilsin</value>
+  </data>
+  <data name="Peers_Clipboard.Text" xml:space="preserve">
+    <value>Ortak pano</value>
+  </data>
+  <data name="Peers_ClipboardHint.Text" xml:space="preserve">
+    <value>Birinde kopyaladığın yazı ve görseli diğerinde yapıştır. İki bilgisayarda da açık olmalı.</value>
+  </data>
+  <data name="Peers_ClipboardToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Ortak pano</value>
+  </data>
+  <data name="Peers_NewHeader.Text" xml:space="preserve">
+    <value>Yeni bilgisayar</value>
+  </data>
+  <data name="Peers_New.Text" xml:space="preserve">
+    <value>Bilgisayar ekle</value>
+  </data>
+  <data name="Peers_NewHint.Text" xml:space="preserve">
+    <value>Diğer bilgisayarda da Fenpo’yu kur ve bu sayfayı aç. Aynı ağdaysa burada görünür.</value>
+  </data>
+  <data name="Peers_Mine" xml:space="preserve">
+    <value>Bu bilgisayar: {0}, adresi {1}</value>
+  </data>
+  <data name="Peers_Looking.Text" xml:space="preserve">
+    <value>Ağdaki bilgisayarlar aranıyor</value>
+  </data>
+  <data name="Peers_Pair.Content" xml:space="preserve">
+    <value>Eşleştir</value>
+  </data>
+  <data name="Peers_PairAddress.Content" xml:space="preserve">
+    <value>Eşleştir</value>
+  </data>
+  <data name="Peers_Address.Header" xml:space="preserve">
+    <value>Görünmüyorsa adresini yaz</value>
+  </data>
+  <data name="Peers_Address.PlaceholderText" xml:space="preserve">
+    <value>192.168.1.20:50000</value>
+  </data>
+  <data name="Peers_Away" xml:space="preserve">
+    <value>Bağlı değil</value>
+  </data>
+  <data name="Peers_Connected" xml:space="preserve">
+    <value>Bağlı</value>
+  </data>
+  <data name="Peers_NoScreen" xml:space="preserve">
+    <value>Bağlı. Ekranını açmak için orada “Ekranımı açabilsin” seçeneğini aç.</value>
+  </data>
+  <data name="Peers_MouseIsThere" xml:space="preserve">
+    <value>Faren şu an orada</value>
+  </data>
+  <data name="Peers_MouseIsHere" xml:space="preserve">
+    <value>Onun faresi şu an burada</value>
+  </data>
+  <data name="Peers_Watches" xml:space="preserve">
+    <value>Şu an bu ekrana bakıyor</value>
+  </data>
+  <data name="Peers_MouseThere" xml:space="preserve">
+    <value>Fare ve klavye: {0}. Geri almak için Ctrl+Alt+Esc.</value>
+  </data>
+  <data name="Peers_CompareTitle" xml:space="preserve">
+    <value>{0} ile eşleştirilsin mi?</value>
+  </data>
+  <data name="Peers_CompareText" xml:space="preserve">
+    <value>İki bilgisayar da aynı altı rakamı göstermeli. {0} ekranına bak ve karşılaştır.</value>
+  </data>
+  <data name="Peers_Same" xml:space="preserve">
+    <value>Aynı, eşleştir</value>
+  </data>
+  <data name="Peers_NotSame" xml:space="preserve">
+    <value>Farklı</value>
+  </data>
+  <data name="Peers_Paired" xml:space="preserve">
+    <value>{0} ile eşleştirildi.</value>
+  </data>
+  <data name="Peers_Refused" xml:space="preserve">
+    <value>Eşleştirme kabul edilmedi. Hiçbir şey kaydedilmedi.</value>
+  </data>
+  <data name="Peers_NotReady" xml:space="preserve">
+    <value>O bilgisayar şu an eşleştirme kabul etmiyor. Orada da Fenpo’da Bilgisayarlar sayfasını aç.</value>
+  </data>
+  <data name="Peers_Unreachable" xml:space="preserve">
+    <value>O bilgisayara ulaşılamadı. Adresi ve iki bilgisayarın aynı ağda olduğunu kontrol et.</value>
+  </data>
+  <data name="Peers_Lost" xml:space="preserve">
+    <value>Eşleştirme yarım kaldı. Bir daha dene.</value>
+  </data>
+  <data name="Peers_ForgetTitle" xml:space="preserve">
+    <value>{0} unutulsun mu?</value>
+  </data>
+  <data name="Peers_ForgetText" xml:space="preserve">
+    <value>Fare, pano ve ekran paylaşımı biter. Tekrar kullanmak için yeniden eşleştirmen gerekir.</value>
+  </data>
+  <data name="Peers_ForgetConfirm" xml:space="preserve">
+    <value>Unut</value>
+  </data>
+  <data name="PeerScreen_Title" xml:space="preserve">
+    <value>{0} ekranı</value>
+  </data>
+  <data name="PeerScreen_Monitor.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Gösterilen ekran</value>
+  </data>
+  <data name="PeerScreen_MonitorName" xml:space="preserve">
+    <value>{0}. ekran, {1} × {2}</value>
+  </data>
+  <data name="PeerScreen_Sound.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sesini burada çal</value>
+  </data>
+  <data name="PeerScreen_Sound.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Sesini burada çal</value>
+  </data>
+  <data name="PeerScreen_Full.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Tam ekran</value>
+  </data>
+  <data name="PeerScreen_Full.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Tam ekran</value>
+  </data>
+  <data name="PeerScreen_Leave.Content" xml:space="preserve">
+    <value>Tam ekrandan çık</value>
+  </data>
+  <data name="PeerScreen_Again.Content" xml:space="preserve">
+    <value>Tekrar bağlan</value>
+  </data>
+  <data name="PeerScreen_Waiting" xml:space="preserve">
+    <value>Ekran bekleniyor</value>
+  </data>
+  <data name="PeerScreen_Locked" xml:space="preserve">
+    <value>O bilgisayar kilitli. Kilidini orada açtıktan sonra tekrar bağlan.</value>
+  </data>
+  <data name="PeerScreen_NotAllowed" xml:space="preserve">
+    <value>O bilgisayar ekranını göstermiyor. Orada Bilgisayarlar sayfasında “Ekranımı açabilsin” seçeneğini aç.</value>
+  </data>
+  <data name="PeerScreen_Failed" xml:space="preserve">
+    <value>Ekran gelmedi. O bilgisayarın açık ve bağlı olduğunu kontrol et.</value>
+  </data>
+  <data name="PeerScreen_Stopped" xml:space="preserve">
+    <value>Ekran paylaşımı bitti</value>
+  </data>
+  <data name="PeerScreen_KeysHere" xml:space="preserve">
+    <value>Klavyeyi oraya vermek için ekrana tıkla</value>
+  </data>
+  <data name="PeerScreen_KeysThere" xml:space="preserve">
+    <value>Klavye orada. Geri almak için Ctrl+Alt+Esc.</value>
+  </data>
+  <data name="PeerScreen_OnlyWatch" xml:space="preserve">
+    <value>Yalnız izliyorsun: orada kullanım kapalı</value>
   </data>
 </root>

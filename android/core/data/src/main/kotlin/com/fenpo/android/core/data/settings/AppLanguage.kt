@@ -15,6 +15,12 @@ enum class AppLanguage(
     SYSTEM(null),
     TURKISH("tr"),
     ENGLISH("en"),
+    GERMAN("de"),
+    SPANISH("es"),
+    FRENCH("fr"),
+    ITALIAN("it"),
+    PORTUGUESE("pt-BR"),
+    RUSSIAN("ru"),
 }
 
 /** Reads and applies the app language. Applying it recreates visible activities; no restart needed. */
@@ -34,13 +40,19 @@ internal class AppCompatLanguageController
         override fun current(): AppLanguage {
             val locales = AppCompatDelegate.getApplicationLocales()
             if (locales.isEmpty) return AppLanguage.SYSTEM
-            val language = locales[0]?.language
-            return AppLanguage.entries.firstOrNull { it.tag != null && it.tag == language } ?: AppLanguage.SYSTEM
+            return of(locales[0]?.language)
         }
 
         override fun apply(language: AppLanguage) {
             val locales =
                 language.tag?.let { LocaleListCompat.forLanguageTags(it) } ?: LocaleListCompat.getEmptyLocaleList()
             AppCompatDelegate.setApplicationLocales(locales)
+        }
+
+        internal companion object {
+            /** The choice for a language code as the system has it, whatever the country: "pt" is Portuguese. */
+            fun of(language: String?): AppLanguage =
+                AppLanguage.entries.firstOrNull { it.tag != null && it.tag.substringBefore('-') == language }
+                    ?: AppLanguage.SYSTEM
         }
     }

@@ -30,13 +30,16 @@ class TooLargeForBleException(
 /**
  * The Fenpo BLE channel (③) on top of a [GattConnection]: Envelope → AES-GCM ([BleChannelCrypto])
  * → fragments ([BleFragmenter]) → `rx` writes, and `tx` notifications back the other way.
+ *
+ * @param sendLock Guards the send counter of [crypto]; channels that share one [crypto] (the old and
+ *   the new connection of one pairing) must share this too, so no nonce is ever used twice.
  */
 class BleChannel(
     private val gatt: GattConnection,
     private val crypto: BleChannelCrypto,
     private val counters: BleCounterStore,
+    private val sendLock: Mutex = Mutex(),
 ) {
-    private val sendLock = Mutex()
     private val nextId = AtomicLong(1)
     private val reassembler = BleReassembler(BleChannelCrypto.MAX_SEALED_BYTES)
     private var mtu = 23

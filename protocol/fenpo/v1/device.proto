@@ -13,6 +13,8 @@ message DeviceState {
   optional bool focus_active = 3;        // Do Not Disturb or a Focus mode is on.
   repeated string addresses = 4;         // Current ip:port endpoints of the data channel.
   optional sint32 ble_rssi_dbm = 5;      // Signal of the other device as this phone measures it on the Fenpo BLE link.
+  optional uint64 storage_total = 6;     // Bytes of the storage the user's files are on.
+  optional uint64 storage_free = 7;      // Bytes the user can still fill.
 }
 
 // What the PC receives from the phone over Bluetooth, which the phone cannot see by
@@ -20,6 +22,15 @@ message DeviceState {
 message PcStatus {
   bool notifications_subscribed = 1;     // The PC is subscribed to ANCS ("Share System Notifications" allowed).
   bool messages_available = 2;           // The PC is connected to the phone's message access service (MAP).
+  repeated WakeTarget wake_targets = 3;  // Network adapters that can wake the PC. The phone keeps them, for when the PC sleeps.
+}
+
+// One network adapter of the PC that Windows lets wake it. The phone sends the magic packet (6 bytes FF, then the
+// address 16 times) over UDP port 9 to each target.
+message WakeTarget {
+  bytes mac = 1;                         // 6 bytes.
+  string address = 2;                    // The PC's last IPv4 address on this adapter.
+  string broadcast = 3;                  // Broadcast address of that network, e.g. "192.168.1.255".
 }
 
 // Play a sound on the phone so it can be found.
@@ -27,6 +38,63 @@ message RingDevice {
   bool stop = 1;                         // true stops a ring in progress.
 }
 
+// PC → phone: call this number (CAPABILITY_DIAL). The phone never calls by itself: it asks with a notification, and a
+// tap opens its dialer with the number.
+message DialNumber {
+  string number = 1;                     // Digits with + * # as needed; the phone ignores a message with anything else.
+  string name = 2;                       // Name the PC knows, shown to the user. May be empty.
+}
+
 // Ask the PC to lock its Windows session.
 message LockPc {
+}
+
+enum RingMode {
+  RING_MODE_UNSPECIFIED = 0;
+  RING_MODE_SOUND = 1;
+  RING_MODE_VIBRATE = 2;
+  RING_MODE_SILENT = 3;
+}
+
+// Phone → PC after Hello and on every change (CAPABILITY_PHONE_SETTINGS). A missing field cannot be read or set there. The
+// volume of music is in MediaState.
+message PhoneSettings {
+  optional uint32 brightness_percent = 1;
+  optional bool brightness_auto = 2;
+  optional uint32 ring_percent = 3;
+  optional uint32 alarm_percent = 4;
+  RingMode ring_mode = 5;
+  bool brightness_needs_permission = 6;  // The phone's user has not allowed Fenpo to change system settings.
+  bool silent_needs_permission = 7;      // SILENT needs access to Do Not Disturb.
+}
+
+// PC → phone: sets the given fields. The phone answers with PhoneSettings, also when it could not.
+message PhoneSettingsChange {
+  optional uint32 brightness_percent = 1;
+  optional bool brightness_auto = 2;
+  optional uint32 ring_percent = 3;
+  optional uint32 alarm_percent = 4;
+  RingMode ring_mode = 5;
+}
+
+// Phone → PC: how busy the PC is (CAPABILITY_PC_LOAD). The phone asks while its user looks at it, again at least every 30
+// seconds; the PC then sends PcLoad every 2 seconds and stops 40 seconds after the last request.
+message PcLoadRequest {
+  bool stop = 1;
+}
+
+message PcLoad {
+  uint32 processor_percent = 1;
+  uint64 memory_used = 2;                // Bytes.
+  uint64 memory_total = 3;
+  repeated PcDrive drives = 4;
+  optional uint32 battery_percent = 5;   // Missing on a PC without a battery.
+  bool charging = 6;
+  uint64 uptime_seconds = 7;
+}
+
+message PcDrive {
+  string name = 1;                       // "C:"
+  uint64 free = 2;                       // Bytes.
+  uint64 total = 3;
 }

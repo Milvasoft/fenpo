@@ -7,5 +7,6 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:connection"))
+    implementation(project(":core:media"))
+    implementation(libs.androidx.core.ktx)
 }

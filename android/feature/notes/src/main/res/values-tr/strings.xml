@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_title">Notlar</string>
+    <string name="notes_lead">Kendine bir şey yaz; aynı liste PC’nde de durur.</string>
+    <string name="notes_box">Bir not yaz</string>
+    <string name="notes_save">Kaydet</string>
+    <string name="notes_cancel">Vazgeç</string>
+    <string name="notes_edit_title">Notu değiştir</string>
+    <string name="notes_copy">Kopyala</string>
+    <string name="notes_delete">Sil</string>
+    <string name="notes_deleted">Not silindi, PC’nden de silinir</string>
+    <string name="notes_undo">Geri al</string>
+    <string name="notes_empty">Henüz not yok. Burada yazdığın PC’nde, orada yazdığın burada görünür.</string>
+    <string name="notes_pc_too_old">PC’ndeki Fenpo notlar için eski. Onu güncelleyene kadar notlar bu telefonda kalır.</string>
+    <string name="notes_share">Not olarak sakla</string>
+    <string name="notes_saved">Notlarına eklendi</string>
+    <string name="notes_nothing">Saklanacak yazı yok</string>
+</resources>

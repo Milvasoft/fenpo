@@ -1,10 +1,43 @@
 package com.fenpo.android.feature.home
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fenpo.android.core.connection.VersionGap
+import com.fenpo.android.core.connection.openitem.PcPage
+import com.fenpo.android.core.connection.pcload.PcLoadState
+import com.fenpo.android.core.data.settings.HomeLayout
+import com.fenpo.android.core.data.settings.HomeSection
+import com.fenpo.android.core.data.settings.QuickAction
+import com.fenpo.android.core.data.settings.move
+import com.fenpo.android.core.data.settings.show
+import com.fenpo.android.core.designsystem.component.BottomBarItem
+import com.fenpo.android.core.designsystem.component.FenpoBottomBar
+import com.fenpo.android.core.designsystem.component.FenpoCard
+import com.fenpo.android.core.designsystem.component.LocalBottomBarSpace
+import com.fenpo.android.core.designsystem.component.PcChoice
+import com.fenpo.android.core.designsystem.icon.FenpoIcons
+import com.fenpo.android.core.media.MicPermissionDialog
+import com.fenpo.android.core.media.MicPlace
+import com.fenpo.android.core.media.PcSoundState
+import com.fenpo.android.core.media.PhoneMicPhase
+import com.fenpo.android.core.media.PhoneMicState
 import com.fenpo.android.core.testing.captureScreenVariants
 import com.fenpo.protocol.v1.MediaState
+import com.fenpo.protocol.v1.PcCommand
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Duration
 import java.time.Instant
@@ -49,6 +82,149 @@ class HomeScreenshotTest {
             HomeScreen(state = paired, onPair = {}, onOpenNotificationSettings = {})
         }
 
+    private val pcs =
+        listOf(PcChoice("a", "BUGRA-PC", inUse = true), PcChoice("b", "BUGRA-LAPTOP", inUse = false))
+
+    @Test
+    fun homeSeveralPcs() =
+        captureScreenVariants("home_several_pcs") {
+            HomeScreen(state = paired.copy(pcs = pcs), onPair = {}, onOpenNotificationSettings = {})
+        }
+
+    @Test
+    fun pcMenu() =
+        captureScreenVariants("home_pc_menu") {
+            Surface(modifier = Modifier.padding(16.dp), shape = MaterialTheme.shapes.small) {
+                Column(Modifier.width(IntrinsicSize.Max)) { PcMenuItems(pcs, onClose = {}, onUse = {}, onAdd = {}) }
+            }
+        }
+
+    /** As in the app: the floating bar over the end of the page, which can be scrolled above it. */
+    @Test
+    fun homeWithBar() =
+        captureScreenVariants("home_with_bar") {
+            CompositionLocalProvider(LocalBottomBarSpace provides 82.dp) {
+                HomeScreen(state = paired, onPair = {}, onOpenNotificationSettings = {})
+            }
+            FenpoBottomBar(
+                items =
+                    listOf(
+                        BottomBarItem(FenpoIcons.House, "Fenpo"),
+                        BottomBarItem(FenpoIcons.Arrows, "Aktarımlar"),
+                        BottomBarItem(FenpoIcons.Pc, "PC"),
+                        BottomBarItem(FenpoIcons.Gear, "Ayarlar"),
+                    ),
+                selected = 0,
+                onSelect = {},
+                modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 12.dp),
+            )
+        }
+
+    /** Transfers first, a shortcut and the notification row hidden. */
+    private val arranged =
+        HomeLayout(
+            sections =
+                HomeLayout()
+                    .sections
+                    .move(HomeSection.RECENT_TRANSFERS, up = true)
+                    .move(HomeSection.RECENT_TRANSFERS, up = true)
+                    .show(HomeSection.NOTIFICATIONS, false),
+            actions =
+                HomeLayout()
+                    .actions
+                    .move(
+                        QuickAction.CAMERA,
+                        up = true,
+                    ).show(QuickAction.PASTE_FROM_PC, false),
+        )
+
+    @Test
+    fun homeArranged() =
+        captureScreenVariants("home_arranged") {
+            HomeScreen(state = paired.copy(layout = arranged), onPair = {}, onOpenNotificationSettings = {})
+        }
+
+    @Test
+    fun homeLayout() =
+        captureScreenVariants("home_layout") {
+            HomeLayoutScreen(layout = arranged, onBack = {}, onChange = {})
+        }
+
+    @Test
+    @Config(qualifiers = "w320dp", fontScale = 1.3f)
+    fun homeLayoutSmall() =
+        captureScreenVariants("home_layout_small") {
+            HomeLayoutScreen(layout = arranged, onBack = {}, onChange = {})
+        }
+
+    @Test
+    fun homeLayoutWithoutShortcuts() =
+        captureScreenVariants("home_layout_no_shortcuts") {
+            val layout = HomeLayout().run { copy(sections = sections.show(HomeSection.QUICK_ACTIONS, false)) }
+            HomeLayoutScreen(layout = layout, onBack = {}, onChange = {})
+        }
+
+    @Test
+    fun homePaused() =
+        captureScreenVariants("home_disconnected") {
+            HomeScreen(
+                state =
+                    HomeUiState(
+                        pc =
+                            PcCardState(
+                                name = "BUGRA-PC",
+                                osLabel = null,
+                                connected = false,
+                                bluetooth = false,
+                                wifi = false,
+                                paused = true,
+                            ),
+                        now = now,
+                    ),
+                onPair = {},
+                onOpenNotificationSettings = {},
+            )
+        }
+
+    private val shutDown = PcCommand(id = "2", name = "Bilgisayarı kapat", confirm = true, icon = "power", color = 1)
+
+    @Test
+    fun commands() =
+        captureScreenVariants("commands") {
+            val list =
+                listOf(
+                    PcCommand(id = "1", name = "Yedekle"),
+                    shutDown,
+                    PcCommand(id = "3", name = "Işıkları aç", icon = "light", color = 8),
+                    PcCommand(id = "4", name = "Çalışma müziği", icon = "music", color = 6),
+                    PcCommand(id = "5", name = "Proje klasörü", icon = "folder", color = 4),
+                    PcCommand(id = "6", name = "Toplantı için mikrofonu kapat ve başlat", icon = "mic", color = 2),
+                    PcCommand(id = "7", name = "Derle", icon = "code", color = 5),
+                    PcCommand(id = "8", name = "Oyun modu", icon = "game", color = 3),
+                    PcCommand(id = "9", name = "Uyku", icon = "moon", color = 7),
+                )
+            PcCommandsScreen(state = PcCommandsUiState.Ready(list), onBack = {}, onRun = {})
+        }
+
+    @Test
+    fun commandThatAsks() =
+        captureScreenVariants("commands_confirm") {
+            val state = PcCommandsUiState.Ready(listOf(shutDown))
+            PcCommandsScreen(state = state, onBack = {}, onRun = {}, asked = shutDown)
+        }
+
+    @Test
+    fun commandsNone() =
+        captureScreenVariants("commands_empty") {
+            PcCommandsScreen(state = PcCommandsUiState.Ready(emptyList()), onBack = {}, onRun = {})
+        }
+
+    @Test
+    fun commandsOnAnOldPc() =
+        captureScreenVariants("commands_pc_too_old") {
+            PcCommandsScreen(state = PcCommandsUiState.PcTooOld, onBack = {}, onRun = {})
+        }
+
     @Test
     fun pcTab() =
         captureScreenVariants("pc_tab") {
@@ -68,15 +244,132 @@ class HomeScreenshotTest {
                                 can_previous = true,
                                 volume_percent = 40,
                             ),
-                        canRing = true,
-                        canLock = true,
+                        sound = PcSoundState.PLAYING,
+                        screen = true,
+                        notes = true,
+                        pad = true,
                     ),
             )
+        }
+
+    @Test
+    fun pcTabWithAPage() =
+        captureScreenVariants("pc_tab_page") {
+            PcScreen(
+                pc = paired.pc,
+                onPair = {},
+                tab = PcTabState(screen = true, sound = PcSoundState.OFF),
+                page =
+                    PcPage(
+                        url = "https://www.youtube.com/watch?v=abc&t=247s",
+                        title = "Kapadokya’da bir gün: vadiler, peribacaları ve balonlar - YouTube",
+                        app = "Chrome",
+                        positionMs = 247_000,
+                    ),
+            )
+        }
+
+    /** What else the newest PC offers, down to the end of the tab. */
+    @Test
+    @Config(qualifiers = "w412dp-h1500dp-xhdpi")
+    fun pcTabWithEverything() =
+        captureScreenVariants("pc_tab_everything") {
+            PcScreen(
+                pc = paired.pc,
+                onPair = {},
+                tab =
+                    PcTabState(
+                        sound = PcSoundState.OFF,
+                        screen = true,
+                        extra = true,
+                        notes = true,
+                        pad = true,
+                        mic = PhoneMicState(),
+                    ),
+            )
+        }
+
+    @Test
+    fun phoneMic() =
+        captureScreenVariants("phone_mic") {
+            val on = PhoneMicState(PhoneMicPhase.ON, place = MicPlace("CABLE Output (VB-Audio Virtual Cable)"))
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                listOf(
+                    on,
+                    on.copy(muted = true, place = MicPlace(null)),
+                    PhoneMicState(PhoneMicPhase.NOT_ALLOWED),
+                ).forEach { mic ->
+                    FenpoCard { PhoneMicRow(mic, raw = false, { if (mic.muted) 0f else 0.6f }, PhoneMicActions()) }
+                }
+            }
+        }
+
+    @Test
+    fun micPermission() = captureScreenVariants("mic_permission") { MicPermissionDialog(onAccept = {}, onDecline = {}) }
+
+    @Test
+    fun pcLoad() =
+        captureScreenVariants("pc_load") {
+            val gigabyte = 1024L * 1024 * 1024
+            val load =
+                PcLoadState(
+                    processorPercent = 23,
+                    memoryUsed = gigabyte * 94 / 10,
+                    memoryTotal = gigabyte * 16,
+                    drives =
+                        listOf(
+                            PcLoadState.Drive("C:", free = 18 * gigabyte, total = 476 * gigabyte),
+                            PcLoadState.Drive("D:", free = 1331 * gigabyte, total = 1863 * gigabyte),
+                        ),
+                    batteryPercent = 80,
+                    charging = true,
+                    uptimeMinutes = 60 * 27 + 12,
+                )
+            Column(modifier = Modifier.padding(16.dp)) {
+                PcLoadCard(load)
+                Text(uptimeText(load.uptimeMinutes))
+            }
+        }
+
+    @Test
+    fun pcTabWithAnOlderPc() =
+        captureScreenVariants("pc_tab_older_pc") {
+            PcScreen(pc = paired.pc?.copy(versionGap = VersionGap.PC_OLDER), onPair = {})
+        }
+
+    @Test
+    fun homeAfterAnUpdate() =
+        captureScreenVariants("home_news") {
+            HomeScreen(state = paired.copy(hasNews = true), onPair = {}, onOpenNotificationSettings = {})
         }
 
     @Test
     fun homeNotPaired() =
         captureScreenVariants("home_not_paired") {
             HomeScreen(state = HomeUiState(now = now), onPair = {}, onOpenNotificationSettings = {})
+        }
+
+    @Test
+    fun homeAway() =
+        captureScreenVariants("home_away") {
+            HomeScreen(
+                state =
+                    HomeUiState(
+                        pc =
+                            PcCardState(
+                                name = "BUGRA-PC",
+                                osLabel = null,
+                                connected = false,
+                                bluetooth = false,
+                                wifi = false,
+                                searching = true,
+                                canWake = true,
+                            ),
+                        missingPermissions = 2,
+                        now = now,
+                    ),
+                onPair = {},
+                onOpenNotificationSettings = {},
+            )
         }
 }

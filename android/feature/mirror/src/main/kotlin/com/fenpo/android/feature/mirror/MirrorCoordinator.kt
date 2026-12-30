@@ -49,12 +49,19 @@ class MirrorCoordinator
     constructor(
         @param:ApplicationContext private val context: Context,
         private val messenger: PcMessenger,
+        private val phoneSound: PhoneSound,
     ) : PcFeature {
         /** The PC's last request, used once the user consents. */
         @Volatile var request: ScreenStart? = null
             private set
 
         @Volatile private var stream: MirrorStream? = null
+
+        override suspend fun leavePc() {
+            stream?.stopStream()
+            // A question the user has not answered was this PC's.
+            if (request != null) cancelRequest()
+        }
 
         override suspend fun run() {
             messenger.incoming.collect { envelope ->
@@ -99,7 +106,10 @@ class MirrorCoordinator
 
         val controlAvailable: Boolean get() = FenpoAccessibilityService.running != null
 
+        internal val streaming: Boolean get() = stream != null
+
         internal fun attach(running: MirrorStream) {
+            phoneSound.end()
             stream = running
             dismissConsentNotification()
         }

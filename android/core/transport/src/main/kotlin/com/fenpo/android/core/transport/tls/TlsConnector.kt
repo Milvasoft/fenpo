@@ -2,10 +2,15 @@ package com.fenpo.android.core.transport.tls
 
 import com.fenpo.android.core.transport.Endpoint
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okio.ByteString
 import java.net.InetSocketAddress
+import java.net.Socket
 import java.security.SecureRandom
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.net.SocketFactory
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSocket
@@ -34,7 +39,10 @@ public class TlsConnector(
         endpoint: Endpoint,
         pinnedCertificateSha256: ByteString,
         socketFactory: SocketFactory = SocketFactory.getDefault(),
-    ): EnvelopeConnection = EnvelopeConnection(handshake(endpoint, pinnedCertificateSha256, socketFactory))
+    ): EnvelopeConnection {
+        val (socket, tcp) = handshake(endpoint, pinnedCertificateSha256, socketFactory)
+        return EnvelopeConnection(socket, tcp)
+    }
 
     /**
      * Connects to [endpoint] for a file transfer data connection (transfer.proto): the same pinned
@@ -44,36 +52,56 @@ public class TlsConnector(
         endpoint: Endpoint,
         pinnedCertificateSha256: ByteString,
         socketFactory: SocketFactory = SocketFactory.getDefault(),
-    ): DataConnection = DataConnection(handshake(endpoint, pinnedCertificateSha256, socketFactory))
+    ): DataConnection {
+        val (socket, tcp) = handshake(endpoint, pinnedCertificateSha256, socketFactory)
+        return DataConnection(socket, tcp)
+    }
 
+    /**
+     * Cancelling it ends it at once: several of these may race, and the others must not hold up the winner.
+     *
+     * @return the TLS socket and the TCP socket below it.
+     */
     private suspend fun handshake(
         endpoint: Endpoint,
         pinnedCertificateSha256: ByteString,
         socketFactory: SocketFactory,
-    ): SSLSocket =
-        withContext(Dispatchers.IO) {
-            val context = SSLContext.getInstance(TLS_1_3)
-            context.init(
-                arrayOf(identity.keyManager),
-                arrayOf(PinnedTrustManager(pinnedCertificateSha256)),
-                SecureRandom(),
-            )
-
-            val raw = socketFactory.createSocket()
+    ): Pair<SSLSocket, Socket> =
+        coroutineScope {
+            val raw = withContext(Dispatchers.IO) { socketFactory.createSocket() }
+            val done = AtomicBoolean()
+            // A blocking connect or read does not see cancellation; closing the socket ends it.
+            val closer = launch { awaitCancellation() }
+            closer.invokeOnCompletion { if (!done.get()) runCatching { raw.close() } }
             try {
-                raw.tcpNoDelay = true
-                raw.connect(InetSocketAddress(endpoint.host, endpoint.port), connectTimeout.inWholeMilliseconds.toInt())
-                val socket = context.socketFactory.createSocket(raw, endpoint.host, endpoint.port, true) as SSLSocket
-                socket.enabledProtocols = arrayOf(TLS_1_3)
-                socket.useClientMode = true
-                socket.soTimeout = handshakeTimeout.inWholeMilliseconds.toInt()
-                socket.startHandshake()
-                socket
-            } catch (e: Exception) {
-                runCatching { raw.close() }
-                throw e
+                val socket = withContext(Dispatchers.IO) { shakeHands(raw, endpoint, pinnedCertificateSha256) }
+                done.set(true)
+                socket to raw
+            } finally {
+                closer.cancel()
             }
         }
+
+    private fun shakeHands(
+        raw: Socket,
+        endpoint: Endpoint,
+        pinnedCertificateSha256: ByteString,
+    ): SSLSocket {
+        val context = SSLContext.getInstance(TLS_1_3)
+        context.init(
+            arrayOf(identity.keyManager),
+            arrayOf(PinnedTrustManager(pinnedCertificateSha256)),
+            SecureRandom(),
+        )
+        raw.tcpNoDelay = true
+        raw.connect(InetSocketAddress(endpoint.host, endpoint.port), connectTimeout.inWholeMilliseconds.toInt())
+        val socket = context.socketFactory.createSocket(raw, endpoint.host, endpoint.port, true) as SSLSocket
+        socket.enabledProtocols = arrayOf(TLS_1_3)
+        socket.useClientMode = true
+        socket.soTimeout = handshakeTimeout.inWholeMilliseconds.toInt()
+        socket.startHandshake()
+        return socket
+    }
 
     private companion object {
         const val TLS_1_3 = "TLSv1.3"

@@ -7,8 +7,8 @@ import androidx.compose.ui.graphics.Color
 // Material 3 roles derived from the Fenpo palette. Source of truth: the "Renk rolleri" table in
 // design/android/android.html. Dynamic (wallpaper) colour is intentionally not used. The page and
 // card surfaces, text and hairlines follow the iPhone app's asset catalog (Canvas, Card, TextPrimary,
-// TextSecondary, TextTertiary, Hairline), so both apps look the same side by side: black and
-// #1C1C22 in dark, #F2F3F8 and white in light.
+// TextSecondary, TextTertiary, Hairline), so both apps look the same side by side. The page itself is
+// a soft gradient (backdrop); surface is what Material puts under dialogs, menus and always-dark screens.
 
 internal val LightColors =
     lightColorScheme(
@@ -97,6 +97,8 @@ internal val LightExtendedColors =
         successContainer = Color(0xFFC9F0DD),
         onSuccessContainer = Color(0xFF00382A),
         card = Color(0xFFFFFFFF),
+        cardBorder = Color(0x141B1F3B),
+        backdrop = listOf(Color(0xFFE6EAFD), Color(0xFFF1EFFA), Color(0xFFFBEEF3)),
         deviceFrame = Color(0xFF2A2E48),
     )
 
@@ -107,5 +109,7 @@ internal val DarkExtendedColors =
         successContainer = Color(0xFF005139),
         onSuccessContainer = Color(0xFFC9F0DD),
         card = Color(0xFF1C1C22),
+        cardBorder = Color(0x1AFFFFFF),
+        backdrop = listOf(Color(0xFF14172E), Color(0xFF0C0C14), Color(0xFF1D0F19)),
         deviceFrame = Color(0xFF6D7190),
     )

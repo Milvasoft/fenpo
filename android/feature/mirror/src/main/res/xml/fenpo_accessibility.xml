@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Remote control while mirroring (docs/ANDROID.md §11). Fenpo is not an accessibility tool. -->
+<!-- Control from the PC (docs/ANDROID.md §11). flagInputMethodEditor (Android 13): typing at the cursor. The last two flags: finding the
+     address bar of the browser on the screen, when the PC asks for its page. Fenpo is not an accessibility tool. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:accessibilityEventTypes="typeWindowStateChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagDefault|flagInputMethodEditor|flagReportViewIds|flagRetrieveInteractiveWindows"
     android:canPerformGestures="true"
     android:canRetrieveWindowContent="true"
     android:description="@string/mirror_accessibility_description"
     android:isAccessibilityTool="false"
-    android:notificationTimeout="100" />
+    android:notificationTimeout="100"
+    tools:targetApi="33" />

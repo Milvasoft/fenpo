@@ -17,9 +17,11 @@ import javax.inject.Inject
 /**
  * What the Transfers tab shows.
  *
+ * @property ready `false` until the history was read; the screen comes in whole then.
  * @property now Reference time for relative times; injected so screenshots are stable.
  */
 data class TransfersUiState(
+    val ready: Boolean = true,
     val active: List<ActiveTransfer> = emptyList(),
     val history: List<TransferRecord> = emptyList(),
     val now: Instant = Instant.EPOCH,
@@ -34,8 +36,13 @@ class TransfersViewModel
     ) : ViewModel() {
         val uiState: StateFlow<TransfersUiState> =
             combine(transferManager.active, transferHistory.records) { active, history ->
-                TransfersUiState(active, history, Instant.now())
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TransfersUiState())
+                TransfersUiState(active = active, history = history, now = Instant.now())
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TransfersUiState(ready = false))
 
         fun cancel(id: String) = transferManager.cancel(id)
+
+        fun pause(
+            id: String,
+            paused: Boolean,
+        ) = transferManager.pause(id, paused)
     }

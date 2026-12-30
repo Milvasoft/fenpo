@@ -2,6 +2,7 @@ package com.fenpo.android.core.media
 
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
+import android.media.MediaCodecList
 import android.media.MediaFormat
 import android.os.Bundle
 import android.os.Handler
@@ -19,6 +20,7 @@ import okio.ByteString.Companion.toByteString
  * live viewing on the PC (protocol/README "Media connections"): Annex-B, no B-frames, constant
  * bitrate, a key frame about every 2 s and on request, codec config before every key frame.
  *
+ * @param onBroken Called when the encoder gives up while it runs.
  * @param onPacket Called on the encoder thread for every encoded access unit.
  */
 class VideoEncoder(
@@ -27,6 +29,7 @@ class VideoEncoder(
     val height: Int,
     val fps: Int,
     bitrateKbps: Int,
+    private val onBroken: () -> Unit = {},
     private val onPacket: (StreamPacket) -> Unit,
 ) {
     private val thread = HandlerThread("FenpoVideoEncoder").apply { start() }
@@ -56,6 +59,7 @@ class VideoEncoder(
                 setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, REPEAT_AFTER_US)
                 if (codec == VideoCodec.VIDEO_CODEC_H264) {
                     setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.AVCProfileMain)
+                    if (height > FULL_HD) setInteger(MediaFormat.KEY_LEVEL, MediaCodecInfo.CodecProfileLevel.AVCLevel51)
                 }
                 val modes = encoder.codecInfo.getCapabilitiesForType(mime(codec)).encoderCapabilities
                 if (modes?.isBitrateModeSupported(MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR) == true) {
@@ -67,12 +71,28 @@ class VideoEncoder(
             encoder.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
         } catch (e: MediaCodec.CodecException) {
             // Some encoders reject the Main profile hint; their default is fine for the PC.
+            format.removeKey(MediaFormat.KEY_LEVEL)
             format.removeKey(MediaFormat.KEY_PROFILE)
-            encoder.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+            releaseOnFailure {
+                encoder.reset()
+                encoder.setCallback(Callback(), Handler(thread.looper))
+                encoder.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+            }
+        } catch (e: IllegalArgumentException) {
+            releaseOnFailure { throw e }
         }
-        surface = encoder.createInputSurface()
-        encoder.start()
+        surface = releaseOnFailure { encoder.createInputSurface().also { encoder.start() } }
     }
+
+    /** An encoder that could not start would keep the phone's hardware from the next, smaller one. */
+    private inline fun <T> releaseOnFailure(start: () -> T): T =
+        try {
+            start()
+        } catch (e: RuntimeException) {
+            encoder.release()
+            thread.quitSafely()
+            throw e
+        }
 
     /** Asks for a key frame now, e.g. after the PC's `RequestKeyFrame` or dropped frames. */
     fun requestKeyFrame() {
@@ -145,6 +165,7 @@ class VideoEncoder(
             e: MediaCodec.CodecException,
         ) {
             Log.w(TAG, "Video encoder error: ${e.diagnosticInfo}")
+            if (!stopped && !e.isTransient) onBroken()
         }
 
         override fun onOutputFormatChanged(
@@ -169,6 +190,7 @@ class VideoEncoder(
     companion object {
         private const val TAG = "FenpoMedia"
         private const val KBPS = 1000
+        private const val FULL_HD = 1088
         private const val KEY_FRAME_SECONDS = 2
         private const val REPEAT_AFTER_US = 100_000L
 
@@ -190,6 +212,20 @@ class VideoEncoder(
                     }.ifEmpty { listOf(VideoCodec.VIDEO_CODEC_H264) }
             return wanted.firstOrNull { canEncode(it) } ?: VideoCodec.VIDEO_CODEC_H264
         }
+
+        /** Whether the encoder this phone uses for [codec] takes a picture of this size at [fps]. */
+        fun canEncode(
+            codec: VideoCodec,
+            width: Int,
+            height: Int,
+            fps: Int,
+        ): Boolean =
+            MediaCodecList(MediaCodecList.REGULAR_CODECS)
+                .codecInfos
+                .firstOrNull { it.isEncoder && mime(codec) in it.supportedTypes }
+                ?.getCapabilitiesForType(mime(codec))
+                ?.videoCapabilities
+                ?.areSizeAndRateSupported(width, height, fps.toDouble()) == true
 
         private fun canEncode(codec: VideoCodec): Boolean =
             runCatching { MediaCodec.createEncoderByType(mime(codec)).release() }.isSuccess

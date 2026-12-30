@@ -50,12 +50,14 @@ public object TestTls {
      * accepts any (as the PC does while pairing). Each accepted connection runs [handler].
      *
      * @param protocols TLS versions the server allows; pass only "TLSv1.2" to test downgrade refusal.
+     * @param parallel Runs the connections side by side instead of one after the other.
      */
     public fun startServer(
         identity: TlsIdentity,
         protocols: Array<String> = arrayOf("TLSv1.3"),
+        parallel: Boolean = false,
         handler: suspend (EnvelopeConnection) -> Unit,
-    ): TestTlsServer = start(identity, protocols) { socket -> EnvelopeConnection(socket).use { handler(it) } }
+    ): TestTlsServer = start(identity, protocols, parallel) { socket -> EnvelopeConnection(socket).use { handler(it) } }
 
     /** Like [startServer], for file transfer data connections. */
     public fun startDataServer(
@@ -66,6 +68,7 @@ public object TestTls {
     private fun start(
         identity: TlsIdentity,
         protocols: Array<String>,
+        parallel: Boolean = false,
         handler: suspend (SSLSocket) -> Unit,
     ): TestTlsServer {
         val context = SSLContext.getInstance("TLS")
@@ -78,7 +81,7 @@ public object TestTls {
             ) as SSLServerSocket
         server.enabledProtocols = protocols
         server.needClientAuth = true
-        return TestTlsServer(server, handler)
+        return TestTlsServer(server, parallel, handler)
     }
 
     private object AcceptAnyClient : X509TrustManager {
@@ -99,6 +102,7 @@ public object TestTls {
 /** A running [TestTls.startServer]. Collects errors from the handler so tests can assert on them. */
 public class TestTlsServer internal constructor(
     private val server: SSLServerSocket,
+    private val parallel: Boolean,
     private val handler: suspend (SSLSocket) -> Unit,
 ) : Closeable {
     /** Where to connect: the loopback address the server bound (IPv4 on a JVM, possibly ::1 on Android). */
@@ -118,16 +122,20 @@ public class TestTlsServer internal constructor(
                     } catch (_: SocketException) {
                         break
                     }
-                try {
-                    socket.startHandshake()
-                    runBlocking { handler(socket) }
-                } catch (e: Throwable) {
-                    errors += e
-                    runCatching { socket.close() }
-                } finally {
-                    handled.countDown()
-                }
+                if (parallel) thread(isDaemon = true) { handle(socket) } else handle(socket)
             }
+        }
+    }
+
+    private fun handle(socket: SSLSocket) {
+        try {
+            socket.startHandshake()
+            runBlocking { handler(socket) }
+        } catch (e: Throwable) {
+            errors += e
+            runCatching { socket.close() }
+        } finally {
+            handled.countDown()
         }
     }
 

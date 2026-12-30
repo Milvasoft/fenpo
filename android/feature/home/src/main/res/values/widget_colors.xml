@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Material roles of core/designsystem Color.kt that the widget uses. -->
+<resources>
+    <color name="widget_card">#FFFFFFFF</color>
+    <color name="widget_button">#FFDCE6F5</color>
+    <color name="widget_text">#FF1B1F3B</color>
+    <color name="widget_text_secondary">#FF6B7090</color>
+    <color name="widget_icon">#FFC93A63</color>
+    <color name="widget_connected">#FF2F8F6B</color>
+</resources>

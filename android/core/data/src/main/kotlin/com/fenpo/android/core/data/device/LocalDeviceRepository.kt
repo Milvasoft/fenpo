@@ -2,7 +2,9 @@ package com.fenpo.android.core.data.device
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.ContextCompat
@@ -35,6 +37,7 @@ internal class AndroidLocalDeviceRepository
         private val dataStore: DataStore<Preferences>,
         private val settingsRepository: SettingsRepository,
         private val entitlements: Entitlements,
+        private val phoneControl: PhoneControl,
     ) : LocalDeviceRepository {
         override suspend fun localDevice(): LocalDevice =
             LocalDevice(
@@ -58,12 +61,33 @@ internal class AndroidLocalDeviceRepository
                 listOf(Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS).all {
                     ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
                 }
-            val features = settingsRepository.settings.first().features
+            val settings = settingsRepository.settings.first()
+            val features = settings.features
             return buildSet {
                 if (sms && features.messageSync) add(Capability.CAPABILITY_MESSAGES)
                 if (features.pcNotifications) add(Capability.CAPABILITY_PC_NOTIFICATIONS)
-                if (features.photoLibrary) add(Capability.CAPABILITY_PHOTOS)
+                if (features.photoLibrary) {
+                    add(Capability.CAPABILITY_PHOTOS)
+                    add(Capability.CAPABILITY_PHOTO_ALBUMS)
+                }
+                if (phoneControl.available.value) add(Capability.CAPABILITY_PHONE_INPUT)
+                if (phoneControl.available.value && settings.openPage) add(Capability.CAPABILITY_OPEN_ITEM)
+                if (canDial()) add(Capability.CAPABILITY_DIAL)
+                if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
+                    add(Capability.CAPABILITY_CAPTURE)
+                }
+                // The permission is asked for when it is first used.
+                if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_MICROPHONE)) {
+                    add(Capability.CAPABILITY_PHONE_MIC)
+                }
             }
+        }
+
+        /** A phone that calls and has a dialer; a tablet may have one of them only. */
+        private fun canDial(): Boolean {
+            val packages = context.packageManager
+            val dial = Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", "", null))
+            return packages.hasSystemFeature(PackageManager.FEATURE_TELEPHONY) && dial.resolveActivity(packages) != null
         }
 
         /** Stable UUID created on first use. */
@@ -105,8 +129,17 @@ internal class AndroidLocalDeviceRepository
                     Capability.CAPABILITY_SCREEN_MIRROR,
                     Capability.CAPABILITY_PC_INPUT,
                     Capability.CAPABILITY_FILE_PROVIDER,
+                    // Lists nothing until the user picks a folder.
+                    Capability.CAPABILITY_PHONE_FOLDERS,
                     // Answered NOT_SET_UP until the user types the hotspot's name and password.
                     Capability.CAPABILITY_HOTSPOT,
+                    Capability.CAPABILITY_PC_COMMANDS,
+                    Capability.CAPABILITY_PC_SOUND,
+                    Capability.CAPABILITY_PHONE_SOUND,
+                    Capability.CAPABILITY_NOTES,
+                    Capability.CAPABILITY_TRANSFER_PAUSE,
+                    Capability.CAPABILITY_PHONE_SETTINGS,
+                    Capability.CAPABILITY_SESSION_RESUME,
                 )
         }
     }

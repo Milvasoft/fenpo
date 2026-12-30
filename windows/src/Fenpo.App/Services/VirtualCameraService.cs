@@ -3,26 +3,29 @@ using System.Diagnostics;
 using System.IO.MemoryMappedFiles;
 using System.Runtime.InteropServices;
 using Fenpo.Core.Camera;
+using Fenpo.Core.Settings;
 using Fenpo.Protocol.V1;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Win32;
+using Windows.Storage;
 
 namespace Fenpo.App.Services;
 
 /// <summary>
 /// Fenpo Kamera on the PC: installs the media source (Fenpo.VirtualCamera.dll, HKLM, with the user's administrator
 /// approval), makes Windows show "Fenpo Kamera" while Fenpo runs (MFCreateVirtualCamera), starts the phone's camera
-/// when an app opens it and stops it when the app is done, and writes the phone's frames for the media source
-/// (<see cref="CameraRing"/>).
+/// when an app opens it and stops it when the app is done, and writes the phone's frames and whether to mirror them for
+/// the media source (<see cref="CameraRing"/>).
 /// </summary>
-public sealed partial class VirtualCameraService(CameraService camera, ILogger<VirtualCameraService> logger) : IHostedService
+public sealed partial class VirtualCameraService(CameraService camera, ISettingsStore settings, ILogger<VirtualCameraService> logger) : IHostedService
 {
     private const string _classId = "{8D2E6A54-3C1B-4F8E-A6C9-7B5E2F1D0C34}";
     private const string _dllName = "Fenpo.VirtualCamera.dll";
     private static readonly TimeSpan _readerStale = TimeSpan.FromSeconds(3);
 
     private readonly CameraService _camera = camera;
+    private readonly ISettingsStore _settings = settings;
     private readonly ILogger<VirtualCameraService> _logger = logger;
     private readonly Lock _writeLock = new();
     private readonly CancellationTokenSource _stopping = new();
@@ -32,11 +35,18 @@ public sealed partial class VirtualCameraService(CameraService camera, ILogger<V
     private unsafe byte* _memory;
     private byte[] _config = [];
     private bool _startedForApp;
+    private bool _firstLayout;
+    private bool _offered;
 
     /// <summary>
     /// Raised from any thread when installed or in use changed.
     /// </summary>
     public event EventHandler? Changed;
+
+    /// <summary>
+    /// Gets a value indicating whether this Windows can show a virtual camera (MFCreateVirtualCamera, Windows 11).
+    /// </summary>
+    public static bool IsSupported => OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000);
 
     /// <summary>
     /// Gets a value indicating whether the media source is installed (registered in HKLM, file present).
@@ -60,6 +70,7 @@ public sealed partial class VirtualCameraService(CameraService camera, ILogger<V
     /// <inheritdoc/>
     public Task StartAsync(CancellationToken cancellationToken)
     {
+        _settings.Changed += OnSettingsChanged;
         _ = Task.Run(() => RunAsync(_stopping.Token), CancellationToken.None);
         return Task.CompletedTask;
     }
@@ -67,6 +78,7 @@ public sealed partial class VirtualCameraService(CameraService camera, ILogger<V
     /// <inheritdoc/>
     public async Task StopAsync(CancellationToken cancellationToken)
     {
+        _settings.Changed -= OnSettingsChanged;
         await _stopping.CancelAsync();
         RemoveCamera();
         _view?.Dispose();
@@ -79,21 +91,50 @@ public sealed partial class VirtualCameraService(CameraService camera, ILogger<V
     /// <returns>True when installed.</returns>
     public async Task<bool> InstallAsync()
     {
-        var target = Path.Combine(InstallFolder, _dllName);
-        var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Fenpo", "Camera");
+        if (!IsSupported)
+        {
+            return false;
+        }
 
-        // Frame Server holds the old DLL while it runs; it starts again when an app opens a camera.
+        if (!File.Exists(PackagedPath))
+        {
+            _logger.LogWarning("Fenpo Kamera cannot be installed: {Path} is missing", PackagedPath);
+            return false;
+        }
+
+        // An installed package lives in WindowsApps, which the elevated command may not read; Fenpo can, so the DLL
+        // goes through Fenpo's temporary folder. That folder is writable by this user, so the elevated command checks
+        // the copy it registers against the hash of the packaged DLL (FNP-WIN-03): a file swapped in between is never
+        // registered, and once copied to Program Files only administrators can change it.
+        var source = Path.Combine(ApplicationData.Current.TemporaryFolder.Path, _dllName);
+        File.Copy(PackagedPath, source, overwrite: true);
+        var expectedHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(PackagedPath)));
+        var target = Path.Combine(InstallFolder, _dllName);
+        var oldCopies = Path.Combine(InstallFolder, "*.old");
+        var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Fenpo", "Camera");
+        var verify = $"powershell -NoProfile -ExecutionPolicy Bypass -Command \"if ((Get-FileHash -LiteralPath '{target}' -Algorithm SHA256).Hash -ne '{expectedHash}') {{ Remove-Item -LiteralPath '{target}' -Force; exit 1 }}\"";
+
+        // Frame Server holds the old DLL while it runs; it starts again when an app opens a camera. Fenpo itself holds
+        // it too once the camera was created, and a loaded DLL cannot be overwritten but can be renamed; a renamed copy
+        // is deleted by the next install or removal, when nothing holds it any more.
         // The log folder lets Frame Server's account (Local Service) write the camera's error log.
         var command = string.Join(" & ",
             "sc stop FrameServer >nul 2>&1",
             "sc stop FrameServerMonitor >nul 2>&1",
             $"mkdir \"{InstallFolder}\" 2>nul",
-            $"copy /y \"{PackagedPath}\" \"{target}\" >nul",
+            $"del /f /q \"{oldCopies}\" >nul 2>&1",
+            $"if exist \"{target}\" move /y \"{target}\" \"{target}.{Guid.NewGuid():N}.old\" >nul",
+            $"copy /y \"{source}\" \"{target}\" >nul && {verify} && regsvr32 /s \"{target}\"",
+            // The log folder is recreated: a folder or junction that a standard user may have put there is removed first
+            // (rmdir /s does not follow junctions), so Local Service never writes through someone else's link (FNP-WIN-09).
+            $"rmdir /s /q \"{data}\" >nul 2>&1",
             $"mkdir \"{data}\" 2>nul",
-            $"icacls \"{data}\" /grant *S-1-5-19:(OI)(CI)M >nul",
-            $"regsvr32 /s \"{target}\"");
+            $"icacls \"{data}\" /grant *S-1-5-19:(OI)(CI)M >nul");
 
-        if (!await RunElevatedAsync(command))
+        var approved = await RunElevatedAsync(command);
+        File.Delete(source);
+
+        if (!approved)
         {
             return false;
         }
@@ -101,12 +142,12 @@ public sealed partial class VirtualCameraService(CameraService camera, ILogger<V
         _logger.LogInformation("Fenpo Kamera installed: {Installed}", IsInstalled);
         Changed?.Invoke(this, EventArgs.Empty);
 
-        if (IsInstalled)
+        if (IsInstalled && _settings.Current.IsOn(AppPart.Camera))
         {
             await Task.Run(CreateCamera);
         }
 
-        return IsInstalled;
+        return IsInstalled && !NeedsUpdate;
     }
 
     /// <summary>
@@ -122,6 +163,7 @@ public sealed partial class VirtualCameraService(CameraService camera, ILogger<V
             "sc stop FrameServer >nul 2>&1",
             "sc stop FrameServerMonitor >nul 2>&1",
             $"del /f /q \"{target}\" 2>nul",
+            $"del /f /q \"{Path.Combine(InstallFolder, "*.old")}\" >nul 2>&1",
             $"rmdir \"{InstallFolder}\" 2>nul");
 
         var done = await RunElevatedAsync(command);
@@ -160,18 +202,39 @@ public sealed partial class VirtualCameraService(CameraService camera, ILogger<V
         }
     }
 
+    // Applies at once, also while an app has the camera open; before the media source made the shared memory there is
+    // nothing to tell, and opening it writes the current setting.
+    private unsafe void OnSettingsChanged(object? sender, AppSettings current)
+    {
+        lock (_writeLock)
+        {
+            if (_memory != null)
+            {
+                CameraRing.SetMirrored(_memory, current.CameraMirrored);
+            }
+        }
+    }
+
     private async Task RunAsync(CancellationToken cancellationToken)
     {
-        if (IsInstalled)
+        // Windows 10: the phone's camera still works inside Fenpo, but other apps cannot get it.
+        if (!IsSupported)
         {
-            CreateCamera();
+            _logger.LogInformation("Fenpo Kamera needs Windows 11; this PC runs {Version}", Environment.OSVersion.Version);
+            return;
         }
 
         while (!cancellationToken.IsCancellationRequested)
         {
             try
             {
-                Follow();
+                Offer(_settings.Current.IsOn(AppPart.Camera));
+
+                if (_offered)
+                {
+                    Follow();
+                }
+
                 await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
             }
             catch (OperationCanceledException)
@@ -186,18 +249,44 @@ public sealed partial class VirtualCameraService(CameraService camera, ILogger<V
         }
     }
 
+    // While the camera is off in Fenpo, no app sees Fenpo Kamera.
+    private void Offer(bool on)
+    {
+        if (on == _offered)
+        {
+            return;
+        }
+
+        _offered = on;
+
+        if (on)
+        {
+            if (IsInstalled)
+            {
+                CreateCamera();
+            }
+
+            return;
+        }
+
+        RemoveCamera();
+        _startedForApp = false;
+        InUse = false;
+        _ = _camera.StopCameraAsync();
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     // The media source creates the shared memory when an app opens the camera; from then on it says whether it is in
     // use, and the phone's camera follows.
     private unsafe void Follow()
     {
-        if (_memory == null)
+        // The first layout is what a media source installed by an older Fenpo makes; once it is updated it makes the new one.
+        if ((_memory == null || (_firstLayout && !InUse)) && !TryOpenRing(CameraRing.Name, CameraRing.Size) && _memory == null && !TryOpenRing(CameraRing.FirstName, CameraRing.FirstSize))
         {
-            if (!TryOpenRing())
-            {
-                return;
-            }
+            return;
         }
 
+        _camera.AppHeight = CameraRing.ReaderActive(_memory, _readerStale) ? (uint)CameraRing.RequestedSize(_memory).Height : null;
         var inUse = CameraRing.ReaderActive(_memory, _readerStale);
 
         if (inUse == InUse)
@@ -221,28 +310,37 @@ public sealed partial class VirtualCameraService(CameraService camera, ILogger<V
         }
     }
 
-    private unsafe bool TryOpenRing()
+    private unsafe bool TryOpenRing(string name, long size)
     {
         try
         {
-            _mapping = MemoryMappedFile.OpenExisting(CameraRing.Name, MemoryMappedFileRights.ReadWrite);
-            _view = _mapping.CreateViewAccessor(0, CameraRing.Size, MemoryMappedFileAccess.ReadWrite);
+            var mapping = MemoryMappedFile.OpenExisting(name, MemoryMappedFileRights.ReadWrite);
+            var view = mapping.CreateViewAccessor(0, size, MemoryMappedFileAccess.ReadWrite);
             byte* pointer = null;
-            _view.SafeMemoryMappedViewHandle.AcquirePointer(ref pointer);
+            view.SafeMemoryMappedViewHandle.AcquirePointer(ref pointer);
 
             if (!CameraRing.IsReady(pointer))
             {
-                _view.SafeMemoryMappedViewHandle.ReleasePointer();
-                _view.Dispose();
-                _mapping.Dispose();
-                _view = null;
-                _mapping = null;
+                view.SafeMemoryMappedViewHandle.ReleasePointer();
+                view.Dispose();
+                mapping.Dispose();
                 return false;
             }
 
             lock (_writeLock)
             {
+                if (_memory != null)
+                {
+                    _view!.SafeMemoryMappedViewHandle.ReleasePointer();
+                    _view.Dispose();
+                    _mapping!.Dispose();
+                }
+
+                _mapping = mapping;
+                _view = view;
                 _memory = pointer;
+                _firstLayout = name == CameraRing.FirstName;
+                CameraRing.SetMirrored(_memory, _settings.Current.CameraMirrored);
             }
 
             _logger.LogInformation("Fenpo Kamera's shared memory is open");
@@ -317,7 +415,8 @@ public sealed partial class VirtualCameraService(CameraService camera, ILogger<V
     {
         try
         {
-            using var process = Process.Start(new ProcessStartInfo("cmd.exe", $"/c {command}") { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden });
+            // Not on the window's thread, which would stand still while Windows asks.
+            using var process = await Task.Run(() => Process.Start(new ProcessStartInfo("cmd.exe", $"/c {command}") { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden }));
 
             if (process is null)
             {
@@ -325,6 +424,7 @@ public sealed partial class VirtualCameraService(CameraService camera, ILogger<V
             }
 
             await process.WaitForExitAsync();
+            _logger.LogInformation("Fenpo Kamera's elevated command finished: {ExitCode}", process.ExitCode);
             return true;
         }
         catch (Win32Exception exception) when (exception.NativeErrorCode == 1223)

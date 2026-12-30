@@ -112,6 +112,8 @@ class NotificationConverterTest {
         assertTrue(PhoneNotification.ADAPTER.encodedSize(fitted) <= NotificationConverter.BLE_BUDGET)
         assertEquals(0, fitted.large_icon_png.size)
         assertEquals("Mert", fitted.title)
+        val withPicture = PhoneNotification(key = "k", picture_jpeg = ByteArray(10).toByteString())
+        assertEquals(0, NotificationConverter.fitForBle(withPicture).picture_jpeg.size, "However small it is")
         val small = PhoneNotification(key = "k", title = "hi", large_icon_png = ByteArray(100).toByteString())
         assertEquals(small, NotificationConverter.fitForBle(small))
     }

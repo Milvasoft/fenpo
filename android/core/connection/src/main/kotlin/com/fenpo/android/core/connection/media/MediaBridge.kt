@@ -16,6 +16,7 @@ import android.provider.Settings
 import android.util.Log
 import com.fenpo.android.core.connection.PcMessenger
 import com.fenpo.android.core.connection.notifications.FenpoNotificationListener
+import com.fenpo.android.core.connection.openitem.PageAddress
 import com.fenpo.protocol.v1.Capability
 import com.fenpo.protocol.v1.Envelope
 import com.fenpo.protocol.v1.Error
@@ -204,6 +205,27 @@ class MediaBridge
                 artwork_jpeg = artwork(metadata),
             )
         }
+
+        /**
+         * How far the video or song of the page [page] in the browser [appId] is, or `null` when that browser
+         * plays nothing or something else, or without notification access.
+         */
+        fun positionOn(
+            page: String,
+            appId: String,
+        ): Long? =
+            try {
+                sessions
+                    .getActiveSessions(listener)
+                    .filter { it.packageName == appId }
+                    .firstOrNull { player ->
+                        val title = player.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty()
+                        PageAddress.plays(page, title)
+                    }?.playbackState
+                    ?.let(::positionNow)
+            } catch (_: SecurityException) {
+                null
+            }
 
         private fun positionNow(state: PlaybackState): Long {
             val elapsed = SystemClock.elapsedRealtime() - state.lastPositionUpdateTime

@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
+import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import android.view.OrientationEventListener
@@ -20,6 +21,7 @@ import com.fenpo.android.core.media.BitrateController
 import com.fenpo.android.core.media.LowLatencyWifi
 import com.fenpo.android.core.media.MediaStreamSender
 import com.fenpo.android.core.media.VideoEncoder
+import com.fenpo.protocol.v1.CameraFacing
 import com.fenpo.protocol.v1.CameraSettings
 import com.fenpo.protocol.v1.CameraState
 import com.fenpo.protocol.v1.MediaStreamOpen
@@ -33,7 +35,10 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import com.fenpo.android.core.designsystem.R as DesignR
 
@@ -51,15 +56,33 @@ class CameraStreamService :
     @Inject lateinit var messenger: PcMessenger
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private var session: CameraSession? = null
-    private var encoder: VideoEncoder? = null
-    private var sender: MediaStreamSender? = null
+
+    @Volatile private var session: CameraSession? = null
+
+    @Volatile private var sender: MediaStreamSender? = null
     private val wifi by lazy { LowLatencyWifi(this) }
-    private var rotator: GlFrameRotator? = null
     private var orientation: OrientationEventListener? = null
     private var streamId = ""
-    private var format: VideoFormat? = null
+    private var held = 0
+    private var lastRotation = -1
+    private val limit = PictureLimit()
+    private var heat: PowerManager.OnThermalStatusChangedListener? = null
+
+    /** The picture without 4K: what the PC asked for, up to 1080 lines. */
+    private var ordinary = VideoFormat()
+
+    /** The height somebody asked for last, also when there is a smaller picture now. */
+    private var asked = 0
+
+    /** One change of the picture at a time. */
+    private val changing = Mutex()
+
+    /** Read on the encoder's and the camera's threads. */
+    @Volatile private var picture: Picture? = null
     private var started = false
+
+    /** Read on the camera's thread. */
+    @Volatile private var streaming = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -80,63 +103,70 @@ class CameraStreamService :
         return START_NOT_STICKY
     }
 
+    /** What the PC gets now: another one replaces it when the picture's size changes. */
+    private class Picture(
+        val format: VideoFormat,
+        val encoder: VideoEncoder,
+        val rotator: GlFrameRotator,
+        val bitrate: BitrateController,
+        private val inUse: AtomicBoolean,
+    ) {
+        val uhd: Boolean get() = format.height >= PictureLimit.UHD
+
+        fun release() {
+            inUse.set(false)
+            rotator.release()
+            encoder.stop()
+        }
+    }
+
     private suspend fun stream() {
         val request = coordinator.request
         val wanted = request?.video
         val codec = VideoEncoder.choose(request?.accepted?.video.orEmpty())
-        val width = (wanted?.width?.takeIf { it > 0 } ?: DEFAULT_WIDTH).coerceAtMost(MAX_WIDTH)
-        val height = (wanted?.height?.takeIf { it > 0 } ?: DEFAULT_HEIGHT).coerceAtMost(MAX_HEIGHT)
+        val width = (wanted?.width?.takeIf { it > 0 } ?: DEFAULT_WIDTH).coerceAtMost(DEFAULT_WIDTH)
+        val height = (wanted?.height?.takeIf { it > 0 } ?: DEFAULT_HEIGHT).coerceAtMost(DEFAULT_HEIGHT)
         val fps = (wanted?.fps?.takeIf { it > 0 } ?: DEFAULT_FPS).coerceAtMost(DEFAULT_FPS)
-        val bitrate = BitrateController(TARGET_KBPS, FLOOR_KBPS)
+        ordinary = VideoFormat(codec = codec, width = width, height = height, fps = fps, bitrate_kbps = TARGET_KBPS)
         streamId = UUID.randomUUID().toString()
-        val video = VideoFormat(codec = codec, width = width, height = height, fps = fps, bitrate_kbps = TARGET_KBPS)
-        format = video
-
-        lateinit var videoEncoder: VideoEncoder
+        val settings = coordinator.ui.value.settings
+        asked = settings.picture_height
+        limit.supported = PictureSupport.takesUhd(this, settings.facing, codec, fps)
+        watchHeat()
         val mediaSender =
             MediaStreamSender(
                 messenger,
                 MediaStreamOpen(
                     stream_id = streamId,
                     kind = StreamKind.STREAM_KIND_CAMERA,
-                    video = video,
+                    video = ordinary,
                 ),
                 onCongestion = {
-                    videoEncoder.setBitrate(bitrate.onDrop(SystemClock.elapsedRealtime()))
-                    videoEncoder.requestKeyFrame()
+                    picture?.let {
+                        it.encoder.setBitrate(it.bitrate.onDrop(SystemClock.elapsedRealtime()))
+                        it.encoder.requestKeyFrame()
+                    }
                 },
+                onReopened = { picture?.encoder?.requestKeyFrame() },
             )
-        videoEncoder = VideoEncoder(codec, width, height, fps, TARGET_KBPS, mediaSender::offer)
-        encoder = videoEncoder
+        // Before the encoder, whose first packet is the config.
         sender = mediaSender
-        val upright = GlFrameRotator(videoEncoder.surface, width, height)
-        rotator = upright
-        var held = 0
-        var lastRotation = -1
-        lateinit var camera: CameraSession
-
-        // The turn depends on the lens as well as the hand: work it out again when either changes.
-        fun turnUpright() {
-            val rotation = GlFrameRotator.rotationFor(camera.sensorOrientation, held, camera.isFront)
-            if (rotation != lastRotation) {
-                lastRotation = rotation
-                Log.i(
-                    TAG,
-                    "Upright: held $held°, sensor ${camera.sensorOrientation}°, front ${camera.isFront}, turn $rotation°",
-                )
-            }
-            upright.orient(camera.sensorOrientation, held, camera.isFront)
-            camera.setCropCompensation(if (rotation % HALF_TURN != 0) width.toFloat() / height else 1f)
-        }
-        camera =
+        val first = openPicture(limit.pick(asked) >= PictureLimit.UHD)
+        picture = first
+        mediaSender.changeFormat(first.format)
+        val camera =
             CameraSession(
                 this,
-                upright.inputSurface,
                 fps,
-                onOpened = { turnUpright() },
+                onOpened = {
+                    turnUpright()
+                    // Another lens may have no light: turned upright, 1× comes from the ultra-wide.
+                    if (streaming) scope.launch { reportStreaming() }
+                },
+                onNotConfigured = { reason -> scope.launch { onNotConfigured(reason) } },
             ) { reason -> scope.launch { fail(reason) } }
         session = camera
-        camera.start(coordinator.ui.value.settings)
+        camera.start(settings, first.rotator.inputSurface, first.uhd)
         orientation =
             object : OrientationEventListener(this) {
                 override fun onOrientationChanged(degrees: Int) {
@@ -148,15 +178,18 @@ class CameraStreamService :
                     turnUpright()
                 }
             }.also { it.enable() }
-        coordinator.report(CameraState.CAMERA_STATE_STARTING, streamId, video, camera)
+        report(CameraState.CAMERA_STATE_STARTING)
         scope.launch {
             delay(STREAMING_AFTER_MS)
-            if (sender != null) coordinator.report(CameraState.CAMERA_STATE_STREAMING, streamId, video, camera)
+            if (sender != null) {
+                streaming = true
+                reportStreaming()
+            }
         }
         scope.launch {
             while (isActive) {
                 delay(BITRATE_TICK_MS)
-                videoEncoder.setBitrate(bitrate.onTick(SystemClock.elapsedRealtime()))
+                picture?.let { it.encoder.setBitrate(it.bitrate.onTick(SystemClock.elapsedRealtime())) }
             }
         }
         wifi.acquire()
@@ -167,20 +200,183 @@ class CameraStreamService :
         }
     }
 
+    /** The turn depends on the lens as well as the hand: work it out again when either changes. */
+    private fun turnUpright() {
+        val camera = session ?: return
+        val upright = picture ?: return
+        val rotation = GlFrameRotator.rotationFor(camera.sensorOrientation, held, camera.isFront)
+        if (rotation != lastRotation) {
+            lastRotation = rotation
+            Log.i(
+                TAG,
+                "Upright: held $held°, sensor ${camera.sensorOrientation}°, front ${camera.isFront}, turn $rotation°",
+            )
+        }
+        upright.rotator.orient(camera.sensorOrientation, held, camera.isFront)
+        val turned = rotation % HALF_TURN != 0
+        camera.setCropCompensation(if (turned) upright.format.width.toFloat() / upright.format.height else 1f)
+    }
+
+    /** An encoder with its rotator for a 4K picture, or the ordinary one when 4K does not start. */
+    private fun openPicture(uhd: Boolean): Picture {
+        if (!uhd) return openPicture(ordinary, FLOOR_KBPS)
+        val large =
+            ordinary.copy(width = PictureLimit.UHD_WIDTH, height = PictureLimit.UHD, bitrate_kbps = UHD_TARGET_KBPS)
+        return try {
+            openPicture(large, UHD_FLOOR_KBPS)
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "No 4K encoder: ${e.message}")
+            limit.fail()
+            openPicture(ordinary, FLOOR_KBPS)
+        }
+    }
+
+    private fun openPicture(
+        format: VideoFormat,
+        floorKbps: Int,
+    ): Picture {
+        val inUse = AtomicBoolean(true)
+        val encoder =
+            VideoEncoder(
+                format.codec,
+                format.width,
+                format.height,
+                format.fps,
+                format.bitrate_kbps,
+                onBroken = { scope.launch { onEncoderBroken() } },
+            ) { packet ->
+                // What the one before still had in it would come between the new config and its key frame.
+                if (inUse.get()) sender?.offer(packet)
+            }
+        val rotator =
+            try {
+                GlFrameRotator(encoder.surface, format.width, format.height)
+            } catch (e: RuntimeException) {
+                encoder.stop()
+                throw e
+            }
+        Log.i(TAG, "Picture ${format.width}×${format.height}, ${format.bitrate_kbps} kbps")
+        return Picture(
+            format,
+            encoder,
+            rotator,
+            BitrateController(format.bitrate_kbps, floorKbps),
+            inUse,
+        )
+    }
+
+    /**
+     * Applies [settings]; another picture size starts another encoder on the same connection. The camera lets go of
+     * the old one first: not every phone runs two encoders of these sizes at once.
+     */
+    private suspend fun change(settings: CameraSettings) =
+        changing.withLock {
+            val camera = session ?: return@withLock
+            val before = picture ?: return@withLock
+            // The height the PC and the screen were told comes back with every other setting: that is no new wish.
+            val height = settings.picture_height
+            if (height > 0 && height != before.format.height) asked = height
+            val facing =
+                settings.facing.takeIf { it != CameraFacing.CAMERA_FACING_UNSPECIFIED } ?: camera.current().facing
+            limit.supported = PictureSupport.takesUhd(this, facing, ordinary.codec, ordinary.fps)
+            val uhd = limit.pick(asked) >= PictureLimit.UHD
+            if (before.uhd == uhd) {
+                camera.apply(settings)
+                return@withLock
+            }
+            camera.detach(nextUhd = uhd)
+            // The stream can have ended in the meantime.
+            if (session !== camera) return@withLock
+            picture = null
+            before.release()
+            val next =
+                try {
+                    openPicture(uhd)
+                } catch (e: RuntimeException) {
+                    fail("The video encoder did not start: ${e.message}")
+                    return@withLock
+                }
+            picture = next
+            sender?.changeFormat(next.format)
+            camera.apply(settings)
+            camera.attach(next.rotator.inputSurface, next.uhd)
+            turnUpright()
+        }
+
+    /** The camera does not take its outputs: with 4K that can be the size, and the ordinary picture is tried. */
+    private suspend fun onNotConfigured(reason: String) {
+        if (picture?.uhd != true) {
+            if (session != null) fail(reason)
+            return
+        }
+        Log.w(TAG, "No 4K from the camera: $reason")
+        limit.fail()
+        changeToLimit()
+    }
+
+    private suspend fun onEncoderBroken() {
+        if (picture?.uhd != true) return
+        Log.w(TAG, "The 4K encoder gave up")
+        limit.fail()
+        changeToLimit()
+    }
+
+    private suspend fun changeToLimit() {
+        val camera = session ?: return
+        change(camera.current().copy(picture_height = asked))
+        reportStreaming()
+    }
+
+    private fun watchHeat() {
+        val power = getSystemService(PowerManager::class.java)
+        limit.onThermalStatus(power.currentThermalStatus)
+        val listener =
+            PowerManager.OnThermalStatusChangedListener { status ->
+                if (limit.onThermalStatus(status)) {
+                    Log.i(TAG, "Thermal status $status, up to ${limit.max} lines")
+                    scope.launch { changeToLimit() }
+                }
+            }
+        power.addThermalStatusListener(mainExecutor, listener)
+        heat = listener
+    }
+
     override fun setPreview(surface: Surface?) {
         session?.setPreview(surface)
     }
 
     override fun applySettings(settings: CameraSettings) {
-        session?.apply(settings) ?: return
+        if (session == null) return
         scope.launch {
+            change(settings)
             delay(SETTINGS_REPORT_MS)
-            coordinator.report(CameraState.CAMERA_STATE_STREAMING, streamId, format, session)
+            reportStreaming()
         }
     }
 
+    private suspend fun reportStreaming() = report(CameraState.CAMERA_STATE_STREAMING)
+
+    private suspend fun report(state: CameraState) {
+        val camera = session ?: return
+        val notice = limit.notice(asked)
+        coordinator.report(
+            state,
+            streamId,
+            picture?.format,
+            camera,
+            limit,
+            notice,
+            reason =
+                when (notice) {
+                    PictureNotice.NONE -> ""
+                    PictureNotice.HOT -> "The phone is too hot for 4K"
+                    PictureNotice.FAILED -> "4K did not start on this phone"
+                },
+        )
+    }
+
     override fun requestKeyFrame(streamId: String) {
-        if (streamId == this.streamId || streamId.isEmpty()) encoder?.requestKeyFrame()
+        if (streamId == this.streamId || streamId.isEmpty()) picture?.encoder?.requestKeyFrame()
     }
 
     override fun stopStream() {
@@ -199,6 +395,7 @@ class CameraStreamService :
     }
 
     private fun release() {
+        streaming = false
         wifi.release()
         orientation?.disable()
         orientation = null
@@ -206,10 +403,10 @@ class CameraStreamService :
         sender = null
         session?.stop()
         session = null
-        rotator?.release()
-        rotator = null
-        encoder?.stop()
-        encoder = null
+        picture?.release()
+        picture = null
+        heat?.let { getSystemService(PowerManager::class.java).removeThermalStatusListener(it) }
+        heat = null
     }
 
     private fun finish() {
@@ -263,11 +460,11 @@ class CameraStreamService :
         private const val ACTION_STOP = "com.fenpo.android.action.STOP_CAMERA"
         private const val DEFAULT_WIDTH = 1920
         private const val DEFAULT_HEIGHT = 1080
-        private const val MAX_WIDTH = 1920
-        private const val MAX_HEIGHT = 1080
         private const val DEFAULT_FPS = 30
         private const val TARGET_KBPS = 6000
         private const val FLOOR_KBPS = 1500
+        private const val UHD_TARGET_KBPS = 25_000
+        private const val UHD_FLOOR_KBPS = 10_000
         private const val BITRATE_TICK_MS = 2_000L
         private const val STREAMING_AFTER_MS = 1_500L
         private const val SETTINGS_REPORT_MS = 500L

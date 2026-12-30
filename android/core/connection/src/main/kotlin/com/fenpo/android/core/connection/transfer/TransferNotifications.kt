@@ -28,10 +28,19 @@ internal class TransferNotifications(
     fun progress(
         transfer: ActiveTransfer,
         cancel: PendingIntent?,
+        pause: PendingIntent?,
     ) {
         if (!allowed()) return
         createChannel()
-        val title = context.getString(if (transfer.incoming) R.string.transfer_receiving else R.string.transfer_sending)
+        val title =
+            context.getString(
+                when {
+                    transfer.paused -> R.string.transfer_paused
+                    transfer.waiting -> R.string.transfer_waiting
+                    transfer.incoming -> R.string.transfer_receiving
+                    else -> R.string.transfer_sending
+                },
+            )
         val percent = if (transfer.totalBytes > 0) (transfer.bytesDone * PERCENT / transfer.totalBytes).toInt() else 0
         val builder =
             NotificationCompat
@@ -44,6 +53,10 @@ internal class TransferNotifications(
                 .setOnlyAlertOnce(true)
                 .setSilent(true)
                 .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+        if (pause != null) {
+            val label = if (transfer.paused) R.string.transfer_continue else R.string.transfer_pause
+            builder.addAction(0, context.getString(label), pause)
+        }
         if (cancel != null) builder.addAction(0, context.getString(R.string.transfer_cancel), cancel)
         manager.notify(transfer.id.hashCode(), builder.build())
     }

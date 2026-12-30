@@ -9,6 +9,8 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -74,8 +76,13 @@ fun ControlDisclosureDialog(
         onDismissRequest = onDecline,
         title = { Text(stringResource(R.string.mirror_disclosure_title)) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.mirror_disclosure_what), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    stringResource(R.string.mirror_disclosure_page),
+                    modifier = Modifier.padding(top = 12.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
                 Text(
                     stringResource(R.string.mirror_disclosure_data),
                     modifier = Modifier.padding(top = 12.dp),

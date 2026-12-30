@@ -9,7 +9,7 @@ Sürümler Ekim 2026 itibarıyla. Her seçimin yanında neden seçildiği ve ney
 | Çalışma zamanı | **.NET 10 LTS** (10.0.13), C# 14 | LTS, Kasım 2028'e kadar destekli. .NET 11 Kasım 2026'da çıkacak ama STS; 10'da kalıp 12 LTS'ye geçmek daha sakin |
 | UI | **WinUI 3, Windows App SDK 2.5.1** | Mica, Fluent, Segoe UI Variable, Windows bildirimleri yerel olarak geliyor. Fenpo'nun "Windows'un parçası" gibi durması için en doğru araç |
 | Paketleme | **MSIX** (tek proje paketleme), tam güven | Paket kimliği şart: `phoneLineTransportManagement` kısıtlı yeteneği, uygulama bildirimleri, paylaşım hedefi, başlangıç görevi, Dosya Gezgini komutu |
-| En düşük Windows | **Windows 11 22H2 (22621)** | Sanal kamera 22000+, `FocusSessionManager` 22H2. Windows 10 desteği Ekim 2025'te bitti |
+| En düşük Windows | **Windows 10 2004 (19041)** | Windows 10 hâlâ yaygın (DECISIONS #42). Fenpo Kamera (`MFCreateVirtualCamera`) Windows 11 22000+ ister; Windows 10'da kapalı. Derleme SDK'sı 22621 |
 | Bluetooth | WinRT `Windows.Devices.Bluetooth.*` (GATT istemci ve sunucu, RFCOMM), `Windows.ApplicationModel.Calls` (HFP) | Ek sürücü yok, yerleşik yığın. C# ile doğrudan, CsWinRT üzerinden |
 | OBEX, MAP, PBAP | Kendi kodumuz, BestOwl/MyPhone (MIT) referans | Bakımı yapılan bir .NET kütüphanesi yok. MyPhone 2022'den beri durgun, gönderme kısmı yarım |
 | MVVM | CommunityToolkit.Mvvm | Kaynak üreticili, hafif, WinUI ile standart |
@@ -24,7 +24,7 @@ Sürümler Ekim 2026 itibarıyla. Her seçimin yanında neden seçildiği ve ney
 | Tema | Sistem / Açık / Koyu. Kök `FrameworkElement.RequestedTheme` + `AppWindowTitleBar` renkleri; "Sistem" seçiliyken `UISettings.ColorValuesChanged` dinlenir. Ana pencere, tepsi paneli ve Ada aynı servisten beslenir | WinUI 3'te `Application.RequestedTheme` çalışırken değiştirilemiyor, kök eleman üzerinden değiştirmek anında çalışıyor |
 | Dil | Sistem dili / Türkçe / English. `ApplicationLanguages.PrimaryLanguageOverride` + `.resw` kaynakları; değişince "Şimdi yeniden başlat" bilgi çubuğu | Kaynaklar açılışta yükleniyor; yeniden başlatma en güvenilir yol. Windows bildirimleri de aynı dili kullanır |
 | Sanal kamera | `MFCreateVirtualCamera` + .NET 10 Native AOT COM medya kaynağı (smourier/VCamNetSample, MIT, referans) | C#'ta kalıyoruz; Native AOT, Frame Server sürecine .NET çalışma zamanı yüklemiyor |
-| Video çözme | Media Foundation (donanım H.264/HEVC) | GPU hızlandırmalı, ek kütüphane yok |
+| Video çözme | Media Foundation'ın H.264 çözücüsü (MFT, DirectNAot ile), kendi swap chain'imize BGRA | Kamera önizlemesi, ekran yansıtma ve Fenpo Kamera aynı çözücüyü kullanır. Windows'un medya oynatıcısı (`MediaPlayer`, `MediaStreamSource`) canlı akışta birkaç saniye sonra yalnızca anahtar kareleri gösterdiği için bırakıldı (17 Ekim) |
 | Ekran yansıtma | iOS ReplayKit yayın uzantısı → Fenpo veri kanalı. Alternatif: UxPlay (GPLv3) ayrı süreç | ReplayKit yolu MIT kalıyor ve App Store uyumlu. UxPlay daha "yerel" (Denetim Merkezi > Ekran Yansıtma) ama lisansı ayrı tutulmalı |
 | Test | xUnit v3, NSubstitute | ANCS/MAP ayrıştırıcıları kayıtlı bayt dizileriyle test edilir |
 | Kod stili | Milvaion'un `.editorconfig`'i (repoda) | Milvasoft projeleriyle aynı stil |
@@ -86,4 +86,4 @@ Kesinleşmiş olanlar: **Kotlin, Jetpack Compose, Material 3**, Gradle Kotlin DS
 | CI | GitHub Actions: Windows runner'da derleme + test + MSIX; macOS runner'da iOS derleme + test; Linux runner'da Android derleme + test |
 | Dağıtım | Windows: imzalı MSIX, GitHub Releases + winget. iOS: TestFlight, sonra App Store |
 | Sürümleme | Protokolde `version` alanı; iki taraf farklı sürümdeyse ortak en yüksek sürümle konuşur |
-| Dil | Arayüz Türkçe ve İngilizce (Windows `.resw`, iOS String Catalog) |
+| Dil | Arayüz Türkçe ve İngilizce; ayrıca Almanca, İspanyolca, Fransızca, İtalyanca, Portekizce (Brezilya), Rusça (Windows `.resw`, iOS String Catalog) |

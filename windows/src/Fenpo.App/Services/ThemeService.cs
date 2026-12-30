@@ -1,3 +1,4 @@
+using Fenpo.App.Helpers;
 using Fenpo.Core.Settings;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI;
@@ -61,7 +62,7 @@ public sealed class ThemeService(ISettingsStore settings, ILogger<ThemeService> 
     {
         foreach (var window in _windows.ToArray())
         {
-            window.DispatcherQueue.TryEnqueue(() => Apply(window));
+            window.DispatcherQueue.Post(() => Apply(window));
         }
 
         ThemeChanged?.Invoke(this, EffectiveTheme);

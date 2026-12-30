@@ -20,6 +20,7 @@ import com.fenpo.protocol.v1.Envelope
 import com.fenpo.protocol.v1.Error
 import com.fenpo.protocol.v1.ErrorCode
 import com.fenpo.protocol.v1.PhotoAccess
+import com.fenpo.protocol.v1.PhotoAlbums
 import com.fenpo.protocol.v1.PhotoFetch
 import com.fenpo.protocol.v1.PhotoItem
 import com.fenpo.protocol.v1.PhotoList
@@ -46,7 +47,7 @@ import javax.inject.Singleton
 
 /**
  * The phone's photo library browsed from the PC (photos.proto): pages of photos and videos from
- * MediaStore, newest first, thumbnails for the ones on the PC's screen, and the originals as a file
+ * MediaStore, newest first, by album, kind and name if asked, thumbnails for the ones on the PC's screen, and the originals as a file
  * transfer with the PC's id. Lists and thumbnails go only over Wi-Fi; on Bluetooth the PC is told
  * BUSY. Off with Settings > Features; without the photo permission the PC is told access is denied.
  */
@@ -67,6 +68,7 @@ class PhotoLibrary
                 val body = envelope.body
                 val isPhotos =
                     body is Envelope.Body.PhotoListRequest ||
+                        body is Envelope.Body.PhotoAlbumsRequest ||
                         body is Envelope.Body.PhotoThumbnailRequest ||
                         body is Envelope.Body.PhotoFetch
                 if (!isPhotos) return@collect
@@ -88,6 +90,10 @@ class PhotoLibrary
                                 envelope.id,
                                 Envelope.Body.PhotoList(list(body.value)),
                             )
+                        }
+
+                        is Envelope.Body.PhotoAlbumsRequest -> {
+                            reply(envelope.id, Envelope.Body.PhotoAlbums(albums()))
                         }
 
                         is Envelope.Body.PhotoThumbnailRequest -> {
@@ -126,26 +132,14 @@ class PhotoLibrary
                     .toInt()
                     .takeIf { it > 0 }
                     ?.coerceAtMost(MAX_PAGE) ?: MAX_PAGE
-            val before = request.before?.toEpochMilli()
-            var selection =
-                "${MediaStore.Files.FileColumns.MEDIA_TYPE} IN (${MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE}, " +
-                    "${MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO}) AND ${MediaStore.MediaColumns.IS_PENDING} = 0"
-            val args = mutableListOf<String>()
-            if (before != null) {
-                selection += " AND ${MediaStore.MediaColumns.DATE_TAKEN} < ?"
-                args += before.toString()
-            }
+            val filter = PhotoFilter.of(request)
             val items = mutableListOf<PhotoItem>()
             var more = false
             context.contentResolver
-                .query(
-                    MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL),
-                    COLUMNS,
-                    selection,
-                    args.toTypedArray(),
-                    "${MediaStore.MediaColumns.DATE_TAKEN} DESC",
-                )?.use { cursor ->
+                .query(ALL_MEDIA, COLUMNS, filter.selection, filter.args, NEWEST_FIRST)
+                ?.use { cursor ->
                     while (cursor.moveToNext()) {
+                        if (!filter.nameMatches(cursor.getString(NAME))) continue
                         if (items.size == limit) {
                             more = true
                             break
@@ -156,16 +150,27 @@ class PhotoLibrary
             return PhotoList(
                 items = items,
                 has_more = more,
-                access =
-                    if (access ==
-                        PhotoLibraryAccess.LIMITED
-                    ) {
-                        PhotoAccess.PHOTO_ACCESS_LIMITED
-                    } else {
-                        PhotoAccess.PHOTO_ACCESS_FULL
-                    },
+                access = access.onWire(),
             )
         }
+
+        private fun albums(): PhotoAlbums {
+            val access = PhotoPermissions.access(context)
+            if (access == PhotoLibraryAccess.DENIED) return PhotoAlbums(access = access.onWire())
+            val filter = PhotoFilter.of(PhotoListRequest())
+            val counter = AlbumCounter()
+            context.contentResolver
+                .query(ALL_MEDIA, ALBUM_COLUMNS, filter.selection, filter.args, NEWEST_FIRST)
+                ?.use { while (it.moveToNext()) counter.add(it.getString(0), it.getString(1), it.getString(2)) }
+            return PhotoAlbums(albums = counter.albums(), access = access.onWire())
+        }
+
+        private fun PhotoLibraryAccess.onWire(): PhotoAccess =
+            when (this) {
+                PhotoLibraryAccess.FULL -> PhotoAccess.PHOTO_ACCESS_FULL
+                PhotoLibraryAccess.LIMITED -> PhotoAccess.PHOTO_ACCESS_LIMITED
+                PhotoLibraryAccess.DENIED -> PhotoAccess.PHOTO_ACCESS_DENIED
+            }
 
         private fun item(cursor: Cursor): PhotoItem {
             val video = cursor.getInt(TYPE) == MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO
@@ -263,6 +268,14 @@ class PhotoLibrary
             const val JPEG_QUALITY = 80
             const val MILLIS = 1000L
 
+            val ALL_MEDIA: Uri = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL)
+            const val NEWEST_FIRST = "${MediaStore.MediaColumns.DATE_TAKEN} DESC"
+            val ALBUM_COLUMNS =
+                arrayOf(
+                    MediaStore.MediaColumns.BUCKET_ID,
+                    MediaStore.MediaColumns.BUCKET_DISPLAY_NAME,
+                    MediaStore.MediaColumns._ID,
+                )
             val COLUMNS =
                 arrayOf(
                     MediaStore.MediaColumns._ID,

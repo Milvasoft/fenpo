@@ -1,8 +1,15 @@
 package com.fenpo.android.feature.remote
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.speech.RecognizerIntent
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,36 +21,47 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fenpo.android.core.designsystem.component.FenpoSubTopBar
-import com.fenpo.android.core.designsystem.component.NoteBox
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import com.fenpo.protocol.v1.PcButton
 import com.fenpo.protocol.v1.PcClickKind
 import com.fenpo.protocol.v1.PcKeyCode
-import com.fenpo.android.core.connection.R as ConnectionR
 
 /** Touchpad and keyboard with its view model. */
 @Composable
@@ -52,10 +70,20 @@ fun TouchpadRoute(
     modifier: Modifier = Modifier,
     viewModel: RemoteViewModel = hiltViewModel(),
 ) {
-    val available by viewModel.available.collectAsStateWithLifecycle()
+    val availability by viewModel.availability.collectAsStateWithLifecycle()
     val haptics = LocalHapticFeedback.current
+    val context = LocalContext.current
+    val airMouse = remember(context) { AirMouse(context, viewModel::move) }
+    DisposableEffect(airMouse) { onDispose { airMouse.stop() } }
+    val dictate =
+        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            result.data
+                ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+                ?.firstOrNull()
+                ?.let(viewModel::text)
+        }
     TouchpadScreen(
-        available = available,
+        availability = availability,
         onBack = onBack,
         pad =
             TouchpadActions(
@@ -68,7 +96,19 @@ fun TouchpadRoute(
                 },
                 release = { viewModel.click(kind = PcClickKind.PC_CLICK_KIND_RELEASE) },
                 scroll = viewModel::scroll,
+                air = { on -> if (on) airMouse.start() else airMouse.stop() },
             ),
+        hasAirMouse = airMouse.available,
+        onDictate = {
+            val speech =
+                Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            try {
+                dictate.launch(speech)
+            } catch (_: ActivityNotFoundException) {
+                Toast.makeText(context, R.string.touchpad_no_dictation, Toast.LENGTH_SHORT).show()
+            }
+        },
         onText = viewModel::text,
         onKey = { viewModel.key(it) },
         modifier = modifier,
@@ -83,29 +123,38 @@ class TouchpadActions(
     val press: () -> Unit = {},
     val release: () -> Unit = {},
     val scroll: (Float, Float) -> Unit = { _, _ -> },
+    val air: (Boolean) -> Unit = {},
 )
 
 /**
  * The phone as the PC's touchpad and keyboard (pc_input.proto). The design does not draw it; it
  * uses the app's sub-screen bar, card shapes and buttons. One finger moves and taps, two fingers
- * scroll or right-click, a long press starts a drag; the field below types on the PC.
+ * scroll or right-click, a long press starts a drag; the field below types on the PC, and its
+ * microphone opens the phone's own speech input. With "Air mouse" on, a held finger lets the phone's
+ * turns move the pointer.
  */
 @Composable
 fun TouchpadScreen(
-    available: Boolean,
+    availability: RemoteAvailability,
     onBack: () -> Unit,
     onText: (String) -> Unit,
     onKey: (PcKeyCode) -> Unit,
     modifier: Modifier = Modifier,
     pad: TouchpadActions = TouchpadActions(),
+    hasAirMouse: Boolean = false,
+    onDictate: () -> Unit = {},
+    startInAir: Boolean = false,
 ) {
+    var inAir by rememberSaveable { mutableStateOf(startInAir) }
     Column(modifier = modifier.fillMaxSize().imePadding()) {
         FenpoSubTopBar(title = stringResource(R.string.touchpad_title), onBack = onBack)
-        if (!available) {
-            NoteBox(
-                text = stringResource(ConnectionR.string.pc_update_needed),
-                icon = FenpoIcons.Info,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        AvailabilityNote(availability)
+        if (hasAirMouse) {
+            FilterChip(
+                selected = inAir,
+                onClick = { inAir = !inAir },
+                label = { Text(stringResource(R.string.touchpad_air)) },
+                modifier = Modifier.padding(horizontal = 16.dp),
             )
         }
         Box(
@@ -116,11 +165,11 @@ fun TouchpadScreen(
                     .padding(horizontal = 16.dp, vertical = 8.dp)
                     .clip(RoundedCornerShape(24.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .pointerInput(Unit) { touchpad(pad) },
+                    .pointerInput(inAir) { if (inAir) airPad(pad) else touchpad(pad) },
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                stringResource(R.string.touchpad_hint),
+                stringResource(if (inAir) R.string.touchpad_air_hint else R.string.touchpad_hint),
                 modifier = Modifier.padding(32.dp),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -140,12 +189,12 @@ fun TouchpadScreen(
             }
         }
         KeyRow(onKey)
-        TypingField(onText = onText, onKey = onKey)
+        TypingField(onText = onText, onKey = onKey, onDictate = onDictate)
     }
 }
 
 @Composable
-private fun KeyRow(onKey: (PcKeyCode) -> Unit) {
+internal fun KeyRow(onKey: (PcKeyCode) -> Unit) {
     val keys =
         listOf(
             PcKeyCode.PC_KEY_CODE_ESCAPE to R.string.key_esc,
@@ -173,11 +222,15 @@ private fun KeyRow(onKey: (PcKeyCode) -> Unit) {
 
 /** Typing goes out as it happens: added characters as text, removed ones as Backspace. */
 @Composable
-private fun TypingField(
+internal fun TypingField(
     onText: (String) -> Unit,
     onKey: (PcKeyCode) -> Unit,
+    onDictate: (() -> Unit)? = null,
+    takesFocus: Boolean = false,
 ) {
     var value by remember { mutableStateOf("") }
+    val focus = remember { FocusRequester() }
+    if (takesFocus) LaunchedEffect(focus) { focus.requestFocus() }
     OutlinedTextField(
         value = value,
         onValueChange = { next ->
@@ -186,8 +239,32 @@ private fun TypingField(
             onText(next.substring(common))
             value = next.takeLast(KEEP_CHARS)
         },
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                .focusRequester(focus),
         placeholder = { Text(stringResource(R.string.touchpad_type)) },
+        trailingIcon =
+            onDictate?.let {
+                {
+                    IconButton(onClick = it) {
+                        Icon(
+                            painterResource(FenpoIcons.Microphone),
+                            contentDescription = stringResource(R.string.touchpad_dictate),
+                        )
+                    }
+                }
+            },
+        // The keyboard's own Enter is the PC's.
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+        keyboardActions =
+            KeyboardActions(
+                onSend = {
+                    onKey(PcKeyCode.PC_KEY_CODE_ENTER)
+                    value = ""
+                },
+            ),
         singleLine = true,
     )
 }
@@ -248,5 +325,24 @@ private suspend fun PointerInputScope.touchpad(actions: TouchpadActions) {
     }
 }
 
+/** In the air: a short touch clicks, a held finger lets the phone's turns move the pointer. */
+private suspend fun PointerInputScope.airPad(actions: TouchpadActions) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false).consume()
+        val tapped = withTimeoutOrNull(TAP_MS) { waitForUpOrCancellation() } != null
+        if (tapped) {
+            actions.click()
+        } else {
+            actions.air(true)
+            try {
+                while (awaitPointerEvent().changes.any { it.pressed }) Unit
+            } finally {
+                actions.air(false)
+            }
+        }
+    }
+}
+
+private const val TAP_MS = 180L
 private const val LONG_PRESS_MS = 450L
 private const val KEEP_CHARS = 40

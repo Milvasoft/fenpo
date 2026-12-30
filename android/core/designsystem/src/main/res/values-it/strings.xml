@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="time_now">proprio ora</string>
+    <plurals name="time_minutes_ago">
+        <item quantity="one">%1$d min fa</item>
+        <item quantity="many">%1$d min fa</item>
+        <item quantity="other">%1$d min fa</item>
+    </plurals>
+    <plurals name="time_hours_ago">
+        <item quantity="one">%1$d h fa</item>
+        <item quantity="many">%1$d h fa</item>
+        <item quantity="other">%1$d h fa</item>
+    </plurals>
+    <string name="time_yesterday">ieri</string>
+    <plurals name="time_days_ago">
+        <item quantity="one">%1$d giorno fa</item>
+        <item quantity="many">%1$d giorni fa</item>
+        <item quantity="other">%1$d giorni fa</item>
+    </plurals>
+    <string name="navigate_back">Indietro</string>
+    <string name="pc_change_title">Passare a %1$s?</string>
+    <string name="pc_change_text">C’è un trasferimento in corso con l’altro PC. Verrà interrotto.</string>
+    <string name="pc_change_confirm">Interrompi e passa</string>
+    <string name="pc_change_cancel">Annulla</string>
+</resources>

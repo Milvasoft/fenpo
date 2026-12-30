@@ -6,12 +6,14 @@ import android.content.IntentSender
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fenpo.android.core.connection.AssociationOutcome
+import com.fenpo.android.core.connection.ConnectionStarter
+import com.fenpo.android.core.connection.ConnectionStatus
+import com.fenpo.android.core.connection.LocalNetwork
 import com.fenpo.android.core.connection.PcLinkSetup
 import com.fenpo.android.core.data.device.LocalDeviceRepository
 import com.fenpo.android.core.data.pc.PairedPc
 import com.fenpo.android.core.data.pc.PairedPcRepository
 import com.fenpo.android.core.pairing.PairingClient
-import com.fenpo.android.core.pairing.PairingError
 import com.fenpo.android.core.pairing.PairingOutcome
 import com.fenpo.android.core.pairing.PairingUri
 import com.fenpo.android.core.pairing.PairingUriResult
@@ -22,16 +24,20 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Runs pairing for one scanned code: Wi‑Fi (TLS, `PairingRequest`, `Hello`), then the companion
  * device association, then the Bluetooth bond. Each step starts when the screen asks for it,
- * because the association needs the activity to show the system dialog.
+ * because the association needs the activity to show the system dialog. The pairing holds from the
+ * Wi‑Fi step on: Bluetooth can fail, be skipped or not be allowed.
  */
 @HiltViewModel(assistedFactory = PairingViewModel.Factory::class)
 class PairingViewModel
@@ -42,61 +48,112 @@ class PairingViewModel
         private val localDeviceRepository: LocalDeviceRepository,
         private val pairedPcRepository: PairedPcRepository,
         private val linkSetup: PcLinkSetup,
+        private val connectionStarter: ConnectionStarter,
+        private val connectionStatus: ConnectionStatus,
+        private val localNetwork: LocalNetwork,
     ) : ViewModel() {
         private val uri: PairingUri? = (PairingUri.parse(code) as? PairingUriResult.Valid)?.uri
 
         private val _state =
             MutableStateFlow(
-                PairingStepsState(
-                    pcName = uri?.pcName.orEmpty(),
-                    wifi = StepStatus.ACTIVE,
-                    device = StepStatus.QUEUED,
-                    bluetooth = StepStatus.QUEUED,
-                    permissions = StepStatus.QUEUED,
-                    error = if (uri == null) PairingError.UNEXPECTED_RESPONSE else null,
-                ),
+                PairingStepsState(pcName = uri?.pcName.orEmpty()).let {
+                    if (uri == null) it.failed(PairingProblem.UNEXPECTED) else it
+                },
             )
         val state: StateFlow<PairingStepsState> = _state.asStateFlow()
 
         private var job: Job? = null
+        private var bluetoothAllowed = true
+        private var localNetworkAllowed = true
 
-        /** Starts the Wi‑Fi step once; later calls do nothing while it runs or after it succeeded. */
-        fun start() {
+        /**
+         * Starts the Wi‑Fi step once; later calls do nothing while it runs or after it succeeded.
+         *
+         * @param bluetoothAllowed Whether Fenpo may use Bluetooth; without it pairing ends with Wi‑Fi.
+         * @param localNetworkAllowed Whether Fenpo may reach devices on the local network.
+         */
+        fun start(
+            bluetoothAllowed: Boolean,
+            localNetworkAllowed: Boolean,
+        ) {
+            this.bluetoothAllowed = bluetoothAllowed
+            this.localNetworkAllowed = localNetworkAllowed
             val uri = uri ?: return
             if (job?.isActive == true || _state.value.wifi == StepStatus.DONE) return
-            _state.update { it.copy(wifi = StepStatus.ACTIVE, error = null) }
             job =
                 viewModelScope.launch {
-                    val device = localDeviceRepository.localDevice()
-                    val client = PairingClient(TlsConnector(identityProvider.identity(device.id)), device)
-                    when (val outcome = client.pair(uri)) {
-                        is PairingOutcome.Paired -> {
-                            // The connection service reconnects on its own; this socket has done its job.
-                            outcome.connection.close()
-                            val pc = outcome.pc
-                            pairedPcRepository.save(
-                                PairedPc(
-                                    id = pc.pcId,
-                                    name = pc.pcName,
-                                    certificateSha256 = pc.certificateSha256.hex(),
-                                    addresses = pc.addresses.map { it.toString() },
-                                ),
-                                bleChannelKey = pc.bleChannelKey.toByteArray(),
-                            )
-                            _state.update {
-                                it.copy(
-                                    pcName = pc.pcName,
-                                    wifi = StepStatus.DONE,
-                                    device = StepStatus.ACTIVE,
-                                )
-                            }
-                        }
-
-                        is PairingOutcome.Failed -> {
-                            _state.update { it.copy(wifi = StepStatus.FAILED, error = outcome.error) }
-                        }
+                    if (isConnectedTo(uri)) {
+                        _state.update { it.connectedAlready() }
+                    } else {
+                        pair(uri)
                     }
                 }
+        }
+
+        /** Pairs although the phone is connected to this PC, or again after the PC could not be reached. */
+        fun pairAgain() {
+            val uri = uri ?: return
+            if (job?.isActive == true) return
+            job = viewModelScope.launch { pair(uri) }
+        }
+
+        /** Everything works with this PC already, so its code changes nothing. Any doubt means pairing again. */
+        private suspend fun isConnectedTo(uri: PairingUri): Boolean {
+            val pc = pairedPcRepository.pairedPc.first() ?: return false
+            return pc.id == uri.pcId &&
+                pc.certificateSha256 == uri.certificateSha256.hex() &&
+                pc.bleAddress.isNotEmpty() &&
+                connectionStatus.snapshot.value.let { it.connected && it.problem == null }
+        }
+
+        private suspend fun pair(uri: PairingUri) {
+            _state.update { it.looking() }
+            val device = localDeviceRepository.localDevice()
+            val client = PairingClient(TlsConnector(identityProvider.identity(device.id)), device)
+            var countdown: Job? = null
+            val outcome =
+                try {
+                    client.pair(
+                        uri.copy(addresses = localNetwork.order(uri.addresses)),
+                        localNetwork.socketFactory(),
+                        onAsked = { countdown = viewModelScope.launch { countDown() } },
+                    )
+                } finally {
+                    countdown?.cancel()
+                }
+            when (outcome) {
+                is PairingOutcome.Paired -> {
+                    // The connection service reconnects on its own; this socket has done its job.
+                    outcome.connection.close()
+                    val pc = outcome.pc
+                    val paired =
+                        PairedPc(
+                            id = pc.pcId,
+                            name = pc.pcName,
+                            certificateSha256 = pc.certificateSha256.hex(),
+                            addresses = pc.addresses.map { it.toString() },
+                        )
+                    // Wi‑Fi works from here on, even if the Bluetooth steps are never finished. Another PC
+                    // that was in use until now stays paired.
+                    connectionStarter.changePc {
+                        pairedPcRepository.save(paired, bleChannelKey = pc.bleChannelKey.toByteArray())
+                    }
+                    _state.update { it.wifiDone(pc.pcName, bluetoothAllowed) }
+                }
+
+                is PairingOutcome.Failed -> {
+                    val problem = PairingProblem.of(outcome.error, localNetwork.available, localNetworkAllowed)
+                    _state.update { it.failed(problem) }
+                }
+            }
+        }
+
+        /** Shows how long the question on the PC stays open; the PC's own answer ends it. */
+        private suspend fun countDown() {
+            for (left in PairingStepsState.ANSWER_SECONDS downTo 0) {
+                _state.update { it.copy(secondsToAnswer = left) }
+                delay(1.seconds)
+            }
         }
 
         /**
@@ -111,6 +168,10 @@ class PairingViewModel
             _state.update { it.copy(linkError = null) }
             job =
                 viewModelScope.launch {
+                    if (!linkSetup.bluetoothOn) {
+                        _state.update { it.copy(device = StepStatus.FAILED, linkError = LinkError.BLUETOOTH_OFF) }
+                        return@launch
+                    }
                     val association = linkSetup.associate(activity, launch)
                     if (association !is AssociationOutcome.Associated) {
                         _state.update { it.copy(device = StepStatus.FAILED, linkError = LinkError.NOT_ASSOCIATED) }
@@ -127,22 +188,16 @@ class PairingViewModel
             data: Intent?,
         ) = linkSetup.onDialogResult(resultCode, data)
 
-        /** Tries the failed Bluetooth step again. */
+        /** Tries the failed Bluetooth steps again. */
         fun retryLink() {
-            val current = _state.value
-            when {
-                current.device == StepStatus.FAILED -> {
-                    _state.update { it.copy(device = StepStatus.ACTIVE, linkError = null) }
-                }
+            if (_state.value.linkError != null) _state.update { it.retryingLink() }
+        }
 
-                // A failed bond often means the PC's private address has rotated since the association
-                // (the old bond, which resolved it, is gone): associate again to learn the current one.
-                current.bluetooth == StepStatus.FAILED -> {
-                    _state.update {
-                        it.copy(device = StepStatus.ACTIVE, bluetooth = StepStatus.QUEUED, linkError = null)
-                    }
-                }
-            }
+        /** "Skip for now": the pairing is finished with Wi‑Fi alone. */
+        fun skipBluetooth() {
+            if (_state.value.wifi != StepStatus.DONE || _state.value.paired) return
+            job?.cancel()
+            _state.update { it.withoutBluetooth(WifiOnly.SKIPPED) }
         }
 
         private suspend fun bond(
@@ -150,7 +205,7 @@ class PairingViewModel
             address: String,
         ) {
             if (linkSetup.bondAndActivate(associationId, address)) {
-                _state.update { it.copy(bluetooth = StepStatus.DONE, permissions = StepStatus.ACTIVE, paired = true) }
+                _state.update { it.bluetoothDone() }
             } else {
                 _state.update { it.copy(bluetooth = StepStatus.FAILED, linkError = LinkError.BLUETOOTH_FAILED) }
             }

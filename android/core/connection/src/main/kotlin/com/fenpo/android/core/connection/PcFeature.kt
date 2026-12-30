@@ -13,6 +13,12 @@ import dagger.multibindings.Multibinds
 interface PcFeature {
     /** Runs until cancelled, usually collecting [PcMessenger.incoming]. */
     suspend fun run()
+
+    /**
+     * The user goes to another PC, or removes this one: ends what runs with it and forgets what is meant
+     * for it. Called while it is still connected, before [run] is cancelled.
+     */
+    suspend fun leavePc() = Unit
 }
 
 @Module

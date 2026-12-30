@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -36,6 +35,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fenpo.android.core.designsystem.component.FenpoBackdrop
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import com.fenpo.android.core.designsystem.theme.FenpoTheme
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -299,7 +299,7 @@ private fun Phone(
 /** The screen with a status bar as in demo mode, on the theme's surface. */
 @Composable
 private fun PhoneScreen(content: @Composable () -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surface) {
+    FenpoBackdrop {
         Column {
             DemoStatusBar()
             Box(Modifier.fillMaxSize()) { content() }

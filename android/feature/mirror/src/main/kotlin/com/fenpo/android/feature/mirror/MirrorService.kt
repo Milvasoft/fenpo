@@ -159,6 +159,7 @@ class MirrorService :
                     encoder?.setBitrate(bitrate.onDrop(SystemClock.elapsedRealtime()))
                     encoder?.requestKeyFrame()
                 },
+                onReopened = { encoder?.requestKeyFrame() },
             )
         sender = mediaSender
         val (width, height) = format.width to format.height
@@ -174,7 +175,14 @@ class MirrorService :
                 main,
             )
         if (audioCodec != AudioCodec.AUDIO_CODEC_UNSPECIFIED) {
-            audio = AudioCapture.playback(granted, audioCodec, mediaSender::offer).also { it.start() }
+            audio =
+                AudioCapture
+                    .playback(
+                        granted,
+                        audioCodec,
+                        AudioCapture.CHANNELS,
+                        mediaSender::offer,
+                    ).also { it.start() }
         }
         watchRotation()
         watchLock()

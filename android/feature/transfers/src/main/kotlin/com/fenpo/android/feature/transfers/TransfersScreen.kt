@@ -1,18 +1,19 @@
 package com.fenpo.android.feature.transfers
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,12 +28,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fenpo.android.core.connection.transfer.ActiveTransfer
 import com.fenpo.android.core.data.transfer.TransferOutcome
 import com.fenpo.android.core.data.transfer.TransferRecord
+import com.fenpo.android.core.designsystem.component.BottomBarSpacer
 import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.FenpoListRow
 import com.fenpo.android.core.designsystem.component.FenpoRootTopBar
 import com.fenpo.android.core.designsystem.component.FileTypeBadge
 import com.fenpo.android.core.designsystem.component.RowDivider
 import com.fenpo.android.core.designsystem.component.SectionLabel
+import com.fenpo.android.core.designsystem.component.animateSize
+import com.fenpo.android.core.designsystem.component.appear
 import com.fenpo.android.core.designsystem.format.relativeTime
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import java.time.Instant
@@ -50,6 +54,7 @@ fun TransfersRoute(
         state = state,
         modifier = modifier,
         onCancel = viewModel::cancel,
+        onPause = viewModel::pause,
         onOpen = onOpenTransfer,
     )
 }
@@ -64,39 +69,41 @@ fun TransfersScreen(
     modifier: Modifier = Modifier,
     state: TransfersUiState = TransfersUiState(),
     onCancel: (String) -> Unit = {},
+    onPause: (String, Boolean) -> Unit = { _, _ -> },
     onOpen: (String) -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         FenpoRootTopBar(title = stringResource(R.string.transfers_title))
+        if (!state.ready) return@Column
         if (state.active.isEmpty() && state.history.isEmpty()) {
             EmptyCard()
             return@Column
         }
         if (state.active.isNotEmpty()) {
-            SectionLabel(stringResource(R.string.transfers_now))
-            FenpoCard(modifier = Modifier.padding(horizontal = 16.dp)) {
+            SectionLabel(stringResource(R.string.transfers_now), modifier = Modifier.appear(0))
+            FenpoCard(modifier = Modifier.appear(0).padding(horizontal = 16.dp).animateSize()) {
                 state.active.forEachIndexed { index, transfer ->
                     if (index > 0) RowDivider()
-                    ActiveRow(transfer, onCancel, onOpen)
+                    ActiveRow(transfer, onCancel, onPause, onOpen)
                 }
             }
         }
         if (state.history.isNotEmpty()) {
-            SectionLabel(stringResource(R.string.transfers_history))
-            FenpoCard(modifier = Modifier.padding(horizontal = 16.dp)) {
+            SectionLabel(stringResource(R.string.transfers_history), modifier = Modifier.appear(1))
+            FenpoCard(modifier = Modifier.appear(1).padding(horizontal = 16.dp).animateSize()) {
                 state.history.forEachIndexed { index, record ->
                     if (index > 0) RowDivider()
                     HistoryRow(record, state.now, onOpen)
                 }
             }
         }
-        Spacer(Modifier.height(16.dp))
+        BottomBarSpacer()
     }
 }
 
 @Composable
 private fun EmptyCard() {
-    FenpoCard(modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()) {
+    FenpoCard(modifier = Modifier.appear(0).padding(horizontal = 16.dp).fillMaxWidth()) {
         Column(modifier = Modifier.padding(20.dp)) {
             Text(stringResource(R.string.transfers_empty_title), style = MaterialTheme.typography.titleMedium)
             Text(
@@ -113,27 +120,56 @@ private fun EmptyCard() {
 private fun ActiveRow(
     transfer: ActiveTransfer,
     onCancel: (String) -> Unit,
+    onPause: (String, Boolean) -> Unit,
     onOpen: (String) -> Unit,
 ) {
     Column(modifier = Modifier.clickable { onOpen(transfer.id) }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         FenpoListRow(
             title = transfer.fileName,
+            titleLines = 1,
             supporting =
                 withCount(
-                    stringResource(if (transfer.incoming) R.string.transfers_receiving else R.string.transfers_sending),
+                    stringResource(
+                        when {
+                            transfer.paused -> R.string.transfers_paused
+                            transfer.waiting -> R.string.transfers_waiting
+                            transfer.incoming -> R.string.transfers_receiving
+                            else -> R.string.transfers_sending
+                        },
+                    ),
                     transfer.fileCount,
                 ),
             leading = { TransferBadge(transfer.fileName) },
             trailing = {
+                if (transfer.canPause) {
+                    IconButton(onClick = { onPause(transfer.id, !transfer.paused) }) {
+                        Icon(
+                            painterResource(if (transfer.paused) FenpoIcons.Play else FenpoIcons.Pause),
+                            stringResource(
+                                if (transfer.paused) R.string.transfers_continue else R.string.transfers_pause,
+                            ),
+                        )
+                    }
+                }
                 TextButton(onClick = { onCancel(transfer.id) }) { Text(stringResource(R.string.transfers_cancel)) }
             },
         )
-        val fraction = if (transfer.totalBytes > 0) transfer.bytesDone.toFloat() / transfer.totalBytes else 0f
-        LinearProgressIndicator(
-            progress = { fraction },
-            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 24.dp, bottom = 12.dp),
-        )
+        TransferProgress(transfer, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
     }
+}
+
+/** How far [transfer] is; the bar glides from one report to the next. */
+@Composable
+internal fun TransferProgress(
+    transfer: ActiveTransfer,
+    modifier: Modifier = Modifier,
+) {
+    val fraction by animateFloatAsState(
+        targetValue = if (transfer.totalBytes > 0) transfer.bytesDone.toFloat() / transfer.totalBytes else 0f,
+        animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+        label = "progress",
+    )
+    LinearProgressIndicator(progress = { fraction }, modifier = modifier.fillMaxWidth())
 }
 
 @Composable
@@ -163,6 +199,7 @@ private fun HistoryRow(
         }
     FenpoListRow(
         title = record.fileName,
+        titleLines = 1,
         supporting = withCount(supporting, record.fileCount),
         leading = { TransferBadge(record.fileName) },
         trailing = { Chevron() },

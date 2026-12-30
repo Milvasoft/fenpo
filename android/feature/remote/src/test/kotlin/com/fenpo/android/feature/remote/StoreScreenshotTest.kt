@@ -14,18 +14,23 @@ class StoreScreenshotTest {
     @Test
     fun touchpad() =
         captureStoreScreen("04-touchpad") {
-            TouchpadScreen(available = true, onBack = {}, onText = {}, onKey = {})
+            TouchpadScreen(availability = RemoteAvailability.AVAILABLE, onBack = {}, onText = {}, onKey = {})
         }
 
     @Test
     fun presenter() =
         captureStoreScreen("05-presenter") {
-            PresenterScreen(available = true, onBack = {}, onAction = {}, onLaser = { _, _, _ -> })
+            PresenterScreen(availability = RemoteAvailability.AVAILABLE, onBack = {}, onAction = {}, onLaser = {
+                _,
+                _,
+                _,
+                ->
+            })
         }
 
     @Test
     fun touchpadScene() =
         captureVideoScene("04-touchpad") {
-            TouchpadScreen(available = true, onBack = {}, onText = {}, onKey = {})
+            TouchpadScreen(availability = RemoteAvailability.AVAILABLE, onBack = {}, onText = {}, onKey = {})
         }
 }

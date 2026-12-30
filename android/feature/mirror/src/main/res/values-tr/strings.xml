@@ -10,12 +10,20 @@
     <string name="mirror_live_title">Ekran PC’de</string>
     <string name="mirror_live_text">Telefonu kilitlemek paylaşımı bitirir.</string>
     <string name="mirror_stop">Durdur</string>
-    <string name="mirror_accessibility_description">Ekranı Fenpo ile paylaşırken PC’nin bu telefonda dokunmasına, kaydırmasına ve yazmasına izin verir. Başka zaman hiçbir şey yapmaz.</string>
+    <string name="mirror_accessibility_description">Ekranı Fenpo ile paylaşırken ya da PC’nin faresini bu telefona geçirdiğinde PC’nin burada dokunmasına, kaydırmasına ve yazmasına izin verir. Fenpo’nun ayarlarında izin verirsen, PC’de ona baktığında tarayıcındaki sayfanın adresini de okur. Başka zaman hiçbir şey yapmaz.</string>
     <string name="mirror_accessibility_label">Fenpo: PC’den kontrol</string>
     <string name="mirror_disclosure_title">Telefonu PC’den kullan</string>
-    <string name="mirror_disclosure_what">Fenpo, bu telefonun ekranını PC’nle paylaşırken PC’de yaptığın dokunma, kaydırma ve yazmanın telefonda olması için Android’in erişilebilirlik hizmetini (AccessibilityService API) kullanır. Bunun için ekranda yazdığın alanı bulur.</string>
-    <string name="mirror_disclosure_data">Yalnızca ekranı paylaşırken çalışır. Ekranını başka bir şey için okumaz, saklamaz ve kendi PC’nden başka kimseye bir şey göndermez.</string>
+    <string name="mirror_disclosure_what">Fenpo, PC’de yaptığın dokunma, kaydırma ve yazmanın bu telefonda olması için Android’in erişilebilirlik hizmetini (AccessibilityService API) kullanır. Bu, telefonun ekranını PC’nle paylaşırken ve PC’nin faresini ekranın kenarından bu telefona geçirdiğinde olur; o zaman burada bir imleç görünür. Bunun için ekranda yazdığın alanı bulur.</string>
+    <string name="mirror_disclosure_page">Fenpo’nun ayarlarında “PC’de sürdür”ü açarsan, tarayıcının gösterdiği sayfanın adresini ve başlığını da okur; yalnızca PC’de ona baktığında. Sen açmadıkça kapalı kalır. Gizli pencereler hiç söylenmez.</string>
+    <string name="mirror_disclosure_data">Yalnızca o zamanlarda çalışır. Ekranını başka bir şey için okumaz, saklamaz ve kendi PC’nden başka kimseye bir şey göndermez.</string>
     <string name="mirror_disclosure_how">Sonra Erişilebilirlik’te “Fenpo: PC’den kontrol”ü aç. İstediğin zaman oradan kapatabilirsin.</string>
     <string name="mirror_disclosure_accept">Kabul et ve ayarları aç</string>
     <string name="mirror_disclosure_decline">Şimdi değil</string>
+    <string name="phone_sound_request_channel">Ses istekleri</string>
+    <string name="phone_sound_request_title">PC bu telefonun sesini çalmak istiyor</string>
+    <string name="phone_sound_request_text">İzin vermek için dokun. Android ekran kaydını sorar ama Fenpo yalnız sesi alır.</string>
+    <string name="phone_sound_share">Sesi paylaş</string>
+    <string name="phone_sound_channel">PC’deki ses</string>
+    <string name="phone_sound_live_title">Bu telefonun sesi PC’de çalıyor</string>
+    <string name="phone_sound_live_text">Yalnız ses gider, ekran gitmez. Bazı uygulamalar buna izin vermez.</string>
 </resources>

@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Fenpo.App.Views.ComputersPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Fenpo.App.Controls"
+    xmlns:helpers="using:Fenpo.App.Helpers"
+    xmlns:services="using:Fenpo.App.Services"
+    xmlns:vm="using:Fenpo.App.ViewModels">
+
+    <ScrollViewer>
+        <StackPanel Style="{StaticResource FenpoPageStyle}" Spacing="16">
+            <StackPanel>
+                <TextBlock x:Uid="PeersTitle" Style="{StaticResource FenpoPageTitleStyle}" />
+                <TextBlock x:Uid="PeersLead" Style="{StaticResource FenpoPageLeadStyle}" />
+            </StackPanel>
+
+            <!-- The screens as they stand on the desk: the mouse goes from one to the next. -->
+            <StackPanel Visibility="{x:Bind ViewModel.HasRow, Mode=OneWay}">
+                <TextBlock x:Uid="Peers_RowHeader" Style="{StaticResource FenpoSectionHeaderStyle}" />
+                <Border Style="{StaticResource FenpoCardStyle}" Padding="20,18">
+                    <StackPanel Spacing="14">
+                        <ScrollViewer HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{x:Bind ViewModel.Places}" HorizontalAlignment="Center" IsTabStop="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" Spacing="12" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PeerPlace">
+                                        <StackPanel Width="164" Spacing="6">
+                                            <Grid Height="96">
+                                                <Border CornerRadius="10" BorderThickness="2" BorderBrush="{ThemeResource FenpoStrokeBrush}" Background="{ThemeResource FenpoCardSecondaryBrush}" />
+                                                <Border CornerRadius="10" BorderThickness="2" BorderBrush="{ThemeResource FenpoAccentBrush}" Background="{ThemeResource FenpoAccentTintBrush}" Visibility="{x:Bind IsThis}" />
+                                                <TextBlock Text="{x:Bind Name}" Margin="10,0" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />
+                                            </Grid>
+                                            <Border Width="44" Height="4" CornerRadius="2" Background="{ThemeResource FenpoStrokeBrush}" />
+                                            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                                                <Button x:Uid="Peers_Left" Padding="8,5" Tag="{x:Bind}" IsEnabled="{x:Bind CanLeft}" Click="OnLeftClick">
+                                                    <FontIcon Glyph="&#xE76B;" FontSize="12" />
+                                                </Button>
+                                                <Button x:Uid="Peers_Right" Padding="8,5" Tag="{x:Bind}" IsEnabled="{x:Bind CanRight}" Click="OnRightClick">
+                                                    <FontIcon Glyph="&#xE76C;" FontSize="12" />
+                                                </Button>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <TextBlock x:Uid="Peers_RowHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <StackPanel Visibility="{x:Bind ViewModel.HasPcs, Mode=OneWay}">
+                <TextBlock x:Uid="Peers_PairedHeader" Style="{StaticResource FenpoSectionHeaderStyle}" />
+                <ItemsControl ItemsSource="{x:Bind ViewModel.Pcs}" IsTabStop="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="12" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PeerRowViewModel">
+                            <Border Style="{StaticResource FenpoCardStyle}">
+                                <StackPanel>
+                                    <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <controls:IconTile Glyph="&#xE7F8;" Tone="Dusk" Opacity="{x:Bind helpers:BindHelpers.DimWhenOff(Connected), Mode=OneWay}" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{x:Bind Name, Mode=OneWay}" Style="{StaticResource FenpoRowLabelStyle}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{x:Bind State, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                                        </StackPanel>
+                                        <Button Grid.Column="2" x:Uid="Peers_Show" Style="{StaticResource AccentButtonStyle}" VerticalAlignment="Center" Tag="{x:Bind}" IsEnabled="{x:Bind CanWatch, Mode=OneWay}" Click="OnShowClick" />
+                                        <Button Grid.Column="3" x:Uid="Peers_Forget" VerticalAlignment="Center" Padding="8" Tag="{x:Bind}" Click="OnForgetClick">
+                                            <FontIcon Glyph="&#xE74D;" FontSize="16" />
+                                        </Button>
+                                    </Grid>
+                                    <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                                    <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <controls:IconTile Glyph="&#xE962;" Tone="Sky" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock x:Uid="Peers_InRow" Style="{StaticResource FenpoRowLabelStyle}" />
+                                            <TextBlock x:Uid="Peers_InRowHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <ToggleSwitch Grid.Column="2" IsOn="{x:Bind InRow, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Peers_InRowToggle" />
+                                    </Grid>
+                                    <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                                    <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <controls:IconTile Glyph="&#xE765;" Tone="Amber" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock x:Uid="Peers_MayControl" Style="{StaticResource FenpoRowLabelStyle}" />
+                                            <TextBlock x:Uid="Peers_MayControlHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <ToggleSwitch Grid.Column="2" IsOn="{x:Bind MayControl, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Peers_MayControlToggle" />
+                                    </Grid>
+                                    <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                                    <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <controls:IconTile Glyph="&#xE7F4;" Tone="Plum" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock x:Uid="Peers_MayWatch" Style="{StaticResource FenpoRowLabelStyle}" />
+                                            <TextBlock x:Uid="Peers_MayWatchHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <ToggleSwitch Grid.Column="2" IsOn="{x:Bind MayWatch, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Peers_MayWatchToggle" />
+                                    </Grid>
+                                    <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                                    <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <controls:IconTile Glyph="&#xF0E3;" Tone="Bloom" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock x:Uid="Peers_Clipboard" Style="{StaticResource FenpoRowLabelStyle}" />
+                                            <TextBlock x:Uid="Peers_ClipboardHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <ToggleSwitch Grid.Column="2" IsOn="{x:Bind SharesClipboard, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Peers_ClipboardToggle" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <StackPanel>
+                <TextBlock x:Uid="Peers_NewHeader" Style="{StaticResource FenpoSectionHeaderStyle}" />
+                <Border Style="{StaticResource FenpoCardStyle}">
+                    <StackPanel>
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xE977;" Tone="Slate" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Peers_New" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Uid="Peers_NewHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                                <TextBlock Text="{x:Bind ViewModel.Mine, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" IsTextSelectionEnabled="True" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <StackPanel Orientation="Horizontal" Spacing="12" Padding="16,14" Visibility="{x:Bind ViewModel.LooksOnly, Mode=OneWay}">
+                            <ProgressRing Width="18" Height="18" IsActive="{x:Bind ViewModel.LooksOnly, Mode=OneWay}" />
+                            <TextBlock x:Uid="Peers_Looking" Style="{StaticResource FenpoSecondaryTextStyle}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{x:Bind ViewModel.Nearby}" IsTabStop="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="services:NearbyPc">
+                                    <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <controls:IconTile Glyph="&#xE7F8;" Tone="Leaf" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{x:Bind Name}" Style="{StaticResource FenpoRowLabelStyle}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{x:Bind Address}" Style="{StaticResource FenpoCaptionTextStyle}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="2" x:Uid="Peers_Pair" VerticalAlignment="Center" Tag="{x:Bind}" Click="OnPairClick" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Padding="16,14" ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Uid="Peers_Address" Text="{x:Bind ViewModel.Address, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" KeyDown="OnAddressKeyDown" />
+                            <Button Grid.Column="1" x:Uid="Peers_PairAddress" VerticalAlignment="Bottom" Command="{x:Bind ViewModel.PairCommand}" />
+                        </Grid>
+                        <Border Style="{StaticResource FenpoNoticeStyle}" Margin="16,0,16,14" Visibility="{x:Bind helpers:BindHelpers.VisibleWhenText(ViewModel.Message), Mode=OneWay}">
+                            <TextBlock Text="{x:Bind ViewModel.Message, Mode=OneWay}" TextWrapping="Wrap" Foreground="{ThemeResource FenpoTextBrush}" AutomationProperties.LiveSetting="Polite" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -2,21 +2,26 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
+using Fenpo.Core.Channel;
 using Fenpo.Core.Devices;
 using Fenpo.Core.Media;
 using Fenpo.Core.Notifications;
+using Fenpo.Core.Settings;
 using Microsoft.UI.Dispatching;
 
 namespace Fenpo.App.ViewModels;
 
 /// <summary>
-/// "My iPhone" page: phone status, recent notifications, now playing.
+/// The overview: phone status, recent notifications, now playing, transfers.
 /// </summary>
 public sealed partial class HomeViewModel : ObservableObject, IDisposable
 {
     private readonly IPhoneStatusSource _status;
     private readonly HotspotService _hotspot;
+    private readonly ConnectionSwitch _connection;
+    private readonly ISettingsStore _settings;
     private readonly NotificationStore _notifications;
     private readonly IMediaSource _media;
     private readonly AppIconService _icons;
@@ -40,8 +45,14 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     /// <param name="transfers">File transfers (recent transfers card).</param>
     /// <param name="mirror">Screen mirroring (Android).</param>
     /// <param name="hotspot">The phone's hotspot.</param>
-    public HomeViewModel(IPhoneStatusSource status, NotificationStore notifications, IMediaSource media, AppIconService icons, LocalizationService localization, PhoneActions actions, FileTransferService transfers, ScreenMirrorService mirror, HotspotService hotspot)
+    /// <param name="settings">Settings (a connection put off).</param>
+    /// <param name="connection">Whether the user wants to be connected.</param>
+    public HomeViewModel(IPhoneStatusSource status, NotificationStore notifications, IMediaSource media, AppIconService icons, LocalizationService localization, PhoneActions actions, FileTransferService transfers, ScreenMirrorService mirror, HotspotService hotspot, ISettingsStore settings, ConnectionSwitch connection)
     {
+        _connection = connection;
+        _connection.Changed += OnConnectionSwitched;
+        _settings = settings;
+        _settings.Changed += OnSettingsChanged;
         _actions = actions;
         _hotspot = hotspot;
         _hotspot.Changed += OnHotspotChanged;
@@ -52,7 +63,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
         _transfersRefresh = _dispatcher.CreateTimer();
         _transfersRefresh.Interval = TimeSpan.FromMilliseconds(500);
         _transfersRefresh.IsRepeating = false;
-        _transfersRefresh.Tick += (sender, e) => ApplyTransfers();
+        _transfersRefresh.OnTick(() => ApplyTransfers());
         _transfers.Changed += OnTransfersChanged;
         _status = status;
         _notifications = notifications;
@@ -66,9 +77,11 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
 
         _clock = _dispatcher.CreateTimer();
         _clock.Interval = TimeSpan.FromSeconds(1);
-        _clock.Tick += (_, _) => Tick();
+        _clock.OnTick(() => Tick());
         _clock.Start();
 
+        Arranged = settings.Current;
+        NewsOpen = WhatsNew.IsDue(settings.Current);
         ApplyStatus(_status.Current);
         ApplyHotspot();
         ApplyNotifications();
@@ -83,6 +96,10 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     /// <summary>Gets the three newest file transfers.</summary>
     public ObservableCollection<TransferRowViewModel> RecentTransfers { get; } = [];
 
+    /// <summary>Gets or sets the settings the cards and buttons were last arranged by.</summary>
+    [ObservableProperty]
+    public partial AppSettings Arranged { get; set; }
+
     /// <summary>Gets or sets a value indicating whether there are no transfers yet.</summary>
     [ObservableProperty]
     public partial bool NoTransfers { get; set; } = true;
@@ -90,6 +107,34 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     /// <summary>Gets or sets a value indicating whether a phone is paired.</summary>
     [ObservableProperty]
     public partial bool IsPaired { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether a paired phone is not connected, so the check is offered.</summary>
+    [ObservableProperty]
+    public partial bool IsAway { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the user ended the connection on purpose.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsOff { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether there is a connection the user can end.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool CanDisconnect { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether connecting a phone was put off and can be finished.</summary>
+    [ObservableProperty]
+    public partial bool SetupOpen { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether files can be sent; they wait while the phone is away.</summary>
+    [ObservableProperty]
+    public partial bool CanSendFiles { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the card with the news of the last update shows.</summary>
+    [ObservableProperty]
+    public partial bool NewsOpen { get; set; }
 
     /// <summary>Gets or sets the connection caption ("Bağlı").</summary>
     [ObservableProperty]
@@ -106,6 +151,18 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     /// <summary>Gets or sets the battery fill width for the glyph (0..17).</summary>
     [ObservableProperty]
     public partial double BatteryFill { get; set; }
+
+    /// <summary>Gets or sets the model and system of the phone; empty while unknown.</summary>
+    [ObservableProperty]
+    public partial string AboutText { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets how full the phone is ("86 of 128 GB used"); empty while unknown.</summary>
+    [ObservableProperty]
+    public partial string StorageText { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets how full it is, 0 to 100.</summary>
+    [ObservableProperty]
+    public partial double StorageFill { get; set; }
 
     /// <summary>Gets or sets a value indicating whether Bluetooth is connected.</summary>
     [ObservableProperty]
@@ -226,6 +283,8 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
         _transfersRefresh.Stop();
         _transfers.Changed -= OnTransfersChanged;
         _status.Changed -= OnStatusChanged;
+        _connection.Changed -= OnConnectionSwitched;
+        _settings.Changed -= OnSettingsChanged;
         _hotspot.Changed -= OnHotspotChanged;
         _notifications.Changed -= OnNotificationsChanged;
         _media.Changed -= OnMediaChanged;
@@ -238,6 +297,13 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
 
     /// <summary>Gets a value indicating whether the button shows its usual text.</summary>
     public bool NotRinging => !IsRinging;
+
+    /// <summary>
+    /// Sends files that were dropped on the page.
+    /// </summary>
+    /// <param name="paths">The files.</param>
+    /// <returns>A task that completes when the offer went out.</returns>
+    public Task SendAsync(IReadOnlyList<string> paths) => paths.Count > 0 ? _transfers.SendAsync(paths) : Task.CompletedTask;
 
     // The command stays busy (button disabled) while the button says the phone is ringing, so it is not pressed twice.
     [RelayCommand]
@@ -254,7 +320,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private Task JoinHotspotAsync() => _hotspot.JoinAsync();
 
-    private void OnHotspotChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(ApplyHotspot);
+    private void OnHotspotChanged(object? sender, EventArgs e) => _dispatcher.Post(ApplyHotspot);
 
     private void ApplyHotspot()
     {
@@ -286,11 +352,19 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private Task PreviousAsync() => _media.SendAsync(MediaCommand.PreviousTrack);
 
-    private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.TryEnqueue(() => ApplyStatus(status));
+    [RelayCommand]
+    private void Connect() => _connection.Turn(on: true);
 
-    private void OnNotificationsChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(ApplyNotifications);
+    [RelayCommand]
+    private void Disconnect() => _connection.Turn(on: false);
 
-    private void OnTransfersChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(() =>
+    private void OnConnectionSwitched(object? sender, EventArgs e) => _dispatcher.Post(() => ApplyStatus(_status.Current));
+
+    private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.Post(() => ApplyStatus(status));
+
+    private void OnNotificationsChanged(object? sender, EventArgs e) => _dispatcher.Post(ApplyNotifications);
+
+    private void OnTransfersChanged(object? sender, EventArgs e) => _dispatcher.Post(() =>
     {
         if (!_transfersRefresh.IsRunning)
         {
@@ -310,31 +384,80 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
         NoTransfers = RecentTransfers.Count == 0;
     }
 
-    private void OnMediaChanged(object? sender, NowPlaying nowPlaying) => _dispatcher.TryEnqueue(() => ApplyMedia(nowPlaying));
+    private void OnMediaChanged(object? sender, NowPlaying nowPlaying) => _dispatcher.Post(() => ApplyMedia(nowPlaying));
 
     private void ApplyStatus(PhoneStatus status)
     {
         IsPaired = status.State != PhoneConnectionState.NotPaired;
+        IsOff = IsPaired && _connection.IsOff;
+        IsAway = IsPaired && !IsOff && !status.AppConnected && !status.BluetoothConnected;
+        CanDisconnect = IsPaired && !IsOff && !IsAway;
+        ApplySetup();
         DeviceName = PhoneStatusText.Name(status, _localization);
-        StatusText = PhoneStatusText.State(status, _localization);
+        StatusText = PhoneStatusText.State(status, _localization, _connection.IsOff);
         BatteryText = PhoneStatusText.Battery(status, _localization);
         BatteryFill = (status.BatteryPercent ?? 0) * 0.17;
+        AboutText = PhoneStatusText.About(status);
+        var (used, total) = PhoneStatusText.Storage(status);
+        StorageText = total > 0 ? _localization.Format("Home_Storage", used, total) : string.Empty;
+        StorageFill = total > 0 ? 100d * used / total : 0;
         BluetoothOn = status.BluetoothConnected;
         WifiOn = status.WifiConnected;
-        WifiText = _localization.GetString(status.WifiConnected ? "Chip_WifiOn" : "Chip_WifiOff");
+        WifiText = _localization.GetString(!status.WifiConnected ? "Chip_WifiOff" : status.OverVpn ? "Chip_Vpn" : "Chip_WifiOn");
         UsbOn = status.UsbConnected;
         UsbText = _localization.GetString(status.UsbConnected ? "Chip_UsbOn" : "Chip_UsbOff");
         AppConnected = status.AppConnected;
-        NotificationsRefused = _status.Active == PhoneKind.Iphone && status.NotificationsRefused;
+        CanSendFiles = status.AppConnected || status.HasAppPhone;
+        NotificationsRefused = _status.Active == PhoneKind.Iphone && status.NotificationsRefused && _settings.Current.IsOn(AppPart.Notifications);
         CanRing = _actions.CanRing;
         CanMirror = _mirror.CanMirror;
         var other = _status.StatusOf(_status.Active == PhoneKind.Iphone ? PhoneKind.Android : PhoneKind.Iphone);
         OtherPhoneText = other.State == PhoneConnectionState.NotPaired ? string.Empty : _localization.Format("Phone_SwitchTo", PhoneStatusText.Name(other, _localization));
     }
 
+    private void OnSettingsChanged(object? sender, AppSettings settings) => _dispatcher.Post(() =>
+    {
+        SetupOpen = settings.PairingLeftAt is not null;
+
+        if (!ReferenceEquals(settings.MenuParts, Arranged.MenuParts) || !ReferenceEquals(settings.HomeCards, Arranged.HomeCards))
+        {
+            Arranged = settings;
+            ApplyNotifications();
+            ApplyStatus(_status.Current);
+        }
+    });
+
+    // Connected in the meantime, there is nothing left to finish.
+    private void ApplySetup()
+    {
+        var left = _settings.Current.PairingLeftAt;
+
+        if (left?.Kind is { } kind && _status.StatusOf(kind) is { State: PhoneConnectionState.Connected })
+        {
+            _settings.Update(s => s with { PairingLeftAt = null });
+            left = null;
+        }
+
+        SetupOpen = left is not null;
+    }
+
+    [RelayCommand]
+    private void CloseNews()
+    {
+        _settings.Update(s => s with { NewsSeen = WhatsNew.Edition });
+        NewsOpen = false;
+    }
+
+    [RelayCommand]
+    private void DismissSetup()
+    {
+        _settings.Update(s => s with { PairingLeftAt = null });
+        SetupOpen = false;
+    }
+
     private void ApplyNotifications()
     {
-        var items = _notifications.Items;
+        var items = _settings.Current.IsOn(AppPart.Notifications) ? _notifications.Items : [];
         RecentNotifications.Clear();
 
         foreach (var item in items.Take(3))
@@ -362,7 +485,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     {
         var now = DateTime.Now;
         ClockText = now.ToString("HH:mm", CultureInfo.CurrentUICulture);
-        DateText = now.ToString("d MMMM dddd", CultureInfo.CurrentUICulture);
+        DateText = now.ToString(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr" ? "d MMMM dddd" : $"ddd, {CultureInfo.CurrentUICulture.DateTimeFormat.MonthDayPattern}", CultureInfo.CurrentUICulture);
         UpdatePosition(_media.Current);
     }
 

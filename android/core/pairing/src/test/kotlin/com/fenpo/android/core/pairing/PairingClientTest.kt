@@ -14,6 +14,7 @@ import com.fenpo.protocol.v1.Hello
 import com.fenpo.protocol.v1.PairingFailure
 import com.fenpo.protocol.v1.PairingRequest
 import com.fenpo.protocol.v1.PairingResult
+import com.fenpo.protocol.v1.SessionRole
 import kotlinx.coroutines.test.runTest
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
@@ -84,7 +85,9 @@ class PairingClientTest {
                     capabilities = listOf(Capability.CAPABILITY_CLIPBOARD, Capability.CAPABILITY_LOCK_PC),
                 )
             pcServer(pcHello = pcHello, seen = seen).use { server ->
-                val outcome = assertIs<PairingOutcome.Paired>(client.pair(code(server)))
+                var asked = 0
+                val outcome = assertIs<PairingOutcome.Paired>(client.pair(code(server), onAsked = { asked++ }))
+                assertEquals(1, asked)
                 outcome.connection.close()
 
                 with(outcome.pc) {
@@ -101,7 +104,9 @@ class PairingClientTest {
                 val request = seen[1] as PairingRequest
                 assertEquals(token, request.token)
                 assertEquals(DevicePlatform.DEVICE_PLATFORM_ANDROID, request.platform)
+                assertEquals(6, request.highest_failure)
                 assertEquals("Pixel 9", (seen[2] as Hello).device_name)
+                assertEquals(SessionRole.SESSION_ROLE_APP, (seen[2] as Hello).session_role)
             }
         }
 
@@ -118,7 +123,10 @@ class PairingClientTest {
     fun reportsUnreachableWhenNoAddressAnswers() =
         runTest {
             val code = PairingUri(1, "pc", "PC", listOf(Endpoint("127.0.0.1", 1)), pc.certificate.sha256(), token)
-            assertEquals(PairingError.UNREACHABLE, assertIs<PairingOutcome.Failed>(client.pair(code)).error)
+            var asked = false
+            val outcome = client.pair(code, onAsked = { asked = true })
+            assertEquals(PairingError.UNREACHABLE, assertIs<PairingOutcome.Failed>(outcome).error)
+            assertEquals(false, asked, "Nobody is asked on a PC that was not reached")
         }
 
     @Test
@@ -139,6 +147,9 @@ class PairingClientTest {
                 PairingFailure.PAIRING_FAILURE_TOKEN_EXPIRED to PairingError.TOKEN_EXPIRED,
                 PairingFailure.PAIRING_FAILURE_TOKEN_INVALID to PairingError.TOKEN_INVALID,
                 PairingFailure.PAIRING_FAILURE_REJECTED_BY_USER to PairingError.REJECTED_BY_USER,
+                PairingFailure.PAIRING_FAILURE_PROTOCOL_MISMATCH to PairingError.PROTOCOL_MISMATCH,
+                PairingFailure.PAIRING_FAILURE_NO_ANSWER to PairingError.NO_ANSWER,
+                PairingFailure.PAIRING_FAILURE_OTHER_KEY to PairingError.OTHER_KEY,
             ).forEach { (failure, expected) ->
                 pcServer(result = { PairingResult(accepted = false, failure = failure) }).use { server ->
                     assertEquals(expected, assertIs<PairingOutcome.Failed>(client.pair(code(server))).error)

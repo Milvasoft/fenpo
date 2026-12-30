@@ -1,13 +1,16 @@
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading.Channels;
 using Fenpo.Bluetooth.Status;
 using Fenpo.Core.Channel;
 using Fenpo.Core.Devices;
+using Fenpo.Core.Network;
 using Fenpo.Protocol.V1;
 using Microsoft.Extensions.Logging;
 using Windows.Devices.Bluetooth;
 using Windows.Devices.Bluetooth.GenericAttributeProfile;
+using Windows.Devices.Radios;
 
 namespace Fenpo.Bluetooth.AppChannel;
 
@@ -21,6 +24,7 @@ public sealed class FenpoGattServer(
     IBleCounters counters,
     PcIdentity identity,
     PhoneStatusTracker status,
+    IWakeTargets wake,
     ILogger<FenpoGattServer> logger) : IAsyncDisposable
 {
     /// <summary>Fenpo service (protocol/README.md).</summary>
@@ -36,13 +40,17 @@ public sealed class FenpoGattServer(
     private readonly IBleCounters _counters = counters;
     private readonly PcIdentity _identity = identity;
     private readonly PhoneStatusTracker _status = status;
+    private readonly IWakeTargets _wake = wake;
     private readonly ILogger<FenpoGattServer> _logger = logger;
     private static readonly TimeSpan _advertisingCheck = TimeSpan.FromSeconds(30);
 
     private readonly ConcurrentDictionary<string, Connection> _connections = new();
+    private readonly Lock _openLock = new();
+    private readonly InOrder _writes = new();
     private readonly GattServiceProviderAdvertisingParameters _advertising = new() { IsConnectable = true, IsDiscoverable = true };
     private Timer? _advertisingWatch;
     private GattServiceProvider? _provider;
+    private GattLocalCharacteristic? _rx;
     private GattLocalCharacteristic? _tx;
     private PcStatus _lastPcStatus = new();
 
@@ -62,6 +70,12 @@ public sealed class FenpoGattServer(
     public event EventHandler<string>? AndroidPhoneSeen;
 
     /// <summary>
+    /// Raised with the Bluetooth LE id of a phone that said Hello as iOS. Its channel is encrypted with the bond, so the
+    /// bond works.
+    /// </summary>
+    public event EventHandler<string>? IphoneSeen;
+
+    /// <summary>
     /// Raised for messages from the phone app that the channel does not answer itself.
     /// </summary>
     public event EventHandler<(PairedAppDevice Device, Envelope Envelope)>? MessageReceived;
@@ -72,22 +86,26 @@ public sealed class FenpoGattServer(
     public bool IsRunning => _provider is not null;
 
     /// <summary>
-    /// Publishes the service and starts advertising. Does nothing when the adapter cannot be a peripheral (S0).
+    /// Raised when Windows no longer lets the service be advertised, so it has to be made again.
     /// </summary>
-    /// <returns>True when running.</returns>
-    public async Task<bool> StartAsync()
+    public event EventHandler? ServiceLost;
+
+    /// <summary>
+    /// Publishes the service and starts advertising; possible again after a stop or a failure. Does nothing while it
+    /// runs, and nothing when the adapter cannot be a peripheral (S0). Not called from two places at once
+    /// (<see cref="ChannelSupervisor"/>).
+    /// </summary>
+    /// <returns><see cref="BluetoothState.Running"/> when running, otherwise what is in the way.</returns>
+    public async Task<BluetoothState> StartAsync()
     {
         if (_provider is not null)
         {
-            return true;
+            return BluetoothState.Running;
         }
 
-        var adapter = await BluetoothAdapter.GetDefaultAsync();
-
-        if (adapter is null || !adapter.IsPeripheralRoleSupported)
+        if (await AdapterProblemAsync() is { } problem)
         {
-            _logger.LogWarning("This Bluetooth adapter cannot be a peripheral; the Fenpo BLE channel is off");
-            return false;
+            return problem;
         }
 
         var created = await GattServiceProvider.CreateAsync(ServiceUuid);
@@ -95,11 +113,108 @@ public sealed class FenpoGattServer(
         if (created.Error != BluetoothError.Success)
         {
             _logger.LogWarning("Fenpo GATT service could not be created: {Error}", created.Error);
-            return false;
+            return BluetoothState.Retrying;
         }
 
-        var provider = created.ServiceProvider;
+        try
+        {
+            // Kept from here on, so that a failure further down is taken back too.
+            _provider = created.ServiceProvider;
 
+            if (await PublishAsync(_provider))
+            {
+                return BluetoothState.Running;
+            }
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(exception, "Publishing the Fenpo GATT service failed");
+        }
+
+        await StopAsync();
+        return BluetoothState.Retrying;
+    }
+
+    /// <summary>
+    /// Takes the service down and lets go of everything the start made. Phones on the channel count as gone.
+    /// </summary>
+    /// <returns>A task that completes when stopped.</returns>
+    public Task StopAsync() => Task.Run(() =>
+    {
+        TakeDown();
+
+        // A service provider cannot be closed: Windows keeps the service until the last reference is gone. Without this
+        // a phone could see the old service next to the new one until .NET happens to clean up.
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+    });
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private void TakeDown()
+    {
+        _status.Changed -= OnPhoneStatusChanged;
+        _wake.Changed -= OnWakeTargetsChanged;
+        _advertisingWatch?.Dispose();
+        _advertisingWatch = null;
+        var provider = _provider;
+        _provider = null;
+
+        try
+        {
+            if (provider is not null)
+            {
+                provider.StopAdvertising();
+                provider.AdvertisementStatusChanged -= OnAdvertisementStatusChanged;
+            }
+
+            if (_rx is not null)
+            {
+                _rx.WriteRequested -= OnWriteRequested;
+            }
+
+            if (_tx is not null)
+            {
+                _tx.SubscribedClientsChanged -= OnSubscribedClientsChanged;
+            }
+        }
+        catch (Exception exception) when (exception is System.Runtime.InteropServices.COMException or ObjectDisposedException or InvalidOperationException)
+        {
+            // Bluetooth is off or the adapter is gone, and the service with it.
+            _logger.LogDebug(exception, "Stopping the Fenpo advertisement failed");
+        }
+
+        _rx = null;
+        _tx = null;
+
+        foreach (var id in _connections.Keys.ToList())
+        {
+            Close(id);
+        }
+    }
+
+    // Null when the adapter can carry the channel.
+    private static async Task<BluetoothState?> AdapterProblemAsync()
+    {
+        var adapter = await BluetoothAdapter.GetDefaultAsync();
+
+        if (adapter is null)
+        {
+            // Windows may show no adapter while its radio is off.
+            var radios = await Radio.GetRadiosAsync();
+            return radios.Any(r => r.Kind == RadioKind.Bluetooth) ? BluetoothState.Off : BluetoothState.NoAdapter;
+        }
+
+        // Asked first: with the radio off the adapter may not report its roles.
+        if (await adapter.GetRadioAsync() is { } radio && radio.State != RadioState.On)
+        {
+            return BluetoothState.Off;
+        }
+
+        return adapter.IsPeripheralRoleSupported ? null : BluetoothState.Unsuitable;
+    }
+
+    private async Task<bool> PublishAsync(GattServiceProvider provider)
+    {
         // Encryption required: the first access bonds the phone, which the PC then uses for ANCS (protocol/README.md).
         var rx = await provider.Service.CreateCharacteristicAsync(RxUuid, new GattLocalCharacteristicParameters
         {
@@ -120,16 +235,17 @@ public sealed class FenpoGattServer(
         }
 
         _tx = tx.Characteristic;
-        rx.Characteristic.WriteRequested += OnWriteRequested;
+        _rx = rx.Characteristic;
+        _rx.WriteRequested += OnWriteRequested;
         _tx.SubscribedClientsChanged += OnSubscribedClientsChanged;
 
         // The first status after StartAdvertising is a short Aborted, then the real one (S4). The advertisement can also
         // stay Aborted or stop later (seen from Android, A1), which hides the PC; a check restarts it.
-        provider.AdvertisementStatusChanged += (sender, args) => _logger.LogDebug("Fenpo advertisement {Status} ({Error})", args.Status, args.Error);
+        provider.AdvertisementStatusChanged += OnAdvertisementStatusChanged;
         provider.StartAdvertising(_advertising);
-        _provider = provider;
         _advertisingWatch = new Timer(_ => KeepAdvertising(), null, _advertisingCheck, _advertisingCheck);
         _status.Changed += OnPhoneStatusChanged;
+        _wake.Changed += OnWakeTargetsChanged;
         _logger.LogInformation("Fenpo BLE channel advertised");
         return true;
     }
@@ -158,6 +274,12 @@ public sealed class FenpoGattServer(
             // Larger than a sealed BLE message: it has to wait for Wi-Fi.
             return false;
         }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            // Without a counter nothing can be sealed (the disk is full, the counters are lost): Wi-Fi may still work.
+            _logger.LogWarning("Nothing can be sent over the Fenpo BLE channel: {Reason}", exception.Message);
+            return false;
+        }
     }
 
     /// <summary>
@@ -182,30 +304,29 @@ public sealed class FenpoGattServer(
     /// <inheritdoc/>
     public ValueTask DisposeAsync()
     {
-        _status.Changed -= OnPhoneStatusChanged;
-        _advertisingWatch?.Dispose();
-        _advertisingWatch = null;
-        _provider?.StopAdvertising();
-        _provider = null;
-
-        foreach (var connection in _connections.Values)
-        {
-            connection.Outgoing.Writer.TryComplete();
-        }
-
-        _connections.Clear();
+        TakeDown();
         return ValueTask.CompletedTask;
+    }
+
+    private void OnAdvertisementStatusChanged(GattServiceProvider sender, GattServiceProviderAdvertisementStatusChangedEventArgs args)
+    {
+        _logger.LogDebug("Fenpo advertisement {Status} ({Error})", args.Status, args.Error);
     }
 
     private void KeepAdvertising()
     {
-        if (_provider is not { } provider || provider.AdvertisementStatus is GattServiceProviderAdvertisementStatus.Started or GattServiceProviderAdvertisementStatus.StartedWithoutAllAdvertisementData)
+        if (_provider is not { } provider)
         {
             return;
         }
 
         try
         {
+            if (provider.AdvertisementStatus is GattServiceProviderAdvertisementStatus.Started or GattServiceProviderAdvertisementStatus.StartedWithoutAllAdvertisementData)
+            {
+                return;
+            }
+
             _logger.LogInformation("Fenpo advertisement was {Status}; starting it again", provider.AdvertisementStatus);
 
             if (provider.AdvertisementStatus != GattServiceProviderAdvertisementStatus.Stopped)
@@ -215,22 +336,36 @@ public sealed class FenpoGattServer(
 
             provider.StartAdvertising(_advertising);
         }
-        catch (Exception exception) when (exception is System.Runtime.InteropServices.COMException or ObjectDisposedException)
+        catch (Exception exception) when (exception is System.Runtime.InteropServices.COMException or ObjectDisposedException or InvalidOperationException)
         {
-            // Bluetooth is off or the adapter is gone; the next check tries again.
-            _logger.LogDebug(exception, "Restarting the Fenpo advertisement failed");
+            _logger.LogInformation(exception, "Restarting the Fenpo advertisement failed");
+
+            // The service itself is gone. A phone still on the channel shows that it is not.
+            if (_connections.IsEmpty)
+            {
+                ServiceLost?.Invoke(this, EventArgs.Empty);
+            }
         }
     }
 
-    private async void OnWriteRequested(GattLocalCharacteristic sender, GattWriteRequestedEventArgs args)
+    // The chunks of a message come right after each other, each with its own call for its bytes: they are put together in
+    // the order they came, or the first message of a connection is lost.
+    private void OnWriteRequested(GattLocalCharacteristic sender, GattWriteRequestedEventArgs args)
     {
-        using var deferral = args.GetDeferral();
+        var deferral = args.GetDeferral();
+        _ = _writes.Run(() => ReadWriteAsync(args, deferral));
+    }
+
+    private async Task ReadWriteAsync(GattWriteRequestedEventArgs args, Windows.Foundation.Deferral writing)
+    {
+        using var deferral = writing;
 
         try
         {
             var request = await args.GetRequestAsync();
 
-            if (request is null)
+            // A write that was still under way when the service was taken down must not open a connection again.
+            if (request is null || _provider is null)
             {
                 return;
             }
@@ -250,6 +385,12 @@ public sealed class FenpoGattServer(
         catch (Exception exception) when (exception is System.Runtime.InteropServices.COMException or ObjectDisposedException)
         {
             _logger.LogDebug(exception, "Fenpo rx write abandoned");
+        }
+        catch (Exception exception)
+        {
+            // An exception leaving an event handler would end Fenpo. The phone opens a new connection and says Hello.
+            _logger.LogError(exception, "A message on the Fenpo BLE channel failed; closing the connection");
+            Close(args.Session.DeviceId.Id);
         }
     }
 
@@ -284,7 +425,18 @@ public sealed class FenpoGattServer(
         }
     }
 
-    private Connection ConnectionFor(GattSession gattSession) => _connections.GetOrAdd(gattSession.DeviceId.Id, id =>
+    // One connection per phone, also when a write and the subscription come at the same moment.
+    private Connection ConnectionFor(GattSession gattSession)
+    {
+        var id = gattSession.DeviceId.Id;
+
+        lock (_openLock)
+        {
+            return _connections.TryGetValue(id, out var open) ? open : _connections[id] = Open(gattSession, id);
+        }
+    }
+
+    private Connection Open(GattSession gattSession, string id)
     {
         // Chunks fit the largest notification: ATT MTU minus the ATT and chunk headers.
         var payload = BleChunks.PayloadLength(Math.Max(23, (int)gattSession.MaxPduSize));
@@ -299,6 +451,10 @@ public sealed class FenpoGattServer(
             if (hello.Platform == DevicePlatform.Android)
             {
                 AndroidPhoneSeen?.Invoke(this, id);
+            }
+            else if (hello.Platform == DevicePlatform.Ios)
+            {
+                IphoneSeen?.Invoke(this, id);
             }
 
             if (session.Device is { } device)
@@ -315,14 +471,15 @@ public sealed class FenpoGattServer(
         };
         gattSession.SessionStatusChanged += (sender, e) =>
         {
-            if (e.Status == GattSessionStatus.Closed)
+            // The phone may be back on a new connection already, after the service was made again.
+            if (e.Status == GattSessionStatus.Closed && _connections.TryGetValue(id, out var current) && ReferenceEquals(current, connection))
             {
                 Close(id);
             }
         };
         _ = Task.Run(() => SendLoopAsync(connection));
         return connection;
-    });
+    }
 
     // Notifications go out one at a time and in order, to the phone they belong to.
     private async Task SendLoopAsync(Connection connection)
@@ -352,14 +509,13 @@ public sealed class FenpoGattServer(
         }
     }
 
-    private PcStatus CurrentPcStatus() => new()
-    {
-        // What the PC gets over Bluetooth is the iPhone's (ANCS, MAP); Fenpo on the iPhone is who asks.
-        NotificationsSubscribed = _status.StatusOf(PhoneKind.Iphone).NotificationsAvailable,
-        MessagesAvailable = _status.StatusOf(PhoneKind.Iphone).MessagesAvailable,
-    };
+    private PcStatus CurrentPcStatus() => PcStatusMessage.Create(_status, _wake);
 
-    private void OnPhoneStatusChanged(object? sender, PhoneStatus phoneStatus)
+    private void OnWakeTargetsChanged(object? sender, EventArgs e) => SendPcStatusIfChanged();
+
+    private void OnPhoneStatusChanged(object? sender, PhoneStatus phoneStatus) => SendPcStatusIfChanged();
+
+    private void SendPcStatusIfChanged()
     {
         var current = CurrentPcStatus();
 

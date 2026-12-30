@@ -34,6 +34,9 @@ data object TouchpadKey : NavKey
 @Serializable
 data object PresenterKey : NavKey
 
+/** Whether the PC takes input, and why not. */
+enum class RemoteAvailability { AVAILABLE, NOT_CONNECTED, UNSUPPORTED }
+
 /** Shared by the touchpad and the presentation remote: sends `PcInput` to the PC. */
 @HiltViewModel
 class RemoteViewModel
@@ -46,15 +49,21 @@ class RemoteViewModel
                 messenger.send(Envelope.Body.PcInput(input), Capability.CAPABILITY_PC_INPUT)
             }
 
-        /** Whether the connected PC takes input. */
-        val available: StateFlow<Boolean> =
+        val availability: StateFlow<RemoteAvailability> =
             messenger.capabilities
-                .map { Capability.CAPABILITY_PC_INPUT in it }
+                .map(::availability)
                 .stateIn(
                     viewModelScope,
                     SharingStarted.WhileSubscribed(5_000),
-                    messenger.capabilities.value.contains(Capability.CAPABILITY_PC_INPUT),
+                    availability(messenger.capabilities.value),
                 )
+
+        private fun availability(capabilities: Set<Capability>) =
+            when {
+                Capability.CAPABILITY_PC_INPUT in capabilities -> RemoteAvailability.AVAILABLE
+                messenger.connected -> RemoteAvailability.UNSUPPORTED
+                else -> RemoteAvailability.NOT_CONNECTED
+            }
 
         fun move(
             dx: Float,

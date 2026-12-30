@@ -1,8 +1,11 @@
 package com.fenpo.android.core.designsystem.component
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,17 +17,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,16 +40,36 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fenpo.android.core.designsystem.theme.FenpoTheme
 
-/** Rounded card used for grouped content (24 dp corners, card colour). */
+/**
+ * Rounded card used for grouped content (24 dp corners, card colour, a hairline around it).
+ *
+ * @param onClick Makes the whole card a button that gives way a little under the finger.
+ */
 @Composable
 fun FenpoCard(
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val shape = RoundedCornerShape(24.dp)
+    val interactions = remember { MutableInteractionSource() }
+    val scale by pressScale(interactions)
     Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(24.dp),
+        modifier =
+            if (onClick == null) {
+                modifier
+            } else {
+                modifier
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                    }.clip(shape)
+                    .clickable(interactionSource = interactions, indication = ripple(), onClick = onClick)
+            },
+        shape = shape,
         color = FenpoTheme.extendedColors.card,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, FenpoTheme.extendedColors.cardBorder),
     ) {
         Column(content = content)
     }
@@ -69,6 +97,7 @@ fun SectionLabel(
 fun FenpoListRow(
     title: String,
     modifier: Modifier = Modifier,
+    titleLines: Int = 2,
     supporting: String? = null,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
@@ -78,7 +107,7 @@ fun FenpoListRow(
             modifier
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = if (supporting == null) 56.dp else 72.dp)
-                .padding(start = 16.dp, end = 24.dp, top = 10.dp, bottom = 10.dp),
+                .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -87,7 +116,7 @@ fun FenpoListRow(
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
-                maxLines = 1,
+                maxLines = titleLines,
                 overflow = TextOverflow.Ellipsis,
             )
             if (supporting != null) {
@@ -102,20 +131,6 @@ fun FenpoListRow(
     }
 }
 
-/** A 24 dp line icon in the on-surface-variant colour, used as leading content of a row. */
-@Composable
-fun LeadingIcon(
-    @DrawableRes icon: Int,
-    modifier: Modifier = Modifier,
-) {
-    Icon(
-        painter = painterResource(icon),
-        contentDescription = null,
-        modifier = modifier.size(24.dp),
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
-
 /** Divider between rows inside a card. */
 @Composable
 fun RowDivider(modifier: Modifier = Modifier) {
@@ -123,26 +138,6 @@ fun RowDivider(modifier: Modifier = Modifier) {
         modifier = modifier.padding(horizontal = 16.dp),
         color = MaterialTheme.colorScheme.outlineVariant,
     )
-}
-
-/** A small square icon on a coloured background (quick action tiles). */
-@Composable
-fun IconTile(
-    @DrawableRes icon: Int,
-    containerColor: Color,
-    contentColor: Color,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier =
-            modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(containerColor),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(20.dp), tint = contentColor)
-    }
 }
 
 /** File type badge ("PDF", "JPG") shown in transfer lists. */
@@ -177,15 +172,23 @@ fun LinkChip(
     modifier: Modifier = Modifier,
 ) {
     val colors = FenpoTheme.extendedColors
+    val container by animateColorAsState(
+        if (active) colors.successContainer else colors.successContainer.copy(alpha = 0f),
+        label = "chip",
+    )
+    val content by animateColorAsState(
+        if (active) colors.onSuccessContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        label = "chip text",
+    )
     Surface(
         modifier = modifier.height(32.dp),
-        shape = RoundedCornerShape(8.dp),
-        color = if (active) colors.successContainer else Color.Transparent,
-        contentColor = if (active) colors.onSuccessContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        shape = CircleShape,
+        color = container,
+        contentColor = content,
         border = if (active) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
-            modifier = Modifier.padding(start = 8.dp, end = 12.dp),
+            modifier = Modifier.padding(start = 10.dp, end = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {

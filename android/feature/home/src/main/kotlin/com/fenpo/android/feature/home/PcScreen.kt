@@ -2,41 +2,58 @@ package com.fenpo.android.feature.home
 
 import android.widget.Toast
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fenpo.android.core.connection.VersionGap
 import com.fenpo.android.core.connection.clipboard.ClipboardSendActivity
+import com.fenpo.android.core.connection.openitem.PcPage
+import com.fenpo.android.core.connection.pcload.PcLoadState
+import com.fenpo.android.core.designsystem.component.BottomBarSpacer
 import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.FenpoListRow
 import com.fenpo.android.core.designsystem.component.FenpoRootTopBar
-import com.fenpo.android.core.designsystem.component.LeadingIcon
+import com.fenpo.android.core.designsystem.component.IconTile
+import com.fenpo.android.core.designsystem.component.NoteBox
+import com.fenpo.android.core.designsystem.component.PcChoice
 import com.fenpo.android.core.designsystem.component.RowDivider
 import com.fenpo.android.core.designsystem.component.SectionLabel
+import com.fenpo.android.core.designsystem.component.animateSize
+import com.fenpo.android.core.designsystem.component.appear
+import com.fenpo.android.core.designsystem.component.rememberPcChange
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
+import com.fenpo.android.core.media.PcSoundState
 import com.fenpo.protocol.v1.MediaAction
 import com.fenpo.protocol.v1.MediaState
 import kotlinx.coroutines.launch
@@ -48,12 +65,26 @@ fun PcRoute(
     onPair: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenTouchpad: () -> Unit = {},
+    onOpenPcScreen: () -> Unit = {},
+    onOpenSecondScreen: () -> Unit = {},
     onOpenPresenter: () -> Unit = {},
+    onOpenPad: () -> Unit = {},
+    onOpenPermissions: () -> Unit = {},
+    onOpenCommands: () -> Unit = {},
+    onOpenNotes: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
     pcViewModel: PcViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val tab by pcViewModel.state.collectAsStateWithLifecycle()
+    // Only while this tab is on the screen; the PC measures as long as it is collected.
+    val load by pcViewModel.load.collectAsStateWithLifecycle()
+    val page by pcViewModel.page.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(pcViewModel) {
+        pcViewModel.look(true)
+        onPauseOrDispose { pcViewModel.look(false) }
+    }
+    val micLevel = pcViewModel.micLevel.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -73,15 +104,39 @@ fun PcRoute(
     }
     PcScreen(
         pc = state.pc,
+        ready = state.ready,
+        pcs = state.pcs,
+        onUsePc = rememberPcChange(state.transferring, viewModel::usePc),
         tab = tab,
+        load = load,
+        page = page,
+        onOpenPage = {
+            if (!context.openPage(it)) Toast.makeText(context, R.string.pc_page_no_browser, Toast.LENGTH_SHORT).show()
+        },
         onPair = onPair,
         onRing = { run(R.string.pc_ringing) { pcViewModel.ring() } },
         onLock = { run(ConnectionR.string.lock_pc_sent) { pcViewModel.lock() } },
         onSendClipboard = { context.startActivity(ClipboardSendActivity.intent(context)) },
         onMedia = { action -> run(0) { pcViewModel.media(action) } },
         onVolume = { up -> run(0) { pcViewModel.volume(up) } },
+        onSound = pcViewModel::setSound,
+        micLevel = { micLevel.value },
+        micActions = pcViewModel.micActions,
         onOpenTouchpad = onOpenTouchpad,
+        onOpenPcScreen = onOpenPcScreen,
+        onOpenSecondScreen = onOpenSecondScreen,
         onOpenPresenter = onOpenPresenter,
+        onOpenPad = onOpenPad,
+        onOpenPermissions = onOpenPermissions,
+        onConnect = viewModel::connectNow,
+        onWake = {
+            scope.launch {
+                Toast.makeText(context, wakeMessage(viewModel.wake()), Toast.LENGTH_LONG).show()
+            }
+        },
+        onOpenCommands = onOpenCommands,
+        onOpenNotes = onOpenNotes,
+        onDisconnect = viewModel::disconnect,
         modifier = modifier,
     )
 }
@@ -95,32 +150,128 @@ fun PcScreen(
     pc: PcCardState?,
     onPair: () -> Unit,
     modifier: Modifier = Modifier,
+    ready: Boolean = true,
+    pcs: List<PcChoice> = emptyList(),
+    onUsePc: (PcChoice) -> Unit = {},
     tab: PcTabState = PcTabState(),
+    load: PcLoadState? = null,
+    page: PcPage? = null,
+    onOpenPage: (PcPage) -> Unit = {},
     onRing: () -> Unit = {},
     onLock: () -> Unit = {},
     onSendClipboard: () -> Unit = {},
     onMedia: (MediaAction) -> Unit = {},
     onVolume: (Boolean) -> Unit = {},
+    onSound: (Boolean) -> Unit = {},
+    micLevel: () -> Float = { 0f },
+    micActions: PhoneMicActions = PhoneMicActions(),
     onOpenTouchpad: () -> Unit = {},
+    onOpenPcScreen: () -> Unit = {},
+    onOpenSecondScreen: () -> Unit = {},
     onOpenPresenter: () -> Unit = {},
+    onOpenPad: () -> Unit = {},
+    onOpenPermissions: () -> Unit = {},
+    onConnect: () -> Unit = {},
+    onWake: () -> Unit = {},
+    onOpenCommands: () -> Unit = {},
+    onOpenNotes: () -> Unit = {},
+    onDisconnect: () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         FenpoRootTopBar(title = stringResource(R.string.pc_title))
-        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-            if (pc != null) PcCard(pc) else NotPairedCard(onPair = onPair)
+        if (!ready) return@Column
+        Column(modifier = Modifier.appear(0).padding(horizontal = 16.dp).animateSize()) {
+            if (pc != null) {
+                PcCard(
+                    pc,
+                    onPair = onPair,
+                    onOpenPermissions = onOpenPermissions,
+                    onConnect = onConnect,
+                    onWake = onWake,
+                    pcs = pcs,
+                    onUsePc = onUsePc,
+                )
+            } else {
+                NotPairedCard(onPair = onPair)
+            }
         }
         if (pc == null) return@Column
-        tab.media?.let { media ->
-            SectionLabel(stringResource(R.string.pc_now_playing))
-            NowPlaying(media, onMedia, onVolume, Modifier.padding(horizontal = 16.dp))
+        val gap =
+            when (pc.versionGap) {
+                VersionGap.NONE -> null
+                VersionGap.PC_OLDER -> R.string.pc_older
+                VersionGap.PHONE_OLDER -> R.string.phone_older
+            }
+        if (gap != null) {
+            NoteBox(
+                text = stringResource(gap),
+                icon = FenpoIcons.Info,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                emphasized = false,
+            )
         }
-        SectionLabel(stringResource(R.string.pc_actions))
-        FenpoCard(modifier = Modifier.padding(horizontal = 16.dp)) {
+        var lastPage by remember { mutableStateOf(page) }
+        LaunchedEffect(page) { page?.let { lastPage = it } }
+        AnimatedVisibility(visible = page != null) {
+            (page ?: lastPage)?.let {
+                Column(Modifier.appear(1)) {
+                    SectionLabel(stringResource(R.string.pc_page))
+                    PcPageCard(it, onOpen = { onOpenPage(it) }, Modifier.padding(horizontal = 16.dp))
+                }
+            }
+        }
+        // Kept while the card folds away after the PC has stopped playing.
+        var lastMedia by remember { mutableStateOf(tab.media) }
+        LaunchedEffect(tab.media) { tab.media?.let { lastMedia = it } }
+        AnimatedVisibility(visible = tab.media != null) {
+            (tab.media ?: lastMedia)?.let { media ->
+                Column(Modifier.appear(1)) {
+                    SectionLabel(stringResource(R.string.pc_now_playing))
+                    NowPlaying(media, onMedia, onVolume, Modifier.padding(horizontal = 16.dp))
+                }
+            }
+        }
+        var lastSound by remember { mutableStateOf(tab.sound) }
+        LaunchedEffect(tab.sound) { tab.sound?.let { lastSound = it } }
+        var lastMic by remember { mutableStateOf(tab.mic) }
+        LaunchedEffect(tab.mic) { tab.mic?.let { lastMic = it } }
+        AnimatedVisibility(visible = tab.sound != null || tab.screen || tab.mic != null) {
+            Column(Modifier.appear(1)) {
+                SectionLabel(stringResource(R.string.pc_here))
+                FenpoCard(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    if (tab.screen) {
+                        ActionRow(
+                            FenpoIcons.Pc,
+                            R.string.pc_screen,
+                            R.string.pc_screen_summary,
+                            onClick = onOpenPcScreen,
+                        )
+                    }
+                    if (tab.extra) {
+                        RowDivider()
+                        ActionRow(
+                            FenpoIcons.Screens,
+                            R.string.pc_second_screen,
+                            R.string.pc_second_screen_summary,
+                            onClick = onOpenSecondScreen,
+                        )
+                    }
+                    val sound = tab.sound ?: lastSound
+                    if (tab.screen && sound != null) RowDivider()
+                    sound?.let { SoundRow(it, onSound) }
+                    (tab.mic ?: lastMic)?.let { mic ->
+                        if (tab.screen || sound != null) RowDivider()
+                        PhoneMicRow(mic, tab.rawMic, micLevel, micActions)
+                    }
+                }
+            }
+        }
+        SectionLabel(stringResource(R.string.pc_actions), modifier = Modifier.appear(2))
+        FenpoCard(modifier = Modifier.appear(2).padding(horizontal = 16.dp)) {
             ActionRow(
                 FenpoIcons.Bell,
                 R.string.pc_ring,
                 R.string.pc_ring_summary,
-                enabled = tab.canRing,
                 onClick = onRing,
             )
             RowDivider()
@@ -128,7 +279,6 @@ fun PcScreen(
                 FenpoIcons.Lock,
                 R.string.pc_lock,
                 R.string.pc_lock_summary,
-                enabled = tab.canLock,
                 onClick = onLock,
             )
             RowDivider()
@@ -142,9 +292,67 @@ fun PcScreen(
             ActionRow(FenpoIcons.Pc, R.string.pc_touchpad, R.string.pc_touchpad_summary, onClick = onOpenTouchpad)
             RowDivider()
             ActionRow(FenpoIcons.Next, R.string.pc_presenter, R.string.pc_presenter_summary, onClick = onOpenPresenter)
+            if (tab.pad) {
+                RowDivider()
+                ActionRow(FenpoIcons.Game, R.string.pc_pad, R.string.pc_pad_summary, onClick = onOpenPad)
+            }
+            RowDivider()
+            ActionRow(FenpoIcons.Play, R.string.commands_title, R.string.commands_summary, onClick = onOpenCommands)
+            if (tab.notes) {
+                RowDivider()
+                ActionRow(FenpoIcons.Note, R.string.pc_notes, R.string.pc_notes_summary, onClick = onOpenNotes)
+            }
+            if (pc.connected) {
+                RowDivider()
+                ActionRow(
+                    FenpoIcons.Pause,
+                    R.string.pc_disconnect,
+                    R.string.pc_disconnect_summary,
+                    onClick = onDisconnect,
+                )
+            }
         }
-        Spacer(Modifier.height(16.dp))
+        var lastLoad by remember { mutableStateOf(load) }
+        LaunchedEffect(load) { load?.let { lastLoad = it } }
+        AnimatedVisibility(visible = load != null) {
+            (load ?: lastLoad)?.let {
+                Column {
+                    SectionLabel(stringResource(R.string.pc_load_title))
+                    PcLoadCard(it, Modifier.padding(horizontal = 16.dp))
+                    Text(
+                        text = uptimeText(it.uptimeMinutes),
+                        modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 10.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        BottomBarSpacer()
     }
+}
+
+/** The PC's sound on this phone, on and off. */
+@Composable
+private fun SoundRow(
+    sound: PcSoundState,
+    onSound: (Boolean) -> Unit,
+) {
+    val on = sound == PcSoundState.STARTING || sound == PcSoundState.PLAYING
+    val summary =
+        when (sound) {
+            PcSoundState.OFF -> R.string.pc_sound_off
+            PcSoundState.STARTING -> R.string.pc_sound_starting
+            PcSoundState.PLAYING -> R.string.pc_sound_on
+            PcSoundState.FAILED -> R.string.pc_sound_failed
+        }
+    FenpoListRow(
+        title = stringResource(R.string.pc_sound),
+        supporting = stringResource(summary),
+        leading = { IconTile(FenpoIcons.Speaker) },
+        trailing = { Switch(checked = on, onCheckedChange = null) },
+        modifier = Modifier.toggleable(value = on, role = Role.Switch, onValueChange = onSound),
+    )
 }
 
 @Composable
@@ -219,13 +427,12 @@ private fun ActionRow(
     @DrawableRes icon: Int,
     title: Int,
     summary: Int,
-    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     FenpoListRow(
         title = stringResource(title),
         supporting = stringResource(summary),
-        leading = { LeadingIcon(icon) },
-        modifier = Modifier.clickable(enabled = enabled, onClick = onClick),
+        leading = { IconTile(icon) },
+        modifier = Modifier.clickable(onClick = onClick),
     )
 }

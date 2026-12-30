@@ -11,6 +11,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,7 +27,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -42,10 +45,13 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fenpo.android.core.connection.notifications.FenpoNotificationListener
 import com.fenpo.android.core.data.permissions.AppPermission
+import com.fenpo.android.core.data.permissions.AutoStart
+import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.FenpoListRow
 import com.fenpo.android.core.designsystem.component.FenpoSubTopBar
-import com.fenpo.android.core.designsystem.component.LeadingIcon
+import com.fenpo.android.core.designsystem.component.IconTile
 import com.fenpo.android.core.designsystem.component.NoteBox
+import com.fenpo.android.core.designsystem.component.RowDivider
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import com.fenpo.android.core.designsystem.theme.FenpoTheme
 
@@ -77,6 +83,12 @@ fun PermissionsRoute(
     PermissionsScreen(
         items = items,
         onBack = onBack,
+        onSkip = {
+            viewModel.skipMissing()
+            onBack()
+        },
+        autoStartBrand = AutoStart.brand,
+        onOpenAutoStart = { AutoStart.open(context) },
         onFix = { permission ->
             when (permission) {
                 AppPermission.NOTIFICATION_ACCESS -> {
@@ -106,6 +118,10 @@ fun PermissionsRoute(
 /**
  * Permissions (design: "İzinler"): every permission Fenpo needs on one screen, with the button
  * that fixes a missing one next to it.
+ *
+ * @param onSkip Leaves with some still missing.
+ * @param autoStartBrand The manufacturer whose own auto-start switch Fenpo needs too, or `null`. No
+ *   app can read that switch, so its row has no state and does not count.
  */
 @Composable
 fun PermissionsScreen(
@@ -113,8 +129,11 @@ fun PermissionsScreen(
     onBack: () -> Unit,
     onFix: (AppPermission) -> Unit,
     modifier: Modifier = Modifier,
+    onSkip: () -> Unit = {},
+    autoStartBrand: String? = null,
+    onOpenAutoStart: () -> Unit = {},
 ) {
-    val granted = items.count { it.granted }
+    val granted = items.count { it.granted && !it.stopped }
     val missing = items.size - granted
     Column(
         modifier =
@@ -144,29 +163,47 @@ fun PermissionsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            val ready by animateFloatAsState(
+                targetValue = if (items.isEmpty()) 0f else granted / items.size.toFloat(),
+                animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+                label = "ready",
+            )
             LinearProgressIndicator(
-                progress = { if (items.isEmpty()) 0f else granted / items.size.toFloat() },
+                progress = { ready },
                 modifier = Modifier.fillMaxWidth(),
                 drawStopIndicator = {},
             )
         }
-        items.forEach { item ->
-            val text = item.permission.text()
-            FenpoListRow(
-                title = stringResource(text.title),
-                supporting = stringResource(text.summary),
-                leading = { LeadingIcon(text.icon) },
-                trailing = {
-                    if (item.granted) {
-                        Granted()
-                    } else {
-                        // At least 32 dp as in the design, taller for fonts with deeper descenders (Samsung).
-                        Button(onClick = { onFix(item.permission) }, modifier = Modifier.heightIn(min = 32.dp)) {
-                            Text(stringResource(text.action), style = MaterialTheme.typography.labelLarge)
+        FenpoCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            items.forEachIndexed { index, item ->
+                if (index > 0) RowDivider()
+                val text = item.permission.text()
+                FenpoListRow(
+                    title = stringResource(text.title),
+                    supporting =
+                        stringResource(
+                            if (item.stopped) R.string.permission_notification_access_stopped else text.summary,
+                        ),
+                    leading = { IconTile(text.icon) },
+                    trailing = {
+                        if (item.granted && !item.stopped) {
+                            Granted()
+                        } else {
+                            val action = if (item.stopped) R.string.permission_restart else text.action
+                            FixButton(action) { onFix(item.permission) }
                         }
-                    }
-                },
-            )
+                    },
+                )
+            }
+            if (autoStartBrand != null) {
+                RowDivider()
+                FenpoListRow(
+                    title = stringResource(R.string.permission_auto_start),
+                    supporting = stringResource(R.string.permission_auto_start_summary, autoStartBrand),
+                    leading = { IconTile(FenpoIcons.Play) },
+                    trailing = { FixButton(R.string.permission_open, onOpenAutoStart) },
+                )
+            }
         }
         if (items.any { it.permission == AppPermission.NOTIFICATION_ACCESS && !it.granted }) {
             NoteBox(
@@ -175,6 +212,22 @@ fun PermissionsScreen(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
             )
         }
+        if (missing > 0) {
+            TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                Text(stringResource(R.string.pairing_skip))
+            }
+        }
+    }
+}
+
+/** At least 32 dp as in the design, taller for fonts with deeper descenders (Samsung). */
+@Composable
+private fun FixButton(
+    @StringRes label: Int,
+    onClick: () -> Unit,
+) {
+    Button(onClick = onClick, modifier = Modifier.heightIn(min = 32.dp)) {
+        Text(stringResource(label), style = MaterialTheme.typography.labelLarge)
     }
 }
 

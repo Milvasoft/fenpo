@@ -32,6 +32,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation3.runtime.NavKey
 import com.fenpo.android.core.data.hotspot.HotspotDetails
 import com.fenpo.android.core.data.hotspot.HotspotRepository
+import com.fenpo.android.core.designsystem.component.FenpoCard
 import com.fenpo.android.core.designsystem.component.FenpoSubTopBar
 import com.fenpo.android.core.designsystem.component.NoteBox
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
@@ -126,35 +127,42 @@ fun HotspotScreen(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            OutlinedTextField(
-                value = ssid,
-                onValueChange = { ssid = it },
-                label = { Text(stringResource(R.string.hotspot_name)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                value = passphrase,
-                onValueChange = { passphrase = it },
-                label = { Text(stringResource(R.string.hotspot_password)) },
-                supportingText = { Text(stringResource(R.string.hotspot_password_hint)) },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { onSave(ssid, passphrase) }, enabled = valid) {
-                    Text(stringResource(R.string.hotspot_save))
-                }
-                if (state?.details != null) {
-                    OutlinedButton(
-                        onClick = {
-                            ssid = ""
-                            passphrase = ""
-                            onClear()
-                        },
-                    ) { Text(stringResource(R.string.hotspot_remove)) }
+            FenpoCard {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    OutlinedTextField(
+                        value = ssid,
+                        onValueChange = { ssid = it },
+                        label = { Text(stringResource(R.string.hotspot_name)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = passphrase,
+                        onValueChange = { passphrase = it },
+                        label = { Text(stringResource(R.string.hotspot_password)) },
+                        supportingText = { Text(stringResource(R.string.hotspot_password_hint)) },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { onSave(ssid, passphrase) }, enabled = valid) {
+                            Text(stringResource(R.string.hotspot_save))
+                        }
+                        if (state?.details != null) {
+                            OutlinedButton(
+                                onClick = {
+                                    ssid = ""
+                                    passphrase = ""
+                                    onClear()
+                                },
+                            ) { Text(stringResource(R.string.hotspot_remove)) }
+                        }
+                    }
                 }
             }
             NoteBox(

@@ -1,0 +1,137 @@
+package com.fenpo.android.feature.remote.pcscreen
+
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.graphics.SurfaceTexture
+import android.os.Bundle
+import android.view.Surface
+import android.view.TextureView
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fenpo.android.core.designsystem.theme.FenpoTheme
+import com.fenpo.protocol.v1.PcButton
+import com.fenpo.protocol.v1.PcClickKind
+import dagger.hilt.android.AndroidEntryPoint
+
+/**
+ * The PC's screen over the whole phone, sideways; the PC sends it only while this is in front. As a second
+ * screen of the PC it lies as the phone is held.
+ */
+@AndroidEntryPoint
+class PcScreenActivity : ComponentActivity() {
+    private val viewModel: PcScreenViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge(SystemBarStyle.dark(TRANSPARENT), SystemBarStyle.dark(TRANSPARENT))
+        super.onCreate(savedInstanceState)
+        // Before the first picture is asked for; later the choice on the screen counts.
+        if (savedInstanceState == null) viewModel.choose(intent.getBooleanExtra(EXTRA_SECOND, false))
+        turnFor(viewModel.state.value.extra)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.systemBars())
+        }
+        setContent {
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            val haptics = LocalHapticFeedback.current
+            LaunchedEffect(state.extra) { turnFor(state.extra) }
+            FenpoTheme(darkTheme = true) {
+                PcScreenView(
+                    state = state,
+                    actions =
+                        PcScreenActions(
+                            point = viewModel::point,
+                            click = { viewModel.click() },
+                            rightClick = { viewModel.click(PcButton.PC_BUTTON_RIGHT) },
+                            press = { viewModel.click(kind = PcClickKind.PC_CLICK_KIND_PRESS) },
+                            release = { viewModel.click(kind = PcClickKind.PC_CLICK_KIND_RELEASE) },
+                            held = { haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
+                            scroll = viewModel::scroll,
+                            text = viewModel::text,
+                            key = viewModel::key,
+                        ),
+                    onClose = ::finish,
+                    onMonitor = { viewModel.show(it, extra = false) },
+                    onRetry = { viewModel.show() },
+                    onExtra = { viewModel.show(extra = it) },
+                    onArea = viewModel::onArea,
+                ) { modifier ->
+                    AndroidView(
+                        factory = { context -> TextureView(context).apply { surfaceTextureListener = textures } },
+                        modifier = modifier,
+                    )
+                }
+            }
+        }
+    }
+
+    private fun turnFor(extra: Boolean) {
+        requestedOrientation =
+            if (extra) ActivityInfo.SCREEN_ORIENTATION_FULL_USER else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+    }
+
+    override fun onStart() {
+        super.onStart()
+        viewModel.show()
+    }
+
+    override fun onStop() {
+        viewModel.hide()
+        super.onStop()
+    }
+
+    private val textures =
+        object : TextureView.SurfaceTextureListener {
+            private var surface: Surface? = null
+
+            override fun onSurfaceTextureAvailable(
+                texture: SurfaceTexture,
+                width: Int,
+                height: Int,
+            ) {
+                surface = Surface(texture).also(viewModel::drawOn)
+            }
+
+            override fun onSurfaceTextureDestroyed(texture: SurfaceTexture): Boolean {
+                viewModel.drawOn(null)
+                surface?.release()
+                surface = null
+                return true
+            }
+
+            override fun onSurfaceTextureSizeChanged(
+                texture: SurfaceTexture,
+                width: Int,
+                height: Int,
+            ) = Unit
+
+            override fun onSurfaceTextureUpdated(texture: SurfaceTexture) = Unit
+        }
+
+    companion object {
+        private const val TRANSPARENT = 0
+
+        private const val EXTRA_SECOND = "second"
+
+        /** @param second As a screen of its own beside the PC's. */
+        fun intent(
+            context: Context,
+            second: Boolean = false,
+        ): Intent = Intent(context, PcScreenActivity::class.java).putExtra(EXTRA_SECOND, second)
+    }
+}

@@ -8,9 +8,121 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 
 | # | Yer | Adım | Beklenen | Durum |
 |---|---|---|---|---|
-| W1 | Ayarlar › Cihaz › Telefon ekle | **QR koduyla bağla**, telefonda Fenpo › Kodu okut | Telefon bağlanır, Telefonum'da "Bağlı" | — |
-| W2 | Ayarlar › Cihaz | iPhone satırında **Eşleşmeyi kaldır** › Kaldır | Fenpo iPhone'u unutur, Windows Bluetooth listesinden de kalkar; Telefonum "Eşleşmedi" | — |
-| W3 | Telefonum, Bildirimler | iPhone'da Ayarlar › Bluetooth › PC (i) › Sistem Bildirimlerini Paylaş kapalı | Üstte "iPhone bu bilgisayarla bildirim paylaşmıyor" uyarısı; anahtar açılınca 15 sn içinde kaybolur, bildirimler gelir | — |
+| W1 | Ayarlar › Cihaz › Telefon ekle | **QR koduyla bağla**, telefonda Fenpo › Kodu okut | Telefon bağlanır, Genel bakış'ta "Bağlı" | — |
+| W2 | Ayarlar › Cihaz | iPhone satırında **Eşleşmeyi kaldır** › Kaldır | Fenpo iPhone'u unutur, Windows Bluetooth listesinden de kalkar; Genel bakış "Eşleşmedi" | — |
+| W3 | Genel bakış, Bildirimler | iPhone'da Ayarlar › Bluetooth › PC (i) › Sistem Bildirimlerini Paylaş kapalı | Üstte "iPhone bu bilgisayarla bildirim paylaşmıyor" uyarısı; anahtar açılınca 15 sn içinde kaybolur, bildirimler gelir | — |
+| W4 | Genel bakış | Telefonda Fenpo açık ve Wi‑Fi üzerinden bağlıyken telefonun Bluetooth'unu, sonra Wi‑Fi'ını kapat | En geç 45 sn içinde "Bağlı değil" | — |
+| W5 | Pano | Telefonun Wi‑Fi'ını 10 sn kapatıp aç; PC'den hemen ve 1 dakika sonra birer metin gönder | İkisi de telefona ulaşır | — |
+| W6 | iPhone'da Fenpo önde | Paylaşım menüsünü açıp PC'ye dosya gönder, Fenpo'ya dön; PC'den telefonu çaldır | Fenpo'nun bağlantısı kopmaz, telefon çalar | — |
+| W7 | Dosyalar | Telefona ve telefondan birkaç GB'lık birer dosya gönder | Aktarım sürerken telefon bağlı görünür, kayıtta "stopped answering" çıkmaz | — |
+| W8 | iPhone'da Fenpo | Ana ekrana dön, 1 dakika bekle, PC'den büyük bir dosya gönder | Kayıtta oturumun kapandığı görünür; telefon Bluetooth'la çağrılıp Wi‑Fi'a gelir, dosya gider | — |
+| W9 | Telefon ekle › QR kodu, Android | Kodu okut, PC'de **Eşleştir** de; Bluetooth ve mesaj izinlerini verme | "… bağlandı" ve **Bitti** düğmesi çıkar, açık adımlar beklemede görünmez | — |
+| W10 | Telefon ekle › QR kodu, iPhone | Kodu okut, **Eşleştir** de, bildirim paylaşımına izin ver | Bütün adımlar işaretlenince ekran 3 sn sonra kapanır | — |
+| W11 | Telefon ekle › QR kodu | Bir kere **Reddet** de; bir kere 60 sn yanıt verme; bir kere yenilenmiş kodun, bir kere kullanılmış kodun fotoğrafını okut | Her seferinde ekranda ayrı neden yazar; yanıt verilmeyince soru penceresi kendiliğinden kapanır | — |
+| W12 | Telefon ekle › QR kodu | Eşleşmiş telefonda Fenpo'yu silip yeniden kur, kodu okut (telefon aynı kimliği verirse) | Eski eşleşmeyi Ayarlar › Cihaz'dan kaldırmasını söyler; kaldırınca eşleşir | — |
+| W13 | Telefon ekle, uygulamasız iPhone | Android telefon bağlıyken iPhone'u Windows'tan eşleştir, bildirimlere izin ver | Adımlar Android'e göre değil iPhone'a göre ilerler, sonunda ekran kapanır | — |
+| W14 | — | Bluetooth kapalıyken Fenpo'yu başlat, 1 dakika sonra Bluetooth'u aç | 10 sn içinde kayıtta "Fenpo BLE channel advertised"; telefondaki Fenpo Bluetooth'la bağlanır | — |
+| W15 | — | Telefon bağlıyken bilgisayarın Bluetooth'unu kapatıp aç, üç kere | Her seferinde telefon geri gelir; nRF Connect gibi bir tarayıcıda Fenpo servisi bir kere görünür | — |
+| W16 | — | Bilgisayarı 10 dakika uyut, uyandır (hem klasik uyku S3 hem modern bekleme) | Kayıtta "The PC woke up"; 1 dakika içinde iPhone bildirimleri ve telefondaki Fenpo geri gelir, servis yine bir tane | — |
+| W17 | USB Bluetooth adaptörü | Fenpo çalışırken adaptörü çıkar, tak | Kayıtta kanalın durumu "NoAdapter" ya da "Off", takınca "Running" | — |
+| W18 | Ayarlar › Cihaz | iPhone satırında **Eşleşmeyi kaldır**, iPhone'da da unut, Windows'tan yeniden eşleştir | Fenpo yeniden başlatılmadan aynı iPhone kullanılır | — |
+| W19 | — | iPhone'u yeniden başlat, kilidini 3 dakika açma, sonra aç | iPhone listeden çıkarılmaz (kayıtta "NotAnIphone" yok), kilit açılınca bildirimler gelir | — |
+| W20 | Ayarlar › Cihaz, eşleşme sihirbazı | Eşleşmeyi yalnızca iPhone'da unut, 2 dakika bekle, **Eşleşmeyi onar** ve anlatılanı yap | "Eşleşme bozuk" görünür; onarınca bildirimler yeniden gelir | — |
+| W21 | Genel bakış | iPhone'u kapsama sınırında (birkaç oda ötede) 15 dakika tut, sonra yaklaş | "Bağlantı kararsız" görünebilir, "bozuk" görünmez; yaklaşınca kendiliğinden bağlanır | — |
+| W22 | Ayarlar › Cihaz | İki iPhone eşleştir; sonra adı değiştirilmiş ve tanınmayan tek iPhone ile dene | **Telefonu seç** çıkar, seçilen telefon kullanılır ve yeniden başlatınca da öyle kalır | — |
+| W23 | — | 1.0.14'ten güncelle | iPhone daha önce yanlışlıkla dışlandıysa kendiliğinden geri gelir; Android telefon iPhone yerine geçmez | — |
+| W24 | — | Fenpo açıkken bilgisayarı başka bir Wi‑Fi ağına geçir, telefonu da | Kayıtta DNS-SD kaydı yenilenir; telefon 1 dakika içinde yeniden kod okutmadan bağlanır; `dns-sd -B _fenpo._tcp` tek kayıt gösterir | — |
+| W25 | — | Fenpo'nun portunu (`settings.json`, ControlPort) başka bir programa tuttur, Fenpo'yu başlat; sonra programı kapatıp yeniden başlat | İlkinde yakın bir portla çalışır ve telefon bağlanır, ikincisinde eski porta döner | — |
+| W26 | Temiz kurulum | Paketi kur, ağ "Özel" iken telefonu eşleştir | Windows güvenlik duvarı sorusu çıkmaz, telefon bağlanır. Güncellemeden sonra kural bir tane, kaldırınca yok | — |
+| W27 | — | Bilgisayar adı 15 harften uzunken Android ve iPhone eşleştir | Telefonda tam ad görünür, Bluetooth adımı PC'yi bulur; önceden kısa adla eşleşmiş telefon da bağlanmaya devam eder | — |
+| W28 | — | Fenpo kapalıyken `paired-apps.json`'ı yarıda kes, başlat; sonra `ble-counters.json`'ı sil, başlat | İlkinde telefonlar kaybolmaz; ikincisinde Fenpo kapanmaz, bağlantı kontrolü yeniden eşleştirmeyi söyler, eşleşince Bluetooth kanalı çalışır | — |
+| W29 | İlk açılış | Android seç, telefonla kodu okut, ekranda **Eşleştir** | Soru kodun yerinde çıkar; bağlanınca "bağlandı" ekranı ve özellik listesi | — |
+| W30 | İlk açılış | iPhone › **Hiçbir şey yüklemeden** | Her ekranda tek adım; Windows'ta eşleşince kendiliğinden bildirim adımına, izin verince sonuca geçer | — |
+| W31 | Kod ekranı | **Sonra yap**, sonra ana sayfada **Devam et** | Sihirbaz aynı ekranda açılır; bağlanınca hatırlatma kaybolur | — |
+| W32 | Kod ekranı | Telefonda Fenpo'yu silip yeniden kur, kodu okut | "… eşleşmesini kaldır ve yeniden dene"; basınca yeni kodla eşleşir | — |
+| W33 | Ayarlar › Bağlantı kontrolü | Telefonun Wi‑Fi ve Bluetooth'unu kapat | "Telefon bağlı değil", ilgili satırda son çalıştığı an | — |
+| W34 | Bağlantı kontrolü, "Ortak" ağ | **İzin ver**, yönetici onayı | Satır yeşile döner, telefon Wi‑Fi'den bağlanır; kural yalnızca yerel ağa açıktır | — |
+| W35 | Sonuç ekranı | **Dene: telefonu çaldır** | Telefon birkaç saniye çalar ve durur | — |
+| W36 | Görev çubuğu | Telefonu uzaklaştır | Simge soluklaşır, dönünce eski hâline gelir | — |
+| W37 | Bildirimler | Telefona doğrulama kodu olan bir SMS gönder | Windows bildiriminde "Kodu kopyala" düğmesi; yapıştırınca yalnızca kod gelir, Win+V listesinde ve telefonda yoktur | — |
+| W38 | Ayarlar › Bildirimler ve uyarılar | Bir uygulamayı **Yalnızca Fenpo'da**, birini **İçeriği gizle** yap; sessiz saatleri şimdiye ayarla | Kurala göre bildirim çıkmaz ya da yalnızca adı görünür; hepsi Fenpo'daki listede; arama yine çıkar | — |
+| W39 | Ayarlar › Bildirimler ve uyarılar | Telefonun pili %20'nin altına insin; telefonu 2 dakikadan uzun uzaklaştır (uyarı açık) | Her biri için bir uyarı; şarja takılıp yeniden düşmeden tekrarlanmaz | — |
+| W40 | Ayarlar › Fenpo'yu ekran paylaşımında gizle | Aç, Teams ya da OBS ile ekranı paylaş | Fenpo pencereleri karşı tarafta görünmez, kendi ekranında görünür | — |
+| W41 | Dosyalar | Telefona birkaç GB'lık dosya gönderirken telefonun Wi‑Fi'sini kapat, 1 dakika sonra aç; aynısını telefondan PC'ye yap | İki yönde de "Bağlantı koptu…" yazar, telefon dönünce kaldığı yerden sürer, dosya açılır | — |
+| W42 | Dosyalar | Telefonda Fenpo kapalıyken dosya bırak, Fenpo'yu PC'de kapatıp aç, sonra telefonda aç | Dosya "Telefon bağlanınca gidecek" diye durur ve telefon bağlanınca gider | — |
+| W43 | Pano | Telefon uzaktayken PC'de metin kopyala, 5 dakika içinde bağla | Metin telefona gelir; daha geç bağlanınca gelmez | — |
+| W44 | Telefonda fotoğraf yedeği | Aç, yeni bir fotoğraf ve video çek | Resimler\Fenpo\yıl\ay altına çekim tarihiyle gelir; ikinci kez gelmez; PC'de kapatınca telefon bekler | — |
+| W45 | Dosyalar › Son fotoğraflar | Albüm seç, yalnızca videoları göster, dosya adında ara | Liste seçime uyar; "Daha fazla göster" aynı seçimle sürer | — |
+| W46 | Ayarlar › Telefondan başlatılan komutlar | Not Defteri'ni ve uykuyu ekle, telefondan başlat; bilgisayarı kilitleyip yeniden dene | Çalışır; kilitliyken yalnızca izin verilen çalışır, telefonda nedeni yazar | — |
+| W47 | Uyandırma | Bilgisayarı uyut, telefondan uyandır (kablolu ağ, sonra Wi‑Fi) | Ağdan uyandırma açık olan bağdaştırıcıyla uyanır | — |
+| W48 | Ayarlar › Yakınlık kilidi | Bilgisayarda Bluetooth'u kapat | Ayarın altında neden çalışmayacağı yazar, açınca yazı kalkar | — |
+| W49 | Bildirimler (Android) | Telefonun bağlantısını kes, bildirimden yanıt yaz | "Yanıtın gönderilemedi" bildirimi metni saklar, **Yeniden gönder** bağlanınca çalışır | — |
+| W50 | Arama kutusu | Ctrl+K'ye bas; bir kişinin adını, bir mesajdan bir sözcüğü, bir ayarın adını yaz | Liste kutunun altında açılır; kişi sohbetini, ayar kendi satırını açar; sohbeti olmayan kişide yeni mesaj penceresi numarayla gelir | — |
+| W51 | Ana sayfa | Eski sürümün üzerine kur | "Fenpo'da yenilikler" kartı çıkar, **Tamam** deyince bir daha çıkmaz; ilk kurulumda hiç çıkmaz | — |
+| W52 | Windows bildirimi, Android | Aynı kişiden art arda üç WhatsApp mesajı al, sonra bildirimden yanıtla | Her mesaj bildirim gösterir, öncekinin yerini alır; yanıt gider ve kendi yanıtın bildirim olarak çıkmaz | — |
+| W53 | Gelen arama, Android | Telefon çalarken PC'den aç ya da reddet; bir de telefondan kapat | Düğmeler çalışır, arama kartı her durumda kapanır | — |
+| W54 | Bildirimler › Geçmiş | Aç; telefondan birkaç bildirim al (biri doğrulama kodu), hepsini temizle, Fenpo'yu yeniden başlat | Kod dışındakiler Geçmiş'te durur, arama kutusu da bulur; ayarı kapatınca liste boşalır | — |
+| W55 | Güncelleme | Eski sürümde mesaj gönder ve arama al, sonra bu sürümü üzerine kur | Gönderilen mesajlar ve son aramalar yerinde; uygulama klasöründe `sent-messages.json`, `calls.json`, `message-contacts.json` kalmaz | — |
+| W56 | PowerShell | Telefonda Fenpo açık ve bilgisayar bildirimleri açıkken `fenpo notify "Bitti" "Render tamam"` | Fenpo penceresi açılmaz, telefonda "Bitti" bildirimi çıkar; Fenpo kapalıyken komut sessizce biter | — |
+| W57 | Dosyalar | Dosya Gezgini'nde iki dosya kopyala, Dosyalar sayfasında Ctrl+V; bir de metin kopyalıyken dene | İki dosya telefona gider; metinde "Kopyalanmış dosya yok" yazar | — |
+| W58 | Aramalar | Telefonda Fenpo bağlıyken bir isim yaz, listeden seç, **Telefonla ara**; bir de son aramadaki telefon düğmesine bas | Telefonda isimli bildirim çıkar, dokununca çevirici numarayla açılır; arama kendiliğinden başlamaz | — |
+| W59 | Kamera | Önizlemeyi başlat, yakınlaştırmayı yavaşça sona kadar çek, ışığı aç, ön kameraya geç | Görüntü sıçramadan yakınlaşır, ışık yanar; ön kamerada ışık söner ve yakınlaştırma 1× olur | — |
+| W60 | Bildirimler, Android | WhatsApp'tan fotoğraf al (Wi‑Fi bağlıyken) | Fotoğraf Windows bildiriminde ve Bildirimler sayfasında görünür; "metni gizle" açık uygulamada Windows bildirimi resmi göstermez | — |
+| W61 | Tepsi paneli | Telefonda müzik çalarken ses düğmelerine bas (iPhone ve Android) | Telefonun medya sesi azalır ve artar | — |
+| W62 | Dosyalar, Android | Telefonda Ayarlar › PC'de görünen klasörler'den bir klasör ekle; PC'de aç, bir alt klasöre gir, yoldan geri dön, resimli bir klasörü kaydır | Yalnız seçilen klasör görünür; içindekiler doğru, resimlerin küçük görüntüsü gelir, binlerce dosyada sayfa takılmaz | — |
+| W63 | Dosyalar, Android | Bir dosyayı çift tıkla; birkaç dosyayı ve içinde klasör olan bir klasörü **PC'ye kopyala**; bir klasörü masaüstüne sürükle; büyük bir klasörün kopyasını ortada iptal et | Dosya açılır; klasör yapısı aynen gelir; iptalden sonra yarım dosya kalmaz | — |
+| W64 | Dosyalar, Android | Telefonda "PC değişiklik yapabilsin" kapalıyken bak; açıp yeni klasör yap, dosya bırak, ad değiştir, sil | Kapalıyken ekleme ve silme görünmez; açıkken hepsi telefonda da olur, silmeden önce sorulur | — |
+| W65 | Dosyalar | Etkin telefonu iPhone ile Android arasında değiştir | Klasör bölümü yalnız Android'de görünür | — |
+| W66 | Dosyalar › Telefonla çek | **Fotoğraf çek**, telefonda bildirime dokun, çek; sonra **Kopyala** ve Paint'e yapıştır, **Aç** | Durum satırı adım adım değişir, fotoğraf Aktarımlar'da ve gelen klasöründedir, bildirim çıkar | — |
+| W67 | Dosyalar › Telefonla çek | **Belge tara**, üç sayfa çek, gönder | Tek PDF gelir, üç sayfa düz ve okunaklıdır | — |
+| W68 | Dosyalar › Telefonla çek | Telefonda vazgeç; PC'de vazgeç; istedikten sonra Wi‑Fi'yi kapatıp aç; kamera izni kapalıyken dene | Her durumda satır ne olduğunu söyler, telefonda kamera kapanır, eski istek yeniden açılmaz | — |
+| W69 | Dosyalar › Telefonla çek | Telefon web kamerasıyken bak | Düğmeler kapalıdır, nedeni yazar | — |
+| W70 | Dosyalar › Telefonla çek | Dik çekilen fotoğrafı **Kopyala**, Paint'e ve Word'e yapıştır | İkisinde de dik durur | — |
+| W71 | Ayarlar › Menü ve özellikler | Sırayı değiştir, **Mesajlar**'ı kapat; telefona SMS gelsin; aç, bir SMS daha gelsin | Kapalıyken menüde, ana sayfada ve aramada yok, bildirim çıkmaz; açınca Fenpo'yu yeniden başlatmadan eski ve yeni mesajlar görünür | — |
+| W72 | Ayarlar › Menü ve özellikler | **Dosyalar**, **Pano**, **Aramalar** ve **Kamera**'yı sırayla kapat; her birinde telefondan dosya gönder, kopyala, telefonu çaldır, kamerayı aç. **Dosyalar**'ı bir aktarım ve bir fotoğraf yedeklemesi sürerken, **Aramalar**'ı telefon çalarken de kapat | PC hiçbirini almaz; telefon dosyada reddedildiğini söyler; süren aktarım durur, zil ve ada kapanır; açınca hepsi yeniden çalışır, yarım kalan fotoğraf sonraki bağlantıda yedeklenir | — |
+| W73 | Ayarlar › Ana sayfa kartları | Kartları sırala, birini gizle; Fenpo'yu kapatıp aç | İlk kart solda, ötekiler sağda; tek kart kalınca bütün genişliği kaplar; sıra kalıcıdır | — |
+| W74 | Donma izleyicisi | Fenpo açıkken PC'yi uykuya al ve uyandır; oturumu kilitle; bir dosya seçme penceresini ve Fenpo Kamera kurulumundaki yönetici onayını 2'şer dakika açık bırak; pencereyi başlığından tutup 1 dakika bırakma | Fenpo yeniden başlamaz, kayda donma notu düşmez | — |
+| W75 | Bütün sayfalar | Menüden sayfa sayfa gez, bir kartın üstüne gel, bir düğmeye bas; Ayarlar’da bir şey ara ve seç | Kartlar takılmadan sırayla gelir, düğme küçülüp döner, aranan satır kısa süre parlar | — |
+| W76 | Windows › Erişilebilirlik › Görsel efektler | **Animasyon efektleri**ni kapat, W75’i yinele; sonra karşıtlık temasını aç | Hiçbir şey hareket etmez; karşıtlık temasında bütün yazı ve simgeler okunur | — |
+| W77 | Menünün üstündeki telefon kartı | Telefonu bağla, Bluetooth ve Wi‑Fi’yi kapat; menüyü daralt; karta tıkla | Ad, durum ve pil doğru; dar menüde taşma yok; Genel bakış açılır | — |
+| W78 | Ayarlar › Evin dışından bağlan | PC’ye ve telefona Tailscale kur; aynı Wi‑Fi’de bir kez bağlan; telefonun Wi‑Fi’sini kapat | Bir dakika içinde yeniden bağlanır, Genel bakış “VPN üzerinden” der; dosya gider; ayar kapanınca bağlantı kesilir | — |
+| W79 | Eşleştirme ve Bluetooth | iPhone’u kodla eşleştir, ekranı açık bırak; telefonun Bluetooth’u kopup gelsin (30 Aralık’ta Fenpo burada kapandı) | Fenpo açık kalır; kayıtta “Work on the window’s thread failed” varsa altındaki yer düzeltilir | — |
+| W80 | Bluetooth kanalı | Fenpo’yu kapatıp aç, telefonda Fenpo açık | Kayıtta “channel opened” bir kez; “out of order” yok | — |
+| W81 | Genel bakış | **Bağlantıyı kes**; bir dakika bekle; **Bağlan**. Bir de tepsi panelinden | Telefon kopar ve geri bağlanmaz, bilgisayar kilitlenmez; Bağlan deyince birkaç saniyede döner | — |
+| W82 | Ayarlar › Telefonla paylaşım | Bağlı değilken gelen bildirimleri tutmayı aç; telefonun Wi‑Fi ve Bluetooth’unu kapat, PC’de iki bildirim al, telefonu geri bağla | İki bildirim telefonda görünür; aç‑kapa sırasında aynı bildirim iki kez gelmez | — |
+| W83 | Dosyalar › QR kodla paylaş | İki dosya ekle, Fenpo’su olmayan bir telefonla kodu okut; dosyaları indir, telefondan bir fotoğraf gönder | Sayfa telefonun dilinde değil PC’nin dilinde açılır; dosyalar iner, fotoğraf Gelen dosyalar’a gelir; pencere kapanınca sayfa açılmaz | — |
+| W84 | Mesajlar › Sohbetler, Android | **Sohbetleri tut**; WhatsApp’tan bir kişiden ve bir gruptan mesaj al; kişiye buradan yanıt yaz; bildirimi telefondan sil | İki sohbet görünür, grupta kimin yazdığı bellidir; yanıt WhatsApp’a gider ve iki kez görünmez; bildirim silinince yanıt kutusu kalkar | — |
+| W85 | Mesajlar › Sohbetler, iPhone | WhatsApp’tan mesaj al | Sohbet görünür, yanıt kutusu yok, nedeni yazar | — |
+| W86 | Ayarlar › Kısa tur | **Başlat**, sonuna kadar **İleri** | Balon menüdeki her bölümün yanında durur, sayfa da değişir; sonunda Genel bakış açılır | — |
+| W87 | Dosyalar › Telefondaki klasörler (Android, "PC değişiklik yapabilsin" açık) | Bir klasöre gir, **Eşitle**, boş bir PC klasörü seç | Dosyalar iki tarafta da görünür, kart "Eşit" der | — |
+| W88 | Eşitlenen klasör | PC'de bir dosya ekle, birini değiştir, birini sil; sonra telefonda aynısını yap ve **Şimdi eşitle** | PC'deki değişiklik kısa süre sonra kendiliğinden geçer; PC'de silinen Geri Dönüşüm Kutusu'nda | — |
+| W89 | Eşitlenen klasör | Aynı dosyayı iki tarafta da değiştir | İki hâli de iki tarafta durur | — |
+| W90 | Eşitlenen klasörde 20+ dosya | Hepsini bir tarafta sil | Kart sorar; "Silinenleri geri getir" hepsini geri getirir | — |
+| W91 | Eşitleme sürerken | Telefonun Wi‑Fi'sini kapat, sonra aç | Yarım dosya kalmaz, bağlanınca sürer | — |
+| W92 | Ayarlar › Cihaz, iki Android telefon | İkinciyi eşleştir; **Bu telefonu kullan** ile ilkine dön | Kullanılan telefonun adı, pili, bildirimleri gelir; öteki eşleşik kalır | — |
+| W93 | İki Android telefon | Kullanılmayandan dosya paylaş | Dosya gelir | — |
+| W94 | Dosyalar › raptiye düğmesi | Kutuyu aç, sürükleyip yerini değiştir, Dosya Gezgini'nden üstüne dosya bırak, Fenpo'yu yeniden aç | Kutu her pencerenin üstünde, dosya telefona gider, kutu bırakıldığı yerde açılır; üstündeki çarpı kapatır | — |
+| W95 | Aramalar › Aramalar bilgisayara gelsin (GitHub paketi, Bluetooth ile eşleşik iPhone ya da Android) | Aç, telefonu başka birinden arat, adadan yanıtla | Kart "Hazır" der; ses bilgisayarın hoparlöründen gelir, bilgisayarın mikrofonu gider; adada süre, mikrofon ve bitirme | — |
+| W96 | Aramalar, arama sürerken | Mikrofonu kapat/aç, Telefona al, Bilgisayara al, Tuşlar, Bitir | Her biri hemen etki eder, tuşlar karşıda duyulur | — |
+| W97 | Aramalar › numara çevir, kart "Hazır" iken | Bir numarayı ara | Telefon sormadan arar, ses bilgisayarda | — |
+| W98 | Kontrol › Oyun kolu, sürücü yok | Telefonda oyun kolunu aç, bir oyunda dene | Düğmeler tuşlara basar, sağ çubuk fareyi oynatır; "Tuşları ayarla" ile değişen tuş sonraki açılışta geçerli | — |
+| W99 | Kontrol › Sürücüyü kur | Onayla, Windows'un sorusuna Evet de, telefonda oyun kolunu yeniden aç | Oyun Xbox kolu görür, titreşim telefona gelir; telefonun Wi‑Fi'si kapanınca hiçbir tuş basılı kalmaz | — |
+| W100 | Kontrol › Telefonu mikrofon yap, VB-Cable kurulu | Aç, telefonda izin ver, ses kaydedicide "CABLE Output" seç | Telefona konuşulan bilgisayarda duyulur; telefonda sessize alınca kart söyler | — |
+| W101 | Kontrol › Telefonu ikinci ekran yap | Kur, telefonda ikinci ekranı seç, bir pencereyi sağ kenardan oraya sürükle | Telefon kendi ekranını siyah kenar olmadan gösterir; bitirince ekran gider, pencereler öteki ekrana döner | — |
+| W102 | İkinci ekran açıkken | Fenpo'yu Görev Yöneticisi'nden sonlandır, yeniden aç; sonra **Kaldır** | Açılışta ekran kaldırılır; Kaldır'dan sonra Aygıt Yöneticisi'nde ve `C:\VirtualDisplayDriver`'da iz kalmaz | — |
+| W103 | Kontrol › iPhone'un ekranı burada görünsün | uxplay-windows'u kur, aç, iPhone'da Denetim Merkezi › Ekran Yansıtma'dan bilgisayarı seç; sonra kapat | iPhone'un ekranı ve sesi bilgisayarda; kapatınca program da kapanır, kullanıcının kendi açtığı kapanmaz | — |
+| W104 | Genel bakış | Android telefonu bağla | Telefonun modeli, Android sürümü ve dolu alanı yazar; parlaklık ve zil sürgüleri telefonu değiştirir. iPhone bağlıyken o kart görünmez | — |
+| W105 | Genel bakış › Kısayollar | Her düğmeye bir kez bas; **Düzenle** ile birini kapat, birinin yerini değiştir; Fenpo'yu yeniden aç | Açılıp kapanan düğmeler durumunu gösterir, ötekiler kendi sayfasını açar; düzen kalır | — |
+| W106 | Genel bakış › Telefona gönder | Klasörden birkaç dosyayı karta bırak; bir de telefon bağlı değilken dene | Dosyalar telefona gider, "Son aktarılanlar"da görünür; bağlı değilken bırakılamaz | — |
+| W107 | Ayarlar › Dil | Sırayla Deutsch, Español, Français, Italiano, Português, Русский seç | Fenpo o dilde açılır; menü, bildirim, tepsi paneli ve ada da aynı dilde, taşan yazı yok | — |
+| W108 | Kesintisiz geçiş | Telefon ekranı PC'deyken ve büyük bir dosya giderken telefonu başka bir Wi‑Fi'ye geçir; bir kez de modemden uzaklaşıp dön | Görüntü birkaç saniye durup sürer, dosya baştan başlamaz, "telefon ayrıldı" görünmez, mesajlar iki kez gelmez | — |
+| W109 | Açık sayfaya devam | PC'de bir YouTube videosunu oynat, telefonda "bilgisayardaki sayfa"yı iste; sonra gizli pencerede dene. Android telefonda bir sayfa aç, PC'de Genel bakış › Telefondaki sayfayı aç | Video telefonda aynı dakikadan açılır; gizli pencerede yalnız "gizli" denir; telefondaki sayfa PC'de açılır | — |
+| W110 | Kamera › 4K görüntü | Kamera parçasını güncelle, 4K'yı aç; OBS'de Fenpo Kamera'yı 3840×2160 seç, sonra 1920×1080 seç | 4K'da ayrıntı belirgin artar, sayfada "Şu an 4K geliyor" yazar; 1080p seçince telefon 1080p'ye döner. 4K vermeyen kamerada bunu söyler | — |
+| W111 | Fotoğraf fırlatma | Telefonda bir fotoğrafı üst kenardan yavaş, hızlı, sola ve sağa savur; gelen fotoğrafa tıkla, başka bir tanesini bir klasöre sürükle, birini bırak dursun; Windows'ta animasyonları kapatıp yinele | Fotoğraf savrulduğu yöne uçar, durur, netleşir; tıklayınca açılır, sürükleyince kopyalanır, dokunulmazsa 8 saniyede gider. Odak hiç değişmez. Animasyon kapalıyken yerinde belirir | — |
+| W112 | Bilgisayarlar › eşleştirme | İki bilgisayarda da Fenpo'nun bu sayfasını aç, birinden ötekini eşleştir; bir kez "Farklı" de, bir kez kabul et. Sayfayı ikincisinde kapatıp yinele | Aynı altı rakam iki ekranda da çıkar; "Farklı" deyince hiçbir şey kaydedilmez, kabul edince ikisi de "Bağlı" olur. Sayfa kapalıysa nedenini söyler | — |
+| W113 | Bilgisayarlar › tek fare | Fareyi kenara it, ötekinde tıkla, sürükle, tekerleği çevir, yazı yaz (Türkçe harfler, AltGr, Ctrl+C); aynı kenardan dön; Ctrl+Alt+Esc'ye bas; ötekini kilitle, sonra ağ kablosunu çek. Farklı ölçekli ve iki ekranlı bilgisayarda yinele | Fare gecikmeden geçer ve döner, hiçbir tuş basılı kalmaz. Kilitlenince ya da bağlantı kopunca fare 2 saniye içinde kendi bilgisayarına döner. Üstte nerede olduğu yazar | — |
+| W114 | Bilgisayarlar › ortak pano | Birinde yazı, bağlantı ve ekran görüntüsü kopyala, ötekinde yapıştır; parola yöneticisinden kopyala; bir tarafta ortak panoyu kapat | Kopyalanan ötekinde yapışır, parola gitmez; bir taraf kapalıyken hiçbir şey gitmez | — |
+| W115 | Bilgisayarlar › Ekranını aç | İzin kapalıyken dene, aç; video oynat, yazı yaz, ekran değiştir, tam ekran yap, sesi kapat; ötekini kilitle, sonra Fenpo'yu orada kapat | İzin yokken düğme kapalıdır. Görüntü akıcı, ses eşzamanlıdır; bakılan ekranda kimin baktığı yazar. Kilitlenince pencere bunu söyler, **Tekrar bağlan** çalışır | — |
 
 ## Aramalar
 
@@ -30,7 +142,7 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | K3 | Windows Kamera uygulaması veya Teams | Kamera olarak **Fenpo Kamera**'yı seç | Telefonun kamerası kendiliğinden başlar, görüntü uygulamada; Fenpo'nun Kamera sayfasında "Bir uygulama kullanıyor" | — |
 | K4 | Teams | Kamerayı kapat | Birkaç saniye içinde telefonun kamerası durur | — |
 | K5 | Kamera › Uygulamalarda Fenpo Kamera | **Kaldır**, onay ver | Fenpo Kamera uygulamaların listesinden kalkar | — |
-| E1 | Telefonum › Ekranı yansıt (Android) | Telefonda izin ver, YouTube'da bir video aç | Görüntü ve ses bilgisayarda | — |
+| E1 | Genel bakış › Ekranı yansıt (Android) | Telefonda izin ver, YouTube'da bir video aç | Görüntü ve ses bilgisayarda | — |
 | E2 | iPhone'da Fenpo › PC › Ekranı PC'de göster | Yayını başlat | Bilgisayarda yansıtma penceresi kendiliğinden açılır; sadece Durdur düğmesi var | — |
 
 ## Dosyalar ve paylaşım
@@ -49,6 +161,6 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 
 | # | Yer | Adım | Beklenen | Durum |
 |---|---|---|---|---|
-| H1 | Telefonum › Hotspot'a bağlan | Telefonda hotspot bilgisi yokken | "Telefonda hotspot adı ve şifresi kayıtlı değil…" uyarısı | — |
+| H1 | Genel bakış › Hotspot'a bağlan | Telefonda hotspot bilgisi yokken | "Telefonda hotspot adı ve şifresi kayıtlı değil…" uyarısı | — |
 | H2 | Telefonda Fenpo › Ayarlar › Hotspot (iPhone'da Kişisel Erişim Noktası) | Ad ve şifreyi gir, hotspot'u aç, PC'de **Hotspot'a bağlan** | 1 dakika içinde bilgisayar hotspot'a bağlanır, düğme "Hotspot'a bağlı" | — |
 | H3 | Tepsi paneli | Hotspot düğmesi | H2 ile aynı | — |

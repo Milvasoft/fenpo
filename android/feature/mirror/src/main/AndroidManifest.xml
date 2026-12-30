@@ -26,6 +26,12 @@
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />
 
+        <!-- The phone's sound on the PC: Android has playback capture only behind the screen capture consent. -->
+        <service
+            android:name=".PhoneSoundService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+
         <service
             android:name=".FenpoAccessibilityService"
             android:exported="false"

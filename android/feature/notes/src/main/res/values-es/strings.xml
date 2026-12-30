@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_title">Notas</string>
+    <string name="notes_lead">Escríbete algo; la misma lista está en tu PC.</string>
+    <string name="notes_box">Escribe una nota</string>
+    <string name="notes_save">Guardar</string>
+    <string name="notes_cancel">Cancelar</string>
+    <string name="notes_edit_title">Cambiar la nota</string>
+    <string name="notes_copy">Copiar</string>
+    <string name="notes_delete">Eliminar</string>
+    <string name="notes_deleted">Nota eliminada, también en tu PC</string>
+    <string name="notes_undo">Deshacer</string>
+    <string name="notes_empty">Aún no hay notas. Lo que escribas aquí aparece en tu PC, y lo que escribas allí llega aquí.</string>
+    <string name="notes_pc_too_old">Fenpo en tu PC es demasiado antiguo para las notas. Se quedan en este teléfono hasta que lo actualices.</string>
+    <string name="notes_share">Guardar como nota</string>
+    <string name="notes_saved">Guardado en tus notas</string>
+    <string name="notes_nothing">No hay texto que guardar</string>
+</resources>

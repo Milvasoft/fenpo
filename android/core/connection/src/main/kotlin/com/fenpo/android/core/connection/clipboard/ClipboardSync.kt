@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.PersistableBundle
+import android.os.SystemClock
 import android.util.Log
 import android.util.Patterns
 import androidx.core.app.NotificationCompat
@@ -20,6 +21,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import com.fenpo.android.core.connection.PcMessenger
 import com.fenpo.android.core.connection.R
+import com.fenpo.android.core.data.pc.PairedPcRepository
 import com.fenpo.android.core.data.settings.SettingsRepository
 import com.fenpo.protocol.v1.Capability
 import com.fenpo.protocol.v1.ClipboardImage
@@ -30,10 +32,15 @@ import com.fenpo.protocol.v1.Error
 import com.fenpo.protocol.v1.ErrorCode
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okio.ByteString.Companion.toByteString
 import java.io.ByteArrayOutputStream
@@ -45,13 +52,26 @@ import javax.inject.Singleton
 import com.fenpo.android.core.designsystem.R as DesignR
 
 /** What happened to "Send clipboard". */
-enum class ClipboardSendResult { SENT, EMPTY, TOO_LARGE, NOT_CONNECTED, UNSUPPORTED, TURNED_OFF }
+enum class ClipboardSendResult {
+    SENT,
+
+    /** The PC is away; it goes when the PC is back within a few minutes. */
+    HELD,
+    EMPTY,
+    TOO_LARGE,
+    NOT_CONNECTED,
+    UNSUPPORTED,
+    TURNED_OFF,
+}
 
 /**
  * Clipboard between the phone and the PC (docs/ANDROID.md §8). PC → phone is automatic: an item
  * from the PC goes straight to the phone's clipboard, which Android allows from the background.
  * Phone → PC needs a focused activity, because Android only lets the app in focus read the
  * clipboard; [ClipboardSendActivity] calls [sendCurrent].
+ *
+ * What is sent while the PC is away waits in memory for five minutes; the newest copy counts, and
+ * passwords do not wait.
  */
 @Singleton
 class ClipboardSync
@@ -61,7 +81,23 @@ class ClipboardSync
         private val messenger: PcMessenger,
         private val settingsRepository: SettingsRepository,
         private val dataStore: DataStore<Preferences>,
+        private val pairedPcRepository: PairedPcRepository,
     ) {
+        /** @property heldAt [SystemClock.elapsedRealtime]. */
+        private class Held(
+            val item: ClipboardItem,
+            val copiedAt: Long,
+            val heldAt: Long,
+        )
+
+        @Volatile private var held: Held? = null
+
+        /** Both paths can open at once, and it goes only on one of them. */
+        private val sendingHeld = Mutex()
+
+        private fun fresh(): Held? =
+            held?.takeIf { SystemClock.elapsedRealtime() - it.heldAt < HOLD_MS }.also { if (it == null) held = null }
+
         private val clipboard = context.getSystemService(ClipboardManager::class.java)
         private val sentIds = ArrayDeque<String>()
         private val _fromPc = MutableStateFlow<String?>(null)
@@ -75,7 +111,40 @@ class ClipboardSync
         val toPc: StateFlow<String?> = _toPc.asStateFlow()
 
         /** Handles the PC's clipboard messages until cancelled; started by the connection service. */
-        suspend fun run() {
+        suspend fun run(): Unit =
+            coroutineScope {
+                launch {
+                    // Also when a second path opens: what is too large for Bluetooth waits for Wi-Fi.
+                    combine(messenger.capabilities, messenger.sessions) { offers, _ -> offers }.collect {
+                        if (Capability.CAPABILITY_CLIPBOARD in it) sendHeld()
+                    }
+                }
+                receiveAll()
+            }
+
+        /** What waits is for the PC the user had in mind, and the previews are about that one. */
+        internal suspend fun leavePc() =
+            sendingHeld.withLock {
+                held = null
+                _fromPc.value = null
+                _toPc.value = null
+            }
+
+        private suspend fun sendHeld() =
+            sendingHeld.withLock {
+                val waiting = fresh() ?: return
+                if (!sharingOn()) {
+                    held = null
+                    return
+                }
+                if (!messenger.send(Envelope.Body.Clipboard(waiting.item), Capability.CAPABILITY_CLIPBOARD)) return
+                // Something newer may wait by now.
+                if (held === waiting) held = null
+                Log.i(TAG, "Sent what was copied while the PC was away")
+                sent(waiting.item, waiting.copiedAt)
+            }
+
+        private suspend fun receiveAll() {
             messenger.incoming.collect { envelope ->
                 when (val body = envelope.body) {
                     is Envelope.Body.Clipboard -> {
@@ -102,9 +171,20 @@ class ClipboardSync
             }
         }
 
-        /** Asks the PC for its latest item ("Paste from PC"); it arrives through [run]. */
-        suspend fun requestFromPc(): Boolean =
-            messenger.send(Envelope.Body.ClipboardRequest(ClipboardRequest()), Capability.CAPABILITY_CLIPBOARD)
+        /**
+         * Asks the PC for its latest item ("Paste from PC"); it arrives through [run].
+         *
+         * @return The text that says why it cannot be asked, or `null` when it was.
+         */
+        suspend fun requestFromPc(): Int? {
+            val request = Envelope.Body.ClipboardRequest(ClipboardRequest())
+            return when {
+                !sharingOn() -> R.string.clipboard_turned_off
+                messenger.send(request, Capability.CAPABILITY_CLIPBOARD) -> null
+                messenger.connected -> R.string.pc_update_needed
+                else -> R.string.pc_not_connected
+            }
+        }
 
         /**
          * Sends what the user copied elsewhere since the last item that went either way, when Fenpo
@@ -115,12 +195,14 @@ class ClipboardSync
          * @return [ClipboardSendResult.SENT] when something went, else `null`.
          */
         suspend fun sendIfNew(): ClipboardSendResult? {
-            if (!sharingOn() || !messenger.connected) return null
+            if (!sharingOn()) return null
             val description = clipboard.primaryClipDescription ?: return null
             val copiedAt = description.timestamp
             val lastSeen = dataStore.data.first()[LAST_SEEN] ?: 0L
             if (copiedAt <= lastSeen || System.currentTimeMillis() - copiedAt > AUTO_SEND_WINDOW_MS) return null
             if (description.extras?.getBoolean(EXTRA_IS_SENSITIVE) == true) return null
+            // It waits already; reading it again would only show Android's message once more.
+            if (fresh()?.copiedAt == copiedAt) return null
             return sendCurrent().takeIf { it == ClipboardSendResult.SENT }?.also {
                 Log.i(TAG, "Sent what was copied while Fenpo was in the background")
             }
@@ -129,8 +211,11 @@ class ClipboardSync
         /** Reads the clipboard and sends it. Call only while an activity of this app has focus. */
         suspend fun sendCurrent(): ClipboardSendResult {
             if (!sharingOn()) return ClipboardSendResult.TURNED_OFF
-            if (!messenger.connected) return ClipboardSendResult.NOT_CONNECTED
-            if (Capability.CAPABILITY_CLIPBOARD !in messenger.capabilities.value) return ClipboardSendResult.UNSUPPORTED
+            val connected = messenger.connected
+            if (!connected && pairedPcRepository.pairedPc.first() == null) return ClipboardSendResult.NOT_CONNECTED
+            if (connected && Capability.CAPABILITY_CLIPBOARD !in messenger.capabilities.value) {
+                return ClipboardSendResult.UNSUPPORTED
+            }
             val clip = clipboard.primaryClip?.takeIf { it.itemCount > 0 } ?: return ClipboardSendResult.EMPTY
             val item =
                 when (val content = read(clip)) {
@@ -139,14 +224,32 @@ class ClipboardSync
                     is Content.Ready -> content.item
                 }
             remember(item.item_id)
+            val copiedAt = clip.description.timestamp
+            if (!connected) {
+                if (item.sensitive) return ClipboardSendResult.NOT_CONNECTED
+                held = Held(item, copiedAt, SystemClock.elapsedRealtime())
+                // The PC may have come while the clipboard was read.
+                if (messenger.connected) sendHeld()
+                return if (held == null) ClipboardSendResult.SENT else ClipboardSendResult.HELD
+            }
+            // A newer copy counts; the same one may still wait for Wi-Fi if it does not go now.
+            if (held?.copiedAt != copiedAt) held = null
             if (!messenger.send(Envelope.Body.Clipboard(item), Capability.CAPABILITY_CLIPBOARD)) {
                 // Connected but neither path took it: an image while only Bluetooth is up.
                 val image = item.content is ClipboardItem.Content.Image
                 return if (image) ClipboardSendResult.TOO_LARGE else ClipboardSendResult.NOT_CONNECTED
             }
-            _toPc.value = if (item.sensitive) hidden() else item.content.plainText()?.take(PREVIEW_CHARS)
-            seen(clip.description.timestamp)
+            held = null
+            sent(item, copiedAt)
             return ClipboardSendResult.SENT
+        }
+
+        private suspend fun sent(
+            item: ClipboardItem,
+            copiedAt: Long,
+        ) {
+            _toPc.value = if (item.sensitive) hidden() else item.content.plainText()?.take(PREVIEW_CHARS)
+            seen(copiedAt)
         }
 
         private sealed interface Content {
@@ -235,6 +338,8 @@ class ClipboardSync
                 clip.description.extras =
                     PersistableBundle().apply { putBoolean(EXTRA_IS_SENSITIVE, true) }
             }
+            // Newer than what waits here.
+            held = null
             clipboard.setPrimaryClip(clip)
             val setAt = System.currentTimeMillis()
             val preview = if (item.sensitive) hidden() else text?.take(PREVIEW_CHARS)
@@ -325,6 +430,7 @@ class ClipboardSync
             const val CLIPBOARD_FOLDER = "clipboard"
             const val AUTHORITY_SUFFIX = ".files"
             const val BUFFER_BYTES = 16 * 1024
+            const val HOLD_MS = 5 * 60 * 1000L
             const val AUTO_SEND_WINDOW_MS = 10 * 60 * 1000L
             val LAST_SEEN = longPreferencesKey("clipboard_last_seen")
 

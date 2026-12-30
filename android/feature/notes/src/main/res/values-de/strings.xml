@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_title">Notizen</string>
+    <string name="notes_lead">Schreib dir selbst etwas; dieselbe Liste ist auf deinem PC.</string>
+    <string name="notes_box">Notiz schreiben</string>
+    <string name="notes_save">Speichern</string>
+    <string name="notes_cancel">Abbrechen</string>
+    <string name="notes_edit_title">Notiz ändern</string>
+    <string name="notes_copy">Kopieren</string>
+    <string name="notes_delete">Löschen</string>
+    <string name="notes_deleted">Notiz gelöscht, auch auf dem PC</string>
+    <string name="notes_undo">Rückgängig</string>
+    <string name="notes_empty">Noch keine Notizen. Was du hier schreibst, erscheint auf dem PC, und was du dort schreibst, hier.</string>
+    <string name="notes_pc_too_old">Fenpo auf deinem PC ist zu alt für Notizen. Sie bleiben auf diesem Handy, bis du es aktualisierst.</string>
+    <string name="notes_share">Als Notiz speichern</string>
+    <string name="notes_saved">In deinen Notizen gespeichert</string>
+    <string name="notes_nothing">Kein Text zum Speichern</string>
+</resources>

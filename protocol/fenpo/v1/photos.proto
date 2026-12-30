@@ -18,6 +18,34 @@ import "google/protobuf/timestamp.proto";
 message PhotoListRequest {
   google.protobuf.Timestamp before = 1;  // Items taken before this; unset for the newest page.
   uint32 limit = 2;                      // The phone caps it at 200.
+
+  // Only for a phone with CAPABILITY_PHOTO_ALBUMS. Every filter that is set has to match.
+  string album_id = 3;                   // From PhotoAlbums; empty for the whole library.
+  PhotoKind kind = 4;
+  string query = 5;                      // Part of the file name, upper and lower case alike.
+}
+
+enum PhotoKind {
+  PHOTO_KIND_UNSPECIFIED = 0;            // Photos and videos.
+  PHOTO_KIND_PHOTOS = 1;
+  PHOTO_KIND_VIDEOS = 2;
+}
+
+// PC → phone (CAPABILITY_PHOTO_ALBUMS). Answered with PhotoAlbums.
+message PhotoAlbumsRequest {
+}
+
+// Phone → PC. Albums that hold something the phone lets Fenpo see, in the phone's own order.
+message PhotoAlbums {
+  repeated PhotoAlbum albums = 1;
+  PhotoAccess access = 2;
+}
+
+message PhotoAlbum {
+  string id = 1;                         // Stable (PHAssetCollection localIdentifier, MediaStore bucket id).
+  string name = 2;
+  uint32 count = 3;
+  string cover_id = 4;                   // Id of the item to show for it; its picture comes from PhotoThumbnailRequest.
 }
 
 enum PhotoAccess {

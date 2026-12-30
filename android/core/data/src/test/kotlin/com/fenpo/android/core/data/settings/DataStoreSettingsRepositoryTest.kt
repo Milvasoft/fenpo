@@ -1,25 +1,12 @@
 package com.fenpo.android.core.data.settings
 
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.emptyPreferences
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
+import com.fenpo.android.core.data.InMemoryPreferences
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import kotlin.test.assertEquals
 
 class DataStoreSettingsRepositoryTest {
-    /** In-memory store; the file storage itself is DataStore's concern, not this repository's. */
-    private class InMemoryPreferences : DataStore<Preferences> {
-        private val state = MutableStateFlow(emptyPreferences())
-        override val data: Flow<Preferences> = state
-
-        override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences =
-            transform(state.value).also { state.value = it }
-    }
-
     @Test
     fun startsWithDefaults() =
         runTest {
@@ -38,5 +25,48 @@ class DataStoreSettingsRepositoryTest {
             val settings = repository.settings.first()
             assertEquals(ThemeMode.DARK, settings.themeMode)
             assertEquals(FeatureSettings(screenshotSharing = true, messageSync = false), settings.features)
+        }
+
+    @Test
+    fun storesWhetherAPressIsFelt() =
+        runTest {
+            val repository = DataStoreSettingsRepository(InMemoryPreferences())
+            repository.setPadFeedback(false)
+            assertEquals(false, repository.settings.first().padFeedback)
+        }
+
+    @Test
+    fun storesTheRawMicrophone() =
+        runTest {
+            val repository = DataStoreSettingsRepository(InMemoryPreferences())
+            assertEquals(false, repository.settings.first().rawMicrophone)
+            repository.setRawMicrophone(true)
+            assertEquals(true, repository.settings.first().rawMicrophone)
+        }
+
+    @Test
+    fun keepsTheHomeLayout() =
+        runTest {
+            val repository = DataStoreSettingsRepository(InMemoryPreferences())
+
+            repository.changeHomeLayout {
+                it.copy(
+                    sections = it.sections.move(HomeSection.RECENT_TRANSFERS, up = true),
+                )
+            }
+            repository.changeHomeLayout {
+                it.copy(
+                    sections = it.sections.move(HomeSection.RECENT_TRANSFERS, up = true),
+                )
+            }
+            repository.changeHomeLayout { it.copy(actions = it.actions.show(QuickAction.CAMERA, false)) }
+
+            val layout = repository.settings.first().homeLayout
+            assertEquals(
+                listOf(HomeSection.RECENT_TRANSFERS, HomeSection.QUICK_ACTIONS, HomeSection.NOTIFICATIONS),
+                layout.shownSections,
+            )
+            assertEquals(QuickAction.entries - QuickAction.CAMERA, layout.shownActions)
+            assertEquals(QuickAction.entries, layout.actions.map { it.item })
         }
 }

@@ -15,12 +15,23 @@ namespace Fenpo.App.Services;
 public sealed record PhotoPage(IReadOnlyList<PhotoItem> Items, bool HasMore, PhotoAccess Access);
 
 /// <summary>
+/// What part of the library to list.
+/// </summary>
+/// <param name="AlbumId">Album, or empty for everything.</param>
+/// <param name="Kind">Photos, videos or both.</param>
+/// <param name="Query">Part of the file name, or empty.</param>
+public sealed record PhotoFilter(string AlbumId = "", PhotoKind Kind = PhotoKind.Unspecified, string Query = "");
+
+/// <summary>
 /// The phone's photo library from the PC (photos.proto, CAPABILITY_PHOTOS): pages of items, thumbnails as they come,
 /// and originals fetched as a file transfer the PC accepts without asking. Lists and thumbnails go over Wi‑Fi only.
 /// </summary>
 public sealed class PhotoLibraryService(PhoneChannel channel, FileTransferService transfers, ILogger<PhotoLibraryService> logger) : IHostedService
 {
     private static readonly TimeSpan _timeout = TimeSpan.FromSeconds(15);
+
+    // The phone may have to get the originals from iCloud first.
+    private static readonly TimeSpan _exportTime = TimeSpan.FromMinutes(10);
     private const uint _thumbnailSize = 256;
 
     private readonly PhoneChannel _channel = channel;
@@ -37,6 +48,11 @@ public sealed class PhotoLibraryService(PhoneChannel channel, FileTransferServic
     /// Gets a value indicating whether the phone in use shares its photo library now (it offers it; a phone in the background is asked to come to Wi‑Fi when the library is read).
     /// </summary>
     public bool Available => _channel.IsConnected && _channel.Supports(Capability.Photos);
+
+    /// <summary>
+    /// Gets a value indicating whether the phone also gives albums and filters its library.
+    /// </summary>
+    public bool HasAlbums => Available && _channel.Supports(Capability.PhotoAlbums);
 
     /// <inheritdoc/>
     public Task StartAsync(CancellationToken cancellationToken)
@@ -66,15 +82,39 @@ public sealed class PhotoLibraryService(PhoneChannel channel, FileTransferServic
     public byte[]? Thumbnail(string id) => _thumbnails.GetValueOrDefault(id);
 
     /// <summary>
+    /// Gets the phone's albums.
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Albums in the phone's order; empty when it has none or did not answer.</returns>
+    public async Task<IReadOnlyList<PhotoAlbum>> AlbumsAsync(CancellationToken cancellationToken = default)
+    {
+        if (!HasAlbums)
+        {
+            return [];
+        }
+
+        var answer = await _channel.RequestOverWifiAsync(new Envelope { PhotoAlbumsRequest = new PhotoAlbumsRequest() }, _timeout, cancellationToken);
+        return answer?.PhotoAlbums is { } albums ? [.. albums.Albums] : [];
+    }
+
+    /// <summary>
     /// Lists the library, newest first.
     /// </summary>
     /// <param name="before">Only items taken before this; null for the newest.</param>
     /// <param name="limit">Page size.</param>
+    /// <param name="filter">What part of it; left out for a phone that cannot filter.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The page, or null when the phone did not answer.</returns>
-    public async Task<PhotoPage?> ListAsync(DateTimeOffset? before, int limit, CancellationToken cancellationToken = default)
+    public async Task<PhotoPage?> ListAsync(DateTimeOffset? before, int limit, PhotoFilter filter, CancellationToken cancellationToken = default)
     {
         var request = new PhotoListRequest { Limit = (uint)limit };
+
+        if (HasAlbums)
+        {
+            request.AlbumId = filter.AlbumId;
+            request.Kind = filter.Kind;
+            request.Query = filter.Query;
+        }
 
         if (before is { } time)
         {
@@ -117,20 +157,20 @@ public sealed class PhotoLibraryService(PhoneChannel channel, FileTransferServic
     /// <returns>The saved files; empty when the phone did not send them.</returns>
     public async Task<IReadOnlyList<string>> FetchAsync(IReadOnlyList<string> ids, string folder, bool listed, CancellationToken cancellationToken = default)
     {
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         var transferId = Guid.NewGuid().ToString();
-        var expected = _transfers.ExpectAsync(transferId, folder, listed, cancellationToken);
+        var expected = _transfers.ExpectAsync(transferId, folder, listed, _exportTime, cancellationToken: stop.Token);
         var fetch = new PhotoFetch { TransferId = transferId };
         fetch.Ids.AddRange(ids);
 
         if (!await _channel.SendOverWifiAsync(new Envelope { PhotoFetch = fetch }, cancellationToken))
         {
-            return [];
+            await stop.CancelAsync();
         }
 
         try
         {
-            // The phone may need a while to export from iCloud; the transfer itself has its own timeouts.
-            return await expected.WaitAsync(TimeSpan.FromMinutes(10), cancellationToken);
+            return await expected;
         }
         catch (Exception exception) when (exception is TimeoutException or IOException or InvalidDataException or OperationCanceledException or UnauthorizedAccessException)
         {

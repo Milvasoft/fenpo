@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="time_now">agora mesmo</string>
+    <plurals name="time_minutes_ago">
+        <item quantity="one">há %1$d min</item>
+        <item quantity="many">há %1$d min</item>
+        <item quantity="other">há %1$d min</item>
+    </plurals>
+    <plurals name="time_hours_ago">
+        <item quantity="one">há %1$d h</item>
+        <item quantity="many">há %1$d h</item>
+        <item quantity="other">há %1$d h</item>
+    </plurals>
+    <string name="time_yesterday">ontem</string>
+    <plurals name="time_days_ago">
+        <item quantity="one">há %1$d dia</item>
+        <item quantity="many">há %1$d dias</item>
+        <item quantity="other">há %1$d dias</item>
+    </plurals>
+    <string name="navigate_back">Voltar</string>
+    <string name="pc_change_title">Mudar para %1$s?</string>
+    <string name="pc_change_text">Há uma transferência com o outro PC em andamento. Ela será interrompida.</string>
+    <string name="pc_change_confirm">Parar e mudar</string>
+    <string name="pc_change_cancel">Cancelar</string>
+</resources>

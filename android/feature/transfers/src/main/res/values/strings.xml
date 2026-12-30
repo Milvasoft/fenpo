@@ -2,7 +2,7 @@
 <resources>
     <string name="transfers_title">Transfers</string>
     <string name="transfers_empty_title">Nothing transferred yet</string>
-    <string name="transfers_empty_body">Files and photos you send to your PC or receive from it show up here.</string>
+    <string name="transfers_empty_body">Files and photos you send to your PC or receive from it show up here. Send some from the Share button of any app, from “Send photos” on the first tab, or from the PC by dropping files on Fenpo.</string>
     <string name="share_send_to_pc">Send to PC</string>
     <string name="share_open_on_pc">Open on PC</string>
     <string name="share_sent_text">Sent to your PC’s clipboard</string>
@@ -55,4 +55,19 @@
     <string name="transfer_detail_missing">The file is no longer on this phone. It may have been moved or deleted.</string>
     <string name="transfer_detail_send_again">Choose and send again</string>
     <string name="transfer_detail_send_again_note">Fenpo keeps no copy of what it sends, so choose the files again.</string>
+    <string name="transfers_waiting">Waiting for the PC, continues by itself</string>
+    <string name="transfers_paused">Paused</string>
+    <string name="transfers_pause">Pause</string>
+    <string name="transfers_continue">Continue</string>
+    <string name="photos_title">Send photos</string>
+    <string name="photos_hint">Flick the photo up and it flies to your PC.</string>
+    <string name="photos_send">Send</string>
+    <string name="photos_sent">On its way</string>
+    <string name="photos_photo">Photo, %1$s</string>
+    <string name="photos_choose">Choose from the gallery</string>
+    <string name="photos_more">Allow more</string>
+    <string name="photos_allow_text">Your latest photos can show up here, ready to flick to the PC. Fenpo needs your permission to see them. Only the ones you send leave the phone.</string>
+    <string name="photos_allow">Allow</string>
+    <string name="photos_empty">No photos on this phone yet.</string>
+    <string name="photos_need_wifi">Photos need Wi‑Fi. Join the same Wi‑Fi as your PC.</string>
 </resources>

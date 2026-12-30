@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml.Media.Imaging;
@@ -33,6 +34,9 @@ public sealed partial class ClipboardViewModel : ObservableObject, IDisposable
     /// <summary>Gets the entries.</summary>
     public ObservableCollection<ClipboardRowViewModel> Items { get; } = [];
 
+    /// <summary>Gets the three newest of them, for the home page.</summary>
+    public ObservableCollection<ClipboardRowViewModel> Newest { get; } = [];
+
     /// <summary>Gets or sets a value indicating whether there are entries.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
@@ -44,7 +48,7 @@ public sealed partial class ClipboardViewModel : ObservableObject, IDisposable
     /// <inheritdoc/>
     public void Dispose() => _clipboard.Changed -= OnChanged;
 
-    private void OnChanged(object? sender, EventArgs e) => _dispatcher.TryEnqueue(Refresh);
+    private void OnChanged(object? sender, EventArgs e) => _dispatcher.Post(Refresh);
 
     private void Refresh()
     {
@@ -54,11 +58,18 @@ public sealed partial class ClipboardViewModel : ObservableObject, IDisposable
         {
             var caption = entry.FromPhone
                 ? _localization.Format("Clipboard_FromPhone", NotificationRowViewModel.RelativeTime(entry.At, _localization))
+                : entry.Pc is { } pc ? _localization.Format("Clipboard_FromOtherPc", pc, NotificationRowViewModel.RelativeTime(entry.At, _localization))
                 : _localization.GetString("Clipboard_FromPc");
             Items.Add(new ClipboardRowViewModel(entry, caption, () => _clipboard.CopyToPc(entry)));
         }
 
         HasItems = Items.Count > 0;
+        Newest.Clear();
+
+        foreach (var row in Items.Take(3))
+        {
+            Newest.Add(row);
+        }
     }
 }
 

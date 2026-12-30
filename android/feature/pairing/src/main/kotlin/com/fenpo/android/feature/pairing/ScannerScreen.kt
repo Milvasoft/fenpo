@@ -22,10 +22,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -229,9 +231,29 @@ fun ScannerScreen(
                             Text(text = stringResource(label), style = MaterialTheme.typography.titleMedium)
                         }
                     }
+                    NoCodeHelp()
                 }
             }
         }
+    }
+}
+
+/** Where to find the code on the PC, for whoever holds the phone up to a screen without one. */
+@Composable
+private fun NoCodeHelp() {
+    var open by rememberSaveable { mutableStateOf(false) }
+    TextButton(onClick = { open = true }, modifier = Modifier.padding(top = 8.dp).fillMaxWidth()) {
+        Text(stringResource(R.string.scanner_no_code))
+    }
+    if (open) {
+        AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text(stringResource(R.string.scanner_no_code_title)) },
+            text = { Text(stringResource(R.string.scanner_no_code_body)) },
+            confirmButton = {
+                TextButton(onClick = { open = false }) { Text(stringResource(R.string.scanner_no_code_ok)) }
+            },
+        )
     }
 }
 

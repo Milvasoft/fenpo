@@ -15,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +32,7 @@ import androidx.core.net.toUri
 import androidx.core.os.ConfigurationCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fenpo.android.core.connection.transfer.ActiveTransfer
 import com.fenpo.android.core.connection.transfer.SendResult
 import com.fenpo.android.core.data.transfer.TransferOutcome
 import com.fenpo.android.core.designsystem.component.FenpoCard
@@ -101,6 +101,7 @@ fun TransferDetailRoute(
                 },
                 sendAgain = { picker.launch(arrayOf("*/*")) },
                 cancel = viewModel::cancel,
+                pause = viewModel::pause,
             ),
         modifier = modifier,
     )
@@ -112,6 +113,7 @@ class TransferDetailActions(
     val share: () -> Unit = {},
     val sendAgain: () -> Unit = {},
     val cancel: () -> Unit = {},
+    val pause: (Boolean) -> Unit = {},
 )
 
 /**
@@ -152,16 +154,12 @@ fun TransferDetailScreen(
                 leading = { TransferBadge(fileName) },
             )
             if (active != null) {
-                val fraction = if (active.totalBytes > 0) active.bytesDone.toFloat() / active.totalBytes else 0f
-                LinearProgressIndicator(
-                    progress = { fraction },
-                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 24.dp, bottom = 16.dp),
-                )
+                TransferProgress(active, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp))
             }
         }
         FenpoCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             val context = LocalContext.current
-            InfoRow(R.string.transfer_detail_status, status(active != null, record?.outcome))
+            InfoRow(R.string.transfer_detail_status, status(active, record?.outcome))
             val count = active?.fileCount ?: record?.fileCount ?: 1
             if (count > 1) {
                 RowDivider()
@@ -188,6 +186,12 @@ fun TransferDetailScreen(
         ) {
             when {
                 active != null -> {
+                    if (active.canPause) {
+                        Button(onClick = { actions.pause(!active.paused) }, modifier = Modifier.fillMaxWidth()) {
+                            val label = if (active.paused) R.string.transfers_continue else R.string.transfers_pause
+                            Text(stringResource(label))
+                        }
+                    }
                     FilledTonalButton(onClick = actions.cancel, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.transfers_cancel))
                     }
@@ -265,12 +269,14 @@ private fun InfoRow(
 
 @Composable
 private fun status(
-    moving: Boolean,
+    active: ActiveTransfer?,
     outcome: TransferOutcome?,
 ): String =
     stringResource(
         when {
-            moving -> R.string.transfer_detail_in_progress
+            active?.paused == true -> R.string.transfers_paused
+            active?.waiting == true -> R.string.transfers_waiting
+            active != null -> R.string.transfer_detail_in_progress
             outcome == TransferOutcome.COMPLETED -> R.string.transfer_detail_completed
             outcome == TransferOutcome.DECLINED -> R.string.transfer_detail_declined
             outcome == TransferOutcome.CANCELLED -> R.string.transfer_detail_cancelled

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pc_sound_channel">Звук ПК</string>
+    <string name="pc_sound_playing">Здесь играет звук ПК</string>
+    <string name="pc_sound_playing_text">Прекращается при звонке или потере связи.</string>
+    <string name="pc_sound_stop">Остановить</string>
+    <string name="pc_sound_ask_channel">ПК хочет воспроизвести звук</string>
+    <string name="pc_sound_ask">ПК хочет воспроизвести свой звук здесь</string>
+    <string name="pc_sound_ask_text">Коснитесь, чтобы слушать.</string>
+    <string name="phone_mic_channel">Микрофон телефона на ПК</string>
+    <string name="phone_mic_on">ПК слышит микрофон этого телефона</string>
+    <string name="phone_mic_on_text">Работает и при выключенном экране. Во время звонка ставится на паузу.</string>
+    <string name="phone_mic_muted">Микрофон выключен</string>
+    <string name="phone_mic_in_call">Микрофон ждёт окончания разговора</string>
+    <string name="phone_mic_mute">Выкл. звук</string>
+    <string name="phone_mic_unmute">Вкл. звук</string>
+    <string name="phone_mic_stop">Остановить</string>
+    <string name="phone_mic_ask_channel">ПК запрашивает микрофон</string>
+    <string name="phone_mic_ask">ПК хочет использовать микрофон этого телефона</string>
+    <string name="phone_mic_ask_text">Коснитесь, чтобы включить. До этого ничего не слышно.</string>
+    <string name="phone_mic_why">Использовать микрофон на ПК?</string>
+    <string name="phone_mic_why_text">Fenpo передаёт всё, что слышит микрофон этого телефона, на ваш ПК по вашей сети Wi‑Fi в зашифрованном виде. Никто другой этого не получает, ничего не записывается. Микрофон слушает, только пока вы его включили, и всё это время висит уведомление с кнопками «Выкл. звук» и «Остановить». Далее Android запросит ваше разрешение.</string>
+    <string name="phone_mic_why_yes">Продолжить</string>
+    <string name="phone_mic_why_no">Не сейчас</string>
+    <string name="phone_mic_allow_in_settings">Разрешите Fenpo микрофон в разделе «Разрешения».</string>
+</resources>

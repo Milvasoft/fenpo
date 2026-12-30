@@ -2,7 +2,7 @@
 <resources>
     <string name="transfers_title">Aktarımlar</string>
     <string name="transfers_empty_title">Henüz aktarım yok</string>
-    <string name="transfers_empty_body">PC’ye gönderdiğin ve PC’den gelen dosyalar burada görünür.</string>
+    <string name="transfers_empty_body">PC’ye gönderdiğin ve PC’den gelen dosyalar burada görünür. Göndermek için herhangi bir uygulamada Paylaş’a dokunup PC’yi seç ya da ilk sekmedeki “Fotoğraf gönder”i kullan. PC’den göndermek için dosyayı Fenpo’nun üzerine bırak.</string>
     <string name="share_send_to_pc">PC’ye gönder</string>
     <string name="share_open_on_pc">PC’de aç</string>
     <string name="share_sent_text">PC’nin panosuna gönderildi</string>
@@ -55,4 +55,19 @@
     <string name="transfer_detail_missing">Dosya artık bu telefonda yok. Taşınmış ya da silinmiş olabilir.</string>
     <string name="transfer_detail_send_again">Seç ve yeniden gönder</string>
     <string name="transfer_detail_send_again_note">Fenpo gönderdiklerinin kopyasını tutmaz; dosyaları yeniden seç.</string>
+    <string name="transfers_waiting">PC bekleniyor, kendiliğinden sürecek</string>
+    <string name="transfers_paused">Duraklatıldı</string>
+    <string name="transfers_pause">Duraklat</string>
+    <string name="transfers_continue">Sürdür</string>
+    <string name="photos_title">Fotoğraf gönder</string>
+    <string name="photos_hint">Fotoğrafı yukarı fırlat, PC’ne uçsun.</string>
+    <string name="photos_send">Gönder</string>
+    <string name="photos_sent">Yola çıktı</string>
+    <string name="photos_photo">Fotoğraf, %1$s</string>
+    <string name="photos_choose">Galeriden seç</string>
+    <string name="photos_more">Daha fazlasına izin ver</string>
+    <string name="photos_allow_text">Son fotoğrafların burada çıkabilir, PC’ne fırlatman yeter. Bunun için Fenpo’nun onları görmesine izin ver. Yalnızca gönderdiklerin telefondan çıkar.</string>
+    <string name="photos_allow">İzin ver</string>
+    <string name="photos_empty">Bu telefonda henüz fotoğraf yok.</string>
+    <string name="photos_need_wifi">Fotoğraflar için Wi‑Fi gerekiyor. PC ile aynı Wi‑Fi’ye bağlan.</string>
 </resources>

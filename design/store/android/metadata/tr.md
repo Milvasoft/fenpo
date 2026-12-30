@@ -17,6 +17,7 @@ Fenpo telefonunu Windows bilgisayarına bağlar; ikisi tek bir cihaz gibi çalı
 Bir kez QR koduyla eşleştir, sonra Fenpo arka planda bağlı kalır.
 
 Dosyalar ve fotoğraflar
+• Fotoğrafı yukarı fırlat, PC'ne uçsun.
 • Dosya ve fotoğrafları iki yönde gönder; galeriden ya da herhangi bir uygulamadan "PC'ye gönder" ile.
 • Yeni ekran görüntülerin istersen kendiliğinden PC'ye gider.
 • PC'den telefonunun fotoğraflarına göz at, istediklerini indir.
@@ -24,6 +25,7 @@ Dosyalar ve fotoğraflar
 
 Pano
 • Telefonda kopyaladığını PC'de yapıştır, PC'de kopyaladığını telefonda. Metin, bağlantı ve resim.
+• PC'nde açık olan sayfa ya da video telefonda bekler; tek dokunuşla sürdür.
 
 Bildirimler ve mesajlar
 • Telefonunun bildirimleri PC'de görünür; mesajları PC'den yanıtla, bildirimleri kapat.
@@ -32,17 +34,25 @@ Bildirimler ve mesajlar
 • İstersen PC'nin bildirimleri de telefonuna gelir.
 
 Kamera ve ekran
-• Telefonunun kamerasını PC'de web kamerası olarak kullan; ön ya da arka kamera, geniş açı ve yakınlaştırmayla.
+• Telefonunun kamerasını PC'de web kamerası olarak kullan; ön ya da arka kamera, geniş açı, yakınlaştırma ve telefonunda varsa 4K ile.
 • Telefonunun ekranını PC'de gör ve PC'nin faresi ve klavyesiyle kullan.
+• PC'nin ekranını telefonunda gör ve parmağınla kullan.
+• PC'nin sesini telefonunda, telefonunun sesini PC'de dinle.
+• Telefonunu PC'nin ikinci ekranı yap.
+• Telefonunu görüşmelerde PC'nin mikrofonu olarak kullan. Yalnızca sen açınca dinler.
 
-PC'den kontrol, Android'in AccessibilityService API'sini kullanır. Yalnızca ekranını PC'nle paylaşırken, PC'de yaptığın dokunma, kaydırma ve yazmaları Fenpo telefonda uygular. Ekranı başka hiçbir amaçla okumaz ve kendi PC'n dışında hiçbir yere bir şey göndermez. Fenpo açıkladıktan sonra Ayarlar › PC'den kontrol bölümünden kendin açarsın ve istediğin zaman oradan kapatabilirsin.
+PC'den kontrol, Android'in AccessibilityService API'sini kullanır. Yalnızca ekranını PC'nle paylaşırken ya da PC'nin faresini ekranın kenarından telefona geçirdiğinde, PC'de yaptığın dokunma, kaydırma ve yazmaları Fenpo telefonda uygular. Ekranı başka hiçbir amaçla okumaz ve kendi PC'n dışında hiçbir yere bir şey göndermez. Fenpo açıkladıktan sonra Ayarlar › PC'den kontrol bölümünden kendin açarsın ve istediğin zaman oradan kapatabilirsin.
 
 Kumanda
 • Telefonun PC'nin dokunmatik yüzeyi ve klavyesi olur.
+• PC'deki oyunları telefonundaki oyun koluyla oyna.
 • Sunum kumandası: sonraki, önceki, siyah ekran ve lazer işaretçi.
 • PC'de çalan müziği telefondan yönet, sesi aç kıs.
 
 Diğerleri
+• Kendine not yaz; notların iki cihazda da aynı kalır.
+• Birden fazla bilgisayar eşleştir, birinden öbürüne geç.
+• Bilgisayarının işlemcisini, belleğini ve disklerini telefondan izle.
 • PC'yi kilitle, telefonunu PC'den çaldırarak bul, PC'de bağlantı aç.
 • Telefonunun hotspot'una PC'den tek tıkla bağlan.
 • Pil durumu ve Rahatsız Etmeyin eşitlemesi.

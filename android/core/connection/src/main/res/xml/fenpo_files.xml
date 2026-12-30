@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Files Fenpo hands to other apps: clipboard images from the PC. -->
+<!-- Files Fenpo hands to other apps: clipboard images from the PC, and pictures the camera app takes for it. -->
 <paths>
     <cache-path name="clipboard" path="clipboard/" />
+    <cache-path name="capture" path="capture/" />
 </paths>

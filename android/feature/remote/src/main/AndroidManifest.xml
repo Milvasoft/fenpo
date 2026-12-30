@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The controller shakes with the game. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <application>
+        <!-- The PC's screen (pc_screen.proto). It handles its own size, so turning the phone does not start it again. -->
+        <activity
+            android:name=".pcscreen.PcScreenActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|density|uiMode"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="sensorLandscape"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- The game controller (pad.proto). A real one may come and go while it is open. -->
+        <activity
+            android:name=".pad.PadActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|density|uiMode"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="sensorLandscape" />
+    </application>
+</manifest>

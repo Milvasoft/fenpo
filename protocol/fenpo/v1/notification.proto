@@ -19,7 +19,7 @@ import "google/protobuf/timestamp.proto";
 // newer than the last one it saw, and remembers removed keys for a few minutes.
 // The PC asks for an app's icon only when it has not cached it.
 // On the BLE channel a PhoneNotification must fit the 4096-byte sealed limit: the phone drops
-// large_icon_png first, then shortens text and messages.
+// large_icon_png first, then shortens text and messages. picture_jpeg goes only over Wi‑Fi.
 
 // A notification on the phone, new or updated. A later message with the same key replaces it.
 message PhoneNotification {
@@ -39,6 +39,7 @@ message PhoneNotification {
   NotificationCategory category = 14;
   bool pre_existing = 15;                      // Part of the snapshot after Hello; not a new notification.
   uint64 seq = 16;                             // Increases with every message about any notification, across channels.
+  bytes picture_jpeg = 17;                     // The picture the notification shows, longest side at most 720. Wi‑Fi only.
 }
 
 // What kind of notification it is, from Notification.category on Android.

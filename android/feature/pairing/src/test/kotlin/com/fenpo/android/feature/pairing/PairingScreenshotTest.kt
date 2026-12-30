@@ -2,7 +2,6 @@ package com.fenpo.android.feature.pairing
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fenpo.android.core.data.permissions.AppPermission
-import com.fenpo.android.core.pairing.PairingError
 import com.fenpo.android.core.testing.captureScreenVariants
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -36,12 +35,23 @@ class PairingScreenshotTest {
     @Test
     fun pairingSteps() = captureScreenVariants("pairing_steps") { PairingStepsScreen(state = steps, onBack = {}) }
 
-    /** What phase C shows today after a successful Wi‑Fi pairing. */
     @Test
     fun pairingStepsPaired() =
         captureScreenVariants("pairing_steps_paired") {
+            PairingStepsScreen(state = steps.copy(device = StepStatus.DONE).bluetoothDone(), onBack = {})
+        }
+
+    @Test
+    fun pairingStepsPairedWifiOnly() =
+        captureScreenVariants("pairing_steps_wifi_only") {
+            PairingStepsScreen(state = steps.withoutBluetooth(WifiOnly.NEARBY_DEVICES_OFF), onBack = {})
+        }
+
+    @Test
+    fun pairingStepsWaitingForAnswer() =
+        captureScreenVariants("pairing_steps_waiting") {
             PairingStepsScreen(
-                state = steps.copy(device = StepStatus.QUEUED, permissions = StepStatus.ACTIVE, paired = true),
+                state = PairingStepsState(pcName = "BUGRA-PC", secondsToAnswer = 47),
                 onBack = {},
             )
         }
@@ -50,14 +60,24 @@ class PairingScreenshotTest {
     fun pairingStepsFailed() =
         captureScreenVariants("pairing_steps_failed") {
             PairingStepsScreen(
-                state =
-                    steps.copy(
-                        wifi = StepStatus.FAILED,
-                        device = StepStatus.QUEUED,
-                        error = PairingError.UNREACHABLE,
-                    ),
+                state = PairingStepsState(pcName = "BUGRA-PC").failed(PairingProblem.UNREACHABLE),
                 onBack = {},
             )
+        }
+
+    @Test
+    fun pairingStepsOtherKey() =
+        captureScreenVariants("pairing_steps_other_key") {
+            PairingStepsScreen(
+                state = PairingStepsState(pcName = "BUGRA-PC").failed(PairingProblem.OTHER_KEY),
+                onBack = {},
+            )
+        }
+
+    @Test
+    fun pairingStepsAlreadyConnected() =
+        captureScreenVariants("pairing_steps_connected") {
+            PairingStepsScreen(state = PairingStepsState(pcName = "BUGRA-PC").connectedAlready(), onBack = {})
         }
 
     @Test
@@ -71,6 +91,25 @@ class PairingScreenshotTest {
                         linkError = LinkError.BLUETOOTH_FAILED,
                     ),
                 onBack = {},
+            )
+        }
+
+    /** Battery restriction missing; notification access given, but Android does not run the listener. */
+    @Test
+    fun permissionsWithAutoStart() =
+        captureScreenVariants("permissions_auto_start") {
+            PermissionsScreen(
+                items =
+                    AppPermission.shown.map {
+                        PermissionItem(
+                            it,
+                            granted = it != AppPermission.BATTERY,
+                            stopped = it == AppPermission.NOTIFICATION_ACCESS,
+                        )
+                    },
+                onBack = {},
+                onFix = {},
+                autoStartBrand = "Xiaomi",
             )
         }
 

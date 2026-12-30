@@ -4,6 +4,7 @@ import android.app.ActivityOptions
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.RemoteInput
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -14,6 +15,7 @@ import android.util.Log
 import com.fenpo.android.core.connection.LinkPath
 import com.fenpo.android.core.connection.PcMessenger
 import com.fenpo.android.core.connection.PcSession
+import com.fenpo.android.core.connection.R
 import com.fenpo.android.core.data.notifications.NotificationAppSettings
 import com.fenpo.android.core.data.notifications.NotificationAppsRepository
 import com.fenpo.android.core.data.settings.SettingsRepository
@@ -35,10 +37,12 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Instant
+import java.time.LocalTime
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
@@ -69,6 +73,7 @@ class NotificationMirror
     ) {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         private val converter = NotificationConverter(context)
+        private val pictures = NotificationPictures(context)
         private val seq = AtomicLong()
         private val sentKeys = ConcurrentHashMap.newKeySet<String>()
         private val mirroredApps = ConcurrentHashMap.newKeySet<String>()
@@ -80,6 +85,11 @@ class NotificationMirror
 
         @Volatile private var appSettings = NotificationAppSettings()
 
+        private val _listening = MutableStateFlow(false)
+
+        /** Whether Android runs Fenpo's listener now; it can stay off although the access is granted. */
+        val listening: StateFlow<Boolean> = _listening.asStateFlow()
+
         private val _last = MutableStateFlow<MirroredNotification?>(null)
 
         /** The last notification sent, or `null` since the app started. */
@@ -89,7 +99,13 @@ class NotificationMirror
         suspend fun run(): Unit =
             coroutineScope {
                 launch { settingsRepository.settings.collect { enabled = it.features.notificationMirroring } }
-                launch { apps.settings.collect { appSettings = it } }
+                launch {
+                    apps.settings.collect {
+                        val before = appSettings
+                        appSettings = it
+                        rulesChanged(before, it)
+                    }
+                }
                 launch { snapshots() }
                 messenger.incoming.collect { envelope ->
                     when (val body = envelope.body) {
@@ -103,10 +119,27 @@ class NotificationMirror
 
         internal fun attach(service: NotificationListenerService) {
             listener = service
+            _listening.value = true
         }
 
         internal fun detach(service: NotificationListenerService) {
-            if (listener === service) listener = null
+            if (listener !== service) return
+            listener = null
+            _listening.value = false
+        }
+
+        /** Whether the browser [appId] says in a notification that it has private tabs open. */
+        fun hasPrivateTabs(appId: String): Boolean =
+            runCatching { listener?.activeNotifications.orEmpty() }
+                .getOrDefault(emptyArray())
+                .any { it.packageName == appId && it.notification.channelId in PRIVATE_TABS }
+
+        /** Asks Android to run the listener again when it stopped, e.g. after an update of Fenpo. */
+        fun listenAgain() {
+            if (listener != null) return
+            val component = ComponentName(context, FenpoNotificationListener::class.java)
+            runCatching { NotificationListenerService.requestRebind(component) }
+                .onFailure { Log.w(TAG, "The listener was not started again: ${it.message}") }
         }
 
         internal fun onPosted(sbn: StatusBarNotification) {
@@ -118,9 +151,11 @@ class NotificationMirror
                     converter.appName(sbn.packageName),
                     converter.hasReply(sbn.notification),
                 )
-                if (!appSettings.isEnabled(sbn.packageName)) return@launch
+                // Read here: right after the start [appSettings] does not know the user's rules yet.
+                val rules = apps.settings.first()
+                if (!rules.isEnabled(sbn.packageName)) return@launch
                 mirroredApps += sbn.packageName
-                val notification = converter.convert(sbn, nextSeq(), preExisting = false, update = update)
+                val notification = convert(sbn, rules, preExisting = false, update = update)
                 val sent = sendBest(notification)
                 Log.d(
                     TAG,
@@ -139,6 +174,42 @@ class NotificationMirror
             scope.launch {
                 val removed = NotificationRemoved(key = sbn.key, seq = nextSeq())
                 messenger.send(Envelope.Body.NotificationRemoved(removed), Capability.CAPABILITY_NOTIFICATION_MIRROR)
+            }
+        }
+
+        /** The picture is read only for Wi-Fi, and never for an app whose text is hidden: it says as much. */
+        private suspend fun convert(
+            sbn: StatusBarNotification,
+            rules: NotificationAppSettings,
+            preExisting: Boolean,
+            update: Boolean,
+            wifi: Boolean = messenger.wifiOpen,
+        ): PhoneNotification {
+            val notification =
+                NotificationRules.apply(
+                    converter.convert(sbn, nextSeq(), preExisting, update),
+                    rules,
+                    LocalTime.now(),
+                    context.getString(R.string.notification_new),
+                )
+            if (!wifi || rules.hidesText(sbn.packageName) || notification.content_hidden) return notification
+            return notification.copy(picture_jpeg = pictures.of(sbn.notification))
+        }
+
+        /** What the PC has already follows a changed rule: an app turned off goes, a text hides or comes back. */
+        private suspend fun rulesChanged(
+            before: NotificationAppSettings,
+            now: NotificationAppSettings,
+        ) {
+            if (!messenger.connected) return
+            for (sbn in listener?.activeNotifications.orEmpty()) {
+                val app = sbn.packageName
+                if (sbn.key !in sentKeys) continue
+                if (!now.isEnabled(app)) {
+                    onRemoved(sbn)
+                } else if (before.hidesText(app) != now.hidesText(app)) {
+                    sendBest(convert(sbn, now, preExisting = false, update = true).copy(silent = true))
+                }
             }
         }
 
@@ -163,12 +234,14 @@ class NotificationMirror
             if (Capability.CAPABILITY_NOTIFICATION_MIRROR !in session.awaitHello().capabilities) return
             val active = if (enabled) listener?.activeNotifications.orEmpty() else emptyArray()
             try {
+                val rules = apps.settings.first()
                 var sent = 0
                 for (sbn in active) {
-                    if (!shouldMirror(sbn) || !appSettings.isEnabled(sbn.packageName)) continue
+                    if (!shouldMirror(sbn) || !rules.isEnabled(sbn.packageName)) continue
                     mirroredApps += sbn.packageName
-                    val full = converter.convert(sbn, nextSeq(), preExisting = true, update = false)
-                    val notification = if (path == LinkPath.WIFI) full else NotificationConverter.fitForBle(full)
+                    val wifi = path == LinkPath.WIFI
+                    val full = convert(sbn, rules, preExisting = true, update = false, wifi)
+                    val notification = if (wifi) full else NotificationConverter.fitForBle(full)
                     sendLock.withLock { session.send(Envelope.Body.PhoneNotification(notification)) }
                     sentKeys += sbn.key
                     sent++
@@ -184,9 +257,28 @@ class NotificationMirror
 
         private suspend fun sendBest(notification: PhoneNotification): Boolean =
             sendLock.withLock {
-                val body = if (messenger.wifiOpen) notification else NotificationConverter.fitForBle(notification)
-                messenger.send(Envelope.Body.PhoneNotification(body), Capability.CAPABILITY_NOTIFICATION_MIRROR)
+                // When Wi-Fi goes at this moment it moves to Bluetooth, so what does not fit there goes first.
+                sendOnWifi(notification) ||
+                    messenger.send(
+                        Envelope.Body.PhoneNotification(NotificationConverter.fitForBle(notification)),
+                        Capability.CAPABILITY_NOTIFICATION_MIRROR,
+                    )
             }
+
+        private suspend fun sendOnWifi(notification: PhoneNotification): Boolean {
+            // While it waits for its next connection, Bluetooth is faster.
+            val session = messenger.sessions.value[LinkPath.WIFI]?.takeUnless { it.waits } ?: return false
+            if (Capability.CAPABILITY_NOTIFICATION_MIRROR !in messenger.capabilities.value) return false
+            return try {
+                session.send(Envelope.Body.PhoneNotification(notification))
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.d(TAG, "Not sent on Wi-Fi: ${e.message}")
+                false
+            }
+        }
 
         private fun shouldMirror(sbn: StatusBarNotification): Boolean {
             if (!enabled || sbn.packageName == context.packageName) return false
@@ -224,8 +316,14 @@ class NotificationMirror
             envelopeId: Long,
         ) {
             val sbn = mirroredNotification(request.key)
-            val action = sbn?.notification?.actions?.getOrNull(request.action_index)
+            val action =
+                sbn
+                    ?.takeUnless { appSettings.hidesText(it.packageName) }
+                    ?.notification
+                    ?.actions
+                    ?.getOrNull(request.action_index)
             if (action == null) {
+                keepReply(request)
                 Log.i(
                     TAG,
                     "Action ${request.action_index} from the PC: ${if (sbn == null) "not mirrored or gone" else "no such action"}",
@@ -260,6 +358,7 @@ class NotificationMirror
                     "Ran \"${action.title}\" for the PC${if (request.reply_text.isNotEmpty()) " with a reply" else ""}",
                 )
             } catch (e: PendingIntent.CanceledException) {
+                keepReply(request)
                 messenger.send(
                     Envelope.Body.Error(
                         Error(code = ErrorCode.ERROR_CODE_INVALID_REQUEST, message = "Action no longer available"),
@@ -267,6 +366,11 @@ class NotificationMirror
                     replyTo = envelopeId,
                 )
             }
+        }
+
+        /** The PC knows only that the reply reached the phone, so the phone keeps what its app did not take. */
+        private fun keepReply(request: RunNotificationAction) {
+            if (request.reply_text.isNotEmpty()) UnsentReply.show(context, request.key, request.reply_text)
         }
 
         /**
@@ -300,5 +404,8 @@ class NotificationMirror
             const val TAG = "FenpoMirror"
             const val ANDROID_14 = 34
             const val MICROS_PER_MILLI = 1000L
+
+            /** Channels of the "close all private tabs" notification: Chrome and its relatives, Firefox. */
+            val PRIVATE_TABS = setOf("incognito", "browsing-session")
         }
     }

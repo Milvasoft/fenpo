@@ -32,10 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fenpo.android.core.designsystem.component.FenpoSubTopBar
-import com.fenpo.android.core.designsystem.component.NoteBox
 import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import com.fenpo.protocol.v1.PcPresenterAction
-import com.fenpo.android.core.connection.R as ConnectionR
 
 /** Presentation remote with its view model; keeps both screens on while open. */
 @Composable
@@ -44,7 +42,8 @@ fun PresenterRoute(
     modifier: Modifier = Modifier,
     viewModel: RemoteViewModel = hiltViewModel(),
 ) {
-    val available by viewModel.available.collectAsStateWithLifecycle()
+    val availability by viewModel.availability.collectAsStateWithLifecycle()
+    val available = availability == RemoteAvailability.AVAILABLE
     val view = LocalView.current
     DisposableEffect(available) {
         view.keepScreenOn = true
@@ -55,7 +54,7 @@ fun PresenterRoute(
         }
     }
     PresenterScreen(
-        available = available,
+        availability = availability,
         onBack = onBack,
         onAction = viewModel::presenter,
         onLaser = viewModel::laser,
@@ -70,7 +69,7 @@ fun PresenterRoute(
  */
 @Composable
 fun PresenterScreen(
-    available: Boolean,
+    availability: RemoteAvailability,
     onBack: () -> Unit,
     onAction: (PcPresenterAction) -> Unit,
     onLaser: (Boolean, Float, Float) -> Unit,
@@ -78,13 +77,7 @@ fun PresenterScreen(
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         FenpoSubTopBar(title = stringResource(R.string.presenter_title), onBack = onBack)
-        if (!available) {
-            NoteBox(
-                text = stringResource(ConnectionR.string.pc_update_needed),
-                icon = FenpoIcons.Info,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            )
-        }
+        AvailabilityNote(availability)
         Column(
             modifier = Modifier.weight(1f).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pc_sound_channel">The PC’s sound</string>
+    <string name="pc_sound_playing">Your PC’s sound plays here</string>
+    <string name="pc_sound_playing_text">It stops at a call or when the connection ends.</string>
+    <string name="pc_sound_stop">Stop</string>
+    <string name="pc_sound_ask_channel">The PC wants to play sound</string>
+    <string name="pc_sound_ask">Your PC wants to play its sound here</string>
+    <string name="pc_sound_ask_text">Tap to hear it.</string>
+    <string name="phone_mic_channel">The phone’s microphone on the PC</string>
+    <string name="phone_mic_on">Your PC hears this phone’s microphone</string>
+    <string name="phone_mic_on_text">It goes on with the screen off. A call pauses it.</string>
+    <string name="phone_mic_muted">The microphone is muted</string>
+    <string name="phone_mic_in_call">The microphone waits until your call ends</string>
+    <string name="phone_mic_mute">Mute</string>
+    <string name="phone_mic_unmute">Unmute</string>
+    <string name="phone_mic_stop">Stop</string>
+    <string name="phone_mic_ask_channel">The PC wants the microphone</string>
+    <string name="phone_mic_ask">Your PC wants to use this phone’s microphone</string>
+    <string name="phone_mic_ask_text">Tap to turn it on. Nothing is heard until you do.</string>
+    <string name="phone_mic_why">Use the microphone on your PC?</string>
+    <string name="phone_mic_why_text">Fenpo sends what this phone’s microphone hears to your PC, over your own Wi-Fi and encrypted. Nobody else gets it and nothing is recorded. It only listens while you turn it on, and a notification with Mute and Stop stays as long as it does. Android asks for your permission next.</string>
+    <string name="phone_mic_why_yes">Continue</string>
+    <string name="phone_mic_why_no">Not now</string>
+    <string name="phone_mic_allow_in_settings">Allow the microphone for Fenpo under Permissions.</string>
+</resources>

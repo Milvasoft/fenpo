@@ -16,4 +16,8 @@
     </plurals>
 
     <string name="navigate_back">Back</string>
+    <string name="pc_change_title">Change to %1$s?</string>
+    <string name="pc_change_text">A transfer with the other PC is still running. It stops.</string>
+    <string name="pc_change_confirm">Stop and change</string>
+    <string name="pc_change_cancel">Cancel</string>
 </resources>

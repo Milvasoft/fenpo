@@ -107,8 +107,6 @@ class StoreScreenshotTest {
                             can_previous = true,
                             volume_percent = 40,
                         ),
-                    canRing = true,
-                    canLock = true,
                 ),
         )
 

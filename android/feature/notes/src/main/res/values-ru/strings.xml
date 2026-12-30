@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_title">Заметки</string>
+    <string name="notes_lead">Напишите что-нибудь себе: тот же список будет на ПК.</string>
+    <string name="notes_box">Напишите заметку</string>
+    <string name="notes_save">Сохранить</string>
+    <string name="notes_cancel">Отмена</string>
+    <string name="notes_edit_title">Изменить заметку</string>
+    <string name="notes_copy">Копировать</string>
+    <string name="notes_delete">Удалить</string>
+    <string name="notes_deleted">Заметка удалена, на ПК тоже</string>
+    <string name="notes_undo">Отменить</string>
+    <string name="notes_empty">Заметок пока нет. Написанное здесь появится на ПК, а написанное там придёт сюда.</string>
+    <string name="notes_pc_too_old">Fenpo на ПК слишком старый для заметок. Пока вы его не обновите, они останутся на этом телефоне.</string>
+    <string name="notes_share">Сохранить заметкой</string>
+    <string name="notes_saved">Сохранено в заметки</string>
+    <string name="notes_nothing">Нет текста для сохранения</string>
+</resources>

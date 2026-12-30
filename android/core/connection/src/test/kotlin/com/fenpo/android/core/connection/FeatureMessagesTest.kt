@@ -6,9 +6,11 @@ import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fenpo.android.core.ble.TooLargeForBleException
 import com.fenpo.android.core.connection.clipboard.ClipboardSendResult
 import com.fenpo.android.core.connection.clipboard.ClipboardSync
 import com.fenpo.android.core.connection.remote.WebLink
+import com.fenpo.android.core.data.pc.PairedPc
 import com.fenpo.protocol.v1.Capability
 import com.fenpo.protocol.v1.ClipboardItem
 import com.fenpo.protocol.v1.ClipboardRequest
@@ -16,6 +18,8 @@ import com.fenpo.protocol.v1.Envelope
 import com.fenpo.protocol.v1.ErrorCode
 import com.fenpo.protocol.v1.Hello
 import com.fenpo.protocol.v1.LockPc
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -23,7 +27,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.robolectric.shadows.ShadowSystemClock
 import java.io.File
+import java.time.Duration
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
@@ -42,6 +48,8 @@ class FeatureMessagesTest {
     private val dataStore by lazy {
         PreferenceDataStoreFactory.create(produceFile = { File(folder.root, "test.preferences_pb") })
     }
+
+    private val pcs = FakePairedPc()
 
     /** A Wi-Fi session whose PC offered [capabilities] in its Hello. */
     private suspend fun connect(vararg capabilities: Capability) {
@@ -70,7 +78,7 @@ class FeatureMessagesTest {
     @Test
     fun textFromThePcGoesToTheClipboard() =
         runTest {
-            val sync = ClipboardSync(context, messenger, settings, dataStore)
+            val sync = ClipboardSync(context, messenger, settings, dataStore, pcs)
             val job = launch { sync.run() }
             runCurrent()
             val item = ClipboardItem(item_id = "a", content = ClipboardItem.Content.Text("docker compose up -d"))
@@ -93,7 +101,7 @@ class FeatureMessagesTest {
     fun clipboardRequestIsDeclinedBecauseAndroidForbidsBackgroundReads() =
         runTest {
             connect(Capability.CAPABILITY_CLIPBOARD)
-            val sync = ClipboardSync(context, messenger, settings, dataStore)
+            val sync = ClipboardSync(context, messenger, settings, dataStore, pcs)
             val job = launch { sync.run() }
             runCurrent()
 
@@ -112,7 +120,7 @@ class FeatureMessagesTest {
     @Test
     fun sendsTextAndLinksWithTheirKind() =
         runTest {
-            val sync = ClipboardSync(context, messenger, settings, dataStore)
+            val sync = ClipboardSync(context, messenger, settings, dataStore, pcs)
             assertEquals(ClipboardSendResult.NOT_CONNECTED, sync.sendCurrent())
 
             connect(Capability.CAPABILITY_CLIPBOARD)
@@ -133,10 +141,106 @@ class FeatureMessagesTest {
         }
 
     @Test
+    fun whatIsCopiedWhileThePcIsAwayGoesWhenItIsBack() =
+        runTest {
+            pcs.pairedPc.value = PairedPc(id = "pc", name = "BUGRA-PC")
+            val sync = ClipboardSync(context, messenger, settings, dataStore, pcs)
+            val job = launch { sync.run() }
+            runCurrent()
+            for (text in listOf("older", "newer")) {
+                clipboard.setPrimaryClip(ClipData.newPlainText("t", text))
+                assertEquals(ClipboardSendResult.HELD, sync.sendCurrent())
+            }
+            assertNull(sync.toPc.value)
+
+            connect(Capability.CAPABILITY_CLIPBOARD)
+            sync.toPc.first { it == "newer" }
+            assertEquals(
+                ClipboardItem.Content.Text("newer"),
+                assertIs<Envelope.Body.Clipboard>(sent.single().first).value.content,
+            )
+            job.cancel()
+        }
+
+    @Test
+    fun whatIsTooLargeForBluetoothWaitsForWifi() =
+        runTest {
+            pcs.pairedPc.value = PairedPc(id = "pc", name = "BUGRA-PC")
+            val sync = ClipboardSync(context, messenger, settings, dataStore, pcs)
+            val job = launch { sync.run() }
+            runCurrent()
+            clipboard.setPrimaryClip(ClipData.newPlainText("t", "a long text"))
+            assertEquals(ClipboardSendResult.HELD, sync.sendCurrent())
+
+            val tried = CompletableDeferred<Unit>()
+            val bluetooth =
+                PcSession(LinkPath.BLUETOOTH, ConnectionStatus(), { _, _ ->
+                    tried.complete(Unit)
+                    throw TooLargeForBleException(9000)
+                }, {})
+            val hello = Hello(capabilities = listOf(Capability.CAPABILITY_CLIPBOARD))
+            bluetooth.onEnvelope(Envelope(id = 1, body = Envelope.Body.Hello(hello)))
+            messenger.onSession(LinkPath.BLUETOOTH, bluetooth)
+            tried.await()
+
+            connect(Capability.CAPABILITY_CLIPBOARD)
+            sync.toPc.first { it == "a long text" }
+            runCurrent()
+            assertEquals(1, sent.size)
+            job.cancel()
+        }
+
+    @Test
+    fun aHeldCopyGoesOldAfterFiveMinutes() =
+        runTest {
+            pcs.pairedPc.value = PairedPc(id = "pc", name = "BUGRA-PC")
+            val sync = ClipboardSync(context, messenger, settings, dataStore, pcs)
+            clipboard.setPrimaryClip(ClipData.newPlainText("t", "late"))
+            assertEquals(ClipboardSendResult.HELD, sync.sendCurrent())
+            ShadowSystemClock.advanceBy(Duration.ofMinutes(6))
+
+            val job = launch { sync.run() }
+            connect(Capability.CAPABILITY_CLIPBOARD)
+            runCurrent()
+            assertTrue(sent.isEmpty())
+            job.cancel()
+        }
+
+    @Test
+    fun aHeldCopyIsNotForAnotherPc() =
+        runTest {
+            pcs.pairedPc.value = PairedPc(id = "pc", name = "BUGRA-PC")
+            val sync = ClipboardSync(context, messenger, settings, dataStore, pcs)
+            val job = launch { sync.run() }
+            runCurrent()
+            clipboard.setPrimaryClip(ClipData.newPlainText("t", "for this one"))
+            assertEquals(ClipboardSendResult.HELD, sync.sendCurrent())
+
+            sync.leavePc()
+            messenger.clear()
+            connect(Capability.CAPABILITY_CLIPBOARD)
+            runCurrent()
+            assertTrue(sent.isEmpty())
+            job.cancel()
+        }
+
+    @Test
+    fun aPasswordDoesNotWaitForThePc() =
+        runTest {
+            pcs.pairedPc.value = PairedPc(id = "pc", name = "BUGRA-PC")
+            val sync = ClipboardSync(context, messenger, settings, dataStore, pcs)
+            val copied = ClipData.newPlainText("t", "hunter2")
+            copied.description.extras =
+                android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+            clipboard.setPrimaryClip(copied)
+            assertEquals(ClipboardSendResult.NOT_CONNECTED, sync.sendCurrent())
+        }
+
+    @Test
     fun ignoresItsOwnItemComingBack() =
         runTest {
             connect(Capability.CAPABILITY_CLIPBOARD)
-            val sync = ClipboardSync(context, messenger, settings, dataStore)
+            val sync = ClipboardSync(context, messenger, settings, dataStore, pcs)
             clipboard.setPrimaryClip(ClipData.newPlainText("t", "mine"))
             sync.sendCurrent()
             val echoed = assertIs<Envelope.Body.Clipboard>(sent.single().first)
@@ -155,7 +259,7 @@ class FeatureMessagesTest {
         runTest {
             connect(Capability.CAPABILITY_CLIPBOARD)
             settings.update { it.copy(features = it.features.copy(clipboardSharing = false)) }
-            val sync = ClipboardSync(context, messenger, settings, dataStore)
+            val sync = ClipboardSync(context, messenger, settings, dataStore, pcs)
             clipboard.setPrimaryClip(ClipData.newPlainText("t", "before"))
             val job = launch { sync.run() }
             runCurrent()
@@ -187,7 +291,7 @@ class FeatureMessagesTest {
     fun sensitiveItemsAreMarkedAndNotPreviewed() =
         runTest {
             connect(Capability.CAPABILITY_CLIPBOARD)
-            val sync = ClipboardSync(context, messenger, settings, dataStore)
+            val sync = ClipboardSync(context, messenger, settings, dataStore, pcs)
             val copied = ClipData.newPlainText("t", "hunter2")
             copied.description.extras =
                 android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }

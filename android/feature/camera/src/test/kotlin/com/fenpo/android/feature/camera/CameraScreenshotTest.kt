@@ -29,6 +29,42 @@ class CameraScreenshotTest {
         }
 
     @Test
+    fun cameraLight() {
+        val settings = CameraSettings(facing = CameraFacing.CAMERA_FACING_BACK, zoom = 1.7f, light = true)
+        captureScreenVariants("camera_light") {
+            FenpoTheme(darkTheme = true) {
+                CameraScreen(
+                    state = live.copy(settings = settings, lightAvailable = true),
+                    onSettingsChange = {},
+                    onDim = {},
+                )
+            }
+        }
+    }
+
+    @Test
+    fun cameraInFourK() {
+        val settings = CameraSettings(facing = CameraFacing.CAMERA_FACING_BACK, zoom = 1f, picture_height = 2160)
+        captureScreenVariants("camera_4k") {
+            FenpoTheme(darkTheme = true) {
+                CameraScreen(
+                    state = live.copy(settings = settings, lightAvailable = true, uhdAvailable = true),
+                    onSettingsChange = {},
+                    onDim = {},
+                )
+            }
+        }
+    }
+
+    @Test
+    fun cameraTooHotForFourK() =
+        captureScreenVariants("camera_hot") {
+            FenpoTheme(darkTheme = true) {
+                CameraScreen(state = live.copy(notice = PictureNotice.HOT), onSettingsChange = {}, onDim = {})
+            }
+        }
+
+    @Test
     fun cameraDimmed() =
         captureScreenVariants("camera_dimmed") {
             FenpoTheme(

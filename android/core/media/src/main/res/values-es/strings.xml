@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pc_sound_channel">El sonido del PC</string>
+    <string name="pc_sound_playing">El sonido de tu PC suena aquí</string>
+    <string name="pc_sound_playing_text">Se detiene con una llamada o al terminar la conexión.</string>
+    <string name="pc_sound_stop">Detener</string>
+    <string name="pc_sound_ask_channel">El PC quiere reproducir sonido</string>
+    <string name="pc_sound_ask">Tu PC quiere reproducir aquí su sonido</string>
+    <string name="pc_sound_ask_text">Toca para oírlo.</string>
+    <string name="phone_mic_channel">El micrófono del teléfono en el PC</string>
+    <string name="phone_mic_on">Tu PC oye el micrófono de este teléfono</string>
+    <string name="phone_mic_on_text">Sigue con la pantalla apagada. Una llamada lo pausa.</string>
+    <string name="phone_mic_muted">El micrófono está silenciado</string>
+    <string name="phone_mic_in_call">El micrófono espera a que termine tu llamada</string>
+    <string name="phone_mic_mute">Silenciar</string>
+    <string name="phone_mic_unmute">Activar sonido</string>
+    <string name="phone_mic_stop">Detener</string>
+    <string name="phone_mic_ask_channel">El PC quiere el micrófono</string>
+    <string name="phone_mic_ask">Tu PC quiere usar el micrófono de este teléfono</string>
+    <string name="phone_mic_ask_text">Toca para activarlo. Hasta entonces no se oye nada.</string>
+    <string name="phone_mic_why">¿Usar el micrófono en el PC?</string>
+    <string name="phone_mic_why_text">Fenpo envía a tu PC lo que oye el micrófono de este teléfono, por tu propia Wi-Fi y cifrado. Nadie más lo recibe y no se graba nada. Solo escucha mientras lo tengas activado, y mientras tanto queda una notificación con Silenciar y Detener. Ahora Android te pedirá permiso.</string>
+    <string name="phone_mic_why_yes">Continuar</string>
+    <string name="phone_mic_why_no">Ahora no</string>
+    <string name="phone_mic_allow_in_settings">Permite el micrófono a Fenpo en Permisos.</string>
+</resources>
