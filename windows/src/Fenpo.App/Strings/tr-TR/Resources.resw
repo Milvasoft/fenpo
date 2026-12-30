@@ -231,6 +231,21 @@
   <data name="Camera_LightToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Telefonun ışığı</value>
   </data>
+  <data name="Camera_4K.Text" xml:space="preserve">
+    <value>4K görüntü</value>
+  </data>
+  <data name="Camera_4KToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>4K görüntü</value>
+  </data>
+  <data name="Camera_4KHint" xml:space="preserve">
+    <value>Uygulama da 4K seçerse dört kat ayrıntı. Telefon ısınır, iyi bir Wi‑Fi ister.</value>
+  </data>
+  <data name="Camera_4KNow" xml:space="preserve">
+    <value>Şu an 4K geliyor.</value>
+  </data>
+  <data name="Camera_4KNone" xml:space="preserve">
+    <value>Telefonun bu kamerası 4K veremiyor, 1080p gelir.</value>
+  </data>
   <data name="CameraTitle.Text" xml:space="preserve">
     <value>Kamera</value>
   </data>

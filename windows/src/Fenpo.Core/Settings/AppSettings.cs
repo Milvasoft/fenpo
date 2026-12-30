@@ -158,6 +158,12 @@ public sealed record AppSettings
     public bool CameraMirrored { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether the phone's camera sends a 4K picture where it can. Off until the user turns it on:
+    /// it warms the phone and needs a good Wi‑Fi.
+    /// </summary>
+    public bool CameraIn4K { get; init; }
+
+    /// <summary>
     /// Gets the folder for files received from the phone, or null for Downloads\Fenpo.
     /// </summary>
     public string? IncomingFolder { get; init; }

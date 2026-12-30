@@ -32,6 +32,7 @@ public sealed partial class AppFeatureViewModel : ObservableObject, IDisposable
         ShareClipboard = current.ShareClipboard;
         LensIndex = (int)current.CameraLens;
         CameraMirrored = current.CameraMirrored;
+        CameraIn4K = current.CameraIn4K;
         _loaded = true;
     }
 
@@ -53,6 +54,10 @@ public sealed partial class AppFeatureViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(PreviewScaleX))]
     public partial bool CameraMirrored { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether the phone's camera sends a 4K picture where it can.</summary>
+    [ObservableProperty]
+    public partial bool CameraIn4K { get; set; }
+
     /// <summary>Gets the preview's horizontal scale: -1 flips it to match a mirrored Fenpo Kamera.</summary>
     public double PreviewScaleX => CameraMirrored ? -1 : 1;
 
@@ -68,6 +73,8 @@ public sealed partial class AppFeatureViewModel : ObservableObject, IDisposable
     partial void OnShareClipboardChanged(bool value) => Save(s => s with { ShareClipboard = value });
 
     partial void OnLensIndexChanged(int value) => Save(s => s with { CameraLens = (CameraLens)value });
+
+    partial void OnCameraIn4KChanged(bool value) => Save(s => s with { CameraIn4K = value });
 
     partial void OnCameraMirroredChanged(bool value) => Save(s => s with { CameraMirrored = value });
 

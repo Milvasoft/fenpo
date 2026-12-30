@@ -117,6 +117,7 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W107 | Ayarlar › Dil | Sırayla Deutsch, Español, Français, Italiano, Português, Русский seç | Fenpo o dilde açılır; menü, bildirim, tepsi paneli ve ada da aynı dilde, taşan yazı yok | — |
 | W108 | Kesintisiz geçiş | Telefon ekranı PC'deyken ve büyük bir dosya giderken telefonu başka bir Wi‑Fi'ye geçir; bir kez de modemden uzaklaşıp dön | Görüntü birkaç saniye durup sürer, dosya baştan başlamaz, "telefon ayrıldı" görünmez, mesajlar iki kez gelmez | — |
 | W109 | Açık sayfaya devam | PC'de bir YouTube videosunu oynat, telefonda "bilgisayardaki sayfa"yı iste; sonra gizli pencerede dene. Android telefonda bir sayfa aç, PC'de Genel bakış › Telefondaki sayfayı aç | Video telefonda aynı dakikadan açılır; gizli pencerede yalnız "gizli" denir; telefondaki sayfa PC'de açılır | — |
+| W110 | Kamera › 4K görüntü | Kamera parçasını güncelle, 4K'yı aç; OBS'de Fenpo Kamera'yı 3840×2160 seç, sonra 1920×1080 seç | 4K'da ayrıntı belirgin artar, sayfada "Şu an 4K geliyor" yazar; 1080p seçince telefon 1080p'ye döner. 4K vermeyen kamerada bunu söyler | — |
 
 ## Aramalar
 

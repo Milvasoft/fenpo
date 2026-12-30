@@ -79,7 +79,7 @@ public sealed class MediaConnection(Stream stream, TimeSpan goesOn, TimeProvider
 
             try
             {
-                if (await EnvelopeFraming.ReadFrameAsync(stream, cancellationToken) is { } frame)
+                if (await EnvelopeFraming.ReadFrameAsync(stream, EnvelopeFraming.MaxMediaLength, cancellationToken) is { } frame)
                 {
                     return frame;
                 }

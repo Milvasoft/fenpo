@@ -14,6 +14,8 @@ namespace Fenpo.App.Services;
 public sealed class CameraService(PhoneChannel channel, ISettingsStore settings, ILogger<CameraService> logger) : IHostedService
 {
     private const float _largestZoom = 8;
+    private const uint _fullHd = 1080;
+    private const uint _ultraHd = 2160;
     private static readonly TimeSpan _changeInterval = TimeSpan.FromMilliseconds(80);
     private static readonly TimeSpan _settles = TimeSpan.FromMilliseconds(700);
 
@@ -24,6 +26,7 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
     private CameraSettings? _sent;
     private bool _adopting;
     private float _zoom = 1;
+    private uint? _appHeight;
     private DateTimeOffset _changedAt;
     private bool _sendingChange;
     private CameraSettings? _unsettled;
@@ -74,6 +77,27 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
     public bool HasLight { get; private set; }
 
     /// <summary>
+    /// Gets a value indicating whether the phone said that this camera has no 4K picture.
+    /// </summary>
+    public bool No4K { get; private set; }
+
+    /// <summary>
+    /// Gets or sets the height an app with Fenpo Kamera open takes; null while none has. More would only warm the phone.
+    /// </summary>
+    public uint? AppHeight
+    {
+        get => _appHeight;
+        set
+        {
+            if (_appHeight != value)
+            {
+                _appHeight = value;
+                _ = SendChangeAsync();
+            }
+        }
+    }
+
+    /// <summary>
     /// Gets a value indicating whether the last start failed because Fenpo on the phone does not offer the camera
     /// (an older version).
     /// </summary>
@@ -100,10 +124,8 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
     /// Asks the phone to start its camera for an app; Android first asks for a tap on the phone.
     /// </summary>
     /// <param name="consumer">App using the camera, shown on the phone.</param>
-    /// <param name="width">Picture width asked for; 1280 asks for 720p.</param>
-    /// <param name="height">Picture height asked for.</param>
     /// <returns>False when the phone could not be reached.</returns>
-    public async Task<bool> StartCameraAsync(string consumer, uint width = 1920, uint height = 1080)
+    public async Task<bool> StartCameraAsync(string consumer)
     {
         if (!CanUseCamera)
         {
@@ -118,10 +140,11 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
         Light = false;
         _unsettled = null;
         _sent = ToWire(_settings.Current);
+        var (width, height) = _sent.PictureHeight == _ultraHd ? (3840u, _ultraHd) : (1920u, _fullHd);
         var start = new CameraStart
         {
             Settings = _sent,
-            Video = new VideoFormat { Codec = VideoCodec.H264, Width = width, Height = height, Fps = 30, BitrateKbps = width >= 1920 ? 6000u : 3500u },
+            Video = new VideoFormat { Codec = VideoCodec.H264, Width = width, Height = height, Fps = 30, BitrateKbps = height == _ultraHd ? 25000u : 6000u },
             Consumer = consumer,
 
             // No audio until the PC has a virtual microphone to put it in.
@@ -203,6 +226,7 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
         Light = Light,
         Microphone = false,
         CenterStage = false,
+        PictureHeight = settings.CameraIn4K && !No4K && (_appHeight ?? _ultraHd) > _fullHd ? _ultraHd : _fullHd,
     };
 
     private static CameraLens LensOf(CameraSettings settings) => settings.Facing == CameraFacing.Front ? CameraLens.Front : settings.Zoom is > 0 and < 1 ? CameraLens.UltraWide : CameraLens.Wide;
@@ -219,6 +243,8 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
         // Another lens starts without zoom, and the front one has no light.
         if (_sent is { } sent && LensOf(sent) != current.CameraLens)
         {
+            // Another lens may have it.
+            No4K = false;
             _zoom = 1;
             Light &= current.CameraLens != CameraLens.Front;
         }
@@ -268,6 +294,9 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
                 _logger.LogInformation("Camera status {State} ({Width}x{Height}) {Reason}", status.State, status.Video?.Width, status.Video?.Height, status.Reason);
 
                 HasLight = status.LightAvailable;
+
+                // 0 is a phone that does not say, or has not looked yet.
+                No4K = status.MaxPictureHeight is > 0 and < _ultraHd;
                 MaxZoom = Math.Clamp(status.MaxZoom > 0 ? status.MaxZoom : status.ZoomPresets.DefaultIfEmpty(1).Max(), 1, _largestZoom);
 
                 if (status.Settings is { } applied)

@@ -1,23 +1,20 @@
 namespace Fenpo.VirtualCamera;
 
 /// <summary>
-/// The virtual camera's video stream: NV12 1920x1080 at 30 fps. Every requested sample gets the newest decoded frame
+/// The virtual camera's video stream: NV12 at 30 fps, 1920x1080 or, when the app picks it, 3840x2160. Every requested sample gets the newest decoded frame
 /// from the phone (<see cref="PhoneFrames"/>), or a placeholder while the phone sends nothing.
 /// </summary>
 [GeneratedComClass]
 public partial class CameraStream : IMFAttributes, IMFMediaStream2, IMFMediaStream, IMFMediaEventGenerator, IKsControl, IDisposable
 {
-    /// <summary>Frame width.</summary>
-    public const int Width = 1920;
-
-    /// <summary>Frame height.</summary>
-    public const int Height = 1080;
+    // The first one is what an app gets that does not choose.
+    private static readonly (int Width, int Height)[] _sizes = [(1920, 1080), (3840, 2160)];
 
     private const uint _allocatorSamples = 10;
 
     private readonly Lock _lock = new();
     private readonly CameraSource _source;
-    private readonly PhoneFrames _frames = new(Width, Height);
+    private readonly PhoneFrames _frames = new(_sizes[0].Width, _sizes[0].Height);
     private MFAttributes _attributes = new(nameof(CameraStream));
     private ComObject<IMFMediaEventQueue>? _queue;
     private ComObject<IMFStreamDescriptor>? _descriptor;
@@ -41,24 +38,30 @@ public partial class CameraStream : IMFAttributes, IMFMediaStream2, IMFMediaStre
         Functions.MFCreateEventQueue(out var queue).ThrowOnError();
         _queue = new ComObject<IMFMediaEventQueue>(queue);
 
+        using var fullHd = TypeOf(_sizes[0].Width, _sizes[0].Height);
+        using var ultraHd = TypeOf(_sizes[1].Width, _sizes[1].Height);
+        var types = new[] { fullHd.Object, ultraHd.Object };
+        Functions.MFCreateStreamDescriptor(index, (uint)types.Length, types, out var descriptor).ThrowOnError();
+        descriptor.GetMediaTypeHandler(out var handlerObject).ThrowOnError();
+        using var handler = new ComObject<IMFMediaTypeHandler>(handlerObject);
+        handler.Object.SetCurrentMediaType(types[0]).ThrowOnError();
+        _descriptor = new ComObject<IMFStreamDescriptor>(descriptor);
+    }
+
+    private static ComObject<IMFMediaType> TypeOf(int width, int height)
+    {
         Functions.MFCreateMediaType(out var typeObject).ThrowOnError();
-        using var type = new ComObject<IMFMediaType>(typeObject);
+        var type = new ComObject<IMFMediaType>(typeObject);
         type.Set(Constants.MF_MT_MAJOR_TYPE, Constants.MFMediaType_Video);
         type.Set(Constants.MF_MT_SUBTYPE, Constants.MFVideoFormat_NV12);
-        type.SetSize(Constants.MF_MT_FRAME_SIZE, Width, Height);
-        type.Set(Constants.MF_MT_DEFAULT_STRIDE, (uint)Width);
+        type.SetSize(Constants.MF_MT_FRAME_SIZE, (uint)width, (uint)height);
+        type.Set(Constants.MF_MT_DEFAULT_STRIDE, (uint)width);
         type.Set(Constants.MF_MT_INTERLACE_MODE, (uint)MFVideoInterlaceMode.MFVideoInterlace_Progressive);
         type.Set(Constants.MF_MT_ALL_SAMPLES_INDEPENDENT, 1u);
         type.SetRatio(Constants.MF_MT_FRAME_RATE, 30, 1);
-        type.Set(Constants.MF_MT_AVG_BITRATE, (uint)(Width * Height * 12 * 30));
+        type.Set(Constants.MF_MT_AVG_BITRATE, (uint)((long)width * height * 12 * 30));
         type.SetRatio(Constants.MF_MT_PIXEL_ASPECT_RATIO, 1, 1);
-
-        var types = new[] { type.Object };
-        Functions.MFCreateStreamDescriptor(index, 1, types, out var descriptor).ThrowOnError();
-        descriptor.GetMediaTypeHandler(out var handlerObject).ThrowOnError();
-        using var handler = new ComObject<IMFMediaTypeHandler>(handlerObject);
-        handler.Object.SetCurrentMediaType(type.Object).ThrowOnError();
-        _descriptor = new ComObject<IMFStreamDescriptor>(descriptor);
+        return type;
     }
 
     /// <summary>
@@ -85,6 +88,11 @@ public partial class CameraStream : IMFAttributes, IMFMediaStream2, IMFMediaStre
 
         lock (_lock)
         {
+            if (type is not null && type.GetUINT64(Constants.MF_MT_FRAME_SIZE, out var size).IsSuccess)
+            {
+                _frames.Resize((int)(size >> 32), (int)(size & 0xFFFFFFFF));
+            }
+
             _frames.Start();
         }
 
@@ -171,7 +179,7 @@ public partial class CameraStream : IMFAttributes, IMFMediaStream2, IMFMediaStre
                 sample.Object.GetBufferByIndex(0, out var bufferObject).ThrowOnError();
                 using var buffer = new ComObject<IMFMediaBuffer>(bufferObject);
                 buffer.WithLock((data, length, _) => _frames.Fill(data, (int)length));
-                buffer.Object.SetCurrentLength((uint)(Width * Height * 3 / 2)).ThrowOnError();
+                buffer.Object.SetCurrentLength((uint)_frames.Length).ThrowOnError();
 
                 if (token != 0)
                 {

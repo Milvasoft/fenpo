@@ -82,6 +82,20 @@
                         </StackPanel>
                     </Border>
 
+                    <Border Style="{StaticResource FenpoCardStyle}" Padding="14">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Uid="Camera_4K" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Name="FourKHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" IsOn="{x:Bind ViewModel.CameraIn4K, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Camera_4KToggle" />
+                        </Grid>
+                    </Border>
+
                     <!-- Mirroring is done on the PC, for the preview and Fenpo Kamera alike, and applies at once. -->
                     <Border Style="{StaticResource FenpoCardStyle}" Padding="14">
                         <Grid ColumnSpacing="12">

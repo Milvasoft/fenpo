@@ -152,6 +152,7 @@ public sealed partial class CameraPage : Page
         }).IsChecked = true;
 
         var streaming = _camera.State == CameraState.Streaming;
+        FourKHint.Text = _localization.GetString(_camera.No4K ? "Camera_4KNone" : streaming && _camera.Video is { Height: >= 2160 } ? "Camera_4KNow" : "Camera_4KHint");
         var zooms = streaming && _camera.MaxZoom > 1 && _camera.Lens != CameraLens.UltraWide;
         var light = streaming && _camera.HasLight;
         LiveOptions.Visibility = zooms || light ? Visibility.Visible : Visibility.Collapsed;

@@ -15,6 +15,11 @@ public static class EnvelopeFraming
     public const int MaxLength = 1024 * 1024;
 
     /// <summary>
+    /// Largest frame accepted on a media connection: a key frame of a 4K picture.
+    /// </summary>
+    public const int MaxMediaLength = 4 * 1024 * 1024;
+
+    /// <summary>
     /// Writes one Envelope.
     /// </summary>
     /// <param name="stream">Stream.</param>
@@ -79,7 +84,17 @@ public static class EnvelopeFraming
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The frame body, or null when the peer closed the connection between frames.</returns>
     /// <exception cref="InvalidDataException">The frame is too long.</exception>
-    public static async Task<byte[]?> ReadFrameAsync(Stream stream, CancellationToken cancellationToken = default)
+    public static Task<byte[]?> ReadFrameAsync(Stream stream, CancellationToken cancellationToken = default) => ReadFrameAsync(stream, MaxLength, cancellationToken);
+
+    /// <summary>
+    /// Reads one frame's bytes without parsing them, up to a length of the caller's.
+    /// </summary>
+    /// <param name="stream">Stream.</param>
+    /// <param name="maxLength">Longest frame accepted.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The frame body, or null when the peer closed the connection between frames.</returns>
+    /// <exception cref="InvalidDataException">The frame is too long.</exception>
+    public static async Task<byte[]?> ReadFrameAsync(Stream stream, int maxLength, CancellationToken cancellationToken = default)
     {
         var prefix = new byte[4];
         var read = 0;
@@ -98,9 +113,9 @@ public static class EnvelopeFraming
 
         var length = BinaryPrimitives.ReadUInt32BigEndian(prefix);
 
-        if (length > MaxLength)
+        if (length > maxLength)
         {
-            throw new InvalidDataException($"Frame of {length} bytes is over the {MaxLength} byte limit");
+            throw new InvalidDataException($"Frame of {length} bytes is over the {maxLength} byte limit");
         }
 
         var body = new byte[length];

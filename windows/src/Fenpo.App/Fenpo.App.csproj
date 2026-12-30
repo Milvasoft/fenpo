@@ -53,7 +53,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <VirtualCameraSource Include="..\Fenpo.VirtualCamera\**\*.cs;..\Fenpo.Core\Camera\CameraRing.cs" Exclude="..\Fenpo.VirtualCamera\obj\**;..\Fenpo.VirtualCamera\bin\**" />
+    <VirtualCameraSource Include="..\Fenpo.VirtualCamera\**\*.cs;..\Fenpo.Core\Camera\*.cs" Exclude="..\Fenpo.VirtualCamera\obj\**;..\Fenpo.VirtualCamera\bin\**" />
   </ItemGroup>
 
   <Target Name="PublishVirtualCamera" BeforeTargets="BeforeBuild" Inputs="$(VirtualCameraProject);@(VirtualCameraSource)" Outputs="$(VirtualCameraOut)Fenpo.VirtualCamera.dll">

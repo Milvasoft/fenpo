@@ -68,8 +68,8 @@ public sealed unsafe class CameraRingTests : IDisposable
     [Fact]
     public void TheMirrorFlagKeepsTheLayoutOlderMediaSourcesKnow()
     {
-        // Version 1 layout: magic, version, reader heartbeat, reader flag, the formerly reserved int, next sequence.
-        Assert.Equal(1u, CameraRing.Version);
+        // The first layout: magic, version, reader heartbeat, reader flag, the formerly reserved int, next sequence.
+        Assert.Equal(1u, CameraRing.FirstVersion);
         Assert.Equal(16, (int)Marshal.OffsetOf<CameraRing.Header>(nameof(CameraRing.Header.ReaderActive)));
         Assert.Equal(20, (int)Marshal.OffsetOf<CameraRing.Header>(nameof(CameraRing.Header.Mirrored)));
         Assert.Equal(24, (int)Marshal.OffsetOf<CameraRing.Header>(nameof(CameraRing.Header.NextSequence)));
@@ -78,6 +78,14 @@ public sealed unsafe class CameraRingTests : IDisposable
         // The requested size came after the version 1 fields, in the header's spare room.
         Assert.Equal(40, (int)Marshal.OffsetOf<CameraRing.Header>(nameof(CameraRing.Header.RequestedSize)));
         Assert.Equal(48, sizeof(CameraRing.Header));
+
+        // A media source from before made this mapping: it takes frames up to its own size.
+        ((CameraRing.Header*)_memory)->Version = CameraRing.FirstVersion;
+        Assert.True(CameraRing.IsReady(_memory));
+        Assert.True(CameraRing.Write(_memory, new byte[500 * 1024], 7, keyFrame: true));
+        Assert.False(CameraRing.Write(_memory, new byte[600 * 1024], 8, keyFrame: true));
+        Assert.Equal(1, *(long*)(_memory + CameraRing.HeaderSize + CameraRing.FirstSlotSize));
+        ((CameraRing.Header*)_memory)->Version = CameraRing.Version;
 
         // Setting it up again keeps the flag, as the media source does on every open.
         CameraRing.SetMirrored(_memory, mirrored: true);
