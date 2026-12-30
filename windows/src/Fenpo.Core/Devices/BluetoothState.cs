@@ -11,6 +11,10 @@ public enum BluetoothState
     /// <summary>The Fenpo channel is up and phones can find this PC.</summary>
     Running,
 
+    /// <summary>The Fenpo channel is up, but Windows keeps stopping its advertisement, for example because another program
+    /// advertises. New phones cannot find this PC; one that is connected stays.</summary>
+    Hidden,
+
     /// <summary>Bluetooth is turned off.</summary>
     Off,
 

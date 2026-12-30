@@ -1832,6 +1832,9 @@
   <data name="CheckResult_BluetoothMissing" xml:space="preserve">
     <value>This PC has no Bluetooth. Fenpo on the phone works on the same Wi‑Fi; an iPhone’s notifications, messages and calls do not arrive without Bluetooth.</value>
   </data>
+  <data name="CheckResult_BluetoothHidden" xml:space="preserve">
+    <value>Bluetooth is on, but phones cannot find this PC. Another program may be using Bluetooth to be found, for example one that controls a phone. Close it and wait a minute.</value>
+  </data>
   <data name="CheckResult_BluetoothUnsuitable" xml:space="preserve">
     <value>Phones cannot find this Bluetooth adapter by themselves. Fenpo on the phone works on the same Wi‑Fi only.</value>
   </data>

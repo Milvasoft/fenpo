@@ -142,6 +142,9 @@ public enum CheckResult
     /// <summary>The adapter cannot be found by phones.</summary>
     BluetoothUnsuitable,
 
+    /// <summary>Windows keeps stopping the advertisement.</summary>
+    BluetoothHidden,
+
     /// <summary>Phone Link is running.</summary>
     PhoneLinkRunning,
 
@@ -431,6 +434,7 @@ public static class ConnectionCheck
     private static CheckLine Bluetooth(BluetoothState state) => state switch
     {
         BluetoothState.Running => new(CheckSubject.Bluetooth, CheckState.Good, CheckResult.BluetoothGood),
+        BluetoothState.Hidden => new(CheckSubject.Bluetooth, CheckState.Warning, CheckResult.BluetoothHidden),
         BluetoothState.Off => new(CheckSubject.Bluetooth, CheckState.Bad, CheckResult.BluetoothOff, CheckFix.TurnOnBluetooth),
         BluetoothState.NoAdapter => new(CheckSubject.Bluetooth, CheckState.Bad, CheckResult.BluetoothMissing),
         BluetoothState.Paused => new(CheckSubject.Bluetooth, CheckState.Warning, CheckResult.BluetoothPaused),

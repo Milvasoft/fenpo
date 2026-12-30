@@ -1832,6 +1832,9 @@
   <data name="CheckResult_BluetoothMissing" xml:space="preserve">
     <value>Bu bilgisayarda Bluetooth yok. Telefondaki Fenpo aynı Wi‑Fi’de çalışır; iPhone’un bildirimleri, mesajları ve aramaları Bluetooth olmadan gelmez.</value>
   </data>
+  <data name="CheckResult_BluetoothHidden" xml:space="preserve">
+    <value>Bluetooth açık ama telefonlar bu bilgisayarı bulamıyor. Bluetooth’ta görünmek için başka bir program çalışıyor olabilir, örneğin telefonu denetleyen bir program. Onu kapatıp bir dakika bekle.</value>
+  </data>
   <data name="CheckResult_BluetoothUnsuitable" xml:space="preserve">
     <value>Bu Bluetooth kartını telefonlar kendiliğinden bulamıyor. Telefondaki Fenpo yalnızca aynı Wi‑Fi’de çalışır.</value>
   </data>

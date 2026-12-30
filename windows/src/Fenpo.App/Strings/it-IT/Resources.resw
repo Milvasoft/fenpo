@@ -1832,6 +1832,9 @@
   <data name="CheckResult_BluetoothMissing" xml:space="preserve">
     <value>Questo PC non ha il Bluetooth. Fenpo sul telefono funziona sulla stessa rete Wi‑Fi; senza Bluetooth non arrivano notifiche, messaggi e chiamate dell’iPhone.</value>
   </data>
+  <data name="CheckResult_BluetoothHidden" xml:space="preserve">
+    <value>Il Bluetooth è attivo, ma i telefoni non trovano questo PC. Forse un altro programma usa il Bluetooth per essere visibile, ad esempio uno che controlla un telefono. Chiudilo e attendi un minuto.</value>
+  </data>
   <data name="CheckResult_BluetoothUnsuitable" xml:space="preserve">
     <value>I telefoni non riescono a trovare da soli questo adattatore Bluetooth. Fenpo sul telefono funziona solo sulla stessa rete Wi‑Fi.</value>
   </data>
