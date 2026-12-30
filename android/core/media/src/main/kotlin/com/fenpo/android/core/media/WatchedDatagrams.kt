@@ -27,7 +27,8 @@ internal class WatchedDatagrams private constructor(
     show: (StreamPacket) -> Unit,
 ) : Closeable {
     private val key = ByteArray(DatagramSeal.KEY_BYTES).also { SecureRandom().nextBytes(it) }
-    private val receiver = DatagramReceiver(key, SystemClock::elapsedRealtime, show, ::answer)
+    private val began = System.nanoTime()
+    private val receiver = DatagramReceiver(key, { (System.nanoTime() - began) / 1_000_000 }, show, ::answer)
     private var from: SocketAddress? = null
 
     /** What the first frame of the media connection says about it. */
