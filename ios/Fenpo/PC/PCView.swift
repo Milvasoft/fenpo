@@ -41,34 +41,6 @@ struct PCView: View {
                                 .fenpoAppear(1)
                             }
 
-                            if model.snapshot.offered.contains(.pcLoad) {
-                                SectionCaption(title: "pc.section.load")
-                                    .fenpoAppear(1)
-                                PCLoadCard()
-                                    .fenpoAppear(1)
-                            }
-
-                            SectionCaption(title: "pc.section.links")
-                                .fenpoAppear(1)
-                            CardRows {
-                                StatusRow(icon: .bluetooth, color: .blue, title: "link.bluetooth", isUp: model.snapshot.links.bluetooth)
-                                StatusRow(icon: .wifi, color: .green, title: model.snapshot.links.way.title, isUp: model.snapshot.links.wifi)
-                                StatusRow(icon: .usb, color: .slate, title: "link.usb", isUp: model.snapshot.links.usb)
-                            }
-                            .fenpoAppear(1)
-
-                            Text("pc.links.hint")
-                                .font(.footnote)
-                                .foregroundStyle(.textSecondary)
-                                .padding(.horizontal, 16)
-                                .padding(.top, 6)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .fenpoAppear(1)
-
-                            pcOnPhone
-
-                            notes
-
                             SectionCaption(title: "pc.section.remote")
                                 .fenpoAppear(2)
                             CardRows {
@@ -106,6 +78,34 @@ struct PCView: View {
                                 .padding(.top, 6)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .fenpoAppear(2)
+
+                            pcOnPhone
+
+                            notes
+
+                            if model.snapshot.offered.contains(.pcLoad) {
+                                SectionCaption(title: "pc.section.load")
+                                    .fenpoAppear(1)
+                                PCLoadCard()
+                                    .fenpoAppear(1)
+                            }
+
+                            SectionCaption(title: "pc.section.links")
+                                .fenpoAppear(1)
+                            CardRows {
+                                StatusRow(icon: .bluetooth, color: .blue, title: "link.bluetooth", isUp: model.snapshot.links.bluetooth)
+                                StatusRow(icon: .wifi, color: .green, title: model.snapshot.links.way.title, isUp: model.snapshot.links.wifi)
+                                StatusRow(icon: .usb, color: .slate, title: "link.usb", isUp: model.snapshot.links.usb)
+                            }
+                            .fenpoAppear(1)
+
+                            Text("pc.links.hint")
+                                .font(.footnote)
+                                .foregroundStyle(.textSecondary)
+                                .padding(.horizontal, 16)
+                                .padding(.top, 6)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .fenpoAppear(1)
 
                             SectionCaption(title: "pc.section.actions")
                                 .fenpoAppear(3)
@@ -207,7 +207,7 @@ extension PCView {
             Button {
                 model.openPCScreen()
             } label: {
-                LinkRow(icon: .symbol("display"), color: .bloom, title: "pcScreen.title")
+                RemoteScreenLabel(hint: remoteScreenHint, isUsable: model.snapshot.pcScreen == .ready || model.snapshot.pcScreen == .ask)
             }
             .buttonStyle(.fenpoRow)
             if model.snapshot.offered.contains(.extraScreen) {
@@ -221,13 +221,6 @@ extension PCView {
         }
         .padding(.top, 12)
         .fenpoAppear(1)
-        Text(remoteScreenHint)
-            .font(.footnote)
-            .foregroundStyle(.textSecondary)
-            .padding(.horizontal, 16)
-            .padding(.top, 6)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .fenpoAppear(1)
     }
 
     private var remoteScreenHint: LocalizedStringKey {
@@ -300,6 +293,39 @@ extension PCView {
         case nil:
             EmptyView()
         }
+    }
+}
+
+/// What the PC tab is most for: larger than the rows, with the one filled mark of the screen.
+private struct RemoteScreenLabel: View {
+    let hint: LocalizedStringKey
+    /// Filled only while a tap leads to the picture.
+    let isUsable: Bool
+
+    var body: some View {
+        HStack(spacing: 12) {
+            IconBadge(icon: .symbol("display"), color: .bloom)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("pcScreen.title")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(.textPrimary)
+                Text(hint)
+                    .font(.subheadline)
+                    .foregroundStyle(.textSecondary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: "chevron.right")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(isUsable ? Color.onAccent : Color.textSecondary)
+                .frame(width: 44, height: 44)
+                .background(isUsable ? Color.bloom : Color.hairline, in: .circle)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .contentShape(.rect)
     }
 }
 

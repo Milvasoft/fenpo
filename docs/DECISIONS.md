@@ -172,6 +172,7 @@ Alınmış kararların tek listesi. Bir karar değişirse eskisinin üstü çizi
 | 109 | 30 Aralık | Bluetooth adımı, seçilen PC `Hello`’ya yanıt verince biter; kanalın açılması yetmez. 20 saniyede yanıt yoksa “Bu doğru bilgisayar mı?” çıkar | Eşleşmenin anahtarı olmayan PC mesajı okuyamaz ve susar. iPhone o PC’ye önceden bağlıysa kanal yine açılır, adım yanlış PC ile tamamlanmış görünürdü |
 | 110 | 31 Aralık | **Uzaktan kontrol PC sekmesinde hep görünür**, PC kartının hemen altında. PC izin vermiyorsa dokununca bilgisayara sorulur (`CAPABILITY_PC_SCREEN_ASK`), PC eskiyse ya da kontrol kapalıysa ekran ne yapılacağını söyler. Yanıt 75 saniye beklenir | İzin kapalıyken satır hiç yoktu ve özellik bulunamıyordu. Kararı PC'nin başındaki verir |
 | 111 | 31 Aralık | **PC ekranının görüntüsü UDP ile gelir** (`WatchedDatagrams`, Windows'ta karar 96); UDP geçmezse ya da PC eskiyse TLS bağlantısından. Telefon ekranının yenileme hızı kadar görüntü ister (60 ile 120 arası), bit hızını PC seçer. Yuva Network.framework değil BSD: tek kapıda dinleyip aynı kapıdan yanıtlar | Kaybolan tek paket TCP'de arkasındaki her şeyi bekletir. 120 Hz için `CADisableMinimumFrameDurationOnPhone` gerekir |
+| 112 | 31 Aralık | **PC sekmesinin başında tek büyük iş var: Uzaktan kontrol.** Ekrandaki dolu renkli tek işaret onda. Açılan sayfalar ve anahtarlar onun altında, bağlantı yolları ve PC'nin yükü en sonda | Bağlantı yolları PC kartında zaten yazıyor, ortadaki satırlar sık kullanılanları aşağı itiyordu; Uzaktan kontrol bulunamıyordu |
 
 ## Açık konular
 
