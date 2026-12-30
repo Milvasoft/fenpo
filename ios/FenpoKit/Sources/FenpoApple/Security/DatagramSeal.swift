@@ -31,7 +31,10 @@ public struct DatagramSeal: DatagramSealing {
         last += 1
         let nonce = BLEChannelNonce.make(sender: sender, counter: last)
         let box = try AES.GCM.seal(plaintext, using: key, nonce: AES.GCM.Nonce(data: nonce), authenticating: Self.associatedData)
-        return nonce.suffix(Self.numberLength) + Array(box.ciphertext) + Array(box.tag)
+        var datagram: [UInt8] = Array(nonce.suffix(Self.numberLength))
+        datagram += box.ciphertext
+        datagram += box.tag
+        return datagram
     }
 
     public func open(_ datagram: [UInt8]) -> (number: UInt64, plaintext: [UInt8])? {
