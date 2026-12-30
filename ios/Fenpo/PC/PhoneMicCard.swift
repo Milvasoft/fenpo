@@ -44,7 +44,7 @@ struct PhoneMicCard: View {
                             PhoneMicMeter(isSilent: state.isMuted || state.isPaused)
                         }
                     }
-                .padding(.horizontal, 16)
+                    .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                     ToggleRow(icon: .symbol("music.note"), color: .dusk, title: "phoneMic.raw", isOn: $isRaw)
                 }

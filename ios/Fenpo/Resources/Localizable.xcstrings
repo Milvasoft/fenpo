@@ -10422,6 +10422,57 @@
           }
         }
       }
+    },
+    "whatsNew.extraScreen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make your iPhone a second screen of your PC."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone’unu bilgisayarına ikinci ekran yap."
+          }
+        }
+      }
+    },
+    "whatsNew.phoneMic": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use your iPhone as your PC’s microphone."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone’un bilgisayarının mikrofonu olsun."
+          }
+        }
+      }
+    },
+    "whatsNew.pad": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play your PC’s games with your iPhone as the controller."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarındaki oyunları iPhone’unla oyna."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

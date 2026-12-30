@@ -112,6 +112,9 @@ Uygulama ile uzantılar App Group (`group.com.fenpo`) ve paylaşılan anahtar zi
 
 - İkisi de iPhone'un PC'ye açtığı ayrı bir medya bağlantısından gelir (`PcMediaStream`); PC yazar, iPhone okur. Paketleri ayıran, H.264'ü sistemin biçimine çeviren (`H264Assembler`), sesi biriktiren (`SoundBuffer`) ve kimin ne zaman başlatıp bitirdiğini bilen (`PcScreenSession`, `PcSoundSession`) kod `FenpoCore`'dadır ve Mac olmadan test edilir.
 - Ses çalarken Fenpo `audio` arka plan moduyla çalışır; ekran arka planda kapanır, dönünce yeniden açılır.
+- iPhone'un ikinci ekran olması aynı yoldur: `PcScreenStart.extra` ve telefonun kendi boyutu (`ExtraScreenSize`). Hangisinin istendiğini `PcScreenSession` bilir, resmin ekrana yayılmasına `ScreenViewport` karar verir.
+- Mikrofon ters yöndedir: iPhone yazar, PC okur (`PhoneMicSession`, `MicResampler`, `MicPackets`; donanım tarafı `Microphone`). PC'nin sesi, çaldırma ve mikrofon tek ses oturumunu paylaşır (`SoundSession`).
+- Oyun kolu veri kanalından gider (`PadSession`, `PadPacer`, `PadLayout`); titreşim PC'den gelir.
 - Yalnız bağlı PC'nin sunduğu özellikler görünür (`OfferedFeatures`); PC oturum içinde yeniden `Hello` gönderince liste yenilenir.
 
 ### Birden fazla PC
@@ -164,8 +167,9 @@ Taslak v1 dosyaları hazır: `protocol/fenpo/v1/` (ayrıntı `protocol/README.md
 | `camera.proto` | Telefonun web kamerası olması: `CameraStart`, `CameraStop`, `CameraStatus`, `CameraSettingsChange` |
 | `capture.proto` | PC'nin istediği fotoğraf ya da taranmış belge: `CaptureRequest`, `CaptureStatus`, `CaptureCancel` |
 | `screen.proto` | Android ekranının PC'de görünmesi ve PC'den kontrolü: `ScreenStart`, `ScreenStop`, `ScreenStatus`, `ScreenInput` |
-| `pc_screen.proto` | PC ekranının telefonda görünmesi (PC'de izin verilirse): `PcScreenStart`, `PcScreenStop`, `PcScreenStatus`. Dokunuşlar `PcInput` ile döner |
-| `sound.proto` | PC'nin sesi telefonda (`PcSound`, `PcSoundRequest`), Android'in sesi PC'de (`PhoneSoundRequest`, `PhoneSoundStatus`) |
+| `pc_screen.proto` | PC ekranının telefonda görünmesi (PC'de izin verilirse): `PcScreenStart` (`extra` ile telefon için eklenen ikinci ekran), `PcScreenStop`, `PcScreenStatus`. Dokunuşlar `PcInput` ile döner |
+| `sound.proto` | PC'nin sesi telefonda (`PcSound`, `PcSoundRequest`), Android'in sesi PC'de (`PhoneSoundRequest`, `PhoneSoundStatus`), telefonun mikrofonu PC'de (`PhoneMicRequest`, `PhoneMicStatus`, `PhoneMicPlace`) |
+| `pad.proto` | Telefonun PC'nin oyun kolu olması: `PadOpen`, `PadClose`, `PadStatus`, `PadState`, `PadRumble` |
 | `phone_input.proto` | PC'nin faresi ve klavyesi Android telefonda: `PhoneInputStart`, `PhoneInputStop`, `PhoneInputState`, `PhoneInput` |
 | `note.proto` | İki cihazda birden duran notlar: `Notes` |
 | `notification.proto` | Android bildirim aynalama: `PhoneNotification` (kategori ve sıra numarasıyla), `NotificationRemoved`, `NotificationSnapshotDone`, `DismissNotification`, `RunNotificationAction`, `AppIconRequest`, `AppIcon` |

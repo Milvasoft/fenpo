@@ -13,7 +13,10 @@ struct WhatsNewCard: View {
                 .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 12) {
                 item("display", "whatsNew.pcScreen")
+                item("display.2", "whatsNew.extraScreen")
                 item("headphones", "whatsNew.pcSound")
+                item("mic", "whatsNew.phoneMic")
+                item("gamecontroller", "whatsNew.pad")
                 item("note.text", "whatsNew.notes")
                 item("laptopcomputer.and.arrow.down", "whatsNew.pcs")
                 item("pause.circle", "whatsNew.pause")
