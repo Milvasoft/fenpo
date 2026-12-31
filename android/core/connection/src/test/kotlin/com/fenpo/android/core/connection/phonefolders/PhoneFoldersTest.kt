@@ -545,6 +545,17 @@ class PhoneFoldersTest {
         }
 
     @Test
+    fun aCancelAtTheMomentOfTheOfferIsNotLost() =
+        session {
+            connect(onSent = { if (it is Envelope.Body.TransferOffer) manager.cancel(it.value.transfer_id) })
+            pick("Belgeler")
+            val path = list(list("").entries.single().path).named("not.txt").path
+            repeat(50) { fromPc(Envelope.Body.FileFetch(FileFetch(path, "pc-$it"))).also { delay(2) } }
+            until { fromPhone.count { it.first is Envelope.Body.TransferCancel } == 50 }
+            until { manager.active.value.isEmpty() }
+        }
+
+    @Test
     fun aListingStaysBelowOneMessage() {
         val entry = FolderEntry(name = "a".repeat(100), path = "b".repeat(200))
         val (kept, truncated) = PhoneFolders.fitting(generateSequence { entry }.take(5_000))
