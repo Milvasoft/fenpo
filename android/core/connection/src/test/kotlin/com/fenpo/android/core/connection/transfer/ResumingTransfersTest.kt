@@ -187,6 +187,7 @@ class ResumingTransfersTest {
                     data.source.exhausted()
                 }.use { server ->
                     val handler = launch(Dispatchers.Default) { manager.run() }
+                    messenger.awaitListener()
                     connect(server, line) { body ->
                         val offer = (body as? Envelope.Body.TransferOffer)?.value ?: return@connect
                         fromPc(
