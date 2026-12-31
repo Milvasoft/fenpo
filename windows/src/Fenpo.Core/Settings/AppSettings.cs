@@ -169,6 +169,12 @@ public sealed record AppSettings
     public string? IncomingFolder { get; init; }
 
     /// <summary>
+    /// Gets how a photo thrown from the phone comes in (<see cref="Motion.ThrowAnimations"/>). A text, so an id this version
+    /// does not know costs only the animation and not the whole file.
+    /// </summary>
+    public string ThrowAnimation { get; init; } = Motion.ThrowAnimations.Default;
+
+    /// <summary>
     /// Gets a value indicating whether the PC takes the photos and videos the phone backs up. The switch that starts it
     /// is on the phone.
     /// </summary>

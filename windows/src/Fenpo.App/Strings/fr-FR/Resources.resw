@@ -3778,4 +3778,37 @@ L’écran peut devenir noir un instant. Vous pouvez supprimer le pilote sur cet
   <data name="Settings_CarriedChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Le téléphone que vous gardez sur vous</value>
   </data>
+  <data name="Settings_Throw.Text" xml:space="preserve">
+    <value>Arrivée d’une photo lancée</value>
+  </data>
+  <data name="Settings_ThrowHint.Text" xml:space="preserve">
+    <value>Voici comment une photo lancée depuis le téléphone arrive sur le bureau. Si les animations de Windows sont désactivées, elle apparaît directement à sa place.</value>
+  </data>
+  <data name="Settings_ThrowChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Animation de lancement</value>
+  </data>
+  <data name="Settings_ThrowShow.Content" xml:space="preserve">
+    <value>Montrer</value>
+  </data>
+  <data name="Throw_Glide" xml:space="preserve">
+    <value>Glisser</value>
+  </data>
+  <data name="Throw_Comet" xml:space="preserve">
+    <value>Comète</value>
+  </data>
+  <data name="Throw_Bloom" xml:space="preserve">
+    <value>Fleur</value>
+  </data>
+  <data name="Throw_Bounce" xml:space="preserve">
+    <value>Rebond</value>
+  </data>
+  <data name="Throw_Plane" xml:space="preserve">
+    <value>Avion en papier</value>
+  </data>
+  <data name="Throw_Balloon" xml:space="preserve">
+    <value>Ballon</value>
+  </data>
+  <data name="Throw_Surprise" xml:space="preserve">
+    <value>Une autre à chaque fois</value>
+  </data>
 </root>

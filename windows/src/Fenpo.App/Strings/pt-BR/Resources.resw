@@ -3778,4 +3778,37 @@ A tela pode ficar preta por um instante. Você pode remover o driver nesta pági
   <data name="Settings_CarriedChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>O celular que você leva com você</value>
   </data>
+  <data name="Settings_Throw.Text" xml:space="preserve">
+    <value>Chegada de uma foto jogada</value>
+  </data>
+  <data name="Settings_ThrowHint.Text" xml:space="preserve">
+    <value>É assim que a foto que você joga do telefone chega à área de trabalho. Com as animações do Windows desativadas, ela aparece direto no lugar.</value>
+  </data>
+  <data name="Settings_ThrowChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Animação do lançamento</value>
+  </data>
+  <data name="Settings_ThrowShow.Content" xml:space="preserve">
+    <value>Mostrar</value>
+  </data>
+  <data name="Throw_Glide" xml:space="preserve">
+    <value>Deslizar</value>
+  </data>
+  <data name="Throw_Comet" xml:space="preserve">
+    <value>Cometa</value>
+  </data>
+  <data name="Throw_Bloom" xml:space="preserve">
+    <value>Flor</value>
+  </data>
+  <data name="Throw_Bounce" xml:space="preserve">
+    <value>Quicar</value>
+  </data>
+  <data name="Throw_Plane" xml:space="preserve">
+    <value>Avião de papel</value>
+  </data>
+  <data name="Throw_Balloon" xml:space="preserve">
+    <value>Balão</value>
+  </data>
+  <data name="Throw_Surprise" xml:space="preserve">
+    <value>Uma diferente a cada vez</value>
+  </data>
 </root>

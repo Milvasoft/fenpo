@@ -139,6 +139,7 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W129 | Ses, kamera, dosya | Gösterilen cihaz iPhone'ken Android telefondan PC sesini, mikrofonu, kumandayı aç ve dosya gönder | Hepsi seçim değiştirmeden çalışır | Kısmen, 31 Aralık (S10+): PC sesi ve mikrofon çalışıyor; mikrofon 50 paket/sn, kayıp yok. Kumanda, dosya ve kamera denenmedi |
 | W130 | Ayarlar › Yanında taşıdığın telefon | Bir telefonu seç, kilidi aç; ötekini, sonra seçileni uzaklaştır | Bilgisayar yalnız seçilen telefon uzaklaşınca kilitlenir | — |
 | W131 | Eşleme sonucu | Telefonu eşle; telefonda Bluetooth onayını beklet | Sonuç ekranında dönen gösterge onay gelene kadar durur; "Bitir" her zaman altta görünür | — |
+| W132 | Fırlatma animasyonları | Ayarlar › Görünüm'de her animasyonu seçip **Göster**'e bas; sonra telefondan yavaş, hızlı ve çapraz fotoğraf savur; animasyon sürerken alttaki pencereye tıkla; %100 ve %150 ölçekli iki ekranda dene; Windows'ta animasyonları kapatıp yinele | Fotoğraf seçilen animasyonla gelir ve durur, şekiller 3 saniyeden önce kaybolur. Tıklama alttaki pencereye gider, odak değişmez. "Her seferinde başka" aynısını art arda oynatmaz. Animasyon kapalıyken fotoğraf yerinde belirir | — |
 
 ## Aramalar
 

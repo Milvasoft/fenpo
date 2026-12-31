@@ -31,6 +31,7 @@ public sealed partial class ThrownPhotoWindow : Window
     private const double _side = 340;
 
     private static readonly TimeSpan _stays = TimeSpan.FromSeconds(8);
+    private static readonly TimeSpan _sampleStays = TimeSpan.FromSeconds(2.5);
     private static readonly TimeSpan _leaves = TimeSpan.FromMilliseconds(260);
 
     private readonly FileTransfer _transfer;
@@ -38,7 +39,10 @@ public sealed partial class ThrownPhotoWindow : Window
     private readonly ILogger _logger;
     private readonly DispatcherQueueTimer _rest;
     private readonly Stopwatch _clock = new();
-    private ThrowFlight? _flight;
+    private readonly List<ThrowSprite> _sprites = [];
+    private readonly string _animation;
+    private ThrowShow? _show;
+    private ThrowEffectsWindow? _effects;
     private RectInt32 _area;
     private int _pixels;
     private bool _landed;
@@ -50,10 +54,13 @@ public sealed partial class ThrownPhotoWindow : Window
     /// </summary>
     /// <param name="transfer">The photos on their way.</param>
     /// <param name="thrown">How they were thrown.</param>
+    /// <param name="animation">How it comes in, one of <see cref="ThrowAnimations"/>.</param>
+    /// <param name="sample">Whether the user only looks at the animation: it leaves sooner.</param>
     /// <param name="localization">Texts.</param>
     /// <param name="logger">Logger.</param>
-    public ThrownPhotoWindow(FileTransfer transfer, PhotoThrow thrown, LocalizationService localization, ILogger logger)
+    public ThrownPhotoWindow(FileTransfer transfer, PhotoThrow thrown, string animation, bool sample, LocalizationService localization, ILogger logger)
     {
+        _animation = animation;
         _transfer = transfer;
         _thrown = thrown;
         _logger = logger;
@@ -74,7 +81,7 @@ public sealed partial class ThrownPhotoWindow : Window
         }
 
         _rest = DispatcherQueue.CreateTimer();
-        _rest.Interval = _stays;
+        _rest.Interval = sample ? _sampleStays : _stays;
         _rest.IsRepeating = false;
         _rest.Tick += (sender, e) => Leave();
         Closed += OnClosed;
@@ -94,8 +101,16 @@ public sealed partial class ThrownPhotoWindow : Window
         _area = DisplayArea.GetFromPoint(new PointInt32(cursor.X, cursor.Y), DisplayAreaFallback.Primary).WorkArea;
         AppWindow.Move(new PointInt32(_area.X, _area.Y));
         _pixels = (int)(_side * NativeMethods.GetDpiForWindow(hwnd) / 96d);
-        _flight = new ThrowFlight(_area.Width, _area.Height, _pixels, _thrown.X, _thrown.Angle, _thrown.Speed);
-        MoveTo(Motion.IsOn ? TimeSpan.Zero : _flight.Length);
+        var stage = new ThrowStage(_area.Width, _area.Height, _pixels);
+        _show = ThrowAnimations.Create(_animation, new ThrowFlight(stage.Width, stage.Height, stage.Card, _thrown.X, _thrown.Angle, _thrown.Speed), stage);
+        MoveTo(Motion.IsOn ? TimeSpan.Zero : _show.Length);
+
+        // Before the photo, so it lies under it.
+        if (Motion.IsOn && _animation != ThrowAnimations.Default)
+        {
+            _effects = new ThrowEffectsWindow(_area);
+        }
+
         AppWindow.Show(activateWindow: false);
         NativeMethods.RemoveFrame(hwnd);
         _transfer.Changed += OnTransferChanged;
@@ -106,24 +121,46 @@ public sealed partial class ThrownPhotoWindow : Window
 
     private void OnRendering(object? sender, object e)
     {
-        var time = Motion.IsOn ? _clock.Elapsed : _flight!.Length;
-        MoveTo(time);
+        var time = Motion.IsOn ? _clock.Elapsed : _show!.End;
 
-        if (time >= _flight!.Length)
+        if (!_landed)
+        {
+            MoveTo(time);
+
+            if (time >= _show!.Length)
+            {
+                _landed = true;
+                Rest();
+            }
+        }
+
+        if (time >= _show!.End)
         {
             CompositionTarget.Rendering -= OnRendering;
-            _landed = true;
-            Rest();
+            EndEffects();
         }
+        else if (_effects is not null)
+        {
+            _sprites.Clear();
+            _show.Draw(time, _sprites);
+            _effects.Draw(_sprites);
+        }
+    }
+
+    private void EndEffects()
+    {
+        _effects?.Close();
+        _effects = null;
     }
 
     private void MoveTo(TimeSpan time)
     {
-        var (x, y, turn, scale) = _flight!.At(time);
-        AppWindow.MoveAndResize(new RectInt32(_area.X + (int)(x - (_pixels / 2d)), _area.Y + (int)(y - (_pixels / 2d)), _pixels, _pixels));
-        Turn.Rotation = turn;
-        Turn.ScaleX = scale;
-        Turn.ScaleY = scale;
+        var pose = _show!.At(time);
+        AppWindow.MoveAndResize(new RectInt32(_area.X + (int)(pose.X - (_pixels / 2d)), _area.Y + (int)(pose.Y - (_pixels / 2d)), _pixels, _pixels));
+        Turn.Rotation = pose.Turn;
+        Turn.ScaleX = pose.ScaleX;
+        Turn.ScaleY = pose.ScaleY;
+        Card.Opacity = pose.Opacity;
     }
 
     private async Task ShowPreviewAsync()
@@ -210,6 +247,7 @@ public sealed partial class ThrownPhotoWindow : Window
 
         _leaving = true;
         CompositionTarget.Rendering -= OnRendering;
+        EndEffects();
         _rest.Stop();
 
         if (Motion.IsOn)
@@ -224,6 +262,7 @@ public sealed partial class ThrownPhotoWindow : Window
     private void OnClosed(object sender, WindowEventArgs args)
     {
         CompositionTarget.Rendering -= OnRendering;
+        EndEffects();
         _transfer.Changed -= OnTransferChanged;
         _rest.Stop();
     }

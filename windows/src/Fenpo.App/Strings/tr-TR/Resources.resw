@@ -3778,4 +3778,37 @@ Kurulurken ekran bir an kararabilir. Sürücüyü bu sayfadan kaldırabilirsin.<
   <data name="Settings_CarriedChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Yanında taşıdığın telefon</value>
   </data>
+  <data name="Settings_Throw.Text" xml:space="preserve">
+    <value>Fırlatılan fotoğrafın gelişi</value>
+  </data>
+  <data name="Settings_ThrowHint.Text" xml:space="preserve">
+    <value>Telefondan savurduğun fotoğraf masaüstüne böyle gelir. Windows’ta animasyonlar kapalıysa doğrudan yerinde belirir.</value>
+  </data>
+  <data name="Settings_ThrowChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Fırlatma animasyonu</value>
+  </data>
+  <data name="Settings_ThrowShow.Content" xml:space="preserve">
+    <value>Göster</value>
+  </data>
+  <data name="Throw_Glide" xml:space="preserve">
+    <value>Süzül</value>
+  </data>
+  <data name="Throw_Comet" xml:space="preserve">
+    <value>Kuyruklu yıldız</value>
+  </data>
+  <data name="Throw_Bloom" xml:space="preserve">
+    <value>Çiçek</value>
+  </data>
+  <data name="Throw_Bounce" xml:space="preserve">
+    <value>Zıpla</value>
+  </data>
+  <data name="Throw_Plane" xml:space="preserve">
+    <value>Kâğıt uçak</value>
+  </data>
+  <data name="Throw_Balloon" xml:space="preserve">
+    <value>Balon</value>
+  </data>
+  <data name="Throw_Surprise" xml:space="preserve">
+    <value>Her seferinde başka</value>
+  </data>
 </root>

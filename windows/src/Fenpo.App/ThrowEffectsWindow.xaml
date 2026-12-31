@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="Fenpo.App.ThrowEffectsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="using:Fenpo.App.Helpers"
+    Title="Fenpo">
+
+    <Window.SystemBackdrop>
+        <helpers:TransparentBackdrop />
+    </Window.SystemBackdrop>
+
+    <!-- What flies around a thrown photo. It lies over the user's desktop, not in Fenpo's window, so its colours are the
+         brand's in both themes. Each shape fills a square of 100. -->
+    <Canvas x:Name="Stage" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+        <Canvas.Resources>
+            <SolidColorBrush x:Key="Bloom" Color="#E8577E" />
+            <SolidColorBrush x:Key="Dusk" Color="#7A80F0" />
+            <SolidColorBrush x:Key="Leaf" Color="#2F8F6B" />
+            <SolidColorBrush x:Key="Cream" Color="#FFF6F0" />
+            <DataTemplate x:Key="Dot">
+                <Ellipse Width="100" Height="100" />
+            </DataTemplate>
+            <DataTemplate x:Key="Ring">
+                <Ellipse Width="100" Height="100" StrokeThickness="5" />
+            </DataTemplate>
+            <DataTemplate x:Key="Seed">
+                <Path Width="100" Height="100" Data="M50,0 C79,36 82,78 50,100 C18,78 21,36 50,0 Z" />
+            </DataTemplate>
+            <DataTemplate x:Key="Plane">
+                <Canvas Width="100" Height="100">
+                    <Path Data="M50,0 L8,92 L42,76 Z" Fill="#FFFFFF" />
+                    <Path Data="M50,0 L92,92 L58,76 Z" Fill="#FFF6F0" />
+                    <Path Data="M50,0 L42,76 L50,98 Z" Fill="#C9CEE6" />
+                    <Path Data="M50,0 L58,76 L50,98 Z" Fill="#A9B0D6" />
+                </Canvas>
+            </DataTemplate>
+            <DataTemplate x:Key="Balloon">
+                <Canvas Width="100" Height="100">
+                    <Path Data="M50,66 C44,76 56,86 50,100" Stroke="#FFF6F0" StrokeThickness="1.4" />
+                    <Path Data="M50,0 C71,0 82,15 82,31 C82,47 64,60 50,64 C36,60 18,47 18,31 C18,15 29,0 50,0 Z" Fill="#E8577E" />
+                    <Path Data="M50,62 L44,69 L56,69 Z" Fill="#C93A63" />
+                    <Ellipse Canvas.Left="30" Canvas.Top="11" Width="13" Height="20" Fill="#66FFFFFF" RenderTransformOrigin="0.5,0.5">
+                        <Ellipse.RenderTransform>
+                            <RotateTransform Angle="28" />
+                        </Ellipse.RenderTransform>
+                    </Ellipse>
+                </Canvas>
+            </DataTemplate>
+        </Canvas.Resources>
+    </Canvas>
+</Window>

@@ -3778,4 +3778,37 @@ Lo schermo potrebbe diventare nero per un attimo. Puoi rimuovere il driver in qu
   <data name="Settings_CarriedChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Il telefono che porti con te</value>
   </data>
+  <data name="Settings_Throw.Text" xml:space="preserve">
+    <value>Arrivo di una foto lanciata</value>
+  </data>
+  <data name="Settings_ThrowHint.Text" xml:space="preserve">
+    <value>Così arriva sul desktop la foto che lanci dal telefono. Con le animazioni di Windows disattivate appare direttamente al suo posto.</value>
+  </data>
+  <data name="Settings_ThrowChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Animazione di lancio</value>
+  </data>
+  <data name="Settings_ThrowShow.Content" xml:space="preserve">
+    <value>Mostra</value>
+  </data>
+  <data name="Throw_Glide" xml:space="preserve">
+    <value>Scivolata</value>
+  </data>
+  <data name="Throw_Comet" xml:space="preserve">
+    <value>Cometa</value>
+  </data>
+  <data name="Throw_Bloom" xml:space="preserve">
+    <value>Fiore</value>
+  </data>
+  <data name="Throw_Bounce" xml:space="preserve">
+    <value>Rimbalzo</value>
+  </data>
+  <data name="Throw_Plane" xml:space="preserve">
+    <value>Aereo di carta</value>
+  </data>
+  <data name="Throw_Balloon" xml:space="preserve">
+    <value>Palloncino</value>
+  </data>
+  <data name="Throw_Surprise" xml:space="preserve">
+    <value>Ogni volta diversa</value>
+  </data>
 </root>
