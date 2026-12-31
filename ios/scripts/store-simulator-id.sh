@@ -20,9 +20,12 @@ for name in wanted:
 types = json.loads(subprocess.run(["xcrun", "simctl", "list", "devicetypes", "--json"], capture_output=True, text=True).stdout)["devicetypes"]
 for name in wanted:
     match = next((t for t in types if t["name"] == name), None)
-    if match and runtimes:
-        udid = subprocess.run(["xcrun", "simctl", "create", "Fenpo Store", match["identifier"], runtimes[0]], capture_output=True, text=True, check=True).stdout.strip()
-        print(udid)
-        sys.exit(0)
+    # Runner images also carry runtimes made for a single model ("iOS-27-2-iPhone19-4"), which refuse other devices.
+    for runtime in runtimes if match else []:
+        created = subprocess.run(["xcrun", "simctl", "create", "Fenpo Store", match["identifier"], runtime], capture_output=True, text=True)
+        if created.returncode == 0:
+            print(created.stdout.strip())
+            sys.exit(0)
+        print(f"{name} on {runtime}: {created.stderr.strip()}", file=sys.stderr)
 sys.exit("No 6.9-inch iPhone simulator available")
 '
