@@ -146,6 +146,7 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W136 | Cihazların yeri, eski sürümden geçiş | 1.0.15'te telefonun yanını ve bilgisayarların sırasını ayarla, yeni sürümü üstüne kur | Cihazlar eski yanlarında durur | — |
 | W137 | Cihazların yeri, eski Fenpo'lu telefon | Telefonu ekranın üstüne, sonra yanına koy | Üstteyken yeşil çizgi çıkmaz ve satır güncellemeyi ya da yana koymayı söyler; yandayken fare geçer | — |
 | W138 | Cihazların yeri, klavye ve ekran okuyucu | Tab ile bir cihaza gel, oklarla taşı, Delete'e bas; Windows'ta bir ekranı çıkar ve tak | Ekran okuyucu cihazın adını ve her yeni yerini söyler; ekran değişince resim ve yerler 2 saniyede uyar | — |
+| W139 | Ana pencerede sol üstteki cihaz listesini aç, en alttaki "Cihaz ekle"den "Telefon veya tablet"i, sonra "Bilgisayar"ı seç | Liste kapanır; ilkinde eşleştirme, ikincisinde Bilgisayarlar sayfası açılır | |
 
 ## Aramalar
 
