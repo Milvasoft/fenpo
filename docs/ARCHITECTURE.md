@@ -176,7 +176,8 @@ Taslak v1 dosyaları hazır: `protocol/fenpo/v1/` (ayrıntı `protocol/README.md
 | `pc_screen.proto` | PC ekranının telefonda görünmesi (PC'de izin verilirse; izin yoksa telefon PC'ye sordurabilir): `PcScreenStart` (`extra` ile telefona ait ek ekran), `PcScreenStop`, `PcScreenStatus`. Dokunuşlar `PcInput` ile döner |
 | `sound.proto` | PC'nin sesi telefonda (`PcSound`, `PcSoundRequest`), Android'in sesi PC'de (`PhoneSoundRequest`, `PhoneSoundStatus`), telefonun mikrofonu PC'de (`PhoneMicRequest`, `PhoneMicStatus`, `PhoneMicPlace`) |
 | `pad.proto` | Telefon PC'nin oyun kolu: `PadOpen`, `PadStatus`, `PadState`, `PadClose`, titreşim `PadRumble` |
-| `phone_input.proto` | PC'nin faresi ve klavyesi Android telefonda: `PhoneInputStart`, `PhoneInputStop`, `PhoneInputState`, `PhoneInput` |
+| `phone_input.proto` | PC'nin faresi ve klavyesi Android telefonda: `PhoneInputStart` (dört kenardan biri), `PhoneInputStop`, `PhoneInputState`, `PhoneInput` |
+| `pc_link.proto` | Kullanıcının öbür bilgisayarları: eşleşme, izinler, tek fare ve klavye (`PeerInputStart`, kenarın geçişe açık parçaları `PeerExit`) |
 | `note.proto` | İki cihazda birden duran notlar: `Notes` |
 | `notification.proto` | Android bildirim aynalama: `PhoneNotification` (kategori ve sıra numarasıyla), `NotificationRemoved`, `NotificationSnapshotDone`, `DismissNotification`, `RunNotificationAction`, `AppIconRequest`, `AppIcon` |
 | `pc_notification.proto` | PC'nin seçilen uygulamalarının bildirimleri telefonda: `PcNotification`, `PcNotificationRemoved` |
