@@ -201,12 +201,16 @@ class WifiLinkTest {
             val session = messenger.sessions.value[LinkPath.WIFI]
             val waited = CopyOnWriteArrayList<Boolean>()
             val watch = launch { messenger.wifiLine.collect { waited += it?.open != true } }
+            val before = messenger.wifiLine.first()
             comes(other)
             var sent = 0
             until {
                 launch { messenger.send(state(++sent)) }
                 pc.connections.size == 2
             }
+            // The PC has answered, but the phone moves only once it has read that. Without the old network
+            // before then it would have to connect a third time.
+            withTimeout(10.seconds) { messenger.wifiLine.first { it != before && it?.open == true } }
             until { sent == pc.states.size }
             goes(home)
             messenger.send(state(++sent))

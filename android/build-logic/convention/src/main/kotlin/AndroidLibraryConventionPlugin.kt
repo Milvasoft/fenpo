@@ -2,6 +2,7 @@ import com.android.build.api.dsl.LibraryExtension
 import com.fenpo.android.buildlogic.configureAndroidCommon
 import com.fenpo.android.buildlogic.library
 import com.fenpo.android.buildlogic.libs
+import com.fenpo.android.buildlogic.provideRobolectricAndroid
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.tasks.testing.Test
@@ -22,6 +23,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
             tasks.withType(Test::class.java).configureEach {
                 failOnNoDiscoveredTests.set(false)
             }
+            provideRobolectricAndroid()
 
             dependencies {
                 add("testImplementation", libs.library("junit4"))
