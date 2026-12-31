@@ -11,7 +11,7 @@ public static partial class ThrowAnimations
     public const string Default = "Glide";
 
     /// <summary>
-    /// Another one each time.
+    /// Another one each time; none comes again before all have been shown.
     /// </summary>
     public const string Surprise = "Surprise";
 
@@ -39,18 +39,15 @@ public static partial class ThrowAnimations
     /// Gets the one to show now.
     /// </summary>
     /// <param name="chosen">The user's setting.</param>
-    /// <param name="last">What was shown before, not to be repeated by <see cref="Surprise"/>.</param>
+    /// <param name="shown">What was shown before, the last one at the end. Keeps what is shown now.</param>
     /// <param name="random">For <see cref="Surprise"/>.</param>
     /// <returns>An id that <see cref="Create"/> knows.</returns>
-    public static string Next(string? chosen, string? last, Random random)
+    public static string Next(string? chosen, List<string> shown, Random random)
     {
-        if (chosen == Surprise)
-        {
-            var others = _shows.Keys.Where(id => id != last).ToList();
-            return others[random.Next(others.Count)];
-        }
-
-        return chosen is not null && _shows.ContainsKey(chosen) ? chosen : Default;
+        var next = chosen == Surprise ? NextSurprise(shown, random) : chosen is not null && _shows.ContainsKey(chosen) ? chosen : Default;
+        shown.Remove(next);
+        shown.Add(next);
+        return next;
     }
 
     /// <summary>
@@ -72,6 +69,23 @@ public static partial class ThrowAnimations
         var stage = new ThrowStage(1920, 1080, 340);
         var flight = new ThrowFlight(stage.Width, stage.Height, stage.Card, 0.5, 0, 1);
         return [.. _shows.Where(show => chosen == Surprise || show.Key == chosen).Select(show => show.Value(flight, stage).Scene).OfType<string>()];
+    }
+
+    // The photo alone is no surprise.
+    private static string NextSurprise(List<string> shown, Random random)
+    {
+        var all = _shows.Keys.Where(id => id != Default).ToList();
+        var left = all.Except(shown).ToList();
+
+        if (left.Count == 0)
+        {
+            var last = shown[^1];
+            shown.Clear();
+            shown.Add(last);
+            left = [.. all.Where(id => id != last)];
+        }
+
+        return left[random.Next(left.Count)];
     }
 
     // Only the photo, sliding in the way it was thrown.

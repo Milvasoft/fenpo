@@ -26,7 +26,7 @@ public sealed class ThrownPhotos(FileTransferService transfers, ISettingsStore s
     private readonly ILogger<ThrownPhotos> _logger = logger;
     private readonly List<ThrownPhotoWindow> _windows = [];
     private ThrownPhotoWindow? _sample;
-    private string? _last;
+    private readonly List<string> _shown = [];
 
     /// <summary>
     /// Gets the folder where the compiled scenes are kept.
@@ -109,8 +109,9 @@ public sealed class ThrownPhotos(FileTransferService transfers, ISettingsStore s
                 _windows[0].Close();
             }
 
-            _last = ThrowAnimations.Next(_settings.Current.ThrowAnimation, _last, Random.Shared);
-            var window = new ThrownPhotoWindow(transfer, thrown, _last, sample, _localization, _logger);
+            var animation = ThrowAnimations.Next(_settings.Current.ThrowAnimation, _shown, Random.Shared);
+            _logger.LogInformation("A thrown photo comes in with {Animation}", animation);
+            var window = new ThrownPhotoWindow(transfer, thrown, animation, sample, _localization, _logger);
             _windows.Add(window);
 
             if (sample)
