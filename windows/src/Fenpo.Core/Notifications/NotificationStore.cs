@@ -9,11 +9,10 @@ namespace Fenpo.Core.Notifications;
 /// <param name="Id">Stable id derived from the content (app, title, message, date).</param>
 /// <param name="Key">Source key of the current connection, or null when the phone dropped it.</param>
 /// <param name="Notification">Latest content.</param>
-/// <param name="Source">Key prefix of the source it came from ("i:" for the iPhone, "a:" for Android); empty if none.</param>
-public sealed record StoredNotification(string Id, string? Key, PhoneNotification Notification, string Source = "");
+public sealed record StoredNotification(string Id, string? Key, PhoneNotification Notification);
 
 /// <summary>
-/// Keeps the notifications currently on the phone. ANCS keys change with every connection (S1), so items are identified by
+/// Keeps the notifications currently on the phones. ANCS keys change with every connection (S1), so items are identified by
 /// a content fingerprint and re-linked to the new key when the phone re-sends them as pre-existing.
 /// </summary>
 public sealed class NotificationStore
@@ -24,7 +23,6 @@ public sealed class NotificationStore
     // The id follows the content. A Windows notification or a ringing call that still has an earlier one finds the
     // notification here: earlier id -> id now.
     private readonly Dictionary<string, string> _renamed = [];
-    private string? _activeSource;
 
     /// <summary>
     /// Raised after the list changed.
@@ -37,7 +35,7 @@ public sealed class NotificationStore
     public event EventHandler<StoredNotification>? Arrived;
 
     /// <summary>
-    /// Raised for everything new, also what does not pop up: a quiet one, or one of the phone that is not in use.
+    /// Raised for everything new, also what does not pop up, a quiet one.
     /// </summary>
     public event EventHandler<PhoneNotification>? Received;
 
@@ -45,36 +43,6 @@ public sealed class NotificationStore
     /// Raised with the id of a notification removed on the phone.
     /// </summary>
     public event EventHandler<string>? Dismissed;
-
-    /// <summary>
-    /// Gets or sets the source whose notifications show (the phone in use), or null for all. The others are kept so a
-    /// switch shows them at once, but they neither show nor pop up.
-    /// </summary>
-    public string? ActiveSource
-    {
-        get
-        {
-            lock (_lock)
-            {
-                return _activeSource;
-            }
-        }
-
-        set
-        {
-            lock (_lock)
-            {
-                if (_activeSource == value)
-                {
-                    return;
-                }
-
-                _activeSource = value;
-            }
-
-            Changed?.Invoke(this, EventArgs.Empty);
-        }
-    }
 
     /// <summary>
     /// Gets a snapshot of the shown notifications, newest first.
@@ -85,7 +53,7 @@ public sealed class NotificationStore
         {
             lock (_lock)
             {
-                return [.. _items.Where(IsShown).OrderByDescending(i => i.Notification.Date ?? i.Notification.ReceivedAt)];
+                return [.. _items.OrderByDescending(i => i.Notification.Date ?? i.Notification.ReceivedAt)];
             }
         }
     }
@@ -115,7 +83,7 @@ public sealed class NotificationStore
         {
             var index = _items.FindIndex(i => i.Id == id);
             isNew = index < 0;
-            stored = new StoredNotification(id, notification.Key, notification, SourceOf(notification.Key));
+            stored = new StoredNotification(id, notification.Key, notification);
 
             if (isNew)
             {
@@ -132,7 +100,7 @@ public sealed class NotificationStore
             Received?.Invoke(this, notification);
         }
 
-        if (isNew && (notification.Flags & (NotificationFlags.PreExisting | NotificationFlags.Quiet)) == 0 && IsShown(stored))
+        if (isNew && (notification.Flags & (NotificationFlags.PreExisting | NotificationFlags.Quiet)) == 0)
         {
             Arrived?.Invoke(this, stored);
         }
@@ -146,7 +114,7 @@ public sealed class NotificationStore
     /// <param name="notification">Notification from the source.</param>
     public void Modify(PhoneNotification notification)
     {
-        var stored = new StoredNotification(Fingerprint(notification), notification.Key, notification, SourceOf(notification.Key));
+        var stored = new StoredNotification(Fingerprint(notification), notification.Key, notification);
         IReadOnlyList<string> earlier = [];
 
         lock (_lock)
@@ -173,7 +141,7 @@ public sealed class NotificationStore
             Received?.Invoke(this, notification);
         }
 
-        if (notification.Flags.HasFlag(NotificationFlags.NewMessage) && IsShown(stored))
+        if (notification.Flags.HasFlag(NotificationFlags.NewMessage))
         {
             foreach (var id in earlier.Where(i => i != stored.Id))
             {
@@ -257,11 +225,6 @@ public sealed class NotificationStore
             Changed?.Invoke(this, EventArgs.Empty);
         }
     }
-
-    // "i:1:5" -> "i:"; keys without a source prefix belong to no source.
-    private static string SourceOf(string? key) => key is { Length: > 2 } && key[1] == ':' ? key[..2] : string.Empty;
-
-    private bool IsShown(StoredNotification item) => _activeSource is null || item.Source.Length == 0 || item.Source == _activeSource;
 
     /// <summary>
     /// Gets the current source key of a stored notification.

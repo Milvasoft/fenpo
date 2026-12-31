@@ -12,8 +12,8 @@ using Windows.UI.Notifications.Management;
 namespace Fenpo.App.Services;
 
 /// <summary>
-/// The PC's notifications on the phone (pc_notification.proto): reads Windows' notifications with its user's permission
-/// and sends those of the picked apps to the phone in use, and their removal. Every app that shows a notification is
+/// The PC's notifications on the phones (pc_notification.proto): reads Windows' notifications with its user's permission
+/// and sends those of the picked apps to every phone that wants them, and their removal. Every app that shows a notification is
 /// remembered so it can be picked in Settings. Fenpo's own notifications (the phone's, mirrored) are never sent back.
 /// </summary>
 public sealed class PcNotificationForwarder(PhoneChannel channel, ISettingsStore settings, ILogger<PcNotificationForwarder> logger) : IHostedService
@@ -79,7 +79,7 @@ public sealed class PcNotificationForwarder(PhoneChannel channel, ISettingsStore
         {
             try
             {
-                var phoneTakes = _settings.Current.PcNotificationsToPhone && _channel.IsConnected && _channel.Supports(Capability.PcNotifications);
+                var phoneTakes = _settings.Current.PcNotificationsToPhone && _channel.AnyOffers(Capability.PcNotifications);
 
                 if ((phoneTakes || _taking || !_primed || System.Diagnostics.Stopwatch.GetElapsedTime(_readAt) >= _idleInterval) && HasAccess)
                 {
@@ -167,7 +167,7 @@ public sealed class PcNotificationForwarder(PhoneChannel channel, ISettingsStore
 
         foreach (var gone in _sent.Where(id => !current.Contains(id)).ToList())
         {
-            await _channel.SendAsync(new Envelope { PcNotificationRemoved = new PcNotificationRemoved { Id = gone.ToString(System.Globalization.CultureInfo.InvariantCulture) } });
+            await _channel.SendToEveryAsync(Capability.PcNotifications, new Envelope { PcNotificationRemoved = new PcNotificationRemoved { Id = gone.ToString(System.Globalization.CultureInfo.InvariantCulture) } });
             _sent.Remove(gone);
         }
 
@@ -177,8 +177,20 @@ public sealed class PcNotificationForwarder(PhoneChannel channel, ISettingsStore
 
     private async Task<bool> SendAsync(UserNotification notification)
     {
+        var sent = false;
+
+        foreach (var phone in _channel.Offering(Capability.PcNotifications))
+        {
+            sent |= await SendAsync(phone, notification);
+        }
+
+        return sent;
+    }
+
+    private async Task<bool> SendAsync(string phone, UserNotification notification)
+    {
         var texts = notification.Notification.Visual?.GetBinding(KnownNotificationBindings.ToastGeneric)?.GetTextElements().Select(t => t.Text).Where(t => !string.IsNullOrWhiteSpace(t)).ToList() ?? [];
-        var overWifi = _channel.WifiConnected;
+        var overWifi = _channel.IsOnWifi(phone);
         var text = string.Join(Environment.NewLine, texts.Skip(1));
 
         if (!overWifi && text.Length > _bleTextLimit)
@@ -201,8 +213,8 @@ public sealed class PcNotificationForwarder(PhoneChannel channel, ISettingsStore
             message.AppIconPng = ByteString.CopyFrom(icon);
         }
 
-        var sent = await _channel.SendAsync(new Envelope { PcNotification = message });
-        _logger.LogInformation("PC notification from {App} to the phone: {Sent}", message.AppId, sent);
+        var sent = await _channel.SendToAsync(phone, new Envelope { PcNotification = message });
+        _logger.LogInformation("PC notification from {App} to {Phone}: {Sent}", message.AppId, _channel.NameOf(phone), sent);
         return sent;
     }
 

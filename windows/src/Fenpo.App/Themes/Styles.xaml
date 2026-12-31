@@ -185,6 +185,46 @@
         </Setter>
     </Style>
 
+    <!-- One of the paired devices; the one whose details show has the accent around it. -->
+    <Style x:Key="FenpoDeviceStyle" TargetType="RadioButton">
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Hover.Background" Value="{ThemeResource FenpoHoverBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed" />
+                                <VisualState x:Name="Disabled" />
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="CheckStates">
+                                <VisualState x:Name="Checked">
+                                    <VisualState.Setters>
+                                        <Setter Target="Card.Background" Value="{ThemeResource FenpoAccentTintBrush}" />
+                                        <Setter Target="Card.BorderBrush" Value="{ThemeResource FenpoAccentBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Unchecked" />
+                                <VisualState x:Name="Indeterminate" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border x:Name="Card" CornerRadius="14" Background="{ThemeResource FenpoCardBrush}" BorderBrush="{ThemeResource FenpoStrokeBrush}" BorderThickness="1" />
+                        <Border x:Name="Hover" CornerRadius="14" />
+                        <ContentPresenter Margin="14,9" VerticalAlignment="Center" Content="{TemplateBinding Content}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="FenpoSegmentBarStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource FenpoCardSecondaryBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource FenpoStrokeBrush}" />

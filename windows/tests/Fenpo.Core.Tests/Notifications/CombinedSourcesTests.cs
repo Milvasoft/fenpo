@@ -62,21 +62,25 @@ public sealed class CombinedSourcesTests
     }
 
     [Fact]
-    public void StoreShowsOnlyTheSourceInUseButKeepsTheOther()
+    public void StoreShowsTheNotificationsOfEveryPhone()
     {
         var store = new NotificationStore();
         var arrived = new List<string>();
         store.Arrived += (sender, n) => arrived.Add(n.Key!);
-        store.ActiveSource = "i:";
 
         store.Add(new PhoneNotification { Key = "i:1:5", AppId = "a", AppName = "A", Message = "iPhone" });
-        store.Add(new PhoneNotification { Key = "a:k", AppId = "a", AppName = "A", Message = "Android" });
+        store.Add(new PhoneNotification { Key = "a:one|k", AppId = "a", AppName = "A", Message = "Android" });
+        store.Add(new PhoneNotification { Key = "a:two|k", AppId = "a", AppName = "A", Message = "Tablet" });
 
-        Assert.Equal(["i:1:5"], arrived);
-        Assert.Equal("i:1:5", Assert.Single(store.Items).Key);
+        Assert.Equal(["i:1:5", "a:one|k", "a:two|k"], arrived);
+        Assert.Equal(3, store.Items.Count);
 
-        store.ActiveSource = "a:";
-        Assert.Equal("a:k", Assert.Single(store.Items).Key);
+        // One phone leaves; its notifications wait for it, the others' stay as they are.
+        store.Detach("a:one|");
+        store.Remove("a:two|k");
+        Assert.Equal(["Android", "iPhone"], store.Items.Select(i => i.Notification.Message).Order());
+        Assert.Null(store.Items.Single(i => i.Notification.Message == "Android").Key);
+        Assert.NotNull(store.Items.Single(i => i.Notification.Message == "iPhone").Key);
     }
 
     private sealed class FakeNotifications : INotificationSource

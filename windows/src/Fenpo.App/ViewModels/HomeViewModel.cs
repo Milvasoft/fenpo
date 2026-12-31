@@ -47,8 +47,10 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     /// <param name="hotspot">The phone's hotspot.</param>
     /// <param name="settings">Settings (a connection put off).</param>
     /// <param name="connection">Whether the user wants to be connected.</param>
-    public HomeViewModel(IPhoneStatusSource status, NotificationStore notifications, IMediaSource media, AppIconService icons, LocalizationService localization, PhoneActions actions, FileTransferService transfers, ScreenMirrorService mirror, HotspotService hotspot, ISettingsStore settings, ConnectionSwitch connection)
+    /// <param name="devices">The paired phones and tablets.</param>
+    public HomeViewModel(IPhoneStatusSource status, NotificationStore notifications, IMediaSource media, AppIconService icons, LocalizationService localization, PhoneActions actions, FileTransferService transfers, ScreenMirrorService mirror, HotspotService hotspot, ISettingsStore settings, ConnectionSwitch connection, DevicesViewModel devices)
     {
+        Devices = devices;
         _connection = connection;
         _connection.Changed += OnConnectionSwitched;
         _settings = settings;
@@ -89,6 +91,9 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
         ApplyTransfers();
         Tick();
     }
+
+    /// <summary>Gets the paired phones and tablets.</summary>
+    public DevicesViewModel Devices { get; }
 
     /// <summary>Gets the three newest notifications.</summary>
     public ObservableCollection<NotificationRowViewModel> RecentNotifications { get; } = [];
@@ -200,7 +205,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     /// <summary>Gets a value indicating whether <see cref="HotspotNotice"/> shows.</summary>
     public bool HasHotspotNotice => HotspotNotice.Length > 0;
 
-    /// <summary>Gets or sets a value indicating whether the iPhone in use refuses to share its notifications.</summary>
+    /// <summary>Gets or sets a value indicating whether the iPhone that is shown refuses to share its notifications.</summary>
     [ObservableProperty]
     public partial bool NotificationsRefused { get; set; }
 
@@ -215,14 +220,6 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     /// <summary>Gets or sets a value indicating whether the phone's screen can be shown here (Android).</summary>
     [ObservableProperty]
     public partial bool CanMirror { get; set; }
-
-    /// <summary>Gets or sets the other paired phone's name, or empty when there is only one.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasOtherPhone))]
-    public partial string OtherPhoneText { get; set; } = string.Empty;
-
-    /// <summary>Gets a value indicating whether a second phone is paired (the switch link shows).</summary>
-    public bool HasOtherPhone => OtherPhoneText.Length > 0;
 
     /// <summary>Gets or sets the clock on the phone illustration.</summary>
     [ObservableProperty]
@@ -341,9 +338,6 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private void UseOtherPhone() => _status.Use(_status.Active == PhoneKind.Iphone ? PhoneKind.Android : PhoneKind.Iphone);
-
-    [RelayCommand]
     private Task PlayPauseAsync() => _media.SendAsync(MediaCommand.TogglePlayPause);
 
     [RelayCommand]
@@ -411,8 +405,6 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
         NotificationsRefused = _status.Active == PhoneKind.Iphone && status.NotificationsRefused && _settings.Current.IsOn(AppPart.Notifications);
         CanRing = _actions.CanRing;
         CanMirror = _mirror.CanMirror;
-        var other = _status.StatusOf(_status.Active == PhoneKind.Iphone ? PhoneKind.Android : PhoneKind.Iphone);
-        OtherPhoneText = other.State == PhoneConnectionState.NotPaired ? string.Empty : _localization.Format("Phone_SwitchTo", PhoneStatusText.Name(other, _localization));
     }
 
     private void OnSettingsChanged(object? sender, AppSettings settings) => _dispatcher.Post(() =>
@@ -462,7 +454,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
 
         foreach (var item in items.Take(3))
         {
-            RecentNotifications.Add(new NotificationRowViewModel(item, _icons.GetCachedIconPath(item.Notification.AppId), NotificationRowViewModel.RelativeTime(item.Notification.Date ?? item.Notification.ReceivedAt, _localization)));
+            RecentNotifications.Add(new NotificationRowViewModel(item, _icons.GetCachedIconPath(item.Notification.AppId), NotificationRowViewModel.When(item.Notification, Devices.HasMany, _localization)));
         }
 
         HasNotifications = RecentNotifications.Count > 0;

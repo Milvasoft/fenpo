@@ -10,69 +10,75 @@ using Microsoft.Windows.AppNotifications.Builder;
 namespace Fenpo.App.Services;
 
 /// <summary>
-/// Tells the user about the phone itself: its battery is low, or it has been gone for a while (forgotten somewhere).
+/// Tells the user about the phones themselves: a battery is low, or the one its user carries has been gone for a while
+/// (forgotten somewhere).
 /// </summary>
-public sealed class PhoneAlerts(IPhoneStatusSource status, ISettingsStore settings, LocalizationService localization, ConnectionSwitch connection, ILogger<PhoneAlerts> logger) : IHostedService
+public sealed class PhoneAlerts(PhoneChannel channel, ISettingsStore settings, LocalizationService localization, ConnectionSwitch connection, ILogger<PhoneAlerts> logger) : IHostedService
 {
     // Long enough for a phone that only changes its network or restarts Fenpo.
     private static readonly TimeSpan _awayAfter = TimeSpan.FromMinutes(2);
 
-    private readonly IPhoneStatusSource _status = status;
+    private readonly PhoneChannel _channel = channel;
     private readonly ISettingsStore _settings = settings;
     private readonly LocalizationService _localization = localization;
     private readonly ILogger<PhoneAlerts> _logger = logger;
     private readonly ConnectionSwitch _connection = connection;
     private readonly Lock _lock = new();
-    private readonly Dictionary<PhoneKind, LowBatteryWatch> _batteries = new() { [PhoneKind.Iphone] = new(), [PhoneKind.Android] = new() };
-    private readonly Dictionary<PhoneKind, bool> _connected = new() { [PhoneKind.Iphone] = false, [PhoneKind.Android] = false };
-    private readonly Dictionary<PhoneKind, CancellationTokenSource?> _leaving = new() { [PhoneKind.Iphone] = null, [PhoneKind.Android] = null };
+    private readonly Dictionary<string, Watched> _phones = [];
 
     /// <inheritdoc/>
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        _status.Changed += OnChanged;
-        _status.ActiveChanged += OnActiveChanged;
+        _channel.PhonesChanged += OnChanged;
+        _channel.Changed += OnChanged;
         return Task.CompletedTask;
     }
 
     /// <inheritdoc/>
     public Task StopAsync(CancellationToken cancellationToken)
     {
-        _status.Changed -= OnChanged;
-        _status.ActiveChanged -= OnActiveChanged;
+        _channel.PhonesChanged -= OnChanged;
+        _channel.Changed -= OnChanged;
         return Task.CompletedTask;
     }
 
     private static bool IsConnected(PhoneStatus phone) => phone.AppConnected || phone.BluetoothConnected;
 
-    private void OnActiveChanged(object? sender, PhoneKind kind) => Read();
-
-    private void OnChanged(object? sender, PhoneStatus status) => Read();
-
-    private void Read()
+    private void OnChanged(object? sender, EventArgs e)
     {
-        // Only the phone in use: the other one lies in a drawer.
-        var kind = _status.Active;
-        var phone = _status.StatusOf(kind);
+        foreach (var phone in _channel.Phones)
+        {
+            Read(phone);
+        }
+    }
+
+    private void Read(KnownPhone known)
+    {
+        var phone = known.Status;
         var connected = IsConnected(phone);
         bool low;
 
         lock (_lock)
         {
-            // The last level of a phone that is gone says nothing about now.
-            low = connected && _batteries[kind].Read(phone.BatteryPercent, phone.Charging);
-
-            if (connected != _connected[kind])
+            if (!_phones.TryGetValue(known.Id, out var watched))
             {
-                _connected[kind] = connected;
-                _leaving[kind]?.Cancel();
-                _leaving[kind] = null;
+                _phones[known.Id] = watched = new Watched();
+            }
+
+            // The last level of a phone that is gone says nothing about now.
+            low = connected && watched.Battery.Read(phone.BatteryPercent, phone.Charging);
+
+            if (connected != watched.Connected)
+            {
+                watched.Connected = connected;
+                watched.Leaving?.Cancel();
+                watched.Leaving = null;
 
                 if (!connected && phone.State != PhoneConnectionState.NotPaired)
                 {
                     var leaving = new CancellationTokenSource();
-                    _leaving[kind] = leaving;
-                    _ = SayWhenAwayAsync(kind, leaving.Token);
+                    watched.Leaving = leaving;
+                    _ = SayWhenAwayAsync(known.Id, leaving.Token);
                 }
             }
         }
@@ -80,12 +86,12 @@ public sealed class PhoneAlerts(IPhoneStatusSource status, ISettingsStore settin
         if (low && _settings.Current.LowBatteryAlert)
         {
             var percent = phone.BatteryPercent ?? 0;
-            _logger.LogInformation("The phone's battery is at {Percent} %", percent);
-            Show("battery", _localization.Format("Alert_BatteryTitle", PhoneStatusText.Name(phone, _localization), percent), _localization.GetString("Alert_BatteryText"));
+            _logger.LogInformation("The battery of {Phone} is at {Percent} %", phone.Name, percent);
+            Show("battery-" + known.Id, _localization.Format("Alert_BatteryTitle", PhoneStatusText.Name(phone, _localization), percent), _localization.GetString("Alert_BatteryText"));
         }
     }
 
-    private async Task SayWhenAwayAsync(PhoneKind kind, CancellationToken cancellationToken)
+    private async Task SayWhenAwayAsync(string id, CancellationToken cancellationToken)
     {
         try
         {
@@ -103,9 +109,15 @@ public sealed class PhoneAlerts(IPhoneStatusSource status, ISettingsStore settin
             return;
         }
 
-        var phone = _status.StatusOf(kind);
+        // The others lie in a drawer or on a table.
+        if (_channel.Carried is not { } carried || carried.Id != id)
+        {
+            return;
+        }
 
-        if (_settings.Current.AwayAlert && !_connection.IsOff && kind == _status.Active && !IsConnected(phone) && phone.State != PhoneConnectionState.NotPaired)
+        var phone = carried.Status;
+
+        if (_settings.Current.AwayAlert && !_connection.IsOff && !IsConnected(phone) && phone.State != PhoneConnectionState.NotPaired)
         {
             Show("away", _localization.Format("Alert_AwayTitle", PhoneStatusText.Name(phone, _localization)), _localization.GetString("Alert_AwayText"));
         }
@@ -123,5 +135,14 @@ public sealed class PhoneAlerts(IPhoneStatusSource status, ISettingsStore settin
         {
             _logger.LogDebug(exception, "Showing an alert about the phone failed");
         }
+    }
+
+    private sealed class Watched
+    {
+        public LowBatteryWatch Battery { get; } = new();
+
+        public bool Connected { get; set; }
+
+        public CancellationTokenSource? Leaving { get; set; }
     }
 }

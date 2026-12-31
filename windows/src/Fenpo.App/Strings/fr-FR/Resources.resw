@@ -1253,9 +1253,6 @@
   <data name="Pair_OpenSettings.Content" xml:space="preserve">
     <value>Ouvrir les paramètres Bluetooth</value>
   </data>
-  <data name="Phone_SwitchTo" xml:space="preserve">
-    <value>Passer à {0}</value>
-  </data>
   <data name="Photos_Denied" xml:space="preserve">
     <value>Fenpo n’accède pas aux photos du téléphone. Autorisez l’accès aux photos pour Fenpo dans les réglages du téléphone.</value>
   </data>
@@ -1394,9 +1391,6 @@
   <data name="Settings_IncomingFiles.Text" xml:space="preserve">
     <value>Fichiers reçus</value>
   </data>
-  <data name="Settings_InUse" xml:space="preserve">
-    <value>Utilisé · {0}</value>
-  </data>
   <data name="Settings_Language.Text" xml:space="preserve">
     <value>Langue</value>
   </data>
@@ -1415,10 +1409,10 @@
   <data name="Settings_MediaToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Contrôle multimédia</value>
   </data>
-  <data name="Settings_NoDevice" xml:space="preserve">
+  <data name="Settings_NoDevice.Text" xml:space="preserve">
     <value>Aucun téléphone associé</value>
   </data>
-  <data name="Settings_NoDeviceHint" xml:space="preserve">
+  <data name="Settings_NoDeviceHint.Text" xml:space="preserve">
     <value>Associez une fois et Fenpo se connecte tout seul</value>
   </data>
   <data name="Settings_Notifications.Text" xml:space="preserve">
@@ -1468,9 +1462,6 @@
   </data>
   <data name="Settings_ThemeHint.Text" xml:space="preserve">
     <value>Avec Système, suit le mode clair ou sombre de Windows</value>
-  </data>
-  <data name="Settings_UsePhone.Content" xml:space="preserve">
-    <value>Utiliser ce téléphone</value>
   </data>
   <data name="SettingsTitle.Text" xml:space="preserve">
     <value>Paramètres</value>
@@ -1927,12 +1918,6 @@
   </data>
   <data name="Settings_TourStart.Content" xml:space="preserve">
     <value>Commencer</value>
-  </data>
-  <data name="Settings_PhonePresent" xml:space="preserve">
-    <value>À portée · connecté</value>
-  </data>
-  <data name="Settings_PhoneAway" xml:space="preserve">
-    <value>Non connecté</value>
   </data>
   <data name="Settings_OpenPage.Text" xml:space="preserve">
     <value>Continuer la page ouverte sur le téléphone</value>
@@ -3780,5 +3765,17 @@ L’écran peut devenir noir un instant. Vous pouvez supprimer le pilote sur cet
   </data>
   <data name="ScreenAsk_Deny" xml:space="preserve">
     <value>Pas maintenant</value>
+  </data>
+  <data name="Devices_Summary" xml:space="preserve">
+    <value>Appareils : {0}/{1} connectés</value>
+  </data>
+  <data name="Settings_Carried.Text" xml:space="preserve">
+    <value>Le téléphone que vous gardez sur vous</value>
+  </data>
+  <data name="Settings_CarriedHint.Text" xml:space="preserve">
+    <value>Le PC ne se verrouille que lorsque ce téléphone s’éloigne ; l’alerte de téléphone oublié le suit aussi</value>
+  </data>
+  <data name="Settings_CarriedChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Le téléphone que vous gardez sur vous</value>
   </data>
 </root>

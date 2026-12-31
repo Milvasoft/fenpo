@@ -28,8 +28,8 @@ namespace Fenpo.App.Services;
 public sealed record ClipboardEntry(string? Text, byte[]? ImagePng, bool FromPhone, DateTimeOffset At, string? Pc = null);
 
 /// <summary>
-/// Shares the clipboard with Fenpo on the phone: what is copied on the PC goes to the phone while sharing is on, what
-/// the phone sends lands on the PC's clipboard, and the phone can ask for the PC's clipboard (ClipboardRequest).
+/// Shares the clipboard with Fenpo on the phones: what is copied on the PC goes to every phone while sharing is on, what
+/// a phone sends lands on the PC's clipboard, and the phone can ask for the PC's clipboard (ClipboardRequest).
 /// Content that password managers mark as private never leaves the PC. The user's other PCs share it too, those the user
 /// lets.
 /// </summary>
@@ -73,7 +73,7 @@ public sealed class ClipboardSync(PhoneChannel channel, PeerLink link, PairedPcs
     private string? _privateText;
     private DateTimeOffset _ownChangeUntil;
     private int _changeGeneration;
-    private (string? Text, byte[]? Image, DateTimeOffset At)? _waiting;
+    private Copied? _last;
 
     /// <summary>
     /// Raised from any thread when the list changed.
@@ -267,9 +267,9 @@ public sealed class ClipboardSync(PhoneChannel channel, PeerLink link, PairedPcs
             }
 
             // The last copy counts, also when it is one that must not be sent.
-            _waiting = null;
+            _last = null;
 
-            var toPhone = _settings.Current.ClipboardShared && (!_channel.IsConnected || _channel.Supports(Capability.Clipboard));
+            var toPhone = _settings.Current.ClipboardShared && _channel.Phones.Count > 0;
             var toPcs = _pcs.All.Where(p => p.SharesClipboard && _link.GrantedBy(p.DeviceId).Clipboard).ToList();
 
             if (!toPhone && toPcs.Count == 0)
@@ -315,24 +315,13 @@ public sealed class ClipboardSync(PhoneChannel channel, PeerLink link, PairedPcs
                 return;
             }
 
-            if (!_channel.IsConnected)
-            {
-                _waiting = (content.Text, content.Image, DateTimeOffset.Now);
-                return;
-            }
+            // Phones that are away now get it when they come back soon enough.
+            var copied = new Copied(content.Text, content.Image, DateTimeOffset.Now) { Listed = listed };
+            _last = copied;
 
-            if (await _channel.SendAsync(ItemEnvelope(content.Text, content.Image)))
+            foreach (var phone in _channel.Offering(Capability.Clipboard))
             {
-                _logger.LogInformation("Clipboard {Kind} sent to the phone ({Length} characters or bytes)", content.Text is null ? "image" : "text", content.Text?.Length ?? content.Image!.Length);
-
-                if (!listed)
-                {
-                    Remember(new ClipboardEntry(content.Text, content.Image, FromPhone: false, DateTimeOffset.Now));
-                }
-            }
-            else
-            {
-                _logger.LogInformation("Clipboard item not sent: too large for Bluetooth or the phone is gone");
+                await SendAsync(phone, copied);
             }
         }
         catch (Exception exception)
@@ -345,36 +334,52 @@ public sealed class ClipboardSync(PhoneChannel channel, PeerLink link, PairedPcs
     // Copied while the phone was away: it gets the last one when it comes back soon enough.
     private async Task SendWaitingAsync(ChannelMessage hello)
     {
-        if (_waiting is not { } waiting || _channel.Phone?.DeviceId != hello.Device.DeviceId || !_channel.Supports(Capability.Clipboard))
-        {
-            return;
-        }
-
-        _waiting = null;
-        var generation = _changeGeneration;
-
-        if (!_settings.Current.ClipboardShared || DateTimeOffset.Now - waiting.At > _waitsFor)
+        if (_last is not { } copied || !_channel.Supports(hello.Device.DeviceId, Capability.Clipboard) || !_settings.Current.ClipboardShared || DateTimeOffset.Now - copied.At > _waitsFor)
         {
             return;
         }
 
         try
         {
-            if (await _channel.SendAsync(ItemEnvelope(waiting.Text, waiting.Image)))
-            {
-                _logger.LogInformation("Clipboard item from before the phone came back sent");
-                Remember(new ClipboardEntry(waiting.Text, waiting.Image, FromPhone: false, waiting.At));
-            }
-            else
-            {
-                // Too large for Bluetooth, which often comes first: Wi‑Fi gets another chance, unless something newer was copied.
-                _waiting ??= generation == _changeGeneration ? waiting : null;
-            }
+            await SendAsync(hello.Device.DeviceId, copied);
         }
         catch (Exception exception)
         {
             _logger.LogDebug(exception, "Sending the waiting clipboard item failed");
         }
+    }
+
+    // Once to each phone. One that is too large for Bluetooth, which often comes first, gets another chance over Wi‑Fi.
+    private async Task SendAsync(string phone, Copied copied)
+    {
+        lock (copied.Sent)
+        {
+            if (!copied.Sent.Add(phone))
+            {
+                return;
+            }
+        }
+
+        var sent = await _channel.SendToAsync(phone, ItemEnvelope(copied.Text, copied.Image));
+        _logger.LogInformation("Clipboard {Kind} to {Phone} ({Length} characters or bytes): {Sent}", copied.Text is null ? "image" : "text", _channel.NameOf(phone), copied.Text?.Length ?? copied.Image!.Length, sent);
+
+        lock (copied.Sent)
+        {
+            if (!sent)
+            {
+                copied.Sent.Remove(phone);
+                return;
+            }
+
+            if (copied.Listed)
+            {
+                return;
+            }
+
+            copied.Listed = true;
+        }
+
+        Remember(new ClipboardEntry(copied.Text, copied.Image, FromPhone: false, copied.At));
     }
 
     private async Task OnMessageAsync(ChannelMessage message)
@@ -413,6 +418,8 @@ public sealed class ClipboardSync(PhoneChannel channel, PeerLink link, PairedPcs
             return;
         }
 
+        // Newer than what this PC still holds for a phone that is away.
+        _last = null;
         _logger.LogInformation("Clipboard {Kind} from {Phone}{Sensitive}", item.ContentCase, message.Device.Name, item.Sensitive ? " (sensitive)" : string.Empty);
         _dispatcher?.Post(() => _ = SetPcClipboardAsync(text, image));
 
@@ -583,5 +590,13 @@ public sealed class ClipboardSync(PhoneChannel channel, PeerLink link, PairedPcs
         {
             _logger.LogWarning(exception, "Setting the PC clipboard failed");
         }
+    }
+
+    // What was copied on this PC last, and which phones have it.
+    private sealed record Copied(string? Text, byte[]? Image, DateTimeOffset At)
+    {
+        public HashSet<string> Sent { get; } = [];
+
+        public bool Listed { get; set; }
     }
 }

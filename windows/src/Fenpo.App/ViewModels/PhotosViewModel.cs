@@ -62,6 +62,7 @@ public sealed partial class PhotosViewModel : ObservableObject, IDisposable
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private bool _wasAvailable;
     private bool _stale;
+    private string? _phone;
     private readonly DispatcherQueueTimer _typing;
     private int _load;
     private bool _choosing;
@@ -77,6 +78,7 @@ public sealed partial class PhotosViewModel : ObservableObject, IDisposable
     {
         _photos = photos;
         _channel = channel;
+        _phone = channel.ShownId;
         _transfers = transfers;
         _localization = localization;
 
@@ -326,6 +328,21 @@ public sealed partial class PhotosViewModel : ObservableObject, IDisposable
     // hidden in the tray it waits until someone looks.
     private void OnChannelChanged(object? sender, EventArgs e) => _dispatcher.Post(() =>
     {
+        // Another phone has other photos and albums.
+        if (_channel.ShownId != _phone)
+        {
+            _phone = _channel.ShownId;
+            _load++;
+            _choosing = true;
+            Albums.Clear();
+            Album = null;
+            _choosing = false;
+            Items.Clear();
+            HasItems = false;
+            HasMore = false;
+            _stale = true;
+        }
+
         _stale |= _photos.Available != _wasAvailable;
         Follow();
     });

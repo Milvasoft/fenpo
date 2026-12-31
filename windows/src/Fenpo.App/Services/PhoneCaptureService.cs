@@ -168,7 +168,7 @@ public sealed class PhoneCaptureService(PhoneChannel channel, FileTransferServic
         try
         {
             // Not sent: it may be on its way back to the PC, and then hears of it after its Hello.
-            await _channel.SendAsync(request.Message(), request.Token);
+            await _channel.SendToAsync(request.DeviceId, request.Message(), request.Token);
             var files = await expected;
 
             if (files.Count == 1 && IsAnswer(request.Kind, files[0]))
@@ -309,7 +309,7 @@ public sealed class PhoneCaptureService(PhoneChannel channel, FileTransferServic
         {
             while (!request.Coming)
             {
-                await _channel.EnsureWifiAsync("capture", request.Token);
+                await _channel.EnsureWifiAsync(request.DeviceId, "capture", request.Token);
                 await Task.Delay(_wifiCheck, request.Token);
             }
         }

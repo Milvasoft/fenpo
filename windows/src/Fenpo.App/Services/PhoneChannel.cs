@@ -21,11 +21,21 @@ namespace Fenpo.App.Services;
 public sealed record ChannelMessage(PairedAppDevice Device, Envelope Envelope, bool OverWifi, object? WifiSession = null);
 
 /// <summary>
-/// Fenpo on the phone over both channels as one: the Wi‑Fi control connection (④) and the BLE channel (③). Messages go
-/// to the phone in use (<see cref="IPhoneStatusSource.Active"/>), over Wi‑Fi while it is up and over Bluetooth
-/// otherwise; what it offered in Hello decides which features are on. Messages from either phone are passed on. Keeps
-/// each phone's status up to date: app and Wi‑Fi connected, the OS version, and for an Android phone (no Bluetooth
-/// link of its own) the name, model and battery from DeviceState.
+/// A paired phone or tablet.
+/// </summary>
+/// <param name="Id">Its id; <see cref="PhoneChannel.BluetoothIphone"/> for an iPhone without Fenpo.</param>
+/// <param name="Kind">What it runs.</param>
+/// <param name="Status">Its latest status.</param>
+/// <param name="Shown">True for the one whose details the pages show.</param>
+/// <param name="Linked">True for the iPhone on the Bluetooth link, with its notifications, calls and player.</param>
+public sealed record KnownPhone(string Id, PhoneKind Kind, PhoneStatus Status, bool Shown, bool Linked = false);
+
+/// <summary>
+/// Fenpo on the phones over both channels as one: the Wi‑Fi control connection (④) and the BLE channel (③). Every paired
+/// phone works at the same time and its messages are passed on (DECISIONS #78). What the PC starts by itself goes to the
+/// phone the pages show (<see cref="Phone"/>), over Wi‑Fi while it is up and over Bluetooth otherwise; what it offered in
+/// Hello decides which features are on. Keeps each phone's status up to date: app and Wi‑Fi connected, the OS version, and
+/// for all but the iPhone on the Bluetooth link the name, model and battery from DeviceState.
 /// </summary>
 public sealed class PhoneChannel(
     ControlServer wifi,
@@ -36,11 +46,17 @@ public sealed class PhoneChannel(
     ISettingsStore settings,
     ILogger<PhoneChannel> logger) : IHostedService
 {
-    private readonly System.Collections.Concurrent.ConcurrentDictionary<Envelope, TaskCompletionSource<Envelope?>> _requests = new(ReferenceEqualityComparer.Instance);
+    /// <summary>
+    /// Id of the iPhone paired in Windows' Bluetooth settings while Fenpo on it is not paired.
+    /// </summary>
+    public const string BluetoothIphone = "iphone";
+
+    // Ids count per session: two phones may use the same one at a time.
+    private readonly ConcurrentDictionary<Envelope, (string DeviceId, TaskCompletionSource<Envelope?> Answer)> _requests = new(ReferenceEqualityComparer.Instance);
 
     // How long the PC waits for a phone it asked to come to Wi‑Fi (protocol/README.md, "Wi‑Fi on demand").
     private static readonly TimeSpan WifiWait = TimeSpan.FromSeconds(10);
-    private TaskCompletionSource? _wifiWaiter;
+    private readonly ConcurrentDictionary<string, TaskCompletionSource> _wifiWaiters = new();
     private readonly ControlServer _wifi = wifi;
     private readonly FenpoGattServer _ble = ble;
     private readonly PhoneStatusTracker _status = status;
@@ -48,11 +64,14 @@ public sealed class PhoneChannel(
     private readonly LanWatcher _network = network;
     private readonly ISettingsStore _settings = settings;
 
-    // The Android phone in use; the others stay paired and connected, but only their files are taken.
+    // The Android phone that is shown while an Android phone is; all of them work.
     private volatile string? _android;
 
-    // While one Android phone takes the place of another nothing is in use: features see one leave and the other come.
-    private volatile bool _switching;
+    // The iPhone or iPad shown instead of the one on the Bluetooth link; null for that one.
+    private volatile string? _otherIphone;
+
+    // Each phone's own status, connected or not.
+    private readonly ConcurrentDictionary<string, PhoneStatus> _phones = new();
     private readonly ILogger<PhoneChannel> _logger = logger;
     private readonly ConcurrentDictionary<string, Hello> _wifiHellos = new();
     private readonly ConcurrentDictionary<string, Hello> _bleHellos = new();
@@ -72,9 +91,14 @@ public sealed class PhoneChannel(
     public event EventHandler? Changed;
 
     /// <summary>
-    /// Raised with the PC's signal as the Android phone measures it on the BLE link (proximity lock).
+    /// Raised when anything about any paired phone changed: its status, or which one is shown.
     /// </summary>
-    public event EventHandler<int>? AndroidRssi;
+    public event EventHandler? PhonesChanged;
+
+    /// <summary>
+    /// Raised with the PC's signal as an Android phone measures it on the BLE link (proximity lock).
+    /// </summary>
+    public event EventHandler<(string DeviceId, int Dbm)>? AndroidRssi;
 
     /// <summary>
     /// Raised after a phone's Hello on either channel (a notification snapshot follows on that channel).
@@ -82,12 +106,12 @@ public sealed class PhoneChannel(
     public event EventHandler<ChannelMessage>? HelloReceived;
 
     /// <summary>
-    /// Gets the phone Fenpo talks to: the phone in use, when Fenpo on it is connected.
+    /// Gets the phone that is shown, when Fenpo on it is connected. What the user starts on the PC goes there.
     /// </summary>
-    public PairedAppDevice? Phone => InUse(_status.Active);
+    public PairedAppDevice? Phone => Shown(_status.Active);
 
     /// <summary>
-    /// Gets a value indicating whether Fenpo on a phone like the one in use was connected to this PC once, so it can come
+    /// Gets a value indicating whether Fenpo on a phone like the one shown was connected to this PC once, so it can come
     /// again.
     /// </summary>
     public bool KnowsPhone => _devices.All.Any(d => d.Platform == (_status.Active == PhoneKind.Android ? DevicePlatform.Android : DevicePlatform.Ios));
@@ -132,13 +156,21 @@ public sealed class PhoneChannel(
         _wifi.MessageReceived += (sender, e) => OnMessage(new ChannelMessage(e.Device, e.Envelope, OverWifi: true, e.Session));
         _wifi.Paired += (sender, e) => OnPaired(e.Device);
 
-        // Only the phone in use may open a camera or screen stream (FNP-WIN-05).
-        _wifi.MediaStreamAllowed = device => Phone?.DeviceId == device.DeviceId;
+        // Any paired phone; each feature takes only a stream of the phone it runs with (FNP-WIN-05).
+        _wifi.MediaStreamAllowed = device => _devices.All.Any(d => d.DeviceId == device.DeviceId);
         _status.ActiveChanged += (sender, kind) => Changed?.Invoke(this, EventArgs.Empty);
         _ble.HelloReceived += (sender, e) => OnHello(e.Device, e.Hello, overWifi: false);
         _ble.SessionClosed += (sender, device) => OnLeft(device, overWifi: false);
         _ble.MessageReceived += (sender, e) => OnMessage(new ChannelMessage(e.Device, e.Envelope, OverWifi: false));
         _network.Changed += OnNetworkChanged;
+
+        foreach (var device in _devices.All)
+        {
+            _phones[device.DeviceId] = Away(device);
+        }
+
+        _status.AnyChanged += (sender, e) => PhonesChanged?.Invoke(this, EventArgs.Empty);
+        ReadIphone();
 
         // An Android phone is paired as long as its record is; the iPhone is paired in Windows Bluetooth settings.
         var androids = _devices.All.Where(d => d.Platform == DevicePlatform.Android).ToList();
@@ -146,7 +178,7 @@ public sealed class PhoneChannel(
         if ((androids.FirstOrDefault(d => d.DeviceId == _settings.Current.AndroidInUse) ?? androids.LastOrDefault()) is { } android)
         {
             _android = android.DeviceId;
-            Show(android);
+            TellShown(android.DeviceId);
         }
 
         return Task.CompletedTask;
@@ -167,53 +199,60 @@ public sealed class PhoneChannel(
     /// <returns>False when the phone is not connected or the message does not fit the Bluetooth channel.</returns>
     public async Task<bool> SendAsync(Envelope envelope, CancellationToken cancellationToken = default)
     {
-        if (Phone is not { } phone)
-        {
-            return false;
-        }
+        return Phone is { } phone && await SendToAsync(phone.DeviceId, envelope, cancellationToken);
+    }
 
-        if (await SendToAsync(phone.DeviceId, envelope, cancellationToken))
+    /// <summary>
+    /// Sends a message to a certain phone, over Wi‑Fi when it is up and over Bluetooth otherwise.
+    /// </summary>
+    /// <param name="deviceId">Phone id.</param>
+    /// <param name="envelope">Message.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>False when that phone is not connected or the message does not fit the Bluetooth channel.</returns>
+    public async Task<bool> SendToAsync(string deviceId, Envelope envelope, CancellationToken cancellationToken = default)
+    {
+        if (await TrySendAsync(deviceId, envelope, cancellationToken))
         {
             return true;
         }
 
         // Too large for Bluetooth while the phone sleeps in the background: wake its Wi‑Fi and send there.
-        return await EnsureWifiAsync(envelope.BodyCase.ToString(), cancellationToken) && await _wifi.SendAsync(phone.DeviceId, envelope, cancellationToken);
+        return await EnsureWifiAsync(deviceId, envelope.BodyCase.ToString(), cancellationToken) && await _wifi.SendAsync(deviceId, envelope, cancellationToken);
     }
 
     /// <summary>
-    /// Makes sure the phone in use is on Wi‑Fi. When only Bluetooth is up (the phone's app is in the background), the
+    /// Makes sure a phone is on Wi‑Fi. When only Bluetooth is up (the phone's app is in the background), the
     /// phone is asked over Bluetooth to open its Wi‑Fi connection (WifiWanted) and the PC waits a few seconds for it.
     /// </summary>
+    /// <param name="deviceId">Phone id.</param>
     /// <param name="reason">What needs Wi‑Fi, for the log and the phone's log.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>True when the phone is on Wi‑Fi.</returns>
-    public async Task<bool> EnsureWifiAsync(string reason, CancellationToken cancellationToken = default)
+    public async Task<bool> EnsureWifiAsync(string deviceId, string reason, CancellationToken cancellationToken = default)
     {
-        if (Phone is not { } phone)
+        if (!_connected.TryGetValue(deviceId, out var phone))
         {
             return false;
         }
 
         // A Wi‑Fi connection that stopped answering is not one the phone can be reached on: it is asked to come again.
-        if ((WifiConnected && _wifi.IsAnswering(phone.DeviceId)) || !_bleHellos.ContainsKey(phone.DeviceId))
+        if ((IsOnWifi(deviceId) && _wifi.IsAnswering(deviceId)) || !_bleHellos.ContainsKey(deviceId))
         {
-            return WifiConnected;
+            return IsOnWifi(deviceId);
         }
 
-        var created = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var waiter = Interlocked.CompareExchange(ref _wifiWaiter, created, null) ?? created;
+        var waiter = _wifiWaiters.GetOrAdd(deviceId, _ => new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously));
 
-        if (!_ble.Send(phone.DeviceId, new Envelope { WifiWanted = new WifiWanted { Reason = reason } }))
+        if (!_ble.Send(deviceId, new Envelope { WifiWanted = new WifiWanted { Reason = reason } }))
         {
-            return WifiConnected;
+            return IsOnWifi(deviceId);
         }
 
         _logger.LogInformation("Asked {Phone} to come to Wi-Fi for {Reason}", phone.Name, reason);
 
         try
         {
-            if (!WifiConnected || !_wifi.IsAnswering(phone.DeviceId))
+            if (!IsOnWifi(deviceId) || !_wifi.IsAnswering(deviceId))
             {
                 await waiter.Task.WaitAsync(WifiWait, cancellationToken);
             }
@@ -223,48 +262,131 @@ public sealed class PhoneChannel(
             _logger.LogInformation("{Phone} did not come to Wi-Fi within {Seconds} s", phone.Name, WifiWait.TotalSeconds);
         }
 
-        return WifiConnected;
+        return IsOnWifi(deviceId);
     }
 
     /// <summary>
-    /// Gets a value indicating whether Fenpo on a phone of <paramref name="kind"/> is on the Bluetooth channel, in use
-    /// or not. Unlike the Wi‑Fi connection, that channel only reaches as far as Bluetooth does (proximity lock).
+    /// Gets a value indicating whether Fenpo on the phone of <paramref name="kind"/> that is shown is on the Bluetooth
+    /// channel. Unlike the Wi‑Fi connection, that channel only reaches as far as Bluetooth does (proximity lock).
     /// </summary>
     /// <param name="kind">Which phone.</param>
     /// <returns>True while its Bluetooth channel is up.</returns>
-    public bool OnBluetooth(PhoneKind kind) => _bleHellos.Values.Any(hello => KindOf(hello) == kind);
+    public bool OnBluetooth(PhoneKind kind) => Shown(kind) is { } phone && OnBluetooth(phone.DeviceId);
 
     /// <summary>
-    /// Gets a value indicating whether Fenpo on an Android phone is connected, in use or not.
+    /// Gets a value indicating whether Fenpo on a certain phone is on the Bluetooth channel.
     /// </summary>
-    public bool AndroidConnected => InUse(PhoneKind.Android) is not null;
+    /// <param name="deviceId">Phone id.</param>
+    /// <returns>True while its Bluetooth channel is up.</returns>
+    public bool OnBluetooth(string deviceId) => _bleHellos.ContainsKey(deviceId);
 
     /// <summary>
-    /// Sends a message to the Android phone, in use or not (its notifications and player answer to it).
+    /// Gets a value indicating whether Fenpo on any phone is connected.
     /// </summary>
-    /// <param name="envelope">Message.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>False when it is not connected.</returns>
-    public async Task<bool> SendToAndroidAsync(Envelope envelope, CancellationToken cancellationToken = default)
+    public bool AnyConnected => !_connected.IsEmpty;
+
+    /// <summary>
+    /// Gets the id of the Android phone that is shown while an Android phone is, connected or not.
+    /// </summary>
+    public string? AndroidId => _android;
+
+    /// <summary>
+    /// Gets the id of the phone that is shown, connected or not; null while none is paired.
+    /// </summary>
+    public string? ShownId => Phones.FirstOrDefault(p => p.Shown)?.Id;
+
+    /// <summary>
+    /// Gets every paired phone and tablet: the iPhone on the Bluetooth link first, then the others in the order they were
+    /// paired.
+    /// </summary>
+    public IReadOnlyList<KnownPhone> Phones
     {
-        if (_connected.Values.FirstOrDefault(d => KindOf(HelloOf(d.DeviceId)) == PhoneKind.Android) is not { } phone)
+        get
         {
-            return false;
-        }
+            var active = _status.Active;
+            var linked = LinkedIphone();
+            var iphone = _status.StatusOf(PhoneKind.Iphone);
+            var phones = new List<KnownPhone>();
 
-        return await SendToAsync(phone.DeviceId, envelope, cancellationToken);
+            if (linked is not null || iphone.State != PhoneConnectionState.NotPaired || _settings.Current.PhoneDeviceId is not null)
+            {
+                // Only Fenpo knows it until it is paired in Windows' Bluetooth settings too.
+                var known = iphone.State == PhoneConnectionState.NotPaired && linked is not null ? _phones.GetValueOrDefault(linked) ?? iphone : iphone;
+                phones.Add(new KnownPhone(linked ?? BluetoothIphone, PhoneKind.Iphone, known, active == PhoneKind.Iphone && _otherIphone is null, Linked: true));
+            }
+
+            foreach (var device in _devices.All.Where(d => d.DeviceId != linked).OrderBy(d => KindOf(d)))
+            {
+                var kind = KindOf(device);
+                phones.Add(new KnownPhone(device.DeviceId, kind, StatusOf(device), active == kind && device.DeviceId == (kind == PhoneKind.Android ? _android : _otherIphone)));
+            }
+
+            return phones;
+        }
     }
 
     /// <summary>
-    /// Gets a value indicating whether a connected phone, in use or not, offered a feature in its Hello.
+    /// Gets the phone its user carries: the one picked in Settings, otherwise the first. Leaving with it locks the PC.
+    /// </summary>
+    public KnownPhone? Carried => Phones is { Count: > 0 } phones ? phones.FirstOrDefault(p => p.Id == _settings.Current.CarriedPhone) ?? phones[0] : null;
+
+    /// <summary>
+    /// Shows a phone's details on the pages. It changes nothing for the others: they go on working.
+    /// </summary>
+    /// <param name="id">Id from <see cref="Phones"/>.</param>
+    public void Show(string id)
+    {
+        if (Phones.FirstOrDefault(p => p.Id == id) is not { Shown: false } phone)
+        {
+            return;
+        }
+
+        if (phone.Kind == PhoneKind.Android)
+        {
+            _android = id;
+            _settings.Update(s => s with { AndroidInUse = id });
+        }
+        else
+        {
+            _otherIphone = id == BluetoothIphone || id == LinkedIphone() ? null : id;
+        }
+
+        TellShown(id);
+
+        if (phone.Kind == PhoneKind.Iphone && _otherIphone is null)
+        {
+            _status.ShowOtherIphone(null);
+        }
+
+        _status.Use(phone.Kind);
+        Changed?.Invoke(this, EventArgs.Empty);
+        PhonesChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether a connected phone offered a feature in its Hello.
     /// </summary>
     /// <param name="capability">Feature.</param>
     /// <returns>True when one did.</returns>
-    public bool AnyOffers(Capability capability) => _connected.Values.Any(d => HelloOf(d.DeviceId) is { } hello && hello.Capabilities.Contains(capability));
+    public bool AnyOffers(Capability capability) => _connected.Keys.Any(id => Supports(id, capability));
 
     /// <summary>
-    /// Sends a message to every connected phone, in use or not, that offered a feature in its Hello (the PC's player
-    /// goes to both phones).
+    /// Gets a value indicating whether a certain phone is connected and offered a feature in its Hello.
+    /// </summary>
+    /// <param name="deviceId">Phone id.</param>
+    /// <param name="capability">Feature.</param>
+    /// <returns>True when it did.</returns>
+    public bool Supports(string deviceId, Capability capability) => HelloOf(deviceId) is { } hello && hello.Capabilities.Contains(capability);
+
+    /// <summary>
+    /// Gets the ids of the connected phones that offered a feature in their Hello.
+    /// </summary>
+    /// <param name="capability">Feature.</param>
+    /// <returns>Their ids.</returns>
+    public IReadOnlyList<string> Offering(Capability capability) => [.. _connected.Keys.Where(id => Supports(id, capability))];
+
+    /// <summary>
+    /// Sends a message to every connected phone that offered a feature in its Hello.
     /// </summary>
     /// <param name="capability">Feature the phone must have offered.</param>
     /// <param name="envelope">Message.</param>
@@ -274,21 +396,13 @@ public sealed class PhoneChannel(
     {
         var sent = false;
 
-        foreach (var phone in _connected.Values.Where(d => HelloOf(d.DeviceId) is { } hello && hello.Capabilities.Contains(capability)).ToList())
+        foreach (var id in Offering(capability))
         {
-            var copy = envelope.Clone();
-            sent |= await SendToAsync(phone.DeviceId, copy, cancellationToken);
+            sent |= await TrySendAsync(id, envelope.Clone(), cancellationToken);
         }
 
         return sent;
     }
-
-    /// <summary>
-    /// Forgets the paired Android phone: its record goes, its connections close and it shows as not paired. Pairing
-    /// again takes the QR code.
-    /// </summary>
-    /// <returns>A task that completes when done.</returns>
-    public Task ForgetAndroidAsync() => ForgetAsync(PhoneKind.Android);
 
     /// <summary>
     /// Removes one phone's Fenpo pairing, so that its reinstalled app can pair again. The iPhone's Bluetooth pairing stays.
@@ -302,102 +416,62 @@ public sealed class PhoneChannel(
             return;
         }
 
-        var kind = device.Platform == DevicePlatform.Android ? PhoneKind.Android : PhoneKind.Iphone;
-
-        if (_devices.All.Count(d => d.Platform == device.Platform) == 1)
-        {
-            await ForgetAsync(kind);
-            return;
-        }
-
         await RemoveAsync(device);
 
-        // Another one takes the place of the phone that was in use.
-        if (device.DeviceId == _android && _devices.All.LastOrDefault(d => d.Platform == DevicePlatform.Android) is { } next)
+        // Another one is shown in its place.
+        if (deviceId == _android)
         {
-            UseAndroid(next.DeviceId);
+            _android = _devices.All.LastOrDefault(d => d.Platform == DevicePlatform.Android)?.DeviceId;
+            _settings.Update(s => s with { AndroidInUse = _android });
+
+            if (_android is { } next)
+            {
+                TellShown(next);
+            }
+            else
+            {
+                _status.Update(PhoneKind.Android, _ => PhoneStatus.Unknown);
+            }
         }
 
+        if (deviceId == _otherIphone)
+        {
+            _otherIphone = null;
+            _status.ShowOtherIphone(null);
+        }
+
+        ReadIphone();
         Changed?.Invoke(this, EventArgs.Empty);
+        PhonesChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>
-    /// Gets the id of the Android phone in use, connected or not.
+    /// Gets a value indicating whether Fenpo on a certain phone is connected.
     /// </summary>
-    public string? AndroidId => _android;
-
-    /// <summary>
-    /// Gets the paired Android phones that are not in use.
-    /// </summary>
-    public IReadOnlyList<PairedAppDevice> OtherAndroids => [.. _devices.All.Where(d => d.Platform == DevicePlatform.Android && d.DeviceId != _android)];
-
-    /// <summary>
-    /// Gets a value indicating whether Fenpo on a phone is connected, in use or not.
-    /// </summary>
-    /// <param name="deviceId">The phone.</param>
+    /// <param name="deviceId">Phone id.</param>
     /// <returns>True when connected.</returns>
     public bool IsPresent(string deviceId) => IsOnAnyChannel(deviceId);
 
     /// <summary>
-    /// Gets a value indicating whether a phone is not an Android phone put aside for another one.
+    /// Gets the name of a paired phone.
     /// </summary>
-    /// <param name="device">The phone.</param>
-    /// <returns>True when its notifications count.</returns>
-    public bool Counts(PairedAppDevice device) => !_switching && (KindOf(HelloOf(device.DeviceId)) is not { } kind || IsInUse(device.DeviceId, kind));
+    /// <param name="deviceId">Phone id.</param>
+    /// <returns>Its name; empty when it is not paired.</returns>
+    public string NameOf(string deviceId) => _devices.All.FirstOrDefault(d => d.DeviceId == deviceId)?.Name ?? string.Empty;
 
     /// <summary>
-    /// Uses another of the paired Android phones from now on. The one before stays paired.
-    /// </summary>
-    /// <param name="deviceId">The phone.</param>
-    public void UseAndroid(string deviceId)
-    {
-        if (deviceId == _android || _devices.All.FirstOrDefault(d => d.DeviceId == deviceId && d.Platform == DevicePlatform.Android) is not { } device)
-        {
-            return;
-        }
-
-        _logger.LogInformation("{Phone} is the Android phone in use now", device.Name);
-        _switching = true;
-
-        try
-        {
-            DropRequests(all: true);
-            _status.Update(PhoneKind.Android, s => PhoneStatus.Unknown with { Name = device.Name, HasAppPhone = true, State = PhoneConnectionState.Disconnected });
-            Changed?.Invoke(this, EventArgs.Empty);
-            _android = deviceId;
-            _settings.Update(s => s with { AndroidInUse = deviceId });
-        }
-        finally
-        {
-            _switching = false;
-        }
-
-        if (_bleHellos.TryGetValue(deviceId, out var ble))
-        {
-            OnHello(device, ble, overWifi: false);
-        }
-
-        if (_wifiHellos.TryGetValue(deviceId, out var wifi))
-        {
-            OnHello(device, wifi, overWifi: true);
-        }
-
-        Changed?.Invoke(this, EventArgs.Empty);
-    }
-
-    /// <summary>
-    /// Gets what Fenpo on a phone announced, whether or not the phone is the one in use.
+    /// Gets what Fenpo on a phone announced.
     /// </summary>
     /// <param name="kind">Phone.</param>
     /// <returns>Its capabilities; empty while it is not connected.</returns>
-    public IReadOnlyCollection<Capability> Offered(PhoneKind kind) => (InUse(kind) is { } phone ? HelloOf(phone.DeviceId) : null)?.Capabilities ?? (IReadOnlyCollection<Capability>)[];
+    public IReadOnlyCollection<Capability> Offered(PhoneKind kind) => (Shown(kind) is { } phone ? HelloOf(phone.DeviceId) : null)?.Capabilities ?? (IReadOnlyCollection<Capability>)[];
 
     /// <summary>
     /// Gets how long a phone took to answer over Wi‑Fi the last time it was asked.
     /// </summary>
     /// <param name="kind">Phone.</param>
     /// <returns>The time, or null when it is not on Wi‑Fi or was not asked.</returns>
-    public TimeSpan? RoundTrip(PhoneKind kind) => InUse(kind) is { } phone ? _wifi.RoundTrip(phone.DeviceId) : null;
+    public TimeSpan? RoundTrip(PhoneKind kind) => Shown(kind) is { } phone ? _wifi.RoundTrip(phone.DeviceId) : null;
 
     /// <summary>
     /// Asks every phone on Wi‑Fi for an answer, so <see cref="RoundTrip"/> is current.
@@ -405,28 +479,12 @@ public sealed class PhoneChannel(
     public void Ask() => _wifi.PingAll();
 
     /// <summary>
-    /// Forgets Fenpo on the phone of <paramref name="kind"/>: its pairing record and its connections. Bluetooth pairings
-    /// are removed by the caller.
+    /// Forgets Fenpo on the phone of <paramref name="kind"/> that <see cref="IPhoneStatusSource.StatusOf"/> describes: its
+    /// pairing record and its connections. Bluetooth pairings are removed by the caller.
     /// </summary>
     /// <param name="kind">Which phone.</param>
     /// <returns>A task that completes when its connections are closed.</returns>
-    public async Task ForgetAsync(PhoneKind kind)
-    {
-        var platform = kind == PhoneKind.Android ? DevicePlatform.Android : DevicePlatform.Ios;
-
-        foreach (var device in _devices.All.Where(d => d.Platform == platform || KindOf(HelloOf(d.DeviceId)) == kind).ToList())
-        {
-            await RemoveAsync(device);
-        }
-
-        if (kind == PhoneKind.Android)
-        {
-            _android = null;
-        }
-
-        _status.Update(kind, s => kind == PhoneKind.Android ? PhoneStatus.Unknown : s with { AppConnected = false, HasAppPhone = false });
-        Changed?.Invoke(this, EventArgs.Empty);
-    }
+    public Task ForgetAsync(PhoneKind kind) => (kind == PhoneKind.Android ? _android : LinkedIphone()) is { } id ? ForgetDeviceAsync(id) : Task.CompletedTask;
 
     /// <summary>
     /// Sends a message over Wi‑Fi only (file transfers), asking a phone in the background to come to Wi‑Fi first.
@@ -436,7 +494,7 @@ public sealed class PhoneChannel(
     /// <returns>False when the phone is not connected over Wi‑Fi.</returns>
     public async Task<bool> SendOverWifiAsync(Envelope envelope, CancellationToken cancellationToken = default)
     {
-        return await EnsureWifiAsync(envelope.BodyCase.ToString(), cancellationToken) && Phone is { } phone && await _wifi.SendAsync(phone.DeviceId, envelope, cancellationToken);
+        return Phone is { } phone && await SendOverWifiToAsync(phone.DeviceId, envelope, cancellationToken);
     }
 
     /// <summary>
@@ -447,21 +505,23 @@ public sealed class PhoneChannel(
     public TimeSpan StreamsGoOn(string deviceId) => _wifi.StreamsGoOn(deviceId);
 
     /// <summary>
-    /// Gets a value indicating whether a phone, in use or not, is on Wi‑Fi.
+    /// Gets a value indicating whether a certain phone is on Wi‑Fi.
     /// </summary>
     /// <param name="deviceId">Phone id.</param>
     /// <returns>True while it is.</returns>
     public bool IsOnWifi(string deviceId) => _wifiHellos.ContainsKey(deviceId);
 
     /// <summary>
-    /// Sends a message over Wi‑Fi to a certain phone: a transfer is reported to the phone it came from, also when the
-    /// other one is in use.
+    /// Sends a message over Wi‑Fi to a certain phone, asking it to come there first when it sleeps.
     /// </summary>
     /// <param name="deviceId">Phone id.</param>
     /// <param name="envelope">Message.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>False when that phone is not on Wi‑Fi.</returns>
-    public Task<bool> SendOverWifiToAsync(string deviceId, Envelope envelope, CancellationToken cancellationToken = default) => Phone?.DeviceId == deviceId ? SendOverWifiAsync(envelope, cancellationToken) : _wifi.SendAsync(deviceId, envelope, cancellationToken);
+    public async Task<bool> SendOverWifiToAsync(string deviceId, Envelope envelope, CancellationToken cancellationToken = default)
+    {
+        return await EnsureWifiAsync(deviceId, envelope.BodyCase.ToString(), cancellationToken) && await _wifi.SendAsync(deviceId, envelope, cancellationToken);
+    }
 
     /// <summary>
     /// Sends a message to every phone that is on Wi‑Fi now, without asking one to come there.
@@ -508,7 +568,7 @@ public sealed class PhoneChannel(
 
     // Over Wi‑Fi first. While the phone owes an answer there, writing would still succeed and the message be lost, so
     // Bluetooth goes first until it answered or its session is closed.
-    internal async Task<bool> SendToAsync(string deviceId, Envelope envelope, CancellationToken cancellationToken = default)
+    private async Task<bool> TrySendAsync(string deviceId, Envelope envelope, CancellationToken cancellationToken = default)
     {
         if (!_wifiHellos.ContainsKey(deviceId))
         {
@@ -532,6 +592,8 @@ public sealed class PhoneChannel(
         _connected.TryRemove(device.DeviceId, out _);
         _wifiHellos.TryRemove(device.DeviceId, out _);
         _bleHellos.TryRemove(device.DeviceId, out _);
+        _phones.TryRemove(device.DeviceId, out _);
+        DropRequests(device.DeviceId, all: true);
     }
 
     private static bool IsExtension(Hello hello) => hello.SessionRole is SessionRole.Share or SessionRole.Files or SessionRole.Broadcast;
@@ -543,41 +605,109 @@ public sealed class PhoneChannel(
         _ => null,
     };
 
+    // Records from before platforms were kept are an iPhone's until its Hello says otherwise.
+    private PhoneKind KindOf(PairedAppDevice device) => KindOf(HelloOf(device.DeviceId)) ?? (device.Platform == DevicePlatform.Android ? PhoneKind.Android : PhoneKind.Iphone);
+
+    private static PhoneStatus Away(PairedAppDevice device) => PhoneStatus.Unknown with { Name = device.Name, HasAppPhone = true, State = PhoneConnectionState.Disconnected };
+
+    private PhoneStatus StatusOf(PairedAppDevice device) => _phones.GetValueOrDefault(device.DeviceId) ?? Away(device);
+
+    // Fenpo on the iPhone that is on the Bluetooth link. The two channels do not know each other: the name decides, then
+    // the model (apps see only "iPhone" as the name), then the order. A device of another model is never taken for it.
+    private string? LinkedIphone()
+    {
+        var iphone = _status.StatusOf(PhoneKind.Iphone);
+        var devices = _devices.All.Where(d => KindOf(d) == PhoneKind.Iphone)
+            .Select(d => (Device: d, Model: _phones.GetValueOrDefault(d.DeviceId)?.ModelIdentifier))
+            .Where(d => iphone.ModelIdentifier is not { Length: > 0 } model || d.Model is not { Length: > 0 } own || own == model)
+            .ToList();
+        var linked = devices.FirstOrDefault(d => d.Device.Name == iphone.Name).Device
+            ?? devices.FirstOrDefault(d => d.Model is { Length: > 0 } model && model == iphone.ModelIdentifier).Device
+            ?? devices.FirstOrDefault().Device;
+        return linked?.DeviceId;
+    }
+
+    // What Fenpo tells about the iPhone on the Bluetooth link goes next to what the link tells.
+    private void ReadIphone()
+    {
+        var app = LinkedIphone() is { } id ? _phones.GetValueOrDefault(id) : null;
+        _status.Update(PhoneKind.Iphone, s => s with
+        {
+            AppConnected = app?.AppConnected == true,
+            HasAppPhone = app is not null,
+            WifiConnected = app?.WifiConnected == true,
+            OverVpn = app?.OverVpn == true,
+            OsVersion = app?.OsVersion ?? s.OsVersion,
+            FocusActive = app?.FocusActive == true,
+            StorageTotal = app?.StorageTotal,
+            StorageFree = app?.StorageFree,
+        });
+    }
+
+    // Brings what the pages show in line with a phone's own status.
+    private void TellShown(string deviceId)
+    {
+        if (!_phones.TryGetValue(deviceId, out var status))
+        {
+            return;
+        }
+
+        if (deviceId == _android)
+        {
+            _status.Update(PhoneKind.Android, _ => _phones.GetValueOrDefault(deviceId) ?? status);
+        }
+        else if (deviceId == _otherIphone)
+        {
+            _status.ShowOtherIphone(status);
+        }
+    }
+
+    private void UpdatePhone(PairedAppDevice device, PhoneKind kind, Func<PhoneStatus, PhoneStatus> change)
+    {
+        // A phone that was removed meanwhile does not come back.
+        if (_devices.All.All(d => d.DeviceId != device.DeviceId))
+        {
+            return;
+        }
+
+        _phones.AddOrUpdate(device.DeviceId, _ => change(Away(device)), (_, before) => change(before));
+        TellShown(device.DeviceId);
+
+        if (kind == PhoneKind.Iphone)
+        {
+            ReadIphone();
+        }
+
+        PhonesChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     private Hello? HelloOf(string deviceId) => _wifiHellos.TryGetValue(deviceId, out var wifi) ? wifi : _bleHellos.TryGetValue(deviceId, out var ble) ? ble : null;
 
     private void OnPaired(PairedAppDevice device)
     {
-        if (device.Platform != DevicePlatform.Android)
+        UpdatePhone(device, KindOf(device), s => s with { Name = device.Name });
+
+        // The phone the user just paired is the one they want to see.
+        if (device.Platform == DevicePlatform.Android)
         {
-            return;
+            if (_status.Active == PhoneKind.Android)
+            {
+                Show(device.DeviceId);
+            }
+            else
+            {
+                _android = device.DeviceId;
+                _settings.Update(s => s with { AndroidInUse = device.DeviceId });
+                TellShown(device.DeviceId);
+            }
         }
-
-        // The phone the user just paired is the one they want to use.
-        if (_android is not null && _android != device.DeviceId)
-        {
-            UseAndroid(device.DeviceId);
-            return;
-        }
-
-        _android = device.DeviceId;
-        Show(device);
-    }
-
-    private void Show(PairedAppDevice device)
-    {
-        _status.Update(PhoneKind.Android, s => s with
-        {
-            HasAppPhone = true,
-            Name = device.Name,
-            State = s.State == PhoneConnectionState.NotPaired ? PhoneConnectionState.Disconnected : s.State,
-        });
     }
 
     // The phone's messages go to another of its Wi‑Fi sessions now. Status, addresses and the player went out with that
     // session's Hello, so only the state is confirmed; telling Hello again would restart the notification snapshot.
     private void OnWifiMoved(PairedAppDevice device)
     {
-        if (!_wifiHellos.TryGetValue(device.DeviceId, out var hello) || KindOf(hello) is not { } kind || !IsInUse(device.DeviceId, kind))
+        if (!_wifiHellos.TryGetValue(device.DeviceId, out var hello) || KindOf(hello) is not { } kind)
         {
             return;
         }
@@ -585,10 +715,18 @@ public sealed class PhoneChannel(
         // It came back with the session it had, perhaps because it was asked to.
         if (_wifi.IsAnswering(device.DeviceId))
         {
-            Interlocked.Exchange(ref _wifiWaiter, null)?.TrySetResult();
+            EndWifiWait(device.DeviceId);
         }
 
-        _status.Update(kind, s => s with { AppConnected = IsOnAnyChannel(device.DeviceId), WifiConnected = _wifiHellos.ContainsKey(device.DeviceId), OverVpn = _wifi.IsOverVpn(device.DeviceId) });
+        UpdatePhone(device, kind, s => s with { AppConnected = IsOnAnyChannel(device.DeviceId), WifiConnected = _wifiHellos.ContainsKey(device.DeviceId), OverVpn = _wifi.IsOverVpn(device.DeviceId) });
+    }
+
+    private void EndWifiWait(string deviceId)
+    {
+        if (_wifiWaiters.TryRemove(deviceId, out var waiter))
+        {
+            waiter.TrySetResult();
+        }
     }
 
     private void OnHello(PairedAppDevice device, Hello hello, bool overWifi)
@@ -612,7 +750,7 @@ public sealed class PhoneChannel(
         // An extension cannot take what the app is wanted for.
         if (overWifi && !IsExtension(hello))
         {
-            Interlocked.Exchange(ref _wifiWaiter, null)?.TrySetResult();
+            EndWifiWait(device.DeviceId);
         }
 
         if (besideTheApp)
@@ -621,10 +759,9 @@ public sealed class PhoneChannel(
             return;
         }
 
-        // Questions go to the phone in use only.
-        if (overWifi && Phone?.DeviceId == device.DeviceId)
+        if (overWifi)
         {
-            DropRequests();
+            DropRequests(device.DeviceId);
         }
 
         _logger.LogInformation("{Phone} offers {Capabilities} over {Channel}", device.Name, string.Join(", ", hello.Capabilities), overWifi ? "Wi-Fi" : "Bluetooth");
@@ -640,20 +777,19 @@ public sealed class PhoneChannel(
             _android ??= device.DeviceId;
         }
 
-        if (KindOf(hello) is { } kind && IsInUse(device.DeviceId, kind))
+        if (KindOf(hello) is { } kind)
         {
-            var android = kind == PhoneKind.Android;
-            _status.Update(kind, s => s with
+            UpdatePhone(device, kind, s => s with
             {
                 AppConnected = true,
                 HasAppPhone = true,
                 WifiConnected = _wifiHellos.ContainsKey(device.DeviceId), OverVpn = _wifi.IsOverVpn(device.DeviceId),
                 OsVersion = string.IsNullOrEmpty(hello.OsVersion) ? s.OsVersion : hello.OsVersion,
 
-                // An Android phone has no Bluetooth link of its own here: Fenpo on it is the connection.
-                Name = android ? device.Name : s.Name,
-                State = android ? PhoneConnectionState.Connected : s.State,
-                ModelIdentifier = android && !string.IsNullOrEmpty(hello.Model) ? hello.Model : s.ModelIdentifier,
+                // Without a Bluetooth link of its own here, Fenpo on it is the connection.
+                Name = device.Name,
+                State = PhoneConnectionState.Connected,
+                ModelIdentifier = string.IsNullOrEmpty(hello.Model) ? s.ModelIdentifier : hello.Model,
             });
         }
 
@@ -694,18 +830,12 @@ public sealed class PhoneChannel(
 
         _logger.LogInformation("Fenpo on {Phone} left the {Channel} channel; still connected: {Connected}", device.Name, overWifi ? "Wi-Fi" : "Bluetooth", connected);
 
-        if (!IsInUse(device.DeviceId, kind))
-        {
-            Changed?.Invoke(this, EventArgs.Empty);
-            return;
-        }
-
         // Read again inside the update: a Hello handled meanwhile on another thread must not be undone.
-        _status.Update(kind, s => s with
+        UpdatePhone(device, kind, s => s with
         {
             AppConnected = IsOnAnyChannel(device.DeviceId),
             WifiConnected = _wifiHellos.ContainsKey(device.DeviceId), OverVpn = _wifi.IsOverVpn(device.DeviceId),
-            State = kind == PhoneKind.Android && !IsOnAnyChannel(device.DeviceId) ? PhoneConnectionState.Disconnected : s.State,
+            State = IsOnAnyChannel(device.DeviceId) ? PhoneConnectionState.Connected : PhoneConnectionState.Disconnected,
 
             // Focus is known only while Fenpo on the phone is connected; without it the PC is not kept quiet.
             FocusActive = connected && s.FocusActive,
@@ -713,10 +843,8 @@ public sealed class PhoneChannel(
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    // The kind's phone in use while it is connected.
-    private PairedAppDevice? InUse(PhoneKind kind) => _switching ? null : _connected.Values.FirstOrDefault(d => KindOf(HelloOf(d.DeviceId)) == kind && IsInUse(d.DeviceId, kind));
-
-    private bool IsInUse(string deviceId, PhoneKind kind) => kind != PhoneKind.Android || _android is null || _android == deviceId;
+    // The kind's phone that is shown, while it is connected.
+    private PairedAppDevice? Shown(PhoneKind kind) => (kind == PhoneKind.Android ? _android : _otherIphone ?? LinkedIphone()) is { } id ? _connected.GetValueOrDefault(id) : null;
 
     private bool IsOnAnyChannel(string deviceId) => _wifiHellos.ContainsKey(deviceId) || _bleHellos.ContainsKey(deviceId);
 
@@ -727,15 +855,25 @@ public sealed class PhoneChannel(
     /// <param name="timeout">How long to wait for the answer.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The answer, or null when it could not be sent or none came in time.</returns>
-    public async Task<Envelope?> RequestOverWifiAsync(Envelope request, TimeSpan timeout, CancellationToken cancellationToken = default)
+    public async Task<Envelope?> RequestOverWifiAsync(Envelope request, TimeSpan timeout, CancellationToken cancellationToken = default) => Phone is { } phone ? await RequestOverWifiAsync(phone.DeviceId, request, timeout, cancellationToken) : null;
+
+    /// <summary>
+    /// Sends a request to a certain phone over Wi‑Fi and waits for the first message that answers it.
+    /// </summary>
+    /// <param name="deviceId">Phone id.</param>
+    /// <param name="request">Request.</param>
+    /// <param name="timeout">How long to wait for the answer.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The answer, or null when it could not be sent or none came in time.</returns>
+    public async Task<Envelope?> RequestOverWifiAsync(string deviceId, Envelope request, TimeSpan timeout, CancellationToken cancellationToken = default)
     {
         // Waiting before sending: the id is set while the message is written, and the answer may come at once.
         var answer = new TaskCompletionSource<Envelope?>(TaskCreationOptions.RunContinuationsAsynchronously);
-        _requests[request] = answer;
+        _requests[request] = (deviceId, answer);
 
         try
         {
-            if (!await SendOverWifiAsync(request, cancellationToken))
+            if (!await SendOverWifiToAsync(deviceId, request, cancellationToken))
             {
                 return null;
             }
@@ -754,42 +892,26 @@ public sealed class PhoneChannel(
 
     // Ids start again with each session: what was asked in the one before could take an answer that belongs to a new
     // request. What is still being sent has no id yet and goes out on the new session.
-    private void DropRequests(bool all = false)
+    private void DropRequests(string deviceId, bool all = false)
     {
-        foreach (var request in _requests.Keys.Where(r => all || r.Id != 0))
+        foreach (var request in _requests.Where(r => r.Value.DeviceId == deviceId && (all || r.Key.Id != 0)).Select(r => r.Key))
         {
-            if (_requests.TryRemove(request, out var answer))
+            if (_requests.TryRemove(request, out var asked))
             {
-                answer.TrySetResult(null);
+                asked.Answer.TrySetResult(null);
             }
         }
     }
 
     private void OnMessage(ChannelMessage message)
     {
-        // Input into the PC, actions on it (keyboard and pointer, clipboard, URLs, commands) and its screen and sound come only from the phone in use.
-        // Every paired phone keeps its bond and session, so without this check a phone the user no longer uses could
-        // still drive the PC (FNP-WIN-05).
-        if (message.Envelope.BodyCase is Envelope.BodyOneofCase.PcInput or Envelope.BodyOneofCase.ClipboardRequest or Envelope.BodyOneofCase.Clipboard or Envelope.BodyOneofCase.OpenUrl or Envelope.BodyOneofCase.RunPcCommand
-                or Envelope.BodyOneofCase.PcSoundRequest or Envelope.BodyOneofCase.PcScreenStart or Envelope.BodyOneofCase.PcScreenStop or Envelope.BodyOneofCase.PcLoadRequest or Envelope.BodyOneofCase.PhoneInputState
-                or Envelope.BodyOneofCase.PadOpen or Envelope.BodyOneofCase.PadState or Envelope.BodyOneofCase.PadClose or Envelope.BodyOneofCase.PhoneMicStatus
-            && Phone?.DeviceId != message.Device.DeviceId)
+        // Every paired phone may do what the user allowed phones to do, until it is removed (DECISIONS #78). Whether input,
+        // the screen, the clipboard and so on are allowed at all is each feature's own check.
+        if (message.Envelope.ReplyTo != 0
+            && _requests.FirstOrDefault(r => r.Key.Id == message.Envelope.ReplyTo && r.Value.DeviceId == message.Device.DeviceId).Key is { } request
+            && _requests.TryRemove(request, out var asked))
         {
-            _logger.LogWarning("{Phone} is not the phone in use: {Kind} ignored", message.Device.Name, message.Envelope.BodyCase);
-            return;
-        }
-
-        // Another Android phone of the user may bring files and notes; its notifications, messages and state would mix
-        // with those of the phone in use.
-        if (message.Envelope.BodyCase is not (Envelope.BodyOneofCase.TransferOffer or Envelope.BodyOneofCase.TransferAccept or Envelope.BodyOneofCase.TransferProgress or Envelope.BodyOneofCase.TransferCancel or Envelope.BodyOneofCase.TransferPause or Envelope.BodyOneofCase.Notes)
-            && KindOf(HelloOf(message.Device.DeviceId)) is { } from && !IsInUse(message.Device.DeviceId, from))
-        {
-            return;
-        }
-
-        if (message.Envelope.ReplyTo != 0 && _requests.Keys.FirstOrDefault(r => r.Id == message.Envelope.ReplyTo) is { } request && _requests.TryRemove(request, out var answer))
-        {
-            answer.TrySetResult(message.Envelope);
+            asked.Answer.TrySetResult(message.Envelope);
         }
 
         // The phone offers something else than before, for example its pointer once accessibility is on.
@@ -838,20 +960,19 @@ public sealed class PhoneChannel(
             return;
         }
 
-        // The iPhone's battery comes from its Battery Service on the Bluetooth link already; Focus only from Fenpo.
-        var android = kind == PhoneKind.Android;
-        _status.Update(kind, s => s with
+        // The battery of the iPhone on the Bluetooth link comes from its Battery Service there (ReadIphone leaves it alone).
+        UpdatePhone(message.Device, kind, s => s with
         {
-            BatteryPercent = android && state.HasBatteryPercent ? (int)state.BatteryPercent : s.BatteryPercent,
-            Charging = android && state.HasCharging ? state.Charging : s.Charging,
+            BatteryPercent = state.HasBatteryPercent ? (int)state.BatteryPercent : s.BatteryPercent,
+            Charging = state.HasCharging ? state.Charging : s.Charging,
             FocusActive = state.HasFocusActive ? state.FocusActive : s.FocusActive,
             StorageTotal = state.HasStorageTotal ? (state.StorageTotal > 0 ? state.StorageTotal : null) : s.StorageTotal, // 0: may not know it any more.
             StorageFree = state.HasStorageFree ? Math.Min(state.StorageFree, state.HasStorageTotal ? state.StorageTotal : ulong.MaxValue) : s.StorageFree,
         });
 
-        if (android && state.HasBleRssiDbm)
+        if (kind == PhoneKind.Android && state.HasBleRssiDbm)
         {
-            AndroidRssi?.Invoke(this, state.BleRssiDbm);
+            AndroidRssi?.Invoke(this, (message.Device.DeviceId, state.BleRssiDbm));
         }
     }
 

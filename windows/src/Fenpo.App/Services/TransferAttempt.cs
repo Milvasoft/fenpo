@@ -90,7 +90,7 @@ internal sealed class WifiWatch : IDisposable
 
     private void OnChanged(object? sender, EventArgs e)
     {
-        if (_channel.Phone?.DeviceId != _deviceId || !_channel.WifiConnected)
+        if (!_channel.IsOnWifi(_deviceId))
         {
             _gone.TrySetResult();
         }

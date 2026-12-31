@@ -2,7 +2,7 @@ namespace Fenpo.Core.Media;
 
 /// <summary>
 /// The players of several phones (the iPhone through AMS, an Android phone through the Fenpo channel) as one: what
-/// shows and takes commands is the player of the phone in use (<see cref="Use"/>).
+/// shows and takes commands is the player of the phone that is shown (<see cref="Use"/>).
 /// </summary>
 public sealed class CombinedMediaSource : IMediaSource
 {
@@ -13,7 +13,7 @@ public sealed class CombinedMediaSource : IMediaSource
     /// <summary>
     /// Initializes a new instance of the <see cref="CombinedMediaSource"/> class.
     /// </summary>
-    /// <param name="sources">Sources, the one in use first.</param>
+    /// <param name="sources">Sources, the one shown first.</param>
     public CombinedMediaSource(IReadOnlyList<IMediaSource> sources)
     {
         _sources = sources;

@@ -46,7 +46,7 @@
                 <x:Double x:Key="NavigationViewItemOnLeftMinHeight">38</x:Double>
             </NavigationView.Resources>
 
-            <!-- The phone, on every page; it opens the home page. -->
+            <!-- The phone, on every page; it opens the home page, or the list of devices when there are several. -->
             <NavigationView.PaneHeader>
                 <Button
                     x:Name="PhoneCard"

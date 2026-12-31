@@ -41,7 +41,15 @@ public sealed class SharedFolderService(PhoneChannel channel, FileTransferServic
         _shared = Shared(_settings.Current);
         _transfers.ResolveDestination = WritableFolder;
         _channel.MessageReceived += (sender, message) => _ = OnMessageAsync(message);
-        _channel.HelloReceived += (sender, hello) => StopWatching();
+
+        // Nobody looks at a folder any more once the last phone left.
+        _channel.Changed += (sender, e) =>
+        {
+            if (!_channel.AnyOffers(Capability.FileProvider))
+            {
+                StopWatching();
+            }
+        };
         _settings.Changed += (sender, current) =>
         {
             if (!Shared(current).SequenceEqual(_shared))
@@ -241,7 +249,7 @@ public sealed class SharedFolderService(PhoneChannel channel, FileTransferServic
             return;
         }
 
-        if (!await _transfers.OfferRequestedAsync(full, fetch.TransferId))
+        if (!await _transfers.OfferRequestedAsync(message.Device.DeviceId, full, fetch.TransferId))
         {
             await ErrorAsync(message, ErrorCode.Busy, "The file could not be offered");
         }
@@ -285,13 +293,7 @@ public sealed class SharedFolderService(PhoneChannel channel, FileTransferServic
         _ = Task.Delay(500, next.Token).ContinueWith(_ => NotifyChangedAsync(path), next.Token, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
     }
 
-    private async Task NotifyChangedAsync(string path)
-    {
-        if (_channel.IsConnected && _channel.Supports(Capability.FileProvider))
-        {
-            await _channel.SendAsync(new Envelope { FolderChanged = new FolderChanged { Path = path } });
-        }
-    }
+    private Task NotifyChangedAsync(string path) => _channel.SendToEveryAsync(Capability.FileProvider, new Envelope { FolderChanged = new FolderChanged { Path = path } });
 
     private void StopWatching()
     {

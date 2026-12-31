@@ -28,7 +28,7 @@
                         <Button x:Uid="Notification_DismissButton" Tag="{x:Bind Id}" Visibility="{x:Bind CanDismiss}" Click="OnDismissClick" />
                     </StackPanel>
                 </StackPanel>
-                <TextBlock Grid.Column="2" Text="{x:Bind Time}" Style="{StaticResource FenpoCaptionTextStyle}" />
+                <TextBlock Grid.Column="2" Text="{x:Bind Time}" Style="{StaticResource FenpoCaptionTextStyle}" MaxWidth="180" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
             </Grid>
         </DataTemplate>
     </Page.Resources>

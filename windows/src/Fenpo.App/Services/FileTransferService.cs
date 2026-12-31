@@ -139,7 +139,7 @@ public sealed class FileTransferService(
         _channel.MessageReceived += (sender, message) => _ = OnMessageAsync(message);
         _channel.HelloReceived += (sender, hello) =>
         {
-            _ = SendWaitingAsync();
+            _ = SendWaitingAsync(hello.Device.DeviceId);
             _ = TellHoldsAsync(hello.Device.DeviceId);
         };
         _server.SessionResumed += (sender, device) => _ = CutStuckAsync(device.DeviceId);
@@ -174,25 +174,26 @@ public sealed class FileTransferService(
     public Func<string, string?>? ResolveDestination { get; set; }
 
     /// <summary>
-    /// Offers one file to the phone under the transfer id the phone chose (files.proto FileFetch), without listing it.
+    /// Offers one file to a phone under the transfer id it chose (files.proto FileFetch), without listing it.
     /// </summary>
+    /// <param name="phone">The phone that asked.</param>
     /// <param name="path">File on the PC.</param>
     /// <param name="transferId">The phone's transfer id.</param>
     /// <returns>False when the offer could not go out.</returns>
-    public async Task<bool> OfferRequestedAsync(string path, string transferId)
+    public async Task<bool> OfferRequestedAsync(string phone, string path, string transferId)
     {
-        if (_channel.Phone is not { } phone || !_channel.WifiConnected || !File.Exists(path) || _active.ContainsKey(transferId))
+        if (!_channel.IsOnWifi(phone) || !File.Exists(path) || _active.ContainsKey(transferId))
         {
             return false;
         }
 
         var file = Describe(path);
-        var transfer = new FileTransfer(transferId, phone.DeviceId, incoming: false, [file], [path]) { Quiet = true };
+        var transfer = new FileTransfer(transferId, phone, incoming: false, [file], [path]) { Quiet = true };
         Track(transfer);
         var offer = new TransferOffer { TransferId = transferId, TotalBytes = file.Size };
         offer.Files.Add(file);
 
-        if (!await _channel.SendOverWifiAsync(new Envelope { TransferOffer = offer }))
+        if (!await _channel.SendOverWifiToAsync(phone, new Envelope { TransferOffer = offer }))
         {
             Finish(transfer, FileTransferState.Failed);
             return false;
@@ -254,13 +255,14 @@ public sealed class FileTransferService(
     /// <returns>Whether the offer went out, or why not.</returns>
     public async Task<SendFilesResult> SendAsync(IReadOnlyList<string> paths, string destination = "")
     {
-        var result = await OfferAsync(paths, destination);
+        var phone = _channel.ShownId;
+        var result = await OfferAsync(phone, paths, destination);
 
         // Picked for a phone that is only away for now: it gets them when it comes. Not for a folder of the phone, which
         // the user has to see to choose.
         if (destination.Length == 0 && result is SendFilesResult.NotConnected or SendFilesResult.NeedsWifi && _channel.KnowsPhone && paths.Where(File.Exists).ToList() is { Count: > 0 } existing)
         {
-            ShowWaiting(_waiting.Add(existing, DateTimeOffset.Now));
+            ShowWaiting(_waiting.Add(existing, DateTimeOffset.Now, phone));
             result = SendFilesResult.Queued;
         }
 
@@ -269,17 +271,18 @@ public sealed class FileTransferService(
     }
 
     /// <summary>
-    /// Sends files into a folder of the phone without showing them in the list, and waits for the end.
+    /// Sends files into a folder of a phone without showing them in the list, and waits for the end.
     /// </summary>
+    /// <param name="phone">The phone.</param>
     /// <param name="paths">Files on the PC.</param>
     /// <param name="destination">Folder of the phone.</param>
     /// <param name="cancellationToken">Cancels the transfer.</param>
     /// <returns>True when all of them arrived.</returns>
-    public async Task<bool> SendQuietlyAsync(IReadOnlyList<string> paths, string destination, CancellationToken cancellationToken)
+    public async Task<bool> SendQuietlyAsync(string phone, IReadOnlyList<string> paths, string destination, CancellationToken cancellationToken)
     {
         FileTransfer? transfer = null;
 
-        if (await OfferAsync(paths, destination, quiet => transfer = quiet) != SendFilesResult.Started || transfer is null)
+        if (await OfferAsync(phone, paths, destination, quiet => transfer = quiet) != SendFilesResult.Started || transfer is null)
         {
             return false;
         }
@@ -314,19 +317,19 @@ public sealed class FileTransferService(
     }
 
     // With quiet the transfer is not in the list; the caller gets it instead.
-    private async Task<SendFilesResult> OfferAsync(IReadOnlyList<string> paths, string destination = "", Action<FileTransfer>? quiet = null)
+    private async Task<SendFilesResult> OfferAsync(string? phone, IReadOnlyList<string> paths, string destination = "", Action<FileTransfer>? quiet = null)
     {
-        if (!_channel.IsConnected || _channel.Phone is not { } phone)
+        if (phone is null || !_channel.IsPresent(phone))
         {
             return SendFilesResult.NotConnected;
         }
 
-        if (!_channel.Supports(Capability.FileTransfer))
+        if (!_channel.Supports(phone, Capability.FileTransfer))
         {
             return SendFilesResult.Unsupported;
         }
 
-        if (!await _channel.EnsureWifiAsync("file transfer"))
+        if (!await _channel.EnsureWifiAsync(phone, "file transfer"))
         {
             return SendFilesResult.NeedsWifi;
         }
@@ -339,21 +342,21 @@ public sealed class FileTransferService(
         }
 
         var files = existing.Select(Describe).ToList();
-        var transfer = new FileTransfer(Guid.NewGuid().ToString(), phone.DeviceId, incoming: false, files, existing) { Destination = destination, CanResume = true, Quiet = quiet is not null };
+        var transfer = new FileTransfer(Guid.NewGuid().ToString(), phone, incoming: false, files, existing) { Destination = destination, CanResume = true, Quiet = quiet is not null };
         quiet?.Invoke(transfer);
         Track(transfer);
 
         var offer = new TransferOffer { TransferId = transfer.Id, TotalBytes = transfer.TotalBytes, CanResume = true, DestinationPath = destination };
         offer.Files.AddRange(files);
 
-        if (!await _channel.SendOverWifiAsync(new Envelope { TransferOffer = offer }))
+        if (!await _channel.SendOverWifiToAsync(phone, new Envelope { TransferOffer = offer }))
         {
             // Never left the PC; the caller says so or keeps it for later.
             Untrack(transfer);
             return SendFilesResult.NeedsWifi;
         }
 
-        _logger.LogInformation("Offered {Count} files ({Bytes} bytes) to {Phone}", files.Count, transfer.TotalBytes, phone.Name);
+        _logger.LogInformation("Offered {Count} files ({Bytes} bytes) to {Phone}", files.Count, transfer.TotalBytes, _channel.NameOf(phone));
         _ = RunOutgoingAsync(transfer, offer);
         return SendFilesResult.Started;
     }
@@ -372,7 +375,11 @@ public sealed class FileTransferService(
 
         if (on)
         {
-            _ = SendWaitingAsync();
+            foreach (var phone in _channel.Offering(Capability.FileTransfer))
+            {
+                _ = SendWaitingAsync(phone);
+            }
+
             return;
         }
 
@@ -406,8 +413,8 @@ public sealed class FileTransferService(
 
     private void ShowWaiting(WaitingSend entry) => Track(new FileTransfer(entry.Id, string.Empty, incoming: false, [.. entry.Paths.Select(p => File.Exists(p) ? Describe(p) : new TransferFile { Name = Path.GetFileName(p) })], entry.Paths), FileTransferState.Queued);
 
-    // The phone came: what waited for it goes out, oldest first.
-    private async Task SendWaitingAsync()
+    // A phone came: what waited for it goes out, oldest first. What is for a phone that was removed goes to the one shown.
+    private async Task SendWaitingAsync(string phone)
     {
         await _sendingWaiting.WaitAsync();
 
@@ -415,13 +422,15 @@ public sealed class FileTransferService(
         {
             foreach (var entry in _waiting.All)
             {
-                if (!_settings.Current.IsOn(AppPart.Files) || !_channel.Supports(Capability.FileTransfer) || !await _channel.EnsureWifiAsync("waiting files") || _waiting.Take(entry.Id) is null)
+                var wanted = entry.Phone is { } id && _channel.Phones.Any(p => p.Id == id) ? id : _channel.ShownId;
+
+                if (wanted != phone || !_settings.Current.IsOn(AppPart.Files) || !_channel.Supports(phone, Capability.FileTransfer) || !await _channel.EnsureWifiAsync(phone, "waiting files") || _waiting.Take(entry.Id) is null)
                 {
                     continue;
                 }
 
                 var row = _active.GetValueOrDefault(entry.Id);
-                var result = await OfferAsync(entry.Paths);
+                var result = await OfferAsync(phone, entry.Paths);
                 _logger.LogInformation("Files that waited for the phone: {Result}", result);
 
                 if (result == SendFilesResult.Started)
@@ -439,7 +448,7 @@ public sealed class FileTransferService(
                 else
                 {
                     Untrack(row);
-                    ShowWaiting(_waiting.Add(entry.Paths, entry.At));
+                    ShowWaiting(_waiting.Add(entry.Paths, entry.At, phone));
                 }
             }
         }
@@ -729,7 +738,7 @@ public sealed class FileTransferService(
 
         try
         {
-            if (!offered && !await _channel.SendOverWifiAsync(new Envelope { TransferOffer = offer }, cancellationToken))
+            if (!offered && !await _channel.SendOverWifiToAsync(transfer.DeviceId, new Envelope { TransferOffer = offer }, cancellationToken))
             {
                 return null;
             }
@@ -787,7 +796,7 @@ public sealed class FileTransferService(
         {
             await Task.Delay(pause, cancellationToken);
 
-            if (_channel.Phone?.DeviceId == transfer.DeviceId && await _channel.EnsureWifiAsync("file transfer", cancellationToken))
+            if (await _channel.EnsureWifiAsync(transfer.DeviceId, "file transfer", cancellationToken))
             {
                 return true;
             }

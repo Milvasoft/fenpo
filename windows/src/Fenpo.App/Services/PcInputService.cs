@@ -57,10 +57,10 @@ public sealed partial class PcInputService(PhoneChannel channel, ISettingsStore 
             }
         };
 
-        // A phone that leaves takes its laser and keep-awake with it.
+        // The last phone that leaves takes its laser and keep-awake with it.
         _channel.Changed += (sender, e) =>
         {
-            if (!_channel.AndroidConnected && !_channel.IsConnected)
+            if (!_channel.AnyConnected)
             {
                 OnUi(() =>
                 {

@@ -41,7 +41,7 @@ public sealed class PcCommandService(PhoneChannel channel, ISettingsStore settin
             if (!current.PcCommands.SequenceEqual(_sent))
             {
                 _sent = current.PcCommands;
-                _ = _channel.SendAsync(List());
+                _ = _channel.SendToEveryAsync(Capability.Notes, List());
             }
         };
         return Task.CompletedTask;

@@ -69,19 +69,27 @@ public sealed class PhoneFolderService(PhoneChannel channel, FileTransferService
     private CancellationTokenSource? _copy;
 
     /// <summary>
-    /// Gets a value indicating whether the phone in use can show its folders now.
+    /// Gets a value indicating whether the phone that is shown can show its folders now.
     /// </summary>
     public bool Available => _channel.IsConnected && _channel.Supports(Capability.PhoneFolders);
+
+    /// <summary>
+    /// Gets a value indicating whether a certain phone can show its folders now.
+    /// </summary>
+    /// <param name="phone">Phone id.</param>
+    /// <returns>True when it can, over Wi‑Fi.</returns>
+    public bool Reaches(string phone) => _channel.IsOnWifi(phone) && _channel.Supports(phone, Capability.PhoneFolders);
 
     /// <summary>
     /// Lists a folder.
     /// </summary>
     /// <param name="path">Path the phone gave, or empty for the picked folders.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="phone">Phone id; null for the one that is shown.</param>
     /// <returns>The phone's answer; neither listing nor gone when it did not answer.</returns>
-    public async Task<PhoneFolderAnswer> ListAsync(string path, CancellationToken cancellationToken = default)
+    public async Task<PhoneFolderAnswer> ListAsync(string path, CancellationToken cancellationToken = default, string? phone = null)
     {
-        var answer = await _channel.RequestOverWifiAsync(new Envelope { FolderListRequest = new FolderListRequest { Path = path } }, _timeout, cancellationToken);
+        var answer = await AskAsync(phone, new Envelope { FolderListRequest = new FolderListRequest { Path = path } }, _timeout, cancellationToken);
 
         if (answer?.FolderListing is { } listing)
         {
@@ -150,10 +158,13 @@ public sealed class PhoneFolderService(PhoneChannel channel, FileTransferService
     /// <param name="kind">What.</param>
     /// <param name="path">The item, or the folder to create in.</param>
     /// <param name="name">New name.</param>
+    /// <param name="phone">Phone id.</param>
     /// <returns>The phone's answer, or null.</returns>
-    public async Task<FileChangeResult?> ChangeItemAsync(FileChangeKind kind, string path, string name) => (await RequestChangeAsync(kind, path, name))?.FileChangeResult;
+    public async Task<FileChangeResult?> ChangeItemAsync(FileChangeKind kind, string path, string name, string phone) => (await RequestChangeAsync(kind, path, name, phone))?.FileChangeResult;
 
-    private Task<Envelope?> RequestChangeAsync(FileChangeKind kind, string path, string name) => _channel.RequestOverWifiAsync(new Envelope { FileChange = new FileChange { Kind = kind, Path = path, NewName = name } }, _changeTime);
+    private async Task<Envelope?> AskAsync(string? phone, Envelope request, TimeSpan timeout, CancellationToken cancellationToken = default) => (phone ?? _channel.Phone?.DeviceId) is { } id ? await _channel.RequestOverWifiAsync(id, request, timeout, cancellationToken) : null;
+
+    private Task<Envelope?> RequestChangeAsync(FileChangeKind kind, string path, string name, string? phone = null) => AskAsync(phone, new Envelope { FileChange = new FileChange { Kind = kind, Path = path, NewName = name } }, _changeTime);
 
     /// <summary>
     /// Sends files into a folder of the phone.
@@ -209,13 +220,16 @@ public sealed class PhoneFolderService(PhoneChannel channel, FileTransferService
         var files = 0;
         var leftOut = 0;
 
+        // The copy stays with this phone, also when another one is shown meanwhile.
+        var phone = _channel.Phone?.DeviceId;
+
         try
         {
             Report(0);
 
             foreach (var paths in items.Where(i => !i.IsFolder).Select(i => i.Path).Chunk(FolderCopy.FilesAtOnce))
             {
-                var saved = await FetchAsync(paths, target, listed, copy.Token);
+                var saved = await FetchAsync(paths, target, listed, copy.Token, phone);
                 made.AddRange(saved);
                 files += saved.Count;
                 complete &= saved.Count == paths.Length;
@@ -225,7 +239,7 @@ public sealed class PhoneFolderService(PhoneChannel channel, FileTransferService
             foreach (var folder in items.Where(i => i.IsFolder))
             {
                 var before = files;
-                var result = await CopyFolderAsync(folder, target, count => Report(before + count), copy.Token);
+                var result = await CopyFolderAsync(folder, target, count => Report(before + count), copy.Token, phone);
                 made.Add(result.Path);
                 files += result.Copied;
                 leftOut += result.LeftOut;
@@ -263,10 +277,12 @@ public sealed class PhoneFolderService(PhoneChannel channel, FileTransferService
     /// <param name="folder">Folder on the PC.</param>
     /// <param name="listed">Whether the transfer shows on the Files page.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="phone">Phone id; null for the one that is shown.</param>
     /// <returns>The saved files; empty when they did not come.</returns>
     /// <exception cref="OperationCanceledException">Cancelled here, in the list of transfers or on the phone.</exception>
-    public async Task<IReadOnlyList<string>> FetchAsync(IReadOnlyList<string> paths, string folder, bool listed, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<string>> FetchAsync(IReadOnlyList<string> paths, string folder, bool listed, CancellationToken cancellationToken = default, string? phone = null)
     {
+        phone ??= _channel.Phone?.DeviceId;
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         using var asking = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         var transferId = Guid.NewGuid().ToString();
@@ -275,8 +291,8 @@ public sealed class PhoneFolderService(PhoneChannel channel, FileTransferService
 
         // The offer is the answer; from then on the transfer has its own limits.
         var expected = _transfers.ExpectAsync(transferId, folder, listed, _offerTime, asking.Cancel, stop.Token);
-        var refused = RefusedAsync(new Envelope { FileFetch = fetch }, asking.Token);
-        var left = LeftAsync(asking.Token);
+        var refused = RefusedAsync(phone, new Envelope { FileFetch = fetch }, asking.Token);
+        var left = LeftAsync(phone, asking.Token);
 
         try
         {
@@ -314,12 +330,12 @@ public sealed class PhoneFolderService(PhoneChannel channel, FileTransferService
 
     // True when the phone says that no offer will come, or cannot be asked. No answer because it opened a new session
     // says nothing: it offers on that one.
-    private async Task<bool> RefusedAsync(Envelope request, CancellationToken cancellationToken)
+    private async Task<bool> RefusedAsync(string? phone, Envelope request, CancellationToken cancellationToken)
     {
         try
         {
-            var answer = await _channel.RequestOverWifiAsync(request, Timeout.InfiniteTimeSpan, cancellationToken);
-            return answer is null ? !_channel.WifiConnected : answer.Error is not null;
+            var answer = await AskAsync(phone, request, Timeout.InfiniteTimeSpan, cancellationToken);
+            return answer is null ? !IsThere(phone) : answer.Error is not null;
         }
         catch (OperationCanceledException)
         {
@@ -327,12 +343,14 @@ public sealed class PhoneFolderService(PhoneChannel channel, FileTransferService
         }
     }
 
+    private bool IsThere(string? phone) => phone is not null && _channel.IsOnWifi(phone);
+
     // True once the phone has been away for a while.
-    private async Task<bool> LeftAsync(CancellationToken cancellationToken)
+    private async Task<bool> LeftAsync(string? phone, CancellationToken cancellationToken)
     {
         try
         {
-            for (var away = TimeSpan.Zero; away < _awayLimit; away = _channel.WifiConnected ? TimeSpan.Zero : away + _look)
+            for (var away = TimeSpan.Zero; away < _awayLimit; away = IsThere(phone) ? TimeSpan.Zero : away + _look)
             {
                 await Task.Delay(_look, cancellationToken);
             }
@@ -352,10 +370,11 @@ public sealed class PhoneFolderService(PhoneChannel channel, FileTransferService
     /// <param name="target">Folder on the PC.</param>
     /// <param name="progress">Called with the number of files that arrived so far.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="phone">Phone id; null for the one that is shown.</param>
     /// <returns>Where it is and whether all of it came.</returns>
-    public Task<FolderCopyResult> CopyFolderAsync(FolderEntry folder, string target, Action<int>? progress, CancellationToken cancellationToken)
+    public Task<FolderCopyResult> CopyFolderAsync(FolderEntry folder, string target, Action<int>? progress, CancellationToken cancellationToken, string? phone = null)
     {
-        var copy = new FolderCopy(async (path, token) => (await ListAsync(path, token)).Listing, async (paths, into, token) => (await FetchAsync(paths, into, listed: false, token)).Count);
+        var copy = new FolderCopy(async (path, token) => (await ListAsync(path, token, phone)).Listing, async (paths, into, token) => (await FetchAsync(paths, into, listed: false, token, phone)).Count);
         return copy.RunAsync(folder, target, progress, cancellationToken);
     }
 }

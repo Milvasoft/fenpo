@@ -11,9 +11,10 @@ using WireNotification = Fenpo.Protocol.V1.PhoneNotification;
 namespace Fenpo.App.Services;
 
 /// <summary>
-/// Notifications an Android phone mirrors over the Fenpo channel (CAPABILITY_NOTIFICATION_MIRROR, notification.proto),
+/// Notifications Android phones mirror over the Fenpo channel (CAPABILITY_NOTIFICATION_MIRROR, notification.proto),
 /// as an <see cref="INotificationSource"/> next to ANCS. Order across both channels, the snapshot after each Hello and
-/// removed keys follow <see cref="NotificationMirrorState"/>; app icons are asked for once and cached.
+/// removed keys follow <see cref="NotificationMirrorState"/>, one per phone; keys start with the phone's id. App icons are
+/// asked for once and cached.
 /// </summary>
 public sealed class AndroidNotificationSource(PhoneChannel channel, AppIconService icons, LocalizationService localization, ILogger<AndroidNotificationSource> logger) : INotificationSource, IHostedService
 {
@@ -27,11 +28,9 @@ public sealed class AndroidNotificationSource(PhoneChannel channel, AppIconServi
     private readonly AppIconService _icons = icons;
     private readonly LocalizationService _localization = localization;
     private readonly ILogger<AndroidNotificationSource> _logger = logger;
-    private readonly NotificationMirrorState _state = new();
-    private readonly ConcurrentDictionary<string, WireNotification> _current = new();
+    private readonly ConcurrentDictionary<string, Mirror> _mirrors = new();
     private readonly ConcurrentDictionary<string, TaskCompletionSource> _iconRequests = new();
     private readonly SemaphoreSlim _order = new(1, 1);
-    private bool _connected;
 
     /// <inheritdoc/>
     public event EventHandler<PhoneNotification>? Added;
@@ -50,10 +49,11 @@ public sealed class AndroidNotificationSource(PhoneChannel channel, AppIconServi
     {
         _channel.HelloReceived += (sender, hello) =>
         {
-            if (hello.Envelope.Hello.Platform == DevicePlatform.Android && _channel.Counts(hello.Device))
+            if (hello.Envelope.Hello.Platform == DevicePlatform.Android)
             {
-                _connected = true;
-                _state.BeginSnapshot();
+                var mirror = MirrorOf(hello.Device.DeviceId);
+                mirror.Connected = true;
+                mirror.State.BeginSnapshot();
             }
         };
         _channel.Changed += (sender, e) => OnChannelChanged();
@@ -67,7 +67,7 @@ public sealed class AndroidNotificationSource(PhoneChannel channel, AppIconServi
     /// <inheritdoc/>
     public async Task<bool> PerformActionAsync(string key, bool positive, CancellationToken cancellationToken = default)
     {
-        if (!_current.TryGetValue(key, out var notification))
+        if (Split(key) is not var (phone, wireKey) || !MirrorOf(phone).Current.TryGetValue(wireKey, out var notification))
         {
             return false;
         }
@@ -80,7 +80,7 @@ public sealed class AndroidNotificationSource(PhoneChannel channel, AppIconServi
 
         if (!positive)
         {
-            return notification.Dismissible && await _channel.SendToAndroidAsync(new Envelope { DismissNotification = new DismissNotification { Key = key } }, cancellationToken);
+            return notification.Dismissible && await _channel.SendToAsync(phone, new Envelope { DismissNotification = new DismissNotification { Key = wireKey } }, cancellationToken);
         }
 
         return notification.Actions.FirstOrDefault(a => !a.AcceptsReply) is { } first && await RunActionAsync(key, (int)first.Index, null, cancellationToken);
@@ -89,10 +89,28 @@ public sealed class AndroidNotificationSource(PhoneChannel channel, AppIconServi
     /// <inheritdoc/>
     public async Task<bool> RunActionAsync(string key, int index, string? reply, CancellationToken cancellationToken = default)
     {
-        var sent = await _channel.SendToAndroidAsync(new Envelope { RunNotificationAction = new RunNotificationAction { Key = key, ActionIndex = (uint)index, ReplyText = reply ?? string.Empty } }, cancellationToken);
+        if (Split(key) is not var (phone, wireKey))
+        {
+            return false;
+        }
+
+        var sent = await _channel.SendToAsync(phone, new Envelope { RunNotificationAction = new RunNotificationAction { Key = wireKey, ActionIndex = (uint)index, ReplyText = reply ?? string.Empty } }, cancellationToken);
         _logger.LogInformation("Notification action {Index} ({Reply}) sent: {Sent}", index, reply is null ? "no reply" : "reply", sent);
         return sent;
     }
+
+    /// <summary>
+    /// Makes the key of a notification on a certain phone; two phones may use the same one.
+    /// </summary>
+    /// <param name="phone">Phone id.</param>
+    /// <param name="wireKey">The phone's key.</param>
+    /// <returns>The key here.</returns>
+    public static string KeyOn(string phone, string wireKey) => $"{phone}|{wireKey}";
+
+    // Android's own keys have bars too; a phone's id has none.
+    private static (string Phone, string WireKey)? Split(string key) => key.IndexOf('|') is > 0 and var bar ? (key[..bar], key[(bar + 1)..]) : null;
+
+    private Mirror MirrorOf(string phone) => _mirrors.GetOrAdd(phone, _ => new Mirror());
 
     private static NotificationAction? CallAction(WireNotification notification, bool answer)
     {
@@ -121,46 +139,57 @@ public sealed class AndroidNotificationSource(PhoneChannel channel, AppIconServi
 
     private void OnChannelChanged()
     {
-        var connected = _channel.AndroidConnected;
-
-        if (_connected && !connected)
+        foreach (var (phone, mirror) in _mirrors.Where(m => m.Value.Connected && !_channel.IsPresent(m.Key)))
         {
             // Like an ANCS disconnect: items stay a minute and come back with the next snapshot.
-            _connected = false;
-            _state.Disconnect();
-            _current.Clear();
-            Reset?.Invoke(this, string.Empty);
+            mirror.Connected = false;
+            mirror.State.Disconnect();
+            mirror.Current.Clear();
+            Reset?.Invoke(this, KeyOn(phone, string.Empty));
         }
     }
 
     private async Task OnMessageAsync(ChannelMessage message)
     {
         // Messages about notifications are applied one at a time, in arrival order; seq sorts out the rest.
+        if (message.Envelope.BodyCase is not (Envelope.BodyOneofCase.PhoneNotification or Envelope.BodyOneofCase.NotificationRemoved or Envelope.BodyOneofCase.NotificationSnapshotDone or Envelope.BodyOneofCase.AppIcon))
+        {
+            return;
+        }
+
+        var phone = message.Device.DeviceId;
+
+        // An icon must not wait behind the notification that waits for it.
+        if (message.Envelope.BodyCase == Envelope.BodyOneofCase.AppIcon)
+        {
+            OnIcon(message.Envelope.AppIcon);
+            return;
+        }
+
         await _order.WaitAsync();
 
         try
         {
+            var mirror = MirrorOf(phone);
+
             switch (message.Envelope.BodyCase)
             {
                 case Envelope.BodyOneofCase.PhoneNotification:
-                    await OnPostedAsync(message.Envelope.PhoneNotification);
+                    await OnPostedAsync(phone, mirror, message.Envelope.PhoneNotification);
                     break;
                 case Envelope.BodyOneofCase.NotificationRemoved:
-                    OnRemoved(message.Envelope.NotificationRemoved);
+                    OnRemoved(phone, mirror, message.Envelope.NotificationRemoved);
                     break;
                 case Envelope.BodyOneofCase.NotificationSnapshotDone:
-                    var gone = _state.EndSnapshot();
+                    var gone = mirror.State.EndSnapshot();
 
                     foreach (var key in gone)
                     {
-                        _current.TryRemove(key, out _);
-                        Removed?.Invoke(this, key);
+                        mirror.Current.TryRemove(key, out _);
+                        Removed?.Invoke(this, KeyOn(phone, key));
                     }
 
-                    _logger.LogInformation("Android notification snapshot from {Phone}: {Count} on the phone, {Gone} gone", message.Device.Name, _state.Shown.Count, gone.Count);
-                    break;
-                case Envelope.BodyOneofCase.AppIcon:
-                    OnIcon(message.Envelope.AppIcon);
+                    _logger.LogInformation("Android notification snapshot from {Phone}: {Count} on the phone, {Gone} gone", message.Device.Name, mirror.State.Shown.Count, gone.Count);
                     break;
             }
         }
@@ -174,19 +203,19 @@ public sealed class AndroidNotificationSource(PhoneChannel channel, AppIconServi
         }
     }
 
-    private async Task OnPostedAsync(WireNotification wire)
+    private async Task OnPostedAsync(string phone, Mirror mirror, WireNotification wire)
     {
-        var decision = _state.OnPosted(wire.Key, wire.Seq, wire.PreExisting, DateTimeOffset.Now);
+        var decision = mirror.State.OnPosted(wire.Key, wire.Seq, wire.PreExisting, DateTimeOffset.Now);
 
         if (decision == MirrorDecision.Ignore)
         {
             return;
         }
 
-        var newMessage = decision == MirrorDecision.Modify && MirroredMessages.HasNew(_current.GetValueOrDefault(wire.Key), wire);
-        _current[wire.Key] = wire;
-        await EnsureIconAsync(wire.AppId);
-        var notification = ToNotification(wire);
+        var newMessage = decision == MirrorDecision.Modify && MirroredMessages.HasNew(mirror.Current.GetValueOrDefault(wire.Key), wire);
+        mirror.Current[wire.Key] = wire;
+        await EnsureIconAsync(phone, wire.AppId);
+        var notification = ToNotification(phone, wire);
 
         if (decision == MirrorDecision.Add)
         {
@@ -199,17 +228,17 @@ public sealed class AndroidNotificationSource(PhoneChannel channel, AppIconServi
         }
     }
 
-    private void OnRemoved(NotificationRemoved removed)
+    private void OnRemoved(string phone, Mirror mirror, NotificationRemoved removed)
     {
-        if (_state.OnRemoved(removed.Key, removed.Seq, DateTimeOffset.Now))
+        if (mirror.State.OnRemoved(removed.Key, removed.Seq, DateTimeOffset.Now))
         {
-            _current.TryRemove(removed.Key, out _);
-            Removed?.Invoke(this, removed.Key);
+            mirror.Current.TryRemove(removed.Key, out _);
+            Removed?.Invoke(this, KeyOn(phone, removed.Key));
         }
     }
 
     // The first notification of an app waits a moment for its icon so the Windows notification shows it.
-    private async Task EnsureIconAsync(string appId)
+    private async Task EnsureIconAsync(string phone, string appId)
     {
         if (string.IsNullOrEmpty(appId) || _icons.GetCachedIconPath(appId) is not null)
         {
@@ -220,11 +249,11 @@ public sealed class AndroidNotificationSource(PhoneChannel channel, AppIconServi
 
         if (_iconRequests.TryAdd(appId, waiter))
         {
-            await _channel.SendToAndroidAsync(new Envelope { AppIconRequest = new AppIconRequest { AppId = appId } });
+            await _channel.SendToAsync(phone, new Envelope { AppIconRequest = new AppIconRequest { AppId = appId } });
         }
         else
         {
-            waiter = _iconRequests[appId];
+            waiter = _iconRequests.GetValueOrDefault(appId) ?? waiter;
         }
 
         // The order lock is held: a late icon must not hold up the next notification for long.
@@ -246,7 +275,7 @@ public sealed class AndroidNotificationSource(PhoneChannel channel, AppIconServi
         }
     }
 
-    private PhoneNotification ToNotification(WireNotification wire)
+    private PhoneNotification ToNotification(string phone, WireNotification wire)
     {
         var message = wire.ContentHidden
             ? _localization.GetString("Notification_ContentHidden")
@@ -267,7 +296,8 @@ public sealed class AndroidNotificationSource(PhoneChannel channel, AppIconServi
 
         return new PhoneNotification
         {
-            Key = wire.Key,
+            Key = KeyOn(phone, wire.Key),
+            PhoneId = phone,
             AppId = wire.AppId,
             AppName = wire.AppName,
             Title = wire.Title,
@@ -282,5 +312,14 @@ public sealed class AndroidNotificationSource(PhoneChannel channel, AppIconServi
             LargeIconPng = wire.LargeIconPng.IsEmpty ? null : wire.LargeIconPng.ToByteArray(),
             PictureJpeg = wire.PictureJpeg.IsEmpty || wire.ContentHidden ? null : wire.PictureJpeg.ToByteArray(),
         };
+    }
+
+    private sealed class Mirror
+    {
+        public NotificationMirrorState State { get; } = new();
+
+        public ConcurrentDictionary<string, WireNotification> Current { get; } = new();
+
+        public bool Connected { get; set; }
     }
 }

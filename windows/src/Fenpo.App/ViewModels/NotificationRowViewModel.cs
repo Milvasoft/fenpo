@@ -126,6 +126,19 @@ public sealed class NotificationRowViewModel
     }
 
     /// <summary>
+    /// Gets when a notification came ("2 min"), with its phone when there are several.
+    /// </summary>
+    /// <param name="notification">Notification.</param>
+    /// <param name="several">Whether several phones are paired.</param>
+    /// <param name="localization">Strings.</param>
+    /// <returns>The text.</returns>
+    public static string When(PhoneNotification notification, bool several, LocalizationService localization)
+    {
+        var time = RelativeTime(notification.Date ?? notification.ReceivedAt, localization);
+        return several && notification.PhoneName.Length > 0 ? $"{time} · {notification.PhoneName}" : time;
+    }
+
+    /// <summary>
     /// Formats a time relative to now: "şimdi", "5 dk", "3 sa", "Dün", weekday, date.
     /// </summary>
     /// <param name="when">Time to format.</param>

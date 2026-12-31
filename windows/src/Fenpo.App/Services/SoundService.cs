@@ -26,7 +26,8 @@ public enum SoundDirection
 }
 
 /// <summary>
-/// The PC's sound on the phone and the phone's sound on the PC (protocol/README.md, Sound). One at a time.
+/// The PC's sound on a phone and a phone's sound on the PC (protocol/README.md, Sound). One at a time, with one phone:
+/// another one that asks for the PC's sound takes it over.
 /// </summary>
 /// <param name="channel">Channel to the phone.</param>
 /// <param name="settings">Settings.</param>
@@ -42,6 +43,7 @@ public sealed class SoundService(PhoneChannel channel, ISettingsStore settings, 
     private readonly ISettingsStore _settings = settings;
     private readonly ILogger<SoundService> _logger = logger;
     private readonly Lock _lock = new();
+    private string? _phone;
     private string? _streamId;
     private CancellationTokenSource? _stop;
     private LivePcmPlayer? _player;
@@ -84,7 +86,7 @@ public sealed class SoundService(PhoneChannel channel, ISettingsStore settings, 
         _channel.MessageReceived += (sender, message) => _ = OnMessageAsync(message);
         _channel.Changed += (sender, e) =>
         {
-            if (Direction != SoundDirection.None && !_channel.IsConnected)
+            if (_phone is { } phone && !_channel.IsPresent(phone))
             {
                 End(failed: false);
             }
@@ -103,14 +105,14 @@ public sealed class SoundService(PhoneChannel channel, ISettingsStore settings, 
     /// <returns>False when the phone could not be told.</returns>
     public async Task<bool> PlayOnPhoneAsync()
     {
-        if (!CanPlayOnPhone)
+        if (!CanPlayOnPhone || _channel.Phone?.DeviceId is not { } phone)
         {
             return false;
         }
 
         await StopSoundAsync();
-        var id = Begin(SoundDirection.ToPhone, Guid.NewGuid().ToString());
-        var sent = await _channel.SendOverWifiAsync(new Envelope { PcSound = new PcSound { On = true, StreamId = id } });
+        var id = Begin(SoundDirection.ToPhone, phone, Guid.NewGuid().ToString());
+        var sent = await _channel.SendOverWifiToAsync(phone, new Envelope { PcSound = new PcSound { On = true, StreamId = id } });
         AfterAsking(id, sent);
         return sent;
     }
@@ -121,7 +123,7 @@ public sealed class SoundService(PhoneChannel channel, ISettingsStore settings, 
     /// <returns>False when the phone could not be told.</returns>
     public async Task<bool> PlayOnPcAsync()
     {
-        if (!CanPlayOnPc)
+        if (!CanPlayOnPc || _channel.Phone?.DeviceId is not { } phone)
         {
             return false;
         }
@@ -129,8 +131,8 @@ public sealed class SoundService(PhoneChannel channel, ISettingsStore settings, 
         await StopSoundAsync();
 
         // The phone chooses the id; until then any answer is for this.
-        Begin(SoundDirection.ToPc, null);
-        var sent = await _channel.SendOverWifiAsync(new Envelope { PhoneSoundRequest = new PhoneSoundRequest { On = true, Accepted = new AcceptedFormats { Audio = { AudioCodec.PcmS16Le } } } });
+        Begin(SoundDirection.ToPc, phone, null);
+        var sent = await _channel.SendOverWifiToAsync(phone, new Envelope { PhoneSoundRequest = new PhoneSoundRequest { On = true, Accepted = new AcceptedFormats { Audio = { AudioCodec.PcmS16Le } } } });
         _logger.LogInformation("The phone's sound asked: {Sent}", sent);
 
         if (!sent)
@@ -149,13 +151,13 @@ public sealed class SoundService(PhoneChannel channel, ISettingsStore settings, 
     {
         var direction = Direction;
 
-        if (direction == SoundDirection.None)
+        if (direction == SoundDirection.None || _phone is not { } phone)
         {
             return;
         }
 
         End(failed: false);
-        await _channel.SendAsync(direction == SoundDirection.ToPhone
+        await _channel.SendToAsync(phone, direction == SoundDirection.ToPhone
             ? new Envelope { PcSound = new PcSound() }
             : new Envelope { PhoneSoundRequest = new PhoneSoundRequest() });
     }
@@ -220,13 +222,14 @@ public sealed class SoundService(PhoneChannel channel, ISettingsStore settings, 
     /// <summary>
     /// Plays a connection with the phone's sound.
     /// </summary>
+    /// <param name="device">The phone.</param>
     /// <param name="feed">What arrives on it.</param>
     /// <returns>False when nobody asked for it.</returns>
-    public bool Accept(MediaFeed feed)
+    public bool Accept(PairedAppDevice device, MediaFeed feed)
     {
         lock (_lock)
         {
-            if (Direction != SoundDirection.ToPc || Running || (_streamId is not null && _streamId != feed.Open.StreamId))
+            if (Direction != SoundDirection.ToPc || _phone != device.DeviceId || Running || (_streamId is not null && _streamId != feed.Open.StreamId))
             {
                 return false;
             }
@@ -253,12 +256,13 @@ public sealed class SoundService(PhoneChannel channel, ISettingsStore settings, 
         await stop.CancelAsync();
     }
 
-    private string Begin(SoundDirection direction, string? id)
+    private string Begin(SoundDirection direction, string phone, string? id)
     {
         lock (_lock)
         {
             _stop = new CancellationTokenSource();
             _streamId = id;
+            _phone = phone;
             Direction = direction;
             Running = false;
             Failed = false;
@@ -313,6 +317,7 @@ public sealed class SoundService(PhoneChannel channel, ISettingsStore settings, 
             _stop?.Cancel();
             _stop = null;
             _streamId = null;
+            _phone = null;
             player = _player;
             _player = null;
             Direction = SoundDirection.None;
@@ -340,18 +345,18 @@ public sealed class SoundService(PhoneChannel channel, ISettingsStore settings, 
         {
             case Envelope.BodyOneofCase.PcSoundRequest when message.Envelope.PcSoundRequest.On:
                 await StopSoundAsync();
-                var id = Begin(SoundDirection.ToPhone, Guid.NewGuid().ToString());
+                var id = Begin(SoundDirection.ToPhone, message.Device.DeviceId, Guid.NewGuid().ToString());
                 AfterAsking(id, await _channel.ReplyAsync(message, new Envelope { PcSound = new PcSound { On = true, StreamId = id } }));
                 break;
             case Envelope.BodyOneofCase.PcSoundRequest:
-                if (Direction == SoundDirection.ToPhone)
+                if (Direction == SoundDirection.ToPhone && _phone == message.Device.DeviceId)
                 {
                     End(failed: false);
                 }
 
                 await _channel.ReplyAsync(message, new Envelope { PcSound = new PcSound() });
                 break;
-            case Envelope.BodyOneofCase.PhoneSoundStatus when Direction == SoundDirection.ToPc:
+            case Envelope.BodyOneofCase.PhoneSoundStatus when Direction == SoundDirection.ToPc && _phone == message.Device.DeviceId:
                 var status = message.Envelope.PhoneSoundStatus;
                 _logger.LogInformation("The phone's sound: {State} {Reason}", status.State, status.Reason);
 

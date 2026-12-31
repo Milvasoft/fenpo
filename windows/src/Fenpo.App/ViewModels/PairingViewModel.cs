@@ -212,6 +212,10 @@ public sealed partial class PairingViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial string ResultText { get; set; } = string.Empty;
 
+    /// <summary>Gets or sets a value indicating whether something is still being set up, so waiting is worth it.</summary>
+    [ObservableProperty]
+    public partial bool IsSettling { get; set; }
+
     /// <summary>Gets or sets a value indicating whether to warn that an Android phone's sound may come to this PC
     /// (ANDROID.md A2).</summary>
     [ObservableProperty]
@@ -250,7 +254,7 @@ public sealed partial class PairingViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Goes straight to the QR code: from a page that needs the app, for the phone in use.
+    /// Goes straight to the QR code: from a page that needs the app, for the phone that is shown.
     /// </summary>
     public void StartWithApp()
     {
@@ -553,6 +557,7 @@ public sealed partial class PairingViewModel : ObservableObject, IDisposable
 
         Title = _localization.Format(_linked ? "PairPage_ResultTitle" : "PairPage_ResultPairedTitle", PhoneStatusText.Name(status, _localization));
         var confirm = _flow.WithApp && steps.Bluetooth == PairingStepState.StillPossible;
+        IsSettling = !_linked || confirm;
         ResultText = _localization.GetString(!_linked ? "PairResult_Waiting" : confirm ? $"PairResult_Confirm{kind}" : "PairResult_Ready");
         ShowsAudioNotice = kind == PhoneKind.Android && steps.Bluetooth == PairingStepState.Done && _pairedHere;
         CanTest = _status.Active == kind && _actions.CanRing;
@@ -572,7 +577,7 @@ public sealed partial class PairingViewModel : ObservableObject, IDisposable
             AskCountdown = _localization.Format("PairApprove_Countdown", Math.Max(0, (int)(_askedUntil - DateTimeOffset.UtcNow).TotalSeconds));
         }
 
-        // The status source only reports changes of the phone in use, which may be the other one.
+        // The status source only reports changes of the phone that is shown, which may be the other one.
         ApplyPhone();
         var here = DateTimeOffset.UtcNow - _pageSince;
         Help = Page switch

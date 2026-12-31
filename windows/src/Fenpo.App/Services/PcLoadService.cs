@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace Fenpo.App.Services;
 
 /// <summary>
-/// Tells the phone how busy the PC is while its user looks at it (protocol/README.md, How busy the PC is).
+/// Tells the phones how busy the PC is while their user looks at it (protocol/README.md, How busy the PC is).
 /// </summary>
 /// <param name="channel">Channel to the phone.</param>
 /// <param name="logger">Logger.</param>
@@ -19,7 +19,9 @@ public sealed partial class PcLoadService(PhoneChannel channel, ILogger<PcLoadSe
     private readonly PhoneChannel _channel = channel;
     private readonly ILogger<PcLoadService> _logger = logger;
     private readonly Lock _lock = new();
-    private DateTimeOffset _until;
+
+    // Phones that look, and until when they said so.
+    private readonly Dictionary<string, DateTimeOffset> _until = [];
     private bool _sending;
 
     /// <inheritdoc/>
@@ -29,7 +31,7 @@ public sealed partial class PcLoadService(PhoneChannel channel, ILogger<PcLoadSe
         {
             if (message.Envelope.BodyCase == Envelope.BodyOneofCase.PcLoadRequest)
             {
-                OnRequest(message.Envelope.PcLoadRequest.Stop);
+                OnRequest(message.Device.DeviceId, message.Envelope.PcLoadRequest.Stop);
             }
         };
         return Task.CompletedTask;
@@ -38,17 +40,27 @@ public sealed partial class PcLoadService(PhoneChannel channel, ILogger<PcLoadSe
     /// <inheritdoc/>
     public Task StopAsync(CancellationToken cancellationToken)
     {
-        OnRequest(stop: true);
+        lock (_lock)
+        {
+            _until.Clear();
+        }
+
         return Task.CompletedTask;
     }
 
-    private void OnRequest(bool stop)
+    private void OnRequest(string phone, bool stop)
     {
         lock (_lock)
         {
-            _until = stop ? DateTimeOffset.MinValue : DateTimeOffset.UtcNow + _wantedFor;
+            if (stop)
+            {
+                _until.Remove(phone);
+                return;
+            }
 
-            if (stop || _sending)
+            _until[phone] = DateTimeOffset.UtcNow + _wantedFor;
+
+            if (_sending)
             {
                 return;
             }
@@ -71,7 +83,12 @@ public sealed partial class PcLoadService(PhoneChannel channel, ILogger<PcLoadSe
 
             try
             {
-                await _channel.SendAsync(new Envelope { PcLoad = Read(meter) });
+                var load = Read(meter);
+
+                foreach (var phone in Looking())
+                {
+                    await _channel.SendToAsync(phone, new Envelope { PcLoad = load.Clone() });
+                }
             }
             catch (Exception exception)
             {
@@ -82,12 +99,25 @@ public sealed partial class PcLoadService(PhoneChannel channel, ILogger<PcLoadSe
 
             lock (_lock)
             {
-                if (DateTimeOffset.UtcNow >= _until || !_channel.IsConnected)
+                if (Looking().Count == 0)
                 {
                     _sending = false;
                     return;
                 }
             }
+        }
+    }
+
+    private List<string> Looking()
+    {
+        lock (_lock)
+        {
+            foreach (var phone in _until.Where(p => DateTimeOffset.UtcNow >= p.Value || !_channel.IsPresent(p.Key)).Select(p => p.Key).ToList())
+            {
+                _until.Remove(phone);
+            }
+
+            return [.. _until.Keys];
         }
     }
 

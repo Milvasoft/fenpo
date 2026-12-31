@@ -32,6 +32,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
     private readonly ILogger<PcScreenService> _logger = logger;
     private readonly Lock _lock = new();
     private Showing? _showing;
+    private string? _asking;
 
     /// <summary>
     /// Raised when a phone begins or stops looking.
@@ -184,8 +185,16 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
                     await BeginAsync(message);
                     break;
                 case Envelope.BodyOneofCase.PcScreenStop:
-                    _permission.TakeBack();
-                    await EndAsync(PcScreenState.Stopped);
+                    if (_asking == message.Device.DeviceId)
+                    {
+                        _permission.TakeBack();
+                    }
+
+                    if (_showing?.Phone.DeviceId == message.Device.DeviceId)
+                    {
+                        await EndAsync(PcScreenState.Stopped);
+                    }
+
                     break;
                 case Envelope.BodyOneofCase.RequestKeyFrame when _showing is { } showing && showing.Id == message.Envelope.RequestKeyFrame.StreamId:
                     showing.Screen.KeyFrameWanted = true;
@@ -220,6 +229,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         }
 
         _logger.LogInformation("{Phone} asks for the PC's screen; its user is asked", message.Device.Name);
+        _asking = message.Device.DeviceId;
         await _channel.ReplyAsync(message, asking);
 
         switch (await _permission.WaitAsync(question))
@@ -282,6 +292,11 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         if (before is not null)
         {
             await before.Stop.CancelAsync();
+
+            if (before.Phone.DeviceId != showing.Phone.DeviceId)
+            {
+                _ = _channel.SendOverWifiToAsync(before.Phone.DeviceId, new Envelope { PcScreenStatus = new PcScreenStatus { State = PcScreenState.Stopped } });
+            }
 
             // Back to one of the PC's own screens: the added one goes.
             if (before.Added && !showing.Added)
