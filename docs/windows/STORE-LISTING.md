@@ -44,6 +44,10 @@ Fenpo, iPhone'unu ya da Android telefonunu Windows bilgisayarınla tek bir cihaz
 - Telefonu dokunmatik yüzey, klavye ve sunum kumandası olarak kullan.
 - Bilgisayarın klasörlerini telefonun dosya uygulamasında aç, telefonun fotoğraflarına bilgisayardan göz at.
 - Telefon uzaklaşınca bilgisayar kilitlensin; telefonu bilgisayardan çaldır; hotspot'a tek tıkla bağlan.
+- Birkaç telefonu ve tableti aynı anda bağla; hepsinin bildirimi, dosyası ve panosu aynı yerde.
+- Bilgisayarının ekranını telefonda gör ve oradan kullan; izni bilgisayarda sen verirsin.
+- Masandaki öbür bilgisayarı aynı fare ve klavyeyle kullan, ekranını burada aç.
+- Telefonu mikrofon, oyun kolu ya da ikinci ekran yap (mikrofon ve ikinci ekran ayrı, ücretsiz bir sürücü ister).
 
 Bulut yok, hesap yok, reklam yok. Her şey Bluetooth ve yerel ağ üzerinden, cihazların arasında şifreli gider.
 
@@ -71,6 +75,10 @@ Fenpo makes your iPhone or Android phone and your Windows PC work as one.
 - Use your phone as a touchpad, keyboard and presentation remote.
 - Open your PC's folders in the phone's files app and browse your phone's photos from the PC.
 - Lock the PC when the phone walks away, ring the phone from the PC, join its hotspot with one click.
+- Connect several phones and tablets at the same time; their notifications, files and clipboard are in one place.
+- See your PC's screen on the phone and use it from there; you allow it on the PC.
+- Use the other computer on your desk with the same mouse and keyboard, and open its screen here.
+- Make the phone a microphone, a game controller or a second screen (the microphone and the second screen need a separate free driver).
 
 No cloud, no account, no ads. Everything goes encrypted between your devices over Bluetooth and your local network.
 
@@ -78,6 +86,33 @@ Needs the free Fenpo app on the phone (App Store and Google Play). Notifications
 without the app too.
 
 **Keywords:** phone, iPhone, Android, notifications, SMS, clipboard, file transfer, webcam, screen mirroring
+
+## Sürüm notları: 1.0.15
+
+Aramaların sesi Store paketinde yoktur (DECISIONS #80), iPhone'un ekranı yayın derlemelerinde görünmez (#84); ikisi de
+burada yazmaz.
+
+**Türkçe:**
+
+> - Birkaç telefon ve tablet aynı anda çalışır; aralarında geçiş yapman gerekmez.
+> - Uzaktan kontrol: bilgisayarının ekranını telefonda gör ve oradan kullan.
+> - Yeni "Genel bakış" ve "Kontrol" sayfaları; ses iki yöne de gider.
+> - Masandaki öbür bilgisayarı aynı fareyle kullan.
+> - Klasör eşitleme, notlar, QR kodla dosya paylaşımı.
+> - Eşleştirme daha kolay, yarıda kesilen aktarımlar kaldığı yerden sürer, kopan bağlantı daha çabuk geri gelir.
+>
+> Bazı özellikler telefondaki Fenpo'nun da yeni sürümünü ister.
+
+**English:**
+
+> - Several phones and tablets work at the same time; there is no switching between them.
+> - Remote control: see your PC's screen on the phone and use it from there.
+> - New Overview and Control pages; sound goes both ways.
+> - Use the other computer on your desk with the same mouse.
+> - Folder sync, notes, and file sharing with a QR code.
+> - Pairing is easier, interrupted transfers go on where they stopped, and a lost connection comes back sooner.
+>
+> Some features also need the new version of Fenpo on the phone.
 
 ## Gerekli bağlantılar
 
@@ -112,8 +147,15 @@ without the app too.
 > approval (UAC) once, copies the media source DLL to %ProgramFiles%\Fenpo\Camera and registers it with regsvr32.
 > Remove on the same page undoes both. Nothing else is installed outside the package.
 >
-> Fenpo uses the internet only to download app icons from Apple's public iTunes Lookup API. No account, no server,
-> no analytics.
+> Two optional features on the Control page use a separate driver: the game controller (ViGEmBus) and the second screen
+> (Virtual Display Driver). Nothing is downloaded until the user asks for it; Fenpo then gets it from its publisher,
+> checks its hash and signature, and Windows asks for administrator approval. The phone's microphone plays into a virtual
+> audio cable that the user installs; Fenpo only opens its download page.
+>
+> The package adds a firewall rule for home and work networks, because the paired phone connects to the PC directly.
+>
+> Fenpo uses the internet only to download app icons from Apple's public iTunes Lookup API and, on request, the drivers
+> above. No account, no server, no analytics.
 
 ## Ekran görüntüleri
 

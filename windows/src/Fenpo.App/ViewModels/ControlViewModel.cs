@@ -171,6 +171,9 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
     /// <summary>Gets where the program comes from.</summary>
     public Uri IphonePage => IphoneScreenService.Page;
 
+    /// <summary>Gets a value indicating whether the iPhone's screen is offered in this build.</summary>
+    public bool OffersIphone => IphoneScreenService.IsOffered;
+
     /// <summary>Gets or sets the line under the game controller.</summary>
     [ObservableProperty]
     public partial string PadHint { get; set; } = string.Empty;

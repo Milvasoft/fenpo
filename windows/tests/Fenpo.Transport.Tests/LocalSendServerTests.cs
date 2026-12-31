@@ -56,8 +56,8 @@ public sealed class LocalSendServerTests : IAsyncLifetime
     [Fact]
     public async Task AcceptedFilesAreSavedUnderTheirName()
     {
-        (Fenpo.Transport.LocalSend.LocalSendOffer Offer, IReadOnlyList<string> Saved)? received = null;
-        _server.Received += (sender, e) => received = e;
+        var received = new TaskCompletionSource<IReadOnlyList<string>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _server.Received += (sender, e) => received.TrySetResult(e.Saved);
 
         var prepared = await PrepareAsync(("f1", "../../escape.txt", "merhaba"), ("f2", "rapor.pdf", "%PDF"));
         Assert.Equal(HttpStatusCode.OK, prepared.StatusCode);
@@ -75,7 +75,10 @@ public sealed class LocalSendServerTests : IAsyncLifetime
         Assert.Equal("merhaba", File.ReadAllText(Path.Combine(incoming, "escape.txt")));
         Assert.Equal("%PDF", File.ReadAllText(Path.Combine(incoming, "rapor.pdf")));
         Assert.False(File.Exists(Path.Combine(_folder, "escape.txt")));
-        Assert.Equal(2, received?.Saved.Count);
+
+        // Said after the last upload was answered, so it may come a moment later than the answer.
+        var saved = await received.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        Assert.Equal(2, saved.Count);
     }
 
     [Fact]

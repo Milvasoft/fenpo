@@ -77,7 +77,7 @@ try {
         }
 
         $appx = Join-Path $OutDir "appx\$platform\"
-        dotnet build $project -c Release -p:Platform=$platform -p:GenerateAppxPackageOnBuild=true -p:AppxPackageDir=$appx -p:AppxPackageSigningEnabled=false -p:AppxBundle=Never -nologo -v q
+        dotnet build $project -c Release -p:Platform=$platform -p:GenerateAppxPackageOnBuild=true -p:AppxPackageDir=$appx -p:AppxPackageSigningEnabled=false -p:AppxBundle=Never -p:FenpoRelease=true -nologo -v q
         if ($LASTEXITCODE -ne 0) { throw "Building Fenpo for $platform failed" }
         Get-ChildItem $appx -Recurse -Filter *.msix | Where-Object { $_.FullName -notlike '*\Dependencies\*' } | Copy-Item -Destination $packages
     }

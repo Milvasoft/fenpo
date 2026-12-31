@@ -141,7 +141,7 @@
                 </Border>
             </StackPanel>
 
-            <StackPanel>
+            <StackPanel Visibility="{x:Bind ViewModel.OffersIphone}">
                 <TextBlock x:Uid="Control_IphoneHeader" Style="{StaticResource FenpoSectionHeaderStyle}" />
                 <Border Style="{StaticResource FenpoCardStyle}">
                     <StackPanel>
