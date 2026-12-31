@@ -11,7 +11,7 @@ namespace Fenpo.Transport.Peers;
 /// One connection to another PC. It notices within seconds when the other side is gone; while the mouse is over there,
 /// much sooner: the user stands before a PC without a pointer then.
 /// </summary>
-internal sealed class PeerSession(PairedPc pc, string openedBy, SslStream stream, IDisposable? client) : IAsyncDisposable
+internal sealed class PeerSession(PairedPc pc, string openedBy, Hello hello, SslStream stream, IDisposable? client) : IAsyncDisposable
 {
     private static readonly (TimeSpan Every, TimeSpan Dead) _calm = (TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(13));
     private static readonly (TimeSpan Every, TimeSpan Dead) _quick = (TimeSpan.FromMilliseconds(500), TimeSpan.FromMilliseconds(2500));
@@ -30,6 +30,9 @@ internal sealed class PeerSession(PairedPc pc, string openedBy, SslStream stream
 
     /// <summary>Gets the id of the PC that opened it.</summary>
     public string OpenedBy { get; } = openedBy;
+
+    /// <summary>Gets what the other PC can do.</summary>
+    public IReadOnlyCollection<Capability> Offered { get; } = [.. hello.Capabilities];
 
     /// <summary>Gets or sets what the other PC lets this one do.</summary>
     public PeerPermissions Granted { get; set; } = new();

@@ -379,6 +379,13 @@ public sealed class PhoneChannel(
     public bool Supports(string deviceId, Capability capability) => HelloOf(deviceId) is { } hello && hello.Capabilities.Contains(capability);
 
     /// <summary>
+    /// Gets a value indicating whether a device is a tablet, as its Hello says.
+    /// </summary>
+    /// <param name="deviceId">Phone id.</param>
+    /// <returns>Null while it is not connected.</returns>
+    public bool? IsTablet(string deviceId) => HelloOf(deviceId)?.Tablet;
+
+    /// <summary>
     /// Gets the ids of the connected phones that offered a feature in their Hello.
     /// </summary>
     /// <param name="capability">Feature.</param>

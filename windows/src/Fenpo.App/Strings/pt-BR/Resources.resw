@@ -378,27 +378,6 @@
   <data name="Control_StopWatching.Content" xml:space="preserve">
     <value>Parar</value>
   </data>
-  <data name="Control_PointHeader.Text" xml:space="preserve">
-    <value>Mouse e teclado</value>
-  </data>
-  <data name="Control_Point.Text" xml:space="preserve">
-    <value>Onde o celular fica em relação ao PC?</value>
-  </data>
-  <data name="Control_PointHint" xml:space="preserve">
-    <value>Empurre o mouse para fora por essa borda e ele passa para o celular, junto com o teclado. Ctrl⁠+⁠Alt⁠+⁠Esc traz de volta.</value>
-  </data>
-  <data name="Control_Side_None.Content" xml:space="preserve">
-    <value>Desativado</value>
-  </data>
-  <data name="Control_Side_Left.Content" xml:space="preserve">
-    <value>À esquerda</value>
-  </data>
-  <data name="Control_Side_Right.Content" xml:space="preserve">
-    <value>À direita</value>
-  </data>
-  <data name="Control_Go.Content" xml:space="preserve">
-    <value>Ir para o celular agora</value>
-  </data>
   <data name="Control_MouseOnPhone" xml:space="preserve">
     <value>Mouse e teclado estão no celular · Ctrl+Alt+Esc para pegá-los de volta</value>
   </data>
@@ -458,9 +437,6 @@
   </data>
   <data name="Control_ScreenToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Controle pelo celular</value>
-  </data>
-  <data name="Control_SideBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Onde o celular está</value>
   </data>
   <data name="Control_BrightnessSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Brilho do celular</value>
@@ -3550,26 +3526,89 @@ A tela pode ficar preta por um instante. Você pode remover o driver nesta pági
   <data name="PeersLead.Text" xml:space="preserve">
     <value>Use os computadores da sua mesa com um só mouse e teclado e abra a tela de um no outro.</value>
   </data>
-  <data name="Peers_RowHeader.Text" xml:space="preserve">
-    <value>Como ficam na sua mesa</value>
+  <data name="Layout_Header.Text" xml:space="preserve">
+    <value>Onde estão seus dispositivos</value>
   </data>
-  <data name="Peers_RowHint.Text" xml:space="preserve">
-    <value>Continue empurrando o mouse contra a borda da tela e ele passa para o computador ao lado. Ctrl+Alt+Esc traz de volta na hora.</value>
+  <data name="Layout_Hint.Text" xml:space="preserve">
+    <value>Arraste um dispositivo para o lugar dele na sua mesa. Continue empurrando o mouse contra a borda marcada em verde e ele passa para esse dispositivo, junto com o teclado. Ctrl⁠+⁠Alt⁠+⁠Esc traz de volta.</value>
   </data>
-  <data name="Peers_This" xml:space="preserve">
-    <value>Este computador</value>
+  <data name="Layout_Iphone.Text" xml:space="preserve">
+    <value>Os iPhones não aparecem aqui porque o iOS não deixa nenhum app mover um ponteiro.</value>
   </data>
-  <data name="Peers_Left.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Mover para a esquerda</value>
+  <data name="Layout_Empty.Text" xml:space="preserve">
+    <value>Ainda não há nada para posicionar. Pareie um celular Android, um tablet ou outro computador.</value>
   </data>
-  <data name="Peers_Left.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
-    <value>Mover para a esquerda</value>
+  <data name="Layout_Go.Content" xml:space="preserve">
+    <value>Ir para lá</value>
   </data>
-  <data name="Peers_Right.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Mover para a direita</value>
+  <data name="Layout_GoTo" xml:space="preserve">
+    <value>Enviar o mouse para {0}</value>
   </data>
-  <data name="Peers_Right.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
-    <value>Mover para a direita</value>
+  <data name="Layout_On" xml:space="preserve">
+    <value>{0} tem um lugar</value>
+  </data>
+  <data name="Layout_Keys" xml:space="preserve">
+    <value>As setas movem, Delete tira o lugar. As telas são numeradas da esquerda para a direita.</value>
+  </data>
+  <data name="Layout_Phone" xml:space="preserve">
+    <value>Celular</value>
+  </data>
+  <data name="Layout_Tablet" xml:space="preserve">
+    <value>Tablet</value>
+  </data>
+  <data name="Layout_Pc" xml:space="preserve">
+    <value>Computador</value>
+  </data>
+  <data name="Layout_NotPlaced" xml:space="preserve">
+    <value>Sem lugar. O mouse não vai para lá.</value>
+  </data>
+  <data name="Layout_Screen_Left" xml:space="preserve">
+    <value>À esquerda da tela {0}</value>
+  </data>
+  <data name="Layout_Screen_Right" xml:space="preserve">
+    <value>À direita da tela {0}</value>
+  </data>
+  <data name="Layout_Screen_Top" xml:space="preserve">
+    <value>Acima da tela {0}</value>
+  </data>
+  <data name="Layout_Screen_Bottom" xml:space="preserve">
+    <value>Abaixo da tela {0}</value>
+  </data>
+  <data name="Layout_Device_Left" xml:space="preserve">
+    <value>À esquerda de {0}</value>
+  </data>
+  <data name="Layout_Device_Right" xml:space="preserve">
+    <value>À direita de {0}</value>
+  </data>
+  <data name="Layout_Device_Top" xml:space="preserve">
+    <value>Acima de {0}</value>
+  </data>
+  <data name="Layout_Device_Bottom" xml:space="preserve">
+    <value>Abaixo de {0}</value>
+  </data>
+  <data name="Layout_Upper" xml:space="preserve">
+    <value>{0}, parte de cima</value>
+  </data>
+  <data name="Layout_Lower" xml:space="preserve">
+    <value>{0}, parte de baixo</value>
+  </data>
+  <data name="Layout_LeftPart" xml:space="preserve">
+    <value>{0}, parte esquerda</value>
+  </data>
+  <data name="Layout_RightPart" xml:space="preserve">
+    <value>{0}, parte direita</value>
+  </data>
+  <data name="Layout_Away" xml:space="preserve">
+    <value>Não conectado.</value>
+  </data>
+  <data name="Layout_PhoneTakesNone" xml:space="preserve">
+    <value>Não aceita o mouse agora: atualize o Fenpo lá e ative o serviço de acessibilidade dele.</value>
+  </data>
+  <data name="Layout_PcTakesNone" xml:space="preserve">
+    <value>Não permite isso: ative lá “Pode usar este computador” para este computador.</value>
+  </data>
+  <data name="Layout_OldSides" xml:space="preserve">
+    <value>O Fenpo de lá só conhece esquerda e direita: atualize-o ou coloque-o de um lado.</value>
   </data>
   <data name="Peers_PairedHeader.Text" xml:space="preserve">
     <value>Computadores pareados</value>
@@ -3582,15 +3621,6 @@ A tela pode ficar preta por um instante. Você pode remover o driver nesta pági
   </data>
   <data name="Peers_Forget.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>Esquecer este computador</value>
-  </data>
-  <data name="Peers_InRow.Text" xml:space="preserve">
-    <value>Meu mouse vai para lá</value>
-  </data>
-  <data name="Peers_InRowHint.Text" xml:space="preserve">
-    <value>O mouse e o teclado deste computador passam para ele pela borda da tela.</value>
-  </data>
-  <data name="Peers_InRowToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Meu mouse vai para lá</value>
   </data>
   <data name="Peers_MayControl.Text" xml:space="preserve">
     <value>Pode usar este computador</value>

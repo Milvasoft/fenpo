@@ -378,27 +378,6 @@
   <data name="Control_StopWatching.Content" xml:space="preserve">
     <value>Durdur</value>
   </data>
-  <data name="Control_PointHeader.Text" xml:space="preserve">
-    <value>Fare ve klavye</value>
-  </data>
-  <data name="Control_Point.Text" xml:space="preserve">
-    <value>Telefon bilgisayarın neresinde duruyor?</value>
-  </data>
-  <data name="Control_PointHint" xml:space="preserve">
-    <value>Fareyi o kenardan dışarı itince telefona geçer, klavye de onunla gider. Geri dönmek için Ctrl⁠+⁠Alt⁠+⁠Esc.</value>
-  </data>
-  <data name="Control_Side_None.Content" xml:space="preserve">
-    <value>Kapalı</value>
-  </data>
-  <data name="Control_Side_Left.Content" xml:space="preserve">
-    <value>Solunda</value>
-  </data>
-  <data name="Control_Side_Right.Content" xml:space="preserve">
-    <value>Sağında</value>
-  </data>
-  <data name="Control_Go.Content" xml:space="preserve">
-    <value>Şimdi telefona geç</value>
-  </data>
   <data name="Control_MouseOnPhone" xml:space="preserve">
     <value>Fare ve klavye telefonda · geri almak için Ctrl+Alt+Esc</value>
   </data>
@@ -458,9 +437,6 @@
   </data>
   <data name="Control_ScreenToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Telefondan kontrol</value>
-  </data>
-  <data name="Control_SideBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Telefonun yeri</value>
   </data>
   <data name="Control_BrightnessSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Telefonun parlaklığı</value>
@@ -3550,26 +3526,89 @@ Kurulurken ekran bir an kararabilir. Sürücüyü bu sayfadan kaldırabilirsin.<
   <data name="PeersLead.Text" xml:space="preserve">
     <value>Masandaki bilgisayarları tek fare ve klavyeyle kullan, birinin ekranını diğerinde aç.</value>
   </data>
-  <data name="Peers_RowHeader.Text" xml:space="preserve">
-    <value>Masadaki yerleri</value>
+  <data name="Layout_Header.Text" xml:space="preserve">
+    <value>Cihazların yeri</value>
   </data>
-  <data name="Peers_RowHint.Text" xml:space="preserve">
-    <value>Fareyi ekranın kenarına doğru itmeye devam et; yandaki bilgisayara geçer. Ctrl+Alt+Esc onu hemen geri getirir.</value>
+  <data name="Layout_Hint.Text" xml:space="preserve">
+    <value>Cihazı masandaki yerine sürükle. Fareyi yeşil işaretli kenara doğru itmeye devam et; o cihaza geçer, klavye de onunla gider. Geri dönmek için Ctrl⁠+⁠Alt⁠+⁠Esc.</value>
   </data>
-  <data name="Peers_This" xml:space="preserve">
-    <value>Bu bilgisayar</value>
+  <data name="Layout_Iphone.Text" xml:space="preserve">
+    <value>iPhone burada yok, çünkü iOS hiçbir uygulamanın imleci hareket ettirmesine izin vermiyor.</value>
   </data>
-  <data name="Peers_Left.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Sola al</value>
+  <data name="Layout_Empty.Text" xml:space="preserve">
+    <value>Yerleştirecek cihaz henüz yok. Bir Android telefon, tablet veya başka bir bilgisayar eşleştir.</value>
   </data>
-  <data name="Peers_Left.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
-    <value>Sola al</value>
+  <data name="Layout_Go.Content" xml:space="preserve">
+    <value>Oraya geç</value>
   </data>
-  <data name="Peers_Right.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Sağa al</value>
+  <data name="Layout_GoTo" xml:space="preserve">
+    <value>Fareyi {0} cihazına gönder</value>
   </data>
-  <data name="Peers_Right.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
-    <value>Sağa al</value>
+  <data name="Layout_On" xml:space="preserve">
+    <value>{0} yerleşimde olsun</value>
+  </data>
+  <data name="Layout_Keys" xml:space="preserve">
+    <value>Ok tuşları taşır, Delete yerini kaldırır. Ekranlar soldan sağa numaralıdır.</value>
+  </data>
+  <data name="Layout_Phone" xml:space="preserve">
+    <value>Telefon</value>
+  </data>
+  <data name="Layout_Tablet" xml:space="preserve">
+    <value>Tablet</value>
+  </data>
+  <data name="Layout_Pc" xml:space="preserve">
+    <value>Bilgisayar</value>
+  </data>
+  <data name="Layout_NotPlaced" xml:space="preserve">
+    <value>Yeri yok. Fare oraya geçmez.</value>
+  </data>
+  <data name="Layout_Screen_Left" xml:space="preserve">
+    <value>{0}. ekranın solunda</value>
+  </data>
+  <data name="Layout_Screen_Right" xml:space="preserve">
+    <value>{0}. ekranın sağında</value>
+  </data>
+  <data name="Layout_Screen_Top" xml:space="preserve">
+    <value>{0}. ekranın üstünde</value>
+  </data>
+  <data name="Layout_Screen_Bottom" xml:space="preserve">
+    <value>{0}. ekranın altında</value>
+  </data>
+  <data name="Layout_Device_Left" xml:space="preserve">
+    <value>{0} cihazının solunda</value>
+  </data>
+  <data name="Layout_Device_Right" xml:space="preserve">
+    <value>{0} cihazının sağında</value>
+  </data>
+  <data name="Layout_Device_Top" xml:space="preserve">
+    <value>{0} cihazının üstünde</value>
+  </data>
+  <data name="Layout_Device_Bottom" xml:space="preserve">
+    <value>{0} cihazının altında</value>
+  </data>
+  <data name="Layout_Upper" xml:space="preserve">
+    <value>{0}, üst kısım</value>
+  </data>
+  <data name="Layout_Lower" xml:space="preserve">
+    <value>{0}, alt kısım</value>
+  </data>
+  <data name="Layout_LeftPart" xml:space="preserve">
+    <value>{0}, sol kısım</value>
+  </data>
+  <data name="Layout_RightPart" xml:space="preserve">
+    <value>{0}, sağ kısım</value>
+  </data>
+  <data name="Layout_Away" xml:space="preserve">
+    <value>Bağlı değil.</value>
+  </data>
+  <data name="Layout_PhoneTakesNone" xml:space="preserve">
+    <value>Şu an fareyi almıyor: oradaki Fenpo’yu güncelle ve erişilebilirlik hizmetini aç.</value>
+  </data>
+  <data name="Layout_PcTakesNone" xml:space="preserve">
+    <value>Buna izin vermiyor: orada bu bilgisayar için “Burayı kullanabilsin” seçeneğini aç.</value>
+  </data>
+  <data name="Layout_OldSides" xml:space="preserve">
+    <value>Oradaki Fenpo yalnız sağı ve solu biliyor: güncelle ya da yana koy.</value>
   </data>
   <data name="Peers_PairedHeader.Text" xml:space="preserve">
     <value>Eşleşen bilgisayarlar</value>
@@ -3582,15 +3621,6 @@ Kurulurken ekran bir an kararabilir. Sürücüyü bu sayfadan kaldırabilirsin.<
   </data>
   <data name="Peers_Forget.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>Bilgisayarı unut</value>
-  </data>
-  <data name="Peers_InRow.Text" xml:space="preserve">
-    <value>Farem oraya geçsin</value>
-  </data>
-  <data name="Peers_InRowHint.Text" xml:space="preserve">
-    <value>Bu bilgisayarın faresi ve klavyesi ekranın kenarından ona geçer.</value>
-  </data>
-  <data name="Peers_InRowToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Farem oraya geçsin</value>
   </data>
   <data name="Peers_MayControl.Text" xml:space="preserve">
     <value>Burayı kullanabilsin</value>

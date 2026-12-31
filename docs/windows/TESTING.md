@@ -140,6 +140,12 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W130 | Ayarlar › Yanında taşıdığın telefon | Bir telefonu seç, kilidi aç; ötekini, sonra seçileni uzaklaştır | Bilgisayar yalnız seçilen telefon uzaklaşınca kilitlenir | — |
 | W131 | Eşleme sonucu | Telefonu eşle; telefonda Bluetooth onayını beklet | Sonuç ekranında dönen gösterge onay gelene kadar durur; "Bitir" her zaman altta görünür | — |
 | W132 | Fırlatma animasyonları | Ayarlar › Görünüm'de her animasyonu seçip **Göster**'e bas; sonra telefondan yavaş, hızlı ve çapraz fotoğraf savur; animasyon sürerken alttaki pencereye tıkla; %100 ve %150 ölçekli iki ekranda dene; Windows'ta animasyonları kapatıp yinele | Fotoğraf seçilen animasyonla gelir ve durur, şekiller 3 saniyeden önce kaybolur. Tıklama alttaki pencereye gider, odak değişmez. "Her seferinde başka" aynısını art arda oynatmaz. Animasyon kapalıyken fotoğraf yerinde belirir | — |
+| W133 | Bilgisayarlar ya da Kontrol › Cihazların yeri | Telefonu, tableti ve bir bilgisayarı ekranların soluna, sağına, üstüne, altına ve dik ekranın yalnız alt yarısına sürükle; her birinde fareyi yeşil çizgiye, sonra çizginin dışındaki kenara it | Fare yalnız yeşil çizgiden, oradaki cihaza geçer ve çıktığı kenardan aynı hizada döner; boş kenarda hiçbir şey olmaz | — |
+| W134 | Cihazların yeri, iki Android cihaz | Telefonu bir yana, tableti öteki yana koy; menüden birini seç, fareyi ikisine de geçir | Hangi telefon seçili olursa olsun fare o kenardaki cihaza gider | — |
+| W135 | Cihazların yeri, üç bilgisayar | İkisini aynı yana art arda, birini üste koy; ortadakinin Fenpo'sunu kapat | Fare birinden ötekine geçer; ortadaki kapalıyken arkasındakine geçer, satırı “Bağlı değil” der | — |
+| W136 | Cihazların yeri, eski sürümden geçiş | 1.0.15'te telefonun yanını ve bilgisayarların sırasını ayarla, yeni sürümü üstüne kur | Cihazlar eski yanlarında durur | — |
+| W137 | Cihazların yeri, eski Fenpo'lu telefon | Telefonu ekranın üstüne, sonra yanına koy | Üstteyken yeşil çizgi çıkmaz ve satır güncellemeyi ya da yana koymayı söyler; yandayken fare geçer | — |
+| W138 | Cihazların yeri, klavye ve ekran okuyucu | Tab ile bir cihaza gel, oklarla taşı, Delete'e bas; Windows'ta bir ekranı çıkar ve tak | Ekran okuyucu cihazın adını ve her yeni yerini söyler; ekran değişince resim ve yerler 2 saniyede uyar | — |
 
 ## Aramalar
 

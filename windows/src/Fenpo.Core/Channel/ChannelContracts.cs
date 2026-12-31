@@ -162,7 +162,7 @@ public static class PcHello
         Platform = DevicePlatform.Windows,
         AppVersion = identity.AppVersion,
         ProtocolVersions = { 1 },
-        Capabilities = { Capability.PcLink, Capability.Clipboard },
+        Capabilities = { Capability.PcLink, Capability.Clipboard, Capability.InputEdges },
         OsVersion = identity.OsVersion,
     };
 

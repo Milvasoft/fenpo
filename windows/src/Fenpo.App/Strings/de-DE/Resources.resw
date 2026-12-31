@@ -378,27 +378,6 @@
   <data name="Control_StopWatching.Content" xml:space="preserve">
     <value>Stopp</value>
   </data>
-  <data name="Control_PointHeader.Text" xml:space="preserve">
-    <value>Maus und Tastatur</value>
-  </data>
-  <data name="Control_Point.Text" xml:space="preserve">
-    <value>Wo liegt das Handy neben dem PC?</value>
-  </data>
-  <data name="Control_PointHint" xml:space="preserve">
-    <value>Schiebe die Maus über diesen Rand hinaus, dann geht sie samt Tastatur aufs Handy. Strg⁠+⁠Alt⁠+⁠Esc holt sie zurück.</value>
-  </data>
-  <data name="Control_Side_None.Content" xml:space="preserve">
-    <value>Aus</value>
-  </data>
-  <data name="Control_Side_Left.Content" xml:space="preserve">
-    <value>Links daneben</value>
-  </data>
-  <data name="Control_Side_Right.Content" xml:space="preserve">
-    <value>Rechts daneben</value>
-  </data>
-  <data name="Control_Go.Content" xml:space="preserve">
-    <value>Jetzt aufs Handy wechseln</value>
-  </data>
   <data name="Control_MouseOnPhone" xml:space="preserve">
     <value>Maus und Tastatur sind am Handy · Zurückholen mit Strg+Alt+Esc</value>
   </data>
@@ -458,9 +437,6 @@
   </data>
   <data name="Control_ScreenToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Steuerung vom Handy</value>
-  </data>
-  <data name="Control_SideBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Wo das Handy liegt</value>
   </data>
   <data name="Control_BrightnessSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Helligkeit des Handys</value>
@@ -3550,26 +3526,89 @@ Der Bildschirm kann kurz schwarz werden. Den Treiber kannst du auf dieser Seite 
   <data name="PeersLead.Text" xml:space="preserve">
     <value>Nutze die Computer auf deinem Tisch mit einer Maus und Tastatur und öffne den Bildschirm des einen auf dem anderen.</value>
   </data>
-  <data name="Peers_RowHeader.Text" xml:space="preserve">
-    <value>So stehen sie auf deinem Tisch</value>
+  <data name="Layout_Header.Text" xml:space="preserve">
+    <value>Wo deine Geräte stehen</value>
   </data>
-  <data name="Peers_RowHint.Text" xml:space="preserve">
-    <value>Schiebe die Maus weiter gegen den Bildschirmrand, dann geht sie auf den Computer daneben über. Strg+Alt+Esc holt sie sofort zurück.</value>
+  <data name="Layout_Hint.Text" xml:space="preserve">
+    <value>Zieh ein Gerät dorthin, wo es auf deinem Schreibtisch steht. Schieb die Maus weiter gegen die grün markierte Kante, dann wechselt sie samt Tastatur auf dieses Gerät. Ctrl⁠+⁠Alt⁠+⁠Esc holt sie zurück.</value>
   </data>
-  <data name="Peers_This" xml:space="preserve">
-    <value>Dieser Computer</value>
+  <data name="Layout_Iphone.Text" xml:space="preserve">
+    <value>iPhones fehlen hier, weil iOS keine App einen Zeiger bewegen lässt.</value>
   </data>
-  <data name="Peers_Left.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Nach links</value>
+  <data name="Layout_Empty.Text" xml:space="preserve">
+    <value>Es gibt noch nichts anzuordnen. Kopple ein Android-Handy, ein Tablet oder einen anderen Computer.</value>
   </data>
-  <data name="Peers_Left.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
-    <value>Nach links</value>
+  <data name="Layout_Go.Content" xml:space="preserve">
+    <value>Dorthin</value>
   </data>
-  <data name="Peers_Right.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Nach rechts</value>
+  <data name="Layout_GoTo" xml:space="preserve">
+    <value>Maus zu {0} schicken</value>
   </data>
-  <data name="Peers_Right.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
-    <value>Nach rechts</value>
+  <data name="Layout_On" xml:space="preserve">
+    <value>{0} hat einen Platz</value>
+  </data>
+  <data name="Layout_Keys" xml:space="preserve">
+    <value>Die Pfeiltasten verschieben es, Entf nimmt ihm den Platz. Die Bildschirme sind von links nach rechts nummeriert.</value>
+  </data>
+  <data name="Layout_Phone" xml:space="preserve">
+    <value>Handy</value>
+  </data>
+  <data name="Layout_Tablet" xml:space="preserve">
+    <value>Tablet</value>
+  </data>
+  <data name="Layout_Pc" xml:space="preserve">
+    <value>Computer</value>
+  </data>
+  <data name="Layout_NotPlaced" xml:space="preserve">
+    <value>Kein Platz. Die Maus geht nicht dorthin.</value>
+  </data>
+  <data name="Layout_Screen_Left" xml:space="preserve">
+    <value>Links von Bildschirm {0}</value>
+  </data>
+  <data name="Layout_Screen_Right" xml:space="preserve">
+    <value>Rechts von Bildschirm {0}</value>
+  </data>
+  <data name="Layout_Screen_Top" xml:space="preserve">
+    <value>Über Bildschirm {0}</value>
+  </data>
+  <data name="Layout_Screen_Bottom" xml:space="preserve">
+    <value>Unter Bildschirm {0}</value>
+  </data>
+  <data name="Layout_Device_Left" xml:space="preserve">
+    <value>Links von {0}</value>
+  </data>
+  <data name="Layout_Device_Right" xml:space="preserve">
+    <value>Rechts von {0}</value>
+  </data>
+  <data name="Layout_Device_Top" xml:space="preserve">
+    <value>Über {0}</value>
+  </data>
+  <data name="Layout_Device_Bottom" xml:space="preserve">
+    <value>Unter {0}</value>
+  </data>
+  <data name="Layout_Upper" xml:space="preserve">
+    <value>{0}, oberer Teil</value>
+  </data>
+  <data name="Layout_Lower" xml:space="preserve">
+    <value>{0}, unterer Teil</value>
+  </data>
+  <data name="Layout_LeftPart" xml:space="preserve">
+    <value>{0}, linker Teil</value>
+  </data>
+  <data name="Layout_RightPart" xml:space="preserve">
+    <value>{0}, rechter Teil</value>
+  </data>
+  <data name="Layout_Away" xml:space="preserve">
+    <value>Nicht verbunden.</value>
+  </data>
+  <data name="Layout_PhoneTakesNone" xml:space="preserve">
+    <value>Nimmt die Maus gerade nicht an: Aktualisiere Fenpo dort und schalte die Bedienungshilfe ein.</value>
+  </data>
+  <data name="Layout_PcTakesNone" xml:space="preserve">
+    <value>Erlaubt das nicht: Schalte dort für diesen Computer „Darf hier bedienen“ ein.</value>
+  </data>
+  <data name="Layout_OldSides" xml:space="preserve">
+    <value>Das Fenpo dort kennt nur links und rechts: Aktualisiere es oder stell das Gerät an die Seite.</value>
   </data>
   <data name="Peers_PairedHeader.Text" xml:space="preserve">
     <value>Gekoppelte Computer</value>
@@ -3582,15 +3621,6 @@ Der Bildschirm kann kurz schwarz werden. Den Treiber kannst du auf dieser Seite 
   </data>
   <data name="Peers_Forget.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>Diesen Computer vergessen</value>
-  </data>
-  <data name="Peers_InRow.Text" xml:space="preserve">
-    <value>Meine Maus geht dorthin</value>
-  </data>
-  <data name="Peers_InRowHint.Text" xml:space="preserve">
-    <value>Maus und Tastatur dieses Computers gehen über den Bildschirmrand auf ihn über.</value>
-  </data>
-  <data name="Peers_InRowToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Meine Maus geht dorthin</value>
   </data>
   <data name="Peers_MayControl.Text" xml:space="preserve">
     <value>Darf hier bedienen</value>

@@ -6,13 +6,15 @@ namespace Fenpo.Core.Tests.Input;
 public sealed class PhonePointerTests
 {
     private static readonly ScreenArea[] _screens = [new(0, 0, 1920, 1080)];
+    private static readonly ScreenExit[] _exits = [new("phone", _screens[0], ScreenSide.Right, 0, 1080, new ScreenArea(1920, 0, 2400, 1080))];
     private readonly PhonePointer _pointer = new();
 
     [Fact]
     public void ItLeavesOverTheEdgeOnceThePhoneSaysYes()
     {
-        Assert.False(Push(out var height));
-        Assert.Equal(0.5, height);
+        Assert.False(Push(out var leaves));
+        Assert.Equal("phone", leaves?.Exit.To);
+        Assert.Equal(0.5, leaves!.At);
         Assert.Equal(PointerPlace.Asked, _pointer.Place);
 
         Assert.False(Move(1900, 500, 1910, 500));
@@ -128,7 +130,7 @@ public sealed class PhonePointerTests
         Assert.Empty(_pointer.Take());
     }
 
-    private bool Push(out double? height) => _pointer.Mouse(MouseAction.Move, false, 2100, 540, 1919, 540, 0, PhoneSide.Right, _screens, TimeSpan.FromSeconds(1), out height);
+    private bool Push(out EdgeCrossing? leaves) => _pointer.Mouse(MouseAction.Move, false, 2100, 540, 1919, 540, 0, _exits, _screens, TimeSpan.FromSeconds(1), out leaves);
 
     private void OnPhone()
     {
@@ -136,9 +138,9 @@ public sealed class PhonePointerTests
         Assert.True(_pointer.Begin());
     }
 
-    private bool Move(int x, int y, int fromX, int fromY) => _pointer.Mouse(MouseAction.Move, false, x, y, fromX, fromY, 0, PhoneSide.Right, _screens, TimeSpan.FromSeconds(1), out _);
+    private bool Move(int x, int y, int fromX, int fromY) => _pointer.Mouse(MouseAction.Move, false, x, y, fromX, fromY, 0, _exits, _screens, TimeSpan.FromSeconds(1), out _);
 
-    private bool Mouse(MouseAction action, bool down = false, float notches = 0) => _pointer.Mouse(action, down, 1919, 500, 1919, 500, notches, PhoneSide.Right, _screens, TimeSpan.FromSeconds(1), out _);
+    private bool Mouse(MouseAction action, bool down = false, float notches = 0) => _pointer.Mouse(action, down, 1919, 500, 1919, 500, notches, _exits, _screens, TimeSpan.FromSeconds(1), out _);
 
     private bool Key(ushort key, bool down, string text = "") => _pointer.Key(key, down, () => text, out _);
 }

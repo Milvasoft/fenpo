@@ -166,31 +166,7 @@
                 </Border>
             </StackPanel>
 
-            <StackPanel>
-                <TextBlock x:Uid="Control_PointHeader" Style="{StaticResource FenpoSectionHeaderStyle}" />
-                <Border Style="{StaticResource FenpoCardStyle}">
-                    <StackPanel>
-                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <controls:IconTile Glyph="&#xE962;" Tone="Dusk" />
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock x:Uid="Control_Point" Style="{StaticResource FenpoRowLabelStyle}" />
-                                <TextBlock Text="{x:Bind ViewModel.PointHint, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
-                            </StackPanel>
-                            <ComboBox Grid.Column="2" MinWidth="170" VerticalAlignment="Center" SelectedIndex="{x:Bind ViewModel.Side, Mode=TwoWay}" x:Uid="Control_SideBox">
-                                <ComboBoxItem x:Uid="Control_Side_None" />
-                                <ComboBoxItem x:Uid="Control_Side_Left" />
-                                <ComboBoxItem x:Uid="Control_Side_Right" />
-                            </ComboBox>
-                        </Grid>
-                        <Button x:Uid="Control_Go" Margin="56,0,16,14" Command="{x:Bind ViewModel.GoCommand}" Visibility="{x:Bind ViewModel.CanGo, Mode=OneWay}" />
-                    </StackPanel>
-                </Border>
-            </StackPanel>
+            <controls:DeviceLayoutView x:Name="Layout" />
 
             <StackPanel>
                 <TextBlock x:Uid="Control_PadHeader" Style="{StaticResource FenpoSectionHeaderStyle}" />
