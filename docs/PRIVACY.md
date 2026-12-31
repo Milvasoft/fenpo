@@ -1,6 +1,6 @@
 # Fenpo Privacy Policy / Gizlilik Politikası
 
-Last updated / Son güncelleme: 31 December 2026
+Last updated / Son güncelleme: 1 January 2027
 
 Published at / Yayınlandığı yer: <https://fenpo.milvasoft.com/privacy>. This file is its source; the two are
 updated together. / Bu dosya o sayfanın kaynağıdır; ikisi birlikte güncellenir.
@@ -51,6 +51,11 @@ If you pair two PCs with Fenpo, your mouse and keyboard, what you copy (never wh
 the screen and sound of one go to the other, encrypted in the same way and straight between the two. Nothing of it is stored except
 the clipboard history you see in Fenpo. The PC whose screen is seen says so all the time.
 
+If you turn on “Share this phone” on an Android phone (off at first), the other phones you pair there can see that
+phone's screen, use it if you allow that too, and exchange files and the clipboard with it. This also goes encrypted
+in the same way and straight between the two phones. Android asks for consent on that phone before its screen is
+shared, a notification stays while the screen is watched, and the picture is not stored.
+
 If you share with a QR code, the files you pick are open to everyone on your PC's network who knows the code, until you close the
 window (30 minutes at most). The other device has no Fenpo, so these files travel the network unencrypted: share on a network you trust.
 If you make your PC visible to LocalSend, devices on your network see your PC's name and can ask to send files; no
@@ -66,14 +71,15 @@ Pairing uses a QR code shown on your PC; the keys it creates never leave your de
 Fenpo asks for permissions such as Bluetooth, local network, notifications, camera, microphone, photos and screen recording
 and, on Android, notification access and an
 accessibility service. Each one is used only for the feature you turn on, and only to exchange data with your paired
-PC. You can turn any of them off in your phone's or PC's settings.
+devices. You can turn any of them off in your phone's or PC's settings.
 
 **Accessibility service (Android):** works only in cases you start yourself: while you share your phone's screen with
 your PC and while you move the PC's mouse over to the phone, it carries out on the phone the taps, swipes and typing
-you make on the PC; for that it finds the field you are typing into. If you also turn on “Continue on the PC” in
-Fenpo's settings (off at first), it reads the address and title of the page in your browser when you look for it on
-the PC; private windows are never told and the address is not stored. It does not read screen content for any other
-purpose and sends nothing anywhere but your own PC.
+you make on the PC; for that it finds the field you are typing into. If you also allow control under “Share this
+phone”, it does the same for one of the other phones you paired, while that phone shows this screen. If you also turn
+on “Continue on the PC” in Fenpo's settings (off at first), it reads the address and title of the page in your browser
+when you look for it on the PC; private windows are never told and the address is not stored. It does not read screen
+content for any other purpose and sends nothing anywhere but your own devices.
 
 ### Internet use
 
@@ -141,6 +147,11 @@ duyulur ve saklanmaz.
 birinin ekranı ve sesi ötekine gider; aynı şekilde şifreli, doğrudan ikisinin arasında. Fenpo'da gördüğün pano geçmişi dışında
 hiçbiri saklanmaz. Ekranına bakılan bilgisayarda bu hep yazar.
 
+Bir Android telefonda “Bu telefonu paylaş”ı açarsan (başta kapalıdır), orada eşleştirdiğin öteki telefonların o
+telefonun ekranını görebilir, ayrıca izin verirsen onu kullanabilir ve onunla dosya ve pano alıp verebilir. Bunlar da
+aynı şekilde şifreli, doğrudan iki telefonun arasında gider. Android ekranı paylaşmadan önce o telefonda onay ister,
+ekrana bakıldığı sürece bildirimi durur ve görüntü saklanmaz.
+
 QR kodla paylaşırsan seçtiğin dosyalar, bilgisayarının ağındaki kodu bilen herkese açılır ve pencereyi kapatana kadar açık
 kalır (en çok 30 dakika). Karşıdaki cihazda Fenpo olmadığı için bu dosyalar ağda şifrelenmeden gider; güvendiğin bir ağda paylaş.
 Bilgisayarını LocalSend'e görünür yaparsan ağındaki cihazlar bilgisayarının adını görür ve dosya göndermek
@@ -154,15 +165,16 @@ Eşleşme bilgisayarında gösterilen bir QR koduyla yapılır; oluşan anahtarl
 ### İzinler
 
 Fenpo Bluetooth, yerel ağ, bildirimler, kamera, mikrofon, fotoğraflar ve ekran kaydı, Android'de ise bildirim erişimi ve erişilebilirlik hizmeti gibi izinler ister. Her
-biri yalnızca açtığın özellik için ve yalnızca eşleştirdiğin bilgisayarla veri alışverişi için kullanılır. Hepsini
+biri yalnızca açtığın özellik için ve yalnızca eşleştirdiğin cihazlarla veri alışverişi için kullanılır. Hepsini
 telefonunun ya da bilgisayarının ayarlarından kapatabilirsin.
 
 **Erişilebilirlik hizmeti (Android):** yalnızca senin başlattığın durumlarda çalışır: telefonunun ekranını
 bilgisayarınla paylaşırken ve bilgisayarın faresini telefona geçirdiğinde, bilgisayarda yaptığın dokunma, kaydırma ve
-yazmaları telefonda uygular; bunun için ekranda yazdığın alanı bulur. Fenpo'nun ayarlarında “PC’de sürdür”ü de açarsan
-(başta kapalıdır), bilgisayarda ona baktığında tarayıcındaki sayfanın adresini ve başlığını okur; gizli pencereler hiç
-bildirilmez, adres saklanmaz. Ekran içeriğini başka hiçbir amaçla okumaz ve kendi bilgisayarından başka hiçbir yere
-bir şey göndermez.
+yazmaları telefonda uygular; bunun için ekranda yazdığın alanı bulur. “Bu telefonu paylaş”ta kontrole de izin
+verirsen, eşleştirdiğin öteki telefonlardan biri bu ekranı gösterirken orada yapılanları da aynı şekilde uygular.
+Fenpo'nun ayarlarında “PC’de sürdür”ü de açarsan (başta kapalıdır), bilgisayarda ona baktığında tarayıcındaki sayfanın
+adresini ve başlığını okur; gizli pencereler hiç bildirilmez, adres saklanmaz. Ekran içeriğini başka hiçbir amaçla
+okumaz ve kendi cihazlarından başka hiçbir yere bir şey göndermez.
 
 ### İnternet kullanımı
 
