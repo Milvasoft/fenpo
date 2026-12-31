@@ -283,7 +283,10 @@ class TransferManager
             val id = UUID.randomUUID().toString()
             val offer = offerOf(id, listOf(file)).copy(purpose = TransferPurpose.TRANSFER_PURPOSE_PHOTO_BACKUP)
             holds.open(id)
-            val sending = scope.async(start = CoroutineStart.LAZY) { sendResuming(offer, listOf(file), onWaiting = {}, onBytes = {}) }
+            val sending =
+                scope.async(start = CoroutineStart.LAZY) {
+                    sendResuming(offer, listOf(file), onWaiting = {}, onBytes = {})
+                }
             jobs[id] = sending
             return try {
                 // Ended by [leave]: the photo is still wanted.
