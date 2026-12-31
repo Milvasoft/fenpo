@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Fenpo.App.Controls.DeviceStrip"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Fenpo.App.Controls"
+    xmlns:helpers="using:Fenpo.App.Helpers"
+    xmlns:vm="using:Fenpo.App.ViewModels"
+    IsTabStop="False">
+
+    <UserControl.Resources>
+        <ItemsPanelTemplate x:Key="SideBySide">
+            <controls:WrapPanel Spacing="8" LineSpacing="8" />
+        </ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="Stacked">
+            <StackPanel Spacing="6" />
+        </ItemsPanelTemplate>
+    </UserControl.Resources>
+
+    <ItemsControl x:Name="List" ItemsSource="{x:Bind Devices.Items}" ItemsPanel="{StaticResource SideBySide}" IsTabStop="False">
+        <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:DeviceViewModel">
+                <RadioButton Style="{StaticResource FenpoDeviceStyle}" IsChecked="{x:Bind IsShown, Mode=OneWay}" Tag="{x:Bind}" Click="OnDeviceClick" AutomationProperties.Name="{x:Bind Spoken, Mode=OneWay}">
+                    <Grid ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Ellipse Width="8" Height="8" VerticalAlignment="Center" Fill="{ThemeResource FenpoTextTertiaryBrush}" Visibility="{x:Bind helpers:BindHelpers.CollapsedWhen(IsConnected), Mode=OneWay}" />
+                        <Ellipse Width="8" Height="8" VerticalAlignment="Center" Fill="{ThemeResource FenpoOkBrush}" Visibility="{x:Bind IsConnected, Mode=OneWay}" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{x:Bind Name, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource FenpoTextBrush}" ToolTipService.ToolTip="{x:Bind Name, Mode=OneWay}" />
+                            <TextBlock Text="{x:Bind Detail, Mode=OneWay}" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource FenpoTextSecondaryBrush}" />
+                        </StackPanel>
+                    </Grid>
+                </RadioButton>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

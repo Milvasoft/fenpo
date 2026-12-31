@@ -43,6 +43,7 @@ public sealed partial class NotificationsViewModel : ObservableObject, IDisposab
     private readonly IPhoneStatusSource _status;
     private readonly NotificationHistory _history;
     private readonly ISettingsStore _settings;
+    private readonly DevicesViewModel _devices;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="NotificationsViewModel"/> class.
@@ -55,15 +56,17 @@ public sealed partial class NotificationsViewModel : ObservableObject, IDisposab
     /// <param name="status">Phone status, for the notice when the iPhone refuses notification access.</param>
     /// <param name="history">Notifications of the last days.</param>
     /// <param name="settings">Whether they are kept.</param>
-    public NotificationsViewModel(NotificationStore store, NotificationRouter router, AppIconService icons, LocalizationService localization, ClipboardSync clipboard, IPhoneStatusSource status, NotificationHistory history, ISettingsStore settings)
+    /// <param name="devices">The paired phones, to tell whose a notification is.</param>
+    public NotificationsViewModel(NotificationStore store, NotificationRouter router, AppIconService icons, LocalizationService localization, ClipboardSync clipboard, IPhoneStatusSource status, NotificationHistory history, ISettingsStore settings, DevicesViewModel devices)
     {
+        _devices = devices;
         _history = history;
         _settings = settings;
         KeepsHistory = settings.Current.KeepNotificationHistory;
         _clipboard = clipboard;
         _status = status;
         _status.Changed += OnStatusChanged;
-        NotificationsRefused = IsRefused(status.Current);
+        NotificationsRefused = IsRefused();
         _store = store;
         _router = router;
         _icons = icons;
@@ -80,7 +83,7 @@ public sealed partial class NotificationsViewModel : ObservableObject, IDisposab
     [NotifyPropertyChangedFor(nameof(ShowsHistory))]
     public partial int FilterIndex { get; set; }
 
-    /// <summary>Gets or sets a value indicating whether the iPhone in use refuses to share its notifications.</summary>
+    /// <summary>Gets or sets a value indicating whether the iPhone refuses to share its notifications.</summary>
     [ObservableProperty]
     public partial bool NotificationsRefused { get; set; }
 
@@ -106,9 +109,9 @@ public sealed partial class NotificationsViewModel : ObservableObject, IDisposab
         _status.Changed -= OnStatusChanged;
     }
 
-    private bool IsRefused(PhoneStatus status) => _status.Active == PhoneKind.Iphone && status.NotificationsRefused;
+    private bool IsRefused() => _status.StatusOf(PhoneKind.Iphone).NotificationsRefused;
 
-    private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.Post(() => NotificationsRefused = IsRefused(status));
+    private void OnStatusChanged(object? sender, PhoneStatus status) => _dispatcher.Post(() => NotificationsRefused = IsRefused());
 
     partial void OnFilterIndexChanged(int value) => Refresh();
 
@@ -167,7 +170,7 @@ public sealed partial class NotificationsViewModel : ObservableObject, IDisposab
         foreach (var group in items.GroupBy(i => i.Notification.AppId).OrderByDescending(g => g.Max(i => i.Notification.Date ?? i.Notification.ReceivedAt)))
         {
             var icon = _icons.GetCachedIconPath(group.Key);
-            var rows = group.Select(i => new NotificationRowViewModel(i, icon, NotificationRowViewModel.RelativeTime(i.Notification.Date ?? i.Notification.ReceivedAt, _localization))).ToList();
+            var rows = group.Select(i => new NotificationRowViewModel(i, icon, _devices.HasMany, _localization)).ToList();
             var first = rows[0];
             Groups.Add(new NotificationGroupViewModel(first.AppName, first.AppIcon, first.AppInitial, first.AppBrush, rows.Count == 1 ? _localization.GetString("Notifications_One") : _localization.Format("Notifications_Count", rows.Count), rows));
         }
@@ -187,6 +190,7 @@ public sealed partial class NotificationsViewModel : ObservableObject, IDisposab
         Message = past.Message,
         Date = past.At,
         Category = past.Category,
+        PhoneName = past.Phone,
     });
 
     private bool Matches(NotificationCategory category) => FilterIndex switch

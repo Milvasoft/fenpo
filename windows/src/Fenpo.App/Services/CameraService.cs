@@ -1,3 +1,4 @@
+using Fenpo.Core.Channel;
 using Fenpo.Core.Settings;
 using Fenpo.Protocol.V1;
 using Microsoft.Extensions.Hosting;
@@ -22,6 +23,9 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
     private readonly PhoneChannel _channel = channel;
     private readonly ISettingsStore _settings = settings;
     private readonly ILogger<CameraService> _logger = logger;
+
+    // The phone whose camera runs, also while another one is shown.
+    private string? _phone;
     private string? _streamId;
     private CameraSettings? _sent;
     private bool _adopting;
@@ -104,7 +108,7 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
     public bool Unsupported { get; private set; }
 
     /// <summary>
-    /// Gets a value indicating whether the phone in use has a camera Fenpo can use.
+    /// Gets a value indicating whether the phone that is shown has a camera Fenpo can use.
     /// </summary>
     public bool CanUseCamera => _channel.IsConnected && _channel.Supports(Capability.Camera) && _settings.Current.IsOn(AppPart.Camera);
 
@@ -135,6 +139,12 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
             return false;
         }
 
+        if (_channel.Phone?.DeviceId is { } phone && phone != _phone)
+        {
+            await StopCameraAsync();
+            _phone = phone;
+        }
+
         Unsupported = false;
         _zoom = 1;
         Light = false;
@@ -151,7 +161,7 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
             Accepted = new AcceptedFormats { Video = { VideoCodec.H264 } },
         };
         SetState(CameraState.Starting);
-        var sent = await _channel.SendAsync(new Envelope { CameraStart = start });
+        var sent = await SendAsync(new Envelope { CameraStart = start });
         _logger.LogInformation("Camera asked for {Consumer} at {Width}x{Height}: {Sent}", consumer, width, height, sent);
 
         if (!sent)
@@ -173,7 +183,7 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
             return;
         }
 
-        await _channel.SendAsync(new Envelope { CameraStop = new CameraStop() });
+        await SendAsync(new Envelope { CameraStop = new CameraStop() });
         SetState(CameraState.Stopped);
     }
 
@@ -181,19 +191,40 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
     /// Asks the phone for a key frame, so the picture can start or recover without waiting for the next one.
     /// </summary>
     /// <returns>A task that completes when sent.</returns>
-    public Task RequestKeyFrameAsync() => _streamId is { } id ? _channel.SendAsync(new Envelope { RequestKeyFrame = new RequestKeyFrame { StreamId = id } }) : Task.CompletedTask;
+    public Task RequestKeyFrameAsync() => _streamId is { } id ? SendAsync(new Envelope { RequestKeyFrame = new RequestKeyFrame { StreamId = id } }) : Task.CompletedTask;
 
     /// <summary>
     /// Takes the camera stream the phone opened.
     /// </summary>
+    /// <param name="device">The phone.</param>
     /// <param name="feed">Stream.</param>
-    /// <returns>A task that completes when the phone was asked for a key frame.</returns>
-    public async Task AcceptAsync(MediaFeed feed)
+    /// <returns>False when another phone's camera runs; otherwise true once the phone was asked for a key frame.</returns>
+    public async Task<bool> AcceptAsync(PairedAppDevice device, MediaFeed feed)
     {
+        if (!Takes(device))
+        {
+            return false;
+        }
+
         _streamId = feed.Open.StreamId;
         Video = feed.Open.Video;
         StreamOpened?.Invoke(this, feed);
         await RequestKeyFrameAsync();
+        return true;
+    }
+
+    private async Task<bool> SendAsync(Envelope envelope) => _phone is { } phone && await _channel.SendToAsync(phone, envelope);
+
+    // One camera at a time: while it runs, what another phone says about its own changes nothing.
+    private bool Takes(PairedAppDevice device)
+    {
+        if (_phone != device.DeviceId && State is not (CameraState.Stopped or CameraState.Failed))
+        {
+            return false;
+        }
+
+        _phone = device.DeviceId;
+        return true;
     }
 
     /// <summary>
@@ -273,7 +304,7 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
             while (State is CameraState.Starting or CameraState.Streaming or CameraState.WaitingForTap && ToWire(_settings.Current) is { } wanted && !wanted.Equals(_sent))
             {
                 _sent = wanted;
-                await _channel.SendAsync(new Envelope { CameraSettings = new CameraSettingsChange { Settings = wanted } });
+                await SendAsync(new Envelope { CameraSettings = new CameraSettingsChange { Settings = wanted } });
                 await Task.Delay(_changeInterval);
             }
         }
@@ -285,6 +316,11 @@ public sealed class CameraService(PhoneChannel channel, ISettingsStore settings,
 
     private void OnMessage(ChannelMessage message)
     {
+        if (message.Envelope.BodyCase is not (Envelope.BodyOneofCase.CameraStatus or Envelope.BodyOneofCase.CameraSettings or Envelope.BodyOneofCase.CameraStop) || !Takes(message.Device))
+        {
+            return;
+        }
+
         switch (message.Envelope.BodyCase)
         {
             case Envelope.BodyOneofCase.CameraStatus:

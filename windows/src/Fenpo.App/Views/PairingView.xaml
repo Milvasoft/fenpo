@@ -244,7 +244,14 @@
 
                 <!-- What works now -->
                 <StackPanel Spacing="14" controls:Motion.Appear="True" Visibility="{x:Bind helpers:BindHelpers.OnPage(ViewModel.Page, 'Result'), Mode=OneWay}">
-                    <TextBlock Text="{x:Bind ViewModel.ResultText, Mode=OneWay}" AutomationProperties.LiveSetting="Polite" Style="{StaticResource FenpoSecondaryTextStyle}" FontSize="14" />
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ProgressRing Width="18" Height="18" VerticalAlignment="Top" Margin="0,1,0,0" IsActive="{x:Bind ViewModel.IsSettling, Mode=OneWay}" Visibility="{x:Bind ViewModel.IsSettling, Mode=OneWay}" />
+                        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.ResultText, Mode=OneWay}" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" Style="{StaticResource FenpoSecondaryTextStyle}" FontSize="14" />
+                    </Grid>
                     <Border Style="{StaticResource FenpoCardStyle}" Padding="16,8">
                         <ItemsControl ItemsSource="{x:Bind ViewModel.Features}" IsTabStop="False">
                             <ItemsControl.ItemTemplate>
@@ -272,25 +279,25 @@
                             <Button x:Uid="AppPair_AudioSettings" Command="{x:Bind ViewModel.OpenBluetoothSettingsCommand}" />
                         </StackPanel>
                     </Border>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button x:Uid="AppPair_Finish" Style="{StaticResource FenpoPrimaryButtonStyle}" Command="{x:Bind ViewModel.LaterCommand}" />
-                        <Button x:Uid="PairResult_Test" Command="{x:Bind ViewModel.TestCommand}" Visibility="{x:Bind ViewModel.CanTest, Mode=OneWay}" />
-                        <TextBlock Text="{x:Bind ViewModel.TestText, Mode=OneWay}" VerticalAlignment="Center" Style="{StaticResource FenpoSecondaryTextStyle}" />
-                    </StackPanel>
                 </StackPanel>
             </StackPanel>
             </Grid>
         </ScrollViewer>
 
-        <!-- The way out, on every screen but the result, which has its own. -->
-        <Border Grid.Row="1" BorderBrush="{ThemeResource FenpoStrokeBrush}" BorderThickness="0,1,0,0" Padding="0,14" Visibility="{x:Bind helpers:BindHelpers.NotOnPage(ViewModel.Page, 'Result'), Mode=OneWay}">
+        <!-- The way out, always in sight: the result's list may be longer than the window. -->
+        <Border Grid.Row="1" BorderBrush="{ThemeResource FenpoStrokeBrush}" BorderThickness="0,1,0,0" Padding="0,14">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="10000*" MaxWidth="760" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Padding="40,0">
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Padding="40,0" Visibility="{x:Bind helpers:BindHelpers.OnPage(ViewModel.Page, 'Result'), Mode=OneWay}">
+                <Button x:Uid="AppPair_Finish" Style="{StaticResource FenpoPrimaryButtonStyle}" Command="{x:Bind ViewModel.LaterCommand}" />
+                <Button x:Uid="PairResult_Test" Command="{x:Bind ViewModel.TestCommand}" Visibility="{x:Bind ViewModel.CanTest, Mode=OneWay}" />
+                <TextBlock Text="{x:Bind ViewModel.TestText, Mode=OneWay}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="420" Style="{StaticResource FenpoSecondaryTextStyle}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Padding="40,0" Visibility="{x:Bind helpers:BindHelpers.NotOnPage(ViewModel.Page, 'Result'), Mode=OneWay}">
                 <Button x:Uid="Pair_Back" Command="{x:Bind ViewModel.BackCommand}" Visibility="{x:Bind ViewModel.CanGoBack, Mode=OneWay}" />
                 <Button x:Uid="Pair_Later" Command="{x:Bind ViewModel.LaterCommand}" />
             </StackPanel>

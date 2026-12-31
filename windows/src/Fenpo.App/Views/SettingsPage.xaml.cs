@@ -158,39 +158,19 @@ public sealed partial class SettingsPage : Page
 
     private async void OnChoosePhoneClick(object sender, RoutedEventArgs e) => await PhoneDialogs.ChooseAsync(this);
 
-    // "Active" is the phone in use, "Other" the second paired phone.
     private async void OnForgetClick(object sender, RoutedEventArgs e)
     {
-        var status = App.GetService<Fenpo.Core.Devices.IPhoneStatusSource>();
-        var kind = sender is FrameworkElement { Tag: "Other" }
-            ? status.Active == Fenpo.Core.Devices.PhoneKind.Iphone ? Fenpo.Core.Devices.PhoneKind.Android : Fenpo.Core.Devices.PhoneKind.Iphone
-            : status.Active;
-        var localization = App.GetService<Services.LocalizationService>();
+        var device = (DeviceViewModel)((FrameworkElement)sender).Tag;
 
-        if (await AskForgetAsync(PhoneStatusText.Name(status.StatusOf(kind), localization), kind))
+        if (await AskForgetAsync(device.Name, device.Kind))
         {
             // The iPhone's Bluetooth pairing goes too; the Android phone's is part of Fenpo's own record.
-            if (kind == Fenpo.Core.Devices.PhoneKind.Iphone)
+            if (device.Linked)
             {
                 await App.GetService<Fenpo.Bluetooth.BluetoothHostedService>().ForgetIphoneAsync();
             }
 
-            var channel = App.GetService<Services.PhoneChannel>();
-
-            // Of several Android phones only the one in use goes; the next takes its place.
-            await (kind == Fenpo.Core.Devices.PhoneKind.Android && channel.AndroidId is { } id ? channel.ForgetDeviceAsync(id) : channel.ForgetAsync(kind));
-        }
-    }
-
-    private void OnUseMoreClick(object sender, RoutedEventArgs e) => ViewModel.UsePhone((PairedPhoneViewModel)((FrameworkElement)sender).Tag);
-
-    private async void OnForgetMoreClick(object sender, RoutedEventArgs e)
-    {
-        var phone = (PairedPhoneViewModel)((FrameworkElement)sender).Tag;
-
-        if (await AskForgetAsync(phone.Name, Fenpo.Core.Devices.PhoneKind.Android))
-        {
-            await ViewModel.ForgetPhoneAsync(phone);
+            await App.GetService<Services.PhoneChannel>().ForgetDeviceAsync(device.Id);
         }
     }
 

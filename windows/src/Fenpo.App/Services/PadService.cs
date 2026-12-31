@@ -68,7 +68,7 @@ public sealed class PadService(PhoneChannel channel, ISettingsStore settings, Pc
         _channel.MessageReceived += (sender, message) => OnMessage(message);
         _channel.Changed += (sender, e) =>
         {
-            if (Mode != PadMode.Unspecified && (!_channel.WifiConnected || _channel.Phone?.DeviceId != _phone))
+            if (Mode != PadMode.Unspecified && _phone is { } phone && !_channel.IsOnWifi(phone))
             {
                 Close();
             }
@@ -110,14 +110,18 @@ public sealed class PadService(PhoneChannel channel, ISettingsStore settings, Pc
     {
         switch (message.Envelope.BodyCase)
         {
-            case Envelope.BodyOneofCase.PadState:
+            case Envelope.BodyOneofCase.PadState when message.Device.DeviceId == _phone:
                 Take(message.Envelope.PadState);
                 break;
             case Envelope.BodyOneofCase.PadOpen:
                 _ = Task.Run(() => OpenAsync(message));
                 break;
             case Envelope.BodyOneofCase.PadClose:
-                Close();
+                if (message.Device.DeviceId == _phone)
+                {
+                    Close();
+                }
+
                 _ = _channel.ReplyAsync(message, new Envelope { PadStatus = new PadStatus { Result = PadResult.Closed } });
                 break;
         }
@@ -127,6 +131,12 @@ public sealed class PadService(PhoneChannel channel, ISettingsStore settings, Pc
     {
         try
         {
+            // The one who asks last plays; the other phone sees that its controller closed.
+            if (_phone is { } before && before != message.Device.DeviceId && Allowed(_settings.Current))
+            {
+                await EndAsync(PadResult.Closed);
+            }
+
             var status = Allowed(_settings.Current) ? Open(message.Device.DeviceId, message.Envelope.PadOpen.Wanted) : new PadStatus { Result = PadResult.NotAllowed };
             _logger.LogInformation("{Phone} opens a controller: {Result} {Mode} {Number}", message.Device.Name, status.Result, status.Mode, status.Number);
             await _channel.ReplyAsync(message, new Envelope { PadStatus = status });
@@ -246,6 +256,7 @@ public sealed class PadService(PhoneChannel channel, ISettingsStore settings, Pc
     // how hard the game shakes it.
     private async Task FollowAsync(CancellationToken cancellationToken)
     {
+        var phone = _phone ?? string.Empty;
         using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(8));
         var last = _clock.Elapsed;
         var told = (Strong: 0f, Weak: 0f);
@@ -283,7 +294,7 @@ public sealed class PadService(PhoneChannel channel, ISettingsStore settings, Pc
                 {
                     told = rumble;
                     toldAt = now;
-                    await _channel.SendOverWifiAsync(new Envelope { PadRumble = new PadRumble { Strong = rumble.Strong, Weak = rumble.Weak } }, cancellationToken);
+                    await _channel.SendOverWifiToAsync(phone, new Envelope { PadRumble = new PadRumble { Strong = rumble.Strong, Weak = rumble.Weak } }, cancellationToken);
                 }
             }
         }
@@ -315,9 +326,9 @@ public sealed class PadService(PhoneChannel channel, ISettingsStore settings, Pc
 
     private async Task EndAsync(PadResult result)
     {
-        if (Close())
+        if (_phone is { } phone && Close())
         {
-            await _channel.SendAsync(new Envelope { PadStatus = new PadStatus { Result = result } });
+            await _channel.SendToAsync(phone, new Envelope { PadStatus = new PadStatus { Result = result } });
         }
     }
 
@@ -334,6 +345,7 @@ public sealed class PadService(PhoneChannel channel, ISettingsStore settings, Pc
 
             _open.Cancel();
             _open = null;
+            _phone = null;
 
             if (_keys is not null)
             {

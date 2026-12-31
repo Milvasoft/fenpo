@@ -85,7 +85,7 @@ public sealed partial class PhoneFoldersViewModel : ObservableObject, IDisposabl
     /// <param name="folders">The phone's folders.</param>
     /// <param name="channel">The Fenpo channel, for connection changes.</param>
     /// <param name="transfers">Transfers, to show what was sent into the open folder.</param>
-    /// <param name="status">Which phone is in use.</param>
+    /// <param name="status">Which phone is shown.</param>
     /// <param name="localization">Strings.</param>
     public PhoneFoldersViewModel(PhoneFolderService folders, PhoneChannel channel, FileTransferService transfers, IPhoneStatusSource status, LocalizationService localization)
     {
@@ -115,7 +115,7 @@ public sealed partial class PhoneFoldersViewModel : ObservableObject, IDisposabl
     /// <summary>Gets the way to the open folder, the picked folders first.</summary>
     public ObservableCollection<PhoneFolderStep> Way { get; } = [];
 
-    /// <summary>Gets or sets a value indicating whether the phone in use is an Android phone.</summary>
+    /// <summary>Gets or sets a value indicating whether the phone that is shown is an Android phone.</summary>
     [ObservableProperty]
     public partial bool IsAndroid { get; set; }
 
@@ -354,7 +354,7 @@ public sealed partial class PhoneFoldersViewModel : ObservableObject, IDisposabl
     }
 
     // What is listed belongs to one phone; its paths could mean something else on another one.
-    private bool IsOtherPhone() => _device is not null && _channel.Phone is { } phone && phone.DeviceId != _device;
+    private bool IsOtherPhone() => _device is not null && _channel.ShownId is { } phone && phone != _device;
 
     private async Task<bool> ChangeAsync(FileChangeKind kind, string path, string name)
     {

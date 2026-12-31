@@ -1253,9 +1253,6 @@
   <data name="Pair_OpenSettings.Content" xml:space="preserve">
     <value>Открыть параметры Bluetooth</value>
   </data>
-  <data name="Phone_SwitchTo" xml:space="preserve">
-    <value>Переключиться на {0}</value>
-  </data>
   <data name="Photos_Denied" xml:space="preserve">
     <value>Fenpo не может получить фото с телефона. Разрешите Fenpo доступ к фото в настройках телефона.</value>
   </data>
@@ -1394,9 +1391,6 @@
   <data name="Settings_IncomingFiles.Text" xml:space="preserve">
     <value>Входящие файлы</value>
   </data>
-  <data name="Settings_InUse" xml:space="preserve">
-    <value>Используется · {0}</value>
-  </data>
   <data name="Settings_Language.Text" xml:space="preserve">
     <value>Язык</value>
   </data>
@@ -1415,10 +1409,10 @@
   <data name="Settings_MediaToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Управление медиа</value>
   </data>
-  <data name="Settings_NoDevice" xml:space="preserve">
+  <data name="Settings_NoDevice.Text" xml:space="preserve">
     <value>Нет сопряжённых телефонов</value>
   </data>
-  <data name="Settings_NoDeviceHint" xml:space="preserve">
+  <data name="Settings_NoDeviceHint.Text" xml:space="preserve">
     <value>Выполните сопряжение один раз, и Fenpo будет подключаться сам</value>
   </data>
   <data name="Settings_Notifications.Text" xml:space="preserve">
@@ -1468,9 +1462,6 @@
   </data>
   <data name="Settings_ThemeHint.Text" xml:space="preserve">
     <value>«Системная» повторяет светлую или тёмную тему Windows</value>
-  </data>
-  <data name="Settings_UsePhone.Content" xml:space="preserve">
-    <value>Использовать этот телефон</value>
   </data>
   <data name="SettingsTitle.Text" xml:space="preserve">
     <value>Настройки</value>
@@ -1927,12 +1918,6 @@
   </data>
   <data name="Settings_TourStart.Content" xml:space="preserve">
     <value>Начать</value>
-  </data>
-  <data name="Settings_PhonePresent" xml:space="preserve">
-    <value>Рядом · подключён</value>
-  </data>
-  <data name="Settings_PhoneAway" xml:space="preserve">
-    <value>Не подключено</value>
   </data>
   <data name="Settings_OpenPage.Text" xml:space="preserve">
     <value>Продолжить открытую страницу на телефоне</value>
@@ -3780,5 +3765,17 @@
   </data>
   <data name="ScreenAsk_Deny" xml:space="preserve">
     <value>Не сейчас</value>
+  </data>
+  <data name="Devices_Summary" xml:space="preserve">
+    <value>Устройства: подключено {0}/{1}</value>
+  </data>
+  <data name="Settings_Carried.Text" xml:space="preserve">
+    <value>Телефон, который вы носите с собой</value>
+  </data>
+  <data name="Settings_CarriedHint.Text" xml:space="preserve">
+    <value>Компьютер блокируется, только когда удаляется этот телефон; предупреждение о забытом телефоне тоже следит за ним</value>
+  </data>
+  <data name="Settings_CarriedChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Телефон, который вы носите с собой</value>
   </data>
 </root>

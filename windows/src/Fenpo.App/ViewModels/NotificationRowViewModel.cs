@@ -15,8 +15,9 @@ public sealed class NotificationRowViewModel
     /// </summary>
     /// <param name="stored">Stored notification.</param>
     /// <param name="iconPath">Cached app icon, if any.</param>
-    /// <param name="time">Relative time text.</param>
-    public NotificationRowViewModel(StoredNotification stored, string? iconPath, string time)
+    /// <param name="several">Whether several phones are paired, so that the row says whose it is.</param>
+    /// <param name="localization">Strings.</param>
+    public NotificationRowViewModel(StoredNotification stored, string? iconPath, bool several, LocalizationService localization)
     {
         var notification = stored.Notification;
         Id = stored.Id;
@@ -24,7 +25,8 @@ public sealed class NotificationRowViewModel
         AppName = notification.AppName;
         Title = string.IsNullOrEmpty(notification.Title) ? notification.AppName : notification.Title;
         Message = string.IsNullOrEmpty(notification.Subtitle) ? notification.Message : $"{notification.Subtitle} · {notification.Message}";
-        Time = time;
+        Time = RelativeTime(notification.Date ?? notification.ReceivedAt, localization);
+        Phone = several ? notification.PhoneName : string.Empty;
         Category = notification.Category;
         CanDismiss = notification.NegativeActionLabel is not null && stored.Key is not null;
         PositiveLabel = stored.Key is null ? null : notification.PositiveActionLabel;
@@ -54,6 +56,12 @@ public sealed class NotificationRowViewModel
 
     /// <summary>Gets the relative time ("2 dk").</summary>
     public string Time { get; }
+
+    /// <summary>Gets the name of the phone it came from; empty while only one is paired.</summary>
+    public string Phone { get; }
+
+    /// <summary>Gets a value indicating whether the row says whose it is.</summary>
+    public bool HasPhone => Phone.Length > 0;
 
     /// <summary>Gets the category.</summary>
     public NotificationCategory Category { get; }

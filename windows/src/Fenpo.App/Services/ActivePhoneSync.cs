@@ -1,20 +1,17 @@
 using Fenpo.Core.Devices;
 using Fenpo.Core.Media;
-using Fenpo.Core.Notifications;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace Fenpo.App.Services;
 
 /// <summary>
-/// Shows only the phone in use: its notifications in the store (the other phone's are kept but hidden) and its
-/// player in the media source. Messages and contacts follow it in the Bluetooth service, sends in
-/// <see cref="PhoneChannel"/>.
+/// Shows the player of the phone the pages show. Messages and contacts follow it in the Bluetooth service, what the PC
+/// sends by itself in <see cref="PhoneChannel"/>.
 /// </summary>
-public sealed class ActivePhoneSync(IPhoneStatusSource status, NotificationStore notifications, CombinedMediaSource media, ILogger<ActivePhoneSync> logger) : IHostedService
+public sealed class ActivePhoneSync(IPhoneStatusSource status, CombinedMediaSource media, ILogger<ActivePhoneSync> logger) : IHostedService
 {
     private readonly IPhoneStatusSource _status = status;
-    private readonly NotificationStore _notifications = notifications;
     private readonly CombinedMediaSource _media = media;
     private readonly ILogger<ActivePhoneSync> _logger = logger;
 
@@ -31,8 +28,7 @@ public sealed class ActivePhoneSync(IPhoneStatusSource status, NotificationStore
 
     private void Apply(PhoneKind kind)
     {
-        _notifications.ActiveSource = kind == PhoneKind.Iphone ? "i:" : "a:";
         _media.Use(kind == PhoneKind.Iphone ? 0 : 1);
-        _logger.LogInformation("Showing the {Phone}'s notifications and media", kind);
+        _logger.LogInformation("Showing the {Phone}'s player", kind);
     }
 }

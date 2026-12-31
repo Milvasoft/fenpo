@@ -22,7 +22,7 @@ public sealed class NotificationRouter(
     AppIconService icons,
     ISettingsStore settings,
     LocalizationService localization,
-    IPhoneStatusSource status,
+    PhoneChannel channel,
     ClipboardSync clipboard,
     NotificationHistory history,
     ILogger<NotificationRouter> logger) : IHostedService
@@ -35,7 +35,7 @@ public sealed class NotificationRouter(
     private readonly AppIconService _icons = icons;
     private readonly ISettingsStore _settings = settings;
     private readonly LocalizationService _localization = localization;
-    private readonly IPhoneStatusSource _status = status;
+    private readonly PhoneChannel _channel = channel;
     private readonly ClipboardSync _clipboard = clipboard;
     private readonly NotificationHistory _history = history;
     private readonly ILogger<NotificationRouter> _logger = logger;
@@ -123,13 +123,15 @@ public sealed class NotificationRouter(
     {
         if (NotificationRules.IsWanted(_settings.Current, notification.Category))
         {
-            keep(notification);
+            keep(notification with { PhoneName = PhoneOf(notification)?.Status.Name ?? string.Empty });
         }
         else
         {
             _store.Remove(notification.Key);
         }
     }
+
+    private KnownPhone? PhoneOf(PhoneNotification notification) => _channel.Phones.FirstOrDefault(p => notification.PhoneId is { } id ? p.Id == id : p.Linked);
 
     // Off takes what is in Windows' notification list along; the calls, which come the same way, go on.
     private void OnSettingsChanged(object? sender, AppSettings current)
@@ -211,8 +213,8 @@ public sealed class NotificationRouter(
             return;
         }
 
-        // A Focus on the phone keeps the PC quiet too; the notification is still listed.
-        if (_settings.Current.FocusSync && _status.Current.FocusActive)
+        // A Focus on that phone keeps the PC quiet too; the notification is still listed.
+        if (_settings.Current.FocusSync && PhoneOf(notification)?.Status.FocusActive == true)
         {
             return;
         }
@@ -235,7 +237,7 @@ public sealed class NotificationRouter(
             var builder = new AppNotificationBuilder()
                 .AddText(string.IsNullOrEmpty(notification.Title) ? notification.AppName : notification.Title)
                 .AddText(string.IsNullOrEmpty(notification.Subtitle) ? notification.Message : $"{notification.Subtitle}\n{notification.Message}")
-                .SetAttributionText(notification.AppName)
+                .SetAttributionText(_channel.Phones.Count > 1 && notification.PhoneName.Length > 0 ? $"{notification.AppName} · {notification.PhoneName}" : notification.AppName)
                 .SetTag(stored.Id)
                 .SetGroup(_group);
 

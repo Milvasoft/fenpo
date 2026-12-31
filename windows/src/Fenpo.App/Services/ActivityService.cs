@@ -36,7 +36,7 @@ public sealed class ActivityService(
     private readonly PhoneChannel _channel = channel;
     private readonly Lock _lock = new();
     private readonly HashSet<string> _written = [];
-    private string? _phone;
+    private readonly Dictionary<string, string> _here = [];
     private bool _mirroring;
     private bool _looking;
     private bool _pointing;
@@ -50,7 +50,7 @@ public sealed class ActivityService(
         {
             if (message.Envelope.BodyCase == Envelope.BodyOneofCase.LockPc)
             {
-                Add(ActivityKind.PcLocked);
+                Add(ActivityKind.PcLocked, phone: message.Device.Name);
             }
         };
         transfers.Changed += (sender, e) => OnTransfers();
@@ -58,7 +58,7 @@ public sealed class ActivityService(
         share.Received += (sender, file) => Add(ActivityKind.SharedByLink, Path.GetFileName(file), 1, string.Empty);
         commands.Ran += (sender, name) => Add(ActivityKind.CommandRun, name);
         mirror.Changed += (sender, e) => Once(ref _mirroring, mirror.State == ScreenState.Streaming, ActivityKind.PhoneScreenShown);
-        screen.Changed += (sender, e) => Once(ref _looking, screen.Viewer is not null, ActivityKind.PcScreenShown);
+        screen.Changed += (sender, e) => Once(ref _looking, screen.Viewer is not null, ActivityKind.PcScreenShown, screen.Viewer);
         pointer.Changed += (sender, e) => Once(ref _pointing, pointer.Active, ActivityKind.MouseOnPhone);
         sound.Changed += (sender, e) =>
         {
@@ -83,14 +83,14 @@ public sealed class ActivityService(
         }
     }
 
-    private void Once(ref bool was, bool now, ActivityKind kind)
+    private void Once(ref bool was, bool now, ActivityKind kind, string? phone = null)
     {
         var began = now && !was;
         was = now;
 
         if (began)
         {
-            Add(kind);
+            Add(kind, phone: phone);
         }
     }
 
@@ -98,24 +98,17 @@ public sealed class ActivityService(
     {
         lock (_lock)
         {
-            var now = _channel.IsConnected ? _channel.Phone?.Name : null;
-
-            if (now == _phone)
+            foreach (var (id, name) in _here.Where(h => !_channel.IsPresent(h.Key)).ToList())
             {
-                return;
+                _here.Remove(id);
+                Add(ActivityKind.Disconnected, phone: name);
             }
 
-            if (_phone is { } gone)
+            foreach (var phone in _channel.Phones.Where(p => _channel.IsPresent(p.Id) && !_here.ContainsKey(p.Id)))
             {
-                Add(ActivityKind.Disconnected, phone: gone);
+                _here[phone.Id] = phone.Status.Name;
+                Add(ActivityKind.Connected, phone: phone.Status.Name);
             }
-
-            if (now is not null)
-            {
-                Add(ActivityKind.Connected, phone: now);
-            }
-
-            _phone = now;
         }
     }
 
@@ -132,7 +125,7 @@ public sealed class ActivityService(
             }
 
             var kind = transfer.State != FileTransferState.Completed ? ActivityKind.TransferFailed : transfer.Incoming ? ActivityKind.FilesReceived : ActivityKind.FilesSent;
-            Add(kind, transfer.Files.Count > 0 ? transfer.Files[0].Name : string.Empty, transfer.Files.Count);
+            Add(kind, transfer.Files.Count > 0 ? transfer.Files[0].Name : string.Empty, transfer.Files.Count, _channel.NameOf(transfer.DeviceId) is { Length: > 0 } name ? name : null);
         }
     }
 }

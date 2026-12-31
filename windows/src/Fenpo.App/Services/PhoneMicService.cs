@@ -74,7 +74,7 @@ public sealed class PhoneMicService(PhoneChannel channel, ILogger<PhoneMicServic
         };
         _channel.Changed += (sender, e) =>
         {
-            if (Active && (!_channel.IsConnected || (_phone is not null && _channel.Phone?.DeviceId != _phone)))
+            if (Active && _phone is { } phone && !_channel.IsPresent(phone))
             {
                 End(failed: false);
             }
@@ -94,9 +94,15 @@ public sealed class PhoneMicService(PhoneChannel channel, ILogger<PhoneMicServic
     /// <returns>False when it could not be asked.</returns>
     public async Task<bool> ListenAsync()
     {
-        if (!Available)
+        if (!Available || _channel.Phone?.DeviceId is not { } phone)
         {
             return false;
+        }
+
+        // One phone at a time is the microphone.
+        if (_phone != phone)
+        {
+            await StopListeningAsync();
         }
 
         await LookForCableAsync();
@@ -105,13 +111,14 @@ public sealed class PhoneMicService(PhoneChannel channel, ILogger<PhoneMicServic
         lock (_lock)
         {
             asked = ++_asked;
+            _phone = phone;
             Active = true;
             Failed = false;
         }
 
         Changed?.Invoke(this, EventArgs.Empty);
 
-        if (!await _channel.SendOverWifiAsync(new Envelope { PhoneMicRequest = new PhoneMicRequest { On = true } }))
+        if (!await _channel.SendOverWifiToAsync(phone, new Envelope { PhoneMicRequest = new PhoneMicRequest { On = true } }))
         {
             End(failed: true);
             return false;
@@ -136,10 +143,10 @@ public sealed class PhoneMicService(PhoneChannel channel, ILogger<PhoneMicServic
     /// <returns>A task.</returns>
     public async Task StopListeningAsync()
     {
-        if (Active)
+        if (Active && _phone is { } phone)
         {
             End(failed: false);
-            await _channel.SendAsync(new Envelope { PhoneMicRequest = new PhoneMicRequest() });
+            await _channel.SendToAsync(phone, new Envelope { PhoneMicRequest = new PhoneMicRequest() });
         }
     }
 
@@ -179,8 +186,8 @@ public sealed class PhoneMicService(PhoneChannel channel, ILogger<PhoneMicServic
     /// <returns>False when nobody waits for it.</returns>
     public bool Accept(PairedAppDevice device, MediaFeed feed)
     {
-        // The phone may begin by itself, but only the one in use. What cannot be played is not taken.
-        if (_channel.Phone?.DeviceId != device.DeviceId || feed.Open.AudioSampleRate is not (0 or MicBuffer.Rate) || feed.Open.AudioChannels > 1)
+        // A phone may begin by itself, but not while another one is the microphone. What cannot be played is not taken.
+        if ((_phone is { } phone && phone != device.DeviceId) || feed.Open.AudioSampleRate is not (0 or MicBuffer.Rate) || feed.Open.AudioChannels > 1)
         {
             _logger.LogInformation("A microphone that cannot be taken was closed: {Rate} Hz, {Channels} channels", feed.Open.AudioSampleRate, feed.Open.AudioChannels);
             return false;
@@ -243,7 +250,11 @@ public sealed class PhoneMicService(PhoneChannel channel, ILogger<PhoneMicServic
         }
 
         before?.Dispose();
-        await _channel.SendOverWifiAsync(new Envelope { PhoneMicPlace = Place() });
+
+        if (_phone is { } phone)
+        {
+            await _channel.SendOverWifiToAsync(phone, new Envelope { PhoneMicPlace = Place() });
+        }
     }
 
     private PhoneMicPlace Place() => new() { AsMicrophone = Cable is not null, Name = Cable?.Microphone.Name ?? string.Empty };
@@ -251,12 +262,25 @@ public sealed class PhoneMicService(PhoneChannel channel, ILogger<PhoneMicServic
     private void OnStatus(ChannelMessage message)
     {
         var status = message.Envelope.PhoneMicStatus;
+
+        if (_phone is { } phone && phone != message.Device.DeviceId)
+        {
+            // Another phone is the microphone already.
+            if (status.State == ScreenState.Streaming)
+            {
+                _ = _channel.ReplyAsync(message, new Envelope { PhoneMicRequest = new PhoneMicRequest() });
+            }
+
+            return;
+        }
+
         _logger.LogInformation("The phone's microphone: {State} muted {Muted} {Reason}", status.State, status.Muted, status.Reason);
 
         switch (status.State)
         {
             case ScreenState.Streaming:
                 Active = true;
+                _phone = message.Device.DeviceId;
                 Muted = status.Muted;
                 _ = _channel.ReplyAsync(message, new Envelope { PhoneMicPlace = Place() });
                 Changed?.Invoke(this, EventArgs.Empty);

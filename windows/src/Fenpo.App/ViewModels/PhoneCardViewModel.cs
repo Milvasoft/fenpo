@@ -8,12 +8,14 @@ using Microsoft.UI.Dispatching;
 namespace Fenpo.App.ViewModels;
 
 /// <summary>
-/// The phone at the top of the menu: its name, whether it is connected and its battery, on every page.
+/// The phone at the top of the menu: its name, whether it is connected and its battery, on every page. With several of
+/// them it says how many are connected and names the one that is shown.
 /// </summary>
 public sealed partial class PhoneCardViewModel : ObservableObject
 {
     private readonly LocalizationService _localization;
     private readonly ConnectionSwitch _connection;
+    private readonly DevicesViewModel _devices;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="PhoneCardViewModel"/> class. It lives as long as the window.
@@ -21,8 +23,11 @@ public sealed partial class PhoneCardViewModel : ObservableObject
     /// <param name="status">Phone status.</param>
     /// <param name="localization">Strings.</param>
     /// <param name="connection">Whether the user wants to be connected.</param>
-    public PhoneCardViewModel(IPhoneStatusSource status, LocalizationService localization, ConnectionSwitch connection)
+    /// <param name="devices">The paired phones and tablets.</param>
+    public PhoneCardViewModel(IPhoneStatusSource status, LocalizationService localization, ConnectionSwitch connection, DevicesViewModel devices)
     {
+        _devices = devices;
+        _devices.PropertyChanged += (_, _) => Apply(status.Current);
         _connection = connection;
         _localization = localization;
         var dispatcher = DispatcherQueue.GetForCurrentThread();
@@ -53,10 +58,11 @@ public sealed partial class PhoneCardViewModel : ObservableObject
 
     private void Apply(PhoneStatus status)
     {
-        Name = PhoneStatusText.Name(status, _localization);
-        State = PhoneStatusText.State(status, _localization, _connection.IsOff);
-        IsConnected = status.State == PhoneConnectionState.Connected;
-        Battery = IsConnected && status.BatteryPercent is not null ? PhoneStatusText.Battery(status, _localization) : string.Empty;
+        var name = PhoneStatusText.Name(status, _localization);
+        Name = _devices.HasMany ? _devices.Summary : name;
+        State = _devices is { HasMany: true, AnyConnected: true } ? _devices.ConnectedNames : PhoneStatusText.State(status, _localization, _connection.IsOff);
+        IsConnected = _devices.HasMany ? _devices.AnyConnected : status.State == PhoneConnectionState.Connected;
+        Battery = !_devices.HasMany && IsConnected && status.BatteryPercent is not null ? PhoneStatusText.Battery(status, _localization) : string.Empty;
         Spoken = string.Join(", ", new[] { Name, State, Battery }.Where(part => part.Length > 0));
     }
 }

@@ -42,13 +42,14 @@
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock Text="{x:Bind ViewModel.DeviceName, Mode=OneWay}" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" TextTrimming="CharacterEllipsis" />
                     <TextBlock Text="{x:Bind ViewModel.Summary, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" />
-                    <HyperlinkButton Content="{x:Bind ViewModel.OtherPhoneText, Mode=OneWay}" Command="{x:Bind ViewModel.UseOtherPhoneCommand}" Visibility="{x:Bind ViewModel.HasOtherPhone, Mode=OneWay}" Padding="0" FontSize="12" />
                     <HyperlinkButton Content="{x:Bind ViewModel.SwitchText, Mode=OneWay}" Command="{x:Bind ViewModel.SwitchCommand}" Visibility="{x:Bind ViewModel.CanSwitch, Mode=OneWay}" Padding="0" FontSize="12" />
                 </StackPanel>
                 <Button Grid.Column="2" x:Uid="Tray_Settings" Padding="8" VerticalAlignment="Center" Click="OnSettingsClick">
                     <FontIcon Glyph="&#xE713;" FontSize="16" />
                 </Button>
             </Grid>
+
+            <controls:DeviceStrip Vertical="True" Margin="0,14,0,0" Visibility="{x:Bind ViewModel.Devices.HasMany, Mode=OneWay}" />
 
             <Grid ColumnSpacing="8" RowSpacing="8" Margin="0,16">
                 <Grid.ColumnDefinitions>

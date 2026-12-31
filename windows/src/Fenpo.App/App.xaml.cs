@@ -229,6 +229,7 @@ public partial class App : Application
                 .AddHostedService(sp => sp.GetRequiredService<CallService>())
                 .AddSingleton<ProximityLockService>()
                 .AddHostedService(sp => sp.GetRequiredService<ProximityLockService>())
+                .AddSingleton<DevicesViewModel>()
                 .AddSingleton<PhoneCardViewModel>()
                 .AddSingleton<MainWindow>()
                 .AddSingleton<TrayViewModel>()

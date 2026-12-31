@@ -9,10 +9,10 @@ using Microsoft.Extensions.Logging;
 namespace Fenpo.Bluetooth.Status;
 
 /// <summary>
-/// The status of each paired phone and which one is in use. The iPhone's combines the link state, Battery, Device
-/// Information, Current Time and ANCS availability; the Android phone's comes from the Fenpo channel. Everything that
-/// shows "the phone" follows <see cref="Current"/>, the phone in use: the one chosen in the settings, or the other one
-/// when only that one is paired, the iPhone first.
+/// The status of the phone paired in Windows' Bluetooth settings and of the one the pages show. The iPhone's combines the
+/// link state, Battery, Device Information, Current Time and ANCS availability; the others' come from the Fenpo channel.
+/// All paired phones work at the same time: <see cref="Current"/> is only the one whose details are on the screen, the
+/// iPhone first.
 /// </summary>
 public sealed class PhoneStatusTracker(IphoneLink link, AncsClient ancs, ISettingsStore settings, ILogger<PhoneStatusTracker> logger) : IPhoneStatusSource
 {
@@ -26,6 +26,9 @@ public sealed class PhoneStatusTracker(IphoneLink link, AncsClient ancs, ISettin
     private readonly Lock _lock = new();
     private PhoneStatus _iphone = PhoneStatus.Unknown;
     private PhoneStatus _android = PhoneStatus.Unknown;
+
+    // Another iPhone or an iPad, known through Fenpo only, that is shown instead of the one on the Bluetooth link.
+    private PhoneStatus? _otherIphone;
     private PhoneKind _active = settings.Current.ActivePhone ?? PhoneKind.Iphone;
     private GattSubscription? _batterySubscription;
     private int _drops;
@@ -36,6 +39,11 @@ public sealed class PhoneStatusTracker(IphoneLink link, AncsClient ancs, ISettin
     /// <inheritdoc/>
     public event EventHandler<PhoneKind>? ActiveChanged;
 
+    /// <summary>
+    /// Raised when the status of either changed, shown or not.
+    /// </summary>
+    public event EventHandler? AnyChanged;
+
     /// <inheritdoc/>
     public PhoneStatus Current
     {
@@ -43,7 +51,7 @@ public sealed class PhoneStatusTracker(IphoneLink link, AncsClient ancs, ISettin
         {
             lock (_lock)
             {
-                return _active == PhoneKind.Iphone ? _iphone : _android;
+                return _active == PhoneKind.Iphone ? _otherIphone ?? _iphone : _android;
             }
         }
     }
@@ -77,6 +85,33 @@ public sealed class PhoneStatusTracker(IphoneLink link, AncsClient ancs, ISettin
     }
 
     /// <summary>
+    /// Shows another iPhone or an iPad in place of the one on the Bluetooth link, or that one again.
+    /// </summary>
+    /// <param name="status">Its status, each time it changes; null for the one on the Bluetooth link.</param>
+    public void ShowOtherIphone(PhoneStatus? status)
+    {
+        PhoneStatus current;
+        bool shown;
+
+        lock (_lock)
+        {
+            if (status == _otherIphone)
+            {
+                return;
+            }
+
+            _otherIphone = status;
+            current = status ?? _iphone;
+            shown = _active == PhoneKind.Iphone;
+        }
+
+        if (!Choose() && shown)
+        {
+            Changed?.Invoke(this, current);
+        }
+    }
+
+    /// <summary>
     /// Starts following the link and the clients.
     /// </summary>
     public void Attach()
@@ -105,7 +140,7 @@ public sealed class PhoneStatusTracker(IphoneLink link, AncsClient ancs, ISettin
         _ancs.AvailabilityChanged += (_, available) => Update(s => s with { NotificationsAvailable = available, NotificationsRefused = !available && s.NotificationsRefused });
         _ancs.RefusedChanged += (_, refused) => Update(s => s with { NotificationsRefused = refused });
 
-        // A forgotten iPhone or a new choice can change the phone in use.
+        // A forgotten iPhone or a new choice can change the phone that is shown.
         _settings.Changed += (_, _) => Choose();
     }
 
@@ -144,14 +179,16 @@ public sealed class PhoneStatusTracker(IphoneLink link, AncsClient ancs, ISettin
                 _android = updated;
             }
 
-            shown = kind == _active;
+            shown = kind == _active && (kind == PhoneKind.Android || _otherIphone is null);
         }
 
-        // A phone that appears or goes away can change which one is in use.
+        // A phone that appears or goes away can change which one is shown.
         if (!Choose() && shown)
         {
             Changed?.Invoke(this, updated);
         }
+
+        AnyChanged?.Invoke(this, EventArgs.Empty);
     }
 
     // A phone that stopped coming back is simply away.
@@ -166,10 +203,10 @@ public sealed class PhoneStatusTracker(IphoneLink link, AncsClient ancs, ISettin
         }
     }
 
-    // The iPhone found before counts as paired while its link is still being looked up after a start, so the phone in
-    // use does not flip to the Android phone and back.
+    // The iPhone found before counts as paired while its link is still being looked up after a start, so the phone
+    // shown does not flip to the Android phone and back.
     private bool IsPaired(PhoneKind kind) => kind == PhoneKind.Iphone
-        ? _iphone.State != PhoneConnectionState.NotPaired || _settings.Current.PhoneDeviceId is not null
+        ? _otherIphone is not null || _iphone.State != PhoneConnectionState.NotPaired || _settings.Current.PhoneDeviceId is not null
         : _android.State != PhoneConnectionState.NotPaired;
 
     // The chosen phone while it is paired; otherwise whichever is.
@@ -192,10 +229,10 @@ public sealed class PhoneStatusTracker(IphoneLink link, AncsClient ancs, ISettin
             }
 
             _active = active;
-            current = active == PhoneKind.Iphone ? _iphone : _android;
+            current = active == PhoneKind.Iphone ? _otherIphone ?? _iphone : _android;
         }
 
-        _logger.LogInformation("Phone in use: {Phone}", active);
+        _logger.LogInformation("Showing the {Phone}", active);
         ActiveChanged?.Invoke(this, active);
         Changed?.Invoke(this, current);
         return true;

@@ -185,14 +185,19 @@ public sealed record AppSettings
     public string? PhoneDeviceId { get; init; }
 
     /// <summary>
-    /// Gets the phone in use when both an iPhone and an Android phone are paired; null picks the iPhone first.
+    /// Gets which phone the pages show when both an iPhone and an Android phone are paired; null picks the iPhone first.
     /// </summary>
     public PhoneKind? ActivePhone { get; init; }
 
     /// <summary>
-    /// Gets the id of the Android phone in use when several are paired; null means the one paired last.
+    /// Gets the id of the Android phone the pages show when several are paired; null means the one paired last.
     /// </summary>
     public string? AndroidInUse { get; init; }
+
+    /// <summary>
+    /// Gets the id of the phone the user carries, for the lock and the alert when it leaves; null picks the first.
+    /// </summary>
+    public string? CarriedPhone { get; init; }
 
     /// <summary>
     /// Gets the Bluetooth LE ids of phones that said Hello as Android on the Fenpo channel or proved twice to have no

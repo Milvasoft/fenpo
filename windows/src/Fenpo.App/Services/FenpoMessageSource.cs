@@ -10,7 +10,7 @@ using PhoneMessage = Fenpo.Core.Messages.PhoneMessage;
 namespace Fenpo.App.Services;
 
 /// <summary>
-/// SMS over the Fenpo channel (CAPABILITY_MESSAGES, messages.proto) for an Android phone in use whose Bluetooth has no
+/// SMS over the Fenpo channel (CAPABILITY_MESSAGES, messages.proto) for the Android phone that is shown, whose Bluetooth has no
 /// message access: conversations and their messages are asked for, new and changed messages arrive by themselves,
 /// and texts are sent through the phone. Android does not let Fenpo mark messages read.
 /// </summary>
@@ -28,6 +28,7 @@ public sealed class FenpoMessageSource(PhoneChannel channel, IPhoneStatusSource 
     private readonly ConcurrentDictionary<string, TaskCompletionSource<SmsSendResult>> _sendRequests = new();
     private readonly SemaphoreSlim _listing = new(1, 1);
     private TaskCompletionSource<SmsConversations>? _conversationRequest;
+    private string? _phone;
     private MessagesAvailability _availability = MessagesAvailability.Unavailable;
 
     /// <inheritdoc/>
@@ -159,12 +160,23 @@ public sealed class FenpoMessageSource(PhoneChannel channel, IPhoneStatusSource 
         _logger.LogInformation("SMS over Fenpo: {Conversations} conversations, {Messages} messages", conversations.Conversations.Count, _messages.Count);
     }
 
-    // Only for the Android phone in use, only when it offers SMS (its "sync messages" setting and permission), and only
+    // Only for the Android phone that is shown, only when it offers SMS (its "sync messages" setting and permission), and only
     // while messages are on in Fenpo.
     private void UpdateAvailability()
     {
         var ready = _status.Active == PhoneKind.Android && _channel.IsConnected && _channel.Supports(Capability.Messages) && _settings.Current.IsOn(AppPart.Messages);
         var availability = ready ? MessagesAvailability.Ready : MessagesAvailability.Unavailable;
+        var phone = _channel.Phone?.DeviceId;
+
+        // Another phone has other messages: the page starts over.
+        if (phone != _phone && _availability == MessagesAvailability.Ready)
+        {
+            _availability = MessagesAvailability.Unavailable;
+            _messages.Clear();
+            AvailabilityChanged?.Invoke(this, _availability);
+        }
+
+        _phone = phone;
 
         if (availability != _availability)
         {
@@ -181,6 +193,12 @@ public sealed class FenpoMessageSource(PhoneChannel channel, IPhoneStatusSource 
 
     private void OnMessage(ChannelMessage message)
     {
+        // Ids and conversations are each phone's own.
+        if (message.Device.DeviceId != _phone)
+        {
+            return;
+        }
+
         switch (message.Envelope.BodyCase)
         {
             case Envelope.BodyOneofCase.SmsConversations:

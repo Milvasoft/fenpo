@@ -229,7 +229,20 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void OnPhoneCardClick(object sender, RoutedEventArgs e) => Navigate("Home");
+    // With several devices the card lets the user pick whose details the pages show, wherever they are.
+    private void OnPhoneCardClick(object sender, RoutedEventArgs e)
+    {
+        if (!App.GetService<DevicesViewModel>().HasMany)
+        {
+            Navigate("Home");
+            return;
+        }
+
+        var devices = new Controls.DeviceStrip { Vertical = true, Width = 264 };
+        var flyout = new Flyout { Content = devices, Placement = Microsoft.UI.Xaml.Controls.Primitives.FlyoutPlacementMode.BottomEdgeAlignedLeft };
+        devices.Picked += (_, _) => flyout.Hide();
+        flyout.ShowAt(PhoneCard);
+    }
 
     private void OnSearchInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) => args.Handled = SearchBox.Focus(FocusState.Keyboard);
 

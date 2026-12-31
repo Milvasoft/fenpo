@@ -75,7 +75,7 @@ public sealed class FolderSyncService(PhoneChannel channel, PhoneFolderService f
     private readonly SemaphoreSlim _one = new(1);
     private readonly CancellationTokenSource _stop = new();
     private Timer? _timer;
-    private bool _wasThere;
+    private int _wereThere;
 
     /// <summary>
     /// Raised on a background thread when a synced folder or its state changed.
@@ -143,6 +143,7 @@ public sealed class FolderSyncService(PhoneChannel channel, PhoneFolderService f
             Watch(pair);
             _logger.LogInformation("A folder is synced from now on; {Count} in all", Pairs.Count);
             Changed?.Invoke(this, EventArgs.Empty);
+            OnChannelChanged();
             _ = SyncAsync(pair);
         }
 
@@ -197,18 +198,25 @@ public sealed class FolderSyncService(PhoneChannel channel, PhoneFolderService f
 
     private static string FileOf(string id) => $"sync-{id}";
 
-    private bool Reaches(SyncedPair pair) => _settings.Current.IsOn(AppPart.Files) && _channel.WifiConnected && _channel.Phone?.DeviceId == pair.PhoneId && _folders.Available;
+    private bool Reaches(SyncedPair pair) => _settings.Current.IsOn(AppPart.Files) && _folders.Reaches(pair.PhoneId);
 
     private void OnChannelChanged()
     {
-        var there = _channel.WifiConnected && _folders.Available;
+        // One more phone that came starts the wait anew.
+        var count = Pairs.Select(p => p.PhoneId).Distinct().Count(_folders.Reaches);
 
-        if (there == _wasThere)
+        if (Interlocked.Exchange(ref _wereThere, count) is var before && before == count)
         {
             return;
         }
 
-        _wasThere = there;
+        var there = count > 0;
+
+        // The others go on as they were when one of several left.
+        if (there && count < before)
+        {
+            return;
+        }
 
         try
         {
@@ -379,17 +387,17 @@ public sealed class FolderSyncService(PhoneChannel channel, PhoneFolderService f
         }
     }
 
-    // One phone's folders; once another phone is in use nothing is asked any more.
+    // One phone's folders, shown or not; once it left nothing is asked any more.
     private sealed class Phone(FolderSyncService service, string id) : ISyncPhone
     {
-        private bool IsThere => service._channel.Phone?.DeviceId == id;
+        private bool IsThere => service._folders.Reaches(id);
 
-        public async Task<FolderListing?> ListAsync(string path, CancellationToken cancellationToken) => IsThere ? (await service._folders.ListAsync(path, cancellationToken)).Listing : null;
+        public async Task<FolderListing?> ListAsync(string path, CancellationToken cancellationToken) => IsThere ? (await service._folders.ListAsync(path, cancellationToken, id)).Listing : null;
 
-        public async Task<IReadOnlyList<string>> FetchAsync(IReadOnlyList<string> paths, string folder, CancellationToken cancellationToken) => IsThere ? await service._folders.FetchAsync(paths, folder, listed: false, cancellationToken) : [];
+        public async Task<IReadOnlyList<string>> FetchAsync(IReadOnlyList<string> paths, string folder, CancellationToken cancellationToken) => IsThere ? await service._folders.FetchAsync(paths, folder, listed: false, cancellationToken, id) : [];
 
-        public async Task<bool> SendAsync(IReadOnlyList<string> files, string folder, CancellationToken cancellationToken) => IsThere && await service._transfers.SendQuietlyAsync(files, folder, cancellationToken);
+        public async Task<bool> SendAsync(IReadOnlyList<string> files, string folder, CancellationToken cancellationToken) => IsThere && await service._transfers.SendQuietlyAsync(id, files, folder, cancellationToken);
 
-        public async Task<FolderEntry?> ChangeAsync(FileChangeKind kind, string path, string name) => IsThere && await service._folders.ChangeItemAsync(kind, path, name) is { Ok: true } result ? result.Entry ?? new FolderEntry() : null;
+        public async Task<FolderEntry?> ChangeAsync(FileChangeKind kind, string path, string name) => IsThere && await service._folders.ChangeItemAsync(kind, path, name, id) is { Ok: true } result ? result.Entry ?? new FolderEntry() : null;
     }
 }

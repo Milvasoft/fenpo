@@ -38,6 +38,7 @@ public sealed class PhotoLibraryService(PhoneChannel channel, FileTransferServic
     private readonly FileTransferService _transfers = transfers;
     private readonly ILogger<PhotoLibraryService> _logger = logger;
     private readonly ConcurrentDictionary<string, byte[]> _thumbnails = new();
+    private string? _phone;
 
     /// <summary>
     /// Raised from any thread when a thumbnail arrived, with the item id.
@@ -45,7 +46,7 @@ public sealed class PhotoLibraryService(PhoneChannel channel, FileTransferServic
     public event EventHandler<string>? ThumbnailArrived;
 
     /// <summary>
-    /// Gets a value indicating whether the phone in use shares its photo library now (it offers it; a phone in the background is asked to come to Wi‑Fi when the library is read).
+    /// Gets a value indicating whether the phone that is shown shares its photo library now (it offers it; a phone in the background is asked to come to Wi‑Fi when the library is read).
     /// </summary>
     public bool Available => _channel.IsConnected && _channel.Supports(Capability.Photos);
 
@@ -59,7 +60,7 @@ public sealed class PhotoLibraryService(PhoneChannel channel, FileTransferServic
     {
         _channel.MessageReceived += (sender, message) =>
         {
-            if (message.Envelope.BodyCase == Envelope.BodyOneofCase.PhotoThumbnail && message.Envelope.PhotoThumbnail is { Jpeg.Length: > 0 } thumbnail)
+            if (message.Envelope.BodyCase == Envelope.BodyOneofCase.PhotoThumbnail && message.Device.DeviceId == _phone && message.Envelope.PhotoThumbnail is { Jpeg.Length: > 0 } thumbnail)
             {
                 _thumbnails[thumbnail.Id] = thumbnail.Jpeg.ToByteArray();
                 ThumbnailArrived?.Invoke(this, thumbnail.Id);
@@ -67,12 +68,30 @@ public sealed class PhotoLibraryService(PhoneChannel channel, FileTransferServic
         };
 
         // Another phone, or the same one after a reconnect, may have other ids.
-        _channel.HelloReceived += (sender, hello) => _thumbnails.Clear();
+        _channel.HelloReceived += (sender, hello) =>
+        {
+            if (hello.Device.DeviceId == _phone)
+            {
+                _thumbnails.Clear();
+            }
+        };
+        _channel.Changed += (sender, e) => Follow();
+        Follow();
         return Task.CompletedTask;
     }
 
     /// <inheritdoc/>
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    private void Follow()
+    {
+        var phone = _channel.ShownId;
+
+        if (Interlocked.Exchange(ref _phone, phone) != phone)
+        {
+            _thumbnails.Clear();
+        }
+    }
 
     /// <summary>
     /// A thumbnail that already arrived, or null.

@@ -9,7 +9,8 @@ namespace Fenpo.Core.Transfers;
 /// <param name="Id">Id in the list.</param>
 /// <param name="Paths">Files on the PC.</param>
 /// <param name="At">When they were sent.</param>
-public sealed record WaitingSend(string Id, IReadOnlyList<string> Paths, DateTimeOffset At);
+/// <param name="Phone">The phone they are for; null in a list from before several phones worked at the same time.</param>
+public sealed record WaitingSend(string Id, IReadOnlyList<string> Paths, DateTimeOffset At, string? Phone = null);
 
 /// <summary>
 /// Keeps files for a phone that is away until it comes back, also over a restart. Only their paths are stored.
@@ -49,10 +50,11 @@ public sealed class WaitingFiles
     /// </summary>
     /// <param name="paths">Files on the PC.</param>
     /// <param name="at">Now.</param>
+    /// <param name="phone">The phone they are for.</param>
     /// <returns>The new entry.</returns>
-    public WaitingSend Add(IReadOnlyList<string> paths, DateTimeOffset at)
+    public WaitingSend Add(IReadOnlyList<string> paths, DateTimeOffset at, string? phone = null)
     {
-        var entry = new WaitingSend(Guid.NewGuid().ToString(), paths, at);
+        var entry = new WaitingSend(Guid.NewGuid().ToString(), paths, at, phone);
 
         lock (_lock)
         {

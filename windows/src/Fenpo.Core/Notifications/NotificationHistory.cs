@@ -12,7 +12,8 @@ namespace Fenpo.Core.Notifications;
 /// <param name="Message">Text.</param>
 /// <param name="At">When it came.</param>
 /// <param name="Category">Category.</param>
-public sealed record PastNotification(string AppId, string AppName, string Title, string Subtitle, string Message, DateTimeOffset At, NotificationCategory Category);
+/// <param name="Phone">Name of the phone it was on; empty in a list from before this was kept.</param>
+public sealed record PastNotification(string AppId, string AppName, string Title, string Subtitle, string Message, DateTimeOffset At, NotificationCategory Category, string Phone = "");
 
 /// <summary>
 /// The notifications of the last days, for the user who turned this on: on this PC only, encrypted, without one-time
@@ -76,7 +77,7 @@ public sealed class NotificationHistory(PrivateFile<List<PastNotification>> file
             }
 
             var items = Current();
-            items.Add(new PastNotification(notification.AppId, notification.AppName, notification.Title, notification.Subtitle, notification.Message, notification.Date ?? notification.ReceivedAt, notification.Category));
+            items.Add(new PastNotification(notification.AppId, notification.AppName, notification.Title, notification.Subtitle, notification.Message, notification.Date ?? notification.ReceivedAt, notification.Category, notification.PhoneName));
 
             if (items.Count > _capacity)
             {

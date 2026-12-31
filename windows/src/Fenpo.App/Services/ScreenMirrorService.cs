@@ -1,3 +1,4 @@
+using Fenpo.Core.Channel;
 using Fenpo.Protocol.V1;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -13,6 +14,9 @@ public sealed class ScreenMirrorService(PhoneChannel channel, ILogger<ScreenMirr
 {
     private readonly PhoneChannel _channel = channel;
     private readonly ILogger<ScreenMirrorService> _logger = logger;
+
+    // The phone whose screen is shown here, also while the pages show another one.
+    private PairedAppDevice? _phone;
     private string? _streamId;
 
     /// <summary>
@@ -41,15 +45,15 @@ public sealed class ScreenMirrorService(PhoneChannel channel, ILogger<ScreenMirr
     public bool ControlAvailable { get; private set; }
 
     /// <summary>
-    /// Gets a value indicating whether the phone in use can be mirrored.
+    /// Gets a value indicating whether the phone that is shown can be mirrored.
     /// </summary>
     public bool CanMirror => _channel.IsConnected && _channel.Supports(Capability.ScreenMirror);
 
     /// <summary>
-    /// Gets a value indicating whether the phone in use is an iPhone: its user starts the broadcast on the phone, and
+    /// Gets a value indicating whether it is an iPhone: its user starts the broadcast on the phone, and
     /// the PC cannot control it (screen.proto).
     /// </summary>
-    public bool FromIphone => _channel.Phone?.Platform == DevicePlatform.Ios;
+    public bool FromIphone => (State is ScreenState.Stopped or ScreenState.Failed ? _channel.Phone : _phone)?.Platform == DevicePlatform.Ios;
 
     /// <summary>
     /// Gets the stream playing now, for a window that opens after it started (an iPhone broadcast started on the phone).
@@ -73,9 +77,15 @@ public sealed class ScreenMirrorService(PhoneChannel channel, ILogger<ScreenMirr
     /// <returns>False when the phone could not be reached.</returns>
     public async Task<bool> StartMirroringAsync()
     {
-        if (!CanMirror)
+        if (!CanMirror || _channel.Phone is not { } phone)
         {
             return false;
+        }
+
+        if (phone.DeviceId != _phone?.DeviceId)
+        {
+            await StopMirroringAsync();
+            _phone = phone;
         }
 
         var start = new ScreenStart
@@ -87,7 +97,7 @@ public sealed class ScreenMirrorService(PhoneChannel channel, ILogger<ScreenMirr
             Audio = true,
         };
         SetState(ScreenState.WaitingForConsent);
-        var sent = await _channel.SendAsync(new Envelope { ScreenStart = start });
+        var sent = await SendAsync(new Envelope { ScreenStart = start });
         _logger.LogInformation("Screen mirroring asked: {Sent}", sent);
 
         if (!sent)
@@ -109,7 +119,7 @@ public sealed class ScreenMirrorService(PhoneChannel channel, ILogger<ScreenMirr
             return;
         }
 
-        await _channel.SendAsync(new Envelope { ScreenStop = new ScreenStop() });
+        await SendAsync(new Envelope { ScreenStop = new ScreenStop() });
         SetState(ScreenState.Stopped);
     }
 
@@ -118,30 +128,56 @@ public sealed class ScreenMirrorService(PhoneChannel channel, ILogger<ScreenMirr
     /// </summary>
     /// <param name="input">Input.</param>
     /// <returns>False when the phone could not be reached.</returns>
-    public Task<bool> SendInputAsync(ScreenInput input) => _channel.SendAsync(new Envelope { ScreenInput = input });
+    public Task<bool> SendInputAsync(ScreenInput input) => SendAsync(new Envelope { ScreenInput = input });
 
     /// <summary>
     /// Asks the phone for a key frame, so the picture can start or recover without waiting for the next one.
     /// </summary>
     /// <returns>A task that completes when sent.</returns>
-    public Task RequestKeyFrameAsync() => _streamId is { } id ? _channel.SendAsync(new Envelope { RequestKeyFrame = new RequestKeyFrame { StreamId = id } }) : Task.CompletedTask;
+    public Task RequestKeyFrameAsync() => _streamId is { } id ? SendAsync(new Envelope { RequestKeyFrame = new RequestKeyFrame { StreamId = id } }) : Task.CompletedTask;
 
     /// <summary>
     /// Takes the screen stream the phone opened.
     /// </summary>
+    /// <param name="device">The phone.</param>
     /// <param name="feed">Stream.</param>
-    /// <returns>A task that completes when the phone was asked for a key frame.</returns>
-    public async Task AcceptAsync(MediaFeed feed)
+    /// <returns>False when another phone's screen is shown; otherwise true once the phone was asked for a key frame.</returns>
+    public async Task<bool> AcceptAsync(PairedAppDevice device, MediaFeed feed)
     {
+        if (!Takes(device))
+        {
+            return false;
+        }
+
         _streamId = feed.Open.StreamId;
         Video = feed.Open.Video;
         Feed = feed;
         StreamOpened?.Invoke(this, feed);
         await RequestKeyFrameAsync();
+        return true;
+    }
+
+    private async Task<bool> SendAsync(Envelope envelope) => _phone is { } phone && await _channel.SendToAsync(phone.DeviceId, envelope);
+
+    // One screen at a time: while it runs, what another phone says about its own changes nothing.
+    private bool Takes(PairedAppDevice device)
+    {
+        if (_phone?.DeviceId != device.DeviceId && State is not (ScreenState.Stopped or ScreenState.Failed))
+        {
+            return false;
+        }
+
+        _phone = device;
+        return true;
     }
 
     private void OnMessage(ChannelMessage message)
     {
+        if (message.Envelope.BodyCase is not (Envelope.BodyOneofCase.ScreenStatus or Envelope.BodyOneofCase.ScreenStop) || !Takes(message.Device))
+        {
+            return;
+        }
+
         if (message.Envelope.BodyCase == Envelope.BodyOneofCase.ScreenStatus)
         {
             var status = message.Envelope.ScreenStatus;

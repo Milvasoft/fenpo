@@ -146,13 +146,9 @@ public sealed class MediaStreamRouter(ControlServer server, ScreenMirrorService 
         {
             switch (open.Kind)
             {
-                case StreamKind.Screen:
-                    await _screen.AcceptAsync(feed);
-                    break;
-                case StreamKind.Camera:
-                    await _camera.AcceptAsync(feed);
-                    break;
-                case StreamKind.PhoneSound when _sound.Accept(feed):
+                case StreamKind.Screen when await _screen.AcceptAsync(device, feed):
+                case StreamKind.Camera when await _camera.AcceptAsync(device, feed):
+                case StreamKind.PhoneSound when _sound.Accept(device, feed):
                 case StreamKind.PhoneMic when _microphone.Accept(device, feed):
                     break;
                 default:

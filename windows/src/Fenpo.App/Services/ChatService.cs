@@ -29,7 +29,7 @@ public sealed class ChatService(PhoneChannel channel, AndroidNotificationSource 
     private readonly ILogger<ChatService> _logger = logger;
 
     // Chats whose notification is on the phone now, and the reply button it has.
-    private readonly ConcurrentDictionary<string, (string Key, int? Reply)> _open = new();
+    private readonly ConcurrentDictionary<string, (string Phone, string Key, int? Reply)> _open = new();
     private bool _on;
 
     /// <summary>
@@ -58,12 +58,14 @@ public sealed class ChatService(PhoneChannel channel, AndroidNotificationSource 
             Clear();
         }
 
-        _channel.MessageReceived += (sender, message) => OnMessage(message.Envelope);
+        _channel.MessageReceived += (sender, message) => OnMessage(message.Device.DeviceId, message.Envelope);
         _channel.Changed += (sender, e) =>
         {
-            if (!_channel.AndroidConnected && !_open.IsEmpty)
+            var gone = _open.Where(o => !_channel.IsPresent(o.Value.Phone)).ToList();
+            gone.ForEach(o => _open.TryRemove(o));
+
+            if (gone.Count > 0)
             {
-                _open.Clear();
                 Changed?.Invoke(this, EventArgs.Empty);
             }
         };
@@ -114,7 +116,7 @@ public sealed class ChatService(PhoneChannel channel, AndroidNotificationSource 
     /// <returns>True when the phone got it.</returns>
     public async Task<bool> AnswerAsync(string id, string text)
     {
-        if (!_open.TryGetValue(id, out var open) || open.Reply is not { } reply || !await _android.RunActionAsync(open.Key, reply, text))
+        if (!_open.TryGetValue(id, out var open) || open.Reply is not { } reply || !await _android.RunActionAsync(AndroidNotificationSource.KeyOn(open.Phone, open.Key), reply, text))
         {
             return false;
         }
@@ -171,18 +173,18 @@ public sealed class ChatService(PhoneChannel channel, AndroidNotificationSource 
         return true;
     });
 
-    private void OnMessage(Envelope envelope)
+    private void OnMessage(string phone, Envelope envelope)
     {
         switch (envelope.BodyCase)
         {
             case Envelope.BodyOneofCase.PhoneNotification when IsOn && ChatBook.IdOf(envelope.PhoneNotification) is { } id:
-                Take(id, envelope.PhoneNotification);
+                Take(phone, id, envelope.PhoneNotification);
                 break;
             case Envelope.BodyOneofCase.NotificationRemoved:
                 // Read or swiped away on the phone.
-                foreach (var (chat, open) in _open.Where(o => o.Value.Key == envelope.NotificationRemoved.Key))
+                foreach (var (chat, open) in _open.Where(o => o.Value.Phone == phone && o.Value.Key == envelope.NotificationRemoved.Key))
                 {
-                    _open.TryRemove(new KeyValuePair<string, (string, int?)>(chat, open));
+                    _open.TryRemove(new KeyValuePair<string, (string, string, int?)>(chat, open));
                     Try(() => _book.MarkRead(chat));
                     Changed?.Invoke(this, EventArgs.Empty);
                 }
@@ -191,10 +193,10 @@ public sealed class ChatService(PhoneChannel channel, AndroidNotificationSource 
         }
     }
 
-    private void Take(string id, WireNotification notification)
+    private void Take(string phone, string id, WireNotification notification)
     {
         var reply = notification.Actions.FirstOrDefault(a => a.AcceptsReply)?.Index;
-        _open[id] = (notification.Key, (int?)reply);
+        _open[id] = (phone, notification.Key, (int?)reply);
         Try(() => _book.Add(notification));
         Changed?.Invoke(this, EventArgs.Empty);
     }

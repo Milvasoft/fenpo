@@ -23,6 +23,7 @@ public sealed partial class PhonePointerService(PhoneChannel channel, ISettingsS
     private static readonly TimeSpan _answerWithin = TimeSpan.FromSeconds(3);
 
     private readonly PhoneChannel _channel = channel;
+    private string? _phone;
     private readonly ISettingsStore _settings = settings;
     private readonly PhoneControlService _control = control;
     private readonly ILogger<PhonePointerService> _logger = logger;
@@ -59,7 +60,7 @@ public sealed partial class PhonePointerService(PhoneChannel channel, ISettingsS
         _hooks = new InputHooks("Fenpo mouse to the phone", OnMouse, OnKey);
         _channel.MessageReceived += (sender, message) =>
         {
-            if (message.Envelope.BodyCase == Envelope.BodyOneofCase.PhoneInputState)
+            if (message.Envelope.BodyCase == Envelope.BodyOneofCase.PhoneInputState && message.Device.DeviceId == _phone)
             {
                 OnState(message.Envelope.PhoneInputState);
             }
@@ -104,12 +105,13 @@ public sealed partial class PhonePointerService(PhoneChannel channel, ISettingsS
     {
         var available = Available;
 
-        if (!available)
+        // While they are on a phone, that one counts, not the one the pages show.
+        if (Active ? _phone is not { } phone || !_channel.IsOnWifi(phone) || !_channel.Supports(phone, Capability.PhoneInput) : !available)
         {
             End(tell: false, back: null);
         }
 
-        Hook(available && _settings.Current.IsOn(AppPart.Control) ? _settings.Current.PhoneSide : PhoneSide.None);
+        Hook((available || Active) && _settings.Current.IsOn(AppPart.Control) ? _settings.Current.PhoneSide : PhoneSide.None);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -194,7 +196,15 @@ public sealed partial class PhonePointerService(PhoneChannel channel, ISettingsS
     private async Task AskAsync(double height)
     {
         var edge = _side == PhoneSide.Left ? PhoneEdge.Right : PhoneEdge.Left;
-        var sent = await _channel.SendOverWifiAsync(new Envelope { PhoneInputStart = new PhoneInputStart { Edge = edge, Y = (float)height } });
+
+        if (_channel.Phone?.DeviceId is not { } phone)
+        {
+            End(tell: false, back: null);
+            return;
+        }
+
+        _phone = phone;
+        var sent = await _channel.SendOverWifiToAsync(phone, new Envelope { PhoneInputStart = new PhoneInputStart { Edge = edge, Y = (float)height } });
 
         if (sent)
         {
@@ -215,7 +225,7 @@ public sealed partial class PhonePointerService(PhoneChannel channel, ISettingsS
 
         if (sent)
         {
-            await _channel.SendAsync(new Envelope { PhoneInputStop = new PhoneInputStop() });
+            await _channel.SendToAsync(phone, new Envelope { PhoneInputStop = new PhoneInputStop() });
         }
     }
 
@@ -249,6 +259,7 @@ public sealed partial class PhonePointerService(PhoneChannel channel, ISettingsS
 
     private async Task SendLoopAsync()
     {
+        var phone = _phone ?? string.Empty;
         var sinceCheck = System.Diagnostics.Stopwatch.StartNew();
 
         while (Active)
@@ -265,11 +276,11 @@ public sealed partial class PhonePointerService(PhoneChannel channel, ISettingsS
 
             foreach (var input in inputs)
             {
-                arrived &= await _channel.SendOverWifiAsync(new Envelope { PhoneInput = input });
+                arrived &= await _channel.SendOverWifiToAsync(phone, new Envelope { PhoneInput = input });
             }
 
             // The user must never wait for a phone that is gone or stand before a locked PC without a mouse.
-            if (!arrived || !_channel.WifiConnected || (sinceCheck.ElapsedMilliseconds > 500 && NativeMethods.IsLocked()))
+            if (!arrived || !_channel.IsOnWifi(phone) || (sinceCheck.ElapsedMilliseconds > 500 && NativeMethods.IsLocked()))
             {
                 End(tell: true, back: null);
                 return;
@@ -302,9 +313,9 @@ public sealed partial class PhonePointerService(PhoneChannel channel, ISettingsS
 
         _logger.LogInformation("The mouse and keyboard are the PC's again");
 
-        if (tell)
+        if (tell && _phone is { } phone)
         {
-            _ = _channel.SendAsync(new Envelope { PhoneInputStop = new PhoneInputStop() });
+            _ = _channel.SendToAsync(phone, new Envelope { PhoneInputStop = new PhoneInputStop() });
         }
 
         Changed?.Invoke(this, EventArgs.Empty);

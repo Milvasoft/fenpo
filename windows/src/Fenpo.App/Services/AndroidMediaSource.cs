@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Fenpo.Core.Media;
 using Fenpo.Protocol.V1;
 using Microsoft.Extensions.Hosting;
@@ -8,8 +9,9 @@ using WireCommand = Fenpo.Protocol.V1.MediaCommand;
 namespace Fenpo.App.Services;
 
 /// <summary>
-/// What an Android phone plays, from MediaState over the Fenpo channel (CAPABILITY_MEDIA, media.proto), as an
-/// <see cref="IMediaSource"/> next to AMS. Commands go back as MediaCommand.
+/// What the Android phone that is shown plays, from MediaState over the Fenpo channel (CAPABILITY_MEDIA, media.proto), as an
+/// <see cref="IMediaSource"/> next to AMS. Commands go back as MediaCommand. What the others play is kept for when they
+/// are shown.
 /// </summary>
 public sealed class AndroidMediaSource(PhoneChannel channel, ILogger<AndroidMediaSource> logger) : IMediaSource, IHostedService
 {
@@ -20,14 +22,14 @@ public sealed class AndroidMediaSource(PhoneChannel channel, ILogger<AndroidMedi
 
     private readonly PhoneChannel _channel = channel;
     private readonly ILogger<AndroidMediaSource> _logger = logger;
-    private NowPlaying _current = NowPlaying.Empty;
-    private uint _volume;
+    private readonly ConcurrentDictionary<string, (NowPlaying Playing, uint Volume)> _players = new();
+    private NowPlaying _shown = NowPlaying.Empty;
 
     /// <inheritdoc/>
     public event EventHandler<NowPlaying>? Changed;
 
     /// <inheritdoc/>
-    public NowPlaying Current => Volatile.Read(ref _current);
+    public NowPlaying Current => Volatile.Read(ref _shown);
 
     /// <inheritdoc/>
     public Task StartAsync(CancellationToken cancellationToken)
@@ -35,10 +37,12 @@ public sealed class AndroidMediaSource(PhoneChannel channel, ILogger<AndroidMedi
         _channel.MessageReceived += (sender, message) => OnMessage(message);
         _channel.Changed += (sender, e) =>
         {
-            if (!_channel.AndroidConnected && Current.HasTrack)
+            foreach (var phone in _players.Keys.Where(id => !_channel.IsPresent(id)))
             {
-                Publish(NowPlaying.Empty);
+                _players.TryRemove(phone, out _);
             }
+
+            Publish();
         };
         return Task.CompletedTask;
     }
@@ -49,6 +53,12 @@ public sealed class AndroidMediaSource(PhoneChannel channel, ILogger<AndroidMedi
     /// <inheritdoc/>
     public async Task<bool> SendAsync(Command command, CancellationToken cancellationToken = default)
     {
+        if (_channel.AndroidId is not { } phone)
+        {
+            return false;
+        }
+
+        var volume = _players.GetValueOrDefault(phone).Volume;
         var wire = command switch
         {
             Command.Play => new WireCommand { Action = MediaAction.Play },
@@ -56,8 +66,8 @@ public sealed class AndroidMediaSource(PhoneChannel channel, ILogger<AndroidMedi
             Command.TogglePlayPause => new WireCommand { Action = MediaAction.Toggle },
             Command.NextTrack => new WireCommand { Action = MediaAction.Next },
             Command.PreviousTrack => new WireCommand { Action = MediaAction.Previous },
-            Command.VolumeUp => new WireCommand { Action = MediaAction.SetVolume, VolumePercent = Math.Min(100, _volume + _volumeStep) },
-            Command.VolumeDown => new WireCommand { Action = MediaAction.SetVolume, VolumePercent = _volume > _volumeStep ? _volume - _volumeStep : 0 },
+            Command.VolumeUp => new WireCommand { Action = MediaAction.SetVolume, VolumePercent = Math.Min(100, volume + _volumeStep) },
+            Command.VolumeDown => new WireCommand { Action = MediaAction.SetVolume, VolumePercent = volume > _volumeStep ? volume - _volumeStep : 0 },
             _ => null,
         };
 
@@ -66,7 +76,7 @@ public sealed class AndroidMediaSource(PhoneChannel channel, ILogger<AndroidMedi
             return false;
         }
 
-        return await _channel.SendToAndroidAsync(new Envelope { MediaCommand = wire }, cancellationToken);
+        return await _channel.SendToAsync(phone, new Envelope { MediaCommand = wire }, cancellationToken);
     }
 
     /// <summary>
@@ -123,15 +133,22 @@ public sealed class AndroidMediaSource(PhoneChannel channel, ILogger<AndroidMedi
         {
             // The iPhone's player comes through AMS; a MediaState here is only ever Android's.
             case Envelope.BodyOneofCase.MediaState when message.Device.Platform != DevicePlatform.Ios:
-                _volume = message.Envelope.MediaState.VolumePercent;
-                Publish(ToNowPlaying(message.Envelope.MediaState, DateTimeOffset.Now));
+                var state = message.Envelope.MediaState;
+                _players[message.Device.DeviceId] = (ToNowPlaying(state, DateTimeOffset.Now), state.VolumePercent);
+                Publish();
                 break;
         }
     }
 
-    private void Publish(NowPlaying nowPlaying)
+    private void Publish()
     {
-        var previous = Interlocked.Exchange(ref _current, nowPlaying);
+        var nowPlaying = _channel.AndroidId is { } phone && _players.TryGetValue(phone, out var player) ? player.Playing : NowPlaying.Empty;
+        var previous = Interlocked.Exchange(ref _shown, nowPlaying);
+
+        if (previous == nowPlaying)
+        {
+            return;
+        }
 
         if (previous.Title != nowPlaying.Title || previous.State != nowPlaying.State)
         {

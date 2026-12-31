@@ -157,6 +157,16 @@ public sealed record PhoneNotification
     public byte[]? PictureJpeg { get; init; }
 
     /// <summary>
+    /// Gets the id of the phone it is on; null for the iPhone on the Bluetooth link.
+    /// </summary>
+    public string? PhoneId { get; init; }
+
+    /// <summary>
+    /// Gets the name of the phone it is on.
+    /// </summary>
+    public string PhoneName { get; init; } = string.Empty;
+
+    /// <summary>
     /// Gets when Fenpo learned about it.
     /// </summary>
     public DateTimeOffset ReceivedAt { get; init; } = DateTimeOffset.Now;
