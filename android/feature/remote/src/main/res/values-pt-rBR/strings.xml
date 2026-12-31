@@ -95,4 +95,14 @@
     <string name="pc_screen_pointer">Usar como touchpad</string>
     <string name="pc_screen_gestures">Toque para clicar, segure para o clique direito, segure e mova para arrastar. Dois dedos rolam ou ampliam.</string>
     <string name="pc_screen_gestures_pointer">Mova o ponteiro com um dedo e toque para clicar. Toque com dois dedos para o clique direito. Segure e mova para arrastar.</string>
+    <string name="pc_screen_phone_connecting">Abrindo a tela do outro celular</string>
+    <string name="pc_screen_phone_asking">Permita no outro celular: toque lá na notificação do Fenpo. O Android pergunta uma vez.</string>
+    <string name="pc_screen_phone_locked">O outro celular está bloqueado. Desbloqueie-o lá e tente de novo.</string>
+    <string name="pc_screen_phone_not_allowed">O outro celular não mostra a tela. Abra nele “Compartilhar este celular” nos ajustes do Fenpo, permita a tela e tente de novo.</string>
+    <string name="pc_screen_phone_ended">O outro celular parou de mostrar a tela.</string>
+    <string name="pc_screen_phone_no_wifi">O outro celular não está conectado. Os dois precisam estar no mesmo Wi‑Fi ou VPN.</string>
+    <string name="pc_screen_phone_gestures">Toque como se estivesse na sua mão. Dois dedos rolam ou ampliam.</string>
+    <string name="pc_screen_phone_back">Voltar no outro celular</string>
+    <string name="pc_screen_phone_home">Início no outro celular</string>
+    <string name="pc_screen_phone_recents">Apps abertos no outro celular</string>
 </resources>

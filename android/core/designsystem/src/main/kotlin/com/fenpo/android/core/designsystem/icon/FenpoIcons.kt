@@ -86,6 +86,10 @@ object FenpoIcons {
 
     @DrawableRes val Photo = R.drawable.ic_photo
 
+    @DrawableRes val Phone = R.drawable.ic_phone
+
+    @DrawableRes val Close = R.drawable.ic_close
+
     @DrawableRes val Plus = R.drawable.ic_plus
 
     @DrawableRes val Screenshot = R.drawable.ic_shot

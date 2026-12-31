@@ -103,9 +103,10 @@ class HomeViewModel
                                         connection.wifi == LinkState.CONNECTING,
                                 phoneOnWifi = connection.wifi == LinkState.CONNECTED || localNetwork.available,
                                 versionGap =
-                                    connection.remote?.takeIf { connection.connected }?.versionGap()
+                                    connection.remote?.takeIf { _ -> connection.connected && !it.phone }?.versionGap()
                                         ?: VersionGap.NONE,
-                                pairingUnfinished = it.bleAddress.isEmpty(),
+                                pairingUnfinished = it.bleAddress.isEmpty() && !it.phone,
+                                phone = it.phone,
                                 canWake = it.wakeAddresses.isNotEmpty() && localNetwork.available,
                             )
                         },

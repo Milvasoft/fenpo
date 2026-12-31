@@ -214,6 +214,10 @@ class PcConnection
                 launch { clipboardSync.run() }
                 launch { ringPlayer.run(ConnectionService.stopRingIntent(context)) }
                 launch { linkOpener.run() }
+                pc.name.takeIf { pc.phone }.let {
+                    transferManager.phone = it
+                    clipboardSync.phone = it
+                }
                 transferManager.cancelIntentFor = { id -> ConnectionService.cancelTransferIntent(context, id) }
                 transferManager.pauseIntentFor = { id, paused ->
                     ConnectionService.pauseTransferIntent(context, id, paused)

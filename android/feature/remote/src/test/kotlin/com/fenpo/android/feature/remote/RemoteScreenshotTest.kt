@@ -126,6 +126,18 @@ class RemoteScreenshotTest {
     @Test
     fun pcScreenNotOffered() = pcScreen("pc_screen_not_offered", PcScreenUiState(PcScreenPhase.NOT_OFFERED))
 
+    private val phone = PcScreenUiState(PcScreenPhase.SHOWING, 886, 1920, phone = true)
+
+    @Test
+    fun phoneScreen() = pcScreen("phone_screen", phone)
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land")
+    fun phoneScreenOnTablet() = pcScreen("phone_screen_tablet", phone)
+
+    @Test
+    fun phoneScreenAsking() = pcScreen("phone_screen_asking", phone.copy(phase = PcScreenPhase.ASKING, width = 0))
+
     private val second = PcScreenUiState(PcScreenPhase.SHOWING, 720, 1600, extra = true, extraOffered = true)
 
     @Test

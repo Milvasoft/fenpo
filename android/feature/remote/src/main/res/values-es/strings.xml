@@ -95,4 +95,14 @@
     <string name="pc_screen_pointer">Usar como panel táctil</string>
     <string name="pc_screen_gestures">Toca para clic, mantén para clic derecho, mantén y mueve para arrastrar. Dos dedos desplazan o amplían.</string>
     <string name="pc_screen_gestures_pointer">Mueve el puntero con un dedo y toca para hacer clic. Toca con dos dedos para clic derecho. Mantén pulsado y mueve para arrastrar.</string>
+    <string name="pc_screen_phone_connecting">Abriendo la pantalla del otro teléfono</string>
+    <string name="pc_screen_phone_asking">Permítelo en el otro teléfono: toca allí la notificación de Fenpo. Android lo pregunta una vez.</string>
+    <string name="pc_screen_phone_locked">El otro teléfono está bloqueado. Desbloquéalo allí e inténtalo de nuevo.</string>
+    <string name="pc_screen_phone_not_allowed">El otro teléfono no muestra su pantalla. Abre allí «Compartir este teléfono» en los ajustes de Fenpo, permite la pantalla e inténtalo de nuevo.</string>
+    <string name="pc_screen_phone_ended">El otro teléfono dejó de mostrar su pantalla.</string>
+    <string name="pc_screen_phone_no_wifi">El otro teléfono no está conectado. Los dos deben estar en la misma red Wi‑Fi o VPN.</string>
+    <string name="pc_screen_phone_gestures">Tócalo como si lo tuvieras en la mano. Con dos dedos desplazas o amplías.</string>
+    <string name="pc_screen_phone_back">Atrás en el otro teléfono</string>
+    <string name="pc_screen_phone_home">Inicio en el otro teléfono</string>
+    <string name="pc_screen_phone_recents">Apps abiertas en el otro teléfono</string>
 </resources>

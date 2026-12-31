@@ -104,4 +104,16 @@
     <string name="transfer_paused">In pausa</string>
     <string name="transfer_pause">Metti in pausa</string>
     <string name="transfer_continue">Riprendi</string>
+    <string name="clipboard_received_phone">Copiato da %1$s</string>
+    <string name="transfer_sending_phone">Invio a %1$s</string>
+    <string name="transfer_receiving_phone">Ricezione da %1$s</string>
+    <string name="transfer_sent_phone">Inviato a %1$s</string>
+    <string name="transfer_received_phone">Ricevuto da %1$s</string>
+    <string name="transfer_declined_phone">%1$s ha rifiutato i file</string>
+    <string name="transfer_waiting_phone">In attesa di %1$s, riprende da solo</string>
+    <string name="host_channel_name">Condiviso con i tuoi telefoni</string>
+    <string name="host_title">I tuoi telefoni possono raggiungere questo</string>
+    <string name="host_waiting">Nessun telefono collegato</string>
+    <string name="host_connected">Collegato: %1$s</string>
+    <string name="host_turn_off">Disattiva</string>
 </resources>

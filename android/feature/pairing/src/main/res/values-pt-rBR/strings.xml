@@ -118,4 +118,6 @@
     <string name="leave_text_linked">O Wi‑Fi está conectado. Se você sair agora, faltará o Bluetooth; dá para concluir na tela inicial.</string>
     <string name="leave_stay">Ficar</string>
     <string name="leave_go">Sair</string>
+    <string name="scanner_phone">Para usar outro celular Android daqui, abra nele “Compartilhar este celular” nos ajustes do Fenpo e leia o código.</string>
+    <string name="paired_phone">%1$s está pareado. Você o encontra no Início e na segunda aba; toque no nome para trocar de aparelho.</string>
 </resources>

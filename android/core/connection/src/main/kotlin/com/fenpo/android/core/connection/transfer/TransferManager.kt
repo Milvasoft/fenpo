@@ -159,6 +159,9 @@ class TransferManager
         /** How long a transfer may stay paused; shorter in tests. */
         internal var heldAtMost: Duration = 1.days
 
+        /** Name of the other side when it is a phone (DECISIONS #100), for what the notifications say. */
+        @Volatile internal var phone: String? = null
+
         /** Set by the connection service: "Pause" and "Continue" in the notification. */
         var pauseIntentFor: (String, Boolean) -> PendingIntent? = { _, _ -> null }
 
@@ -1026,6 +1029,7 @@ class TransferManager
         private fun notify(transfer: ActiveTransfer) =
             notifications.progress(
                 transfer,
+                phone = phone,
                 cancel = cancelIntentFor(transfer.id),
                 pause = if (transfer.canPause) pauseIntentFor(transfer.id, !transfer.paused) else null,
             )
@@ -1049,7 +1053,7 @@ class TransferManager
         private suspend fun finish(record: TransferRecord) {
             if (!record.incoming) jobs.remove(record.id)
             _active.update { list -> list.filterNot { it.id == record.id } }
-            notifications.finished(record)
+            notifications.finished(record, phone)
             history.add(record)
             Log.i(TAG, "${if (record.incoming) "Received" else "Sent"} ${record.fileCount} file(s): ${record.outcome}")
         }

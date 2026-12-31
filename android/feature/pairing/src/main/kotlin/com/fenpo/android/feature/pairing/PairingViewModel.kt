@@ -20,6 +20,7 @@ import com.fenpo.android.core.pairing.PairingUri
 import com.fenpo.android.core.pairing.PairingUriResult
 import com.fenpo.android.core.security.IdentityProvider
 import com.fenpo.android.core.transport.tls.TlsConnector
+import com.fenpo.protocol.v1.DevicePlatform
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -88,7 +89,7 @@ class PairingViewModel
                     val pc = connectedPc(uri)
                     when {
                         // Wi‑Fi works since the pairing that was left; its code and key stay good.
-                        pc != null && pc.bleAddress.isEmpty() -> wifiDone(pc.name)
+                        pc != null && pc.bleAddress.isEmpty() && !pc.phone -> wifiDone(pc.name)
 
                         pc != null -> _state.update { it.connectedAlready() }
 
@@ -149,13 +150,23 @@ class PairingViewModel
                             name = pc.pcName,
                             certificateSha256 = pc.certificateSha256.hex(),
                             addresses = pc.addresses.map { it.toString() },
+                            phone = pc.session.remote.platform == DevicePlatform.DEVICE_PLATFORM_ANDROID,
                         )
                     // Wi‑Fi works from here on, even if the Bluetooth steps are never finished. Another PC
                     // that was in use until now stays paired.
                     connectionStarter.changePc {
                         pairedPcRepository.save(paired, bleChannelKey = pc.bleChannelKey.toByteArray())
                     }
-                    wifiDone(pc.pcName)
+                    if (paired.phone) {
+                        _state.update {
+                            it
+                                .wifiDone(pc.pcName, bluetoothAllowed = true)
+                                .withoutBluetooth(WifiOnly.PHONE)
+                                .withPermissions(allPermissions)
+                        }
+                    } else {
+                        wifiDone(pc.pcName)
+                    }
                 }
 
                 is PairingOutcome.Failed -> {

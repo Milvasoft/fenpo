@@ -83,6 +83,7 @@ import com.fenpo.android.feature.home.PcKey
 import com.fenpo.android.feature.home.PcRoute
 import com.fenpo.android.feature.mirror.ControlDisclosureDialog
 import com.fenpo.android.feature.mirror.MirrorControlDisclosureActivity
+import com.fenpo.android.feature.mirror.host.SharedScreenActivity
 import com.fenpo.android.feature.notes.NotesKey
 import com.fenpo.android.feature.notes.NotesRoute
 import com.fenpo.android.feature.pairing.PairingStepsKey
@@ -115,6 +116,8 @@ import com.fenpo.android.feature.settings.ProblemReportKey
 import com.fenpo.android.feature.settings.ProblemReportRoute
 import com.fenpo.android.feature.settings.SettingsKey
 import com.fenpo.android.feature.settings.SettingsRoute
+import com.fenpo.android.feature.settings.SharePhoneKey
+import com.fenpo.android.feature.settings.SharePhoneRoute
 import com.fenpo.android.feature.settings.WhatsNewKey
 import com.fenpo.android.feature.settings.WhatsNewRoute
 import com.fenpo.android.feature.transfers.TransferDetailKey
@@ -245,7 +248,9 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                                 onPair = { backStack.add(ScannerKey) },
                                 onFinishPairing = { backStack.add(PairingStepsKey()) },
                                 onOpenTouchpad = { backStack.add(TouchpadKey) },
-                                onOpenPcScreen = { context.startActivity(PcScreenActivity.intent(context)) },
+                                onOpenPcScreen = { phone ->
+                                    context.startActivity(PcScreenActivity.intent(context, phone = phone))
+                                },
                                 onOpenSecondScreen = {
                                     context.startActivity(PcScreenActivity.intent(context, second = true))
                                 },
@@ -275,6 +280,7 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                                 onOpenNews = { backStack.openFrom(SettingsKey, WhatsNewKey) },
                                 onOpenConnectionWays = { backStack.openFrom(SettingsKey, ConnectionWaysKey) },
                                 onOpenFromPc = { backStack.openFrom(SettingsKey, FromPcKey) },
+                                onOpenSharePhone = { backStack.openFrom(SettingsKey, SharePhoneKey) },
                                 onOpenPage = { backStack.openFrom(SettingsKey, OpenPageKey) },
                                 onOpenPcControl = {
                                     context.startActivity(
@@ -292,6 +298,19 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                     entry<WhatsNewKey>(metadata = DETAIL_PANE) { Inset { WhatsNewRoute(onBack = pop) } }
                     entry<ConnectionWaysKey>(metadata = DETAIL_PANE) { Inset { ConnectionWaysRoute(onBack = pop) } }
                     entry<FromPcKey>(metadata = DETAIL_PANE) { Inset { FromPcRoute(onBack = pop) } }
+                    entry<SharePhoneKey>(metadata = DETAIL_PANE) {
+                        Inset {
+                            SharePhoneRoute(
+                                onBack = pop,
+                                onOpenControl = {
+                                    context.startActivity(
+                                        MirrorControlDisclosureActivity.intent(context),
+                                    )
+                                },
+                                onAllowScreen = { context.startActivity(SharedScreenActivity.intent(context)) },
+                            )
+                        }
+                    }
                     entry<OpenPageKey>(metadata = DETAIL_PANE) {
                         Inset {
                             OpenPageRoute(
@@ -414,7 +433,7 @@ private val listKeys = setOf<NavKey?>(TransfersKey, SettingsKey)
 private fun NavKey?.isDetail(): Boolean =
     when (this) {
         is TransferDetailKey, HomeLayoutKey, NotificationAppsKey, PhoneFoldersKey, PhotoBackupKey, ProblemReportKey,
-        WhatsNewKey, ConnectionWaysKey, FromPcKey, OpenPageKey, HotspotKey, PermissionsKey,
+        WhatsNewKey, ConnectionWaysKey, FromPcKey, OpenPageKey, SharePhoneKey, HotspotKey, PermissionsKey,
         -> true
 
         else -> false

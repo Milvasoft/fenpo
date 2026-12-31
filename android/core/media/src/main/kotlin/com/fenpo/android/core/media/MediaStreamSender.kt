@@ -35,6 +35,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * In a session that goes on after a break the stream does too, with the same id: what is offered while
  * there is no connection is dropped, and the next one starts with the codec config and a key frame.
  *
+ * @param opens The connection starts with [MediaStreamOpen], as this side opened it.
  * @param onReopened The stream goes on on another connection: the owner asks its encoder for a key frame.
  */
 class MediaStreamSender internal constructor(
@@ -42,6 +43,7 @@ class MediaStreamSender internal constructor(
     open: MediaStreamOpen,
     private val onCongestion: () -> Unit,
     private val onReopened: () -> Unit,
+    private val opens: Boolean = true,
 ) {
     constructor(
         messenger: PcMessenger,
@@ -144,7 +146,7 @@ class MediaStreamSender internal constructor(
         // Read whatever the PC sends (TLS session tickets) so closing does not reset the connection.
         val drain = CoroutineScope(Dispatchers.IO).launch { runCatching { data.source.readAll(blackholeSink()) } }
         try {
-            MediaFraming.writeOpen(data.sink, open)
+            if (opens) MediaFraming.writeOpen(data.sink, open)
             if (again) startAgain(data)
             var bytes = 0L
             var oldestMs = 0L
@@ -212,18 +214,28 @@ class MediaStreamSender internal constructor(
         queue.close()
     }
 
-    private companion object {
-        const val TAG = "FenpoMedia"
+    companion object {
+        /**
+         * Writes the stream [open] asked for on [data], a connection the other side opened: this phone's screen
+         * for another phone. The stream ends with it.
+         */
+        fun answering(
+            open: MediaStreamOpen,
+            data: DataConnection,
+            onCongestion: () -> Unit,
+        ) = MediaStreamSender(GivenStreamWay(data), open, onCongestion, onReopened = {}, opens = false)
+
+        private const val TAG = "FenpoMedia"
 
         // About a second of video at 30 fps plus audio; more only adds latency.
-        const val QUEUE = 48
-        const val STATS_MS = 5_000L
-        const val MILLIS = 1000.0
-        const val BITS = 8
-        const val KILO = 1000
-        const val ID_CHARS = 8
-        const val NANOS_PER_MICRO = 1000L
-        const val MICROS_PER_MILLI = 1000L
+        private const val QUEUE = 48
+        private const val STATS_MS = 5_000L
+        private const val MILLIS = 1000.0
+        private const val BITS = 8
+        private const val KILO = 1000
+        private const val ID_CHARS = 8
+        private const val NANOS_PER_MICRO = 1000L
+        private const val MICROS_PER_MILLI = 1000L
     }
 }
 

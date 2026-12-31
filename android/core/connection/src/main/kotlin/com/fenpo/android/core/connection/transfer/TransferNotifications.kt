@@ -25,22 +25,25 @@ internal class TransferNotifications(
 ) {
     private val manager = context.getSystemService(NotificationManager::class.java)
 
+    /** @param phone Name of the other side when it is a phone, not the PC. */
     fun progress(
         transfer: ActiveTransfer,
         cancel: PendingIntent?,
         pause: PendingIntent?,
+        phone: String? = null,
     ) {
         if (!allowed()) return
         createChannel()
         val title =
-            context.getString(
-                when {
-                    transfer.paused -> R.string.transfer_paused
-                    transfer.waiting -> R.string.transfer_waiting
-                    transfer.incoming -> R.string.transfer_receiving
-                    else -> R.string.transfer_sending
-                },
-            )
+            when {
+                transfer.paused -> context.getString(R.string.transfer_paused)
+                transfer.waiting && phone != null -> context.getString(R.string.transfer_waiting_phone, phone)
+                transfer.waiting -> context.getString(R.string.transfer_waiting)
+                transfer.incoming && phone != null -> context.getString(R.string.transfer_receiving_phone, phone)
+                transfer.incoming -> context.getString(R.string.transfer_receiving)
+                phone != null -> context.getString(R.string.transfer_sending_phone, phone)
+                else -> context.getString(R.string.transfer_sending)
+            }
         val percent = if (transfer.totalBytes > 0) (transfer.bytesDone * PERCENT / transfer.totalBytes).toInt() else 0
         val builder =
             NotificationCompat
@@ -61,19 +64,19 @@ internal class TransferNotifications(
         manager.notify(transfer.id.hashCode(), builder.build())
     }
 
-    fun finished(record: TransferRecord) {
+    fun finished(
+        record: TransferRecord,
+        phone: String? = null,
+    ) {
         if (!allowed()) return
         createChannel()
-        val done = if (record.incoming) R.string.transfer_received else R.string.transfer_sent
         val title =
-            context.getString(
-                when (record.outcome) {
-                    TransferOutcome.COMPLETED -> done
-                    TransferOutcome.DECLINED -> R.string.transfer_declined
-                    TransferOutcome.CANCELLED -> R.string.transfer_cancelled
-                    TransferOutcome.FAILED -> R.string.transfer_failed
-                },
-            )
+            when (record.outcome) {
+                TransferOutcome.COMPLETED -> done(record.incoming, phone)
+                TransferOutcome.DECLINED -> declined(phone)
+                TransferOutcome.CANCELLED -> context.getString(R.string.transfer_cancelled)
+                TransferOutcome.FAILED -> context.getString(R.string.transfer_failed)
+            }
         val builder =
             NotificationCompat
                 .Builder(context, CHANNEL_ID)
@@ -84,6 +87,21 @@ internal class TransferNotifications(
         if (record.outcome == TransferOutcome.COMPLETED && record.incoming) builder.setContentIntent(open(record))
         manager.notify(record.id.hashCode(), builder.build())
     }
+
+    private fun done(
+        incoming: Boolean,
+        phone: String?,
+    ): String =
+        when {
+            phone != null && incoming -> context.getString(R.string.transfer_received_phone, phone)
+            phone != null -> context.getString(R.string.transfer_sent_phone, phone)
+            incoming -> context.getString(R.string.transfer_received)
+            else -> context.getString(R.string.transfer_sent)
+        }
+
+    private fun declined(phone: String?): String =
+        phone?.let { context.getString(R.string.transfer_declined_phone, it) }
+            ?: context.getString(R.string.transfer_declined)
 
     /** One file opens in its app; several open Downloads. */
     private fun open(record: TransferRecord): PendingIntent {

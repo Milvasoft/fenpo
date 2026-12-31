@@ -28,6 +28,7 @@ import javax.inject.Singleton
  * @property pairing Changes with every pairing, also with the same PC: each one brings a new BLE key.
  *   Empty for a pairing made before Fenpo stored it.
  * @property wakeAddresses The PC's network adapters that can wake it; empty when it named none.
+ * @property phone It is not a PC but another Android phone that lets itself be used (DECISIONS #100).
  * @property number Its place in the phone's list; no other PC gets it while there is one in the list.
  */
 data class PairedPc(
@@ -40,6 +41,7 @@ data class PairedPc(
     val pairing: String = "",
     val wakeAddresses: List<WakeAddress> = emptyList(),
     val number: Int = 0,
+    val phone: Boolean = false,
 )
 
 /**
@@ -179,6 +181,7 @@ internal class DataStorePairedPcRepository
                 it.remove(keys.bleAddress)
                 it.remove(keys.association)
                 it.remove(keys.wake)
+                it[keys.phone] = pc.phone
                 it[keys.sendCounter] = BleCounters().nextSend
                 it[keys.receivedCounter] = BleCounters().lastReceived
                 it[PcKeys.NUMBERS] = (before.map { old -> old.number } + number).distinct().joinToString(SEPARATOR)

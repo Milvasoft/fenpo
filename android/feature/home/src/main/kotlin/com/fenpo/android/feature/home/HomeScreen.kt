@@ -254,7 +254,7 @@ private fun PcPart(
 private fun HomeSection.hasContent(state: HomeUiState): Boolean =
     when (this) {
         HomeSection.QUICK_ACTIONS -> true
-        HomeSection.NOTIFICATIONS -> state.mirroring != null
+        HomeSection.NOTIFICATIONS -> state.mirroring != null && state.pc?.phone != true
         HomeSection.RECENT_TRANSFERS -> state.transfers.isNotEmpty()
     }
 
@@ -286,7 +286,7 @@ private fun Sections(
             }
 
             HomeSection.NOTIFICATIONS -> {
-                if (state.mirroring != null) {
+                if (state.mirroring != null && state.pc?.phone != true) {
                     MirroringRow(
                         summary = state.mirroring,
                         now = state.now,
@@ -334,6 +334,13 @@ private fun ReminderCard(
     }
 }
 
+/** Another phone gives its clipboard only when somebody sends it there, and needs no webcam. */
+private val HomeUiState.shownActions: List<QuickAction>
+    get() =
+        layout.shownActions.filter {
+            pc?.phone != true || (it != QuickAction.PASTE_FROM_PC && it != QuickAction.CAMERA)
+        }
+
 /** Two in a row, in the user's order; a last one alone takes the whole row. */
 @Composable
 private fun QuickActions(
@@ -342,7 +349,7 @@ private fun QuickActions(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        state.layout.shownActions.chunked(2).forEach { row ->
+        state.shownActions.chunked(2).forEach { row ->
             Row(modifier = Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { action ->
                     QuickActionTile(

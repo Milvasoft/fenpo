@@ -120,4 +120,6 @@
     <string name="leave_text_linked">Wi‑Fi подключён. Если выйти сейчас, не будет Bluetooth; закончить можно на главном экране.</string>
     <string name="leave_stay">Остаться</string>
     <string name="leave_go">Выйти</string>
+    <string name="scanner_phone">Чтобы управлять отсюда другим телефоном Android, откройте на нём «Доступ к этому телефону» в настройках Fenpo и отсканируйте код.</string>
+    <string name="paired_phone">%1$s сопряжён. Он есть на главной и во второй вкладке; нажмите на имя, чтобы сменить устройство.</string>
 </resources>

@@ -208,6 +208,14 @@ fun ScannerScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (hint == null) {
+                        Text(
+                            text = stringResource(R.string.scanner_phone),
+                            modifier = Modifier.padding(bottom = 4.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     if (hint != null) {
                         Text(
                             text = stringResource(hint.text()),

@@ -106,4 +106,16 @@
     <string name="transfer_paused">Пауза</string>
     <string name="transfer_pause">Пауза</string>
     <string name="transfer_continue">Продолжить</string>
+    <string name="clipboard_received_phone">Скопировано с %1$s</string>
+    <string name="transfer_sending_phone">Отправка на %1$s</string>
+    <string name="transfer_receiving_phone">Получение с %1$s</string>
+    <string name="transfer_sent_phone">Отправлено на %1$s</string>
+    <string name="transfer_received_phone">Получено с %1$s</string>
+    <string name="transfer_declined_phone">%1$s: файлы отклонены</string>
+    <string name="transfer_waiting_phone">Ждём %1$s, продолжится само</string>
+    <string name="host_channel_name">Доступ для ваших телефонов</string>
+    <string name="host_title">Ваши телефоны могут подключаться к этому</string>
+    <string name="host_waiting">Нет подключённых телефонов</string>
+    <string name="host_connected">Подключено: %1$s</string>
+    <string name="host_turn_off">Выключить</string>
 </resources>

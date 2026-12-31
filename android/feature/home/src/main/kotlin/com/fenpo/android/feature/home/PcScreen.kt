@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -73,7 +74,7 @@ fun PcRoute(
     onPair: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenTouchpad: () -> Unit = {},
-    onOpenPcScreen: () -> Unit = {},
+    onOpenPcScreen: (phone: Boolean) -> Unit = {},
     onOpenSecondScreen: () -> Unit = {},
     onOpenPresenter: () -> Unit = {},
     onOpenPad: () -> Unit = {},
@@ -132,7 +133,7 @@ fun PcRoute(
         micLevel = { micLevel.value },
         micActions = pcViewModel.micActions,
         onOpenTouchpad = onOpenTouchpad,
-        onOpenPcScreen = onOpenPcScreen,
+        onOpenPcScreen = { onOpenPcScreen(state.pc?.phone == true) },
         onOpenSecondScreen = onOpenSecondScreen,
         onOpenPresenter = onOpenPresenter,
         onOpenPad = onOpenPad,
@@ -189,7 +190,7 @@ fun PcScreen(
     onFinishPairing: () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        FenpoRootTopBar(title = stringResource(R.string.pc_title))
+        FenpoRootTopBar(title = stringResource(if (pc?.phone == true) R.string.phone_title else R.string.pc_title))
         if (!ready) return@Column
         FenpoColumns { wide ->
             val first: @Composable () -> Unit = {
@@ -227,6 +228,7 @@ fun PcScreen(
                     // Always here, also while the PC does not allow it: the page behind it asks, or says what to do.
                     RemoteCard(
                         access = tab.screen,
+                        phone = pc.phone,
                         extra = tab.extra,
                         onOpen = onOpenPcScreen,
                         onOpenSecond = onOpenSecondScreen,
@@ -242,8 +244,10 @@ fun PcScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         val even = Modifier.weight(1f).fillMaxHeight()
-                        NowTile(FenpoIcons.Bell, R.string.pc_ring, onRing, even)
-                        NowTile(FenpoIcons.Lock, R.string.pc_lock, onLock, even)
+                        if (!pc.phone) {
+                            NowTile(FenpoIcons.Bell, R.string.pc_ring, onRing, even)
+                            NowTile(FenpoIcons.Lock, R.string.pc_lock, onLock, even)
+                        }
                         NowTile(FenpoIcons.Clipboard, R.string.action_send_clipboard, onSendClipboard, even)
                     }
                     var lastPage by remember { mutableStateOf(page) }
@@ -287,47 +291,28 @@ fun PcScreen(
                 }
             }
             val second: (@Composable () -> Unit)? =
-                if (pc == null) {
+                if (pc == null || (pc.phone && !pc.connected)) {
                     null
                 } else {
                     {
-                        SectionLabel(stringResource(R.string.pc_actions), modifier = Modifier.appear(2), first = wide)
+                        SectionLabel(
+                            stringResource(if (pc.phone) R.string.phone_actions else R.string.pc_actions),
+                            modifier = Modifier.appear(2),
+                            first = wide,
+                        )
                         FenpoCard(modifier = Modifier.appear(2).padding(horizontal = 16.dp)) {
-                            OpenRow(
-                                FenpoIcons.Pc,
-                                R.string.pc_touchpad,
-                                R.string.pc_touchpad_summary,
-                                onClick = onOpenTouchpad,
-                            )
-                            RowDivider()
-                            OpenRow(
-                                FenpoIcons.Next,
-                                R.string.pc_presenter,
-                                R.string.pc_presenter_summary,
-                                onClick = onOpenPresenter,
-                            )
-                            if (tab.pad) {
-                                RowDivider()
-                                OpenRow(FenpoIcons.Game, R.string.pc_pad, R.string.pc_pad_summary, onClick = onOpenPad)
-                            }
-                            RowDivider()
-                            OpenRow(
-                                FenpoIcons.Play,
-                                R.string.commands_title,
-                                R.string.commands_summary,
-                                onClick = onOpenCommands,
-                            )
-                            if (tab.notes) {
-                                RowDivider()
-                                OpenRow(
-                                    FenpoIcons.Note,
-                                    R.string.pc_notes,
-                                    R.string.pc_notes_summary,
-                                    onClick = onOpenNotes,
+                            if (!pc.phone) {
+                                PcPages(
+                                    tab,
+                                    onOpenTouchpad,
+                                    onOpenPresenter,
+                                    onOpenPad,
+                                    onOpenCommands,
+                                    onOpenNotes,
                                 )
                             }
                             if (pc.connected) {
-                                RowDivider()
+                                if (!pc.phone) RowDivider()
                                 ActionRow(
                                     FenpoIcons.Pause,
                                     R.string.pc_disconnect,
@@ -365,6 +350,51 @@ fun PcScreen(
             }
         }
         BottomBarSpacer()
+    }
+}
+
+/** What opens a page of its own to use the PC with. */
+@Composable
+private fun ColumnScope.PcPages(
+    tab: PcTabState,
+    onOpenTouchpad: () -> Unit,
+    onOpenPresenter: () -> Unit,
+    onOpenPad: () -> Unit,
+    onOpenCommands: () -> Unit,
+    onOpenNotes: () -> Unit,
+) {
+    OpenRow(
+        FenpoIcons.Pc,
+        R.string.pc_touchpad,
+        R.string.pc_touchpad_summary,
+        onClick = onOpenTouchpad,
+    )
+    RowDivider()
+    OpenRow(
+        FenpoIcons.Next,
+        R.string.pc_presenter,
+        R.string.pc_presenter_summary,
+        onClick = onOpenPresenter,
+    )
+    if (tab.pad) {
+        RowDivider()
+        OpenRow(FenpoIcons.Game, R.string.pc_pad, R.string.pc_pad_summary, onClick = onOpenPad)
+    }
+    RowDivider()
+    OpenRow(
+        FenpoIcons.Play,
+        R.string.commands_title,
+        R.string.commands_summary,
+        onClick = onOpenCommands,
+    )
+    if (tab.notes) {
+        RowDivider()
+        OpenRow(
+            FenpoIcons.Note,
+            R.string.pc_notes,
+            R.string.pc_notes_summary,
+            onClick = onOpenNotes,
+        )
     }
 }
 
@@ -462,6 +492,7 @@ private fun MediaButton(
 @Composable
 private fun RemoteCard(
     access: ScreenAccess,
+    phone: Boolean,
     extra: Boolean,
     onOpen: () -> Unit,
     onOpenSecond: () -> Unit,
@@ -471,8 +502,8 @@ private fun RemoteCard(
     val usable = access == ScreenAccess.READY || access == ScreenAccess.ASK
     val summary =
         when (access) {
-            ScreenAccess.READY -> R.string.pc_screen_summary
-            ScreenAccess.ASK -> R.string.pc_screen_ask_summary
+            ScreenAccess.READY -> if (phone) R.string.phone_screen_summary else R.string.pc_screen_summary
+            ScreenAccess.ASK -> if (phone) R.string.phone_screen_ask_summary else R.string.pc_screen_ask_summary
             ScreenAccess.OFF -> R.string.pc_screen_off_summary
             ScreenAccess.NO_WIFI -> R.string.pc_screen_wifi_summary
         }
@@ -482,7 +513,7 @@ private fun RemoteCard(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconTile(FenpoIcons.Pc)
+            IconTile(if (phone) FenpoIcons.Phone else FenpoIcons.Pc)
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.pc_screen), style = MaterialTheme.typography.titleLarge)
                 Text(

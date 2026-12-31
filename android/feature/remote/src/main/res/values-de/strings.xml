@@ -95,4 +95,14 @@
     <string name="pc_screen_pointer">Als Touchpad verwenden</string>
     <string name="pc_screen_gestures">Tippen zum Klicken, halten für Rechtsklick, halten und bewegen zum Ziehen. Zwei Finger scrollen oder vergrößern.</string>
     <string name="pc_screen_gestures_pointer">Mit einem Finger den Zeiger bewegen, tippen zum Klicken. Mit zwei Fingern tippen für Rechtsklick. Halten und bewegen zum Ziehen.</string>
+    <string name="pc_screen_phone_connecting">Bildschirm des anderen Handys wird geöffnet</string>
+    <string name="pc_screen_phone_asking">Erlaube es auf dem anderen Handy: Tippe dort auf die Fenpo-Mitteilung. Android fragt einmal.</string>
+    <string name="pc_screen_phone_locked">Das andere Handy ist gesperrt. Entsperre es dort und versuche es erneut.</string>
+    <string name="pc_screen_phone_not_allowed">Das andere Handy zeigt seinen Bildschirm nicht. Öffne dort in den Fenpo-Einstellungen „Dieses Handy teilen“, erlaube den Bildschirm und versuche es erneut.</string>
+    <string name="pc_screen_phone_ended">Das andere Handy zeigt seinen Bildschirm nicht mehr.</string>
+    <string name="pc_screen_phone_no_wifi">Das andere Handy ist nicht verbunden. Beide müssen im selben WLAN oder VPN sein.</string>
+    <string name="pc_screen_phone_gestures">Berühre es, als wäre es in deiner Hand. Zwei Finger scrollen oder vergrößern.</string>
+    <string name="pc_screen_phone_back">Zurück auf dem anderen Handy</string>
+    <string name="pc_screen_phone_home">Startbildschirm des anderen Handys</string>
+    <string name="pc_screen_phone_recents">Offene Apps auf dem anderen Handy</string>
 </resources>

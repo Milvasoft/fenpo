@@ -163,4 +163,11 @@
     <string name="pc_second_screen_summary">Ещё один экран для вашего ПК</string>
     <string name="pair_unfinished">Bluetooth ещё не подключён. Завершите сопряжение, чтобы оставаться на связи и без Wi‑Fi.</string>
     <string name="pair_finish">Завершить сопряжение</string>
+    <string name="phone_title">Телефон</string>
+    <string name="phone_actions">Подключение</string>
+    <string name="phone_no_answer">%1$s доступен, но Fenpo там не отвечает. Откройте Fenpo на том телефоне и проверьте, включён ли «Доступ к этому телефону».</string>
+    <string name="phone_away">Другой телефон может быть выключен или не в этой сети Wi‑Fi или VPN. Fenpo продолжает поиск и подключится сам.</string>
+    <string name="phone_screen_summary">Смотреть на другой телефон и управлять касанием</string>
+    <string name="phone_screen_ask_summary">Сначала другой телефон спросит у себя</string>
+    <string name="phone_waiting">Ждём другой телефон</string>
 </resources>

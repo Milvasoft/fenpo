@@ -77,6 +77,13 @@ class PairingScreenshotTest {
         }
 
     @Test
+    fun pairingStepsPhone() =
+        captureScreenVariants("pairing_steps_phone") {
+            val phone = steps.copy(pcName = "Galaxy S10+").withoutBluetooth(WifiOnly.PHONE)
+            StillSteps(state = phone.withPermissions(allGiven = true), onBack = {})
+        }
+
+    @Test
     fun pairingStepsWaitingForAnswer() =
         captureScreenVariants("pairing_steps_waiting") {
             StillSteps(

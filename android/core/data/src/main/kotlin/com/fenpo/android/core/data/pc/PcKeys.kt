@@ -1,6 +1,7 @@
 package com.fenpo.android.core.data.pc
 
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -27,6 +28,7 @@ internal class PcKeys(
     val bleAddress = stringPreferencesKey("paired_pc_ble_address$end")
     val association = intPreferencesKey("paired_pc_association_id$end")
     val wake = stringPreferencesKey("paired_pc_wake_addresses$end")
+    val phone = booleanPreferencesKey("paired_pc_is_phone$end")
     val sendCounter = longPreferencesKey("ble_next_send_counter$end")
     val receivedCounter = longPreferencesKey("ble_last_received_counter$end")
 
@@ -41,6 +43,7 @@ internal class PcKeys(
             bleAddress,
             association,
             wake,
+            phone,
             sendCounter,
             receivedCounter,
         )
@@ -85,5 +88,6 @@ private fun Preferences.pairedPc(number: Int): PairedPc? {
                 ?.map { (mac, address, broadcast) -> WakeAddress(mac, address, broadcast) }
                 .orEmpty(),
         number = number,
+        phone = this[keys.phone] ?: false,
     )
 }

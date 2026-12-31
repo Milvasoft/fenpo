@@ -79,6 +79,11 @@ fun ControlDisclosureDialog(
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.mirror_disclosure_what), style = MaterialTheme.typography.bodyMedium)
                 Text(
+                    stringResource(R.string.mirror_disclosure_phones),
+                    modifier = Modifier.padding(top = 12.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(
                     stringResource(R.string.mirror_disclosure_page),
                     modifier = Modifier.padding(top = 12.dp),
                     style = MaterialTheme.typography.bodyMedium,

@@ -125,6 +125,9 @@ enum class WifiOnly {
     /** The "Nearby devices" permission was denied, so Fenpo may not use Bluetooth. */
     NEARBY_DEVICES_OFF,
     SKIPPED,
+
+    /** The other side is a phone (DECISIONS #100): there is nothing for Bluetooth to do. */
+    PHONE,
 }
 
 /**
