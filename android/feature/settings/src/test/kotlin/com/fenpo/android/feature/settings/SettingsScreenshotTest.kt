@@ -6,6 +6,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fenpo.android.core.connection.phonefolders.PickedFolder
 import com.fenpo.android.core.connection.photos.PhotoBackupStatus
+import com.fenpo.android.core.data.host.HostGuest
 import com.fenpo.android.core.data.hotspot.HotspotDetails
 import com.fenpo.android.core.data.notifications.NotificationApp
 import com.fenpo.android.core.data.notifications.NotificationAppSettings
@@ -221,6 +222,45 @@ class SettingsScreenshotTest {
                 onBack = {},
                 onAllow = {},
                 onOpenPcControl = {},
+            )
+        }
+
+    private val shared =
+        SharePhoneState(
+            on = true,
+            control = true,
+            guests =
+                listOf(
+                    SharedWith(HostGuest("a", "Lenovo Tab P12", "aa"), connected = true),
+                    SharedWith(HostGuest("b", "Pixel 9 Pro XL", "bb"), connected = false),
+                ),
+        )
+    private val pairingCode =
+        "fenpo://pair?v=1&id=5b1f6c1e-0f7a-4c6e-9d0b-2a7f1f1f9a10&name=Test&addr=192.168.1.15:41234" +
+            "&fp=" + "3f".repeat(32) + "&token=" + "a7".repeat(16)
+
+    @Test
+    fun sharePhone() = captureScreenVariants("settings_share_phone") { SharePhoneScreen(shared, pairingCode, {}) }
+
+    @Test
+    fun sharePhoneOff() =
+        captureScreenVariants("settings_share_phone_off") {
+            SharePhoneScreen(SharePhoneState(), null, {})
+        }
+
+    @Test
+    fun sharePhoneAsks() =
+        captureScreenVariants("settings_share_phone_asks") {
+            SharePhoneScreen(
+                shared.copy(
+                    guests = emptyList(),
+                    service = true,
+                    screenReady = true,
+                    asking = "Lenovo Tab P12",
+                ),
+                pairingCode,
+                {
+                },
             )
         }
 

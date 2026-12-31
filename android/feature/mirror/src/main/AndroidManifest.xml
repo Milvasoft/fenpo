@@ -13,6 +13,19 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <!-- This phone's screen for other phones (DECISIONS #100). -->
+        <activity
+            android:name=".host.SharedScreenActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <service
+            android:name=".host.SharedScreenService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+
         <!-- What control from the PC does, before the accessibility settings (Play's prominent disclosure). -->
         <activity
             android:name=".MirrorControlDisclosureActivity"

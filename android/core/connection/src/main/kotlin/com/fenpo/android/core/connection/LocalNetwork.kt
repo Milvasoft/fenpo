@@ -4,9 +4,12 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.util.Log
 import com.fenpo.android.core.transport.Endpoint
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.IOException
 import java.net.DatagramSocket
+import java.net.Socket
 import javax.inject.Inject
 import javax.net.SocketFactory
 
@@ -26,14 +29,30 @@ class LocalNetwork
         val available: Boolean get() = current() != null
 
         /** Makes sockets on the local network; the system's default ones when there is none (the phone's own hotspot). */
-        fun socketFactory(): SocketFactory = current()?.socketFactory ?: SocketFactory.getDefault()
+        fun socketFactory(): SocketFactory =
+            current()?.takeIf { network -> Socket().use { allowed { network.bindSocket(it) } } }?.socketFactory
+                ?: SocketFactory.getDefault()
 
         /**
          * Makes [socket] use the local network.
          *
          * @return `false` when the phone is on none.
          */
-        fun bind(socket: DatagramSocket): Boolean = current()?.bindSocket(socket) != null
+        fun bind(socket: DatagramSocket): Boolean {
+            val network = current() ?: return false
+            allowed { network.bindSocket(socket) }
+            return true
+        }
+
+        /** A VPN may not let sockets past it; the system then finds the way, which the VPN leaves to the local network. */
+        private inline fun allowed(bind: () -> Unit): Boolean =
+            try {
+                bind()
+                true
+            } catch (e: IOException) {
+                Log.i(TAG, "Not bound to the local network: ${e.message}")
+                false
+            }
 
         /** [endpoints] with the ones on the phone's own subnet first: the others of a PC only cost time. */
         fun order(endpoints: List<Endpoint>): List<Endpoint> {
@@ -56,4 +75,8 @@ class LocalNetwork
                             capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
                     )
             }
+
+        private companion object {
+            const val TAG = "FenpoLocalNetwork"
+        }
     }

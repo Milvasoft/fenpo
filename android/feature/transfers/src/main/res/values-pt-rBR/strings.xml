@@ -71,4 +71,18 @@
     <string name="photos_allow">Permitir</string>
     <string name="photos_empty">Ainda não há fotos neste celular.</string>
     <string name="photos_need_wifi">Fotos precisam de Wi‑Fi. Entre na mesma rede Wi‑Fi do PC.</string>
+    <string name="transfers_from_phone">De %1$s, %2$s</string>
+    <string name="transfers_to_phone">Enviado para %1$s, %2$s</string>
+    <string name="transfer_detail_from_phone">De %1$s</string>
+    <string name="transfer_detail_to_phone">Enviado para %1$s</string>
+    <string name="transfers_sending_phone">Enviando para %1$s</string>
+    <string name="transfers_receiving_phone">Chegando de %1$s</string>
+    <string name="transfers_waiting_phone">Aguardando o outro celular, continua sozinho</string>
+    <string name="transfers_declined_phone">%1$s recusou, %2$s</string>
+    <string name="transfer_detail_phone">Pasta do Fenpo no outro celular</string>
+    <string name="transfer_detail_declined_phone">O outro celular recusou</string>
+    <string name="share_sending_phone">Enviando para seu outro celular</string>
+    <string name="share_confirm_files_phone_title">Enviar estes arquivos para seu outro celular?</string>
+    <string name="share_confirm_send_phone_title">Enviar isto para a área de transferência do outro celular?</string>
+    <string name="photos_hint_phone">Jogue a foto para cima e ela voa para o outro celular.</string>
 </resources>

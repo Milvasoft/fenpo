@@ -89,6 +89,26 @@ class HomeScreenshotTest {
             HomeScreen(state = paired, onPair = {}, onOpenNotificationSettings = {})
         }
 
+    private val phone = PcCardState("Galaxy S10+", "Android 12", true, bluetooth = false, wifi = true, phone = true)
+
+    @Test
+    fun homeWithPhone() =
+        captureScreenVariants("home_phone") {
+            HomeScreen(state = paired.copy(pc = phone), onPair = {}, onOpenNotificationSettings = {})
+        }
+
+    @Test
+    fun phoneTab() =
+        captureScreenVariants("phone_tab") {
+            PcScreen(pc = phone, onPair = {}, tab = PcTabState(screen = ScreenAccess.READY))
+        }
+
+    @Test
+    fun phoneTabAway() =
+        captureScreenVariants("phone_tab_away") {
+            PcScreen(pc = phone.copy(connected = false, wifi = false, osLabel = null), onPair = {})
+        }
+
     /** Pairing was left before its Bluetooth steps. */
     @Test
     fun homeUnfinishedPairing() =

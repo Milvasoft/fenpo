@@ -11,6 +11,8 @@ import com.fenpo.android.core.data.entitlements.DataStoreInstallRecord
 import com.fenpo.android.core.data.entitlements.Entitlements
 import com.fenpo.android.core.data.entitlements.FreeEntitlements
 import com.fenpo.android.core.data.entitlements.InstallRecord
+import com.fenpo.android.core.data.host.DataStoreHostRepository
+import com.fenpo.android.core.data.host.HostRepository
 import com.fenpo.android.core.data.hotspot.DataStoreHotspotRepository
 import com.fenpo.android.core.data.hotspot.HotspotRepository
 import com.fenpo.android.core.data.notifications.DataStoreNotificationAppsRepository
@@ -75,6 +77,9 @@ internal abstract class DataModule {
 
     @Binds
     abstract fun phoneFolders(impl: DataStorePhoneFoldersRepository): PhoneFoldersRepository
+
+    @Binds
+    abstract fun host(impl: DataStoreHostRepository): HostRepository
 
     companion object {
         @Provides

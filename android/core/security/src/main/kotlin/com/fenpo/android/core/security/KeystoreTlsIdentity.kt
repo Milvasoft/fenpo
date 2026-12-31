@@ -53,17 +53,25 @@ internal class KeystoreTlsIdentity private constructor(
 
             override fun getPrivateKey(alias: String?): PrivateKey = privateKey
 
-            // The phone is never a TLS server.
+            // A phone other phones may use is their TLS server (core/host).
             override fun getServerAliases(
                 keyType: String?,
                 issuers: Array<out Principal>?,
-            ): Array<String> = emptyArray()
+            ): Array<String> = if (keyType.isEc()) arrayOf(ALIAS) else emptyArray()
 
             override fun chooseServerAlias(
                 keyType: String?,
                 issuers: Array<out Principal>?,
                 socket: Socket?,
-            ): String? = null
+            ): String? = ALIAS.takeIf { keyType.isEc() }
+
+            override fun chooseEngineServerAlias(
+                keyType: String?,
+                issuers: Array<out Principal>?,
+                engine: SSLEngine?,
+            ): String? = chooseServerAlias(keyType, issuers, null)
+
+            private fun String?.isEc() = this == null || startsWith(EC)
         }
 
     companion object {

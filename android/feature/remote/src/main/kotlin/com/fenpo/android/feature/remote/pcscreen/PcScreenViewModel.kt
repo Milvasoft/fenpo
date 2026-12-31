@@ -89,6 +89,7 @@ data class MonitorChoice(
  * @property canControl The PC takes this phone's touches and typing.
  * @property extra The phone is a screen of its own beside the PC's (or is to become one).
  * @property extraOffered The PC can add such a screen.
+ * @property phone The other side is a phone: it is used by touch, and its picture turns with it.
  */
 data class PcScreenUiState(
     val phase: PcScreenPhase = PcScreenPhase.CONNECTING,
@@ -99,6 +100,7 @@ data class PcScreenUiState(
     val canControl: Boolean = true,
     val extra: Boolean = false,
     val extraOffered: Boolean = false,
+    val phone: Boolean = false,
 )
 
 /** The PC's screen (pc_screen.proto): asks for it, plays the stream and sends touches back. */
@@ -115,7 +117,10 @@ class PcScreenViewModel
             PcInputSender(viewModelScope) { messenger.send(Envelope.Body.PcInput(it), Capability.CAPABILITY_PC_INPUT) }
         private var job: Job? = null
         private var receiver: MediaStreamReceiver? = null
-        private var player: VideoPlayer? = null
+
+        /** Read where the packets come in. */
+        @Volatile private var player: VideoPlayer? = null
+        private var stream = ""
         private var surface: Surface? = null
         private var fps = USUAL_FPS
 
@@ -134,7 +139,9 @@ class PcScreenViewModel
                     val status = (envelope.body as? Envelope.Body.PcScreenStatus)?.value ?: return@collect
                     if (status.state == PcScreenState.PC_SCREEN_STATE_ASKING) return@collect
                     if (permission?.complete(status) == true) return@collect
-                    if (status.state != PcScreenState.PC_SCREEN_STATE_STREAMING) {
+                    if (status.state == PcScreenState.PC_SCREEN_STATE_STREAMING) {
+                        turned(status)
+                    } else {
                         val opening = _state.value.phase == PcScreenPhase.CONNECTING
                         ended(phaseOf(status.state, _state.value.extra && opening))
                     }
@@ -158,7 +165,10 @@ class PcScreenViewModel
         }
 
         /** What the first [show] is for. */
-        fun choose(extra: Boolean) = _state.update { it.copy(extra = extra) }
+        fun choose(
+            extra: Boolean,
+            phone: Boolean = false,
+        ) = _state.update { it.copy(extra = extra, phone = phone) }
 
         /**
          * Shows [monitor], or the one before when 0; also after an end, and to change the monitor.
@@ -292,34 +302,59 @@ class PcScreenViewModel
             streamId: String,
             video: VideoFormat,
         ): PcScreenPhase {
-            val screen =
-                VideoPlayer(video.width, video.height) {
-                    viewModelScope.launch {
-                        val wish = Envelope.Body.RequestKeyFrame(RequestKeyFrame(stream_id = streamId))
-                        messenger.send(wish, Capability.CAPABILITY_PC_SCREEN)
-                    }
-                }
+            val screen = playerFor(streamId, video)
             val connection =
                 MediaStreamReceiver(
                     messenger,
                     MediaStreamOpen(stream_id = streamId, kind = StreamKind.STREAM_KIND_PC_SCREEN, video = video),
                 )
             player = screen
+            stream = streamId
             receiver = connection
             screen.show(surface)
             _state.update { it.copy(phase = PcScreenPhase.SHOWING) }
             try {
                 val ok =
                     connection.run { packet ->
-                        if (packet.track != StreamTrack.STREAM_TRACK_AUDIO) screen.offer(packet)
+                        if (packet.track != StreamTrack.STREAM_TRACK_AUDIO) player?.offer(packet)
                     }
                 Log.i(TAG, "The PC's screen ended${if (ok) "" else ", connection lost"}")
                 return if (ok) PcScreenPhase.ENDED else PcScreenPhase.FAILED
             } finally {
+                // Another one than [screen] when a phone was turned meanwhile.
+                if (receiver === connection) {
+                    player?.release()
+                    player = null
+                    receiver = null
+                }
                 screen.release()
-                if (player === screen) player = null
-                if (receiver === connection) receiver = null
             }
+        }
+
+        private fun playerFor(
+            streamId: String,
+            video: VideoFormat,
+        ) = VideoPlayer(video.width, video.height) { wishKeyFrame(streamId) }
+
+        private fun wishKeyFrame(streamId: String) {
+            viewModelScope.launch {
+                val wish = Envelope.Body.RequestKeyFrame(RequestKeyFrame(stream_id = streamId))
+                messenger.send(wish, Capability.CAPABILITY_PC_SCREEN)
+            }
+        }
+
+        /** A phone was turned: the same stream goes on with pictures of another size. */
+        private fun turned(status: PcScreenStatus) {
+            val video = status.video ?: return
+            val now = _state.value
+            val same = video.width == now.width && video.height == now.height
+            if (now.phase != PcScreenPhase.SHOWING || status.stream_id != stream || same || !video.usable()) return
+            val before = player ?: return
+            player = playerFor(status.stream_id, video).also { it.show(null) }
+            before.release()
+            _state.update { it.copy(width = video.width, height = video.height) }
+            player?.show(surface)
+            wishKeyFrame(status.stream_id)
         }
 
         private fun ended(phase: PcScreenPhase) {

@@ -21,6 +21,7 @@ enum class TransferOutcome { COMPLETED, FAILED, CANCELLED, DECLINED }
  * @property fileName Name of the first file.
  * @property fileCount Number of files in the transfer.
  * @property uri Content URI of the first received file, to open it; `null` for sent files.
+ * @property phone Name of the other side when it is a phone; `null` for a PC.
  */
 data class TransferRecord(
     val id: String,
@@ -31,6 +32,7 @@ data class TransferRecord(
     val bytes: Long,
     val outcome: TransferOutcome,
     val uri: String? = null,
+    val phone: String? = null,
 )
 
 /** The last transfers, newest first. */
@@ -72,6 +74,7 @@ internal class DataStoreTransferHistory
                             .put("bytes", r.bytes)
                             .put("outcome", r.outcome.name)
                             .put("uri", r.uri ?: JSONObject.NULL)
+                            .put("phone", r.phone ?: JSONObject.NULL)
                     },
                 ).toString()
 
@@ -91,6 +94,7 @@ internal class DataStoreTransferHistory
                             bytes = o.getLong("bytes"),
                             outcome = TransferOutcome.valueOf(o.getString("outcome")),
                             uri = if (o.isNull("uri")) null else o.getString("uri"),
+                            phone = if (o.isNull("phone")) null else o.getString("phone"),
                         )
                     }.getOrNull()
                 }

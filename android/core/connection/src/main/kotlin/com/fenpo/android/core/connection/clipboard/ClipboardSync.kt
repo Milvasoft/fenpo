@@ -122,6 +122,9 @@ class ClipboardSync
                 receiveAll()
             }
 
+        /** Name of the other side when it is a phone (DECISIONS #100). */
+        @Volatile internal var phone: String? = null
+
         /** What waits is for the PC the user had in mind, and the previews are about that one. */
         internal suspend fun leavePc() =
             sendingHeld.withLock {
@@ -148,7 +151,7 @@ class ClipboardSync
             messenger.incoming.collect { envelope ->
                 when (val body = envelope.body) {
                     is Envelope.Body.Clipboard -> {
-                        receive(body.value)
+                        receive(body.value, phone)
                     }
 
                     // Android does not let a background app read the clipboard (§8).
@@ -252,6 +255,35 @@ class ClipboardSync
             seen(copiedAt)
         }
 
+        /** The clipboard for a phone that uses this one ([PhoneHost][com.fenpo.android.core.connection.host.PhoneHost]). */
+        internal sealed interface ForGuest {
+            data class Ready(
+                val item: ClipboardItem,
+            ) : ForGuest
+
+            data object Empty : ForGuest
+
+            data object TooLarge : ForGuest
+
+            data object TurnedOff : ForGuest
+        }
+
+        internal suspend fun forGuest(): ForGuest {
+            if (!sharingOn()) return ForGuest.TurnedOff
+            val clip = clipboard.primaryClip?.takeIf { it.itemCount > 0 } ?: return ForGuest.Empty
+            return when (val content = read(clip)) {
+                null -> ForGuest.Empty
+                Content.TooLarge -> ForGuest.TooLarge
+                is Content.Ready -> ForGuest.Ready(content.item)
+            }
+        }
+
+        /** What [name], a phone that uses this one, copied. */
+        internal suspend fun fromGuest(
+            item: ClipboardItem,
+            name: String,
+        ) = receive(item, name)
+
         private sealed interface Content {
             data class Ready(
                 val item: ClipboardItem,
@@ -323,7 +355,11 @@ class ClipboardSync
                 }
             }
 
-        private suspend fun receive(item: ClipboardItem) {
+        /** @param phone Name of the phone it is from, `null` for the PC. */
+        private suspend fun receive(
+            item: ClipboardItem,
+            phone: String? = null,
+        ) {
             if (item.item_id in sentIds || !sharingOn()) return
             val text = item.content.plainText()
             val image = (item.content as? ClipboardItem.Content.Image)?.value
@@ -343,9 +379,12 @@ class ClipboardSync
             clipboard.setPrimaryClip(clip)
             val setAt = System.currentTimeMillis()
             val preview = if (item.sensitive) hidden() else text?.take(PREVIEW_CHARS)
-            _fromPc.value = preview ?: context.getString(R.string.clipboard_image)
-            Log.i(TAG, "Clipboard from the PC: ${if (image != null) "image" else "${preview?.length} chars"}")
-            notifyReceived(preview)
+            if (phone == null) _fromPc.value = preview ?: context.getString(R.string.clipboard_image)
+            Log.i(
+                TAG,
+                "Clipboard from ${if (phone == null) "the PC" else "a phone"}: ${if (image != null) "image" else "${preview?.length} chars"}",
+            )
+            notifyReceived(preview, phone)
             // Not to be sent back when Fenpo comes to the front.
             seen(setAt)
         }
@@ -368,7 +407,10 @@ class ClipboardSync
             return ClipData.newUri(context.contentResolver, LABEL, uri)
         }
 
-        private fun notifyReceived(preview: String?) {
+        private fun notifyReceived(
+            preview: String?,
+            phone: String?,
+        ) {
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
                 PackageManager.PERMISSION_GRANTED
             ) {
@@ -386,8 +428,10 @@ class ClipboardSync
                 NotificationCompat
                     .Builder(context, CHANNEL_ID)
                     .setSmallIcon(DesignR.drawable.ic_notification)
-                    .setContentTitle(context.getString(R.string.clipboard_received))
-                    .setContentText(preview ?: context.getString(R.string.clipboard_image))
+                    .setContentTitle(
+                        phone?.let { context.getString(R.string.clipboard_received_phone, it) }
+                            ?: context.getString(R.string.clipboard_received),
+                    ).setContentText(preview ?: context.getString(R.string.clipboard_image))
                     .setTimeoutAfter(NOTIFICATION_TIMEOUT_MS)
                     .setSilent(true)
                     .build()

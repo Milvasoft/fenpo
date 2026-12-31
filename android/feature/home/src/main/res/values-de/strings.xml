@@ -157,4 +157,13 @@
     <string name="pc_second_screen_summary">Gib deinem PC einen Bildschirm mehr</string>
     <string name="pair_unfinished">Bluetooth ist noch nicht verbunden. Schließe die Kopplung ab, um auch ohne WLAN verbunden zu bleiben.</string>
     <string name="pair_finish">Kopplung abschließen</string>
+    <string name="phone_title">Handy</string>
+    <string name="phone_actions">Verbindung</string>
+    <string name="phone_no_answer">%1$s ist erreichbar, aber Fenpo antwortet dort nicht. Öffne Fenpo auf dem anderen Handy und prüfe, ob „Dieses Handy teilen“ an ist.</string>
+    <string name="phone_away">Das andere Handy ist vielleicht aus oder nicht in diesem WLAN oder VPN. Fenpo sucht weiter und verbindet sich von selbst.</string>
+    <string name="phone_screen_summary">Das andere Handy sehen und per Berührung bedienen</string>
+    <string name="phone_screen_ask_summary">Das andere Handy fragt dort zuerst</string>
+    <string name="phone_waiting">Wartet auf das andere Handy</string>
+    <string name="transfer_from_phone">Von %1$s, %2$s</string>
+    <string name="transfer_to_phone">An %1$s gesendet, %2$s</string>
 </resources>

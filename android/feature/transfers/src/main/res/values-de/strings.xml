@@ -70,4 +70,18 @@
     <string name="photos_allow">Erlauben</string>
     <string name="photos_empty">Auf diesem Handy sind noch keine Fotos.</string>
     <string name="photos_need_wifi">Fotos brauchen Wi‑Fi. Geh ins selbe Wi‑Fi wie dein PC.</string>
+    <string name="transfers_from_phone">Von %1$s, %2$s</string>
+    <string name="transfers_to_phone">An %1$s gesendet, %2$s</string>
+    <string name="transfer_detail_from_phone">Von %1$s</string>
+    <string name="transfer_detail_to_phone">An %1$s gesendet</string>
+    <string name="transfers_sending_phone">Wird an %1$s gesendet</string>
+    <string name="transfers_receiving_phone">Kommt von %1$s</string>
+    <string name="transfers_waiting_phone">Wartet auf das andere Handy, geht von selbst weiter</string>
+    <string name="transfers_declined_phone">%1$s hat abgelehnt, %2$s</string>
+    <string name="transfer_detail_phone">Fenpo-Ordner auf dem anderen Handy</string>
+    <string name="transfer_detail_declined_phone">Das andere Handy hat abgelehnt</string>
+    <string name="share_sending_phone">Wird an dein anderes Handy gesendet</string>
+    <string name="share_confirm_files_phone_title">Diese Dateien an dein anderes Handy senden?</string>
+    <string name="share_confirm_send_phone_title">Dies an die Zwischenablage deines anderen Handys senden?</string>
+    <string name="photos_hint_phone">Wisch das Foto nach oben, und es fliegt zu deinem anderen Handy.</string>
 </resources>

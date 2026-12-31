@@ -40,8 +40,13 @@ class PcScreenActivity : ComponentActivity() {
         enableEdgeToEdge(SystemBarStyle.dark(TRANSPARENT), SystemBarStyle.dark(TRANSPARENT))
         super.onCreate(savedInstanceState)
         // Before the first picture is asked for; later the choice on the screen counts.
-        if (savedInstanceState == null) viewModel.choose(intent.getBooleanExtra(EXTRA_SECOND, false))
-        turnFor(viewModel.state.value.extra)
+        if (savedInstanceState == null) {
+            viewModel.choose(
+                extra = intent.getBooleanExtra(EXTRA_SECOND, false),
+                phone = intent.getBooleanExtra(EXTRA_PHONE, false),
+            )
+        }
+        turnFor(viewModel.state.value)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.getInsetsController(window, window.decorView).apply {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -50,7 +55,7 @@ class PcScreenActivity : ComponentActivity() {
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
             val haptics = LocalHapticFeedback.current
-            LaunchedEffect(state.extra) { turnFor(state.extra) }
+            LaunchedEffect(state.extra) { turnFor(state) }
             FenpoTheme(darkTheme = true) {
                 PcScreenView(
                     state = state,
@@ -82,9 +87,13 @@ class PcScreenActivity : ComponentActivity() {
         }
     }
 
-    private fun turnFor(extra: Boolean) {
+    private fun turnFor(state: PcScreenUiState) {
         requestedOrientation =
-            if (extra) ActivityInfo.SCREEN_ORIENTATION_FULL_USER else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            if (state.extra || state.phone) {
+                ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+            } else {
+                ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            }
     }
 
     override fun onStart() {
@@ -130,11 +139,19 @@ class PcScreenActivity : ComponentActivity() {
         private const val TRANSPARENT = 0
 
         private const val EXTRA_SECOND = "second"
+        private const val EXTRA_PHONE = "phone"
 
-        /** @param second As a screen of its own beside the PC's. */
+        /**
+         * @param second As a screen of its own beside the PC's.
+         * @param phone The other side is a phone.
+         */
         fun intent(
             context: Context,
             second: Boolean = false,
-        ): Intent = Intent(context, PcScreenActivity::class.java).putExtra(EXTRA_SECOND, second)
+            phone: Boolean = false,
+        ): Intent =
+            Intent(context, PcScreenActivity::class.java)
+                .putExtra(EXTRA_SECOND, second)
+                .putExtra(EXTRA_PHONE, phone)
     }
 }

@@ -213,22 +213,24 @@ private fun ColumnScope.Steps(state: PairingStepsState) {
         busy = state.wifi == StepStatus.ACTIVE,
         timeLeft = state.secondsToAnswer?.let { it / PairingStepsState.ANSWER_SECONDS.toFloat() },
     )
-    Step(
-        icon = FenpoIcons.Pc,
-        title = stringResource(R.string.step_device),
-        status = state.device,
-        activeText = stringResource(R.string.step_looking, state.pcName),
-        busy = state.device == StepStatus.ACTIVE,
-        failedText = stringResource((state.linkError ?: LinkError.NOT_ASSOCIATED).title()),
-    )
-    Step(
-        icon = FenpoIcons.Bluetooth,
-        title = stringResource(R.string.step_bluetooth),
-        status = state.bluetooth,
-        activeText = stringResource(R.string.step_bluetooth_active),
-        failedText = stringResource(LinkError.BLUETOOTH_FAILED.title()),
-        busy = state.bluetooth == StepStatus.ACTIVE,
-    )
+    if (state.wifiOnly != WifiOnly.PHONE) {
+        Step(
+            icon = FenpoIcons.Pc,
+            title = stringResource(R.string.step_device),
+            status = state.device,
+            activeText = stringResource(R.string.step_looking, state.pcName),
+            busy = state.device == StepStatus.ACTIVE,
+            failedText = stringResource((state.linkError ?: LinkError.NOT_ASSOCIATED).title()),
+        )
+        Step(
+            icon = FenpoIcons.Bluetooth,
+            title = stringResource(R.string.step_bluetooth),
+            status = state.bluetooth,
+            activeText = stringResource(R.string.step_bluetooth_active),
+            failedText = stringResource(LinkError.BLUETOOTH_FAILED.title()),
+            busy = state.bluetooth == StepStatus.ACTIVE,
+        )
+    }
     Step(
         icon = FenpoIcons.Bell,
         title = stringResource(R.string.step_permissions),
@@ -352,6 +354,7 @@ private fun ColumnScope.PairedPanel(
     when (state.wifiOnly) {
         WifiOnly.NEARBY_DEVICES_OFF -> PanelText(stringResource(R.string.paired_nearby_off))
         WifiOnly.SKIPPED -> PanelText(stringResource(R.string.paired_skipped))
+        WifiOnly.PHONE -> PanelText(stringResource(R.string.paired_phone, state.pcName))
         null -> Unit
     }
     if (state.permissions == StepStatus.DONE) {

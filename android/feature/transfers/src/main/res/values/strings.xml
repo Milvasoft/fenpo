@@ -70,4 +70,18 @@
     <string name="photos_allow">Allow</string>
     <string name="photos_empty">No photos on this phone yet.</string>
     <string name="photos_need_wifi">Photos need Wi‑Fi. Join the same Wi‑Fi as your PC.</string>
+    <string name="transfers_from_phone">From %1$s, %2$s</string>
+    <string name="transfers_to_phone">Sent to %1$s, %2$s</string>
+    <string name="transfer_detail_from_phone">From %1$s</string>
+    <string name="transfer_detail_to_phone">Sent to %1$s</string>
+    <string name="transfers_sending_phone">Sending to %1$s</string>
+    <string name="transfers_receiving_phone">Coming from %1$s</string>
+    <string name="transfers_waiting_phone">Waiting for the other phone, continues by itself</string>
+    <string name="transfers_declined_phone">%1$s declined, %2$s</string>
+    <string name="transfer_detail_phone">Fenpo’s folder on the other phone</string>
+    <string name="transfer_detail_declined_phone">The other phone declined it</string>
+    <string name="share_sending_phone">Sending to your other phone</string>
+    <string name="share_confirm_files_phone_title">Send these files to your other phone?</string>
+    <string name="share_confirm_send_phone_title">Send this to your other phone’s clipboard?</string>
+    <string name="photos_hint_phone">Flick the photo up and it flies to your other phone.</string>
 </resources>

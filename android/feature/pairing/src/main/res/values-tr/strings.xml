@@ -127,4 +127,6 @@
     <string name="leave_text_linked">Wi‑Fi bağlandı. Şimdi çıkarsan Bluetooth eksik kalır; ana ekrandan tamamlayabilirsin.</string>
     <string name="leave_stay">Bekle</string>
     <string name="leave_go">Çık</string>
+    <string name="scanner_phone">Buradan başka bir Android telefonu kullanmak için o telefonda Fenpo’nun ayarlarından “Bu telefonu paylaş”ı aç ve kodunu okut.</string>
+    <string name="paired_phone">%1$s eşleşti. Onu Ana ekranda ve ikinci sekmede bulursun, cihazların arasında adına dokunarak geçersin.</string>
 </resources>

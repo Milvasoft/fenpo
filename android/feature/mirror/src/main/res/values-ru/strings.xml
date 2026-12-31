@@ -10,12 +10,12 @@
     <string name="mirror_live_title">Экран виден на ПК</string>
     <string name="mirror_live_text">Блокировка телефона прекращает показ.</string>
     <string name="mirror_stop">Остановить</string>
-    <string name="mirror_accessibility_description">Позволяет ПК нажимать, листать и печатать на этом телефоне, пока вы показываете экран через Fenpo или переводите сюда мышь ПК. Если вы разрешите это в настройках Fenpo, служба также читает адрес страницы в браузере, когда вы ищете её на ПК. В остальное время ничего не делает.</string>
+    <string name="mirror_accessibility_description">Позволяет ПК нажимать, листать и печатать на этом телефоне, пока вы показываете экран через Fenpo или переводите сюда мышь ПК. Если вы разрешите это в настройках Fenpo, служба также читает адрес страницы в браузере, когда вы ищете её на ПК. Сопряжённые телефоны могут то же самое, пока вы открываете им доступ к этому телефону. В остальное время ничего не делает.</string>
     <string name="mirror_accessibility_label">Fenpo: управление с ПК</string>
     <string name="mirror_disclosure_title">Управление телефоном с ПК</string>
     <string name="mirror_disclosure_what">Fenpo использует AccessibilityService API (службу специальных возможностей) Android, чтобы нажатия, смахивания и набор текста на ПК выполнялись на этом телефоне. Это происходит, пока вы показываете экран телефона на ПК и пока переводите мышь ПК за край экрана на этот телефон; тогда здесь виден указатель. Для этого служба находит на экране поле, в которое вы печатаете.</string>
     <string name="mirror_disclosure_page">Если включить «Продолжить на ПК» в настройках Fenpo, служба также читает адрес и заголовок страницы в браузере, только когда вы ищете её на ПК. Это выключено, пока вы сами не включите. О приватных окнах Fenpo не сообщает.</string>
-    <string name="mirror_disclosure_data">Работает только в это время. Не читает и не сохраняет ваш экран для других целей и не отправляет ничего никому, кроме вашего ПК.</string>
+    <string name="mirror_disclosure_data">Работает только в это время. Не читает и не сохраняет ваш экран для других целей и не отправляет ничего никому, кроме ваших собственных устройств.</string>
     <string name="mirror_disclosure_how">Далее включите «Fenpo: управление с ПК» в разделе «Специальные возможности». Отключить можно там же в любое время.</string>
     <string name="mirror_disclosure_accept">Принять и открыть настройки</string>
     <string name="mirror_disclosure_decline">Не сейчас</string>
@@ -26,4 +26,10 @@
     <string name="phone_sound_channel">Звук на ПК</string>
     <string name="phone_sound_live_title">Звук этого телефона играет на ПК</string>
     <string name="phone_sound_live_text">Передаётся только звук, не экран. Некоторые приложения это запрещают.</string>
+    <string name="shared_screen_ask_title">%1$s хочет видеть этот экран</string>
+    <string name="shared_screen_ask_text">Нажмите, чтобы разрешить. Android спросит один раз, и ваши телефоны смогут смотреть, пока вы не остановите.</string>
+    <string name="shared_screen_watched">%1$s смотрит на этот экран</string>
+    <string name="shared_screen_ready_title">Этот экран готов для ваших телефонов</string>
+    <string name="shared_screen_ready_text">Смотреть могут только сопряжённые телефоны.</string>
+    <string name="mirror_disclosure_phones">Если включить «Доступ к этому телефону» в настройках Fenpo и разрешить там управление, сопряжённые телефоны смогут так же нажимать, листать и печатать здесь, только пока один из них показывает этот экран.</string>
 </resources>

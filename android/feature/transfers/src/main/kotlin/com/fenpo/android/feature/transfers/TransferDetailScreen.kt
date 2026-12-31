@@ -65,7 +65,7 @@ fun TransferDetailRoute(
             scope.launch {
                 val message =
                     when (viewModel.send(uris)) {
-                        SendResult.STARTED -> R.string.share_sending
+                        SendResult.STARTED -> sendingText(viewModel.toPhone)
                         SendResult.NOTHING_TO_SEND -> R.string.share_nothing
                         SendResult.NEEDS_WIFI -> R.string.share_needs_wifi
                         SendResult.UNSUPPORTED -> ConnectionR.string.pc_update_needed
@@ -144,12 +144,19 @@ fun TransferDetailScreen(
             return@Column
         }
         val incoming = active?.incoming ?: record?.incoming ?: false
+        val phone = active?.phone ?: record?.phone
         FenpoCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             FenpoListRow(
                 title = fileName,
                 supporting =
                     stringResource(
-                        if (incoming) R.string.transfer_detail_from_pc else R.string.transfer_detail_to_pc,
+                        when {
+                            phone == null && incoming -> R.string.transfer_detail_from_pc
+                            phone == null -> R.string.transfer_detail_to_pc
+                            incoming -> R.string.transfer_detail_from_phone
+                            else -> R.string.transfer_detail_to_phone
+                        },
+                        phone.orEmpty(),
                     ),
                 leading = { TransferBadge(fileName) },
             )
@@ -159,7 +166,7 @@ fun TransferDetailScreen(
         }
         FenpoCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             val context = LocalContext.current
-            InfoRow(R.string.transfer_detail_status, status(active, record?.outcome))
+            InfoRow(R.string.transfer_detail_status, status(active, record?.outcome, phone != null))
             val count = active?.fileCount ?: record?.fileCount ?: 1
             if (count > 1) {
                 RowDivider()
@@ -177,7 +184,13 @@ fun TransferDetailScreen(
             RowDivider()
             InfoRow(
                 R.string.transfer_detail_location,
-                stringResource(if (incoming) R.string.transfer_detail_downloads else R.string.transfer_detail_pc),
+                stringResource(
+                    when {
+                        incoming -> R.string.transfer_detail_downloads
+                        phone != null -> R.string.transfer_detail_phone
+                        else -> R.string.transfer_detail_pc
+                    },
+                ),
             )
         }
         Column(
@@ -267,17 +280,23 @@ private fun InfoRow(
     }
 }
 
+/** What is said when files start to go. */
+internal fun sendingText(phone: Boolean): Int = if (phone) R.string.share_sending_phone else R.string.share_sending
+
 @Composable
 private fun status(
     active: ActiveTransfer?,
     outcome: TransferOutcome?,
+    phone: Boolean,
 ): String =
     stringResource(
         when {
             active?.paused == true -> R.string.transfers_paused
+            active?.waiting == true && phone -> R.string.transfers_waiting_phone
             active?.waiting == true -> R.string.transfers_waiting
             active != null -> R.string.transfer_detail_in_progress
             outcome == TransferOutcome.COMPLETED -> R.string.transfer_detail_completed
+            outcome == TransferOutcome.DECLINED && phone -> R.string.transfer_detail_declined_phone
             outcome == TransferOutcome.DECLINED -> R.string.transfer_detail_declined
             outcome == TransferOutcome.CANCELLED -> R.string.transfer_detail_cancelled
             else -> R.string.transfer_detail_failed

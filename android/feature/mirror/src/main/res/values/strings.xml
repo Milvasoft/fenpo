@@ -10,12 +10,12 @@
     <string name="mirror_live_title">The screen is on your PC</string>
     <string name="mirror_live_text">Locking the phone ends sharing.</string>
     <string name="mirror_stop">Stop</string>
-    <string name="mirror_accessibility_description">Lets your PC tap, swipe and type on this phone while you share its screen with Fenpo or move the PC’s mouse over to it. If you allow it in Fenpo’s settings, it also reads the address of the page in your browser when you look for it on the PC. It does nothing at other times.</string>
+    <string name="mirror_accessibility_description">Lets your PC tap, swipe and type on this phone while you share its screen with Fenpo or move the PC’s mouse over to it. If you allow it in Fenpo’s settings, it also reads the address of the page in your browser when you look for it on the PC. The phones you paired can do the same while you share this phone with them. It does nothing at other times.</string>
     <string name="mirror_accessibility_label">Fenpo: control from the PC</string>
     <string name="mirror_disclosure_title">Control your phone from the PC</string>
     <string name="mirror_disclosure_what">Fenpo uses Android’s AccessibilityService API (accessibility service) so that the taps, swipes and typing you make on the PC happen on this phone. That is while you share this phone’s screen with your PC, and while you move the PC’s mouse over its edge to this phone; a pointer then shows here. It finds the field you are typing into on the screen for that.</string>
     <string name="mirror_disclosure_page">If you turn on “Continue on the PC” in Fenpo’s settings, it also reads the address and title of the page your browser shows, only when you look for it on the PC. This is off now and stays off until you turn it on. Private windows are never told.</string>
-    <string name="mirror_disclosure_data">It works only at those times. It does not read or keep your screen for anything else, and sends nothing to anyone but your own PC.</string>
+    <string name="mirror_disclosure_data">It works only at those times. It does not read or keep your screen for anything else, and sends nothing to anyone but your own devices.</string>
     <string name="mirror_disclosure_how">Next, turn on “Fenpo: control from the PC” in Accessibility. You can turn it off there at any time.</string>
     <string name="mirror_disclosure_accept">Agree and open settings</string>
     <string name="mirror_disclosure_decline">Not now</string>
@@ -26,4 +26,10 @@
     <string name="phone_sound_channel">Sound on the PC</string>
     <string name="phone_sound_live_title">This phone’s sound plays on your PC</string>
     <string name="phone_sound_live_text">Only the sound goes, not the screen. Some apps do not allow it.</string>
+    <string name="shared_screen_ask_title">%1$s wants to see this screen</string>
+    <string name="shared_screen_ask_text">Tap to allow it. Android asks once, then your phones can look until you stop it.</string>
+    <string name="shared_screen_watched">%1$s is looking at this screen</string>
+    <string name="shared_screen_ready_title">This screen is ready for your phones</string>
+    <string name="shared_screen_ready_text">Only phones you paired can look.</string>
+    <string name="mirror_disclosure_phones">If you turn on “Share this phone” in Fenpo’s settings and allow control there, the phones you paired can tap, swipe and type here in the same way, and only while one of them shows this screen.</string>
 </resources>

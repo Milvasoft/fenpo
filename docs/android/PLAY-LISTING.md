@@ -180,6 +180,11 @@ not store or log the address. The service acts only in these three cases, each s
 for any other purpose and sends nothing anywhere but the user's own PC, encrypted. The user turns it on explicitly after an
 in-app disclosure that names all three uses.
 
+**Yayından önce (karar 100, telefondan telefona):** bu özellikle erişilebilirlik hizmeti kullanıcının başka bir Android
+telefonundan gelen dokunmaları da uygular, `mediaProjection` ekranı o telefona da gösterir ve `connectedDevice` servisi
+kapalı uygulamada da diğer telefonları bekler. Yukarıdaki ve aşağıdaki beyan metinleri yalnız PC'yi anlatıyor; ilk
+sürümden önce metinler, videolar ve gizlilik politikası buna göre genişletilmeli.
+
 **connectedDevice (EN):** Keeps the encrypted Bluetooth and local-network connection to the user's paired PC (a companion
 device associated through CompanionDeviceManager), so files, clipboard and notifications reach the PC while Fenpo is in
 the background.

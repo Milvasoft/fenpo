@@ -95,4 +95,14 @@
     <string name="pc_screen_pointer">Use as a touchpad</string>
     <string name="pc_screen_gestures">Tap to click, hold for a right click, hold and move to drag. Two fingers scroll or enlarge.</string>
     <string name="pc_screen_gestures_pointer">Move the pointer with one finger and tap to click. Tap with two fingers for a right click. Hold, then move, to drag.</string>
+    <string name="pc_screen_phone_connecting">Opening the other phone’s screen</string>
+    <string name="pc_screen_phone_asking">Allow it on the other phone: tap Fenpo’s notification there. Android asks this once.</string>
+    <string name="pc_screen_phone_locked">The other phone is locked. Unlock it there, then try again.</string>
+    <string name="pc_screen_phone_not_allowed">The other phone does not show its screen. In Fenpo’s settings there, open “Share this phone” and allow the screen, then try again.</string>
+    <string name="pc_screen_phone_ended">The other phone stopped showing its screen.</string>
+    <string name="pc_screen_phone_no_wifi">The other phone is not connected. Both must be on the same Wi‑Fi or VPN.</string>
+    <string name="pc_screen_phone_gestures">Touch it as if it were in your hand. Two fingers scroll or enlarge.</string>
+    <string name="pc_screen_phone_back">Back on the other phone</string>
+    <string name="pc_screen_phone_home">Home on the other phone</string>
+    <string name="pc_screen_phone_recents">Open apps on the other phone</string>
 </resources>

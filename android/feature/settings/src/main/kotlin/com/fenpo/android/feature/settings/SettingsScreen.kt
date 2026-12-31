@@ -84,6 +84,7 @@ fun SettingsRoute(
     onOpenConnectionWays: () -> Unit = {},
     onOpenFromPc: () -> Unit = {},
     onOpenPage: () -> Unit = {},
+    onOpenSharePhone: () -> Unit = {},
     onAddPc: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -159,6 +160,7 @@ fun SettingsRoute(
         onOpenConnectionWays = onOpenConnectionWays,
         onOpenFromPc = onOpenFromPc,
         onOpenPage = onOpenPage,
+        onOpenSharePhone = onOpenSharePhone,
         onOpenPermissions = onOpenPermissions,
         onOpenNotificationApps = onOpenNotificationApps,
         onAddPc = onAddPc,
@@ -196,6 +198,7 @@ fun SettingsScreen(
     onOpenConnectionWays: () -> Unit = {},
     onOpenFromPc: () -> Unit = {},
     onOpenPage: () -> Unit = {},
+    onOpenSharePhone: () -> Unit = {},
     onAddPc: () -> Unit = {},
     onUsePc: (PcChoice) -> Unit = {},
     onForgetPc: (String) -> Unit = {},
@@ -371,6 +374,18 @@ fun SettingsScreen(
                     Modifier.clickable {
                         row.choose("hotspot")
                         onOpenHotspot()
+                    },
+            )
+            RowDivider()
+            FenpoListRow(
+                title = stringResource(R.string.share_phone_title),
+                supporting = stringResource(R.string.share_phone_summary),
+                leading = { IconTile(FenpoIcons.Phone) },
+                selected = row.isOpen("share"),
+                modifier =
+                    Modifier.clickable {
+                        row.choose("share")
+                        onOpenSharePhone()
                     },
             )
             RowDivider()

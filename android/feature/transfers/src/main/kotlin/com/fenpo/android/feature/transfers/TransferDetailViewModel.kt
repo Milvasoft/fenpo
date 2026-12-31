@@ -68,6 +68,8 @@ class TransferDetailViewModel
 
         fun pause(paused: Boolean) = transferManager.pause(id, paused)
 
+        val toPhone: Boolean get() = transferManager.phone != null
+
         /** "Choose and send again": Fenpo keeps no copy of what it sends, so the user picks the files again. */
         suspend fun send(uris: List<Uri>): SendResult = transferManager.send(uris)
 

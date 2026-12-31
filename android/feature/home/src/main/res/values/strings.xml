@@ -166,4 +166,13 @@
     <string name="pc_second_screen_summary">Give your PC one more screen</string>
     <string name="pair_unfinished">Bluetooth is not connected yet. Finish pairing to stay connected without Wi‑Fi too.</string>
     <string name="pair_finish">Finish pairing</string>
+    <string name="phone_title">Phone</string>
+    <string name="phone_actions">Connection</string>
+    <string name="phone_no_answer">%1$s can be reached, but Fenpo does not answer there. Open Fenpo on that phone and see whether “Share this phone” is on.</string>
+    <string name="phone_away">The other phone may be off, or not on this Wi‑Fi or VPN. Fenpo keeps looking and connects by itself.</string>
+    <string name="phone_screen_summary">See the other phone and use it by touch</string>
+    <string name="phone_screen_ask_summary">The other phone asks there first</string>
+    <string name="phone_waiting">Waiting for the other phone</string>
+    <string name="transfer_from_phone">From %1$s, %2$s</string>
+    <string name="transfer_to_phone">Sent to %1$s, %2$s</string>
 </resources>

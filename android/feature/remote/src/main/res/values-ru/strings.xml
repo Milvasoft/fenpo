@@ -95,4 +95,14 @@
     <string name="pc_screen_pointer">Как сенсорная панель</string>
     <string name="pc_screen_gestures">Касание щёлкает, удержание даёт щелчок правой кнопкой, удержание с движением перетаскивает. Два пальца прокручивают или увеличивают.</string>
     <string name="pc_screen_gestures_pointer">Водите одним пальцем, чтобы двигать указатель, и касайтесь, чтобы щёлкнуть. Касание двумя пальцами: правая кнопка. Чтобы перетащить, удерживайте и ведите.</string>
+    <string name="pc_screen_phone_connecting">Открываем экран другого телефона</string>
+    <string name="pc_screen_phone_asking">Разрешите на другом телефоне: нажмите там уведомление Fenpo. Android спросит один раз.</string>
+    <string name="pc_screen_phone_locked">Другой телефон заблокирован. Разблокируйте его и попробуйте снова.</string>
+    <string name="pc_screen_phone_not_allowed">Другой телефон не показывает экран. Откройте на нём «Доступ к этому телефону» в настройках Fenpo, разрешите экран и попробуйте снова.</string>
+    <string name="pc_screen_phone_ended">Другой телефон перестал показывать экран.</string>
+    <string name="pc_screen_phone_no_wifi">Другой телефон не подключён. Оба должны быть в одной сети Wi‑Fi или VPN.</string>
+    <string name="pc_screen_phone_gestures">Касайтесь, как будто он у вас в руке. Двумя пальцами листайте или увеличивайте.</string>
+    <string name="pc_screen_phone_back">Назад на другом телефоне</string>
+    <string name="pc_screen_phone_home">Главный экран другого телефона</string>
+    <string name="pc_screen_phone_recents">Открытые приложения на другом телефоне</string>
 </resources>

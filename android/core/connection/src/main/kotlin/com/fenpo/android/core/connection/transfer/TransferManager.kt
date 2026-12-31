@@ -90,6 +90,7 @@ data class ActiveTransfer(
     val waiting: Boolean = false,
     val paused: Boolean = false,
     val canPause: Boolean = false,
+    val phone: String? = null,
 )
 
 /** Why "Send to PC" did not start. */
@@ -158,6 +159,10 @@ class TransferManager
 
         /** How long a transfer may stay paused; shorter in tests. */
         internal var heldAtMost: Duration = 1.days
+
+        /** Name of the other side when it is a phone (DECISIONS #100), for what the notifications say. */
+        @Volatile var phone: String? = null
+            internal set
 
         /** Set by the connection service: "Pause" and "Continue" in the notification. */
         var pauseIntentFor: (String, Boolean) -> PendingIntent? = { _, _ -> null }
@@ -1026,6 +1031,7 @@ class TransferManager
         private fun notify(transfer: ActiveTransfer) =
             notifications.progress(
                 transfer,
+                phone = phone,
                 cancel = cancelIntentFor(transfer.id),
                 pause = if (transfer.canPause) pauseIntentFor(transfer.id, !transfer.paused) else null,
             )
@@ -1042,15 +1048,15 @@ class TransferManager
         }
 
         private fun track(transfer: ActiveTransfer) {
-            _active.update { it + transfer }
+            _active.update { it + transfer.copy(phone = phone) }
             notify(transfer)
         }
 
         private suspend fun finish(record: TransferRecord) {
             if (!record.incoming) jobs.remove(record.id)
             _active.update { list -> list.filterNot { it.id == record.id } }
-            notifications.finished(record)
-            history.add(record)
+            notifications.finished(record, phone)
+            history.add(record.copy(phone = phone))
             Log.i(TAG, "${if (record.incoming) "Received" else "Sent"} ${record.fileCount} file(s): ${record.outcome}")
         }
 

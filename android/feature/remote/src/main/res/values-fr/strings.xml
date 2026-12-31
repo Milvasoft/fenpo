@@ -95,4 +95,14 @@
     <string name="pc_screen_pointer">Utiliser comme pavé tactile</string>
     <string name="pc_screen_gestures">Touchez pour cliquer, maintenez pour un clic droit, maintenez et déplacez pour glisser. Deux doigts font défiler ou agrandissent.</string>
     <string name="pc_screen_gestures_pointer">Déplacez le pointeur d’un doigt et touchez pour cliquer. Touchez à deux doigts pour un clic droit. Maintenez puis déplacez pour glisser.</string>
+    <string name="pc_screen_phone_connecting">Ouverture de l’écran de l’autre téléphone</string>
+    <string name="pc_screen_phone_asking">Autorisez-le sur l’autre téléphone : touchez-y la notification de Fenpo. Android demande une fois.</string>
+    <string name="pc_screen_phone_locked">L’autre téléphone est verrouillé. Déverrouillez-le, puis réessayez.</string>
+    <string name="pc_screen_phone_not_allowed">L’autre téléphone n’affiche pas son écran. Ouvrez-y « Partager ce téléphone » dans les réglages de Fenpo, autorisez l’écran, puis réessayez.</string>
+    <string name="pc_screen_phone_ended">L’autre téléphone n’affiche plus son écran.</string>
+    <string name="pc_screen_phone_no_wifi">L’autre téléphone n’est pas connecté. Les deux doivent être sur le même Wi‑Fi ou VPN.</string>
+    <string name="pc_screen_phone_gestures">Touchez-le comme s’il était dans votre main. Deux doigts pour défiler ou agrandir.</string>
+    <string name="pc_screen_phone_back">Retour sur l’autre téléphone</string>
+    <string name="pc_screen_phone_home">Accueil de l’autre téléphone</string>
+    <string name="pc_screen_phone_recents">Applis ouvertes sur l’autre téléphone</string>
 </resources>

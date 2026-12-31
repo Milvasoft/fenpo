@@ -52,6 +52,7 @@ data class HomeUiState(
  * @property paused The user disconnected; nothing looks for the PC.
  * @property versionGap Which side has to be updated for everything to work; only while connected.
  * @property wifiKind What the Wi-Fi path runs over now, so the chip names it.
+ * @property phone It is another phone, not a computer.
  * @property problem What the user can do something about, if anything; also while one path works.
  */
 data class PcCardState(
@@ -69,6 +70,7 @@ data class PcCardState(
     val versionGap: VersionGap = VersionGap.NONE,
     val id: String = "",
     val pairingUnfinished: Boolean = false,
+    val phone: Boolean = false,
 )
 
 /** "Notifications go to your PC" row. */
@@ -85,4 +87,5 @@ data class TransferItem(
     val incoming: Boolean,
     val at: Instant,
     val folder: String? = null,
+    val phone: String? = null,
 )

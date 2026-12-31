@@ -164,4 +164,13 @@
     <string name="pc_second_screen_summary">PC’ne bir ekran daha ekle</string>
     <string name="pair_unfinished">Bluetooth henüz bağlanmadı. Wi‑Fi yokken de bağlı kalmak için eşlemeyi tamamla.</string>
     <string name="pair_finish">Eşlemeyi tamamla</string>
+    <string name="phone_title">Telefon</string>
+    <string name="phone_actions">Bağlantı</string>
+    <string name="phone_no_answer">%1$s bulunuyor ama oradaki Fenpo yanıt vermiyor. O telefonda Fenpo’yu aç ve “Bu telefonu paylaş” açık mı bak.</string>
+    <string name="phone_away">Diğer telefon kapalı olabilir ya da bu Wi‑Fi’de veya VPN’de olmayabilir. Fenpo aramayı sürdürür ve kendiliğinden bağlanır.</string>
+    <string name="phone_screen_summary">Diğer telefonu gör ve dokunarak kullan</string>
+    <string name="phone_screen_ask_summary">Diğer telefon önce orada sorar</string>
+    <string name="phone_waiting">Diğer telefon bekleniyor</string>
+    <string name="transfer_from_phone">%1$s gönderdi, %2$s</string>
+    <string name="transfer_to_phone">Giden: %1$s, %2$s</string>
 </resources>

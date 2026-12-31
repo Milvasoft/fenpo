@@ -116,4 +116,6 @@
     <string name="leave_text_linked">WLAN ist verbunden. Wenn du jetzt gehst, fehlt Bluetooth; du kannst es auf dem Startbildschirm nachholen.</string>
     <string name="leave_stay">Bleiben</string>
     <string name="leave_go">Verlassen</string>
+    <string name="scanner_phone">Um ein anderes Android-Handy von hier zu nutzen, öffne dort in den Fenpo-Einstellungen „Dieses Handy teilen“ und scanne den Code.</string>
+    <string name="paired_phone">%1$s ist gekoppelt. Du findest es auf der Startseite und im zweiten Tab; über den Namen wechselst du zwischen deinen Geräten.</string>
 </resources>

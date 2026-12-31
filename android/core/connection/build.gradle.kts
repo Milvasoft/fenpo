@@ -10,6 +10,7 @@ android {
 dependencies {
     api(project(":core:ble"))
     api(project(":core:data"))
+    api(project(":core:host"))
     implementation(project(":core:designsystem"))
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.core.ktx)

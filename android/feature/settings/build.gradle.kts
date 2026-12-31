@@ -8,4 +8,5 @@ android {
 
 dependencies {
     implementation(project(":core:connection"))
+    implementation(libs.zxing.core)
 }

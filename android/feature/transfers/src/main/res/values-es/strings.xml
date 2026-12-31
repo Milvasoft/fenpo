@@ -71,4 +71,18 @@
     <string name="photos_allow">Permitir</string>
     <string name="photos_empty">Todavía no hay fotos en este teléfono.</string>
     <string name="photos_need_wifi">Las fotos necesitan Wi‑Fi. Únete a la misma Wi‑Fi que tu PC.</string>
+    <string name="transfers_from_phone">De %1$s, %2$s</string>
+    <string name="transfers_to_phone">Enviado a %1$s, %2$s</string>
+    <string name="transfer_detail_from_phone">De %1$s</string>
+    <string name="transfer_detail_to_phone">Enviado a %1$s</string>
+    <string name="transfers_sending_phone">Enviando a %1$s</string>
+    <string name="transfers_receiving_phone">Llega de %1$s</string>
+    <string name="transfers_waiting_phone">Esperando al otro teléfono, sigue solo</string>
+    <string name="transfers_declined_phone">%1$s lo rechazó, %2$s</string>
+    <string name="transfer_detail_phone">Carpeta de Fenpo en el otro teléfono</string>
+    <string name="transfer_detail_declined_phone">El otro teléfono lo rechazó</string>
+    <string name="share_sending_phone">Enviando a tu otro teléfono</string>
+    <string name="share_confirm_files_phone_title">¿Enviar estos archivos a tu otro teléfono?</string>
+    <string name="share_confirm_send_phone_title">¿Enviar esto al portapapeles de tu otro teléfono?</string>
+    <string name="photos_hint_phone">Lanza la foto hacia arriba y volará a tu otro teléfono.</string>
 </resources>

@@ -10,12 +10,12 @@
     <string name="mirror_live_title">La pantalla está en tu PC</string>
     <string name="mirror_live_text">Al bloquear el teléfono se deja de compartir.</string>
     <string name="mirror_stop">Detener</string>
-    <string name="mirror_accessibility_description">Permite que tu PC toque, deslice y escriba en este teléfono mientras compartes su pantalla con Fenpo o traes aquí el ratón del PC. Si lo permites en los ajustes de Fenpo, también lee la dirección de la página de tu navegador cuando la buscas en el PC. En otros momentos no hace nada.</string>
+    <string name="mirror_accessibility_description">Permite que tu PC toque, deslice y escriba en este teléfono mientras compartes su pantalla con Fenpo o traes aquí el ratón del PC. Si lo permites en los ajustes de Fenpo, también lee la dirección de la página de tu navegador cuando la buscas en el PC. Los teléfonos que emparejaste pueden hacer lo mismo mientras compartes este teléfono con ellos. En otros momentos no hace nada.</string>
     <string name="mirror_accessibility_label">Fenpo: control desde el PC</string>
     <string name="mirror_disclosure_title">Controla tu teléfono desde el PC</string>
     <string name="mirror_disclosure_what">Fenpo usa la API AccessibilityService de Android (servicio de accesibilidad) para que los toques, deslizamientos y texto que hagas en el PC ocurran en este teléfono. Es mientras compartes su pantalla con tu PC y mientras llevas el ratón del PC por su borde hasta este teléfono; entonces aquí se ve un puntero. Para ello encuentra en pantalla el campo en el que escribes.</string>
     <string name="mirror_disclosure_page">Si activas «Seguir en el PC» en los ajustes de Fenpo, también lee la dirección y el título de la página que muestra tu navegador, solo cuando la buscas en el PC. Está desactivado hasta que tú lo actives. Las ventanas privadas no se comunican nunca.</string>
-    <string name="mirror_disclosure_data">Solo funciona en esos momentos. No lee ni guarda tu pantalla para nada más, y no envía nada a nadie salvo a tu propio PC.</string>
+    <string name="mirror_disclosure_data">Solo funciona en esos momentos. No lee ni guarda tu pantalla para nada más, y no envía nada a nadie salvo a tus propios dispositivos.</string>
     <string name="mirror_disclosure_how">Ahora activa «Fenpo: control desde el PC» en Accesibilidad. Puedes desactivarlo allí cuando quieras.</string>
     <string name="mirror_disclosure_accept">Aceptar y abrir ajustes</string>
     <string name="mirror_disclosure_decline">Ahora no</string>
@@ -26,4 +26,10 @@
     <string name="phone_sound_channel">Sonido en el PC</string>
     <string name="phone_sound_live_title">El sonido de este teléfono suena en tu PC</string>
     <string name="phone_sound_live_text">Solo va el sonido, no la pantalla. Algunas apps no lo permiten.</string>
+    <string name="shared_screen_ask_title">%1$s quiere ver esta pantalla</string>
+    <string name="shared_screen_ask_text">Toca para permitirlo. Android pregunta una vez y tus teléfonos podrán mirar hasta que lo detengas.</string>
+    <string name="shared_screen_watched">%1$s está viendo esta pantalla</string>
+    <string name="shared_screen_ready_title">Esta pantalla está lista para tus teléfonos</string>
+    <string name="shared_screen_ready_text">Solo pueden mirar los teléfonos emparejados.</string>
+    <string name="mirror_disclosure_phones">Si activas «Compartir este teléfono» en los ajustes de Fenpo y permites allí el control, los teléfonos que emparejaste pueden tocar, deslizar y escribir aquí del mismo modo, solo mientras uno de ellos muestra esta pantalla.</string>
 </resources>

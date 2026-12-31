@@ -72,4 +72,18 @@
     <string name="photos_allow">Разрешить</string>
     <string name="photos_empty">На этом телефоне пока нет фото.</string>
     <string name="photos_need_wifi">Для фото нужен Wi‑Fi. Подключитесь к той же сети, что и ПК.</string>
+    <string name="transfers_from_phone">От %1$s, %2$s</string>
+    <string name="transfers_to_phone">Отправлено на %1$s, %2$s</string>
+    <string name="transfer_detail_from_phone">От %1$s</string>
+    <string name="transfer_detail_to_phone">Отправлено на %1$s</string>
+    <string name="transfers_sending_phone">Отправка на %1$s</string>
+    <string name="transfers_receiving_phone">Приходит от %1$s</string>
+    <string name="transfers_waiting_phone">Ждём другой телефон, продолжится само</string>
+    <string name="transfers_declined_phone">%1$s: отклонено, %2$s</string>
+    <string name="transfer_detail_phone">Папка Fenpo на другом телефоне</string>
+    <string name="transfer_detail_declined_phone">Другой телефон отклонил</string>
+    <string name="share_sending_phone">Отправляется на другой телефон</string>
+    <string name="share_confirm_files_phone_title">Отправить эти файлы на другой телефон?</string>
+    <string name="share_confirm_send_phone_title">Отправить это в буфер обмена другого телефона?</string>
+    <string name="photos_hint_phone">Смахните фото вверх, и оно улетит на другой телефон.</string>
 </resources>

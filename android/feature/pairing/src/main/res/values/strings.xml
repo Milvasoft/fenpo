@@ -127,4 +127,6 @@
     <string name="leave_text_linked">Wi‑Fi is connected. If you leave now, Bluetooth is missing; you can finish it from the home screen.</string>
     <string name="leave_stay">Stay</string>
     <string name="leave_go">Leave</string>
+    <string name="scanner_phone">To use another Android phone from here, open “Share this phone” in Fenpo’s settings there and scan its code.</string>
+    <string name="paired_phone">%1$s is paired. You find it on Home and in the second tab, and change between your devices with its name.</string>
 </resources>

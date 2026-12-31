@@ -161,6 +161,14 @@ class PairedPcRepositoryTest {
         }
 
     @Test
+    fun remembersThatTheOtherSideIsAPhone() =
+        runTest {
+            repository.save(pc, ByteArray(32) { 1 })
+            repository.save(PairedPc(id = "phone", name = "S10", phone = true), ByteArray(32) { 2 })
+            assertEquals(listOf("pc" to false, "phone" to true), repository.pcs.first().map { it.id to it.phone })
+        }
+
+    @Test
     fun removingLeavesTheOthersAlone() =
         runTest {
             pair(1)

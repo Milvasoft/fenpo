@@ -6,6 +6,7 @@ import okio.ByteString
 import okio.ByteString.Companion.decodeBase64
 import okio.ByteString.Companion.decodeHex
 import java.net.URLDecoder
+import java.net.URLEncoder
 
 /**
  * Contents of the pairing QR code shown by the PC (protocol/fenpo/v1/pairing.proto):
@@ -27,6 +28,15 @@ public data class PairingUri(
     val certificateSha256: ByteString,
     val token: ByteString,
 ) {
+    /** The text of the QR code, the form [parse] reads. */
+    public fun text(): String {
+        val name = URLEncoder.encode(pcName, "UTF-8").replace("+", "%20")
+        val id = URLEncoder.encode(pcId, "UTF-8")
+        val token = token.base64Url().trimEnd('=')
+        return "${PREFIX}v=$version&id=$id&n=$name&a=${addresses.joinToString(",")}" +
+            "&fp=${certificateSha256.hex()}&t=$token"
+    }
+
     public companion object {
         private const val PREFIX = "fenpo://pair?"
         private const val FINGERPRINT_BYTES = 32

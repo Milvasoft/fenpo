@@ -95,4 +95,14 @@
     <string name="pc_screen_pointer">Dokunmatik yüzey gibi kullan</string>
     <string name="pc_screen_gestures">Dokun: tıkla. Basılı tut: sağ tık, oynatırsan sürükler. İki parmakla kaydır ya da büyüt.</string>
     <string name="pc_screen_gestures_pointer">Tek parmakla imleci oynat, dokunarak tıkla. Sağ tık için iki parmakla dokun. Sürüklemek için basılı tut, sonra oynat.</string>
+    <string name="pc_screen_phone_connecting">Diğer telefonun ekranı açılıyor</string>
+    <string name="pc_screen_phone_asking">Diğer telefonda izin ver: oradaki Fenpo bildirimine dokun. Android bunu bir kez sorar.</string>
+    <string name="pc_screen_phone_locked">Diğer telefon kilitli. Orada kilidini aç, sonra yeniden dene.</string>
+    <string name="pc_screen_phone_not_allowed">Diğer telefon ekranını göstermiyor. Orada Fenpo’nun ayarlarından “Bu telefonu paylaş”ı aç ve ekrana izin ver, sonra yeniden dene.</string>
+    <string name="pc_screen_phone_ended">Diğer telefon ekranını göstermeyi bitirdi.</string>
+    <string name="pc_screen_phone_no_wifi">Diğer telefon bağlı değil. İkisi de aynı Wi‑Fi’de ya da VPN’de olmalı.</string>
+    <string name="pc_screen_phone_gestures">Elindeymiş gibi dokun. İki parmakla kaydır ya da büyüt.</string>
+    <string name="pc_screen_phone_back">Diğer telefonda geri</string>
+    <string name="pc_screen_phone_home">Diğer telefonda ana ekran</string>
+    <string name="pc_screen_phone_recents">Diğer telefonda açık uygulamalar</string>
 </resources>

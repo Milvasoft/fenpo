@@ -160,4 +160,13 @@
     <string name="pc_second_screen_summary">Dale a tu PC una pantalla más</string>
     <string name="pair_unfinished">El Bluetooth aún no está conectado. Termina la vinculación para seguir conectado también sin Wi‑Fi.</string>
     <string name="pair_finish">Terminar la vinculación</string>
+    <string name="phone_title">Teléfono</string>
+    <string name="phone_actions">Conexión</string>
+    <string name="phone_no_answer">Se llega a %1$s, pero Fenpo no responde allí. Abre Fenpo en ese teléfono y mira si «Compartir este teléfono» está activado.</string>
+    <string name="phone_away">El otro teléfono puede estar apagado o fuera de esta red Wi‑Fi o VPN. Fenpo sigue buscando y se conecta solo.</string>
+    <string name="phone_screen_summary">Mira el otro teléfono y úsalo con el dedo</string>
+    <string name="phone_screen_ask_summary">El otro teléfono pregunta allí primero</string>
+    <string name="phone_waiting">Esperando al otro teléfono</string>
+    <string name="transfer_from_phone">De %1$s, %2$s</string>
+    <string name="transfer_to_phone">Enviado a %1$s, %2$s</string>
 </resources>

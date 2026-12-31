@@ -102,4 +102,16 @@
     <string name="transfer_paused">Duraklatıldı</string>
     <string name="transfer_pause">Duraklat</string>
     <string name="transfer_continue">Sürdür</string>
+    <string name="clipboard_received_phone">%1$s panosundan alındı</string>
+    <string name="transfer_sending_phone">Gönderiliyor: %1$s</string>
+    <string name="transfer_receiving_phone">Alınıyor: %1$s</string>
+    <string name="transfer_sent_phone">Gönderildi: %1$s</string>
+    <string name="transfer_received_phone">Alındı: %1$s</string>
+    <string name="transfer_declined_phone">%1$s dosyaları almadı</string>
+    <string name="transfer_waiting_phone">%1$s bekleniyor, kendiliğinden sürecek</string>
+    <string name="host_channel_name">Telefonlarınla paylaşım</string>
+    <string name="host_title">Telefonların buna ulaşabilir</string>
+    <string name="host_waiting">Bağlı telefon yok</string>
+    <string name="host_connected">Bağlı: %1$s</string>
+    <string name="host_turn_off">Kapat</string>
 </resources>

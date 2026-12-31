@@ -71,4 +71,18 @@
     <string name="photos_allow">Autoriser</string>
     <string name="photos_empty">Pas encore de photos sur ce téléphone.</string>
     <string name="photos_need_wifi">Les photos nécessitent le Wi‑Fi. Rejoignez le même Wi‑Fi que le PC.</string>
+    <string name="transfers_from_phone">De %1$s, %2$s</string>
+    <string name="transfers_to_phone">Envoyé à %1$s, %2$s</string>
+    <string name="transfer_detail_from_phone">De %1$s</string>
+    <string name="transfer_detail_to_phone">Envoyé à %1$s</string>
+    <string name="transfers_sending_phone">Envoi vers %1$s</string>
+    <string name="transfers_receiving_phone">Arrive de %1$s</string>
+    <string name="transfers_waiting_phone">En attente de l’autre téléphone, reprendra tout seul</string>
+    <string name="transfers_declined_phone">%1$s a refusé, %2$s</string>
+    <string name="transfer_detail_phone">Dossier Fenpo sur l’autre téléphone</string>
+    <string name="transfer_detail_declined_phone">L’autre téléphone a refusé</string>
+    <string name="share_sending_phone">Envoi vers ton autre téléphone</string>
+    <string name="share_confirm_files_phone_title">Envoyer ces fichiers vers ton autre téléphone ?</string>
+    <string name="share_confirm_send_phone_title">Envoyer ceci dans le presse-papiers de ton autre téléphone ?</string>
+    <string name="photos_hint_phone">Lance la photo vers le haut, elle s’envole vers ton autre téléphone.</string>
 </resources>

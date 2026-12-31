@@ -118,4 +118,6 @@
     <string name="leave_text_linked">Le Wi‑Fi est connecté. Si vous quittez maintenant, il manquera le Bluetooth ; vous pourrez terminer depuis l’écran d’accueil.</string>
     <string name="leave_stay">Rester</string>
     <string name="leave_go">Quitter</string>
+    <string name="scanner_phone">Pour utiliser un autre téléphone Android d’ici, ouvrez-y « Partager ce téléphone » dans les réglages de Fenpo et scannez son code.</string>
+    <string name="paired_phone">%1$s est associé. Vous le trouvez dans Accueil et dans le deuxième onglet ; touchez son nom pour changer d’appareil.</string>
 </resources>

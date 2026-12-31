@@ -6,6 +6,7 @@ import com.fenpo.android.core.connection.WifiLine
 import com.fenpo.android.core.transport.tls.DataConnection
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import java.io.IOException
 import kotlin.time.Duration
@@ -32,6 +33,16 @@ internal class PcStreamWay(
     override val goesOn get() = messenger.wifiGoesOn
 
     override suspend fun open() = messenger.openDataConnection(0)
+}
+
+/** One connection that is there already; there is no other after it. */
+internal class GivenStreamWay(
+    private val data: DataConnection,
+) : StreamWay {
+    override val line = MutableStateFlow<WifiLine?>(WifiLine(data, 1, open = true))
+    override val goesOn = false
+
+    override suspend fun open() = data
 }
 
 /**

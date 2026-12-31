@@ -87,7 +87,7 @@ internal fun PcCard(
                     }.padding(20.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                LaptopIllustration()
+                if (pc.phone) PhoneIllustration() else LaptopIllustration()
                 Column {
                     ConnectionState(connected = pc.connected)
                     if (pcs.size > 1) {
@@ -98,9 +98,11 @@ internal fun PcCard(
                     Text(
                         text =
                             when {
+                                pc.osLabel != null && pc.phone -> pc.osLabel
                                 pc.osLabel != null -> stringResource(R.string.pc_os_at_desk, pc.osLabel)
                                 pc.paused -> stringResource(R.string.paused_state)
                                 pc.searching -> stringResource(R.string.pc_searching)
+                                pc.phone -> stringResource(R.string.phone_waiting)
                                 else -> stringResource(R.string.pc_waiting_for_connection)
                             },
                         style = MaterialTheme.typography.bodyMedium,
@@ -110,15 +112,17 @@ internal fun PcCard(
             }
             if (pc.bluetooth || pc.wifi) {
                 Row(modifier = Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LinkChip(
-                        label = stringResource(R.string.link_bluetooth),
-                        icon = FenpoIcons.Bluetooth,
-                        active = pc.bluetooth,
-                    )
+                    if (!pc.phone) {
+                        LinkChip(
+                            label = stringResource(R.string.link_bluetooth),
+                            icon = FenpoIcons.Bluetooth,
+                            active = pc.bluetooth,
+                        )
+                    }
                     WifiChip(pc)
                 }
             }
-            if (pc.problem != null) Problem(pc.problem, pc.name, onPair, onOpenPermissions)
+            if (pc.problem != null) Problem(pc.problem, pc, onPair, onOpenPermissions)
             if (pc.pairingUnfinished && pc.connected && pc.problem == null) Unfinished(onFinishPairing)
             if (!pc.connected && pc.problem !in NEEDS_PAIRING) Away(pc, onConnect, onWake)
         }
@@ -229,6 +233,7 @@ private fun Away(
                     stringResource(
                         when {
                             pc.paused -> R.string.paused_reason
+                            pc.phone -> R.string.phone_away
                             pc.phoneOnWifi -> R.string.away_reason
                             else -> R.string.away_no_wifi
                         },
@@ -259,16 +264,27 @@ private val NEEDS_PAIRING = setOf(ConnectionProblem.NOT_PAIRED)
 @Composable
 private fun Problem(
     problem: ConnectionProblem,
-    pcName: String,
+    pc: PcCardState,
     onPair: () -> Unit,
     onOpenPermissions: () -> Unit,
 ) {
     val text =
         when (problem) {
-            ConnectionProblem.NOT_PAIRED -> stringResource(R.string.problem_not_paired, pcName)
-            ConnectionProblem.NEARBY_DEVICES_OFF -> stringResource(R.string.problem_nearby_devices)
-            ConnectionProblem.BOND_LOST -> stringResource(R.string.problem_bond_lost, pcName)
-            ConnectionProblem.NO_ANSWER -> stringResource(R.string.problem_no_answer, pcName)
+            ConnectionProblem.NOT_PAIRED -> {
+                stringResource(R.string.problem_not_paired, pc.name)
+            }
+
+            ConnectionProblem.NEARBY_DEVICES_OFF -> {
+                stringResource(R.string.problem_nearby_devices)
+            }
+
+            ConnectionProblem.BOND_LOST -> {
+                stringResource(R.string.problem_bond_lost, pc.name)
+            }
+
+            ConnectionProblem.NO_ANSWER -> {
+                stringResource(if (pc.phone) R.string.phone_no_answer else R.string.problem_no_answer, pc.name)
+            }
         }
     Column(modifier = Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(text = text, style = MaterialTheme.typography.bodyMedium)
@@ -338,6 +354,23 @@ private fun ConnectionState(connected: Boolean) {
             color = color,
         )
     }
+}
+
+/** The other phone, drawn as the laptop is. */
+@Composable
+private fun PhoneIllustration() {
+    val screen =
+        Brush.linearGradient(
+            listOf(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.primaryContainer),
+        )
+    Box(
+        Modifier
+            .padding(horizontal = 8.dp)
+            .size(width = 34.dp, height = 60.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(screen)
+            .border(3.dp, FenpoTheme.extendedColors.deviceFrame, RoundedCornerShape(8.dp)),
+    )
 }
 
 /** Laptop drawing from the design: screen with the Cam-to-Çiçek gradient and a base. */

@@ -10,12 +10,12 @@
     <string name="mirror_live_title">A tela está no seu PC</string>
     <string name="mirror_live_text">Bloquear o celular encerra o compartilhamento.</string>
     <string name="mirror_stop">Parar</string>
-    <string name="mirror_accessibility_description">Permite que o PC toque, deslize e digite neste celular enquanto você compartilha a tela com o Fenpo ou traz o mouse do PC para cá. Se você permitir nas configurações do Fenpo, também lê o endereço da página do navegador quando você a procura no PC. Fora disso, não faz nada.</string>
+    <string name="mirror_accessibility_description">Permite que o PC toque, deslize e digite neste celular enquanto você compartilha a tela com o Fenpo ou traz o mouse do PC para cá. Se você permitir nas configurações do Fenpo, também lê o endereço da página do navegador quando você a procura no PC. Os celulares pareados podem fazer o mesmo enquanto você compartilha este celular com eles. Fora disso, não faz nada.</string>
     <string name="mirror_accessibility_label">Fenpo: controle pelo PC</string>
     <string name="mirror_disclosure_title">Controle o celular pelo PC</string>
     <string name="mirror_disclosure_what">O Fenpo usa a API AccessibilityService do Android (serviço de acessibilidade) para que os toques, deslizes e digitação feitos no PC aconteçam neste celular. Isso ocorre enquanto você compartilha a tela do celular com o PC e enquanto move o mouse do PC pela borda até este celular; um ponteiro aparece aqui. Para isso, ele localiza na tela o campo em que você digita.</string>
     <string name="mirror_disclosure_page">Se você ativar “Continuar no PC” nas configurações do Fenpo, também lê o endereço e o título da página que o navegador mostra, só quando você a procura no PC. Fica desativado até você ativar. Janelas privadas nunca são informadas.</string>
-    <string name="mirror_disclosure_data">Só funciona nesses momentos. Não lê nem guarda sua tela para mais nada, e não envia nada a ninguém além do seu próprio PC.</string>
+    <string name="mirror_disclosure_data">Só funciona nesses momentos. Não lê nem guarda sua tela para mais nada, e não envia nada a ninguém além dos seus próprios aparelhos.</string>
     <string name="mirror_disclosure_how">Em seguida, ative “Fenpo: controle pelo PC” em Acessibilidade. Você pode desativar lá quando quiser.</string>
     <string name="mirror_disclosure_accept">Concordar e abrir configurações</string>
     <string name="mirror_disclosure_decline">Agora não</string>
@@ -26,4 +26,10 @@
     <string name="phone_sound_channel">Som no PC</string>
     <string name="phone_sound_live_title">O som deste celular toca no PC</string>
     <string name="phone_sound_live_text">Só o som vai, não a tela. Alguns apps não permitem.</string>
+    <string name="shared_screen_ask_title">%1$s quer ver esta tela</string>
+    <string name="shared_screen_ask_text">Toque para permitir. O Android pergunta uma vez e seus celulares podem ver até você parar.</string>
+    <string name="shared_screen_watched">%1$s está vendo esta tela</string>
+    <string name="shared_screen_ready_title">Esta tela está pronta para seus celulares</string>
+    <string name="shared_screen_ready_text">Só os celulares pareados podem ver.</string>
+    <string name="mirror_disclosure_phones">Se você ativar “Compartilhar este celular” nos ajustes do Fenpo e permitir o controle ali, os celulares pareados podem tocar, deslizar e digitar aqui do mesmo jeito, só enquanto um deles mostra esta tela.</string>
 </resources>
