@@ -87,6 +87,24 @@ without the app too.
 
 **Keywords:** phone, iPhone, Android, notifications, SMS, clipboard, file transfer, webcam, screen mirroring
 
+## Sürüm notları: 1.0.16
+
+**Türkçe:**
+
+> - Telefondan gönderdiğin fotoğraf ve dosyalar ekrana animasyonla gelir: su, kuyruklu yıldız, geçit, kara delik, şimşek, sabun köpüğü ve daha sadeleri. Hangisi olacağını Ayarlar'dan seç.
+> - Gelen dosya kartında önizleme ya da dosya türünün ikonu görünür.
+> - Telefon, tablet ve bilgisayarlarını ekranlarının çevresinde istediğin yere yerleştir; fare oradan geçer.
+> - Cihaz listesinin sonunda "Cihaz ekle" var.
+> - Düzeltildi: adı küçük harfle yazılan bilgisayarları Android telefon ve tabletler eşleştirirken bulamıyordu.
+
+**English:**
+
+> - Photos and files you send from the phone fly onto the screen: water, comet, portal, black hole, lightning, soap bubble and calmer ones. Choose one in Settings.
+> - The card of a received file shows a preview or the icon of its type.
+> - Place your phones, tablets and PCs anywhere around your screens; the mouse crosses there.
+> - "Add a device" is at the end of the device list.
+> - Fixed: Android phones and tablets could not find a PC with small letters in its name while pairing.
+
 ## Sürüm notları: 1.0.15
 
 Aramaların sesi Store paketinde yoktur (DECISIONS #80), iPhone'un ekranı yayın derlemelerinde görünmez (#84); ikisi de
