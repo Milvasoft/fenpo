@@ -66,10 +66,18 @@ class WifiLinkTest {
 
         @Volatile private var received = 0L
 
+        /** The connection the session goes on over; what an older one still holds comes again over this one. */
+        private var current: EnvelopeConnection? = null
+
         suspend fun serve(connection: EnvelopeConnection) {
             val said = (connection.receive(5.seconds)?.body as? Envelope.Body.Hello)?.value ?: return
             val resumed = goesOn && said.session_id == known
-            if (!resumed) received = 0
+            val soFar =
+                synchronized(this) {
+                    current = connection
+                    if (!resumed) received = 0
+                    received
+                }
             known = said.session_id
             hellos += said
             connections.lastOrNull()?.takeIf { goesOn }?.close()
@@ -79,16 +87,19 @@ class WifiLinkTest {
                     Capability.CAPABILITY_SESSION_RESUME.takeIf { goesOn },
                 )
             connection.send(
-                Envelope.Body.Hello(Hello(capabilities = offers, resumed = resumed, received = received)),
+                Envelope.Body.Hello(Hello(capabilities = offers, resumed = resumed, received = soFar)),
             )
             connections += connection
             while (true) {
                 val envelope = connection.receive(60.seconds) ?: return
-                if (envelope.body !is Envelope.Body.Hello) {
-                    if (goesOn && envelope.id <= received) error("${envelope.id} came twice")
-                    received = envelope.id
+                synchronized(this) {
+                    if (goesOn && current !== connection) return
+                    if (envelope.body !is Envelope.Body.Hello) {
+                        if (goesOn && envelope.id <= received) error("${envelope.id} came twice")
+                        received = envelope.id
+                    }
+                    got += envelope
                 }
-                got += envelope
             }
         }
 

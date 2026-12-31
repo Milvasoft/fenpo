@@ -27,6 +27,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -219,8 +220,8 @@ class TransferManager
                 id in unwanted || cancelledLately(id) -> decline(id, "not wanted any more")
                 receivers.containsKey(id) && holds.isHeld(id) -> tellHold(id)
                 receivers[id]?.trySend(offer)?.isSuccess == true -> Unit
-                fetch != null -> jobs[id] = scope.launch { receiveFetch(offer, fetch) }
-                else -> jobs[id] = scope.launch { receive(offer) }
+                fetch != null -> begin(id) { receiveFetch(offer, fetch) }
+                else -> begin(id) { receive(offer) }
             }
         }
 
@@ -258,8 +259,18 @@ class TransferManager
             if (files.isEmpty()) return SendResult.NOTHING_TO_SEND
             val shown = thrown.takeIf { Capability.CAPABILITY_THROW in messenger.capabilities.value }
             val offer = offerOf(transferId, files).copy(destination_path = destinationPath, thrown = shown)
-            jobs[transferId] = scope.launch { sendFiles(offer, files) }
+            begin(transferId) { sendFiles(offer, files) }
             return SendResult.STARTED
+        }
+
+        /** Runs a transfer that [cancel] can find from its first message on: the other side may answer that at once. */
+        private fun begin(
+            id: String,
+            transfer: suspend () -> Unit,
+        ) {
+            val job = scope.launch(start = CoroutineStart.LAZY) { transfer() }
+            jobs[id] = job
+            job.start()
         }
 
         /** Sends one new photo or video for the photo backup, without showing it among the transfers. */
@@ -272,7 +283,10 @@ class TransferManager
             val id = UUID.randomUUID().toString()
             val offer = offerOf(id, listOf(file)).copy(purpose = TransferPurpose.TRANSFER_PURPOSE_PHOTO_BACKUP)
             holds.open(id)
-            val sending = scope.async { sendResuming(offer, listOf(file), onWaiting = {}, onBytes = {}) }
+            val sending =
+                scope.async(start = CoroutineStart.LAZY) {
+                    sendResuming(offer, listOf(file), onWaiting = {}, onBytes = {})
+                }
             jobs[id] = sending
             return try {
                 // Ended by [leave]: the photo is still wanted.
