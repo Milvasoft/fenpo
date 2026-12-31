@@ -398,6 +398,8 @@ connection stays open for the sound and as the way back.
   do as `PhoneInput`, summed to at most 60 moves a second. Nothing reaches the PC's own windows meanwhile.
 - The phone draws the pointer. `LEFT` down and up is a tap, held without moving a long press, moved a swipe; `RIGHT` is
   back, `MIDDLE` home. A wheel turn scrolls under the pointer.
+- With `CAPABILITY_INPUT_EDGES` the phone may lie above or below the PC's screens too: the pointer comes in at its `BOTTOM` or
+  `TOP`, and `y` counts from the left. The PC does not send these edges to a phone without it and tells its user why.
 - It ends when the pointer leaves over the edge it came in at (`left_over_edge`), with `PhoneInputStop`, or when the
   connection ends. The PC always lets its mouse go within a second then, and Ctrl+Alt+Esc on the PC lets it go at once.
 
@@ -500,8 +502,11 @@ connection stays open for the sound and as the way back.
 - One mouse and keyboard: the PC whose mouse it is keeps the pointer at the side, sends `PeerInputStart` and, once `active`
   came, `PeerInput`, moves summed to at most 125 a second. The other PC moves its pointer and presses keys by scan code.
   When the pointer goes out at the side it came in at, or at the far side while `more` is set, it answers `active` false with
-  `left_over`; the first PC takes it back or hands it to the PC that stands next in the row. Everything held is let go when it
+  `left_over`; the first PC takes it back or hands it to the PC that stands there. Everything held is let go when it
   ends for any reason. Ctrl+Alt+Esc brings it home at once.
+- With `CAPABILITY_INPUT_EDGES` on the other PC the pointer may also come in and leave at the top and bottom, and `exits` names
+  the parts of its sides where something stands; everywhere else the pointer stays. Without it `left_over` is only a side, and
+  the first PC takes what stands nearest there.
 - Clipboard: `ClipboardItem` when the clipboard changed, text, links and images up to 1 MB. Not while `sensitive`.
 - One PC's screen in a window of the other: `PcScreenStart`, `PcScreenStatus`, then the PC that watches opens the media
   connection. Up to 3840 px on the long side and 60 frames a second. With `MediaStreamOpen.audio` `PCM_S16LE` (48 kHz, two

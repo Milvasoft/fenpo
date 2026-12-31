@@ -23,6 +23,7 @@ public data class LocalDevice(
     val protocolVersions: List<Int>,
     val osVersion: String = "",
     val model: String = "",
+    val tablet: Boolean = false,
 ) {
     /** The `Hello` this device sends first on every connection. */
     public fun hello(): Hello =
@@ -35,6 +36,7 @@ public data class LocalDevice(
             capabilities = capabilities.sortedBy { it.value },
             os_version = osVersion,
             model = model,
+            tablet = tablet,
             // Sharing and the file provider use the app's own connection, so this is the only role.
             session_role = SessionRole.SESSION_ROLE_APP,
         )

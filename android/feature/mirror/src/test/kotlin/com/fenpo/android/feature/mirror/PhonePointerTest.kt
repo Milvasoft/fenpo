@@ -1,5 +1,6 @@
 package com.fenpo.android.feature.mirror
 
+import com.fenpo.protocol.v1.PhoneEdge
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -12,19 +13,19 @@ class PhonePointerTest {
 
     @Test
     fun comesInAtTheEdgeTheMouseLeftThePc() {
-        pointer.enter(left = true, at = 0.25f)
+        pointer.enter(PhoneEdge.PHONE_EDGE_LEFT, at = 0.25f)
         assertEquals(24f, pointer.x)
         assertEquals(500f, pointer.y)
-        pointer.enter(left = false, at = 9f)
+        pointer.enter(PhoneEdge.PHONE_EDGE_RIGHT, at = 9f)
         assertEquals(976f, pointer.x)
         assertEquals(1999f, pointer.y)
-        pointer.enter(left = true, at = Float.NaN)
+        pointer.enter(PhoneEdge.PHONE_EDGE_LEFT, at = Float.NaN)
         assertEquals(1000f, pointer.y)
     }
 
     @Test
     fun goesBackOnlyWhenPushedOverTheSameEdge() {
-        pointer.enter(left = true, at = 0.5f)
+        pointer.enter(PhoneEdge.PHONE_EDGE_LEFT, at = 0.5f)
         assertFalse(pointer.move(-20f, 0f, held = false), "At the edge, not yet through it")
         assertEquals(0f, pointer.x)
         assertFalse(pointer.move(5f, 0f, held = false))
@@ -32,14 +33,39 @@ class PhonePointerTest {
         assertTrue(pointer.move(-20f, 100f, held = false))
         assertEquals(0.6f, pointer.part, 0.001f)
 
-        pointer.enter(left = true, at = 0.5f)
+        pointer.enter(PhoneEdge.PHONE_EDGE_LEFT, at = 0.5f)
         assertFalse(pointer.move(4000f, 0f, held = false), "The other edge is only an edge")
         assertEquals(999f, pointer.x)
     }
 
     @Test
+    fun comesInAndGoesBackAtTheTopAndTheBottomToo() {
+        pointer.enter(PhoneEdge.PHONE_EDGE_TOP, at = 0.25f)
+        assertEquals(250f, pointer.x)
+        assertEquals(24f, pointer.y)
+        assertFalse(pointer.move(-3000f, 0f, held = false), "The side is only an edge")
+        assertTrue(pointer.move(300f, -40f, held = false))
+        assertEquals(0.6f, pointer.part, 0.001f)
+
+        pointer.enter(PhoneEdge.PHONE_EDGE_BOTTOM, at = 0.5f)
+        assertEquals(500f, pointer.x)
+        assertEquals(1976f, pointer.y)
+        assertFalse(pointer.move(0f, -4000f, held = false), "The other edge is only an edge")
+        assertFalse(pointer.move(0f, 1100f, held = true), "A drag does not end there")
+        assertTrue(pointer.move(0f, 40f, held = false))
+        assertEquals(0.5f, pointer.part, 0.001f)
+    }
+
+    @Test
+    fun anEdgeThePcDoesNotNameIsTheLeftOne() {
+        pointer.enter(PhoneEdge.PHONE_EDGE_UNSPECIFIED, at = 0.5f)
+        assertEquals(24f, pointer.x)
+        assertTrue(pointer.move(-40f, 0f, held = false))
+    }
+
+    @Test
     fun aDragDoesNotEndAtTheEdge() {
-        pointer.enter(left = false, at = 0.5f)
+        pointer.enter(PhoneEdge.PHONE_EDGE_RIGHT, at = 0.5f)
         assertFalse(pointer.move(3000f, 0f, held = true))
         assertFalse(pointer.move(10f, 0f, held = false))
         assertTrue(pointer.move(20f, 0f, held = false))
@@ -47,7 +73,7 @@ class PhonePointerTest {
 
     @Test
     fun nonsenseDoesNotMoveIt() {
-        pointer.enter(left = true, at = 0.5f)
+        pointer.enter(PhoneEdge.PHONE_EDGE_LEFT, at = 0.5f)
         assertFalse(pointer.move(Float.NaN, Float.NEGATIVE_INFINITY, held = false))
         assertEquals(24f, pointer.x)
         pointer.resize(100f, 200f)

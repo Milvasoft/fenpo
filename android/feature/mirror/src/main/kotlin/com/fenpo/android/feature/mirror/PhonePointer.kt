@@ -1,5 +1,7 @@
 package com.fenpo.android.feature.mirror
 
+import com.fenpo.protocol.v1.PhoneEdge
+
 /**
  * Where the PC's pointer is on this phone, and when it goes back (phone_input.proto). Lengths in pixels.
  *
@@ -15,21 +17,35 @@ internal class PhonePointer(
     var y = 0f
         private set
 
-    private var leftEdge = true
+    private var edge = PhoneEdge.PHONE_EDGE_LEFT
+    private val upright get() = edge == PhoneEdge.PHONE_EDGE_LEFT || edge == PhoneEdge.PHONE_EDGE_RIGHT
     private var beyond = 0f
 
-    /** Height of the pointer as the PC wants it, 0 to 1 from the top. */
-    val part get() = if (height > 0) (y / height).coerceIn(0f, 1f) else 0f
+    /** Where the pointer is along its edge as the PC wants it: 0 to 1 from the top, or from the left. */
+    val part: Float
+        get() {
+            val (at, length) = if (upright) y to height else x to width
+            return if (length > 0) (at / length).coerceIn(0f, 1f) else 0f
+        }
 
-    /** Comes in over the left edge or the right one, a little inside so that a shaky hand does not lose it again. */
+    /**
+     * Comes in over an edge, a little inside so that a shaky hand does not lose it again.
+     *
+     * @param edge The left one when the PC names none.
+     * @param at Place on it, 0 to 1 from the top or from the left.
+     */
     fun enter(
-        left: Boolean,
+        edge: PhoneEdge,
         at: Float,
     ) {
-        leftEdge = left
+        this.edge = if (edge == PhoneEdge.PHONE_EDGE_UNSPECIFIED) PhoneEdge.PHONE_EDGE_LEFT else edge
         beyond = 0f
-        x = if (left) INSIDE * density else width - INSIDE * density
-        y = (if (at.isFinite()) at else 0.5f).coerceIn(0f, 1f) * height
+        val along = (if (at.isFinite()) at else 0.5f).coerceIn(0f, 1f)
+        val inside = INSIDE * density
+        x = if (upright) inside else along * width
+        y = if (upright) along * height else inside
+        if (edge == PhoneEdge.PHONE_EDGE_RIGHT) x = width - inside
+        if (edge == PhoneEdge.PHONE_EDGE_BOTTOM) y = height - inside
         keep()
     }
 
@@ -43,10 +59,15 @@ internal class PhonePointer(
         held: Boolean,
     ): Boolean {
         if (!dx.isFinite() || !dy.isFinite()) return false
-        val across = dx.coerceIn(-MAX_MOVE, MAX_MOVE) * density
-        x += across
+        x += dx.coerceIn(-MAX_MOVE, MAX_MOVE) * density
         y += dy.coerceIn(-MAX_MOVE, MAX_MOVE) * density
-        val out = if (leftEdge) -x else x - (width - 1)
+        val out =
+            when (edge) {
+                PhoneEdge.PHONE_EDGE_RIGHT -> x - (width - 1)
+                PhoneEdge.PHONE_EDGE_TOP -> -y
+                PhoneEdge.PHONE_EDGE_BOTTOM -> y - (height - 1)
+                else -> -x
+            }
         keep()
         beyond = if (out > 0 && !held) beyond + out else 0f
         return beyond > PUSH * density

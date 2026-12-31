@@ -48,6 +48,7 @@ internal class AndroidLocalDeviceRepository
                 protocolVersions = ProtocolVersion.supported,
                 osVersion = "Android ${Build.VERSION.RELEASE}",
                 model = Build.MODEL,
+                tablet = context.resources.configuration.smallestScreenWidthDp >= TABLET_WIDTH_DP,
             )
 
         /**
@@ -70,7 +71,10 @@ internal class AndroidLocalDeviceRepository
                     add(Capability.CAPABILITY_PHOTOS)
                     add(Capability.CAPABILITY_PHOTO_ALBUMS)
                 }
-                if (phoneControl.available.value) add(Capability.CAPABILITY_PHONE_INPUT)
+                if (phoneControl.available.value) {
+                    add(Capability.CAPABILITY_PHONE_INPUT)
+                    add(Capability.CAPABILITY_INPUT_EDGES)
+                }
                 if (phoneControl.available.value && settings.openPage) add(Capability.CAPABILITY_OPEN_ITEM)
                 if (canDial()) add(Capability.CAPABILITY_DIAL)
                 if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
@@ -112,6 +116,9 @@ internal class AndroidLocalDeviceRepository
 
         private companion object {
             val DEVICE_ID = stringPreferencesKey("device_id")
+
+            /** From here on Android itself lays out for a tablet. */
+            const val TABLET_WIDTH_DP = 600
 
             /** Only what this build really does; grows as features land. */
             val IMPLEMENTED_CAPABILITIES =
