@@ -317,7 +317,18 @@ public class HostServer(
             }
             // The guest opens another one when it lost this one, maybe before this side noticed.
             sessions.put(guest.certificateSha256, session)?.end()
-            val serving = launch { policy.serve(session) }
+            val serving =
+                launch {
+                    try {
+                        policy.serve(session)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        policy.log("Serving ${guest.name} failed: ${e.stackTraceToString()}")
+                        // The guest connects anew; the read below would not see that nobody serves it.
+                        session.end()
+                    }
+                }
             try {
                 read(session, data)
             } finally {

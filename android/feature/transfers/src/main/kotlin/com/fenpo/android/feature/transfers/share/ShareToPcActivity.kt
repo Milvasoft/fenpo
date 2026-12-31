@@ -30,6 +30,7 @@ import com.fenpo.android.core.data.settings.SettingsRepository
 import com.fenpo.android.core.data.settings.ThemeMode
 import com.fenpo.android.core.designsystem.theme.FenpoTheme
 import com.fenpo.android.feature.transfers.R
+import com.fenpo.android.feature.transfers.sendingText
 import com.fenpo.protocol.v1.Capability
 import com.fenpo.protocol.v1.ClipboardItem
 import com.fenpo.protocol.v1.Envelope
@@ -76,7 +77,12 @@ class ShareToPcActivity : ComponentActivity() {
             lifecycleScope.launch {
                 val preview = withContext(Dispatchers.IO) { files.joinToString("\n") { describe(it) } }
                 showConfirmation(
-                    titleRes = R.string.share_confirm_files_title,
+                    titleRes =
+                        if (transferManager.phone != null) {
+                            R.string.share_confirm_files_phone_title
+                        } else {
+                            R.string.share_confirm_files_title
+                        },
                     actionRes = R.string.share_confirm_send_action,
                     preview = preview,
                 ) {
@@ -95,7 +101,12 @@ class ShareToPcActivity : ComponentActivity() {
             return
         }
         showConfirmation(
-            titleRes = if (open) R.string.share_confirm_open_title else R.string.share_confirm_send_title,
+            titleRes =
+                when {
+                    open -> R.string.share_confirm_open_title
+                    transferManager.phone != null -> R.string.share_confirm_send_phone_title
+                    else -> R.string.share_confirm_send_title
+                },
             actionRes = if (open) R.string.share_confirm_open_action else R.string.share_confirm_send_action,
             preview = target.take(PREVIEW_CHARS),
         ) {
@@ -169,7 +180,7 @@ class ShareToPcActivity : ComponentActivity() {
 
     private suspend fun sendFiles(files: List<Uri>): Int =
         when (transferManager.send(files)) {
-            SendResult.STARTED -> R.string.share_sending
+            SendResult.STARTED -> sendingText(transferManager.phone != null)
             SendResult.NOTHING_TO_SEND -> R.string.share_nothing
             SendResult.NEEDS_WIFI -> R.string.share_needs_wifi
             SendResult.UNSUPPORTED -> ConnectionR.string.pc_update_needed

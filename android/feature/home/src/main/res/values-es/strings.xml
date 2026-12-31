@@ -167,4 +167,6 @@
     <string name="phone_screen_summary">Mira el otro teléfono y úsalo con el dedo</string>
     <string name="phone_screen_ask_summary">El otro teléfono pregunta allí primero</string>
     <string name="phone_waiting">Esperando al otro teléfono</string>
+    <string name="transfer_from_phone">De %1$s, %2$s</string>
+    <string name="transfer_to_phone">Enviado a %1$s, %2$s</string>
 </resources>

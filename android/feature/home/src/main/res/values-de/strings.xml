@@ -164,4 +164,6 @@
     <string name="phone_screen_summary">Das andere Handy sehen und per Berührung bedienen</string>
     <string name="phone_screen_ask_summary">Das andere Handy fragt dort zuerst</string>
     <string name="phone_waiting">Wartet auf das andere Handy</string>
+    <string name="transfer_from_phone">Von %1$s, %2$s</string>
+    <string name="transfer_to_phone">An %1$s gesendet, %2$s</string>
 </resources>

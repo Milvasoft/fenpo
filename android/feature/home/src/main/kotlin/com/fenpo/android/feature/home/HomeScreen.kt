@@ -514,7 +514,14 @@ private fun TransferRow(
         }
     FenpoListRow(
         title = item.fileName,
-        supporting = stringResource(if (item.incoming) R.string.transfer_from_pc else R.string.transfer_to_pc, detail),
+        supporting =
+            item.phone?.let {
+                stringResource(
+                    if (item.incoming) R.string.transfer_from_phone else R.string.transfer_to_phone,
+                    it,
+                    detail,
+                )
+            } ?: stringResource(if (item.incoming) R.string.transfer_from_pc else R.string.transfer_to_pc, detail),
         leading = {
             FileTypeBadge(
                 label = extension,

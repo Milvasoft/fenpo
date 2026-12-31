@@ -21,6 +21,7 @@ class TransferHistoryTest {
                     42,
                     TransferOutcome.COMPLETED,
                     "content://m/1",
+                    phone = "Tablet",
                 ),
                 TransferRecord("b", "IMG.jpg", 12, false, Instant.ofEpochMilli(2_000), 9, TransferOutcome.FAILED),
             )

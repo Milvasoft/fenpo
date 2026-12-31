@@ -51,6 +51,23 @@ class TransfersScreenshotTest {
         }
 
     @Test
+    fun transfersWithAnotherPhone() =
+        captureScreenVariants("transfers_phone") {
+            val film = ActiveTransfer("a", incoming = true, "Tatil.mp4", 1, 64, 100, phone = "Galaxy S10+")
+            val sent = record("b", "IMG_20261016_1501.jpg", incoming = false, minutesAgo = 2)
+            val declined =
+                record("c", "sunum.pptx", incoming = false, minutesAgo = 50, outcome = TransferOutcome.DECLINED)
+            TransfersScreen(
+                state =
+                    TransfersUiState(
+                        active = listOf(film),
+                        history = listOf(sent, declined).map { it.copy(phone = "Galaxy S10+") },
+                        now = NOW,
+                    ),
+            )
+        }
+
+    @Test
     fun transferPaused() =
         captureScreenVariants("transfers_paused") {
             val film = ActiveTransfer("a", incoming = true, "Tatil.mp4", 1, 64, 100, paused = true, canPause = true)

@@ -451,6 +451,7 @@ internal class GuestFiles
                     offer.total_bytes,
                     outcome,
                     uri.takeIf { outcome == TransferOutcome.COMPLETED },
+                    phone = name,
                 )
             notifications.finished(record, phone = name)
             history.add(record)

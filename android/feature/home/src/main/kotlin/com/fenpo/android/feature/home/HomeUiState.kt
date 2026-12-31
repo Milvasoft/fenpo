@@ -87,4 +87,5 @@ data class TransferItem(
     val incoming: Boolean,
     val at: Instant,
     val folder: String? = null,
+    val phone: String? = null,
 )

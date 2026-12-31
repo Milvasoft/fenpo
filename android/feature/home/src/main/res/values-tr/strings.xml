@@ -171,4 +171,6 @@
     <string name="phone_screen_summary">Diğer telefonu gör ve dokunarak kullan</string>
     <string name="phone_screen_ask_summary">Diğer telefon önce orada sorar</string>
     <string name="phone_waiting">Diğer telefon bekleniyor</string>
+    <string name="transfer_from_phone">%1$s gönderdi, %2$s</string>
+    <string name="transfer_to_phone">Giden: %1$s, %2$s</string>
 </resources>

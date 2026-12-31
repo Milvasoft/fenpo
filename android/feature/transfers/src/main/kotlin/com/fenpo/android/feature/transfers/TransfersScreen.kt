@@ -130,6 +130,7 @@ private fun ActiveRow(
     onOpen: (String) -> Unit,
     selected: Boolean,
 ) {
+    val phone = transfer.phone
     Column(modifier = Modifier.clickable { onOpen(transfer.id) }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         FenpoListRow(
             title = transfer.fileName,
@@ -139,10 +140,14 @@ private fun ActiveRow(
                     stringResource(
                         when {
                             transfer.paused -> R.string.transfers_paused
+                            transfer.waiting && phone != null -> R.string.transfers_waiting_phone
                             transfer.waiting -> R.string.transfers_waiting
+                            transfer.incoming && phone != null -> R.string.transfers_receiving_phone
                             transfer.incoming -> R.string.transfers_receiving
+                            phone != null -> R.string.transfers_sending_phone
                             else -> R.string.transfers_sending
                         },
+                        phone.orEmpty(),
                     ),
                     transfer.fileCount,
                 ),
@@ -188,21 +193,34 @@ private fun HistoryRow(
     selected: Boolean,
 ) {
     val time = relativeTime(record.at, now)
+    val phone = record.phone
     val supporting =
-        when (record.outcome) {
-            TransferOutcome.COMPLETED -> {
+        when {
+            phone != null && record.outcome == TransferOutcome.COMPLETED -> {
+                stringResource(
+                    if (record.incoming) R.string.transfers_from_phone else R.string.transfers_to_phone,
+                    phone,
+                    time,
+                )
+            }
+
+            phone != null && record.outcome == TransferOutcome.DECLINED -> {
+                stringResource(R.string.transfers_declined_phone, phone, time)
+            }
+
+            record.outcome == TransferOutcome.COMPLETED -> {
                 stringResource(if (record.incoming) R.string.transfers_from_pc else R.string.transfers_to_pc, time)
             }
 
-            TransferOutcome.DECLINED -> {
+            record.outcome == TransferOutcome.DECLINED -> {
                 stringResource(R.string.transfers_declined, time)
             }
 
-            TransferOutcome.CANCELLED -> {
+            record.outcome == TransferOutcome.CANCELLED -> {
                 stringResource(R.string.transfers_cancelled, time)
             }
 
-            TransferOutcome.FAILED -> {
+            else -> {
                 stringResource(R.string.transfers_failed, time)
             }
         }

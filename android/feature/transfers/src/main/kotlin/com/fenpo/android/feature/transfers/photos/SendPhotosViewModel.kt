@@ -32,6 +32,7 @@ data class SendPhotosUiState(
     val photos: List<LatestPhoto>? = null,
     val sent: Set<Uri> = emptySet(),
     val now: Instant = Instant.now(),
+    val phone: Boolean = false,
 )
 
 /** "Send photos": the latest photos of the phone, thrown to the PC one at a time or chosen from the gallery. */
@@ -51,7 +52,15 @@ class SendPhotosViewModel
             viewModelScope.launch {
                 val access = PhotoPermissions.access(context)
                 val photos = latestPhotos.list()
-                _state.update { it.copy(access = access, photos = photos, now = Instant.now()) }
+                _state.update {
+                    it.copy(
+                        access = access,
+                        photos = photos,
+                        now = Instant.now(),
+                        phone =
+                            transferManager.phone != null,
+                    )
+                }
             }
         }
 

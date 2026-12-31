@@ -150,6 +150,17 @@ class HostServerTest {
         }
 
     @Test
+    fun aGuestThatCannotBeServedIsSentAway() =
+        run {
+            policy.broken = true
+            val control = connected()
+            control.send(Envelope.Body.Clipboard(ClipboardItem(item_id = "1")))
+            assertTrue(runCatching { control.receive(LIMIT) == null }.getOrDefault(true))
+            policy.broken = false
+            connected().close()
+        }
+
+    @Test
     fun aNewConnectionReplacesTheOneBefore() =
         run {
             val first = connected()
@@ -241,6 +252,7 @@ class HostServerTest {
         val transfers = CopyOnWriteArrayList<TransferStreamHeader>()
         val streams = CopyOnWriteArrayList<MediaStreamOpen>()
         val came = Channel<Envelope>(Channel.UNLIMITED)
+        var broken = false
         var answer: suspend () -> Boolean = { true }
 
         override suspend fun hello() =
@@ -264,7 +276,10 @@ class HostServerTest {
         }
 
         override suspend fun serve(session: GuestSession) {
-            for (envelope in session.incoming) came.send(envelope)
+            for (envelope in session.incoming) {
+                check(!broken)
+                came.send(envelope)
+            }
         }
 
         override suspend fun transfer(

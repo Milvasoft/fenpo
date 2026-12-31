@@ -69,19 +69,31 @@ class VideoEncoder(
         encoder.setCallback(Callback(), Handler(thread.looper))
         try {
             encoder.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
-        } catch (e: MediaCodec.CodecException) {
-            // Some encoders reject the Main profile hint; their default is fine for the PC.
-            format.removeKey(MediaFormat.KEY_LEVEL)
-            format.removeKey(MediaFormat.KEY_PROFILE)
-            releaseOnFailure {
-                encoder.reset()
-                encoder.setCallback(Callback(), Handler(thread.looper))
-                encoder.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
-            }
+        } catch (e: IllegalStateException) {
+            withoutHints(format, e)
         } catch (e: IllegalArgumentException) {
-            releaseOnFailure { throw e }
+            withoutHints(format, e)
         }
         surface = releaseOnFailure { encoder.createInputSurface().also { encoder.start() } }
+    }
+
+    /**
+     * Some encoders reject the Main profile, others headers on each key frame. Their default profile is fine
+     * for the other side, and [Callback] puts the headers there itself.
+     */
+    private fun withoutHints(
+        format: MediaFormat,
+        reason: RuntimeException,
+    ) {
+        Log.i(TAG, "Encoder without hints: $reason")
+        format.removeKey(MediaFormat.KEY_LEVEL)
+        format.removeKey(MediaFormat.KEY_PROFILE)
+        format.removeKey(MediaFormat.KEY_PREPEND_HEADER_TO_SYNC_FRAMES)
+        releaseOnFailure {
+            encoder.reset()
+            encoder.setCallback(Callback(), Handler(thread.looper))
+            encoder.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+        }
     }
 
     /** An encoder that could not start would keep the phone's hardware from the next, smaller one. */

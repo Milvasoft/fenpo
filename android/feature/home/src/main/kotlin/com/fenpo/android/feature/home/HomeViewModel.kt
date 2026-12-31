@@ -116,7 +116,7 @@ class HomeViewModel
                         records
                             .filter { it.outcome == TransferOutcome.COMPLETED }
                             .take(RECENT_TRANSFERS)
-                            .map { TransferItem(it.id, it.fileName, it.incoming, it.at) },
+                            .map { TransferItem(it.id, it.fileName, it.incoming, it.at, phone = it.phone) },
                     now = Instant.now(),
                 )
             }.combine(settingsRepository.settings) { state, settings ->

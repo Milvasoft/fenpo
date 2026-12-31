@@ -170,4 +170,6 @@
     <string name="phone_screen_summary">Смотреть на другой телефон и управлять касанием</string>
     <string name="phone_screen_ask_summary">Сначала другой телефон спросит у себя</string>
     <string name="phone_waiting">Ждём другой телефон</string>
+    <string name="transfer_from_phone">От %1$s, %2$s</string>
+    <string name="transfer_to_phone">Отправлено на %1$s, %2$s</string>
 </resources>

@@ -190,7 +190,7 @@ fun SendPhotosScreen(
                 else -> {
                     PhotoRow(state, photos, picture, shownBefore, hand, Modifier.weight(1f))
                     Text(
-                        text = stringResource(R.string.photos_hint),
+                        text = stringResource(if (state.phone) R.string.photos_hint_phone else R.string.photos_hint),
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

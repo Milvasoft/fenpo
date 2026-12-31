@@ -235,6 +235,9 @@ internal class SharedScreen
                 } catch (e: IllegalStateException) {
                     failed(next, replyTo, e)
                     return
+                } catch (e: IllegalArgumentException) {
+                    failed(next, replyTo, e)
+                    return
                 } catch (e: IOException) {
                     failed(next, replyTo, e)
                     return
@@ -339,8 +342,8 @@ internal class SharedScreen
                     if (displayId != Display.DEFAULT_DISPLAY) return
                     val (width, height) = size(maxOf(encoder.width, encoder.height))
                     if (width == encoder.width && height == encoder.height) return
-                    val video = encode(now)
                     scope.launch {
+                        val video = encode(now)
                         tell(now.session, PcScreenState.PC_SCREEN_STATE_STREAMING, 0, now.id, video)
                     }
                 }

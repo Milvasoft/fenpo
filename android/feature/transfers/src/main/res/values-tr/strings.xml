@@ -70,4 +70,18 @@
     <string name="photos_allow">İzin ver</string>
     <string name="photos_empty">Bu telefonda henüz fotoğraf yok.</string>
     <string name="photos_need_wifi">Fotoğraflar için Wi‑Fi gerekiyor. PC ile aynı Wi‑Fi’ye bağlan.</string>
+    <string name="transfers_from_phone">%1$s gönderdi, %2$s</string>
+    <string name="transfers_to_phone">Giden: %1$s, %2$s</string>
+    <string name="transfer_detail_from_phone">%1$s gönderdi</string>
+    <string name="transfer_detail_to_phone">Giden: %1$s</string>
+    <string name="transfers_sending_phone">%1$s cihazına gönderiliyor</string>
+    <string name="transfers_receiving_phone">%1$s cihazından geliyor</string>
+    <string name="transfers_waiting_phone">Diğer telefon bekleniyor, kendiliğinden sürecek</string>
+    <string name="transfers_declined_phone">%1$s kabul etmedi, %2$s</string>
+    <string name="transfer_detail_phone">Diğer telefonda Fenpo klasörü</string>
+    <string name="transfer_detail_declined_phone">Diğer telefon kabul etmedi</string>
+    <string name="share_sending_phone">Diğer telefonuna gönderiliyor</string>
+    <string name="share_confirm_files_phone_title">Bu dosyalar diğer telefonuna gönderilsin mi?</string>
+    <string name="share_confirm_send_phone_title">Bu, diğer telefonunun panosuna gönderilsin mi?</string>
+    <string name="photos_hint_phone">Fotoğrafı yukarı fırlat, diğer telefonuna uçsun.</string>
 </resources>
