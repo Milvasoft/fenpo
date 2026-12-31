@@ -25,6 +25,7 @@ import java.util.regex.Pattern
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 /** Result of [CompanionAssociation.associate]. */
 sealed interface AssociationOutcome {
@@ -69,6 +70,9 @@ class CompanionAssociation
         /** The searches whose dialog is open, oldest first: every dialog brings one activity result. */
         private val dialogs = ArrayDeque<Search>()
 
+        /** The PC whose dialog the user closed after a long search; the next one looks for any Fenpo PC. */
+        private var notFound: String? = null
+
         /** The search that may still open a dialog. */
         private var latest: Search? = null
 
@@ -76,6 +80,8 @@ class CompanionAssociation
          * Shows the system dialog (through [launch]) and waits for the user's choice. When no PC with
          * a matching name is found, searches once more for any Fenpo PC: the PC may have been renamed.
          * The dialog names what it found, and the channel's key and `Hello` tell a wrong PC later.
+         * Some systems (Android 17 on a Lenovo tablet) search without an end; then the user closes the
+         * dialog and the next attempt is the one for any Fenpo PC.
          *
          * @param activity The visible activity. Android 12 requires the manager to come from an
          *   Activity context (it casts it); it is only held while the dialog is open.
@@ -88,11 +94,17 @@ class CompanionAssociation
             launch: (IntentSender) -> Unit,
         ): AssociationOutcome {
             dialogs.clear()
-            if (pcName.isNotBlank()) {
+            if (pcName.isNotBlank() && pcName != notFound) {
+                val start = TimeSource.Monotonic.markNow()
                 val outcome = search(activity, PcName.pattern(pcName), launch)
-                if (outcome !is AssociationOutcome.Failed || !outcome.nothingFound) return outcome
+                if (outcome !is AssociationOutcome.Failed) return outcome
+                if (!outcome.nothingFound) {
+                    if (start.elapsedNow() >= LONG_SEARCH) notFound = pcName
+                    return outcome
+                }
                 Log.i(TAG, "No PC with this name, searching for any Fenpo PC")
             }
+            notFound = null
             return search(activity, null, launch)
         }
 
@@ -254,6 +266,9 @@ class CompanionAssociation
             const val RESULT_DISCOVERY_TIMEOUT = 2
             const val DISCOVERY_TIMEOUT = "discovery_timeout"
             val SEARCH_LIMIT = 15.seconds
+
+            /** A dialog open this long found nothing. */
+            val LONG_SEARCH = 15.seconds
         }
     }
 
