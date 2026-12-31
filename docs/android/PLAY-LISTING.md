@@ -205,7 +205,9 @@ to the user's own PC, encrypted, and is not recorded.
 https://youtube.com/shorts/UFYC2stM9EA (ikisi de liste dışı). Form yeni türleri ancak onları kullanan bir paket bir kanalda
 **yayınlandıktan** sonra gösteriyor; o zamana kadar API ile `completed` sürüm 403 ile reddediliyor. Yol: paketi taslak
 yükle, Play Console'da iç teste çık, sonra formu doldur. Erişilebilirlik beyanının videosu
-31 Aralık 2026'da yenilendi: https://youtube.com/shorts/dYfzy0ZmNJM (liste dışı).
+1 Ocak 2027'de 1.0.8'in genişleyen açıklamasıyla yenilendi: https://youtube.com/shorts/Y2rzzZCEprk (liste dışı).
+Açıklama metni değişince hem video yenilenmeli hem `DISCLOSURE_SHOWN` (FenpoApp.kt) artırılmalı, yoksa eski kullanıcı
+yeni metni görmez.
 
 **RECORD_AUDIO:** used only for two things the user starts: the phone's own sound together with the shared screen or alone
 (Android asks for this permission for playback capture; the microphone is not opened), and the phone as the PC's microphone.
