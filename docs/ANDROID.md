@@ -464,6 +464,7 @@ Kod, birim testleri ve ekran görüntüleri var; hiçbiri cihazda denenmedi. Win
 | C116 | PC’yi QR koduyla eşle, her adımda bekle; hepsi bitince ekrana bak | Süren adımda dönen gösterge, altta ilerleme çubuğu ve ne kadar süreceği yazar; bitince başlık “Eşleme tamam”, altta **Bitir** | |
 | C117 | Wi-Fi bağlandıktan sonra, Bluetooth adımı sürerken geri bas ve **Çık**’a dokun; ana ekrandan **Eşlemeyi tamamla** | Çıkmadan önce sorar; dönünce kod yeniden okutulmaz, Bluetooth adımından sürer | |
 | C118 | PC’de telefonu, sonra tableti ekranın üstüne ve altına koy; fareyi o kenardan geçir, dik ve yatay tutarken dene, aynı kenardan geri çık | İmleç karşı kenardan aynı hizada girer; yalnız girdiği kenardan çıkar, fare PC’de aynı yerde sürer | |
+| C119 | Android 13+ telefonu veya tableti, adı küçük harfli bir PC ile (ör. `bugra-pc`, Bluetooth’ta `BUGRA-PC`) eşleştir | "Bu bilgisayarı tanı" adımında sistem penceresi PC’yi bulur; bulamayıp pencere 15 saniyeden sonra kapatılırsa ikinci deneme adına bakmadan arar | |
 
 ### Sonuçlar (16 Ekim, Galaxy S10+ SM-G975F, Android 12 / API 31, One UI; PC'de S4 PeripheralSpike, MediaTek adaptör)
 

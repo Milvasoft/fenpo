@@ -1,5 +1,6 @@
 package com.fenpo.android.core.connection
 
+import java.util.Locale
 import java.util.regex.Pattern
 
 /**
@@ -15,7 +16,11 @@ internal object PcName {
     /** Windows and Android disagree about the capital of the Turkish "i", so all four count as one letter. */
     private const val ANY_I = "iIİı"
 
-    /** The whole rule as one pattern, because the system searches, not Fenpo; use it with `find()`. */
+    /**
+     * The whole rule as one pattern, because the system searches, not Fenpo; use it with `find()`. Both
+     * cases of every letter are written out: the system gets only the text of the pattern, so flags such
+     * as CASE_INSENSITIVE are lost on the way and "Bugra-PC" would never be found as "BUGRA-PC".
+     */
     fun pattern(name: String): Pattern {
         val letters =
             name
@@ -32,7 +37,7 @@ internal object PcName {
                 val rest = letters.drop(CUT_LENGTH).foldRight(".*") { letter, after -> "(?:$letter$after)?" }
                 letters.take(CUT_LENGTH).joinToString("") + rest
             }
-        return Pattern.compile("^$expression$", Pattern.CASE_INSENSITIVE or Pattern.UNICODE_CASE)
+        return Pattern.compile("^$expression$")
     }
 
     /** Whether the name the PC gives now can replace the stored one: short, and without control characters. */
@@ -41,6 +46,8 @@ internal object PcName {
 
     private fun letter(codePoint: Int): String {
         val text = String(Character.toChars(codePoint))
-        return if (text in ANY_I) "[$ANY_I]" else Pattern.quote(text)
+        if (text in ANY_I) return "[$ANY_I]"
+        return setOf(text, text.uppercase(Locale.ROOT), text.lowercase(Locale.ROOT))
+            .joinToString("|", "(?:", ")") { Pattern.quote(it) }
     }
 }

@@ -1,6 +1,7 @@
 package com.fenpo.android.core.connection
 
 import org.junit.Test
+import java.util.regex.Pattern
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -8,12 +9,13 @@ class PcNameTest {
     private fun matches(
         code: String,
         bluetooth: String,
-    ) = PcName.pattern(code).matcher(bluetooth).find()
+    ) = Pattern.compile(PcName.pattern(code).pattern()).matcher(bluetooth).find() // The system gets the text alone.
 
     @Test
     fun equalNamesMatchWithoutRegardToCase() {
         assertTrue(matches("BUGRA-PC", "BUGRA-PC"))
         assertTrue(matches("BUGRA-PC", "Bugra-Pc"))
+        assertTrue(matches("bugra-pc", "BUGRA-PC"))
         assertTrue(matches(" BUGRA-PC ", "BUGRA-PC"))
         assertTrue(matches("ÇALIŞMA-PC", "çalışma-pc"))
     }
