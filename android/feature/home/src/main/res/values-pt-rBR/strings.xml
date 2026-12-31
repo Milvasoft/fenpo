@@ -158,4 +158,6 @@
     <string name="pc_mic_raw_summary">Para música: sem supressão de eco e ruído</string>
     <string name="pc_second_screen">Segunda tela</string>
     <string name="pc_second_screen_summary">Dê mais uma tela ao seu PC</string>
+    <string name="pair_unfinished">O Bluetooth ainda não está conectado. Conclua o pareamento para continuar conectado também sem Wi‑Fi.</string>
+    <string name="pair_finish">Concluir pareamento</string>
 </resources>

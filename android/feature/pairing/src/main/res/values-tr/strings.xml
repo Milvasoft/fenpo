@@ -44,6 +44,7 @@
     <string name="pairing_fix_unexpected">Kodu yeniden okut. Tekrar olursa iki uygulamayı da güncelle.</string>
 
     <string name="steps_title">Neredeyse bitti</string>
+    <string name="steps_title_done">Eşleme tamam</string>
     <string name="step_wifi">Wi‑Fi bağlantısı</string>
     <string name="step_wifi_done">%1$s ile şifreli kanal kuruldu</string>
     <string name="step_device">Bu bilgisayarı tanı</string>
@@ -95,7 +96,7 @@
     <string name="pairing_cancel">Vazgeç</string>
     <string name="pairing_close">Kapat</string>
     <string name="pairing_skip">Şimdilik atla</string>
-    <string name="pairing_done">Tamam</string>
+    <string name="pairing_done">Bitir</string>
     <string name="pairing_again">Yine de yeniden eşleştir</string>
     <string name="pairing_open_wifi">Wi‑Fi ayarlarını aç</string>
     <string name="already_connected">Bu telefon %1$s ile zaten bağlı. Yapman gereken bir şey yok.</string>
@@ -120,4 +121,10 @@
     <string name="scanner_no_code_title">Kod nerede</string>
     <string name="scanner_no_code_body">Windows’ta Fenpo’yu aç. Eşleşmiş telefon yoksa kod ilk ekranda. Varsa Ayarlar › Telefon ekle’ye git. Fenpo bilgisayarda yoksa önce oraya kur.</string>
     <string name="scanner_no_code_ok">Tamam</string>
+    <string name="wait_minute">Bu bir dakika kadar sürebilir. Bitene kadar bu ekranda kal.</string>
+    <string name="leave_title">Eşleme sürüyor</string>
+    <string name="leave_text">Şimdi çıkarsan eşleme yarım kalır.</string>
+    <string name="leave_text_linked">Wi‑Fi bağlandı. Şimdi çıkarsan Bluetooth eksik kalır; ana ekrandan tamamlayabilirsin.</string>
+    <string name="leave_stay">Bekle</string>
+    <string name="leave_go">Çık</string>
 </resources>

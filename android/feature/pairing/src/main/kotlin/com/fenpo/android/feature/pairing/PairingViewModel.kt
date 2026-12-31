@@ -13,6 +13,7 @@ import com.fenpo.android.core.connection.PcLinkSetup
 import com.fenpo.android.core.data.device.LocalDeviceRepository
 import com.fenpo.android.core.data.pc.PairedPc
 import com.fenpo.android.core.data.pc.PairedPcRepository
+import com.fenpo.android.core.data.permissions.PermissionChecker
 import com.fenpo.android.core.pairing.PairingClient
 import com.fenpo.android.core.pairing.PairingOutcome
 import com.fenpo.android.core.pairing.PairingUri
@@ -37,7 +38,8 @@ import kotlin.time.Duration.Companion.seconds
  * Runs pairing for one scanned code: Wi‑Fi (TLS, `PairingRequest`, `Hello`), then the companion
  * device association, then the Bluetooth bond. Each step starts when the screen asks for it,
  * because the association needs the activity to show the system dialog. The pairing holds from the
- * Wi‑Fi step on: Bluetooth can fail, be skipped or not be allowed.
+ * Wi‑Fi step on: Bluetooth can fail, be skipped or not be allowed. Without a code it does only the
+ * Bluetooth steps, for a pairing that was left before them.
  */
 @HiltViewModel(assistedFactory = PairingViewModel.Factory::class)
 class PairingViewModel
@@ -51,13 +53,14 @@ class PairingViewModel
         private val connectionStarter: ConnectionStarter,
         private val connectionStatus: ConnectionStatus,
         private val localNetwork: LocalNetwork,
+        private val permissionChecker: PermissionChecker,
     ) : ViewModel() {
         private val uri: PairingUri? = (PairingUri.parse(code) as? PairingUriResult.Valid)?.uri
 
         private val _state =
             MutableStateFlow(
                 PairingStepsState(pcName = uri?.pcName.orEmpty()).let {
-                    if (uri == null) it.failed(PairingProblem.UNEXPECTED) else it
+                    if (uri == null && code.isNotEmpty()) it.failed(PairingProblem.UNEXPECTED) else it
                 },
             )
         val state: StateFlow<PairingStepsState> = _state.asStateFlow()
@@ -78,17 +81,29 @@ class PairingViewModel
         ) {
             this.bluetoothAllowed = bluetoothAllowed
             this.localNetworkAllowed = localNetworkAllowed
-            val uri = uri ?: return
+            if (uri == null && code.isNotEmpty()) return
             if (job?.isActive == true || _state.value.wifi == StepStatus.DONE) return
             job =
                 viewModelScope.launch {
-                    if (isConnectedTo(uri)) {
-                        _state.update { it.connectedAlready() }
-                    } else {
-                        pair(uri)
+                    val pc = connectedPc(uri)
+                    when {
+                        // Wi‑Fi works since the pairing that was left; its code and key stay good.
+                        pc != null && pc.bleAddress.isEmpty() -> wifiDone(pc.name)
+
+                        pc != null -> _state.update { it.connectedAlready() }
+
+                        uri != null -> pair(uri)
+
+                        else -> _state.update { it.failed(PairingProblem.UNEXPECTED) }
                     }
                 }
         }
+
+        private fun wifiDone(pcName: String) =
+            _state.update { it.wifiDone(pcName, bluetoothAllowed).withPermissions(allPermissions) }
+
+        private val allPermissions: Boolean
+            get() = permissionChecker.missing().isEmpty()
 
         /** Pairs although the phone is connected to this PC, or again after the PC could not be reached. */
         fun pairAgain() {
@@ -97,13 +112,15 @@ class PairingViewModel
             job = viewModelScope.launch { pair(uri) }
         }
 
-        /** Everything works with this PC already, so its code changes nothing. Any doubt means pairing again. */
-        private suspend fun isConnectedTo(uri: PairingUri): Boolean {
-            val pc = pairedPcRepository.pairedPc.first() ?: return false
-            return pc.id == uri.pcId &&
-                pc.certificateSha256 == uri.certificateSha256.hex() &&
-                pc.bleAddress.isNotEmpty() &&
-                connectionStatus.snapshot.value.let { it.connected && it.problem == null }
+        /**
+         * The PC in use when [uri] is its code and the connection works, so the code changes nothing. Any doubt
+         * means pairing again. Without a code it is the PC in use, connected or not.
+         */
+        private suspend fun connectedPc(uri: PairingUri?): PairedPc? {
+            val pc = pairedPcRepository.pairedPc.first() ?: return null
+            if (uri == null) return pc
+            val same = pc.id == uri.pcId && pc.certificateSha256 == uri.certificateSha256.hex()
+            return pc.takeIf { same && connectionStatus.snapshot.value.let { it.connected && it.problem == null } }
         }
 
         private suspend fun pair(uri: PairingUri) {
@@ -138,7 +155,7 @@ class PairingViewModel
                     connectionStarter.changePc {
                         pairedPcRepository.save(paired, bleChannelKey = pc.bleChannelKey.toByteArray())
                     }
-                    _state.update { it.wifiDone(pc.pcName, bluetoothAllowed) }
+                    wifiDone(pc.pcName)
                 }
 
                 is PairingOutcome.Failed -> {
@@ -197,7 +214,7 @@ class PairingViewModel
         fun skipBluetooth() {
             if (_state.value.wifi != StepStatus.DONE || _state.value.paired) return
             job?.cancel()
-            _state.update { it.withoutBluetooth(WifiOnly.SKIPPED) }
+            _state.update { it.withoutBluetooth(WifiOnly.SKIPPED).withPermissions(allPermissions) }
         }
 
         private suspend fun bond(
@@ -205,7 +222,7 @@ class PairingViewModel
             address: String,
         ) {
             if (linkSetup.bondAndActivate(associationId, address)) {
-                _state.update { it.bluetoothDone() }
+                _state.update { it.bluetoothDone().withPermissions(allPermissions) }
             } else {
                 _state.update { it.copy(bluetooth = StepStatus.FAILED, linkError = LinkError.BLUETOOTH_FAILED) }
             }

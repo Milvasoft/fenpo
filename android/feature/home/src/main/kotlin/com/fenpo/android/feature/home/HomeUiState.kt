@@ -68,6 +68,7 @@ data class PcCardState(
     val paused: Boolean = false,
     val versionGap: VersionGap = VersionGap.NONE,
     val id: String = "",
+    val pairingUnfinished: Boolean = false,
 )
 
 /** "Notifications go to your PC" row. */

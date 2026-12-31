@@ -38,6 +38,7 @@
     <string name="pairing_fix_timeout">Возможно, вопрос на компьютере ещё открыт. Отсканируйте код снова.</string>
     <string name="pairing_fix_unexpected">Отсканируйте код снова. Если это повторится, обновите оба приложения.</string>
     <string name="steps_title">Почти готово</string>
+    <string name="steps_title_done">Всё готово</string>
     <string name="step_wifi">Подключение по Wi‑Fi</string>
     <string name="step_wifi_done">Зашифрованный канал с %1$s готов</string>
     <string name="step_device">Узнать этот компьютер</string>
@@ -113,4 +114,10 @@
     <string name="scanner_no_code_title">Где найти код</string>
     <string name="scanner_no_code_body">Откройте Fenpo в Windows. Если сопряжённых телефонов нет, код на первом экране. Иначе откройте Настройки › Добавить телефон. Если Fenpo ещё нет на компьютере, сначала установите его.</string>
     <string name="scanner_no_code_ok">ОК</string>
+    <string name="wait_minute">Это может занять до минуты. Не закрывайте этот экран, пока всё не закончится.</string>
+    <string name="leave_title">Сопряжение ещё идёт</string>
+    <string name="leave_text">Если выйти сейчас, сопряжение прервётся.</string>
+    <string name="leave_text_linked">Wi‑Fi подключён. Если выйти сейчас, не будет Bluetooth; закончить можно на главном экране.</string>
+    <string name="leave_stay">Остаться</string>
+    <string name="leave_go">Выйти</string>
 </resources>

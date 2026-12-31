@@ -162,4 +162,6 @@
     <string name="pc_mic_raw_summary">Müzik için: yankı ve gürültü engelleme olmadan</string>
     <string name="pc_second_screen">İkinci ekran</string>
     <string name="pc_second_screen_summary">PC’ne bir ekran daha ekle</string>
+    <string name="pair_unfinished">Bluetooth henüz bağlanmadı. Wi‑Fi yokken de bağlı kalmak için eşlemeyi tamamla.</string>
+    <string name="pair_finish">Eşlemeyi tamamla</string>
 </resources>

@@ -218,6 +218,7 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                         tabInset(HomeKey) {
                             HomeRoute(
                                 onPair = { backStack.add(ScannerKey) },
+                                onFinishPairing = { backStack.add(PairingStepsKey()) },
                                 onOpenNotificationSettings = { backStack.add(NotificationAppsKey) },
                                 onOpenCamera = { context.startActivity(CameraActivity.intent(context)) },
                                 onOpenPhotos = { backStack.add(SendPhotosKey) },
@@ -242,6 +243,7 @@ fun FenpoApp(modifier: Modifier = Modifier) {
                         tabInset(PcKey) {
                             PcRoute(
                                 onPair = { backStack.add(ScannerKey) },
+                                onFinishPairing = { backStack.add(PairingStepsKey()) },
                                 onOpenTouchpad = { backStack.add(TouchpadKey) },
                                 onOpenPcScreen = { context.startActivity(PcScreenActivity.intent(context)) },
                                 onOpenSecondScreen = {

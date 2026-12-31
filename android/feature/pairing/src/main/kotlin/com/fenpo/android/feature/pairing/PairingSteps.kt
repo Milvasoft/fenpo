@@ -152,6 +152,10 @@ data class PairingStepsState(
     val paired: Boolean = false,
     val alreadyConnected: Boolean = false,
 ) {
+    /** A step is running: leaving now would cut it short. */
+    val running: Boolean
+        get() = problem == null && linkError == null && !paired && !alreadyConnected
+
     /** The Wi‑Fi step begins, for the first time or again. */
     fun looking() = PairingStepsState(pcName = pcName)
 
@@ -189,6 +193,10 @@ data class PairingStepsState(
 
     fun bluetoothDone() =
         copy(bluetooth = StepStatus.DONE, permissions = StepStatus.ACTIVE, linkError = null, paired = true)
+
+    /** Nothing is left to do when the phone gave every permission before. */
+    fun withPermissions(allGiven: Boolean) =
+        if (allGiven && permissions == StepStatus.ACTIVE) copy(permissions = StepStatus.DONE) else this
 
     /**
      * The Bluetooth steps start over. A failed bond often means the PC's private address has rotated

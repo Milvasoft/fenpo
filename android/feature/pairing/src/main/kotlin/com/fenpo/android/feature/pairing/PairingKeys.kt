@@ -10,11 +10,11 @@ data object ScannerKey : NavKey
 /**
  * "Almost done" steps after a valid code was read.
  *
- * @property code The scanned `fenpo://pair?...` text.
+ * @property code The scanned `fenpo://pair?...` text; empty to finish the Bluetooth steps of the PC in use.
  */
 @Serializable
 data class PairingStepsKey(
-    val code: String,
+    val code: String = "",
 ) : NavKey
 
 /** Permissions screen, reached from pairing and from Settings. */

@@ -89,6 +89,17 @@ class HomeScreenshotTest {
             HomeScreen(state = paired, onPair = {}, onOpenNotificationSettings = {})
         }
 
+    /** Pairing was left before its Bluetooth steps. */
+    @Test
+    fun homeUnfinishedPairing() =
+        captureScreenVariants("home_unfinished_pairing") {
+            HomeScreen(
+                state = paired.copy(pc = paired.pc?.copy(bluetooth = false, pairingUnfinished = true)),
+                onPair = {},
+                onOpenNotificationSettings = {},
+            )
+        }
+
     private val pcs =
         listOf(PcChoice("a", "BUGRA-PC", inUse = true), PcChoice("b", "BUGRA-LAPTOP", inUse = false))
 

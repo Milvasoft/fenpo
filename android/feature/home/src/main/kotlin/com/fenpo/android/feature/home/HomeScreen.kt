@@ -69,6 +69,7 @@ fun HomeRoute(
     onOpenTransfer: (String) -> Unit = {},
     onOpenPermissions: () -> Unit = {},
     onOpenNews: () -> Unit = {},
+    onFinishPairing: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -95,6 +96,7 @@ fun HomeRoute(
         onSkipPermissions = viewModel::skipMissingPermissions,
         onOpenNews = onOpenNews,
         onCloseNews = viewModel::closeNews,
+        onFinishPairing = onFinishPairing,
         onQuickAction = { action ->
             when (action) {
                 QuickAction.SEND_CLIPBOARD -> {
@@ -140,6 +142,7 @@ fun HomeScreen(
     onSkipPermissions: () -> Unit = {},
     onOpenNews: () -> Unit = {},
     onCloseNews: () -> Unit = {},
+    onFinishPairing: () -> Unit = {},
 ) {
     Column(
         modifier =
@@ -168,6 +171,7 @@ fun HomeScreen(
                     onSkipPermissions = onSkipPermissions,
                     onOpenNews = onOpenNews,
                     onCloseNews = onCloseNews,
+                    onFinishPairing = onFinishPairing,
                 )
                 Sections(sections - side.toSet(), state, onQuickAction, onOpenNotificationSettings, onOpenTransfer)
             }
@@ -197,6 +201,7 @@ private fun PcPart(
     onSkipPermissions: () -> Unit,
     onOpenNews: () -> Unit,
     onCloseNews: () -> Unit,
+    onFinishPairing: () -> Unit,
 ) {
     Column(
         modifier =
@@ -216,6 +221,7 @@ private fun PcPart(
                 onWake = onWake,
                 pcs = state.pcs,
                 onUsePc = onUsePc,
+                onFinishPairing = onFinishPairing,
             )
             if (state.missingPermissions > 0) {
                 ReminderCard(
