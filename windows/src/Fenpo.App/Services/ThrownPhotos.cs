@@ -63,14 +63,14 @@ public sealed class ThrownPhotos(FileTransferService transfers, ISettingsStore s
     /// <returns>A task that completes when it flies.</returns>
     public async Task ShowSampleAsync()
     {
-        const string picture = "AppLogo.png";
+        const string picture = "Sample.png";
         _sample?.Close();
         var transfer = new FileTransfer("sample", string.Empty, incoming: true, [new Protocol.V1.FileInfo { Name = "Fenpo", Size = 1 }], []);
         transfer.SetState(FileTransferState.Completed);
 
         try
         {
-            var logo = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "Assets", picture));
+            var logo = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "Assets", "Throw", picture));
             await ShowAsync(transfer, new PhotoThrow { X = 0.4f, Angle = 12, Speed = 3, PreviewJpeg = ByteString.CopyFrom(logo) }, sample: true);
         }
         catch (IOException exception)
