@@ -201,8 +201,8 @@ to the user's own PC, encrypted, and is not recorded.
 **Beyan durumu (31 Aralık 2026):** mediaPlayback videosu https://youtube.com/shorts/lBJMt5ahHT4, microphone videosu
 https://youtube.com/shorts/UFYC2stM9EA (ikisi de liste dışı). Form yeni türleri ancak onları kullanan bir paket bir kanalda
 **yayınlandıktan** sonra gösteriyor; o zamana kadar API ile `completed` sürüm 403 ile reddediliyor. Yol: paketi taslak
-yükle, Play Console'da iç teste çık, sonra formu doldur. Erişilebilirlik beyanının videosu hâlâ Ekim 2026'daki eski
-açıklama ekranını gösteriyor, 1.0.6 üretime çıkmadan yenilenmeli.
+yükle, Play Console'da iç teste çık, sonra formu doldur. Erişilebilirlik beyanının videosu
+31 Aralık 2026'da yenilendi: https://youtube.com/shorts/dYfzy0ZmNJM (liste dışı).
 
 **RECORD_AUDIO:** used only for two things the user starts: the phone's own sound together with the shared screen or alone
 (Android asks for this permission for playback capture; the microphone is not opened), and the phone as the PC's microphone.
