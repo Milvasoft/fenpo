@@ -355,7 +355,7 @@
     <value>Contrôle depuis le téléphone</value>
   </data>
   <data name="Control_ScreenHint.Text" xml:space="preserve">
-    <value>Quand c’est activé, votre téléphone associé voit l’écran et le commande au toucher. Un bandeau reste en haut pendant que quelqu’un regarde. Rien n’est affiché quand le PC est verrouillé.</value>
+    <value>Quand c’est activé, votre téléphone associé voit l’écran et le commande au toucher. Un petit signe reste en haut pendant que quelqu’un regarde. Rien n’est affiché quand le PC est verrouillé.</value>
   </data>
   <data name="Control_ScreenMode.Text" xml:space="preserve">
     <value>Ce que le téléphone peut faire</value>

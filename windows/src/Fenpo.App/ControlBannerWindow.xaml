@@ -11,10 +11,10 @@
     </Window.SystemBackdrop>
 
     <!-- While the PC's keyboard and mouse go to the phone: a pill at the top center, like the island, so it is clear
-         why the pointer does not move and how to get it back. -->
-    <Border Background="{ThemeResource FenpoIslandBrush}" CornerRadius="22" Padding="18,0" RequestedTheme="Dark">
+         why the pointer does not move and how to get it back. While somebody looks at this screen it shrinks to its icon. -->
+    <Border x:Name="Pill" Background="{ThemeResource FenpoIslandBrush}" CornerRadius="22" Padding="18,0" RequestedTheme="Dark">
         <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Center">
-            <FontIcon Glyph="&#xE765;" FontSize="18" Foreground="{ThemeResource FenpoAcceptBrush}" VerticalAlignment="Center" />
+            <FontIcon x:Name="Icon" Glyph="&#xE765;" FontSize="18" Foreground="{ThemeResource FenpoAcceptBrush}" VerticalAlignment="Center" />
             <TextBlock x:Name="Text" FontSize="14" Foreground="White" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
         </StackPanel>
     </Border>

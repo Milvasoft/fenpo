@@ -355,7 +355,7 @@
     <value>Telefondan kontrol</value>
   </data>
   <data name="Control_ScreenHint.Text" xml:space="preserve">
-    <value>Açıkken eşleştirdiğin telefon ekranı görür ve dokunarak kullanır. Biri bakarken üstte bir yazı durur. Bilgisayar kilitliyken görüntü gitmez.</value>
+    <value>Açıkken eşleştirdiğin telefon ekranı görür ve dokunarak kullanır. Biri bakarken üstte küçük bir işaret durur. Bilgisayar kilitliyken görüntü gitmez.</value>
   </data>
   <data name="Control_ScreenMode.Text" xml:space="preserve">
     <value>Telefon ne yapabilsin</value>

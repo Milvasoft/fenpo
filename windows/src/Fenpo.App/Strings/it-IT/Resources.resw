@@ -355,7 +355,7 @@
     <value>Controllo dal telefono</value>
   </data>
   <data name="Control_ScreenHint.Text" xml:space="preserve">
-    <value>Se attivo, il telefono abbinato vede lo schermo e lo usa al tocco. Una scritta resta in alto mentre qualcuno guarda. Con il PC bloccato non viene mostrato nulla.</value>
+    <value>Se attivo, il telefono abbinato vede lo schermo e lo usa al tocco. Un piccolo segno resta in alto mentre qualcuno guarda. Con il PC bloccato non viene mostrato nulla.</value>
   </data>
   <data name="Control_ScreenMode.Text" xml:space="preserve">
     <value>Cosa può fare il telefono</value>

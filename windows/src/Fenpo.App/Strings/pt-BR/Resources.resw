@@ -355,7 +355,7 @@
     <value>Controle pelo celular</value>
   </data>
   <data name="Control_ScreenHint.Text" xml:space="preserve">
-    <value>Quando ativado, o celular pareado vê a tela e a usa pelo toque. Um aviso fica no topo enquanto alguém olha. Nada é mostrado com o PC bloqueado.</value>
+    <value>Quando ativado, o celular pareado vê a tela e a usa pelo toque. Um pequeno sinal fica no topo enquanto alguém olha. Nada é mostrado com o PC bloqueado.</value>
   </data>
   <data name="Control_ScreenMode.Text" xml:space="preserve">
     <value>O que o celular pode fazer</value>

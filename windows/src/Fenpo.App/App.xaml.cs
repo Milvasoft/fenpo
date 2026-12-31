@@ -38,6 +38,7 @@ public partial class App : Application
     private TrayWindow? _trayWindow;
     private DropWindow? _dropWindow;
     private TrayIconService? _trayIcon;
+    private bool _quitting;
     private ScreenMirrorWindow? _mirrorWindow;
     private readonly Dictionary<string, PeerScreenWindow> _peerWindows = [];
 
@@ -386,6 +387,12 @@ public partial class App : Application
     /// <returns>A task that completes when the services stopped.</returns>
     public async Task QuitAsync()
     {
+        if (_quitting)
+        {
+            return;
+        }
+
+        _quitting = true;
         EndProcessAfter(TimeSpan.FromSeconds(10));
         GetService<WindowWatchdog>().Dispose();
         _trayIcon?.Dispose();
@@ -432,6 +439,10 @@ public partial class App : Application
         GetService<ScreenMirrorService>().StreamOpened += (sender, feed) => dispatcher.Post(() => ShowScreenMirror(askPhone: false));
         var control = GetService<PhoneControlService>();
         var banner = new ControlBannerWindow();
+
+        // Nobody but Windows closes this one: an update or a shutdown asks Fenpo to end and kills it half a minute later,
+        // which left its icon in the notification area each time (31 December).
+        banner.Closed += (sender, e) => _ = QuitAsync();
         _dropWindow = GetService<DropWindow>();
         var pointer = GetService<PhonePointerService>();
         var screen = GetService<PcScreenService>();
@@ -467,8 +478,13 @@ public partial class App : Application
             var text = control.Active ? localization.GetString(control.PhoneConnected ? "Control_Active" : "Control_Connecting")
                 : pointer.Active ? localization.GetString("Control_MouseOnPhone")
                 : peerInput.With is { } with ? localization.Format("Peers_MouseThere", with)
-                : (screen.Viewer ?? peerScreen.Viewer) is { } viewer ? localization.Format("Control_Watching", viewer)
                 : null;
+            var watched = text is null;
+
+            if (watched && (screen.Viewer ?? peerScreen.Viewer) is { } viewer)
+            {
+                text = localization.Format("Control_Watching", viewer);
+            }
 
             if (text is null)
             {
@@ -476,7 +492,7 @@ public partial class App : Application
             }
             else
             {
-                banner.ShowText(text);
+                banner.ShowText(text, watched);
             }
         }
 
