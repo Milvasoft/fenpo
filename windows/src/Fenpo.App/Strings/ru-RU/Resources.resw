@@ -378,27 +378,6 @@
   <data name="Control_StopWatching.Content" xml:space="preserve">
     <value>Остановить</value>
   </data>
-  <data name="Control_PointHeader.Text" xml:space="preserve">
-    <value>Мышь и клавиатура</value>
-  </data>
-  <data name="Control_Point.Text" xml:space="preserve">
-    <value>Где находится телефон относительно ПК?</value>
-  </data>
-  <data name="Control_PointHint" xml:space="preserve">
-    <value>Уведите мышь за этот край, и она перейдёт на телефон вместе с клавиатурой. Ctrl⁠+⁠Alt⁠+⁠Esc вернёт их обратно.</value>
-  </data>
-  <data name="Control_Side_None.Content" xml:space="preserve">
-    <value>Выкл.</value>
-  </data>
-  <data name="Control_Side_Left.Content" xml:space="preserve">
-    <value>Слева от ПК</value>
-  </data>
-  <data name="Control_Side_Right.Content" xml:space="preserve">
-    <value>Справа от ПК</value>
-  </data>
-  <data name="Control_Go.Content" xml:space="preserve">
-    <value>Перейти на телефон</value>
-  </data>
   <data name="Control_MouseOnPhone" xml:space="preserve">
     <value>Мышь и клавиатура на телефоне · вернуть: Ctrl+Alt+Esc</value>
   </data>
@@ -458,9 +437,6 @@
   </data>
   <data name="Control_ScreenToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Управление с телефона</value>
-  </data>
-  <data name="Control_SideBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Где телефон</value>
   </data>
   <data name="Control_BrightnessSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Яркость телефона</value>
@@ -3550,26 +3526,89 @@
   <data name="PeersLead.Text" xml:space="preserve">
     <value>Управляйте компьютерами на столе одной мышью и клавиатурой и открывайте экран одного на другом.</value>
   </data>
-  <data name="Peers_RowHeader.Text" xml:space="preserve">
-    <value>Как они стоят на столе</value>
+  <data name="Layout_Header.Text" xml:space="preserve">
+    <value>Где стоят ваши устройства</value>
   </data>
-  <data name="Peers_RowHint.Text" xml:space="preserve">
-    <value>Продолжайте двигать мышь за край экрана, и она перейдёт на соседний компьютер. Ctrl+Alt+Esc сразу вернёт её.</value>
+  <data name="Layout_Hint.Text" xml:space="preserve">
+    <value>Перетащите устройство туда, где оно стоит на столе. Продолжайте двигать мышь к краю, отмеченному зелёным: она перейдёт на это устройство вместе с клавиатурой. Ctrl⁠+⁠Alt⁠+⁠Esc вернёт её.</value>
   </data>
-  <data name="Peers_This" xml:space="preserve">
-    <value>Этот компьютер</value>
+  <data name="Layout_Iphone.Text" xml:space="preserve">
+    <value>iPhone здесь нет: iOS не даёт приложениям двигать указатель.</value>
   </data>
-  <data name="Peers_Left.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Сдвинуть влево</value>
+  <data name="Layout_Empty.Text" xml:space="preserve">
+    <value>Пока нечего размещать. Подключите телефон Android, планшет или другой компьютер.</value>
   </data>
-  <data name="Peers_Left.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
-    <value>Сдвинуть влево</value>
+  <data name="Layout_Go.Content" xml:space="preserve">
+    <value>Перейти</value>
   </data>
-  <data name="Peers_Right.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Сдвинуть вправо</value>
+  <data name="Layout_GoTo" xml:space="preserve">
+    <value>Отправить мышь на {0}</value>
   </data>
-  <data name="Peers_Right.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
-    <value>Сдвинуть вправо</value>
+  <data name="Layout_On" xml:space="preserve">
+    <value>{0}: есть место</value>
+  </data>
+  <data name="Layout_Keys" xml:space="preserve">
+    <value>Стрелки двигают устройство, Delete убирает его место. Экраны пронумерованы слева направо.</value>
+  </data>
+  <data name="Layout_Phone" xml:space="preserve">
+    <value>Телефон</value>
+  </data>
+  <data name="Layout_Tablet" xml:space="preserve">
+    <value>Планшет</value>
+  </data>
+  <data name="Layout_Pc" xml:space="preserve">
+    <value>Компьютер</value>
+  </data>
+  <data name="Layout_NotPlaced" xml:space="preserve">
+    <value>Места нет. Мышь туда не переходит.</value>
+  </data>
+  <data name="Layout_Screen_Left" xml:space="preserve">
+    <value>Слева от экрана {0}</value>
+  </data>
+  <data name="Layout_Screen_Right" xml:space="preserve">
+    <value>Справа от экрана {0}</value>
+  </data>
+  <data name="Layout_Screen_Top" xml:space="preserve">
+    <value>Над экраном {0}</value>
+  </data>
+  <data name="Layout_Screen_Bottom" xml:space="preserve">
+    <value>Под экраном {0}</value>
+  </data>
+  <data name="Layout_Device_Left" xml:space="preserve">
+    <value>Слева от {0}</value>
+  </data>
+  <data name="Layout_Device_Right" xml:space="preserve">
+    <value>Справа от {0}</value>
+  </data>
+  <data name="Layout_Device_Top" xml:space="preserve">
+    <value>Над {0}</value>
+  </data>
+  <data name="Layout_Device_Bottom" xml:space="preserve">
+    <value>Под {0}</value>
+  </data>
+  <data name="Layout_Upper" xml:space="preserve">
+    <value>{0}, верхняя часть</value>
+  </data>
+  <data name="Layout_Lower" xml:space="preserve">
+    <value>{0}, нижняя часть</value>
+  </data>
+  <data name="Layout_LeftPart" xml:space="preserve">
+    <value>{0}, левая часть</value>
+  </data>
+  <data name="Layout_RightPart" xml:space="preserve">
+    <value>{0}, правая часть</value>
+  </data>
+  <data name="Layout_Away" xml:space="preserve">
+    <value>Нет подключения.</value>
+  </data>
+  <data name="Layout_PhoneTakesNone" xml:space="preserve">
+    <value>Сейчас не принимает мышь: обновите там Fenpo и включите его службу специальных возможностей.</value>
+  </data>
+  <data name="Layout_PcTakesNone" xml:space="preserve">
+    <value>Не разрешает этого: включите там «Может управлять этим компьютером» для этого компьютера.</value>
+  </data>
+  <data name="Layout_OldSides" xml:space="preserve">
+    <value>Fenpo там знает только лево и право: обновите его или поставьте устройство сбоку.</value>
   </data>
   <data name="Peers_PairedHeader.Text" xml:space="preserve">
     <value>Сопряжённые компьютеры</value>
@@ -3582,15 +3621,6 @@
   </data>
   <data name="Peers_Forget.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>Забыть этот компьютер</value>
-  </data>
-  <data name="Peers_InRow.Text" xml:space="preserve">
-    <value>Моя мышь переходит туда</value>
-  </data>
-  <data name="Peers_InRowHint.Text" xml:space="preserve">
-    <value>Мышь и клавиатура этого компьютера переходят на него через край экрана.</value>
-  </data>
-  <data name="Peers_InRowToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Моя мышь переходит туда</value>
   </data>
   <data name="Peers_MayControl.Text" xml:space="preserve">
     <value>Может управлять этим компьютером</value>

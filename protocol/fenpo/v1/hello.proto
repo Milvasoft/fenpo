@@ -25,6 +25,8 @@ message Hello {
   string session_id = 10;                // Phone: random, made for a new session, the same again to go on with it.
   uint64 received = 11;                  // Highest id received in that session so far, 0 for a new one.
   bool resumed = 12;                     // PC: it goes on with that session. False: whatever was before is lost.
+
+  bool tablet = 13;                      // Phone: it is a tablet, so the PC draws it as one.
 }
 
 // A phone may hold several sessions with the same device_id at once: its app's own and short ones from its extensions.

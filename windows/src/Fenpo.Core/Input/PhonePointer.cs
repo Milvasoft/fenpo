@@ -92,14 +92,14 @@ public sealed class PhonePointer
     /// <param name="fromX">Where it is.</param>
     /// <param name="fromY">Height.</param>
     /// <param name="notches">For the wheel, away from the user or to the right.</param>
-    /// <param name="side">The phone's side.</param>
+    /// <param name="exits">Where phones lie at the PC's screens.</param>
     /// <param name="screens">The PC's screens.</param>
     /// <param name="now">Time from any fixed start.</param>
-    /// <param name="leaveAt">The height at which it leaves the PC now; the phone has to be asked.</param>
+    /// <param name="leaves">Where it leaves the PC now; the phone there has to be asked.</param>
     /// <returns>True when the PC must not get the event.</returns>
-    public bool Mouse(MouseAction action, bool down, int x, int y, int fromX, int fromY, float notches, PhoneSide side, IReadOnlyList<ScreenArea> screens, TimeSpan now, out double? leaveAt)
+    public bool Mouse(MouseAction action, bool down, int x, int y, int fromX, int fromY, float notches, IReadOnlyList<ScreenExit> exits, IReadOnlyList<ScreenArea> screens, TimeSpan now, out EdgeCrossing? leaves)
     {
-        leaveAt = null;
+        leaves = null;
 
         if (Place != PointerPlace.OnPhone)
         {
@@ -107,10 +107,10 @@ public sealed class PhonePointer
             {
                 _ = down ? _pcButtons.Add(action) : _pcButtons.Remove(action);
             }
-            else if (action == MouseAction.Move && Place == PointerPlace.OnPc && _edge.Move(side, screens, x, y, _pcButtons.Count > 0, now) is { } height)
+            else if (action == MouseAction.Move && Place == PointerPlace.OnPc && _edge.Move(exits, screens, fromX, fromY, x, y, _pcButtons.Count > 0, now) is { } crossing)
             {
                 Place = PointerPlace.Asked;
-                leaveAt = height;
+                leaves = crossing;
             }
 
             return false;
@@ -204,6 +204,21 @@ public sealed class PhonePointer
             _waiting.Add(input);
         }
 
+        return true;
+    }
+
+    /// <summary>
+    /// The user sends them to a phone without the edge; the phone has to be asked.
+    /// </summary>
+    /// <returns>False when they are not the PC's now.</returns>
+    public bool Ask()
+    {
+        if (Place != PointerPlace.OnPc)
+        {
+            return false;
+        }
+
+        Place = PointerPlace.Asked;
         return true;
     }
 

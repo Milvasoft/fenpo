@@ -37,16 +37,13 @@ public sealed partial class ComputersPage : Page
     {
         base.OnNavigatedFrom(e);
         ViewModel.PairingBegan -= OnPairingBegan;
+        Layout.ViewModel.Dispose();
         ViewModel.Dispose();
     }
 
     private static T Of<T>(object sender) => (T)((FrameworkElement)sender).Tag;
 
     private static string Text(string key) => App.GetService<LocalizationService>().GetString(key);
-
-    private void OnLeftClick(object sender, RoutedEventArgs e) => ViewModel.Move(Of<PeerPlace>(sender), left: true);
-
-    private void OnRightClick(object sender, RoutedEventArgs e) => ViewModel.Move(Of<PeerPlace>(sender), left: false);
 
     private void OnPairClick(object sender, RoutedEventArgs e) => _ = ViewModel.PairWithAsync(Of<NearbyPc>(sender));
 

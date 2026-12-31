@@ -142,6 +142,14 @@ public sealed class PeerLink(ControlServer server, PcCertificate certificate, Pc
     public PeerPermissions GrantedBy(string deviceId) => SessionOf(deviceId)?.Granted ?? new PeerPermissions();
 
     /// <summary>
+    /// Gets a value indicating whether a connected PC can do something.
+    /// </summary>
+    /// <param name="deviceId">Its id.</param>
+    /// <param name="capability">What.</param>
+    /// <returns>False also while it is not connected.</returns>
+    public bool Supports(string deviceId, Capability capability) => SessionOf(deviceId)?.Offered.Contains(capability) == true;
+
+    /// <summary>
     /// Sends a message to a PC.
     /// </summary>
     /// <param name="deviceId">Its id.</param>
@@ -282,7 +290,7 @@ public sealed class PeerLink(ControlServer server, PcCertificate certificate, Pc
                 await take(pc, first.MediaStreamOpen, stream, address, cancellationToken);
                 break;
             case Envelope.BodyOneofCase.Hello:
-                var session = new PeerSession(pc, pc.DeviceId, stream, null);
+                var session = new PeerSession(pc, pc.DeviceId, first.Hello, stream, null);
 
                 if (!Take(session))
                 {
@@ -694,13 +702,13 @@ public sealed class PeerLink(ControlServer server, PcCertificate certificate, Pc
             limit.CancelAfter(_answerWithin);
             await WriteAsync(stream, new Envelope { Hello = PcHello.CreateForPc(_identity) }, limit.Token);
 
-            if (await EnvelopeFraming.ReadAsync(stream, limit.Token) is not { BodyCase: Envelope.BodyOneofCase.Hello })
+            if (await EnvelopeFraming.ReadAsync(stream, limit.Token) is not { BodyCase: Envelope.BodyOneofCase.Hello } answer)
             {
                 await CloseAsync(stream, client);
                 return false;
             }
 
-            var session = new PeerSession(pc, _identity.DeviceId, stream, client);
+            var session = new PeerSession(pc, _identity.DeviceId, answer.Hello, stream, client);
 
             if (!Take(session))
             {

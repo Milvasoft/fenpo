@@ -9,6 +9,7 @@ public sealed class PeerTests
 {
     private static readonly ScreenArea[] _screens = [new(0, 0, 1920, 1080), new(1920, 200, 3840, 1280)];
     private static readonly TimeSpan _now = TimeSpan.FromSeconds(1);
+    private static readonly PeerWay[] _home = [new(ScreenSide.Left, 0, 1)];
 
     [Fact]
     public void BothPcsComputeTheSameSixDigits()
@@ -68,35 +69,9 @@ public sealed class PeerTests
     public void TheScreenIsNotShownUnlessTheUserAllowsIt() => Assert.False(new PairedPc("b", "Laptop", string.Empty).MayWatch);
 
     [Fact]
-    public void TheRowLeadsFromOnePcToTheNext()
-    {
-        var row = PcRow.Of(["a", "me", "b", "c", "b"], "me");
-
-        Assert.Equal(["a", "me", "b", "c"], row);
-        Assert.Equal("a", PcRow.Next(row, "me", PhoneSide.Left, _ => true));
-        Assert.Equal("b", PcRow.Next(row, "me", PhoneSide.Right, _ => true));
-        Assert.Equal("c", PcRow.Next(row, "me", PhoneSide.Right, id => id != "b"));
-        Assert.Equal("me", PcRow.Next(row, "a", PhoneSide.Right, _ => true));
-        Assert.Null(PcRow.Next(row, "a", PhoneSide.Left, _ => true));
-        Assert.Null(PcRow.Next(row, "x", PhoneSide.Left, _ => true));
-    }
-
-    [Fact]
-    public void ThePcsCanBeArranged()
-    {
-        IReadOnlyList<string> row = ["me", "b"];
-
-        Assert.Equal(["b", "me"], PcRow.Move(row, "b", left: true));
-        Assert.Same(row, PcRow.Move(row, "me", left: true));
-        Assert.Equal(["me"], PcRow.Put(row, "b", inside: false));
-        Assert.Equal(["me", "b", "c"], PcRow.Put(row, "c", inside: true));
-        Assert.Equal(["me"], PcRow.Of([], "me"));
-    }
-
-    [Fact]
     public void ThePointerCrossesFromScreenToScreenAndStaysOnThem()
     {
-        var cursor = new PeerCursor(_screens, PhoneSide.Left, 0.5, more: false);
+        var cursor = new PeerCursor(_screens, ScreenSide.Left, 0.5, _home);
 
         Assert.Equal((4, 539), cursor.At);
         Assert.Null(cursor.Move(1950, 0, false, _now));
@@ -110,21 +85,39 @@ public sealed class PeerTests
     [Fact]
     public void ItLeavesWhereItCameInAndAtTheFarSideOnlyWhenAPcStandsThere()
     {
-        var home = new PeerCursor(_screens, PhoneSide.Left, 0.25, more: false);
-        var on = new PeerCursor(_screens, PhoneSide.Left, 0.25, more: true);
+        var home = new PeerCursor(_screens, ScreenSide.Left, 0.25, _home);
+        var on = new PeerCursor(_screens, ScreenSide.Left, 0.25, [.. _home, new PeerWay(ScreenSide.Right, 0, 1)]);
 
         var left = home.Move(-200, 0, false, _now);
-        Assert.Equal(PhoneSide.Left, left?.Side);
-        Assert.Equal(0.25, left!.Value.Height, 0.002);
+        Assert.Equal(ScreenSide.Left, left?.Side);
+        Assert.Equal(0.25, left!.Value.At, 0.002);
         Assert.Null(home.Move(-200, 0, buttonDown: true, _now));
         Assert.Null(on.Move(3000, 0, false, _now));
-        Assert.Equal(PhoneSide.Right, on.Move(1000, 300, false, _now)?.Side);
+        Assert.Equal(ScreenSide.Right, on.Move(1000, 300, false, _now)?.Side);
+    }
+
+    [Fact]
+    public void ItLeavesOnlyWhereSomethingStands()
+    {
+        PeerWay[] ways = [new(ScreenSide.Bottom, 0.5, 1), new(ScreenSide.Top, 0, 0.25)];
+        var cursor = new PeerCursor([new ScreenArea(0, 0, 1000, 800)], ScreenSide.Bottom, 0.8, ways);
+
+        Assert.Equal((799, 795), cursor.At);
+        Assert.Null(cursor.Move(-500, 0, false, _now));
+        Assert.Null(cursor.Move(0, 400, false, _now));
+        Assert.Null(cursor.Move(400, -10, false, _now));
+        var back = cursor.Move(0, 400, false, _now);
+        Assert.Equal(ScreenSide.Bottom, back?.Side);
+        Assert.Equal(0.7, back!.Value.At, 0.002);
+        Assert.Null(cursor.Move(0, -2000, false, _now));
+        Assert.Null(cursor.Move(-600, 0, false, _now));
+        Assert.Equal(ScreenSide.Top, cursor.Move(0, -400, false, _now)?.Side);
     }
 
     [Fact]
     public void FromAWindowItNeverLeaves()
     {
-        var cursor = new PeerCursor(_screens, PhoneSide.None, 0, more: false);
+        var cursor = new PeerCursor(_screens, ScreenSide.None, 0, []);
 
         Assert.Null(cursor.Move(-9000, 0, false, _now));
         Assert.Null(cursor.Move(float.NaN, 0, false, _now));

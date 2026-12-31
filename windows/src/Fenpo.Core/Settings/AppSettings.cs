@@ -305,12 +305,18 @@ public sealed record AppSettings
     public string? MutedSpeakers { get; init; }
 
     /// <summary>
-    /// Gets the side of the PC's screen where the mouse goes on to the phone (Android).
+    /// Gets where the user's phones, tablets and other PCs stand around this PC's screens; the mouse goes over where they
+    /// touch. Null until <see cref="PhoneSide"/> and <see cref="PcRow"/> were taken over.
     /// </summary>
-    public Input.PhoneSide PhoneSide { get; init; }
+    public IReadOnlyList<Input.DevicePlace>? DeviceLayout { get; init; }
 
     /// <summary>
-    /// Gets the ids of the user's PCs as their screens stand side by side, from the left; the mouse goes from one to the next.
+    /// Gets the phone's side from before <see cref="DeviceLayout"/>; only read once.
+    /// </summary>
+    public Input.ScreenSide PhoneSide { get; init; }
+
+    /// <summary>
+    /// Gets the row of PCs from before <see cref="DeviceLayout"/>, from the left; only read once.
     /// </summary>
     public IReadOnlyList<string> PcRow { get; init; } = [];
 
