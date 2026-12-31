@@ -91,7 +91,7 @@ without the app too.
 
 **Türkçe:**
 
-> - Telefondan gönderdiğin fotoğraf ve dosyalar ekrana animasyonla gelir: su, kuyruklu yıldız, portal, kara delik, yıldırım, baloncuk ve daha sadeleri. Hangisi olacağını Ayarlar'dan seç ya da kapat.
+> - Telefondan gönderdiğin fotoğraf ve dosyalar ekrana animasyonla gelir: su, kuyruklu yıldız, geçit, kara delik, şimşek, sabun köpüğü ve daha sadeleri. Hangisi olacağını Ayarlar'dan seç.
 > - Gelen dosya kartında önizleme ya da dosya türünün ikonu görünür.
 > - Telefon, tablet ve bilgisayarlarını ekranlarının çevresinde istediğin yere yerleştir; fare oradan geçer.
 > - Cihaz listesinin sonunda "Cihaz ekle" var.
@@ -99,7 +99,7 @@ without the app too.
 
 **English:**
 
-> - Photos and files you send from the phone fly onto the screen: water, comet, portal, black hole, lightning, bubble and calmer ones. Choose one in Settings, or turn it off.
+> - Photos and files you send from the phone fly onto the screen: water, comet, portal, black hole, lightning, soap bubble and calmer ones. Choose one in Settings.
 > - The card of a received file shows a preview or the icon of its type.
 > - Place your phones, tablets and PCs anywhere around your screens; the mouse crosses there.
 > - "Add a device" is at the end of the device list.
