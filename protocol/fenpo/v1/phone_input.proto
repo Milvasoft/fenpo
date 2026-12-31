@@ -20,11 +20,13 @@ enum PhoneEdge {
   PHONE_EDGE_UNSPECIFIED = 0;
   PHONE_EDGE_LEFT = 1;                   // The phone's left side: it lies to the right of the PC's screen.
   PHONE_EDGE_RIGHT = 2;
+  PHONE_EDGE_TOP = 3;                    // It lies below the PC's screen. This and BOTTOM: only with CAPABILITY_INPUT_EDGES.
+  PHONE_EDGE_BOTTOM = 4;
 }
 
 message PhoneInputStart {
   PhoneEdge edge = 1;                    // The phone's side the pointer comes in at.
-  float y = 2;                           // 0..1 from the top.
+  float y = 2;                           // Place on that side, 0..1 from the top; at TOP and BOTTOM from the left.
 }
 
 message PhoneInputStop {
@@ -33,8 +35,8 @@ message PhoneInputStop {
 // Phone → PC, as the answer to PhoneInputStart and when it ends.
 message PhoneInputState {
   bool active = 1;
-  bool left_over_edge = 2;               // With active false: the pointer went back to the PC at height y.
-  float y = 3;                           // 0..1 from the top.
+  bool left_over_edge = 2;               // With active false: the pointer went back to the PC at y.
+  float y = 3;                           // Place on that side, as in PhoneInputStart.
   string reason = 4;                     // Developer facing, when the phone could not start.
 }
 
