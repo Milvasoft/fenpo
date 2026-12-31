@@ -29,7 +29,7 @@
     <string name="pc_screen_locked">ПК заблокирован, а экран блокировки показать нельзя. Разблокируйте его за компьютером и повторите попытку.</string>
     <string name="pc_screen_asking">Нажмите «Разрешить» на ПК. Fenpo спрашивает там, можно ли этому телефону видеть экран и управлять им.</string>
     <string name="pc_screen_not_allowed">ПК не показывает экран. Разрешите это в Fenpo в Windows и повторите попытку.</string>
-    <string name="pc_screen_not_offered">Удалённое управление на ПК отключено. В Fenpo для Windows откройте «Управление» и включите «Разрешить смотреть мой экран с телефона». Если не нашли, обновите Fenpo на ПК.</string>
+    <string name="pc_screen_not_offered">Удалённое управление на ПК отключено. В Fenpo для Windows откройте «Управление» и включите «Управление с телефона». Если не нашли, обновите Fenpo на ПК.</string>
     <string name="pc_screen_ended">ПК перестал показывать экран.</string>
     <string name="pc_screen_failed">Изображение не пришло. Проверьте, что оба устройства в одной сети Wi‑Fi, и повторите попытку.</string>
     <string name="pc_screen_no_wifi">Для этого нужно подключение к ПК по Wi‑Fi: Bluetooth слишком медленный для изображения.</string>
@@ -72,4 +72,27 @@
     <string name="pc_screen_extra">Второй экран</string>
     <string name="pc_screen_extra_opening">Телефон добавляется как второй экран</string>
     <string name="pc_screen_no_extra">ПК не смог добавить второй экран. Попробуйте ещё раз или смотрите экран самого ПК.</string>
+    <string name="key_ctrl">Ctrl</string>
+    <string name="key_alt">Alt</string>
+    <string name="key_shift">Shift</string>
+    <string name="key_delete">Delete</string>
+    <string name="key_home">Home</string>
+    <string name="key_end">End</string>
+    <string name="key_page_up">Page Up</string>
+    <string name="key_page_down">Page Down</string>
+    <string name="key_functions">F1–F12</string>
+    <string name="key_shortcuts">Сочетания</string>
+    <string name="shortcut_copy">Копировать</string>
+    <string name="shortcut_paste">Вставить</string>
+    <string name="shortcut_cut">Вырезать</string>
+    <string name="shortcut_undo">Отменить</string>
+    <string name="shortcut_select_all">Выделить всё</string>
+    <string name="shortcut_switch">Предыдущее окно</string>
+    <string name="shortcut_close">Закрыть окно</string>
+    <string name="shortcut_desktop">Показать рабочий стол</string>
+    <string name="shortcut_tasks">Диспетчер задач</string>
+    <string name="shortcut_middle_click">Средняя кнопка</string>
+    <string name="pc_screen_pointer">Как сенсорная панель</string>
+    <string name="pc_screen_gestures">Касание щёлкает, удержание даёт щелчок правой кнопкой, удержание с движением перетаскивает. Два пальца прокручивают или увеличивают.</string>
+    <string name="pc_screen_gestures_pointer">Водите одним пальцем, чтобы двигать указатель, и касайтесь, чтобы щёлкнуть. Касание двумя пальцами: правая кнопка. Чтобы перетащить, удерживайте и ведите.</string>
 </resources>

@@ -29,7 +29,7 @@
     <string name="pc_screen_locked">The PC is locked, and its lock screen cannot be shown. Unlock it at the PC, then try again.</string>
     <string name="pc_screen_asking">Press “Allow” at your PC. Fenpo asks there whether this phone may see and use it.</string>
     <string name="pc_screen_not_allowed">The PC does not show its screen. Allow it in Fenpo on Windows, then try again.</string>
-    <string name="pc_screen_not_offered">Remote control is off on your PC. In Fenpo for Windows, open Control and turn on “Let the phone look at my screen”. If you can’t find it, update Fenpo on the PC.</string>
+    <string name="pc_screen_not_offered">Remote control is off on your PC. In Fenpo for Windows, open Control and turn on “Control from the phone”. If you can’t find it, update Fenpo on the PC.</string>
     <string name="pc_screen_ended">The PC stopped showing its screen.</string>
     <string name="pc_screen_failed">The picture did not come. Check that both are on the same Wi‑Fi and try again.</string>
     <string name="pc_screen_no_wifi">This needs a Wi‑Fi connection to your PC; Bluetooth is too slow for a picture.</string>
@@ -72,4 +72,27 @@
     <string name="pc_screen_extra">Second screen</string>
     <string name="pc_screen_extra_opening">Adding this phone as a second screen</string>
     <string name="pc_screen_no_extra">Your PC could not add a second screen. You can try again, or look at the PC’s own screen.</string>
+    <string name="key_ctrl">Ctrl</string>
+    <string name="key_alt">Alt</string>
+    <string name="key_shift">Shift</string>
+    <string name="key_delete">Delete</string>
+    <string name="key_home">Home</string>
+    <string name="key_end">End</string>
+    <string name="key_page_up">Page up</string>
+    <string name="key_page_down">Page down</string>
+    <string name="key_functions">F1–F12</string>
+    <string name="key_shortcuts">Shortcuts</string>
+    <string name="shortcut_copy">Copy</string>
+    <string name="shortcut_paste">Paste</string>
+    <string name="shortcut_cut">Cut</string>
+    <string name="shortcut_undo">Undo</string>
+    <string name="shortcut_select_all">Select all</string>
+    <string name="shortcut_switch">Previous window</string>
+    <string name="shortcut_close">Close window</string>
+    <string name="shortcut_desktop">Show desktop</string>
+    <string name="shortcut_tasks">Task Manager</string>
+    <string name="shortcut_middle_click">Middle click</string>
+    <string name="pc_screen_pointer">Use as a touchpad</string>
+    <string name="pc_screen_gestures">Tap to click, hold for a right click, hold and move to drag. Two fingers scroll or enlarge.</string>
+    <string name="pc_screen_gestures_pointer">Move the pointer with one finger and tap to click. Tap with two fingers for a right click. Hold, then move, to drag.</string>
 </resources>

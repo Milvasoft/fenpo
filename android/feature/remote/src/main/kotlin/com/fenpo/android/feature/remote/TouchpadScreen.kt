@@ -10,7 +10,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,20 +18,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,8 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerInputScope
@@ -50,18 +40,15 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fenpo.android.core.designsystem.component.FenpoSubTopBar
-import com.fenpo.android.core.designsystem.icon.FenpoIcons
 import com.fenpo.protocol.v1.PcButton
 import com.fenpo.protocol.v1.PcClickKind
-import com.fenpo.protocol.v1.PcKeyCode
+import com.fenpo.protocol.v1.PcKey
 
 /** Touchpad and keyboard with its view model. */
 @Composable
@@ -90,6 +77,7 @@ fun TouchpadRoute(
                 move = viewModel::move,
                 click = { viewModel.click() },
                 rightClick = { viewModel.click(PcButton.PC_BUTTON_RIGHT) },
+                middleClick = { viewModel.click(PcButton.PC_BUTTON_MIDDLE) },
                 press = {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     viewModel.click(kind = PcClickKind.PC_CLICK_KIND_PRESS)
@@ -110,7 +98,7 @@ fun TouchpadRoute(
             }
         },
         onText = viewModel::text,
-        onKey = { viewModel.key(it) },
+        onKey = viewModel::key,
         modifier = modifier,
     )
 }
@@ -120,6 +108,7 @@ class TouchpadActions(
     val move: (Float, Float) -> Unit = { _, _ -> },
     val click: () -> Unit = {},
     val rightClick: () -> Unit = {},
+    val middleClick: () -> Unit = {},
     val press: () -> Unit = {},
     val release: () -> Unit = {},
     val scroll: (Float, Float) -> Unit = { _, _ -> },
@@ -138,7 +127,7 @@ fun TouchpadScreen(
     availability: RemoteAvailability,
     onBack: () -> Unit,
     onText: (String) -> Unit,
-    onKey: (PcKeyCode) -> Unit,
+    onKey: (PcKey) -> Unit,
     modifier: Modifier = Modifier,
     pad: TouchpadActions = TouchpadActions(),
     hasAirMouse: Boolean = false,
@@ -188,85 +177,8 @@ fun TouchpadScreen(
                 Text(stringResource(R.string.touchpad_right))
             }
         }
-        KeyRow(onKey)
-        TypingField(onText = onText, onKey = onKey, onDictate = onDictate)
+        PcKeyboard(onText = onText, onKey = onKey, onMiddleClick = pad.middleClick, onDictate = onDictate)
     }
-}
-
-@Composable
-internal fun KeyRow(onKey: (PcKeyCode) -> Unit) {
-    val keys =
-        listOf(
-            PcKeyCode.PC_KEY_CODE_ESCAPE to R.string.key_esc,
-            PcKeyCode.PC_KEY_CODE_TAB to R.string.key_tab,
-            PcKeyCode.PC_KEY_CODE_LEFT to R.string.key_left,
-            PcKeyCode.PC_KEY_CODE_UP to R.string.key_up,
-            PcKeyCode.PC_KEY_CODE_DOWN to R.string.key_down,
-            PcKeyCode.PC_KEY_CODE_RIGHT to R.string.key_right,
-            PcKeyCode.PC_KEY_CODE_BACKSPACE to R.string.key_backspace,
-            PcKeyCode.PC_KEY_CODE_ENTER to R.string.key_enter,
-            PcKeyCode.PC_KEY_CODE_WINDOWS to R.string.key_windows,
-        )
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .horizontalScroll(
-                    rememberScrollState(),
-                ).padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        keys.forEach { (code, label) -> FilledTonalButton(onClick = { onKey(code) }) { Text(stringResource(label)) } }
-    }
-}
-
-/** Typing goes out as it happens: added characters as text, removed ones as Backspace. */
-@Composable
-internal fun TypingField(
-    onText: (String) -> Unit,
-    onKey: (PcKeyCode) -> Unit,
-    onDictate: (() -> Unit)? = null,
-    takesFocus: Boolean = false,
-) {
-    var value by remember { mutableStateOf("") }
-    val focus = remember { FocusRequester() }
-    if (takesFocus) LaunchedEffect(focus) { focus.requestFocus() }
-    OutlinedTextField(
-        value = value,
-        onValueChange = { next ->
-            val common = value.commonPrefixWith(next).length
-            repeat(value.length - common) { onKey(PcKeyCode.PC_KEY_CODE_BACKSPACE) }
-            onText(next.substring(common))
-            value = next.takeLast(KEEP_CHARS)
-        },
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
-                .focusRequester(focus),
-        placeholder = { Text(stringResource(R.string.touchpad_type)) },
-        trailingIcon =
-            onDictate?.let {
-                {
-                    IconButton(onClick = it) {
-                        Icon(
-                            painterResource(FenpoIcons.Microphone),
-                            contentDescription = stringResource(R.string.touchpad_dictate),
-                        )
-                    }
-                }
-            },
-        // The keyboard's own Enter is the PC's.
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-        keyboardActions =
-            KeyboardActions(
-                onSend = {
-                    onKey(PcKeyCode.PC_KEY_CODE_ENTER)
-                    value = ""
-                },
-            ),
-        singleLine = true,
-    )
 }
 
 /** Gestures of the touch surface; see [TouchpadScreen]. */
@@ -345,4 +257,3 @@ private suspend fun PointerInputScope.airPad(actions: TouchpadActions) {
 
 private const val TAP_MS = 180L
 private const val LONG_PRESS_MS = 450L
-private const val KEEP_CHARS = 40

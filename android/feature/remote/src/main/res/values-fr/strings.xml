@@ -29,7 +29,7 @@
     <string name="pc_screen_locked">Le PC est verrouillé et son écran de verrouillage ne peut pas être affiché. Déverrouillez-le sur place, puis réessayez.</string>
     <string name="pc_screen_asking">Cliquez sur « Autoriser » sur votre PC. Fenpo y demande si ce téléphone peut le voir et l’utiliser.</string>
     <string name="pc_screen_not_allowed">Le PC n’affiche pas son écran. Autorisez-le dans Fenpo sur Windows, puis réessayez.</string>
-    <string name="pc_screen_not_offered">Le contrôle à distance est désactivé sur votre PC. Dans Fenpo pour Windows, ouvrez Contrôle et activez « Laisser le téléphone voir mon écran ». Si vous ne le trouvez pas, mettez Fenpo à jour sur le PC.</string>
+    <string name="pc_screen_not_offered">Le contrôle à distance est désactivé sur votre PC. Dans Fenpo pour Windows, ouvrez Contrôle et activez « Contrôle depuis le téléphone ». Si vous ne le trouvez pas, mettez Fenpo à jour sur le PC.</string>
     <string name="pc_screen_ended">Le PC a cessé d’afficher son écran.</string>
     <string name="pc_screen_failed">L’image n’est pas arrivée. Vérifiez que les deux sont sur le même Wi‑Fi et réessayez.</string>
     <string name="pc_screen_no_wifi">Il faut une connexion Wi‑Fi avec le PC ; le Bluetooth est trop lent pour l’image.</string>
@@ -72,4 +72,27 @@
     <string name="pc_screen_extra">Deuxième écran</string>
     <string name="pc_screen_extra_opening">Ajout du téléphone comme second écran</string>
     <string name="pc_screen_no_extra">Votre PC n’a pas pu ajouter de second écran. Réessayez ou regardez l’écran du PC.</string>
+    <string name="key_ctrl">Ctrl</string>
+    <string name="key_alt">Alt</string>
+    <string name="key_shift">Maj</string>
+    <string name="key_delete">Suppr</string>
+    <string name="key_home">Origine</string>
+    <string name="key_end">Fin</string>
+    <string name="key_page_up">Page préc.</string>
+    <string name="key_page_down">Page suiv.</string>
+    <string name="key_functions">F1–F12</string>
+    <string name="key_shortcuts">Raccourcis</string>
+    <string name="shortcut_copy">Copier</string>
+    <string name="shortcut_paste">Coller</string>
+    <string name="shortcut_cut">Couper</string>
+    <string name="shortcut_undo">Annuler</string>
+    <string name="shortcut_select_all">Tout sélectionner</string>
+    <string name="shortcut_switch">Fenêtre précédente</string>
+    <string name="shortcut_close">Fermer la fenêtre</string>
+    <string name="shortcut_desktop">Afficher le bureau</string>
+    <string name="shortcut_tasks">Gestionnaire des tâches</string>
+    <string name="shortcut_middle_click">Clic central</string>
+    <string name="pc_screen_pointer">Utiliser comme pavé tactile</string>
+    <string name="pc_screen_gestures">Touchez pour cliquer, maintenez pour un clic droit, maintenez et déplacez pour glisser. Deux doigts font défiler ou agrandissent.</string>
+    <string name="pc_screen_gestures_pointer">Déplacez le pointeur d’un doigt et touchez pour cliquer. Touchez à deux doigts pour un clic droit. Maintenez puis déplacez pour glisser.</string>
 </resources>

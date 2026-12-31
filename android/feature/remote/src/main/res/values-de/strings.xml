@@ -29,7 +29,7 @@
     <string name="pc_screen_locked">Der PC ist gesperrt, und der Sperrbildschirm kann nicht gezeigt werden. Entsperre ihn am PC und versuche es erneut.</string>
     <string name="pc_screen_asking">Drücke am PC auf „Erlauben“. Fenpo fragt dort, ob dieses Handy ihn sehen und bedienen darf.</string>
     <string name="pc_screen_not_allowed">Der PC zeigt seinen Bildschirm nicht. Erlaube es in Fenpo unter Windows und versuche es erneut.</string>
-    <string name="pc_screen_not_offered">Die Fernsteuerung ist auf dem PC aus. Öffne in Fenpo für Windows „Steuerung“ und aktiviere „Handy darf meinen Bildschirm sehen“. Findest du es nicht, aktualisiere Fenpo auf dem PC.</string>
+    <string name="pc_screen_not_offered">Die Fernsteuerung ist auf dem PC aus. Öffne in Fenpo für Windows „Steuerung“ und aktiviere „Steuerung vom Handy“. Findest du es nicht, aktualisiere Fenpo auf dem PC.</string>
     <string name="pc_screen_ended">Der PC zeigt seinen Bildschirm nicht mehr.</string>
     <string name="pc_screen_failed">Das Bild kam nicht an. Prüfe, ob beide im selben Wi‑Fi sind, und versuche es erneut.</string>
     <string name="pc_screen_no_wifi">Dafür braucht es eine Wi‑Fi-Verbindung zum PC; Bluetooth ist für Bilder zu langsam.</string>
@@ -72,4 +72,27 @@
     <string name="pc_screen_extra">Zweiter Bildschirm</string>
     <string name="pc_screen_extra_opening">Handy wird als zweiter Bildschirm hinzugefügt</string>
     <string name="pc_screen_no_extra">Dein PC konnte keinen zweiten Bildschirm hinzufügen. Versuche es erneut oder sieh dir den Bildschirm des PCs an.</string>
+    <string name="key_ctrl">Strg</string>
+    <string name="key_alt">Alt</string>
+    <string name="key_shift">Umschalt</string>
+    <string name="key_delete">Entf</string>
+    <string name="key_home">Pos1</string>
+    <string name="key_end">Ende</string>
+    <string name="key_page_up">Bild auf</string>
+    <string name="key_page_down">Bild ab</string>
+    <string name="key_functions">F1–F12</string>
+    <string name="key_shortcuts">Kurzbefehle</string>
+    <string name="shortcut_copy">Kopieren</string>
+    <string name="shortcut_paste">Einfügen</string>
+    <string name="shortcut_cut">Ausschneiden</string>
+    <string name="shortcut_undo">Rückgängig</string>
+    <string name="shortcut_select_all">Alles auswählen</string>
+    <string name="shortcut_switch">Vorheriges Fenster</string>
+    <string name="shortcut_close">Fenster schließen</string>
+    <string name="shortcut_desktop">Desktop anzeigen</string>
+    <string name="shortcut_tasks">Task-Manager</string>
+    <string name="shortcut_middle_click">Mittelklick</string>
+    <string name="pc_screen_pointer">Als Touchpad verwenden</string>
+    <string name="pc_screen_gestures">Tippen zum Klicken, halten für Rechtsklick, halten und bewegen zum Ziehen. Zwei Finger scrollen oder vergrößern.</string>
+    <string name="pc_screen_gestures_pointer">Mit einem Finger den Zeiger bewegen, tippen zum Klicken. Mit zwei Fingern tippen für Rechtsklick. Halten und bewegen zum Ziehen.</string>
 </resources>

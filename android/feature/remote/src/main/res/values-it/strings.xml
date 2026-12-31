@@ -29,7 +29,7 @@
     <string name="pc_screen_locked">Il PC è bloccato e la schermata di blocco non si può mostrare. Sbloccalo dal PC, poi riprova.</string>
     <string name="pc_screen_asking">Premi «Consenti» sul PC. Fenpo chiede lì se questo telefono può vederlo e usarlo.</string>
     <string name="pc_screen_not_allowed">Il PC non mostra lo schermo. Consentilo in Fenpo su Windows, poi riprova.</string>
-    <string name="pc_screen_not_offered">Il controllo remoto è disattivato sul PC. In Fenpo per Windows apri Controllo e attiva «Mostra il mio schermo sul telefono». Se non lo trovi, aggiorna Fenpo sul PC.</string>
+    <string name="pc_screen_not_offered">Il controllo remoto è disattivato sul PC. In Fenpo per Windows apri Controllo e attiva «Controllo dal telefono». Se non lo trovi, aggiorna Fenpo sul PC.</string>
     <string name="pc_screen_ended">Il PC ha smesso di mostrare lo schermo.</string>
     <string name="pc_screen_failed">L’immagine non è arrivata. Controlla che siano sulla stessa rete Wi‑Fi e riprova.</string>
     <string name="pc_screen_no_wifi">Serve una connessione Wi‑Fi col PC; il Bluetooth è troppo lento per le immagini.</string>
@@ -72,4 +72,27 @@
     <string name="pc_screen_extra">Secondo schermo</string>
     <string name="pc_screen_extra_opening">Aggiunta del telefono come secondo schermo</string>
     <string name="pc_screen_no_extra">Il PC non è riuscito ad aggiungere un secondo schermo. Riprova o guarda lo schermo del PC.</string>
+    <string name="key_ctrl">Ctrl</string>
+    <string name="key_alt">Alt</string>
+    <string name="key_shift">Maiusc</string>
+    <string name="key_delete">Canc</string>
+    <string name="key_home">Inizio</string>
+    <string name="key_end">Fine</string>
+    <string name="key_page_up">Pag su</string>
+    <string name="key_page_down">Pag giù</string>
+    <string name="key_functions">F1–F12</string>
+    <string name="key_shortcuts">Scorciatoie</string>
+    <string name="shortcut_copy">Copia</string>
+    <string name="shortcut_paste">Incolla</string>
+    <string name="shortcut_cut">Taglia</string>
+    <string name="shortcut_undo">Annulla</string>
+    <string name="shortcut_select_all">Seleziona tutto</string>
+    <string name="shortcut_switch">Finestra precedente</string>
+    <string name="shortcut_close">Chiudi finestra</string>
+    <string name="shortcut_desktop">Mostra desktop</string>
+    <string name="shortcut_tasks">Gestione attività</string>
+    <string name="shortcut_middle_click">Clic centrale</string>
+    <string name="pc_screen_pointer">Usa come touchpad</string>
+    <string name="pc_screen_gestures">Tocca per fare clic, tieni premuto per il clic destro, tieni premuto e muovi per trascinare. Due dita per scorrere o ingrandire.</string>
+    <string name="pc_screen_gestures_pointer">Muovi il puntatore con un dito e tocca per fare clic. Tocca con due dita per il clic destro. Tieni premuto e muovi per trascinare.</string>
 </resources>
