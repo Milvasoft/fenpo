@@ -122,7 +122,8 @@ A phone in the background often keeps only the BLE channel (iOS suspends the app
 ## File transfer
 
 - The phone opens every data connection; the PC never connects to the phone and the phone never listens. A server
-  socket on the phone runs into Android's local network permission, NAT and iOS background limits.
+  socket on the phone runs into Android's local network permission, NAT and iOS background limits. The one
+  exception is an Android phone whose user lets other phones use it ("A phone as the other side").
 - Data connections go to the PC's control server port with the same mutual, pinned TLS 1.3 as the control connection.
   The first frame tells the two apart: `Hello` or `PairingRequest` starts a control connection, `TransferStreamHeader`
   starts a data connection.
@@ -486,6 +487,30 @@ connection stays open for the sound and as the way back.
 - `CAPABILITY_THROW` is the PC's. The phone sends the photo as any other file, with `TransferOffer.thrown`. The PC shows the
   preview flying in at the place, angle and speed it left the phone, and the photo in the same place once it is there. To a
   PC without the capability it is an ordinary transfer.
+
+## A phone as the other side
+
+An Android phone may take the PC's side for other phones, so that they use it the way they use a PC. No message is new.
+
+- Off until its user turns it on. It then listens with mutual TLS 1.3 on every address it has except the ones on the mobile
+  network, and stays on the same port. DNS-SD announces it without the PCs' `pc` entry. A PC never connects to it, and what
+  another phone may do here says nothing about what a PC may do.
+- Pairing: it shows the PC's QR code with its own `device_id`, name, addresses and certificate. The code is good for one
+  request and ends when it leaves the screen; the phone's user answers the question for each new phone within 60 seconds.
+  `PairingResult` carries a `ble_channel_key` that nobody uses, because phones do not talk to each other over Bluetooth.
+- `Hello.platform` is `ANDROID`. The other phone shows a phone then, and offers only what this one has a capability for:
+  `CLIPBOARD`, `FILE_TRANSFER`, `DEVICE_STATE`, `PC_SCREEN`, `PC_SCREEN_ASK` and `PC_INPUT`. It sends its `Hello` again when
+  one of them comes or goes.
+- The other phone opens every connection, data and media connections included. It pings; silence for 90 seconds ends the
+  session. A new session of a phone takes the place of its earlier one.
+- Clipboard: each side sends its own. `ClipboardRequest` is answered with `UNSUPPORTED`, as Android does not let an app read
+  the clipboard in the background.
+- Screen: `PcScreenStart` as with a PC. Without `PC_SCREEN` the answer is `ASKING` until the user allowed Android's capture on
+  this phone. One phone looks at a time. When this phone is turned, the size in the stream changes with it.
+- Input: `PcInput` only while that phone looks at the screen and the user allowed it. `point` and `click` are a finger, a held
+  button is a finger that stays down, and a right click is a long press. Text goes into the field that has the focus.
+  `PC_KEY_CODE_ESCAPE` is Back, `PC_KEY_CODE_WINDOWS` and the middle button are Home, and Alt+Tab shows the recent apps.
+- Removing a phone ends its session with `ERROR_CODE_NOT_PAIRED`.
 
 ## Two PCs
 
