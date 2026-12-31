@@ -91,6 +91,12 @@ public abstract class ThrowShow(ThrowFlight flight, ThrowStage stage)
     public virtual TimeSpan End => Length;
 
     /// <summary>
+    /// Gets the scene the graphics card draws around the photo: an entry point in ThrowScenes.hlsl. Without a graphics card
+    /// the photo moves the same way with the shapes of <see cref="Draw"/>, if it has any.
+    /// </summary>
+    public virtual string? Scene => null;
+
+    /// <summary>
     /// Gets where the photo is.
     /// </summary>
     /// <param name="time">Time since it came in.</param>

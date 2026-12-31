@@ -3835,6 +3835,21 @@ Der Bildschirm kann kurz schwarz werden. Den Treiber kannst du auf dieser Seite 
   <data name="Throw_Plane" xml:space="preserve">
     <value>Papierflieger</value>
   </data>
+  <data name="Throw_Water" xml:space="preserve">
+    <value>Wasser</value>
+  </data>
+  <data name="Throw_Portal" xml:space="preserve">
+    <value>Portal</value>
+  </data>
+  <data name="Throw_Hole" xml:space="preserve">
+    <value>Schwarzes Loch</value>
+  </data>
+  <data name="Throw_Lightning" xml:space="preserve">
+    <value>Blitz</value>
+  </data>
+  <data name="Throw_Bubble" xml:space="preserve">
+    <value>Seifenblase</value>
+  </data>
   <data name="Throw_Balloon" xml:space="preserve">
     <value>Ballon</value>
   </data>

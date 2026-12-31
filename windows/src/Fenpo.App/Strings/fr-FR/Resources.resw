@@ -3835,6 +3835,21 @@ L’écran peut devenir noir un instant. Vous pouvez supprimer le pilote sur cet
   <data name="Throw_Plane" xml:space="preserve">
     <value>Avion en papier</value>
   </data>
+  <data name="Throw_Water" xml:space="preserve">
+    <value>Eau</value>
+  </data>
+  <data name="Throw_Portal" xml:space="preserve">
+    <value>Portail</value>
+  </data>
+  <data name="Throw_Hole" xml:space="preserve">
+    <value>Trou noir</value>
+  </data>
+  <data name="Throw_Lightning" xml:space="preserve">
+    <value>Éclair</value>
+  </data>
+  <data name="Throw_Bubble" xml:space="preserve">
+    <value>Bulle de savon</value>
+  </data>
   <data name="Throw_Balloon" xml:space="preserve">
     <value>Ballon</value>
   </data>

@@ -3835,6 +3835,21 @@ A tela pode ficar preta por um instante. Você pode remover o driver nesta pági
   <data name="Throw_Plane" xml:space="preserve">
     <value>Avião de papel</value>
   </data>
+  <data name="Throw_Water" xml:space="preserve">
+    <value>Água</value>
+  </data>
+  <data name="Throw_Portal" xml:space="preserve">
+    <value>Portal</value>
+  </data>
+  <data name="Throw_Hole" xml:space="preserve">
+    <value>Buraco negro</value>
+  </data>
+  <data name="Throw_Lightning" xml:space="preserve">
+    <value>Raio</value>
+  </data>
+  <data name="Throw_Bubble" xml:space="preserve">
+    <value>Bolha de sabão</value>
+  </data>
   <data name="Throw_Balloon" xml:space="preserve">
     <value>Balão</value>
   </data>

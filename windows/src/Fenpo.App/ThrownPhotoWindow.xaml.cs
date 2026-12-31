@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Fenpo.App.Controls;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.Core.Motion;
 using Fenpo.Protocol.V1;
@@ -34,6 +35,13 @@ public sealed partial class ThrownPhotoWindow : Window
     private static readonly TimeSpan _sampleStays = TimeSpan.FromSeconds(2.5);
     private static readonly TimeSpan _leaves = TimeSpan.FromMilliseconds(260);
 
+    // As long as the scene's own shadow needs to go (Shade in ThrowScenes.hlsl).
+    private static readonly TimeSpan _takesOver = TimeSpan.FromMilliseconds(300);
+
+    // A photo does not wait longer for its scene; the user who only looks at it does.
+    private static readonly TimeSpan _sceneWait = TimeSpan.FromMilliseconds(700);
+    private static readonly TimeSpan _sampleWait = TimeSpan.FromSeconds(6);
+
     private readonly FileTransfer _transfer;
     private readonly PhotoThrow _thrown;
     private readonly ILogger _logger;
@@ -41,8 +49,11 @@ public sealed partial class ThrownPhotoWindow : Window
     private readonly Stopwatch _clock = new();
     private readonly List<ThrowSprite> _sprites = [];
     private readonly string _animation;
+    private readonly bool _sample;
     private ThrowShow? _show;
     private ThrowEffectsWindow? _effects;
+    private ThrowSceneWindow? _scene;
+    private ThrowMoment _moment;
     private RectInt32 _area;
     private int _pixels;
     private bool _landed;
@@ -61,6 +72,7 @@ public sealed partial class ThrownPhotoWindow : Window
     public ThrownPhotoWindow(FileTransfer transfer, PhotoThrow thrown, string animation, bool sample, LocalizationService localization, ILogger logger)
     {
         _animation = animation;
+        _sample = sample;
         _transfer = transfer;
         _thrown = thrown;
         _logger = logger;
@@ -103,10 +115,22 @@ public sealed partial class ThrownPhotoWindow : Window
         _pixels = (int)(_side * NativeMethods.GetDpiForWindow(hwnd) / 96d);
         var stage = new ThrowStage(_area.Width, _area.Height, _pixels);
         _show = ThrowAnimations.Create(_animation, new ThrowFlight(stage.Width, stage.Height, stage.Card, _thrown.X, _thrown.Angle, _thrown.Speed), stage);
-        MoveTo(Motion.IsOn ? TimeSpan.Zero : _show.Length);
 
         // Before the photo, so it lies under it.
-        if (Motion.IsOn && _animation != ThrowAnimations.Default)
+        if (Motion.IsOn && _show.Scene is { } scene)
+        {
+            await ShowSceneAsync(scene);
+        }
+
+        if (_leaving)
+        {
+            EndEffects();
+            return;
+        }
+
+        MoveTo(Motion.IsOn ? TimeSpan.Zero : _show.Length);
+
+        if (Motion.IsOn && _scene is null && _animation != ThrowAnimations.Default)
         {
             _effects = new ThrowEffectsWindow(_area);
         }
@@ -137,7 +161,14 @@ public sealed partial class ThrownPhotoWindow : Window
         if (time >= _show!.End)
         {
             CompositionTarget.Rendering -= OnRendering;
+            Card.Opacity = 1;
             EndEffects();
+        }
+        else if (_scene is not null)
+        {
+            // The card takes over from the photo in the scene, which lies at the same place by now.
+            Card.Opacity = Math.Clamp(1 - (_show.End - time) / _takesOver, 0, 1);
+            DrawScene(time);
         }
         else if (_effects is not null)
         {
@@ -151,6 +182,70 @@ public sealed partial class ThrownPhotoWindow : Window
     {
         _effects?.Close();
         _effects = null;
+        _scene?.Close();
+        _scene = null;
+    }
+
+    private async Task ShowSceneAsync(string scene)
+    {
+        var (area, photo) = (_area, _thrown.PreviewJpeg.ToByteArray());
+        var ready = Task.Run(() => ThrowSceneWindow.PrepareAsync(scene, ThrownPhotos.SceneCache, area, photo));
+
+        if (await Task.WhenAny(ready, Task.Delay(_sample ? _sampleWait : _sceneWait)) != ready)
+        {
+            _logger.LogInformation("The scene of a thrown photo was not ready in time");
+            _ = ready.ContinueWith(late => late.Result.Renderer.Dispose(), CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
+            return;
+        }
+
+        try
+        {
+            var (renderer, desktop, hasPhoto) = await ready;
+            _scene = new ThrowSceneWindow(renderer, _area);
+            var rest = _show!.At(_show.End);
+            _moment = new ThrowMoment
+            {
+                Size = new(_area.Width, _area.Height),
+                Entry = new((float)new ThrowFlight(_area.Width, _area.Height, _pixels, _thrown.X, _thrown.Angle, _thrown.Speed).At(TimeSpan.Zero).X, _area.Height),
+                Rest = new((float)rest.X, (float)rest.Y),
+                Length = (float)_show.Length.TotalSeconds,
+                End = (float)_show.End.TotalSeconds,
+                Unit = _pixels,
+                HasDesktop = desktop ? 1 : 0,
+                HasPicture = hasPhoto ? 1 : 0,
+            };
+            DrawScene(TimeSpan.Zero);
+        }
+        catch (Exception exception)
+        {
+            // No graphics card, or one that cannot do it: the photo comes in without.
+            _logger.LogInformation("The scene of a thrown photo could not be drawn: {Reason}", exception.Message);
+            EndEffects();
+        }
+    }
+
+    private void DrawScene(TimeSpan time)
+    {
+        var pose = _show!.At(time);
+        var pixel = _pixels / _side / 2;
+        _moment.Time = (float)time.TotalSeconds;
+        _moment.Photo = new((float)pose.X, (float)pose.Y);
+        _moment.Half = new((float)(Card.Width * pixel * pose.ScaleX), (float)(Card.Height * pixel * pose.ScaleY));
+        _moment.Turn = (float)(pose.Turn * Math.PI / 180);
+        _moment.Opacity = (float)pose.Opacity;
+        _moment.Zoom = (float)pose.ScaleX;
+
+        try
+        {
+            _scene!.Draw(_moment);
+        }
+        catch (Exception exception)
+        {
+            // The graphics card was reset or taken away.
+            _logger.LogInformation("The scene of a thrown photo ended early: {Reason}", exception.Message);
+            Card.Opacity = pose.Opacity;
+            EndEffects();
+        }
     }
 
     private void MoveTo(TimeSpan time)
@@ -160,7 +255,9 @@ public sealed partial class ThrownPhotoWindow : Window
         Turn.Rotation = pose.Turn;
         Turn.ScaleX = pose.ScaleX;
         Turn.ScaleY = pose.ScaleY;
-        Card.Opacity = pose.Opacity;
+
+        // The scene draws the photo itself, so that it can bend it.
+        Card.Opacity = _scene is null ? pose.Opacity : 0;
     }
 
     private async Task ShowPreviewAsync()

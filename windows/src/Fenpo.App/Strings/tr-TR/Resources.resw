@@ -3835,6 +3835,21 @@ Kurulurken ekran bir an kararabilir. Sürücüyü bu sayfadan kaldırabilirsin.<
   <data name="Throw_Plane" xml:space="preserve">
     <value>Kâğıt uçak</value>
   </data>
+  <data name="Throw_Water" xml:space="preserve">
+    <value>Su</value>
+  </data>
+  <data name="Throw_Portal" xml:space="preserve">
+    <value>Geçit</value>
+  </data>
+  <data name="Throw_Hole" xml:space="preserve">
+    <value>Kara delik</value>
+  </data>
+  <data name="Throw_Lightning" xml:space="preserve">
+    <value>Şimşek</value>
+  </data>
+  <data name="Throw_Bubble" xml:space="preserve">
+    <value>Sabun köpüğü</value>
+  </data>
   <data name="Throw_Balloon" xml:space="preserve">
     <value>Balon</value>
   </data>

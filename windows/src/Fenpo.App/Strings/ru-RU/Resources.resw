@@ -3835,6 +3835,21 @@
   <data name="Throw_Plane" xml:space="preserve">
     <value>Бумажный самолётик</value>
   </data>
+  <data name="Throw_Water" xml:space="preserve">
+    <value>Вода</value>
+  </data>
+  <data name="Throw_Portal" xml:space="preserve">
+    <value>Портал</value>
+  </data>
+  <data name="Throw_Hole" xml:space="preserve">
+    <value>Чёрная дыра</value>
+  </data>
+  <data name="Throw_Lightning" xml:space="preserve">
+    <value>Молния</value>
+  </data>
+  <data name="Throw_Bubble" xml:space="preserve">
+    <value>Мыльный пузырь</value>
+  </data>
   <data name="Throw_Balloon" xml:space="preserve">
     <value>Воздушный шар</value>
   </data>

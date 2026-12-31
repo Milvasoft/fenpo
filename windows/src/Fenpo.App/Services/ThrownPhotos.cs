@@ -1,9 +1,11 @@
+using Fenpo.App.Helpers;
 using Fenpo.Core.Motion;
 using Fenpo.Core.Settings;
 using Fenpo.Protocol.V1;
 using Google.Protobuf;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
+using Windows.Storage;
 
 namespace Fenpo.App.Services;
 
@@ -15,6 +17,9 @@ public sealed class ThrownPhotos(FileTransferService transfers, ISettingsStore s
     // More would cover the screen: the oldest goes.
     private const int _most = 5;
 
+    // Fenpo has more important things to do while it starts.
+    private static readonly TimeSpan _afterStart = TimeSpan.FromSeconds(20);
+
     private readonly FileTransferService _transfers = transfers;
     private readonly ISettingsStore _settings = settings;
     private readonly LocalizationService _localization = localization;
@@ -24,10 +29,25 @@ public sealed class ThrownPhotos(FileTransferService transfers, ISettingsStore s
     private string? _last;
 
     /// <summary>
+    /// Gets the folder where the compiled scenes are kept.
+    /// </summary>
+    public static string SceneCache => Path.Combine(ApplicationData.Current.LocalCacheFolder.Path, "scenes");
+
+    /// <summary>
     /// Starts showing them. Call once on the UI thread.
     /// </summary>
     /// <param name="dispatcher">UI thread dispatcher.</param>
-    public void AttachUi(DispatcherQueue dispatcher) => _transfers.Thrown += (sender, e) => dispatcher.TryEnqueue(() => _ = ShowAsync(e.Transfer, e.Thrown));
+    public void AttachUi(DispatcherQueue dispatcher)
+    {
+        _transfers.Thrown += (sender, e) => dispatcher.TryEnqueue(() => _ = ShowAsync(e.Transfer, e.Thrown));
+        _ = PrepareAsync(_afterStart);
+    }
+
+    /// <summary>
+    /// Makes what the chosen animation needs, so that the first photo does not wait for it.
+    /// </summary>
+    /// <returns>A task that completes when it is made.</returns>
+    public Task PrepareAsync() => PrepareAsync(TimeSpan.Zero);
 
     /// <summary>
     /// Shows one.
@@ -56,6 +76,27 @@ public sealed class ThrownPhotos(FileTransferService transfers, ISettingsStore s
         catch (IOException exception)
         {
             _logger.LogWarning(exception, "The sample photo could not be read");
+        }
+    }
+
+    private async Task PrepareAsync(TimeSpan delay)
+    {
+        await Task.Delay(delay);
+        var scenes = ThrowAnimations.ScenesOf(_settings.Current.ThrowAnimation);
+
+        try
+        {
+            await Task.Run(() =>
+            {
+                foreach (var scene in scenes)
+                {
+                    ThrowRenderer.Prepare(scene, SceneCache);
+                }
+            });
+        }
+        catch (Exception exception)
+        {
+            _logger.LogInformation("The scenes of thrown photos could not be prepared: {Reason}", exception.Message);
         }
     }
 

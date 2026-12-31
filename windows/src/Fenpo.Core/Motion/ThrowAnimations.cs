@@ -3,7 +3,7 @@ namespace Fenpo.Core.Motion;
 /// <summary>
 /// The animations a thrown photo can come in with, in the order the user picks from.
 /// </summary>
-public static class ThrowAnimations
+public static partial class ThrowAnimations
 {
     /// <summary>
     /// The photo alone; also what an unknown id means (a setting written by a newer Fenpo).
@@ -19,6 +19,11 @@ public static class ThrowAnimations
     {
         [Default] = (flight, stage) => new GlideShow(flight, stage),
         ["Comet"] = (flight, stage) => new CometShow(flight, stage),
+        ["Water"] = (flight, stage) => new WaterShow(flight, stage),
+        ["Portal"] = (flight, stage) => new PortalShow(flight, stage),
+        ["Hole"] = (flight, stage) => new HoleShow(flight, stage),
+        ["Lightning"] = (flight, stage) => new LightningShow(flight, stage),
+        ["Bubble"] = (flight, stage) => new BubbleShow(flight, stage),
         ["Bloom"] = (flight, stage) => new BloomShow(flight, stage),
         ["Bounce"] = (flight, stage) => new BounceShow(flight, stage),
         ["Plane"] = (flight, stage) => new PlaneShow(flight, stage),
@@ -57,6 +62,18 @@ public static class ThrowAnimations
     /// <returns>The show.</returns>
     public static ThrowShow Create(string id, ThrowFlight flight, ThrowStage stage) => _shows.GetValueOrDefault(id, _shows[Default])(flight, stage);
 
+    /// <summary>
+    /// Gets the scenes that the user's choice can need (<see cref="ThrowShow.Scene"/>).
+    /// </summary>
+    /// <param name="chosen">The user's setting.</param>
+    /// <returns>Entry points in ThrowScenes.hlsl.</returns>
+    public static IReadOnlyList<string> ScenesOf(string? chosen)
+    {
+        var stage = new ThrowStage(1920, 1080, 340);
+        var flight = new ThrowFlight(stage.Width, stage.Height, stage.Card, 0.5, 0, 1);
+        return [.. _shows.Where(show => chosen == Surprise || show.Key == chosen).Select(show => show.Value(flight, stage).Scene).OfType<string>()];
+    }
+
     // Only the photo, sliding in the way it was thrown.
     private sealed class GlideShow(ThrowFlight flight, ThrowStage stage) : ThrowShow(flight, stage);
 
@@ -65,6 +82,8 @@ public static class ThrowAnimations
     {
         private const int _sparks = 34;
         private const double _life = 620;
+
+        public override string Scene => "Comet";
 
         public override TimeSpan End => Length + TimeSpan.FromMilliseconds(_life);
 

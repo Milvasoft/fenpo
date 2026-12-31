@@ -3835,6 +3835,21 @@ The screen may go black for a moment. You can remove the driver on this page.</v
   <data name="Throw_Plane" xml:space="preserve">
     <value>Paper plane</value>
   </data>
+  <data name="Throw_Water" xml:space="preserve">
+    <value>Water</value>
+  </data>
+  <data name="Throw_Portal" xml:space="preserve">
+    <value>Portal</value>
+  </data>
+  <data name="Throw_Hole" xml:space="preserve">
+    <value>Black hole</value>
+  </data>
+  <data name="Throw_Lightning" xml:space="preserve">
+    <value>Lightning</value>
+  </data>
+  <data name="Throw_Bubble" xml:space="preserve">
+    <value>Soap bubble</value>
+  </data>
   <data name="Throw_Balloon" xml:space="preserve">
     <value>Balloon</value>
   </data>

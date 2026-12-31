@@ -3835,6 +3835,21 @@ Lo schermo potrebbe diventare nero per un attimo. Puoi rimuovere il driver in qu
   <data name="Throw_Plane" xml:space="preserve">
     <value>Aereo di carta</value>
   </data>
+  <data name="Throw_Water" xml:space="preserve">
+    <value>Acqua</value>
+  </data>
+  <data name="Throw_Portal" xml:space="preserve">
+    <value>Portale</value>
+  </data>
+  <data name="Throw_Hole" xml:space="preserve">
+    <value>Buco nero</value>
+  </data>
+  <data name="Throw_Lightning" xml:space="preserve">
+    <value>Fulmine</value>
+  </data>
+  <data name="Throw_Bubble" xml:space="preserve">
+    <value>Bolla di sapone</value>
+  </data>
   <data name="Throw_Balloon" xml:space="preserve">
     <value>Palloncino</value>
   </data>
