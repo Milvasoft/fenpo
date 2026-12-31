@@ -150,6 +150,7 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W140 | Ekran kartında çizilen fırlatma sahneleri | Kuyruklu yıldız, Su, Geçit, Kara delik, Şimşek ve Sabun köpüğünü sırayla seçip telefondan fotoğraf savur; açık ve koyu bir pencerenin üstünde, %100 ve %150 ölçekte, yatay ve dikey fotoğrafla dene; sahne sürerken video oynat; ekran kartı olmayan bir PC'de (veya uzak masaüstünde) yinele | Sahne takılmadan oynar, masaüstü bükülüp yerine döner, sonunda fotoğraf kartı sıçramadan aynı yerde durur. Ekran kartı yoksa fotoğraf sahnesiz gelir | — |
 | W141 | Savrulmadan gönderilen dosyalar | Telefonun galerisinden Paylaş › Fenpo ile bir fotoğraf, sonra video, PDF, Word, zip, .exe ve birkaç fotoğrafı birden gönder; büyük bir videoyu gönderirken iptal et; tam ekran bir oyun veya sunum açıkken yinele; karta tıkla ve sürükle | Hepsi seçili animasyonla gelir: küçükler önizlemesiyle, büyükler ikon ve ilerlemeyle; inince önizlemeye döner. İptalde kart kaybolur. Bildirim açılmaz ama bildirim merkezinde durur. Tam ekranda kart yok. .exe açılmaz, klasöründe gösterilir | — |
 | W142 | Ekrana bakılırken üstteki işaret | Tabletten ya da başka bir bilgisayardan bu ekranı aç | Yazı altı saniye durur, sonra bakış bitene kadar küçük göz simgesi kalır; bakan ikisini de görmez, tıklamalar altındakine geçer | — |
+| W143 | Güncellemede tepsi simgesi | Fenpo açıkken üstüne yeni sürüm kur, iki kez | Tepside tek Fenpo simgesi kalır; kapanış yarım dakika değil birkaç saniye sürer | — |
 
 ## Aramalar
 
