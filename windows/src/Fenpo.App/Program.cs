@@ -45,6 +45,10 @@ public static class Program
 
         if (!first)
         {
+            // Let go of it first: while this box waits, the other copy may end or update, and must be able to start again.
+            _anyCopy.Dispose();
+            _anyCopy = null;
+
             var loader = new ResourceLoader();
             _ = NativeMethods.MessageBox(0, loader.GetString("AnotherCopy_Text"), loader.GetString("AnotherCopy_Title"), NativeMethods.MessageBoxIconInformation);
             return 0;
