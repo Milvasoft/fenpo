@@ -1,4 +1,7 @@
+using Fenpo.Core.Motion;
+using Fenpo.Core.Settings;
 using Fenpo.Protocol.V1;
+using Google.Protobuf;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
 
@@ -7,15 +10,18 @@ namespace Fenpo.App.Services;
 /// <summary>
 /// Shows photos thrown from the phone flying in over the desktop (CAPABILITY_THROW).
 /// </summary>
-public sealed class ThrownPhotos(FileTransferService transfers, LocalizationService localization, ILogger<ThrownPhotos> logger)
+public sealed class ThrownPhotos(FileTransferService transfers, ISettingsStore settings, LocalizationService localization, ILogger<ThrownPhotos> logger)
 {
     // More would cover the screen: the oldest goes.
     private const int _most = 5;
 
     private readonly FileTransferService _transfers = transfers;
+    private readonly ISettingsStore _settings = settings;
     private readonly LocalizationService _localization = localization;
     private readonly ILogger<ThrownPhotos> _logger = logger;
     private readonly List<ThrownPhotoWindow> _windows = [];
+    private ThrownPhotoWindow? _sample;
+    private string? _last;
 
     /// <summary>
     /// Starts showing them. Call once on the UI thread.
@@ -29,7 +35,31 @@ public sealed class ThrownPhotos(FileTransferService transfers, LocalizationServ
     /// <param name="transfer">The photos on their way.</param>
     /// <param name="thrown">How they were thrown.</param>
     /// <returns>A task that completes when it flies.</returns>
-    public async Task ShowAsync(FileTransfer transfer, PhotoThrow thrown)
+    public Task ShowAsync(FileTransfer transfer, PhotoThrow thrown) => ShowAsync(transfer, thrown, sample: false);
+
+    /// <summary>
+    /// Shows the chosen animation with Fenpo's logo as the photo. Nothing is saved.
+    /// </summary>
+    /// <returns>A task that completes when it flies.</returns>
+    public async Task ShowSampleAsync()
+    {
+        const string picture = "AppLogo.png";
+        _sample?.Close();
+        var transfer = new FileTransfer("sample", string.Empty, incoming: true, [new Protocol.V1.FileInfo { Name = "Fenpo", Size = 1 }], []);
+        transfer.SetState(FileTransferState.Completed);
+
+        try
+        {
+            var logo = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "Assets", picture));
+            await ShowAsync(transfer, new PhotoThrow { X = 0.4f, Angle = 12, Speed = 3, PreviewJpeg = ByteString.CopyFrom(logo) }, sample: true);
+        }
+        catch (IOException exception)
+        {
+            _logger.LogWarning(exception, "The sample photo could not be read");
+        }
+    }
+
+    private async Task ShowAsync(FileTransfer transfer, PhotoThrow thrown, bool sample)
     {
         try
         {
@@ -38,9 +68,24 @@ public sealed class ThrownPhotos(FileTransferService transfers, LocalizationServ
                 _windows[0].Close();
             }
 
-            var window = new ThrownPhotoWindow(transfer, thrown, _localization, _logger);
+            _last = ThrowAnimations.Next(_settings.Current.ThrowAnimation, _last, Random.Shared);
+            var window = new ThrownPhotoWindow(transfer, thrown, _last, sample, _localization, _logger);
             _windows.Add(window);
-            window.Closed += (sender, e) => _windows.Remove(window);
+
+            if (sample)
+            {
+                _sample = window;
+            }
+
+            window.Closed += (sender, e) =>
+            {
+                _windows.Remove(window);
+
+                if (_sample == window)
+                {
+                    _sample = null;
+                }
+            };
             await window.FlyAsync();
         }
         catch (Exception exception)

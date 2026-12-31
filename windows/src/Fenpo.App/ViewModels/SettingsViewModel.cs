@@ -6,6 +6,7 @@ using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.Bluetooth;
 using Fenpo.Core.Devices;
+using Fenpo.Core.Motion;
 using Fenpo.Core.Proximity;
 using Fenpo.Core.Settings;
 using Microsoft.UI.Dispatching;
@@ -29,6 +30,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private readonly ProximityLockService _proximity;
     private readonly FileTransferService _transfers;
     private readonly PhoneChannel _channel;
+    private readonly ThrownPhotos _thrown;
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private bool _loadingStartup;
     private bool _applyingCarried;
@@ -44,8 +46,10 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     /// <param name="transfers">Where the photo backup goes.</param>
     /// <param name="channel">The phones.</param>
     /// <param name="devices">The paired phones and tablets.</param>
-    public SettingsViewModel(ISettingsStore settings, LocalizationService localization, IPhoneStatusSource status, BluetoothHostedService bluetooth, ProximityLockService proximity, FileTransferService transfers, PhoneChannel channel, DevicesViewModel devices)
+    /// <param name="thrown">Shows the animation the user picks.</param>
+    public SettingsViewModel(ISettingsStore settings, LocalizationService localization, IPhoneStatusSource status, BluetoothHostedService bluetooth, ProximityLockService proximity, FileTransferService transfers, PhoneChannel channel, DevicesViewModel devices, ThrownPhotos thrown)
     {
+        _thrown = thrown;
         Devices = devices;
         Devices.PropertyChanged += OnDevicesChanged;
         _channel = channel;
@@ -65,6 +69,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         var current = settings.Current;
         ThemeIndex = (int)current.Theme;
         LanguageIndex = Math.Max(0, AppLanguages.All.Select(l => l.Tag).ToList().IndexOf(current.Language) + 1);
+        ThrowIndex = Math.Max(0, ThrowAnimations.All.ToList().IndexOf(current.ThrowAnimation));
         ShowNotifications = current.ShowNotifications;
         ShowIncomingCalls = current.ShowIncomingCalls;
         RingForCalls = current.RingForCalls;
@@ -109,6 +114,17 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RestartMessage))]
     public partial int LanguageIndex { get; set; }
+
+    /// <summary>
+    /// Gets the names of the animations a thrown photo can come in with.
+    /// </summary>
+    public IReadOnlyList<string> ThrowNames => [.. ThrowAnimations.All.Select(id => _localization.GetString($"Throw_{id}"))];
+
+    /// <summary>
+    /// Gets or sets which of <see cref="ThrowNames"/> is used.
+    /// </summary>
+    [ObservableProperty]
+    public partial int ThrowIndex { get; set; }
 
     /// <summary>
     /// Gets the folder for received files when none is chosen.
@@ -246,6 +262,18 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _settings.Update(s => s with { Language = value > 0 ? AppLanguages.All[value - 1].Tag : AppSettings.SystemLanguage });
         RestartPending = _localization.RestartPending;
     }
+
+    // The box says -1 while the page goes away.
+    partial void OnThrowIndexChanged(int value)
+    {
+        if (value >= 0)
+        {
+            _settings.Update(s => s with { ThrowAnimation = ThrowAnimations.All[value] });
+        }
+    }
+
+    [RelayCommand]
+    private Task ShowThrowAsync() => _thrown.ShowSampleAsync();
 
     partial void OnShowNotificationsChanged(bool value) => _settings.Update(s => s with { ShowNotifications = value });
 

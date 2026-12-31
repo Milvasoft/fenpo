@@ -115,6 +115,25 @@ internal static partial class NativeMethods
     }
 
     /// <summary>
+    /// Lets the mouse and touch go through a window to what is under it.
+    /// </summary>
+    /// <param name="hwnd">Window handle.</param>
+    internal static void LetClicksThrough(nint hwnd)
+    {
+        const int exStyle = -20; // GWL_EXSTYLE
+        const nint transparent = 0x20; // WS_EX_TRANSPARENT
+        const nint layered = 0x80000; // WS_EX_LAYERED: without it only this window's own thread is let through
+        const nint noActivate = 0x8000000; // WS_EX_NOACTIVATE
+        const uint alpha = 2; // LWA_ALPHA
+        _ = SetWindowLongPtr(hwnd, exStyle, GetWindowLongPtr(hwnd, exStyle) | transparent | layered | noActivate);
+        _ = SetLayeredWindowAttributes(hwnd, 0, 255, alpha);
+    }
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SetLayeredWindowAttributes(nint hwnd, uint key, byte opacity, uint flags);
+
+    /// <summary>
     /// Whether a game, a presentation or another full-screen app is in front. Windows reports the ones it recognizes;
     /// a borderless game does not always count for it, so the front window's size is checked as well.
     /// </summary>

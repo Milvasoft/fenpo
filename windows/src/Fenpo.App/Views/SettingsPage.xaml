@@ -86,6 +86,22 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xE91B;" Tone="Bloom" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Settings_Throw" Style="{StaticResource FenpoRowLabelStyle}" />
+                                <TextBlock x:Uid="Settings_ThrowHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ComboBox Grid.Column="2" MinWidth="170" VerticalAlignment="Center" ItemsSource="{x:Bind ViewModel.ThrowNames}" SelectedIndex="{x:Bind ViewModel.ThrowIndex, Mode=TwoWay}" x:Uid="Settings_ThrowChoice" />
+                            <Button Grid.Column="3" x:Uid="Settings_ThrowShow" VerticalAlignment="Center" Command="{x:Bind ViewModel.ShowThrowCommand}" />
+                        </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <controls:IconTile Glyph="&#xE700;" Tone="Dusk" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">

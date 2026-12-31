@@ -3808,4 +3808,37 @@ The screen may go black for a moment. You can remove the driver on this page.</v
   <data name="Settings_CarriedChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>The phone you carry</value>
   </data>
+  <data name="Settings_Throw.Text" xml:space="preserve">
+    <value>How a flicked photo arrives</value>
+  </data>
+  <data name="Settings_ThrowHint.Text" xml:space="preserve">
+    <value>A photo you flick from your phone comes onto the desktop like this. With Windows animations off it appears in place.</value>
+  </data>
+  <data name="Settings_ThrowChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Flick animation</value>
+  </data>
+  <data name="Settings_ThrowShow.Content" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="Throw_Glide" xml:space="preserve">
+    <value>Glide</value>
+  </data>
+  <data name="Throw_Comet" xml:space="preserve">
+    <value>Comet</value>
+  </data>
+  <data name="Throw_Bloom" xml:space="preserve">
+    <value>Bloom</value>
+  </data>
+  <data name="Throw_Bounce" xml:space="preserve">
+    <value>Bounce</value>
+  </data>
+  <data name="Throw_Plane" xml:space="preserve">
+    <value>Paper plane</value>
+  </data>
+  <data name="Throw_Balloon" xml:space="preserve">
+    <value>Balloon</value>
+  </data>
+  <data name="Throw_Surprise" xml:space="preserve">
+    <value>Surprise me</value>
+  </data>
 </root>

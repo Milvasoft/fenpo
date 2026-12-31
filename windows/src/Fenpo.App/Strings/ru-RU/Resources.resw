@@ -3808,4 +3808,37 @@
   <data name="Settings_CarriedChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Телефон, который вы носите с собой</value>
   </data>
+  <data name="Settings_Throw.Text" xml:space="preserve">
+    <value>Появление брошенного фото</value>
+  </data>
+  <data name="Settings_ThrowHint.Text" xml:space="preserve">
+    <value>Так фото, брошенное с телефона, прилетает на рабочий стол. Если анимация Windows выключена, оно сразу появляется на месте.</value>
+  </data>
+  <data name="Settings_ThrowChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Анимация броска</value>
+  </data>
+  <data name="Settings_ThrowShow.Content" xml:space="preserve">
+    <value>Показать</value>
+  </data>
+  <data name="Throw_Glide" xml:space="preserve">
+    <value>Скольжение</value>
+  </data>
+  <data name="Throw_Comet" xml:space="preserve">
+    <value>Комета</value>
+  </data>
+  <data name="Throw_Bloom" xml:space="preserve">
+    <value>Цветок</value>
+  </data>
+  <data name="Throw_Bounce" xml:space="preserve">
+    <value>Прыжок</value>
+  </data>
+  <data name="Throw_Plane" xml:space="preserve">
+    <value>Бумажный самолётик</value>
+  </data>
+  <data name="Throw_Balloon" xml:space="preserve">
+    <value>Воздушный шар</value>
+  </data>
+  <data name="Throw_Surprise" xml:space="preserve">
+    <value>Каждый раз новая</value>
+  </data>
 </root>

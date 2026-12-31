@@ -3808,4 +3808,37 @@ Der Bildschirm kann kurz schwarz werden. Den Treiber kannst du auf dieser Seite 
   <data name="Settings_CarriedChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Das Telefon, das du bei dir trägst</value>
   </data>
+  <data name="Settings_Throw.Text" xml:space="preserve">
+    <value>Ankunft geworfener Fotos</value>
+  </data>
+  <data name="Settings_ThrowHint.Text" xml:space="preserve">
+    <value>So kommt ein vom Handy geworfenes Foto auf den Desktop. Sind die Windows-Animationen aus, erscheint es direkt an seinem Platz.</value>
+  </data>
+  <data name="Settings_ThrowChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Wurfanimation</value>
+  </data>
+  <data name="Settings_ThrowShow.Content" xml:space="preserve">
+    <value>Zeigen</value>
+  </data>
+  <data name="Throw_Glide" xml:space="preserve">
+    <value>Gleiten</value>
+  </data>
+  <data name="Throw_Comet" xml:space="preserve">
+    <value>Komet</value>
+  </data>
+  <data name="Throw_Bloom" xml:space="preserve">
+    <value>Blüte</value>
+  </data>
+  <data name="Throw_Bounce" xml:space="preserve">
+    <value>Hüpfen</value>
+  </data>
+  <data name="Throw_Plane" xml:space="preserve">
+    <value>Papierflieger</value>
+  </data>
+  <data name="Throw_Balloon" xml:space="preserve">
+    <value>Ballon</value>
+  </data>
+  <data name="Throw_Surprise" xml:space="preserve">
+    <value>Jedes Mal anders</value>
+  </data>
 </root>
