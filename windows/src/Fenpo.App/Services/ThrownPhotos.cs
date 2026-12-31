@@ -17,6 +17,9 @@ public sealed class ThrownPhotos(FileTransferService transfers, ISettingsStore s
     // More would cover the screen: the oldest goes.
     private const int _most = 5;
 
+    // Small files are here by then, and fly with their own picture. A larger one flies with its icon and the progress.
+    private static readonly TimeSpan _arrives = TimeSpan.FromSeconds(1.5);
+
     // Fenpo has more important things to do while it starts.
     private static readonly TimeSpan _afterStart = TimeSpan.FromSeconds(20);
 
@@ -105,10 +108,37 @@ public sealed class ThrownPhotos(FileTransferService transfers, ISettingsStore s
         }
     }
 
+    private static async Task EndAsync(FileTransfer transfer)
+    {
+        var ended = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        transfer.Changed += OnChanged;
+        OnChanged(null, EventArgs.Empty);
+        await Task.WhenAny(ended.Task, Task.Delay(_arrives));
+        transfer.Changed -= OnChanged;
+
+        void OnChanged(object? sender, EventArgs e)
+        {
+            if (transfer.State is FileTransferState.Completed or FileTransferState.Failed or FileTransferState.Cancelled)
+            {
+                ended.TrySetResult();
+            }
+        }
+    }
+
     private async Task ShowAsync(FileTransfer transfer, PhotoThrow thrown, bool sample)
     {
         try
         {
+            if (thrown.PreviewJpeg.Length == 0)
+            {
+                await EndAsync(transfer);
+
+                if (transfer.State is FileTransferState.Failed or FileTransferState.Cancelled)
+                {
+                    return;
+                }
+            }
+
             if (_windows.Count >= _most)
             {
                 _windows[0].Close();

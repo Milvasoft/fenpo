@@ -4,6 +4,7 @@ using Fenpo.App.Controls;
 using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.Core.Motion;
+using Fenpo.Core.Transfers;
 using Fenpo.Protocol.V1;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
@@ -21,7 +22,7 @@ using WinRT.Interop;
 namespace Fenpo.App;
 
 /// <summary>
-/// A photo the user threw from the phone: it flies in over the desktop as a preview, becomes the photo once that is here,
+/// A photo the user threw from the phone, or a file sent from it: it flies in over the desktop as a preview, becomes the photo once that is here,
 /// and stays for a moment to be opened or dragged into another program. Never takes the focus.
 /// </summary>
 public sealed partial class ThrownPhotoWindow : Window
@@ -267,7 +268,9 @@ public sealed partial class ThrownPhotoWindow : Window
     {
         try
         {
-            _preview = _thrown.PreviewJpeg.Length > 0 ? _thrown.PreviewJpeg.ToByteArray() : await FilePictures.OfTypeAsync(_transfer.Files[0].Name, ThrownPhotos.IconFolder);
+            _preview = _thrown.PreviewJpeg.Length > 0 ? _thrown.PreviewJpeg.ToByteArray()
+                : _transfer.State == FileTransferState.Completed && _transfer.SavedPaths.Count > 0 ? (await FilePictures.OfAsync(_transfer.SavedPaths[0])).Picture
+                : await FilePictures.OfTypeAsync(_transfer.Files[0].Name, ThrownPhotos.IconFolder);
 
             if (_preview.Length == 0)
             {
@@ -434,7 +437,8 @@ public sealed partial class ThrownPhotoWindow : Window
         {
             try
             {
-                Process.Start(new ProcessStartInfo(_transfer.SavedPaths[0]) { UseShellExecute = true });
+                var path = _transfer.SavedPaths[0];
+                Process.Start(MimeTypes.MayOpen(path) ? new ProcessStartInfo(path) { UseShellExecute = true } : new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true });
                 Leave();
             }
             catch (System.ComponentModel.Win32Exception exception)

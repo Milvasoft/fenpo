@@ -3512,7 +3512,7 @@ La pantalla puede quedarse en negro un momento. Puedes quitar el controlador en 
     <value>Hace falta un teléfono Android conectado con el permiso de accesibilidad de Fenpo. En un iPhone, toca Compartir en Safari y elige Fenpo; la página se abre aquí.</value>
   </data>
   <data name="Thrown_Name" xml:space="preserve">
-    <value>Foto lanzada desde el teléfono: {0}</value>
+    <value>Desde el teléfono: {0}</value>
   </data>
   <data name="Thrown_More" xml:space="preserve">
     <value>+{0}</value>
@@ -3809,10 +3809,10 @@ La pantalla puede quedarse en negro un momento. Puedes quitar el controlador en 
     <value>El teléfono que llevas contigo</value>
   </data>
   <data name="Settings_Throw.Text" xml:space="preserve">
-    <value>Cómo llega una foto lanzada</value>
+    <value>Cómo llegan los archivos del teléfono</value>
   </data>
   <data name="Settings_ThrowHint.Text" xml:space="preserve">
-    <value>Así llega al escritorio la foto que lanzas desde el teléfono. Con las animaciones de Windows desactivadas, aparece directamente en su sitio.</value>
+    <value>Así llegan al escritorio las fotos y los archivos que envías desde el teléfono. Con las animaciones de Windows desactivadas, aparecen directamente en su sitio.</value>
   </data>
   <data name="Settings_ThrowChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Animación de lanzamiento</value>

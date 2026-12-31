@@ -3512,7 +3512,7 @@ A tela pode ficar preta por um instante. Você pode remover o driver nesta pági
     <value>É preciso um telefone Android conectado com a permissão de acessibilidade do Fenpo. No iPhone, toque em Compartilhar no Safari e escolha o Fenpo; a página abre aqui.</value>
   </data>
   <data name="Thrown_Name" xml:space="preserve">
-    <value>Foto jogada do telefone: {0}</value>
+    <value>Do telefone: {0}</value>
   </data>
   <data name="Thrown_More" xml:space="preserve">
     <value>+{0}</value>
@@ -3809,10 +3809,10 @@ A tela pode ficar preta por um instante. Você pode remover o driver nesta pági
     <value>O celular que você leva com você</value>
   </data>
   <data name="Settings_Throw.Text" xml:space="preserve">
-    <value>Chegada de uma foto jogada</value>
+    <value>Chegada dos arquivos do telefone</value>
   </data>
   <data name="Settings_ThrowHint.Text" xml:space="preserve">
-    <value>É assim que a foto que você joga do telefone chega à área de trabalho. Com as animações do Windows desativadas, ela aparece direto no lugar.</value>
+    <value>É assim que as fotos e os arquivos que você envia do telefone chegam à área de trabalho. Com as animações do Windows desativadas, eles aparecem direto no lugar.</value>
   </data>
   <data name="Settings_ThrowChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Animação do lançamento</value>

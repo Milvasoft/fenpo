@@ -94,7 +94,8 @@ public sealed class FileTransferService(
     public event EventHandler? Changed;
 
     /// <summary>
-    /// Raised from any thread when the phone's user threw photos off its screen: they are on their way.
+    /// Raised from any thread when files the user sent are on their way: photos thrown off the phone's screen, or files
+    /// sent another way, which come without a preview.
     /// </summary>
     public event EventHandler<(FileTransfer Transfer, PhotoThrow Thrown)>? Thrown;
 
@@ -945,6 +946,9 @@ public sealed class FileTransferService(
             Thrown = offer.Thrown is not null && expected is null && !backup,
         };
 
+        // Not over a game or a presentation, where Windows keeps its notifications back too.
+        transfer.Flies = !transfer.Thrown && !transfer.Quiet && expected is null && offer.DestinationPath.Length == 0 && !NativeMethods.IsFullScreenAppInFront();
+
         if (offer.CanResume)
         {
             _kept[transfer.Id] = transfer;
@@ -956,6 +960,10 @@ public sealed class FileTransferService(
         if (transfer.Thrown)
         {
             Thrown?.Invoke(this, (transfer, offer.Thrown!));
+        }
+        else if (transfer.Flies)
+        {
+            Thrown?.Invoke(this, (transfer, new PhotoThrow { X = 0.3f + (0.4f * Random.Shared.NextSingle()), Angle = 24 * (Random.Shared.NextSingle() - 0.5f), Speed = 3 }));
         }
 
         await TakeAsync(message, transfer, transfer.Attempt, offer.CanResume);
@@ -1214,6 +1222,9 @@ public sealed class FileTransferService(
                 .AddArgument("page", "Files")
                 .AddButton(new AppNotificationButton(_localization.GetString("Toast_ShowFile")).AddArgument("reveal", first))
                 .BuildNotification();
+
+            // They were seen coming in: only the list of notifications keeps them.
+            notification.SuppressDisplay = transfer.Flies;
             AppNotificationManager.Default.Show(notification);
         }
         catch (Exception exception)
