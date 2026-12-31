@@ -58,6 +58,8 @@ public sealed partial class ThrownPhotoWindow : Window
     private RectInt32 _area;
     private int _pixels;
     private byte[] _preview = [];
+    private bool _bare;
+    private Brush? _ground;
     private bool _landed;
     private bool _over;
     private bool _leaving;
@@ -217,6 +219,7 @@ public sealed partial class ThrownPhotoWindow : Window
                 Unit = _pixels,
                 HasDesktop = desktop ? 1 : 0,
                 HasPicture = hasPhoto ? 1 : 0,
+                Bare = _bare ? 1 : 0,
             };
             DrawScene(TimeSpan.Zero);
         }
@@ -268,9 +271,9 @@ public sealed partial class ThrownPhotoWindow : Window
     {
         try
         {
-            _preview = _thrown.PreviewJpeg.Length > 0 ? _thrown.PreviewJpeg.ToByteArray()
-                : _transfer.State == FileTransferState.Completed && _transfer.SavedPaths.Count > 0 ? (await FilePictures.OfAsync(_transfer.SavedPaths[0])).Picture
-                : await FilePictures.OfTypeAsync(_transfer.Files[0].Name, ThrownPhotos.IconFolder);
+            (_preview, var isPreview) = _thrown.PreviewJpeg.Length > 0 ? (_thrown.PreviewJpeg.ToByteArray(), true)
+                : _transfer.State == FileTransferState.Completed && _transfer.SavedPaths.Count > 0 ? await FilePictures.OfAsync(_transfer.SavedPaths[0], ThrownPhotos.IconFolder)
+                : (await FilePictures.OfTypeAsync(_transfer.Files[0].Name, ThrownPhotos.IconFolder), false);
 
             if (_preview.Length == 0)
             {
@@ -282,20 +285,48 @@ public sealed partial class ThrownPhotoWindow : Window
             using var stream = new MemoryStream(_preview);
             await picture.SetSourceAsync(stream.AsRandomAccessStream());
 
-            if (picture.PixelWidth > 0 && picture.PixelHeight > 0)
-            {
-                var scale = _longSide / Math.Max(picture.PixelWidth, picture.PixelHeight);
-                Card.Width = Math.Max(90, picture.PixelWidth * scale);
-                Card.Height = Math.Max(90, picture.PixelHeight * scale);
-            }
-
+            FitCard(picture);
             Preview.Source = picture;
             Placeholder.Visibility = Visibility.Collapsed;
+
+            if (!isPreview)
+            {
+                // An icon has its own shape.
+                _bare = true;
+                _ground = Frame.Background;
+                Frame.Background = null;
+                Frame.CornerRadius = new CornerRadius(0);
+            }
         }
         catch (Exception exception)
         {
             _logger.LogInformation("The preview of a thrown photo could not be shown: {Reason}", exception.Message);
         }
+    }
+
+    private void FitCard(BitmapImage picture)
+    {
+        if (picture.PixelWidth > 0 && picture.PixelHeight > 0)
+        {
+            var scale = _longSide / Math.Max(picture.PixelWidth, picture.PixelHeight);
+            Card.Width = Math.Max(90, picture.PixelWidth * scale);
+            Card.Height = Math.Max(90, picture.PixelHeight * scale);
+        }
+    }
+
+    // What is in the file, in place of the preview or the icon.
+    private void ShowContent(BitmapImage picture)
+    {
+        if (_bare)
+        {
+            _bare = false;
+            FitCard(picture);
+            Preview.Visibility = Visibility.Collapsed;
+            Frame.Background = _ground;
+            Frame.CornerRadius = new CornerRadius(12);
+        }
+
+        Photo.Opacity = 1;
     }
 
     private void OnTransferChanged(object? sender, EventArgs e) => DispatcherQueue.TryEnqueue(Follow);
@@ -330,7 +361,7 @@ public sealed partial class ThrownPhotoWindow : Window
         }
 
         var picture = new BitmapImage { DecodePixelType = DecodePixelType.Logical, DecodePixelWidth = (int)Card.Width };
-        picture.ImageOpened += (sender, e) => Photo.Opacity = 1;
+        picture.ImageOpened += (sender, e) => ShowContent(picture);
         picture.ImageFailed += (sender, e) => _ = ShowFileAsync(_transfer.SavedPaths[0]);
         picture.UriSource = new Uri(_transfer.SavedPaths[0]);
         Photo.Source = picture;
@@ -341,7 +372,7 @@ public sealed partial class ThrownPhotoWindow : Window
     {
         try
         {
-            var (bytes, isPreview) = await FilePictures.OfAsync(path);
+            var (bytes, isPreview) = await FilePictures.OfAsync(path, ThrownPhotos.IconFolder);
 
             if (!isPreview || _leaving)
             {
@@ -352,7 +383,7 @@ public sealed partial class ThrownPhotoWindow : Window
             using var stream = new MemoryStream(bytes);
             await picture.SetSourceAsync(stream.AsRandomAccessStream());
             Photo.Source = picture;
-            Photo.Opacity = 1;
+            ShowContent(picture);
         }
         catch (Exception exception)
         {

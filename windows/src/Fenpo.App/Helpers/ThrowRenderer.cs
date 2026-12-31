@@ -56,8 +56,8 @@ public struct ThrowMoment
     /// <summary>The photo's scale now.</summary>
     public float Zoom;
 
-    /// <summary>Not used; the buffer's size is a multiple of 16.</summary>
-    public float Padding;
+    /// <summary>1 if the picture is a file's icon, which has no card around it.</summary>
+    public float Bare;
 }
 
 /// <summary>

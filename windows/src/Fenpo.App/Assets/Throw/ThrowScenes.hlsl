@@ -18,7 +18,7 @@ cbuffer Moment : register(b0)
     float HasDesktop;
     float HasPicture;
     float Zoom;        // The photo's scale now.
-    float Padding;
+    float Bare;        // The picture is an icon: no card, no edge.
 };
 
 Texture2D Picture : register(t0);
@@ -109,27 +109,23 @@ void Bend(inout float4 to, float2 p, float2 by, float amount, float3 tint)
 
 float Card(float2 q, float2 h, float r) { float2 d = abs(q) - h + r; return length(max(d, 0)) + min(max(d.x, d.y), 0) - r; }
 
-// The photo with its white frame, as the window shows it once it rests. "by" moves what is seen in it.
+// The photo with its round corners, as the window shows it once it rests; an icon has none. "by" moves what is seen in it.
 float4 Shot(float2 p, float2 by)
 {
     float2 q = Spin(p - Photo, -Turn);
-    float edge = Unit / 340 * Zoom;
-    float d = Card(q, Half, 12 * edge);
-    float inside = saturate(0.5 - d);
+    float inside = saturate(0.5 - Card(q, Half, Bare > 0.5 ? 0 : 12 * Unit / 340 * Zoom));
     if (inside <= 0) return 0;
-    float2 inner = Half - 5 * edge;
-    float window = saturate(0.5 - Card(q, inner, 8 * edge));
-    float2 uv = (q + by) / (2 * max(inner, 1)) + 0.5;
+    float2 uv = (q + by) / (2 * max(Half, 1)) + 0.5;
     float4 seen = HasPicture > 0.5 ? Picture.SampleLevel(Smooth, saturate(uv), 0) : 0;
-    float3 colour = float3(0.106, 0.122, 0.231) * (1 - seen.a) + seen.rgb;
-    return float4(lerp(1.0, colour, window), 1) * inside * Opacity;
+    if (Bare > 0.5) return seen * inside * Opacity;
+    return float4(float3(0.106, 0.122, 0.231) * (1 - seen.a) + seen.rgb, 1) * inside * Opacity;
 }
 
 void Shade(inout float4 to, float2 p, float strength)
 {
     float2 q = Spin(p - Photo - float2(0, Unit * 0.03), -Turn);
     float d = Card(q, Half, Unit * 0.04) / (Unit * 0.12);
-    float a = strength * Opacity * 0.38 * Bell(max(d, 0) * 1.5) * (1 - Part(End - 0.3, End));
+    float a = strength * Opacity * 0.38 * (1 - Bare) * Bell(max(d, 0) * 1.5) * (1 - Part(End - 0.3, End));
     Over(to, float4(0, 0, 0, a));
 }
 
@@ -211,9 +207,10 @@ float4 Water(Pixel i) : SV_Target
     }
 
     Shade(to, p, 1);
-    Over(to, Shot(p, slope * Unit * 0.12));
+    float4 shot = Shot(p, slope * Unit * 0.12);
+    Over(to, shot);
     float2 q = Spin(p - Photo, -Turn);
-    float on = saturate(-Card(q, Half, Unit * 0.035)) * Opacity;
+    float on = shot.a;
     // A film of water runs off it.
     float film = 1 - smoothstep(0.25, Length * 0.95, Time);
     float drip = Clouds(float2(q.x / Unit * 16, q.y / Unit * 4 - Time * 5));
@@ -315,7 +312,7 @@ float4 Comet(Pixel i) : SV_Target
     Over(to, Shot(p, 0));
     float2 q = Spin(p - Photo, -Turn);
     float rim = Card(q, Half, Unit * 0.035) / Unit;
-    Glow(to, float3(1, 0.62, 0.42) * exp(-abs(rim) * 60) * heat * 0.8 * Opacity);
+    Glow(to, float3(1, 0.62, 0.42) * exp(-abs(rim) * 60) * heat * 0.8 * Opacity * (1 - Bare));
     return to;
 }
 
@@ -548,7 +545,7 @@ float4 Lightning(Pixel i) : SV_Target
     }
 
     float2 q = Spin(p - Photo, -Turn);
-    float edge = Card(q, Half, Unit * 0.035) / Unit;
+    float edge = (Bare > 0.5 ? length(q) - Half.x : Card(q, Half, Unit * 0.035)) / Unit;
     Glow(to, blue * flash * 0.5 * Bell(length(p - Rest) / (Unit * 1.7)));
 
     Shade(to, p, Part(0.6, 0.9));
@@ -557,7 +554,7 @@ float4 Lightning(Pixel i) : SV_Target
     shot.rgb = lerp(shot.rgb, shot.a * float3(0.90, 0.94, 1.0), white * white);
     Over(to, shot);
 
-    // What is left runs around its frame.
+    // What is left runs around its edge, or in a circle around an icon.
     float left = Part(0.54, 0.62) * (1 - Part(0.95, 1.4));
     if (left > 0)
     {
