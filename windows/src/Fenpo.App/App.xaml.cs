@@ -467,8 +467,13 @@ public partial class App : Application
             var text = control.Active ? localization.GetString(control.PhoneConnected ? "Control_Active" : "Control_Connecting")
                 : pointer.Active ? localization.GetString("Control_MouseOnPhone")
                 : peerInput.With is { } with ? localization.Format("Peers_MouseThere", with)
-                : (screen.Viewer ?? peerScreen.Viewer) is { } viewer ? localization.Format("Control_Watching", viewer)
                 : null;
+            var watched = text is null;
+
+            if (watched && (screen.Viewer ?? peerScreen.Viewer) is { } viewer)
+            {
+                text = localization.Format("Control_Watching", viewer);
+            }
 
             if (text is null)
             {
@@ -476,7 +481,7 @@ public partial class App : Application
             }
             else
             {
-                banner.ShowText(text);
+                banner.ShowText(text, watched);
             }
         }
 

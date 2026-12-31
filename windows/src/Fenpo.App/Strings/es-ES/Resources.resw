@@ -355,7 +355,7 @@
     <value>Control desde el teléfono</value>
   </data>
   <data name="Control_ScreenHint.Text" xml:space="preserve">
-    <value>Si está activado, tu teléfono vinculado ve la pantalla y la maneja al tocarla. Arriba queda un aviso mientras alguien mira. No se muestra nada con el PC bloqueado.</value>
+    <value>Si está activado, tu teléfono vinculado ve la pantalla y la maneja al tocarla. Arriba queda una pequeña señal mientras alguien mira. No se muestra nada con el PC bloqueado.</value>
   </data>
   <data name="Control_ScreenMode.Text" xml:space="preserve">
     <value>Qué puede hacer el teléfono</value>

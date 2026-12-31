@@ -355,7 +355,7 @@
     <value>Control from the phone</value>
   </data>
   <data name="Control_ScreenHint.Text" xml:space="preserve">
-    <value>When on, your paired phone sees the screen and uses it by touch. A line stays on top while someone looks. Nothing is shown while the PC is locked.</value>
+    <value>When on, your paired phone sees the screen and uses it by touch. A small sign stays on top while someone looks. Nothing is shown while the PC is locked.</value>
   </data>
   <data name="Control_ScreenMode.Text" xml:space="preserve">
     <value>What the phone may do</value>

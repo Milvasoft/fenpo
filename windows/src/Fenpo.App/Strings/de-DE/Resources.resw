@@ -355,7 +355,7 @@
     <value>Steuerung vom Handy</value>
   </data>
   <data name="Control_ScreenHint.Text" xml:space="preserve">
-    <value>Ist das an, sieht dein gekoppeltes Handy den Bildschirm und bedient ihn per Touch. Solange jemand zusieht, bleibt oben eine Leiste. Bei gesperrtem PC wird nichts angezeigt.</value>
+    <value>Ist das an, sieht dein gekoppeltes Handy den Bildschirm und bedient ihn per Touch. Solange jemand zusieht, bleibt oben ein kleines Zeichen. Bei gesperrtem PC wird nichts angezeigt.</value>
   </data>
   <data name="Control_ScreenMode.Text" xml:space="preserve">
     <value>Was das Handy darf</value>
