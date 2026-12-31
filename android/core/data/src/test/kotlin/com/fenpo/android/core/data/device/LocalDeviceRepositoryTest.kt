@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
 
 @RunWith(AndroidJUnit4::class)
@@ -52,11 +53,21 @@ class LocalDeviceRepositoryTest {
     @Test
     fun takesThePcsMouseOnlyWhileTheServiceIsOn() =
         runTest {
-            suspend fun takes() = Capability.CAPABILITY_PHONE_INPUT in repository.localDevice().capabilities
+            val mouse = setOf(Capability.CAPABILITY_PHONE_INPUT, Capability.CAPABILITY_INPUT_EDGES)
+
+            suspend fun takes() = repository.localDevice().capabilities.containsAll(mouse)
             assertEquals(false, takes())
             control.available.value = true
             assertEquals(true, takes())
         }
+
+    @Test
+    @Config(qualifiers = "sw800dp")
+    fun saysThatItIsATablet() = runTest { assertEquals(true, repository.localDevice().hello().tablet) }
+
+    @Test
+    @Config(qualifiers = "sw411dp")
+    fun saysThatItIsAPhone() = runTest { assertEquals(false, repository.localDevice().hello().tablet) }
 
     @Test
     fun tellsItsPageOnlyWhenAllowedAndWithTheService() =

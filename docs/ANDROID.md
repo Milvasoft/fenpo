@@ -402,7 +402,7 @@ Kod, birim testleri ve ekran görüntüleri var; hiçbiri cihazda denenmedi. Win
 | C54 | PC’nin ekranını telefonda aç; dokun, basılı tut, sürükle, iki parmakla kaydır ve büyüt | Görüntü 2 sn içinde gelir, tıklama parmağın altına düşer, çift dokunma çift tıklar |
 | C55 | PC’nin ekranı açıkken ekran seç, klavyeden yaz, telefonu ters yana çevir, uygulamadan çık ve dön | Seçilen ekran gelir, yazı PC’ye gider, çıkınca PC göstermeyi bırakır, dönünce yeniden gelir |
 | C56 | PC kilitliyken ve Windows’ta izin kapalıyken PC’nin ekranını aç | Nedeni ve ne yapılacağı yazar, “Yeniden dene” çalışır |
-| C57 | Erişilebilirlik’te Fenpo’yu aç; PC’de farenin çıkacağı kenarı seç, fareyi o kenardan telefona geçir, telefonda tıkla, basılı tut, sürükle, tekerleği çevir, sonra aynı kenardan geri çık | İmleç telefonda görünür ve takılmadan gezer; her hareket yerine düşer; geri çıkınca fare PC’de aynı yükseklikte sürer |
+| C57 | Erişilebilirlik’te Fenpo’yu aç; PC’de telefonu ekranın yanına sürükle, fareyi o kenardan telefona geçir, telefonda tıkla, basılı tut, sürükle, tekerleği çevir, sonra aynı kenardan geri çık | İmleç telefonda görünür ve takılmadan gezer; her hareket yerine düşer; geri çıkınca fare PC’de aynı yükseklikte sürer |
 | C58 | İmleç telefondayken PC klavyesiyle bir mesaja, tarayıcıya ve parola alanına yaz; ok, silme, Ctrl+A/C/X/V ve Enter’ı dene (Android 12 ve 13+) | Yazı imlecin yerine girer, tuşlar çalışır; Android 12’de parola alanına yazmaz |
 | C59 | İmleç telefondayken bir dakika bekle; ekranı kilitle; Wi-Fi’yi kapat; hizmeti kapat | Her birinde imleç kaybolur ve fare PC’ye döner |
 | C60 | Telefonda not yaz, değiştir, sil ve geri al; PC’de de aynısını yap; bir cihaz bağlı değilken ikisinde de aynı notu değiştir, sonra bağla | Her değişiklik ötekinde birkaç saniyede görünür; bağlanınca iki listede de son değişiklik kalır |
@@ -463,6 +463,7 @@ Kod, birim testleri ve ekran görüntüleri var; hiçbiri cihazda denenmedi. Win
 | C115 | Klavyede Ctrl’ye dokunup “c” yaz; Shift ve sağ ok; Kısayollar’ın her satırı; F5; Türkçe harfler | Ctrl, Alt ve Shift bir tuş boyunca basılı kalır, sonra söner; kısayollar Windows’taki işini yapar; “c” alanda kalmaz | |
 | C116 | PC’yi QR koduyla eşle, her adımda bekle; hepsi bitince ekrana bak | Süren adımda dönen gösterge, altta ilerleme çubuğu ve ne kadar süreceği yazar; bitince başlık “Eşleme tamam”, altta **Bitir** | |
 | C117 | Wi-Fi bağlandıktan sonra, Bluetooth adımı sürerken geri bas ve **Çık**’a dokun; ana ekrandan **Eşlemeyi tamamla** | Çıkmadan önce sorar; dönünce kod yeniden okutulmaz, Bluetooth adımından sürer | |
+| C118 | PC’de telefonu, sonra tableti ekranın üstüne ve altına koy; fareyi o kenardan geçir, dik ve yatay tutarken dene, aynı kenardan geri çık | İmleç karşı kenardan aynı hizada girer; yalnız girdiği kenardan çıkar, fare PC’de aynı yerde sürer | |
 
 ### Sonuçlar (16 Ekim, Galaxy S10+ SM-G975F, Android 12 / API 31, One UI; PC'de S4 PeripheralSpike, MediaTek adaptör)
 

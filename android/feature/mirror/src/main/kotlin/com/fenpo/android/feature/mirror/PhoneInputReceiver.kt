@@ -10,7 +10,6 @@ import com.fenpo.android.core.connection.PcMessenger
 import com.fenpo.android.core.data.device.PhoneControl
 import com.fenpo.protocol.v1.Envelope
 import com.fenpo.protocol.v1.PcButton
-import com.fenpo.protocol.v1.PhoneEdge
 import com.fenpo.protocol.v1.PhoneInput
 import com.fenpo.protocol.v1.PhoneInputStart
 import com.fenpo.protocol.v1.PhoneInputState
@@ -101,7 +100,7 @@ class PhoneInputReceiver
             val density = service.resources.displayMetrics.density
             val next =
                 Visit(service, PhonePointer(width, height, density), PointerTouches(density), PointerWindow(service))
-            next.pointer.enter(left = start.edge != PhoneEdge.PHONE_EDGE_RIGHT, at = start.y)
+            next.pointer.enter(start.edge, at = start.y)
             if (!next.window.show(next.pointer.x, next.pointer.y)) {
                 refuse("No window for the pointer")
                 return
@@ -120,10 +119,10 @@ class PhoneInputReceiver
                     val (width, height) = here.service.screenSize()
                     here.pointer.resize(width, height)
                     if (here.pointer.move(action.value.dx, action.value.dy, here.touches.holding)) {
-                        val y = here.pointer.part
+                        val part = here.pointer.part
                         leave()
                         Log.i(TAG, "The PC's mouse went back")
-                        report(PhoneInputState(active = false, left_over_edge = true, y = y))
+                        report(PhoneInputState(active = false, left_over_edge = true, y = part))
                         return
                     }
                     here.window.show(here.pointer.x, here.pointer.y)
