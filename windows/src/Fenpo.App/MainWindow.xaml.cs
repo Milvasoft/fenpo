@@ -238,7 +238,7 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        var devices = new Controls.DeviceStrip { Vertical = true, Width = 264 };
+        var devices = new Controls.DeviceStrip { Vertical = true, CanAdd = true, Width = 264 };
         var flyout = new Flyout { Content = devices, Placement = Microsoft.UI.Xaml.Controls.Primitives.FlyoutPlacementMode.BottomEdgeAlignedLeft };
         devices.Picked += (_, _) => flyout.Hide();
         flyout.ShowAt(PhoneCard);

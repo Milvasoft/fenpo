@@ -195,7 +195,7 @@ public partial class App : Application
                 .AddHostedService(sp => sp.GetRequiredService<PhoneActions>())
                 .AddSingleton<ClipboardSync>()
                 .AddHostedService(sp => sp.GetRequiredService<ClipboardSync>())
-                .AddSingleton(new PcIdentity(settings.Current.PcId!, System.Net.Dns.GetHostName(), typeof(App).Assembly.GetName().Version?.ToString(3) ?? "0.1.0", $"Windows {Environment.OSVersion.Version}", string.Empty))
+                .AddSingleton(new PcIdentity(settings.Current.PcId!, PcIdentity.NameLikeBluetooth(System.Net.Dns.GetHostName(), Environment.MachineName), typeof(App).Assembly.GetName().Version?.ToString(3) ?? "0.1.0", $"Windows {Environment.OSVersion.Version}", string.Empty))
                 .AddSingleton<SentMessages>()
                 .AddSingleton<NotificationRouter>()
                 .AddHostedService(sp => sp.GetRequiredService<NotificationRouter>())
