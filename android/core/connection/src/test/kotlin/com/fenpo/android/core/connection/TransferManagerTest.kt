@@ -94,6 +94,8 @@ class TransferManagerTest {
                     )
                     messenger.onSession(LinkPath.WIFI, session)
                     val handler = launch(Dispatchers.Default) { manager.run() }
+                    // The PC's answer would be lost before anyone listens.
+                    withTimeout(10.seconds) { messenger.incomingListeners.first { it > 0 } }
 
                     assertEquals(SendResult.STARTED, manager.send(listOf(Uri.fromFile(file))))
                     val (id, received) = withTimeout(10.seconds) { onPc.await() }
