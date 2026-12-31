@@ -83,25 +83,23 @@ public sealed class ThrowAnimationsTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("FromANewerFenpo")]
-    public void AnUnknownOneIsThePhotoAlone(string? chosen) => Assert.Equal(ThrowAnimations.Default, ThrowAnimations.Next(chosen, null, new Random(1)));
+    public void AnUnknownOneIsThePhotoAlone(string? chosen) => Assert.Equal(ThrowAnimations.Default, ThrowAnimations.Next(chosen, [], new Random(1)));
 
     [Fact]
-    public void ASurpriseIsNeverTheSameTwiceAndComesToAllOfThem()
+    public void ASurpriseShowsAllOfThemBeforeOneComesAgain()
     {
         var random = new Random(7);
-        var seen = new HashSet<string>();
-        string? last = null;
+        var shown = new List<string>();
+        var all = ThrowAnimations.All.Except([ThrowAnimations.Surprise, ThrowAnimations.Default]).Order().ToList();
+        var last = ThrowAnimations.Next("Bloom", shown, random);
+        var first = Enumerable.Range(0, all.Count - 1).Select(_ => ThrowAnimations.Next(ThrowAnimations.Surprise, shown, random)).ToList();
+        Assert.Equal(all, first.Append(last).Order());
 
-        for (var i = 0; i < 200; i++)
+        for (var i = 0; i < 100; i++)
         {
-            var next = ThrowAnimations.Next(ThrowAnimations.Surprise, last, random);
-            Assert.NotEqual(last, next);
-            Assert.NotEqual(ThrowAnimations.Surprise, next);
-            seen.Add(next);
-            last = next;
+            last = shown[^1];
+            Assert.NotEqual(last, ThrowAnimations.Next(ThrowAnimations.Surprise, shown, random));
         }
-
-        Assert.Equal(ThrowAnimations.All.Count - 1, seen.Count);
     }
 
     private static ThrowShow Create(string id, ThrowStage stage, double x, double angle, double speed) => ThrowAnimations.Create(id, new ThrowFlight(stage.Width, stage.Height, stage.Card, x, angle, speed), stage);

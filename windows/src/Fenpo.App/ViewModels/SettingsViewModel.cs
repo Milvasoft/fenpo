@@ -269,6 +269,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         if (value >= 0)
         {
             _settings.Update(s => s with { ThrowAnimation = ThrowAnimations.All[value] });
+            _ = _thrown.PrepareAsync();
         }
     }
 

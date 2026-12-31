@@ -3512,7 +3512,7 @@ Lo schermo potrebbe diventare nero per un attimo. Puoi rimuovere il driver in qu
     <value>Serve un telefono Android connesso con il permesso di accessibilità di Fenpo. Su un iPhone tocca Condividi in Safari e scegli Fenpo; la pagina si apre qui.</value>
   </data>
   <data name="Thrown_Name" xml:space="preserve">
-    <value>Foto lanciata dal telefono: {0}</value>
+    <value>Dal telefono: {0}</value>
   </data>
   <data name="Thrown_More" xml:space="preserve">
     <value>+{0}</value>
@@ -3809,10 +3809,10 @@ Lo schermo potrebbe diventare nero per un attimo. Puoi rimuovere il driver in qu
     <value>Il telefono che porti con te</value>
   </data>
   <data name="Settings_Throw.Text" xml:space="preserve">
-    <value>Arrivo di una foto lanciata</value>
+    <value>Arrivo dei file dal telefono</value>
   </data>
   <data name="Settings_ThrowHint.Text" xml:space="preserve">
-    <value>Così arriva sul desktop la foto che lanci dal telefono. Con le animazioni di Windows disattivate appare direttamente al suo posto.</value>
+    <value>Così arrivano sul desktop le foto e i file che invii dal telefono. Con le animazioni di Windows disattivate appaiono direttamente al loro posto.</value>
   </data>
   <data name="Settings_ThrowChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Animazione di lancio</value>
@@ -3834,6 +3834,21 @@ Lo schermo potrebbe diventare nero per un attimo. Puoi rimuovere il driver in qu
   </data>
   <data name="Throw_Plane" xml:space="preserve">
     <value>Aereo di carta</value>
+  </data>
+  <data name="Throw_Water" xml:space="preserve">
+    <value>Acqua</value>
+  </data>
+  <data name="Throw_Portal" xml:space="preserve">
+    <value>Portale</value>
+  </data>
+  <data name="Throw_Hole" xml:space="preserve">
+    <value>Buco nero</value>
+  </data>
+  <data name="Throw_Lightning" xml:space="preserve">
+    <value>Fulmine</value>
+  </data>
+  <data name="Throw_Bubble" xml:space="preserve">
+    <value>Bolla di sapone</value>
   </data>
   <data name="Throw_Balloon" xml:space="preserve">
     <value>Palloncino</value>

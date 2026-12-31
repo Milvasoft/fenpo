@@ -3512,7 +3512,7 @@
     <value>Нужен подключённый телефон Android с разрешением на специальные возможности для Fenpo. На iPhone нажмите «Поделиться» в Safari и выберите Fenpo — страница откроется здесь.</value>
   </data>
   <data name="Thrown_Name" xml:space="preserve">
-    <value>Фото, брошенное с телефона: {0}</value>
+    <value>С телефона: {0}</value>
   </data>
   <data name="Thrown_More" xml:space="preserve">
     <value>+{0}</value>
@@ -3809,10 +3809,10 @@
     <value>Телефон, который вы носите с собой</value>
   </data>
   <data name="Settings_Throw.Text" xml:space="preserve">
-    <value>Появление брошенного фото</value>
+    <value>Появление файлов с телефона</value>
   </data>
   <data name="Settings_ThrowHint.Text" xml:space="preserve">
-    <value>Так фото, брошенное с телефона, прилетает на рабочий стол. Если анимация Windows выключена, оно сразу появляется на месте.</value>
+    <value>Так фото и файлы, отправленные с телефона, прилетают на рабочий стол. Если анимация Windows выключена, они сразу появляются на месте.</value>
   </data>
   <data name="Settings_ThrowChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Анимация броска</value>
@@ -3834,6 +3834,21 @@
   </data>
   <data name="Throw_Plane" xml:space="preserve">
     <value>Бумажный самолётик</value>
+  </data>
+  <data name="Throw_Water" xml:space="preserve">
+    <value>Вода</value>
+  </data>
+  <data name="Throw_Portal" xml:space="preserve">
+    <value>Портал</value>
+  </data>
+  <data name="Throw_Hole" xml:space="preserve">
+    <value>Чёрная дыра</value>
+  </data>
+  <data name="Throw_Lightning" xml:space="preserve">
+    <value>Молния</value>
+  </data>
+  <data name="Throw_Bubble" xml:space="preserve">
+    <value>Мыльный пузырь</value>
   </data>
   <data name="Throw_Balloon" xml:space="preserve">
     <value>Воздушный шар</value>

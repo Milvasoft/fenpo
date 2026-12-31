@@ -53,4 +53,12 @@ public static class MimeTypes
     /// <param name="path">File path or name.</param>
     /// <returns>The type, or <c>application/octet-stream</c>.</returns>
     public static string Of(string path) => _byExtension.GetValueOrDefault(Path.GetExtension(path), _bytes);
+
+    /// <summary>
+    /// Gets whether a received file is a document, picture, sound or video that may be opened with one click. A program
+    /// or a type Fenpo does not know is only shown in its folder.
+    /// </summary>
+    /// <param name="path">File path or name.</param>
+    /// <returns>True if it may be opened.</returns>
+    public static bool MayOpen(string path) => _byExtension.ContainsKey(Path.GetExtension(path));
 }

@@ -3512,7 +3512,7 @@ Der Bildschirm kann kurz schwarz werden. Den Treiber kannst du auf dieser Seite 
     <value>Dafür braucht es ein verbundenes Android-Handy, auf dem Fenpo die Bedienungshilfe nutzen darf. Tippe auf einem iPhone in Safari auf „Teilen“ und wähle Fenpo; die Seite öffnet sich hier.</value>
   </data>
   <data name="Thrown_Name" xml:space="preserve">
-    <value>Vom Handy geworfenes Foto: {0}</value>
+    <value>Vom Handy: {0}</value>
   </data>
   <data name="Thrown_More" xml:space="preserve">
     <value>+{0}</value>
@@ -3809,10 +3809,10 @@ Der Bildschirm kann kurz schwarz werden. Den Treiber kannst du auf dieser Seite 
     <value>Das Telefon, das du bei dir trägst</value>
   </data>
   <data name="Settings_Throw.Text" xml:space="preserve">
-    <value>Ankunft geworfener Fotos</value>
+    <value>Ankunft von Dateien vom Handy</value>
   </data>
   <data name="Settings_ThrowHint.Text" xml:space="preserve">
-    <value>So kommt ein vom Handy geworfenes Foto auf den Desktop. Sind die Windows-Animationen aus, erscheint es direkt an seinem Platz.</value>
+    <value>So kommen Fotos und Dateien, die du vom Handy sendest, auf den Desktop. Sind die Windows-Animationen aus, erscheinen sie direkt an ihrem Platz.</value>
   </data>
   <data name="Settings_ThrowChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Wurfanimation</value>
@@ -3834,6 +3834,21 @@ Der Bildschirm kann kurz schwarz werden. Den Treiber kannst du auf dieser Seite 
   </data>
   <data name="Throw_Plane" xml:space="preserve">
     <value>Papierflieger</value>
+  </data>
+  <data name="Throw_Water" xml:space="preserve">
+    <value>Wasser</value>
+  </data>
+  <data name="Throw_Portal" xml:space="preserve">
+    <value>Portal</value>
+  </data>
+  <data name="Throw_Hole" xml:space="preserve">
+    <value>Schwarzes Loch</value>
+  </data>
+  <data name="Throw_Lightning" xml:space="preserve">
+    <value>Blitz</value>
+  </data>
+  <data name="Throw_Bubble" xml:space="preserve">
+    <value>Seifenblase</value>
   </data>
   <data name="Throw_Balloon" xml:space="preserve">
     <value>Ballon</value>

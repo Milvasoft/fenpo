@@ -140,6 +140,9 @@ public sealed class FileTransfer
     /// <summary>Gets or sets a value indicating whether the phone's user threw the photos (CAPABILITY_THROW).</summary>
     internal bool Thrown { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether files that were sent and not thrown fly in all the same.</summary>
+    internal bool Flies { get; set; }
+
     /// <summary>Gets the cancellation source for the whole transfer.</summary>
     internal CancellationTokenSource Cancellation { get; } = new();
 

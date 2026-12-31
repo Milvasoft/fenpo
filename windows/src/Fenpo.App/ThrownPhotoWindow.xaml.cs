@@ -1,8 +1,10 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Fenpo.App.Controls;
+using Fenpo.App.Helpers;
 using Fenpo.App.Services;
 using Fenpo.Core.Motion;
+using Fenpo.Core.Transfers;
 using Fenpo.Protocol.V1;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
@@ -20,7 +22,7 @@ using WinRT.Interop;
 namespace Fenpo.App;
 
 /// <summary>
-/// A photo the user threw from the phone: it flies in over the desktop as a preview, becomes the photo once that is here,
+/// A photo the user threw from the phone, or a file sent from it: it flies in over the desktop as a preview, becomes the photo once that is here,
 /// and stays for a moment to be opened or dragged into another program. Never takes the focus.
 /// </summary>
 public sealed partial class ThrownPhotoWindow : Window
@@ -34,6 +36,13 @@ public sealed partial class ThrownPhotoWindow : Window
     private static readonly TimeSpan _sampleStays = TimeSpan.FromSeconds(2.5);
     private static readonly TimeSpan _leaves = TimeSpan.FromMilliseconds(260);
 
+    // As long as the scene's own shadow needs to go (Shade in ThrowScenes.hlsl).
+    private static readonly TimeSpan _takesOver = TimeSpan.FromMilliseconds(300);
+
+    // A photo does not wait longer for its scene; the user who only looks at it does.
+    private static readonly TimeSpan _sceneWait = TimeSpan.FromMilliseconds(700);
+    private static readonly TimeSpan _sampleWait = TimeSpan.FromSeconds(6);
+
     private readonly FileTransfer _transfer;
     private readonly PhotoThrow _thrown;
     private readonly ILogger _logger;
@@ -41,10 +50,16 @@ public sealed partial class ThrownPhotoWindow : Window
     private readonly Stopwatch _clock = new();
     private readonly List<ThrowSprite> _sprites = [];
     private readonly string _animation;
+    private readonly bool _sample;
     private ThrowShow? _show;
     private ThrowEffectsWindow? _effects;
+    private ThrowSceneWindow? _scene;
+    private ThrowMoment _moment;
     private RectInt32 _area;
     private int _pixels;
+    private byte[] _preview = [];
+    private bool _bare;
+    private Brush? _ground;
     private bool _landed;
     private bool _over;
     private bool _leaving;
@@ -61,6 +76,7 @@ public sealed partial class ThrownPhotoWindow : Window
     public ThrownPhotoWindow(FileTransfer transfer, PhotoThrow thrown, string animation, bool sample, LocalizationService localization, ILogger logger)
     {
         _animation = animation;
+        _sample = sample;
         _transfer = transfer;
         _thrown = thrown;
         _logger = logger;
@@ -87,13 +103,14 @@ public sealed partial class ThrownPhotoWindow : Window
         Closed += OnClosed;
     }
 
+    private int LongestPixels => (int)(_longSide * _pixels / _side);
+
     /// <summary>
     /// Shows the photo coming in.
     /// </summary>
     /// <returns>A task that completes when it flies.</returns>
     public async Task FlyAsync()
     {
-        await ShowPreviewAsync();
         var hwnd = WindowNative.GetWindowHandle(this);
 
         // On the screen the user looks at.
@@ -101,12 +118,25 @@ public sealed partial class ThrownPhotoWindow : Window
         _area = DisplayArea.GetFromPoint(new PointInt32(cursor.X, cursor.Y), DisplayAreaFallback.Primary).WorkArea;
         AppWindow.Move(new PointInt32(_area.X, _area.Y));
         _pixels = (int)(_side * NativeMethods.GetDpiForWindow(hwnd) / 96d);
+        await ShowPreviewAsync();
         var stage = new ThrowStage(_area.Width, _area.Height, _pixels);
         _show = ThrowAnimations.Create(_animation, new ThrowFlight(stage.Width, stage.Height, stage.Card, _thrown.X, _thrown.Angle, _thrown.Speed), stage);
-        MoveTo(Motion.IsOn ? TimeSpan.Zero : _show.Length);
 
         // Before the photo, so it lies under it.
-        if (Motion.IsOn && _animation != ThrowAnimations.Default)
+        if (Motion.IsOn && _show.Scene is { } scene)
+        {
+            await ShowSceneAsync(scene);
+        }
+
+        if (_leaving)
+        {
+            EndEffects();
+            return;
+        }
+
+        MoveTo(Motion.IsOn ? TimeSpan.Zero : _show.Length);
+
+        if (Motion.IsOn && _scene is null && _animation != ThrowAnimations.Default)
         {
             _effects = new ThrowEffectsWindow(_area);
         }
@@ -137,7 +167,14 @@ public sealed partial class ThrownPhotoWindow : Window
         if (time >= _show!.End)
         {
             CompositionTarget.Rendering -= OnRendering;
+            Card.Opacity = 1;
             EndEffects();
+        }
+        else if (_scene is not null)
+        {
+            // The card takes over from the photo in the scene, which lies at the same place by now.
+            Card.Opacity = Math.Clamp(1 - (_show.End - time) / _takesOver, 0, 1);
+            DrawScene(time);
         }
         else if (_effects is not null)
         {
@@ -151,6 +188,71 @@ public sealed partial class ThrownPhotoWindow : Window
     {
         _effects?.Close();
         _effects = null;
+        _scene?.Close();
+        _scene = null;
+    }
+
+    private async Task ShowSceneAsync(string scene)
+    {
+        var (area, photo, longest) = (_area, _preview, LongestPixels);
+        var ready = Task.Run(() => ThrowSceneWindow.PrepareAsync(scene, ThrownPhotos.SceneCache, area, photo, longest));
+
+        if (await Task.WhenAny(ready, Task.Delay(_sample ? _sampleWait : _sceneWait)) != ready)
+        {
+            _logger.LogInformation("The scene of a thrown photo was not ready in time");
+            _ = ready.ContinueWith(late => late.Result.Renderer.Dispose(), CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
+            return;
+        }
+
+        try
+        {
+            var (renderer, desktop, hasPhoto) = await ready;
+            _scene = new ThrowSceneWindow(renderer, _area);
+            var rest = _show!.At(_show.End);
+            _moment = new ThrowMoment
+            {
+                Size = new(_area.Width, _area.Height),
+                Entry = new((float)new ThrowFlight(_area.Width, _area.Height, _pixels, _thrown.X, _thrown.Angle, _thrown.Speed).At(TimeSpan.Zero).X, _area.Height),
+                Rest = new((float)rest.X, (float)rest.Y),
+                Length = (float)_show.Length.TotalSeconds,
+                End = (float)_show.End.TotalSeconds,
+                Unit = _pixels,
+                HasDesktop = desktop ? 1 : 0,
+                HasPicture = hasPhoto ? 1 : 0,
+                Bare = _bare ? 1 : 0,
+            };
+            DrawScene(TimeSpan.Zero);
+        }
+        catch (Exception exception)
+        {
+            // No graphics card, or one that cannot do it: the photo comes in without.
+            _logger.LogInformation("The scene of a thrown photo could not be drawn: {Reason}", exception.Message);
+            EndEffects();
+        }
+    }
+
+    private void DrawScene(TimeSpan time)
+    {
+        var pose = _show!.At(time);
+        var pixel = _pixels / _side / 2;
+        _moment.Time = (float)time.TotalSeconds;
+        _moment.Photo = new((float)pose.X, (float)pose.Y);
+        _moment.Half = new((float)(Card.Width * pixel * pose.ScaleX), (float)(Card.Height * pixel * pose.ScaleY));
+        _moment.Turn = (float)(pose.Turn * Math.PI / 180);
+        _moment.Opacity = (float)pose.Opacity;
+        _moment.Zoom = (float)pose.ScaleX;
+
+        try
+        {
+            _scene!.Draw(_moment);
+        }
+        catch (Exception exception)
+        {
+            // The graphics card was reset or taken away.
+            _logger.LogInformation("The scene of a thrown photo ended early: {Reason}", exception.Message);
+            Card.Opacity = pose.Opacity;
+            EndEffects();
+        }
     }
 
     private void MoveTo(TimeSpan time)
@@ -160,36 +262,71 @@ public sealed partial class ThrownPhotoWindow : Window
         Turn.Rotation = pose.Turn;
         Turn.ScaleX = pose.ScaleX;
         Turn.ScaleY = pose.ScaleY;
-        Card.Opacity = pose.Opacity;
+
+        // The scene draws the photo itself, so that it can bend it.
+        Card.Opacity = _scene is null ? pose.Opacity : 0;
     }
 
     private async Task ShowPreviewAsync()
     {
-        if (_thrown.PreviewJpeg.Length == 0)
-        {
-            return;
-        }
-
         try
         {
-            var picture = new BitmapImage();
-            using var stream = new MemoryStream(_thrown.PreviewJpeg.ToByteArray());
-            await picture.SetSourceAsync(stream.AsRandomAccessStream());
+            (_preview, var isPreview) = _thrown.PreviewJpeg.Length > 0 ? (_thrown.PreviewJpeg.ToByteArray(), true)
+                : _transfer.State == FileTransferState.Completed && _transfer.SavedPaths.Count > 0 ? await FilePictures.OfAsync(_transfer.SavedPaths[0], ThrownPhotos.IconFolder)
+                : (await FilePictures.OfTypeAsync(_transfer.Files[0].Name, ThrownPhotos.IconFolder), false);
 
-            if (picture.PixelWidth > 0 && picture.PixelHeight > 0)
+            if (_preview.Length == 0)
             {
-                var scale = _longSide / Math.Max(picture.PixelWidth, picture.PixelHeight);
-                Card.Width = Math.Max(90, picture.PixelWidth * scale);
-                Card.Height = Math.Max(90, picture.PixelHeight * scale);
+                return;
             }
 
+            // As large as it is shown: one that Windows shrinks while it flies has jagged edges.
+            var picture = new BitmapImage { DecodePixelType = DecodePixelType.Physical, DecodePixelWidth = LongestPixels };
+            using var stream = new MemoryStream(_preview);
+            await picture.SetSourceAsync(stream.AsRandomAccessStream());
+
+            FitCard(picture);
             Preview.Source = picture;
             Placeholder.Visibility = Visibility.Collapsed;
+
+            if (!isPreview)
+            {
+                // An icon has its own shape.
+                _bare = true;
+                _ground = Frame.Background;
+                Frame.Background = null;
+                Frame.CornerRadius = new CornerRadius(0);
+            }
         }
         catch (Exception exception)
         {
             _logger.LogInformation("The preview of a thrown photo could not be shown: {Reason}", exception.Message);
         }
+    }
+
+    private void FitCard(BitmapImage picture)
+    {
+        if (picture.PixelWidth > 0 && picture.PixelHeight > 0)
+        {
+            var scale = _longSide / Math.Max(picture.PixelWidth, picture.PixelHeight);
+            Card.Width = Math.Max(90, picture.PixelWidth * scale);
+            Card.Height = Math.Max(90, picture.PixelHeight * scale);
+        }
+    }
+
+    // What is in the file, in place of the preview or the icon.
+    private void ShowContent(BitmapImage picture)
+    {
+        if (_bare)
+        {
+            _bare = false;
+            FitCard(picture);
+            Preview.Visibility = Visibility.Collapsed;
+            Frame.Background = _ground;
+            Frame.CornerRadius = new CornerRadius(12);
+        }
+
+        Photo.Opacity = 1;
     }
 
     private void OnTransferChanged(object? sender, EventArgs e) => DispatcherQueue.TryEnqueue(Follow);
@@ -215,7 +352,7 @@ public sealed partial class ThrownPhotoWindow : Window
         }
     }
 
-    // In place of the preview, once it can be decoded; a video or a format Windows does not know keeps the preview.
+    // In place of the preview, once it can be decoded.
     private void ShowPhoto()
     {
         if (_transfer.SavedPaths.Count == 0)
@@ -224,9 +361,34 @@ public sealed partial class ThrownPhotoWindow : Window
         }
 
         var picture = new BitmapImage { DecodePixelType = DecodePixelType.Logical, DecodePixelWidth = (int)Card.Width };
-        picture.ImageOpened += (sender, e) => Photo.Opacity = 1;
+        picture.ImageOpened += (sender, e) => ShowContent(picture);
+        picture.ImageFailed += (sender, e) => _ = ShowFileAsync(_transfer.SavedPaths[0]);
         picture.UriSource = new Uri(_transfer.SavedPaths[0]);
         Photo.Source = picture;
+    }
+
+    // A video or a document: the preview Windows makes of it, if it makes one.
+    private async Task ShowFileAsync(string path)
+    {
+        try
+        {
+            var (bytes, isPreview) = await FilePictures.OfAsync(path, ThrownPhotos.IconFolder);
+
+            if (!isPreview || _leaving)
+            {
+                return;
+            }
+
+            var picture = new BitmapImage { DecodePixelType = DecodePixelType.Physical, DecodePixelWidth = LongestPixels };
+            using var stream = new MemoryStream(bytes);
+            await picture.SetSourceAsync(stream.AsRandomAccessStream());
+            Photo.Source = picture;
+            ShowContent(picture);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogInformation("Windows has no preview of a thrown file: {Reason}", exception.Message);
+        }
     }
 
     private void Rest()
@@ -306,7 +468,8 @@ public sealed partial class ThrownPhotoWindow : Window
         {
             try
             {
-                Process.Start(new ProcessStartInfo(_transfer.SavedPaths[0]) { UseShellExecute = true });
+                var path = _transfer.SavedPaths[0];
+                Process.Start(MimeTypes.MayOpen(path) ? new ProcessStartInfo(path) { UseShellExecute = true } : new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true });
                 Leave();
             }
             catch (System.ComponentModel.Win32Exception exception)

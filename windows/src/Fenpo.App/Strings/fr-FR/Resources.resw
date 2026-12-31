@@ -3512,7 +3512,7 @@ L’écran peut devenir noir un instant. Vous pouvez supprimer le pilote sur cet
     <value>Il faut un téléphone Android connecté avec l’autorisation d’accessibilité de Fenpo. Sur un iPhone, touchez Partager dans Safari et choisissez Fenpo ; la page s’ouvre ici.</value>
   </data>
   <data name="Thrown_Name" xml:space="preserve">
-    <value>Photo lancée depuis le téléphone : {0}</value>
+    <value>Depuis le téléphone : {0}</value>
   </data>
   <data name="Thrown_More" xml:space="preserve">
     <value>+{0}</value>
@@ -3809,10 +3809,10 @@ L’écran peut devenir noir un instant. Vous pouvez supprimer le pilote sur cet
     <value>Le téléphone que vous gardez sur vous</value>
   </data>
   <data name="Settings_Throw.Text" xml:space="preserve">
-    <value>Arrivée d’une photo lancée</value>
+    <value>Arrivée des fichiers du téléphone</value>
   </data>
   <data name="Settings_ThrowHint.Text" xml:space="preserve">
-    <value>Voici comment une photo lancée depuis le téléphone arrive sur le bureau. Si les animations de Windows sont désactivées, elle apparaît directement à sa place.</value>
+    <value>Voici comment les photos et les fichiers envoyés depuis le téléphone arrivent sur le bureau. Si les animations de Windows sont désactivées, ils apparaissent directement à leur place.</value>
   </data>
   <data name="Settings_ThrowChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Animation de lancement</value>
@@ -3834,6 +3834,21 @@ L’écran peut devenir noir un instant. Vous pouvez supprimer le pilote sur cet
   </data>
   <data name="Throw_Plane" xml:space="preserve">
     <value>Avion en papier</value>
+  </data>
+  <data name="Throw_Water" xml:space="preserve">
+    <value>Eau</value>
+  </data>
+  <data name="Throw_Portal" xml:space="preserve">
+    <value>Portail</value>
+  </data>
+  <data name="Throw_Hole" xml:space="preserve">
+    <value>Trou noir</value>
+  </data>
+  <data name="Throw_Lightning" xml:space="preserve">
+    <value>Éclair</value>
+  </data>
+  <data name="Throw_Bubble" xml:space="preserve">
+    <value>Bulle de savon</value>
   </data>
   <data name="Throw_Balloon" xml:space="preserve">
     <value>Ballon</value>

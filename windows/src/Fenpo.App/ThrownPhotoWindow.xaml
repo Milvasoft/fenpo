@@ -19,8 +19,8 @@
             <Grid.RenderTransform>
                 <CompositeTransform x:Name="Turn" />
             </Grid.RenderTransform>
-            <Border Background="White" BorderBrush="#26000000" BorderThickness="1" CornerRadius="12" Padding="5">
-                <Grid CornerRadius="8" Background="#1B1F3B">
+            <Border>
+                <Grid x:Name="Frame" CornerRadius="12" Background="#1B1F3B">
                     <FontIcon x:Name="Placeholder" Glyph="&#xE91B;" FontSize="40" Foreground="#99FFFFFF" />
                     <Image x:Name="Preview" Stretch="UniformToFill" />
                     <Image x:Name="Photo" Stretch="UniformToFill" Opacity="0">
