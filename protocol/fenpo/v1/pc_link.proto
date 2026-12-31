@@ -48,14 +48,25 @@ enum PeerEdge {
   PEER_EDGE_UNSPECIFIED = 0;
   PEER_EDGE_LEFT = 1;
   PEER_EDGE_RIGHT = 2;
+  PEER_EDGE_TOP = 3;                     // This and BOTTOM: only with CAPABILITY_INPUT_EDGES.
+  PEER_EDGE_BOTTOM = 4;
+}
+
+// A part of the receiver's side where something stands and the pointer may leave.
+message PeerExit {
+  PeerEdge edge = 1;
+  float from = 2;                        // 0..1 along the side, from the top or from the left.
+  float to = 3;
 }
 
 // The mouse and keyboard of the sender come over.
 message PeerInputStart {
   PeerEdge edge = 1;                     // The receiver's side the pointer comes in at. Missing: from a window that shows
                                          // the receiver's screen, so there is no edge to leave over.
-  float y = 2;                           // 0..1 from the top of the screen at that side.
+  float y = 2;                           // 0..1 from the top of the screen at that side; at TOP and BOTTOM from the left.
   bool more = 3;                         // Another PC stands past the receiver's far side: the pointer may leave there too.
+  repeated PeerExit exits = 4;           // With CAPABILITY_INPUT_EDGES, in place of `more`: every part it may leave at, the
+                                         // one it came in at among them. Elsewhere the sides are closed.
 }
 
 message PeerInputStop {
@@ -64,8 +75,8 @@ message PeerInputStop {
 // The answer to PeerInputStart, and when it ends.
 message PeerInputState {
   bool active = 1;
-  PeerEdge left_over = 2;                // With active false: the pointer went out at this side, at height y.
-  float y = 3;                           // 0..1 from the top.
+  PeerEdge left_over = 2;                // With active false: the pointer went out at this side, at y.
+  float y = 3;                           // Place on that side, as in PeerInputStart.
   string reason = 4;                     // Developer facing, when it could not start or was ended there.
 }
 
