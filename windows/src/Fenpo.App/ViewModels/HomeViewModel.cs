@@ -97,6 +97,9 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     /// <summary>Gets the paired phones and tablets.</summary>
     public DevicesViewModel Devices { get; }
 
+    /// <summary>Gets a value indicating whether calls can come to the PC in this package; the Store's cannot (DECISIONS #80).</summary>
+    public bool OffersCalls => CallSoundService.IsOffered;
+
     /// <summary>Gets the three newest notifications.</summary>
     public ObservableCollection<NotificationRowViewModel> RecentNotifications { get; } = [];
 

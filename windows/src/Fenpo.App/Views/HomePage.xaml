@@ -132,7 +132,7 @@
                             <FontIcon Glyph="&#xE774;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
                             <TextBlock x:Uid="News_Languages" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="10">
+                        <StackPanel Orientation="Horizontal" Spacing="10" Visibility="{x:Bind ViewModel.OffersCalls}">
                             <FontIcon Glyph="&#xE717;" FontSize="16" Foreground="{ThemeResource FenpoAccentBrush}" />
                             <TextBlock x:Uid="News_Calls" FontSize="13" Foreground="{ThemeResource FenpoTextBrush}" />
                         </StackPanel>

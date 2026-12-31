@@ -20,6 +20,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- Program.cs keeps a single instance before XAML starts. -->
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <!-- Set by tools/Build-Release.ps1: leaves out what waits for approval before it is published. -->
+    <DefineConstants Condition="'$(FenpoRelease)' == 'true'">$(DefineConstants);FENPO_RELEASE</DefineConstants>
     <!-- Fenpo is an MSIX package that declares its Windows App Runtime dependency, so it does not need the deployment
          manager's start-up check. That check runs before Main and crashed (REGDB_E_CLASSNOTREG) when Fenpo.exe was
          started directly, without package identity, so Program could not hand over to the package (31 October). -->

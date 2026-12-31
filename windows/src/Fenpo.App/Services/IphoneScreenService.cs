@@ -25,6 +25,13 @@ public sealed class IphoneScreenService(ISettingsStore settings, ILogger<IphoneS
     /// </summary>
     public event EventHandler? Changed;
 
+    /// <summary>Gets a value indicating whether the page offers it. Published builds do not until it is approved (DECISIONS #84).</summary>
+#if FENPO_RELEASE
+    public static bool IsOffered => false;
+#else
+    public static bool IsOffered => true;
+#endif
+
     /// <summary>Gets the page the user gets the program from.</summary>
     public static Uri Page { get; } = new("https://github.com/leapbtw/uxplay-windows/releases/latest");
 
