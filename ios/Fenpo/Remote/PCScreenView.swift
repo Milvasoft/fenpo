@@ -9,6 +9,7 @@ import SwiftUI
 struct PCScreenView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @AppStorage("pcScreenPushesPointer", store: UserDefaults(suiteName: FenpoIdentifiers.appGroup)) private var pushesPointer = false
     @State private var showsKeys = false
     @State private var showsHint = true
     @State private var showsBar = true
@@ -39,9 +40,12 @@ struct PCScreenView: View {
                 layer: model.pcScreen?.layer,
                 pictureSize: state.pictureSize,
                 fills: state.isExtra,
+                pushesPointer: pushesPointer,
                 onPoint: { model.pcInput?.point(x: Float($0.x), y: Float($0.y)) },
                 onClick: { click(.left, at: $0) },
                 onRightClick: { click(.right, at: $0) },
+                onPress: { click(.left, at: $0, kind: .press) },
+                onRelease: { model.pcInput?.send(.click(.left, .release)) },
                 onScroll: { place, dx, dy in
                     model.pcInput?.point(x: Float(place.x), y: Float(place.y))
                     model.pcInput?.scroll(dx: Float(-dx / Self.pointsPerNotch), dy: Float(-dy / Self.pointsPerNotch))
@@ -74,7 +78,7 @@ struct PCScreenView: View {
                 }
                 Spacer(minLength: 0)
                 if isShowing, showsHint, !showsKeys {
-                    Text("pcScreen.gestures")
+                    Text(pushesPointer ? "pcScreen.gestures.pointer" : "pcScreen.gestures")
                         .font(.footnote)
                         .foregroundStyle(.textPrimary)
                         .multilineTextAlignment(.center)
@@ -85,8 +89,7 @@ struct PCScreenView: View {
                         .transition(.opacity)
                 }
                 if showsKeys {
-                    PCKeyRow()
-                    PCTypingField(isTyping: $isTyping)
+                    PCKeyboard(isTyping: $isTyping)
                         .onAppear {
                             isTyping = true
                         }
@@ -103,7 +106,10 @@ struct PCScreenView: View {
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .defersSystemGestures(on: .bottom)
-        .task(id: isShowing) {
+        .onChange(of: pushesPointer) {
+            showsHint = true
+        }
+        .task(id: [isShowing, pushesPointer]) {
             guard isShowing else {
                 return
             }
@@ -153,6 +159,10 @@ struct PCScreenView: View {
             GlassCircleButton(systemImage: verticalSizeClass == .compact ? "rectangle.portrait" : "rectangle", label: verticalSizeClass == .compact ? "pcScreen.upright" : "pcScreen.sideways") {
                 ScreenOrientation.turn(toLandscape: verticalSizeClass != .compact)
             }
+            GlassCircleButton(systemImage: pushesPointer ? "hand.tap" : "cursorarrow", label: pushesPointer ? "pcScreen.touch" : "pcScreen.pointer") {
+                pushesPointer.toggle()
+            }
+            .disabled(!isShowing)
             GlassCircleButton(systemImage: showsKeys ? "keyboard.chevron.compact.down" : "keyboard", label: "pcScreen.keyboard") {
                 showsKeys.toggle()
             }
@@ -216,9 +226,9 @@ struct PCScreenView: View {
         monitor.name.isEmpty ? String(localized: "pcScreen.monitor.number \(Int(monitor.id))") : "\(monitor.id) · \(monitor.name)"
     }
 
-    private func click(_ button: Fenpo_V1_PcButton, at place: CGPoint) {
+    private func click(_ button: Fenpo_V1_PcButton, at place: CGPoint, kind: Fenpo_V1_PcClickKind = .click) {
         model.pcInput?.point(x: Float(place.x), y: Float(place.y))
-        model.pcInput?.send(.click(button))
+        model.pcInput?.send(.click(button, kind))
     }
 }
 

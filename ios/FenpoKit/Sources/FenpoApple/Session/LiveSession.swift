@@ -511,7 +511,7 @@ public final class FenpoServices {
         } else {
             reconnectNow()
         }
-        central.tryAgainIfStopped()
+        central.checkNow()
         camera.appBecameActive()
         capture.appBecameActive()
         phoneMic.appBecameActive()
@@ -654,7 +654,7 @@ public final class FenpoServices {
             pairing.resumeChannelIfNeeded()
             publishStatus()
         }
-        central.tryAgainIfStopped()
+        central.checkNow()
         wifi.tryAgain()
         reconnectNow()
         let limit = ContinuousClock.now + .seconds(8)
@@ -880,6 +880,8 @@ public final class FenpoServices {
         pcLoad.connected()
         switch channel {
         case .wifi:
+            // The PC is there. If its Fenpo restarted, the Bluetooth channel may only look open.
+            central.checkAnswers()
             photoBackup.connected()
             transfers.connected()
             pcScreen.connected()

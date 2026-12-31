@@ -53,9 +53,7 @@ struct TouchpadView: View {
             }
             .frame(height: 56)
 
-            PCKeyRow()
-
-            PCTypingField(isTyping: $isTyping)
+            PCKeyboard(isTyping: $isTyping)
             if isTyping {
                 Text("touchpad.dictation")
                     .font(.footnote)

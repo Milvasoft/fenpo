@@ -153,6 +153,8 @@ public final class BLECentral: NSObject {
     /// Refused accesses since the channel last worked.
     private var refusals = 0
     private var messageHealth = SealedMessageHealth()
+    private var silence = ChannelSilence()
+    private var checking: Task<Void, Never>?
     private var sequencer = EnvelopeSequencer()
     private var reassembler = BLEReassembler()
     private var outbox: [[UInt8]] = []
@@ -167,6 +169,8 @@ public final class BLECentral: NSObject {
     private static let rediscoveryDelays: [Duration] = [.seconds(2), .seconds(4), .seconds(8), .seconds(15), .seconds(30)]
     /// A link that is up for this long without the Fenpo channel gets its service discovered again.
     private static let notReadyLimit: TimeInterval = 10
+    /// How long the PC may take for a Pong.
+    private static let answerLimit: Duration = .seconds(5)
 
     private let log = FenpoLog("BLE")
 
@@ -228,10 +232,45 @@ public final class BLECentral: NSObject {
 
     /// Tries once more after the pairing was found lost: the user may have repaired it. If not, the
     /// first refusal stops it again.
-    public func tryAgainIfStopped() {
+    private func tryAgainIfStopped() {
         if isStopped {
             log.info("Trying the lost Bluetooth pairing again")
             connectTarget()
+        }
+    }
+
+    /// Fenpo came to the front, or the user wants the connection now: whatever does not work is tried again.
+    public func checkNow() {
+        tryAgainIfStopped()
+        if state == .idle, targetIdentifier != nil {
+            connectTarget()
+        }
+        checkAnswers()
+    }
+
+    /// Asks the PC for a sign of life on an open channel and opens it again when none comes. The PC's
+    /// Fenpo may have restarted without this iPhone noticing.
+    public func checkAnswers() {
+        guard state == .ready, session != nil, checking == nil else {
+            return
+        }
+        checking = Task { [weak self] in
+            guard let self else {
+                return
+            }
+            do {
+                var ping = Fenpo_V1_Ping()
+                ping.nonce = .random(in: 1...UInt64.max)
+                let body = Fenpo_V1_Envelope.OneOf_Body.ping(ping)
+                _ = try await withTimeout(Self.answerLimit) {
+                    try await self.request(body)
+                }
+            } catch is TimeoutError {
+                self.reopen(reason: "no answer to a Ping")
+            } catch {
+                // The link ended meanwhile and comes back by itself.
+            }
+            self.checking = nil
         }
     }
 
@@ -393,7 +432,20 @@ public final class BLECentral: NSObject {
         }
     }
 
+    /// Closes a channel that only looks open and opens it anew, with a new subscription.
+    private func reopen(reason: String) {
+        guard state == .ready, let peripheral, targetIdentifier != nil else {
+            return
+        }
+        log.info("Opening the Fenpo channel again: \(reason)")
+        resetLink()
+        state = .connecting
+        // `didDisconnectPeripheral` connects again, also when iOS itself keeps the link to the PC.
+        manager.cancelPeripheralConnection(peripheral)
+    }
+
     private func resetLink() {
+        silence.closed()
         rx = nil
         tx = nil
         outbox.removeAll()
@@ -463,6 +515,7 @@ public final class BLECentral: NSObject {
                     return
                 }
                 session = negotiated
+                silence.answered()
                 log.info("BLE Hello from \(LogRedactor.mark(negotiated.peerName))")
                 onHello?()
             } catch {
@@ -571,6 +624,9 @@ public final class BLECentral: NSObject {
                 }
                 if state == .ready, tx?.isNotifying == true {
                     checkMessageHealth()
+                    if problem == nil, silence.shouldReopen(at: .now) {
+                        reopen(reason: "no answer to the Hello")
+                    }
                     connectedSince = nil
                     continue
                 }
@@ -624,6 +680,7 @@ public final class BLECentral: NSObject {
             problem = nil
         }
         state = .ready
+        silence.opened(at: .now)
         sendHello()
     }
 

@@ -88,6 +88,7 @@ Her testte üç şeyi not edin: Mac'teki çıktı, iPhone'daki kayıt (Geliştir
 | T8 | Mac'te aracı Ctrl-C ile kapatın, 2 dakika sonra yeniden çalıştırın. Fenpo'yu açmayın | 1–2 dakika içinde Mac'te kendiliğinden `Phone subscribed` ve `← Hello` |
 | T9 | iPhone'u yeniden başlatın, kilidi bir kez açın, Fenpo'yu açmayın. `ping` | `← Pong`; kayıtta `reason: Bluetooth restoration` |
 | T10 | iPhone kilitliyken Mac'te `ping-every 60`, 30 dakika bekleyin, `stop` | Kaç Ping'e Pong geldiğini sayın (Mac çıktısında `← Pong` satırları) |
+| T10b | Fenpo telefonda açık ve Bluetooth ile bağlıyken PC'deki Fenpo'yu kapatıp yeniden açın; telefonda Fenpo'yu öne getirin, 20 saniye bekleyin, sonra telefonu kilitleyin | PC'de telefon bağlı kalır. PC kaydında yeniden `Fenpo BLE channel opened by`, telefon kaydında gerekirse `Opening the Fenpo channel again` yazar. Denenmedi |
 
 ### S6: arka planda pano
 
@@ -351,7 +352,7 @@ Hepsi açık: bu satırların hiçbiri henüz cihazda denenmedi. Kod Mac'te derl
 | G55 | Ses çalarken telefonu kilitleyip 10 dakika bekleyin; kilit ekranından ve Denetim Merkezi’nden durdurun | Kilitliyken çalmayı sürdürür, kilit ekranında “PC’nin sesi” ve PC’nin adı yazar; durdurunca PC kendi hoparlörüne döner |
 | G56 | Ses çalarken telefonu arayın; bir de kulaklığı çıkarın, bir de Bluetooth kulaklık bağlayın; bir de PC’den telefonu çaldırın | Aramada ve kulaklık çıkınca durur, kendiliğinden başlamaz; yeni kulaklığa geçer; çalma sesi bitince müzik sürer |
 | G57 | Ses çalarken PC’nin Wi‑Fi’ını kapatıp açın; PC’de hiçbir şey çalmazken sesi açıp 5 dakika bekleyin, sonra bir şey çalın; bir de 10 dakikadan uzun bekleyin | Bağlantı kopunca durur ve kendiliğinden başlamaz; sessizken 10 dakika açık kalır, PC’de ses çalınca hemen duyulur; daha uzun sessizlikte kapanır |
-| G58 | PC’de Fenpo › Kontrol › “Telefondan ekranıma bakılabilsin” kapalıyken, sonra açıkken PC sekmesine bakın; açıkken **PC’nin ekranı**’na dokunun | Kapalıyken satır yoktur. Açıkken satır birkaç saniyede gelir; dokununca ekran 2–3 saniyede açılır, PC’de birinin baktığı yazar |
+| G58 | PC’de Fenpo › Kontrol › “Telefondan kontrol” kapalıyken, sonra açıkken PC sekmesine bakın; açıkken **PC’nin ekranı**’na dokunun | Kapalıyken satır yoktur. Açıkken satır birkaç saniyede gelir; dokununca ekran 2–3 saniyede açılır, PC’de birinin baktığı yazar |
 | G59 | PC’nin ekranı açıkken: dokunun, iki kez dokunun, basılı tutun, iki parmakla kaydırın, iki parmakla büyütün, büyükken tek parmakla kaydırın | Sırayla tıklar, çift tıklar, sağ tıklar, parmağın altındaki pencereyi kaydırır, büyütür, büyük resmi gezdirir. Kaydırma ile büyütme birbirine karışmaz; tıklama parmağın altına gelir (köşelerde de) |
 | G60 | iPhone’u yan çevirin; bir de yön kilidi açıkken çevirme düğmesine basın; ekranı kapatın | Resim yan durumu doldurur, büyütme kaybolmaz. Kilit açıkken düğme çevirir. Kapatınca Fenpo dik durur, başka ekran yana dönmez |
 | G61 | Klavye düğmesine basıp Türkçe harflerle yazın, Esc ve okları deneyin | Yazı PC’ye gider, resim klavyenin üstünde kalan yere sığar |
@@ -512,3 +513,6 @@ Burada derleme numarası commit sayısıdır (`git rev-list --count HEAD`). İki
 | U3 | Soru bilgisayarda dururken telefonda ekranı kapatın | Bilgisayardaki soru kaybolur | |
 | U4 | Eski bir Fenpo for Windows ile (1.0.14 ve öncesi, ekran izni kapalı) dokunun | Bilgisayarda Fenpo'yu güncellemenizi ya da izni açmanızı söyler | |
 | U5 | Yalnızca Bluetooth ile bağlıyken PC sekmesine bakın | Satır durur, altında Wi-Fi gerektiği yazar | |
+| U6 | PC'nin ekranını açın, bilgisayarda video oynatın, pencere sürükleyin; aynısını Tailscale üzerinden ve zayıf Wi-Fi'da yapın | Görüntü akıcıdır, takılınca geriden gelmez, bozuk kare kalmaz; PC kaydında "go as datagrams" yazar | |
+| U7 | PC'nin ekranında bir pencereyi ve bir metin seçimini basılı tutup sürükleyin; üstteki imleç düğmesini açın, imleci oynatın, dokunun, iki parmakla dokunun, sürükleyin; görüntüyü büyütüp imleci kenara götürün | Dokunuş dokunulan yere, imleç düğmesi açıkken imlecin olduğu yere tıklar; büyütülmüş görüntü imleci izler; parmak kalkınca düğme basılı kalmaz. Denenmedi |
+| U8 | Klavyede Ctrl'ye dokunup "c" yazın; Shift ve sağ ok; Kısayollar'ın her satırı; F5; Türkçe harfler | Ctrl, Alt ve Shift bir tuş boyunca basılı kalır, sonra söner; kısayollar Windows'taki işini yapar; "c" alanda kalmaz. Denenmedi |

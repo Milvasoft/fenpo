@@ -2,11 +2,24 @@ import FenpoCore
 import FenpoProtocol
 import SwiftUI
 
+/// The keys an iPhone's keyboard lacks and the field that types on the PC. Ctrl, Alt and Shift count
+/// for both.
+struct PCKeyboard: View {
+    @State private var held = HeldKeys()
+    let isTyping: FocusState<Bool>.Binding
+
+    var body: some View {
+        PCKeyRow(held: $held)
+        PCTypingField(held: $held, isTyping: isTyping)
+    }
+}
+
 /// The field whose text is typed on the PC, letter by letter.
-struct PCTypingField: View {
+private struct PCTypingField: View {
     @Environment(AppModel.self) private var model
     @State private var typed = ""
     @State private var isResetting = false
+    @Binding var held: HeldKeys
     let isTyping: FocusState<Bool>.Binding
 
     /// The field keeps this many characters; older ones are already on the PC.
@@ -27,7 +40,7 @@ struct PCTypingField: View {
                 typedChanged(from: old, to: new)
             }
             .onSubmit {
-                model.pcInput?.send(.key(.enter))
+                model.pcInput?.send(held.release(with: .key(.enter)))
                 reset()
                 isTyping.wrappedValue = true
             }
@@ -46,7 +59,17 @@ struct PCTypingField: View {
             return
         }
         for input in TypedTextDiff.inputs(from: old, to: new) {
-            model.pcInput?.send(input)
+            guard case .text(let text) = input.action else {
+                model.pcInput?.send(held.release(with: input))
+                continue
+            }
+            let (typing, isKey) = held.type(text)
+            model.pcInput?.send(typing)
+            if isKey {
+                // Not text on the PC, so it is none here.
+                isResetting = true
+                typed = String(new.dropLast(text.count))
+            }
         }
     }
 
@@ -60,12 +83,26 @@ struct PCTypingField: View {
 }
 
 /// The keys an iPhone's keyboard does not have.
-struct PCKeyRow: View {
+private struct PCKeyRow: View {
     @Environment(AppModel.self) private var model
+    @Binding var held: HeldKeys
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
+                KeyButton(label: "key.ctrl", isOn: held.ctrl) { held.ctrl.toggle() }
+                KeyButton(label: "key.alt", isOn: held.alt) { held.alt.toggle() }
+                KeyButton(label: "key.shift", isOn: held.shift) { held.shift.toggle() }
+                Menu {
+                    ForEach(PcShortcut.allCases, id: \.self) { shortcut in
+                        Button(title(of: shortcut)) {
+                            held = HeldKeys()
+                            model.pcInput?.send(shortcut.input)
+                        }
+                    }
+                } label: {
+                    KeyFace(label: "key.shortcuts")
+                }
                 KeyButton(label: "key.esc") { send(.escape) }
                 KeyButton(label: "key.tab") { send(.tab) }
                 KeyButton(systemImage: "arrow.left", label: "key.left") { send(.left) }
@@ -75,13 +112,44 @@ struct PCKeyRow: View {
                 KeyButton(systemImage: "delete.left", label: "key.backspace") { send(.backspace) }
                 KeyButton(label: "key.enter") { send(.enter) }
                 KeyButton(label: "key.windows") { send(.windows) }
+                KeyButton(label: "key.delete") { send(.delete) }
+                KeyButton(label: "key.home") { send(.home) }
+                KeyButton(label: "key.end") { send(.end) }
+                KeyButton(label: "key.pageUp") { send(.pageUp) }
+                KeyButton(label: "key.pageDown") { send(.pageDown) }
+                Menu {
+                    ForEach(1..<13) { number in
+                        Button {
+                            model.pcInput?.send(held.release(with: .function(number)))
+                        } label: {
+                            Text(verbatim: "F\(number)")
+                        }
+                    }
+                } label: {
+                    KeyFace(label: "key.functions")
+                }
             }
             .padding(.horizontal, 2)
         }
     }
 
     private func send(_ key: Fenpo_V1_PcKeyCode) {
-        model.pcInput?.send(.key(key))
+        model.pcInput?.send(held.release(with: .key(key)))
+    }
+
+    private func title(of shortcut: PcShortcut) -> LocalizedStringKey {
+        switch shortcut {
+        case .copy: "shortcut.copy"
+        case .paste: "shortcut.paste"
+        case .cut: "shortcut.cut"
+        case .undo: "shortcut.undo"
+        case .selectAll: "shortcut.selectAll"
+        case .switchWindow: "shortcut.switchWindow"
+        case .closeWindow: "shortcut.closeWindow"
+        case .desktop: "shortcut.desktop"
+        case .taskManager: "shortcut.taskManager"
+        case .middleClick: "shortcut.middleClick"
+        }
     }
 }
 
@@ -89,30 +157,46 @@ struct PCKeyRow: View {
 private struct KeyButton: View {
     var systemImage: String?
     let label: LocalizedStringKey
+    /// Stays down until the next key; `nil` for a key that is only tapped.
+    var isOn: Bool?
     let action: () -> Void
 
-    init(systemImage: String? = nil, label: LocalizedStringKey, action: @escaping () -> Void) {
+    init(systemImage: String? = nil, label: LocalizedStringKey, isOn: Bool? = nil, action: @escaping () -> Void) {
         self.systemImage = systemImage
         self.label = label
+        self.isOn = isOn
         self.action = action
     }
 
     var body: some View {
         Button(action: action) {
-            Group {
-                if let systemImage {
-                    Image(systemName: systemImage)
-                        .accessibilityLabel(Text(label))
-                } else {
-                    Text(label)
-                }
-            }
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(.textPrimary)
-            .padding(.horizontal, 14)
-            .frame(minWidth: 48, minHeight: 40)
-            .fenpoCard(cornerRadius: 14)
+            KeyFace(systemImage: systemImage, label: label, isOn: isOn == true)
         }
         .buttonStyle(.fenpoPress)
+        .accessibilityAddTraits(isOn == true ? .isSelected : [])
+    }
+}
+
+/// How a small key looks.
+private struct KeyFace: View {
+    var systemImage: String?
+    let label: LocalizedStringKey
+    var isOn = false
+
+    var body: some View {
+        Group {
+            if let systemImage {
+                Image(systemName: systemImage)
+                    .accessibilityLabel(Text(label))
+            } else {
+                Text(label)
+            }
+        }
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(isOn ? Color.onAccent : Color.textPrimary)
+        .padding(.horizontal, 14)
+        .frame(minWidth: 48, minHeight: 40)
+        .background(isOn ? Color.bloom : Color.clear, in: .rect(cornerRadius: 14, style: .continuous))
+        .fenpoCard(cornerRadius: 14)
     }
 }

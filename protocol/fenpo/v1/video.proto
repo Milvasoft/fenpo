@@ -59,6 +59,54 @@ message MediaStreamOpen {
   AudioCodec audio = 4;
   uint32 audio_sample_rate = 5;
   uint32 audio_channels = 6;
+  MediaDatagrams datagrams = 7;          // Only with STREAM_KIND_PC_SCREEN: where the pictures may go as datagrams.
+}
+
+// Pictures of the PC's screen over UDP (protocol/README.md, "Pictures as datagrams"). Whoever opens the media connection
+// offers it there; a PC that does not know it sends everything on the connection, as before.
+message MediaDatagrams {
+  uint32 port = 1;                       // UDP port the opener listens on, at the address the connection comes from.
+  bytes key = 2;                         // 32 random bytes, new for every connection.
+}
+
+// What a datagram holds once it is opened.
+message MediaDatagram {
+  oneof body {
+    DatagramProbe probe = 1;             // PC
+    DatagramPiece piece = 2;             // PC
+    DatagramReport report = 3;           // Phone, or the PC that watches
+  }
+}
+
+// Asks for a report: whether datagrams arrive at all, and whether the last picture did.
+message DatagramProbe {
+  uint32 sent_ms = 1;                    // The PC's clock, from any start.
+  uint32 picture = 2;                    // Number of the last picture sent as pieces, 0 for none.
+}
+
+message DatagramPiece {
+  uint32 picture = 1;                    // From 1, one more for each picture.
+  uint32 index = 2;                      // From 0.
+  uint32 count = 3;                      // Pieces of this picture, at most 4096.
+  uint64 pts_us = 4;                     // As in StreamPacket.
+  bool key_frame = 5;
+  uint32 config_length = 6;              // With key_frame: so many bytes at the start of the picture are its codec_config.
+  uint32 sent_ms = 7;
+  bytes data = 8;                        // At most 1100 bytes.
+}
+
+message DatagramReport {
+  uint32 sent_ms = 1;                    // From the newest datagram that came.
+  uint32 arrived_ms = 2;                 // When it came, on the reporter's clock, from any start.
+  uint64 highest = 3;                    // Highest datagram number that came.
+  uint64 received = 4;                   // How many came.
+  repeated DatagramMissing missing = 5;  // Send these again.
+  bool key_frame_wanted = 6;             // Too much is missing: go on with a key frame.
+}
+
+message DatagramMissing {
+  uint32 picture = 1;
+  repeated uint32 index = 2;             // Empty for the whole picture.
 }
 
 enum StreamTrack {
