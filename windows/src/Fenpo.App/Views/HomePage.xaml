@@ -42,8 +42,9 @@
                 <StackPanel Grid.Column="1">
                     <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" TextTrimming="CharacterEllipsis" />
                     <TextBlock Text="{x:Bind Message}" FontSize="13" Foreground="{ThemeResource FenpoTextSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                    <TextBlock Text="{x:Bind Phone}" Style="{StaticResource FenpoCaptionTextStyle}" Visibility="{x:Bind HasPhone}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
-                <TextBlock Grid.Column="2" Text="{x:Bind Time}" Style="{StaticResource FenpoCaptionTextStyle}" MaxWidth="180" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="2" Text="{x:Bind Time}" Style="{StaticResource FenpoCaptionTextStyle}" />
             </Grid>
         </DataTemplate>
     </Page.Resources>

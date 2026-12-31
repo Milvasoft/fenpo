@@ -60,9 +60,9 @@ public sealed partial class PhoneCardViewModel : ObservableObject
     {
         var name = PhoneStatusText.Name(status, _localization);
         Name = _devices.HasMany ? _devices.Summary : name;
-        State = _devices.HasMany ? name : PhoneStatusText.State(status, _localization, _connection.IsOff);
-        IsConnected = status.State == PhoneConnectionState.Connected;
-        Battery = IsConnected && status.BatteryPercent is not null ? PhoneStatusText.Battery(status, _localization) : string.Empty;
+        State = _devices is { HasMany: true, AnyConnected: true } ? _devices.ConnectedNames : PhoneStatusText.State(status, _localization, _connection.IsOff);
+        IsConnected = _devices.HasMany ? _devices.AnyConnected : status.State == PhoneConnectionState.Connected;
+        Battery = !_devices.HasMany && IsConnected && status.BatteryPercent is not null ? PhoneStatusText.Battery(status, _localization) : string.Empty;
         Spoken = string.Join(", ", new[] { Name, State, Battery }.Where(part => part.Length > 0));
     }
 }

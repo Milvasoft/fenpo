@@ -92,6 +92,14 @@ public sealed partial class DevicesViewModel : ObservableObject
     [ObservableProperty]
     public partial bool AnyConnected { get; set; }
 
+    /// <summary>Gets or sets the id of the one whose details the pages show.</summary>
+    [ObservableProperty]
+    public partial string? ShownId { get; set; }
+
+    /// <summary>Gets or sets the names of the connected ones.</summary>
+    [ObservableProperty]
+    public partial string ConnectedNames { get; set; } = string.Empty;
+
     /// <summary>Gets or sets how many of them are connected, in words.</summary>
     [ObservableProperty]
     public partial string Summary { get; set; } = string.Empty;
@@ -135,6 +143,8 @@ public sealed partial class DevicesViewModel : ObservableObject
         HasAny = Items.Count > 0;
         HasMany = Items.Count > 1;
         AnyConnected = connected > 0;
+        ConnectedNames = string.Join(", ", Items.Where(d => d.IsConnected).Select(d => d.Name));
+        ShownId = Items.FirstOrDefault(d => d.IsShown)?.Id;
         Summary = _localization.Format("Devices_Summary", connected, Items.Count);
     }
 
