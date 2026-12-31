@@ -1,6 +1,6 @@
 # Fenpo Privacy Policy / Gizlilik Politikası
 
-Last updated / Son güncelleme: 30 December 2026
+Last updated / Son güncelleme: 31 December 2026
 
 Published at / Yayınlandığı yer: <https://fenpo.milvasoft.com/privacy>. This file is its source; the two are
 updated together. / Bu dosya o sayfanın kaynağıdır; ikisi birlikte güncellenir.
@@ -53,6 +53,8 @@ the clipboard history you see in Fenpo. The PC whose screen is seen says so all 
 
 If you share with a QR code, the files you pick are open to everyone on your PC's network who knows the code, until you close the
 window (30 minutes at most). The other device has no Fenpo, so these files travel the network unencrypted: share on a network you trust.
+If you make your PC visible to LocalSend, devices on your network see your PC's name and can ask to send files; no
+file comes in until you accept.
 
 If something goes wrong, you can create a problem report on your phone. Fenpo shows it to you first and it goes only where you share
 it; it holds no messages, names, keys or addresses.
@@ -66,9 +68,12 @@ and, on Android, notification access and an
 accessibility service. Each one is used only for the feature you turn on, and only to exchange data with your paired
 PC. You can turn any of them off in your phone's or PC's settings.
 
-**Accessibility service (Android):** used only while you share your phone's screen with your PC, to carry out on the
-phone the taps, swipes and typing you make on the PC. It does not read screen content for any other purpose and
-sends nothing anywhere else.
+**Accessibility service (Android):** works only in cases you start yourself: while you share your phone's screen with
+your PC and while you move the PC's mouse over to the phone, it carries out on the phone the taps, swipes and typing
+you make on the PC; for that it finds the field you are typing into. If you also turn on “Continue on the PC” in
+Fenpo's settings (off at first), it reads the address and title of the page in your browser when you look for it on
+the PC; private windows are never told and the address is not stored. It does not read screen content for any other
+purpose and sends nothing anywhere but your own PC.
 
 ### Internet use
 
@@ -138,6 +143,8 @@ hiçbiri saklanmaz. Ekranına bakılan bilgisayarda bu hep yazar.
 
 QR kodla paylaşırsan seçtiğin dosyalar, bilgisayarının ağındaki kodu bilen herkese açılır ve pencereyi kapatana kadar açık
 kalır (en çok 30 dakika). Karşıdaki cihazda Fenpo olmadığı için bu dosyalar ağda şifrelenmeden gider; güvendiğin bir ağda paylaş.
+Bilgisayarını LocalSend'e görünür yaparsan ağındaki cihazlar bilgisayarının adını görür ve dosya göndermek
+isteyebilir; sen kabul etmeden hiçbir dosya gelmez.
 
 Bir şey ters giderse telefonunda sorun raporu oluşturabilirsin. Fenpo raporu önce sana gösterir, rapor yalnızca senin paylaştığın
 yere gider; içinde mesaj, isim, anahtar ya da adres yoktur.
@@ -150,9 +157,12 @@ Fenpo Bluetooth, yerel ağ, bildirimler, kamera, mikrofon, fotoğraflar ve ekran
 biri yalnızca açtığın özellik için ve yalnızca eşleştirdiğin bilgisayarla veri alışverişi için kullanılır. Hepsini
 telefonunun ya da bilgisayarının ayarlarından kapatabilirsin.
 
-**Erişilebilirlik hizmeti (Android):** yalnızca telefonunun ekranını bilgisayarınla paylaşırken, bilgisayarda yaptığın
-dokunma, kaydırma ve yazmaları telefonda uygulamak için kullanılır. Ekran içeriğini başka hiçbir amaçla okumaz ve hiçbir
-yere göndermez.
+**Erişilebilirlik hizmeti (Android):** yalnızca senin başlattığın durumlarda çalışır: telefonunun ekranını
+bilgisayarınla paylaşırken ve bilgisayarın faresini telefona geçirdiğinde, bilgisayarda yaptığın dokunma, kaydırma ve
+yazmaları telefonda uygular; bunun için ekranda yazdığın alanı bulur. Fenpo'nun ayarlarında “PC’de sürdür”ü de açarsan
+(başta kapalıdır), bilgisayarda ona baktığında tarayıcındaki sayfanın adresini ve başlığını okur; gizli pencereler hiç
+bildirilmez, adres saklanmaz. Ekran içeriğini başka hiçbir amaçla okumaz ve kendi bilgisayarından başka hiçbir yere
+bir şey göndermez.
 
 ### İnternet kullanımı
 
