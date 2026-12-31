@@ -308,15 +308,33 @@ public class HostServer(
         hello: Hello,
     ): Unit =
         coroutineScope {
-            val mine = policy.hello()
             val session = GuestSession(guest, hello, data)
-            session.send(Envelope.Body.Hello(mine))
-            if (HelloNegotiation.negotiate(mine, hello) == null) {
-                policy.log("No common protocol version with ${guest.name}")
-                return@coroutineScope
-            }
+            // Known before anything is read or said: what changes from here on reaches this session too.
             // The guest opens another one when it lost this one, maybe before this side noticed.
             sessions.put(guest.certificateSha256, session)?.end()
+            try {
+                if (policy.guest(guest.certificateSha256) == null) {
+                    session.send(notPaired())
+                    return@coroutineScope
+                }
+                val mine = policy.hello()
+                session.send(Envelope.Body.Hello(mine))
+                if (HelloNegotiation.negotiate(mine, hello) == null) {
+                    policy.log("No common protocol version with ${guest.name}")
+                    return@coroutineScope
+                }
+                attend(session, data)
+            } finally {
+                sessions.remove(guest.certificateSha256, session)
+                session.incoming.close()
+            }
+        }
+
+    private suspend fun attend(
+        session: GuestSession,
+        data: DataConnection,
+    ): Unit =
+        coroutineScope {
             val serving =
                 launch {
                     try {
@@ -324,7 +342,7 @@ public class HostServer(
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        policy.log("Serving ${guest.name} failed: ${e.stackTraceToString()}")
+                        policy.log("Serving ${session.guest.name} failed: ${e.stackTraceToString()}")
                         // The guest connects anew; the read below would not see that nobody serves it.
                         session.end()
                     }
@@ -332,7 +350,6 @@ public class HostServer(
             try {
                 read(session, data)
             } finally {
-                sessions.remove(guest.certificateSha256, session)
                 session.incoming.close()
                 serving.cancel()
                 coroutineContext.cancelChildren()
