@@ -83,6 +83,14 @@ public interface IBleCounters
 public sealed record PcIdentity(string DeviceId, string DeviceName, string AppVersion, string OsVersion, string Model)
 {
     /// <summary>
+    /// The PC's full name, written the way Bluetooth shows it. Android up to Fenpo 1.0.5 finds the PC only when upper
+    /// and lower case agree too, and Windows uses its short name, in capitals, for Bluetooth.
+    /// </summary>
+    /// <param name="fullName">Full name (DNS host name).</param>
+    /// <param name="shortName">Short name (NetBIOS), cut after 15 characters.</param>
+    public static string NameLikeBluetooth(string fullName, string shortName) => string.Equals(fullName, shortName, StringComparison.OrdinalIgnoreCase) ? shortName : fullName;
+
+    /// <summary>
     /// Gets or sets a value indicating whether the user lets the phone see this PC's screen; only then the PC offers it.
     /// </summary>
     public bool ScreenAllowed { get; set; }
