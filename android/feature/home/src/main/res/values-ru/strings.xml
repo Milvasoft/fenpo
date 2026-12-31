@@ -161,4 +161,6 @@
     <string name="pc_mic_raw_summary">Для музыки: без подавления эха и шума</string>
     <string name="pc_second_screen">Второй экран</string>
     <string name="pc_second_screen_summary">Ещё один экран для вашего ПК</string>
+    <string name="pair_unfinished">Bluetooth ещё не подключён. Завершите сопряжение, чтобы оставаться на связи и без Wi‑Fi.</string>
+    <string name="pair_finish">Завершить сопряжение</string>
 </resources>

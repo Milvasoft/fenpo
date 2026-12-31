@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,9 +24,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,9 +36,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -90,9 +97,19 @@ fun PairingStepsRoute(
             ) { sender -> companionDialog.launch(IntentSenderRequest.Builder(sender).build()) }
         }
     }
+    var leaving by remember { mutableStateOf(false) }
+    BackHandler(enabled = state.running) { leaving = true }
+    // The step may end while the question is open; then there is nothing to lose.
+    if (leaving && state.running) {
+        LeavePairingDialog(
+            wifiDone = state.wifi == StepStatus.DONE,
+            onStay = { leaving = false },
+            onLeave = onBack,
+        )
+    }
     PairingStepsScreen(
         state = state,
-        onBack = onBack,
+        onBack = { if (state.running) leaving = true else onBack() },
         actions =
             PairingStepsActions(
                 rescan = onRescan,
@@ -112,6 +129,7 @@ fun PairingStepsRoute(
                 },
                 openPermissions = onOpenPermissions,
                 done = onDone,
+                cancel = onBack,
             ),
         modifier = modifier,
     )
@@ -128,6 +146,7 @@ class PairingStepsActions(
     val openAppSettings: () -> Unit = {},
     val openPermissions: () -> Unit = {},
     val done: () -> Unit = {},
+    val cancel: () -> Unit = {},
 )
 
 /**
@@ -143,7 +162,19 @@ fun PairingStepsScreen(
     actions: PairingStepsActions = PairingStepsActions(),
 ) {
     Column(modifier = modifier.fillMaxSize()) {
-        FenpoSubTopBar(title = stringResource(R.string.steps_title), onBack = onBack)
+        FenpoSubTopBar(
+            title =
+                stringResource(
+                    if (state.permissions ==
+                        StepStatus.DONE
+                    ) {
+                        R.string.steps_title_done
+                    } else {
+                        R.string.steps_title
+                    },
+                ),
+            onBack = onBack,
+        )
         Column(
             modifier =
                 Modifier
@@ -158,8 +189,8 @@ fun PairingStepsScreen(
                 state.problem != null -> ProblemPanel(state.problem, state.pcName, actions, onBack)
                 state.linkError != null -> LinkErrorPanel(state.linkError, actions)
                 state.alreadyConnected -> AlreadyConnectedPanel(state.pcName, actions)
-                state.paired -> PairedPanel(state.wifiOnly, actions)
-                else -> WaitingPanel(state, actions, onBack)
+                state.paired -> PairedPanel(state, actions)
+                else -> WaitingPanel(state, actions)
             }
         }
     }
@@ -186,6 +217,8 @@ private fun ColumnScope.Steps(state: PairingStepsState) {
         icon = FenpoIcons.Pc,
         title = stringResource(R.string.step_device),
         status = state.device,
+        activeText = stringResource(R.string.step_looking, state.pcName),
+        busy = state.device == StepStatus.ACTIVE,
         failedText = stringResource((state.linkError ?: LinkError.NOT_ASSOCIATED).title()),
     )
     Step(
@@ -209,13 +242,18 @@ private fun ColumnScope.Steps(state: PairingStepsState) {
 private fun ColumnScope.WaitingPanel(
     state: PairingStepsState,
     actions: PairingStepsActions,
-    onCancel: () -> Unit,
 ) {
     val seconds = state.secondsToAnswer
+    val bar = Modifier.fillMaxWidth().padding(bottom = 4.dp)
+    if (LocalInspectionMode.current) {
+        LinearProgressIndicator(progress = { STILL }, modifier = bar)
+    } else {
+        LinearProgressIndicator(modifier = bar)
+    }
     when {
         state.wifi != StepStatus.DONE && seconds == null -> {
             PanelText(stringResource(R.string.wait_looking))
-            SecondaryButton(R.string.pairing_cancel, onCancel)
+            SecondaryButton(R.string.pairing_cancel, actions.cancel)
         }
 
         state.wifi != StepStatus.DONE -> {
@@ -230,16 +268,18 @@ private fun ColumnScope.WaitingPanel(
                     stringResource(R.string.wait_answer_over)
                 },
             )
-            SecondaryButton(R.string.pairing_cancel, onCancel)
+            SecondaryButton(R.string.pairing_cancel, actions.cancel)
         }
 
         state.bluetooth == StepStatus.ACTIVE -> {
             PanelText(stringResource(R.string.wait_bond))
+            PanelText(stringResource(R.string.wait_minute))
             SecondaryButton(R.string.pairing_skip, actions.skipBluetooth)
         }
 
         else -> {
             PanelText(stringResource(R.string.wait_choose, state.pcName))
+            PanelText(stringResource(R.string.wait_minute))
             SecondaryButton(R.string.pairing_skip, actions.skipBluetooth)
         }
     }
@@ -306,16 +346,39 @@ private fun ColumnScope.AlreadyConnectedPanel(
 
 @Composable
 private fun ColumnScope.PairedPanel(
-    wifiOnly: WifiOnly?,
+    state: PairingStepsState,
     actions: PairingStepsActions,
 ) {
-    when (wifiOnly) {
+    when (state.wifiOnly) {
         WifiOnly.NEARBY_DEVICES_OFF -> PanelText(stringResource(R.string.paired_nearby_off))
         WifiOnly.SKIPPED -> PanelText(stringResource(R.string.paired_skipped))
         null -> Unit
     }
-    PrimaryButton(R.string.pairing_open_permissions, actions.openPermissions)
-    SecondaryButton(R.string.pairing_later, actions.done)
+    if (state.permissions == StepStatus.DONE) {
+        PrimaryButton(R.string.pairing_done, actions.done)
+    } else {
+        PrimaryButton(R.string.pairing_open_permissions, actions.openPermissions)
+        SecondaryButton(R.string.pairing_later, actions.done)
+    }
+}
+
+/** Where an endless indicator stands in a picture; one that turns never lets a test settle. */
+private const val STILL = 0.4f
+
+/** Asked before a running step is cut short. */
+@Composable
+internal fun LeavePairingDialog(
+    wifiDone: Boolean,
+    onStay: () -> Unit,
+    onLeave: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onStay,
+        title = { Text(stringResource(R.string.leave_title)) },
+        text = { Text(stringResource(if (wifiDone) R.string.leave_text_linked else R.string.leave_text)) },
+        confirmButton = { TextButton(onClick = onStay) { Text(stringResource(R.string.leave_stay)) } },
+        dismissButton = { TextButton(onClick = onLeave) { Text(stringResource(R.string.leave_go)) } },
+    )
 }
 
 @Composable
@@ -329,7 +392,7 @@ private fun PanelText(text: String) {
 }
 
 @Composable
-private fun PrimaryButton(
+internal fun PrimaryButton(
     @StringRes label: Int,
     onClick: () -> Unit,
 ) {
@@ -397,10 +460,11 @@ private fun Step(
         }
         if (busy) {
             val size = Modifier.size(20.dp)
-            if (timeLeft == null) {
+            val shown = timeLeft ?: STILL.takeIf { LocalInspectionMode.current }
+            if (shown == null) {
                 CircularProgressIndicator(modifier = size, strokeWidth = 2.dp)
             } else {
-                CircularProgressIndicator(progress = { timeLeft }, modifier = size, strokeWidth = 2.dp)
+                CircularProgressIndicator(progress = { shown }, modifier = size, strokeWidth = 2.dp)
             }
         }
     }

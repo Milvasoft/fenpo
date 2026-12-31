@@ -1,5 +1,8 @@
 package com.fenpo.android.feature.pairing
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fenpo.android.core.data.permissions.AppPermission
 import com.fenpo.android.core.testing.captureScreenVariants
@@ -33,24 +36,50 @@ class PairingScreenshotTest {
 
     /** The state drawn in the design. */
     @Test
-    fun pairingSteps() = captureScreenVariants("pairing_steps") { PairingStepsScreen(state = steps, onBack = {}) }
+    fun pairingSteps() = captureScreenVariants("pairing_steps") { StillSteps(state = steps, onBack = {}) }
 
     @Test
     fun pairingStepsPaired() =
         captureScreenVariants("pairing_steps_paired") {
-            PairingStepsScreen(state = steps.copy(device = StepStatus.DONE).bluetoothDone(), onBack = {})
+            StillSteps(state = steps.copy(device = StepStatus.DONE).bluetoothDone(), onBack = {})
+        }
+
+    /** Every permission was given before. */
+    @Test
+    fun pairingStepsAllDone() =
+        captureScreenVariants("pairing_steps_all_done") {
+            StillSteps(
+                state = steps.copy(device = StepStatus.DONE).bluetoothDone().withPermissions(allGiven = true),
+                onBack = {},
+            )
+        }
+
+    @Test
+    fun leavePairing() =
+        captureScreenVariants("pairing_leave") {
+            LeavePairingDialog(wifiDone = true, onStay = {}, onLeave = {})
+        }
+
+    @Test
+    fun permissionsAllGiven() =
+        captureScreenVariants("permissions_all_given") {
+            PermissionsScreen(
+                items = AppPermission.shown.map { PermissionItem(it, granted = true) },
+                onBack = {},
+                onFix = {},
+            )
         }
 
     @Test
     fun pairingStepsPairedWifiOnly() =
         captureScreenVariants("pairing_steps_wifi_only") {
-            PairingStepsScreen(state = steps.withoutBluetooth(WifiOnly.NEARBY_DEVICES_OFF), onBack = {})
+            StillSteps(state = steps.withoutBluetooth(WifiOnly.NEARBY_DEVICES_OFF), onBack = {})
         }
 
     @Test
     fun pairingStepsWaitingForAnswer() =
         captureScreenVariants("pairing_steps_waiting") {
-            PairingStepsScreen(
+            StillSteps(
                 state = PairingStepsState(pcName = "BUGRA-PC", secondsToAnswer = 47),
                 onBack = {},
             )
@@ -59,7 +88,7 @@ class PairingScreenshotTest {
     @Test
     fun pairingStepsFailed() =
         captureScreenVariants("pairing_steps_failed") {
-            PairingStepsScreen(
+            StillSteps(
                 state = PairingStepsState(pcName = "BUGRA-PC").failed(PairingProblem.UNREACHABLE),
                 onBack = {},
             )
@@ -68,7 +97,7 @@ class PairingScreenshotTest {
     @Test
     fun pairingStepsOtherKey() =
         captureScreenVariants("pairing_steps_other_key") {
-            PairingStepsScreen(
+            StillSteps(
                 state = PairingStepsState(pcName = "BUGRA-PC").failed(PairingProblem.OTHER_KEY),
                 onBack = {},
             )
@@ -77,13 +106,13 @@ class PairingScreenshotTest {
     @Test
     fun pairingStepsAlreadyConnected() =
         captureScreenVariants("pairing_steps_connected") {
-            PairingStepsScreen(state = PairingStepsState(pcName = "BUGRA-PC").connectedAlready(), onBack = {})
+            StillSteps(state = PairingStepsState(pcName = "BUGRA-PC").connectedAlready(), onBack = {})
         }
 
     @Test
     fun pairingStepsBluetoothFailed() =
         captureScreenVariants("pairing_steps_bluetooth_failed") {
-            PairingStepsScreen(
+            StillSteps(
                 state =
                     steps.copy(
                         device = StepStatus.DONE,
@@ -130,4 +159,14 @@ class PairingScreenshotTest {
                 onFix = {},
             )
         }
+
+    @Composable
+    private fun StillSteps(
+        state: PairingStepsState,
+        onBack: () -> Unit,
+    ) {
+        CompositionLocalProvider(
+            LocalInspectionMode provides true,
+        ) { PairingStepsScreen(state = state, onBack = onBack) }
+    }
 }

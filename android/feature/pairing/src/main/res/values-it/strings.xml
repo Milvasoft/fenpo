@@ -38,6 +38,7 @@
     <string name="pairing_fix_timeout">La richiesta sul computer potrebbe essere ancora aperta. Scansiona di nuovo il codice.</string>
     <string name="pairing_fix_unexpected">Scansiona di nuovo il codice. Se ricapita, aggiorna entrambe le app.</string>
     <string name="steps_title">Quasi fatto</string>
+    <string name="steps_title_done">Tutto pronto</string>
     <string name="step_wifi">Connessione Wi‑Fi</string>
     <string name="step_wifi_done">Canale cifrato con %1$s pronto</string>
     <string name="step_device">Riconosci questo computer</string>
@@ -111,4 +112,10 @@
     <string name="scanner_no_code_title">Dov’è il codice</string>
     <string name="scanner_no_code_body">Apri Fenpo su Windows. Se non c’è un telefono abbinato, il codice è nella prima schermata. Altrimenti vai in Impostazioni › Aggiungi un telefono. Se Fenpo non è ancora sul computer, prima installalo.</string>
     <string name="scanner_no_code_ok">OK</string>
+    <string name="wait_minute">Può richiedere fino a un minuto. Resta su questa schermata finché non è finito.</string>
+    <string name="leave_title">L’abbinamento è in corso</string>
+    <string name="leave_text">Se esci ora, l’abbinamento si interrompe.</string>
+    <string name="leave_text_linked">Il Wi‑Fi è connesso. Se esci ora, mancherà il Bluetooth; puoi completarlo dalla schermata iniziale.</string>
+    <string name="leave_stay">Resta</string>
+    <string name="leave_go">Esci</string>
 </resources>

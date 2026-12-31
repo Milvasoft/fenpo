@@ -64,6 +64,7 @@ internal fun PcCard(
     onWake: () -> Unit = {},
     pcs: List<PcChoice> = emptyList(),
     onUsePc: (PcChoice) -> Unit = {},
+    onFinishPairing: () -> Unit = {},
 ) {
     val glow = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
     FenpoCard(modifier = modifier.fillMaxWidth()) {
@@ -118,6 +119,7 @@ internal fun PcCard(
                 }
             }
             if (pc.problem != null) Problem(pc.problem, pc.name, onPair, onOpenPermissions)
+            if (pc.pairingUnfinished && pc.connected && pc.problem == null) Unfinished(onFinishPairing)
             if (!pc.connected && pc.problem !in NEEDS_PAIRING) Away(pc, onConnect, onWake)
         }
     }
@@ -238,6 +240,15 @@ private fun Away(
             FilledTonalButton(onClick = onConnect) { Text(stringResource(R.string.away_connect)) }
             if (pc.canWake) OutlinedButton(onClick = onWake) { Text(stringResource(R.string.away_wake)) }
         }
+    }
+}
+
+/** Pairing was left after its Wi‑Fi step; Bluetooth can be added at any time. */
+@Composable
+private fun Unfinished(onFinish: () -> Unit) {
+    Column(modifier = Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(text = stringResource(R.string.pair_unfinished), style = MaterialTheme.typography.bodyMedium)
+        FilledTonalButton(onClick = onFinish) { Text(stringResource(R.string.pair_finish)) }
     }
 }
 

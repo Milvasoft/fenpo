@@ -105,6 +105,7 @@ class HomeViewModel
                                 versionGap =
                                     connection.remote?.takeIf { connection.connected }?.versionGap()
                                         ?: VersionGap.NONE,
+                                pairingUnfinished = it.bleAddress.isEmpty(),
                                 canWake = it.wakeAddresses.isNotEmpty() && localNetwork.available,
                             )
                         },

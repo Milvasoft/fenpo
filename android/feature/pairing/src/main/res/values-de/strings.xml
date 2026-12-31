@@ -38,6 +38,7 @@
     <string name="pairing_fix_timeout">Die Frage am Computer ist vielleicht noch offen. Scanne den Code erneut.</string>
     <string name="pairing_fix_unexpected">Scanne den Code erneut. Passiert es wieder, aktualisiere beide Apps.</string>
     <string name="steps_title">Fast fertig</string>
+    <string name="steps_title_done">Alles bereit</string>
     <string name="step_wifi">Wi‑Fi-Verbindung</string>
     <string name="step_wifi_done">Verschlüsselter Kanal zu %1$s ist bereit</string>
     <string name="step_device">Diesen Computer erkennen</string>
@@ -109,4 +110,10 @@
     <string name="scanner_no_code_title">Wo der Code ist</string>
     <string name="scanner_no_code_body">Öffne Fenpo unter Windows. Ist kein Handy gekoppelt, steht der Code auf dem ersten Bildschirm. Sonst geh zu Einstellungen › Handy hinzufügen. Ist Fenpo noch nicht auf dem Computer, installiere es dort zuerst.</string>
     <string name="scanner_no_code_ok">OK</string>
+    <string name="wait_minute">Das kann bis zu einer Minute dauern. Bleib auf diesem Bildschirm, bis es fertig ist.</string>
+    <string name="leave_title">Die Kopplung läuft noch</string>
+    <string name="leave_text">Wenn du jetzt gehst, bricht die Kopplung ab.</string>
+    <string name="leave_text_linked">WLAN ist verbunden. Wenn du jetzt gehst, fehlt Bluetooth; du kannst es auf dem Startbildschirm nachholen.</string>
+    <string name="leave_stay">Bleiben</string>
+    <string name="leave_go">Verlassen</string>
 </resources>

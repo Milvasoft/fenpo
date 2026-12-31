@@ -80,6 +80,7 @@ fun PcRoute(
     onOpenPermissions: () -> Unit = {},
     onOpenCommands: () -> Unit = {},
     onOpenNotes: () -> Unit = {},
+    onFinishPairing: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
     pcViewModel: PcViewModel = hiltViewModel(),
 ) {
@@ -145,6 +146,7 @@ fun PcRoute(
         onOpenCommands = onOpenCommands,
         onOpenNotes = onOpenNotes,
         onDisconnect = viewModel::disconnect,
+        onFinishPairing = onFinishPairing,
         modifier = modifier,
     )
 }
@@ -184,6 +186,7 @@ fun PcScreen(
     onOpenCommands: () -> Unit = {},
     onOpenNotes: () -> Unit = {},
     onDisconnect: () -> Unit = {},
+    onFinishPairing: () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         FenpoRootTopBar(title = stringResource(R.string.pc_title))
@@ -200,6 +203,7 @@ fun PcScreen(
                             onWake = onWake,
                             pcs = pcs,
                             onUsePc = onUsePc,
+                            onFinishPairing = onFinishPairing,
                         )
                     } else {
                         NotPairedCard(onPair = onPair)

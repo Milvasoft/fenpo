@@ -158,4 +158,6 @@
     <string name="pc_mic_raw_summary">Pour la musique : sans suppression d’écho ni de bruit</string>
     <string name="pc_second_screen">Deuxième écran</string>
     <string name="pc_second_screen_summary">Donnez un écran de plus à votre PC</string>
+    <string name="pair_unfinished">Le Bluetooth n’est pas encore connecté. Terminez l’association pour rester connecté même sans Wi‑Fi.</string>
+    <string name="pair_finish">Terminer l’association</string>
 </resources>

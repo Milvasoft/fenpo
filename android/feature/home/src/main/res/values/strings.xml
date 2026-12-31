@@ -164,4 +164,6 @@
     <string name="pc_mic_raw_summary">For music: without echo and noise suppression</string>
     <string name="pc_second_screen">Second screen</string>
     <string name="pc_second_screen_summary">Give your PC one more screen</string>
+    <string name="pair_unfinished">Bluetooth is not connected yet. Finish pairing to stay connected without Wi‑Fi too.</string>
+    <string name="pair_finish">Finish pairing</string>
 </resources>

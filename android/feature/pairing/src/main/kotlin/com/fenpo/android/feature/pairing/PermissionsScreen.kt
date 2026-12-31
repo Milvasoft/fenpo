@@ -87,6 +87,7 @@ fun PermissionsRoute(
             viewModel.skipMissing()
             onBack()
         },
+        onDone = onBack,
         autoStartBrand = AutoStart.brand,
         onOpenAutoStart = { AutoStart.open(context) },
         onFix = { permission ->
@@ -120,6 +121,7 @@ fun PermissionsRoute(
  * that fixes a missing one next to it.
  *
  * @param onSkip Leaves with some still missing.
+ * @param onDone Leaves with nothing missing.
  * @param autoStartBrand The manufacturer whose own auto-start switch Fenpo needs too, or `null`. No
  *   app can read that switch, so its row has no state and does not count.
  */
@@ -130,91 +132,93 @@ fun PermissionsScreen(
     onFix: (AppPermission) -> Unit,
     modifier: Modifier = Modifier,
     onSkip: () -> Unit = {},
+    onDone: () -> Unit = {},
     autoStartBrand: String? = null,
     onOpenAutoStart: () -> Unit = {},
 ) {
     val granted = items.count { it.granted && !it.stopped }
     val missing = items.size - granted
-    Column(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-    ) {
+    Column(modifier = modifier.fillMaxSize()) {
         FenpoSubTopBar(title = stringResource(R.string.permissions_title), onBack = onBack)
-        Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 6.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    text = stringResource(R.string.permissions_ready, granted, items.size),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 6.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = stringResource(R.string.permissions_ready, granted, items.size),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text =
+                            if (missing == 0) {
+                                stringResource(R.string.permissions_all_granted)
+                            } else {
+                                pluralStringResource(R.plurals.permissions_missing, missing, missing)
+                            },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                val ready by animateFloatAsState(
+                    targetValue = if (items.isEmpty()) 0f else granted / items.size.toFloat(),
+                    animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+                    label = "ready",
                 )
-                Text(
-                    text =
-                        if (missing == 0) {
-                            stringResource(R.string.permissions_all_granted)
-                        } else {
-                            pluralStringResource(R.plurals.permissions_missing, missing, missing)
+                LinearProgressIndicator(
+                    progress = { ready },
+                    modifier = Modifier.fillMaxWidth(),
+                    drawStopIndicator = {},
+                )
+            }
+            FenpoCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                items.forEachIndexed { index, item ->
+                    if (index > 0) RowDivider()
+                    val text = item.permission.text()
+                    FenpoListRow(
+                        title = stringResource(text.title),
+                        supporting =
+                            stringResource(
+                                if (item.stopped) R.string.permission_notification_access_stopped else text.summary,
+                            ),
+                        leading = { IconTile(text.icon) },
+                        trailing = {
+                            if (item.granted && !item.stopped) {
+                                Granted()
+                            } else {
+                                val action = if (item.stopped) R.string.permission_restart else text.action
+                                FixButton(action) { onFix(item.permission) }
+                            }
                         },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                    )
+                }
+                if (autoStartBrand != null) {
+                    RowDivider()
+                    FenpoListRow(
+                        title = stringResource(R.string.permission_auto_start),
+                        supporting = stringResource(R.string.permission_auto_start_summary, autoStartBrand),
+                        leading = { IconTile(FenpoIcons.Play) },
+                        trailing = { FixButton(R.string.permission_open, onOpenAutoStart) },
+                    )
+                }
             }
-            val ready by animateFloatAsState(
-                targetValue = if (items.isEmpty()) 0f else granted / items.size.toFloat(),
-                animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
-                label = "ready",
-            )
-            LinearProgressIndicator(
-                progress = { ready },
-                modifier = Modifier.fillMaxWidth(),
-                drawStopIndicator = {},
-            )
-        }
-        FenpoCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            items.forEachIndexed { index, item ->
-                if (index > 0) RowDivider()
-                val text = item.permission.text()
-                FenpoListRow(
-                    title = stringResource(text.title),
-                    supporting =
-                        stringResource(
-                            if (item.stopped) R.string.permission_notification_access_stopped else text.summary,
-                        ),
-                    leading = { IconTile(text.icon) },
-                    trailing = {
-                        if (item.granted && !item.stopped) {
-                            Granted()
-                        } else {
-                            val action = if (item.stopped) R.string.permission_restart else text.action
-                            FixButton(action) { onFix(item.permission) }
-                        }
-                    },
-                )
-            }
-            if (autoStartBrand != null) {
-                RowDivider()
-                FenpoListRow(
-                    title = stringResource(R.string.permission_auto_start),
-                    supporting = stringResource(R.string.permission_auto_start_summary, autoStartBrand),
-                    leading = { IconTile(FenpoIcons.Play) },
-                    trailing = { FixButton(R.string.permission_open, onOpenAutoStart) },
+            if (items.any { it.permission == AppPermission.NOTIFICATION_ACCESS && !it.granted }) {
+                NoteBox(
+                    text = stringResource(R.string.permissions_restricted_hint),
+                    icon = FenpoIcons.Info,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
                 )
             }
         }
-        if (items.any { it.permission == AppPermission.NOTIFICATION_ACCESS && !it.granted }) {
-            NoteBox(
-                text = stringResource(R.string.permissions_restricted_hint),
-                icon = FenpoIcons.Info,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
-            )
-        }
-        if (missing > 0) {
-            TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                Text(stringResource(R.string.pairing_skip))
+        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+            if (missing == 0) {
+                PrimaryButton(R.string.pairing_done, onDone)
+            } else {
+                TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.pairing_skip))
+                }
             }
         }
     }

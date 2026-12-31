@@ -54,6 +54,27 @@ class PairingStepsTest {
     }
 
     @Test
+    fun onlyARunningStepIsWorthAQuestion() {
+        val linking = looking.wifiDone("BUGRA-PC", bluetoothAllowed = true)
+
+        assertTrue(looking.running)
+        assertTrue(linking.running)
+        assertFalse(looking.failed(PairingProblem.UNREACHABLE).running)
+        assertFalse(linking.copy(linkError = LinkError.NOT_ASSOCIATED).running)
+        assertFalse(linking.bluetoothDone().running)
+        assertFalse(looking.connectedAlready().running)
+    }
+
+    @Test
+    fun permissionsGivenBeforeLeaveNothingToDo() {
+        val done = looking.wifiDone("BUGRA-PC", bluetoothAllowed = true).bluetoothDone()
+
+        assertEquals(StepStatus.DONE, done.withPermissions(allGiven = true).permissions)
+        assertEquals(StepStatus.ACTIVE, done.withPermissions(allGiven = false).permissions)
+        assertEquals(StepStatus.QUEUED, looking.withPermissions(allGiven = true).permissions, "Not before pairing")
+    }
+
+    @Test
     fun aNewAttemptForgetsTheOldOne() {
         val again = looking.failed(PairingProblem.UNREACHABLE).looking()
         assertEquals(looking, again)

@@ -461,6 +461,8 @@ Kod, birim testleri ve ekran görüntüleri var; hiçbiri cihazda denenmedi. Win
 | C113 | Tablette (yatay, dikey ve iki uygulama yan yana) bütün sekmeler; Ayarlar'da bir satırdan ötekine geçin, geri basın, sekme değiştirin; aynısını yan çevrilmiş telefonda yapın | Sekmeler solda, hiçbir şey kesilmez ve üst üste binmez; açık satır işaretli kalır, geri basınca yalnız sağdaki sayfa kapanır | |
 | C114 | PC’nin ekranında bir pencereyi ve bir metin seçimini basılı tutup sürükle; üstteki imleç düğmesini aç, imleci oynat, dokun, iki parmakla dokun, sürükle; görüntüyü büyütüp imleci kenara götür | Dokunuş dokunulan yere, imleç düğmesi açıkken imlecin olduğu yere tıklar; büyütülmüş görüntü imleci izler; parmak kalkınca düğme basılı kalmaz | |
 | C115 | Klavyede Ctrl’ye dokunup “c” yaz; Shift ve sağ ok; Kısayollar’ın her satırı; F5; Türkçe harfler | Ctrl, Alt ve Shift bir tuş boyunca basılı kalır, sonra söner; kısayollar Windows’taki işini yapar; “c” alanda kalmaz | |
+| C116 | PC’yi QR koduyla eşle, her adımda bekle; hepsi bitince ekrana bak | Süren adımda dönen gösterge, altta ilerleme çubuğu ve ne kadar süreceği yazar; bitince başlık “Eşleme tamam”, altta **Bitir** | |
+| C117 | Wi-Fi bağlandıktan sonra, Bluetooth adımı sürerken geri bas ve **Çık**’a dokun; ana ekrandan **Eşlemeyi tamamla** | Çıkmadan önce sorar; dönünce kod yeniden okutulmaz, Bluetooth adımından sürer | |
 
 ### Sonuçlar (16 Ekim, Galaxy S10+ SM-G975F, Android 12 / API 31, One UI; PC'de S4 PeripheralSpike, MediaTek adaptör)
 

@@ -155,4 +155,6 @@
     <string name="pc_mic_raw_summary">Für Musik: ohne Echo- und Rauschunterdrückung</string>
     <string name="pc_second_screen">Zweiter Bildschirm</string>
     <string name="pc_second_screen_summary">Gib deinem PC einen Bildschirm mehr</string>
+    <string name="pair_unfinished">Bluetooth ist noch nicht verbunden. Schließe die Kopplung ab, um auch ohne WLAN verbunden zu bleiben.</string>
+    <string name="pair_finish">Kopplung abschließen</string>
 </resources>

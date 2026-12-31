@@ -44,6 +44,7 @@
     <string name="pairing_fix_unexpected">Scan the code again. If it happens again, update both apps.</string>
 
     <string name="steps_title">Almost done</string>
+    <string name="steps_title_done">All set</string>
     <string name="step_wifi">Wi‑Fi connection</string>
     <string name="step_wifi_done">Encrypted channel to %1$s is ready</string>
     <string name="step_device">Recognize this computer</string>
@@ -120,4 +121,10 @@
     <string name="scanner_no_code_title">Where the code is</string>
     <string name="scanner_no_code_body">Open Fenpo on Windows. If no phone is paired, the code is on the first screen. Otherwise go to Settings › Add a phone. If Fenpo is not on the computer yet, install it there first.</string>
     <string name="scanner_no_code_ok">OK</string>
+    <string name="wait_minute">This can take up to a minute. Stay on this screen until it is done.</string>
+    <string name="leave_title">Pairing is still going on</string>
+    <string name="leave_text">If you leave now, pairing stops here.</string>
+    <string name="leave_text_linked">Wi‑Fi is connected. If you leave now, Bluetooth is missing; you can finish it from the home screen.</string>
+    <string name="leave_stay">Stay</string>
+    <string name="leave_go">Leave</string>
 </resources>
