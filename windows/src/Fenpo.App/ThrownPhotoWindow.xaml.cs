@@ -56,6 +56,7 @@ public sealed partial class ThrownPhotoWindow : Window
     private ThrowMoment _moment;
     private RectInt32 _area;
     private int _pixels;
+    private byte[] _preview = [];
     private bool _landed;
     private bool _over;
     private bool _leaving;
@@ -99,13 +100,14 @@ public sealed partial class ThrownPhotoWindow : Window
         Closed += OnClosed;
     }
 
+    private int LongestPixels => (int)(_longSide * _pixels / _side);
+
     /// <summary>
     /// Shows the photo coming in.
     /// </summary>
     /// <returns>A task that completes when it flies.</returns>
     public async Task FlyAsync()
     {
-        await ShowPreviewAsync();
         var hwnd = WindowNative.GetWindowHandle(this);
 
         // On the screen the user looks at.
@@ -113,6 +115,7 @@ public sealed partial class ThrownPhotoWindow : Window
         _area = DisplayArea.GetFromPoint(new PointInt32(cursor.X, cursor.Y), DisplayAreaFallback.Primary).WorkArea;
         AppWindow.Move(new PointInt32(_area.X, _area.Y));
         _pixels = (int)(_side * NativeMethods.GetDpiForWindow(hwnd) / 96d);
+        await ShowPreviewAsync();
         var stage = new ThrowStage(_area.Width, _area.Height, _pixels);
         _show = ThrowAnimations.Create(_animation, new ThrowFlight(stage.Width, stage.Height, stage.Card, _thrown.X, _thrown.Angle, _thrown.Speed), stage);
 
@@ -188,8 +191,8 @@ public sealed partial class ThrownPhotoWindow : Window
 
     private async Task ShowSceneAsync(string scene)
     {
-        var (area, photo) = (_area, _thrown.PreviewJpeg.ToByteArray());
-        var ready = Task.Run(() => ThrowSceneWindow.PrepareAsync(scene, ThrownPhotos.SceneCache, area, photo));
+        var (area, photo, longest) = (_area, _preview, LongestPixels);
+        var ready = Task.Run(() => ThrowSceneWindow.PrepareAsync(scene, ThrownPhotos.SceneCache, area, photo, longest));
 
         if (await Task.WhenAny(ready, Task.Delay(_sample ? _sampleWait : _sceneWait)) != ready)
         {
@@ -262,15 +265,18 @@ public sealed partial class ThrownPhotoWindow : Window
 
     private async Task ShowPreviewAsync()
     {
-        if (_thrown.PreviewJpeg.Length == 0)
-        {
-            return;
-        }
-
         try
         {
-            var picture = new BitmapImage();
-            using var stream = new MemoryStream(_thrown.PreviewJpeg.ToByteArray());
+            _preview = _thrown.PreviewJpeg.Length > 0 ? _thrown.PreviewJpeg.ToByteArray() : await FilePictures.OfTypeAsync(_transfer.Files[0].Name, ThrownPhotos.IconFolder);
+
+            if (_preview.Length == 0)
+            {
+                return;
+            }
+
+            // As large as it is shown: one that Windows shrinks while it flies has jagged edges.
+            var picture = new BitmapImage { DecodePixelType = DecodePixelType.Physical, DecodePixelWidth = LongestPixels };
+            using var stream = new MemoryStream(_preview);
             await picture.SetSourceAsync(stream.AsRandomAccessStream());
 
             if (picture.PixelWidth > 0 && picture.PixelHeight > 0)
@@ -312,7 +318,7 @@ public sealed partial class ThrownPhotoWindow : Window
         }
     }
 
-    // In place of the preview, once it can be decoded; a video or a format Windows does not know keeps the preview.
+    // In place of the preview, once it can be decoded.
     private void ShowPhoto()
     {
         if (_transfer.SavedPaths.Count == 0)
@@ -322,8 +328,33 @@ public sealed partial class ThrownPhotoWindow : Window
 
         var picture = new BitmapImage { DecodePixelType = DecodePixelType.Logical, DecodePixelWidth = (int)Card.Width };
         picture.ImageOpened += (sender, e) => Photo.Opacity = 1;
+        picture.ImageFailed += (sender, e) => _ = ShowFileAsync(_transfer.SavedPaths[0]);
         picture.UriSource = new Uri(_transfer.SavedPaths[0]);
         Photo.Source = picture;
+    }
+
+    // A video or a document: the preview Windows makes of it, if it makes one.
+    private async Task ShowFileAsync(string path)
+    {
+        try
+        {
+            var (bytes, isPreview) = await FilePictures.OfAsync(path);
+
+            if (!isPreview || _leaving)
+            {
+                return;
+            }
+
+            var picture = new BitmapImage { DecodePixelType = DecodePixelType.Physical, DecodePixelWidth = LongestPixels };
+            using var stream = new MemoryStream(bytes);
+            await picture.SetSourceAsync(stream.AsRandomAccessStream());
+            Photo.Source = picture;
+            Photo.Opacity = 1;
+        }
+        catch (Exception exception)
+        {
+            _logger.LogInformation("Windows has no preview of a thrown file: {Reason}", exception.Message);
+        }
     }
 
     private void Rest()

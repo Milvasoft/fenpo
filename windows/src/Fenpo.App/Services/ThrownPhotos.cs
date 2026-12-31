@@ -34,6 +34,11 @@ public sealed class ThrownPhotos(FileTransferService transfers, ISettingsStore s
     public static string SceneCache => Path.Combine(ApplicationData.Current.LocalCacheFolder.Path, "scenes");
 
     /// <summary>
+    /// Gets the folder with an empty file of each type that came without a preview.
+    /// </summary>
+    public static string IconFolder => Path.Combine(ApplicationData.Current.LocalCacheFolder.Path, "file-types");
+
+    /// <summary>
     /// Starts showing them. Call once on the UI thread.
     /// </summary>
     /// <param name="dispatcher">UI thread dispatcher.</param>

@@ -97,10 +97,11 @@ public sealed partial class ThrowSceneWindow : Window
     /// <param name="scene">Entry point in the shader file.</param>
     /// <param name="cache">Folder where compiled scenes are kept.</param>
     /// <param name="area">The part of the screen, in pixels.</param>
-    /// <param name="photo">The preview the phone sent, or empty.</param>
+    /// <param name="photo">The photo's preview, or empty.</param>
+    /// <param name="longest">The photo's longest side on the screen, in pixels.</param>
     /// <returns>The renderer, and which pictures it has.</returns>
     /// <exception cref="COMException">There is no graphics card.</exception>
-    public static async Task<(ThrowRenderer Renderer, bool Desktop, bool Photo)> PrepareAsync(string scene, string cache, RectInt32 area, byte[] photo)
+    public static async Task<(ThrowRenderer Renderer, bool Desktop, bool Photo)> PrepareAsync(string scene, string cache, RectInt32 area, byte[] photo, int longest)
     {
         var renderer = new ThrowRenderer(scene, cache);
 
@@ -120,8 +121,15 @@ public sealed partial class ThrowSceneWindow : Window
 
             using var stream = new MemoryStream(photo);
             var decoder = await BitmapDecoder.CreateAsync(stream.AsRandomAccessStream());
-            var pixels = await decoder.GetPixelDataAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied, new BitmapTransform(), ExifOrientationMode.RespectExifOrientation, ColorManagementMode.ColorManageToSRgb);
-            renderer.Show(0, pixels.DetachPixelData(), (int)decoder.OrientedPixelWidth, (int)decoder.OrientedPixelHeight);
+            // About as large as it is shown: the graphics card would leave out rows of a larger one.
+            var scale = Math.Min(1, longest / (double)Math.Max(decoder.PixelWidth, decoder.PixelHeight));
+            var (width, height) = (Math.Max(1, (uint)(decoder.PixelWidth * scale)), Math.Max(1, (uint)(decoder.PixelHeight * scale)));
+            var transform = new BitmapTransform { ScaledWidth = width, ScaledHeight = height, InterpolationMode = BitmapInterpolationMode.Fant };
+            var pixels = await decoder.GetPixelDataAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied, transform, ExifOrientationMode.RespectExifOrientation, ColorManagementMode.ColorManageToSRgb);
+
+            // A photo taken upright lies on its side in the file.
+            var turned = decoder.OrientedPixelWidth != decoder.PixelWidth;
+            renderer.Show(0, pixels.DetachPixelData(), (int)(turned ? height : width), (int)(turned ? width : height));
             return (renderer, desktop is not null, true);
         }
         catch
