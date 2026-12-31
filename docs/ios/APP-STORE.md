@@ -130,7 +130,9 @@ metinlerinde başka bir uygulama mağazasının adı geçmez.
 **What's new:**
 > The first release of Fenpo.
 
-### Sonraki sürüm
+### 1.0.2
+
+Bu sürümün yapıştırılacak metinleri `design/store/metadata/` içinde (31 Aralık 2026). Aşağısı onların taslağı.
 
 1.0'ın metinleri yukarıda ve `design/store/metadata/` içinde olduğu gibi duruyor. Ses, ekran, mikrofon, oyun kolu, notlar ve duraklatma ile
 çıkacak sürümde açıklamaya eklenecek satırlar ve yenilikler:
