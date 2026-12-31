@@ -195,6 +195,18 @@ class HostServerTest {
         }
 
     @Test
+    fun aPhoneRemovedWhileItConnectsIsSentAway() =
+        run {
+            policy.guests += Guest("guest", "Tablet", phone.certificate.sha256())
+            policy.removedOnceSeen = true
+            val control = connector().connect(endpoint, pin)
+            control.send(Envelope.Body.Hello(device.hello()))
+            val error = assertIs<Envelope.Body.Error>(control.receive(LIMIT)?.body).value
+            assertEquals(ErrorCode.ERROR_CODE_NOT_PAIRED, error.code)
+            control.close()
+        }
+
+    @Test
     fun givesDataConnectionsToWhomTheyAreFor() =
         run {
             policy.guests += Guest("guest", "Tablet", phone.certificate.sha256())
@@ -253,6 +265,7 @@ class HostServerTest {
         val streams = CopyOnWriteArrayList<MediaStreamOpen>()
         val came = Channel<Envelope>(Channel.UNLIMITED)
         var broken = false
+        var removedOnceSeen = false
         var answer: suspend () -> Boolean = { true }
 
         override suspend fun hello() =
@@ -264,7 +277,10 @@ class HostServerTest {
             )
 
         override suspend fun guest(certificateSha256: ByteString) =
-            guests.firstOrNull { it.certificateSha256 == certificateSha256 }
+            guests
+                .firstOrNull {
+                    it.certificateSha256 == certificateSha256
+                }.also { if (removedOnceSeen) guests.clear() }
 
         override suspend fun allows(name: String): Boolean {
             asked += name

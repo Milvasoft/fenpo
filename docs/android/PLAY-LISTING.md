@@ -176,21 +176,19 @@ accessibility service performs the taps, swipes and typing the user makes on the
 on the phone. If the user also turns on "Continue on the PC" in Fenpo's settings, which is off by
 default, the service reads the address and the title of the web page shown by the browser at the moment the user looks for
 it on the PC, so that the PC can open the same page. It does not read the page itself, leaves out private windows, and does
-not store or log the address. The service acts only in these three cases, each started by the user, reads no screen content
-for any other purpose and sends nothing anywhere but the user's own PC, encrypted. The user turns it on explicitly after an
-in-app disclosure that names all three uses.
-
-**Yayından önce (karar 100, telefondan telefona):** bu özellikle erişilebilirlik hizmeti kullanıcının başka bir Android
-telefonundan gelen dokunmaları da uygular, `mediaProjection` ekranı o telefona da gösterir ve `connectedDevice` servisi
-kapalı uygulamada da diğer telefonları bekler. Yukarıdaki ve aşağıdaki beyan metinleri yalnız PC'yi anlatıyor; ilk
-sürümden önce metinler, videolar ve gizlilik politikası buna göre genişletilmeli.
+not store or log the address. If the user turns on "Share this phone", which is off by default, and allows control there, the
+service does the same taps, swipes and typing for the user's other Android phones, each paired with a one-time code and accepted
+on this phone, only while one of them shows this phone's screen. The service acts only in these four cases, each started by the
+user, reads no screen content for any other purpose and sends nothing anywhere but the user's own devices, encrypted. The user
+turns it on explicitly after an in-app disclosure that names all four uses.
 
 **connectedDevice (EN):** Keeps the encrypted Bluetooth and local-network connection to the user's paired PC (a companion
 device associated through CompanionDeviceManager), so files, clipboard and notifications reach the PC while Fenpo is in
-the background.
+the background. If the user turns on "Share this phone", it also waits for the user's other paired phones on the local network.
 
 **mediaProjection (EN):** Shows the phone's screen, or plays the phone's sound, on the user's paired PC after the
-system's screen-capture consent, started by the user from the PC.
+system's screen-capture consent, started by the user from the PC. If the user turns on "Share this phone", the same consent shows
+the screen on the user's other paired phone; a notification with a stop button stays for as long as it is allowed.
 
 **mediaPlayback (EN):** Plays the sound of the user's paired PC on the phone, started by the user, also while the screen
 is off; a notification with a stop button shows while it plays.
@@ -207,7 +205,9 @@ to the user's own PC, encrypted, and is not recorded.
 https://youtube.com/shorts/UFYC2stM9EA (ikisi de liste dışı). Form yeni türleri ancak onları kullanan bir paket bir kanalda
 **yayınlandıktan** sonra gösteriyor; o zamana kadar API ile `completed` sürüm 403 ile reddediliyor. Yol: paketi taslak
 yükle, Play Console'da iç teste çık, sonra formu doldur. Erişilebilirlik beyanının videosu
-31 Aralık 2026'da yenilendi: https://youtube.com/shorts/dYfzy0ZmNJM (liste dışı).
+1 Ocak 2027'de 1.0.8'in genişleyen açıklamasıyla yenilendi: https://youtube.com/shorts/Y2rzzZCEprk (liste dışı).
+Açıklama metni değişince hem video yenilenmeli hem `DISCLOSURE_SHOWN` (FenpoApp.kt) artırılmalı, yoksa eski kullanıcı
+yeni metni görmez.
 
 **RECORD_AUDIO:** used only for two things the user starts: the phone's own sound together with the shared screen or alone
 (Android asks for this permission for playback capture; the microphone is not opened), and the phone as the PC's microphone.
