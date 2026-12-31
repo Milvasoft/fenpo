@@ -41,7 +41,7 @@ Kamera ve ekran
 • Telefonunu PC'nin ikinci ekranı yap.
 • Telefonunu görüşmelerde PC'nin mikrofonu olarak kullan. Yalnızca sen açınca dinler.
 
-PC'den kontrol, Android'in AccessibilityService API'sini kullanır. Yalnızca ekranını PC'nle paylaşırken ya da PC'nin faresini ekranın kenarından telefona geçirdiğinde, PC'de yaptığın dokunma, kaydırma ve yazmaları Fenpo telefonda uygular. Ekranı başka hiçbir amaçla okumaz ve kendi PC'n dışında hiçbir yere bir şey göndermez. Fenpo açıkladıktan sonra Ayarlar › PC'den kontrol bölümünden kendin açarsın ve istediğin zaman oradan kapatabilirsin.
+PC'den kontrol, Android'in AccessibilityService API'sini kullanır. Yalnızca ekranını PC'nle paylaşırken ya da PC'nin faresini ekranın kenarından telefona geçirdiğinde, PC'de yaptığın dokunma, kaydırma ve yazmaları Fenpo telefonda uygular. Varsayılan olarak kapalı olan "PC'de sürdür"ü de açarsan, PC'de baktığında tarayıcındaki sayfanın adresini ve başlığını okur. Ekranı başka hiçbir amaçla okumaz ve kendi PC'n dışında hiçbir yere bir şey göndermez. Fenpo açıkladıktan sonra Ayarlar › PC'den kontrol bölümünden kendin açarsın ve istediğin zaman oradan kapatabilirsin.
 
 Kumanda
 • Telefonun PC'nin dokunmatik yüzeyi ve klavyesi olur.
@@ -60,7 +60,7 @@ Diğerleri
 Gizlilik
 Fenpo hiçbir veri toplamaz. Veriler yalnızca eşleştirdiğin bilgisayarla, Bluetooth ve yerel ağ üzerinden, şifreli olarak (TLS 1.3, AES-GCM) taşınır. Reklam, analiz ve takip yok.
 
-Fenpo'yu kullanmak için Windows bilgisayarında Fenpo for Windows gerekir.
+Fenpo'yu kullanmak için Windows bilgisayarında Fenpo for Windows gerekir. Oyun kolu, ikinci ekran ve mikrofon için bilgisayara ek bir sürücü gerekebilir.
 
 ## Öne çıkan grafik metni
 

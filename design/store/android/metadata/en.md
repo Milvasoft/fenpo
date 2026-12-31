@@ -41,7 +41,7 @@ Camera and screen
 • Make the phone a second screen of your PC.
 • Use the phone as your PC's microphone in calls. It listens only while you turn it on.
 
-Control from the PC uses Android's AccessibilityService API. Only while you share your screen with your PC, or move the PC's mouse over the edge of its screen to the phone, Fenpo performs on the phone the taps, swipes and typing you make on the PC. It does not read the screen for any other purpose and sends nothing anywhere but your own PC. You turn it on yourself, after Fenpo explains it, in Settings › Control from the PC, and you can turn it off there at any time.
+Control from the PC uses Android's AccessibilityService API. Only while you share your screen with your PC, or move the PC's mouse over the edge of its screen to the phone, Fenpo performs on the phone the taps, swipes and typing you make on the PC. If you also turn on "Continue on the PC", which is off by default, it reads the address and title of the page in your browser when you look for it on the PC. It does not read the screen for any other purpose and sends nothing anywhere but your own PC. You turn it on yourself, after Fenpo explains it, in Settings › Control from the PC, and you can turn it off there at any time.
 
 Remote
 • The phone becomes the PC's touchpad and keyboard.
@@ -60,7 +60,7 @@ And more
 Privacy
 Fenpo collects no data. Your data moves only to the PC you paired, over Bluetooth and your local network, encrypted (TLS 1.3, AES-GCM). No ads, analytics or tracking.
 
-Fenpo needs Fenpo for Windows on your PC.
+Fenpo needs Fenpo for Windows on your PC. The game controller, second screen and microphone may need an extra driver there.
 
 ## Feature graphic text
 
