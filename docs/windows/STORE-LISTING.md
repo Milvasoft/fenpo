@@ -87,6 +87,18 @@ without the app too.
 
 **Keywords:** phone, iPhone, Android, notifications, SMS, clipboard, file transfer, webcam, screen mirroring
 
+## Sürüm notları: 1.0.17
+
+**Türkçe:**
+
+> - Bu bilgisayarın ekranına bir telefondan ya da bilgisayardan bakılırken çıkan uyarı birkaç saniye sonra küçülür, işini kapatmaz. Ekran izlendiği sürece küçük işaret görünür kalır.
+> - Düzeltildi: güncellemelerden sonra görev çubuğunda birden fazla Fenpo simgesi birikebiliyordu.
+
+**English:**
+
+> - The note shown while a phone or another PC looks at this screen shrinks after a few seconds and stays out of your way. A small sign stays for as long as the screen is watched.
+> - Fixed: after updates, several Fenpo icons could pile up in the taskbar corner.
+
 ## Sürüm notları: 1.0.16
 
 **Türkçe:**
