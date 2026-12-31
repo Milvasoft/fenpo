@@ -85,7 +85,15 @@ class CaptureViewModelTest {
     private fun extras(kind: CaptureKind) =
         SavedStateHandle(mapOf(CaptureViewModel.EXTRA_ID to "a", CaptureViewModel.EXTRA_KIND to kind.value))
 
-    private fun model(saved: SavedStateHandle) = CaptureViewModel(requests, saved).apply { addressOf = Uri::fromFile }
+    /**
+     * Also works through its pictures on the test's thread. The main dispatcher here goes on in whatever thread
+     * the background work ended in, so the model would still be busy there when the test sees its new state.
+     */
+    private fun model(saved: SavedStateHandle) =
+        CaptureViewModel(requests, saved).apply {
+            addressOf = Uri::fromFile
+            background = Dispatchers.Main
+        }
 
     private suspend fun asked(kind: CaptureKind): CaptureViewModel {
         ask(kind)
