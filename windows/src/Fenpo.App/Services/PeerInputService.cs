@@ -11,41 +11,36 @@ namespace Fenpo.App.Services;
 
 /// <summary>
 /// One mouse and keyboard for several PCs (protocol/README.md, Two PCs). This PC's mouse goes on to the PC that stands
-/// next over the edge of the screen, from there to the one after it and back; the keyboard goes with it, and to the
+/// where it leaves the screens, from there to the one after it and back; the keyboard goes with it, and to the
 /// window that shows another PC's screen. The other way round it moves this PC's pointer for the others.
 /// </summary>
 /// <param name="link">Connections to the PCs.</param>
-/// <param name="peers">The PCs and their row.</param>
-/// <param name="phone">The phone at the edge.</param>
+/// <param name="peers">The PCs.</param>
+/// <param name="layout">Where they stand.</param>
 /// <param name="control">The iPhone's control over Bluetooth, which has hooks of its own.</param>
 /// <param name="logger">Logger.</param>
-public sealed partial class PeerInputService(PeerLink link, PeerService peers, PhonePointerService phone, PhoneControlService control, ILogger<PeerInputService> logger) : IHostedService
+public sealed partial class PeerInputService(PeerLink link, PeerService peers, DeviceLayoutService layout, PhoneControlService control, ILogger<PeerInputService> logger) : IHostedService
 {
     private static readonly TimeSpan _frame = TimeSpan.FromMilliseconds(8);
     private static readonly TimeSpan _answerWithin = TimeSpan.FromMilliseconds(1500);
     private static readonly TimeSpan _lockCheck = TimeSpan.FromMilliseconds(500);
-    private static readonly PhoneSide[] _sides = [PhoneSide.Left, PhoneSide.Right];
 
     private readonly PeerLink _link = link;
     private readonly PeerService _peers = peers;
-    private readonly PhonePointerService _phone = phone;
+    private readonly DeviceLayoutService _layout = layout;
     private readonly PhoneControlService _control = control;
     private readonly ILogger<PeerInputService> _logger = logger;
     private readonly PeerPointer _pointer = new();
-    private readonly ScreenEdge[] _edges = [new(), new()];
+    private readonly ScreenEdge _edge = new();
     private readonly HeldInput _held = new();
     private readonly Lock _lock = new();
     private readonly Lock _guestLock = new();
     private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
     private InputHooks? _hooks;
-    private IReadOnlyList<ScreenArea> _screens = [];
 
-    // The PC next to this one on each side, or null.
-    private string? _left;
-    private string? _right;
-
-    // The PC that has this one's mouse, or was asked to take it.
+    // The PC that has this one's mouse, or was asked to take it, and where the mouse left this one.
     private string? _with;
+    private ScreenExit? _exit;
     private bool _asked;
     private bool _sending;
     private int _question;
@@ -84,7 +79,7 @@ public sealed partial class PeerInputService(PeerLink link, PeerService peers, P
         _link.MessageReceived += OnMessage;
         _link.Changed += (_, _) => Apply();
         _peers.Changed += (_, _) => Apply();
-        _phone.Changed += (_, _) => Apply();
+        _layout.Changed += (_, _) => Apply();
         Apply();
         return Task.CompletedTask;
     }
@@ -92,7 +87,7 @@ public sealed partial class PeerInputService(PeerLink link, PeerService peers, P
     /// <inheritdoc/>
     public Task StopAsync(CancellationToken cancellationToken)
     {
-        Home(tell: true, height: null);
+        Home(tell: true, back: null);
         EndGuest(PeerEdge.Unspecified, 0, "Fenpo ends");
         _hooks?.Set(false);
         return Task.CompletedTask;
@@ -167,31 +162,77 @@ public sealed partial class PeerInputService(PeerLink link, PeerService peers, P
         }
     }
 
-    private static PeerEdge Opposite(PhoneSide side) => side == PhoneSide.Left ? PeerEdge.Right : PeerEdge.Left;
+    /// <summary>
+    /// Sends the mouse to a PC without the edge, from a button.
+    /// </summary>
+    /// <param name="deviceId">The PC.</param>
+    /// <returns>A task.</returns>
+    public Task GoAsync(string deviceId)
+    {
+        ScreenExit? exit;
+
+        lock (_lock)
+        {
+            exit = _layout.Now.ToPcs.FirstOrDefault(e => e.To == deviceId);
+
+            if (exit is null || _with is not null || _window is not null)
+            {
+                return Task.CompletedTask;
+            }
+
+            (_with, _asked, _exit) = (deviceId, true, exit);
+        }
+
+        return AskAsync(deviceId, exit.Side, 0.5);
+    }
+
+    private static PeerEdge EdgeOf(ScreenSide side) => side switch
+    {
+        ScreenSide.Left => PeerEdge.Left,
+        ScreenSide.Right => PeerEdge.Right,
+        ScreenSide.Top => PeerEdge.Top,
+        ScreenSide.Bottom => PeerEdge.Bottom,
+        _ => PeerEdge.Unspecified,
+    };
+
+    private static ScreenSide SideOf(PeerEdge edge) => edge switch
+    {
+        PeerEdge.Left => ScreenSide.Left,
+        PeerEdge.Right => ScreenSide.Right,
+        PeerEdge.Top => ScreenSide.Top,
+        PeerEdge.Bottom => ScreenSide.Bottom,
+        _ => ScreenSide.None,
+    };
+
+    // Where the other PC's mouse may leave this one. A PC from before the exits only says whether something stands past it.
+    private static IReadOnlyList<PeerWay> WaysOf(PeerInputStart start)
+    {
+        var home = SideOf(start.Edge);
+
+        return start.Exits.Count > 0
+            ? [.. start.Exits.Take(32).Where(e => float.IsFinite(e.From) && float.IsFinite(e.To)).Select(e => new PeerWay(SideOf(e.Edge), e.From, e.To))]
+            : start.More ? [new PeerWay(home, 0, 1), new PeerWay(ScreenEdge.Opposite(home), 0, 1)] : [new PeerWay(home, 0, 1)];
+    }
 
     private string NameOf(string deviceId) => _peers.Pcs.FirstOrDefault(p => p.DeviceId == deviceId)?.Name ?? string.Empty;
 
-    private bool Takes(string deviceId) => deviceId == _peers.Me || (_link.IsConnected(deviceId) && _link.GrantedBy(deviceId).Input);
+    private bool Takes(string deviceId) => _link.IsConnected(deviceId) && _link.GrantedBy(deviceId).Input;
 
     private void Apply()
     {
-        var on = _peers.IsOn;
-        var row = _peers.Row;
-        var left = on && _phone.Side != PhoneSide.Left ? PcRow.Next(row, _peers.Me, PhoneSide.Left, Takes) : null;
-        var right = on && _phone.Side != PhoneSide.Right ? PcRow.Next(row, _peers.Me, PhoneSide.Right, Takes) : null;
+        var ways = _peers.IsOn ? _layout.Now.ToPcs.Count : 0;
         bool lost;
         bool lostWindow;
 
         lock (_lock)
         {
-            (_left, _right) = (left, right);
             lost = _with is { } with && !Takes(with);
             lostWindow = _window is { } window && !Takes(window);
         }
 
         if (lost)
         {
-            Home(tell: false, height: 0.5);
+            Home(tell: false, back: _exit?.Middle());
         }
 
         if (lostWindow)
@@ -205,9 +246,9 @@ public sealed partial class PeerInputService(PeerLink link, PeerService peers, P
             EndGuest(PeerEdge.Unspecified, 0, "Not allowed any more");
         }
 
-        if (_hooks?.Set(left is not null || right is not null || _with is not null || _window is not null) == true)
+        if (_hooks?.Set(ways > 0 || _with is not null || _window is not null) == true)
         {
-            _logger.LogInformation("The mouse can go to another PC: {Left}, {Right}", left is not null, right is not null);
+            _logger.LogInformation("The mouse can go to other PCs: {Count}", ways);
         }
 
         Changed?.Invoke(this, EventArgs.Empty);
@@ -220,7 +261,12 @@ public sealed partial class PeerInputService(PeerLink link, PeerService peers, P
             return false;
         }
 
-        (string To, PhoneSide Side, double Height)? leave = null;
+        if (e.Action == MouseAction.Move && !_pointer.Away)
+        {
+            _layout.Follow(e.X, e.Y);
+        }
+
+        EdgeCrossing? leaves = null;
         bool keep;
 
         lock (_lock)
@@ -238,7 +284,8 @@ public sealed partial class PeerInputService(PeerLink link, PeerService peers, P
 
                     if (!keep && _with is null)
                     {
-                        leave = Leaves(e);
+                        var now = _layout.Now;
+                        leaves = _edge.Move(_peers.IsOn ? now.ToPcs : [], now.Layout.Screens, e.AtX, e.AtY, e.X, e.Y, _pointer.Dragging, _clock.Elapsed);
                     }
 
                     break;
@@ -256,37 +303,18 @@ public sealed partial class PeerInputService(PeerLink link, PeerService peers, P
                     break;
             }
 
-            if (leave is { } going)
+            if (leaves is not null)
             {
-                (_with, _asked) = (going.To, true);
+                (_with, _asked, _exit) = (leaves.Exit.To, true, leaves.Exit);
             }
         }
 
-        if (leave is { } asked)
+        if (leaves is not null)
         {
-            _ = AskAsync(asked.To, asked.Side, asked.Height);
+            _ = AskAsync(leaves.Exit.To, leaves.Exit.Side, leaves.At);
         }
 
         return keep;
-    }
-
-    // Screens are listed again only when the pointer is somewhere it could leave.
-    private (string To, PhoneSide Side, double Height)? Leaves(MouseEvent e)
-    {
-        if (_screens.Count == 0 || e.X <= _screens.Min(s => s.Left) || e.X >= _screens.Max(s => s.Right) - 1)
-        {
-            _screens = [.. Monitors.All().Select(m => m.Area)];
-        }
-
-        for (var i = 0; i < _sides.Length; i++)
-        {
-            if ((_sides[i] == PhoneSide.Left ? _left : _right) is { } next && _edges[i].Move(_sides[i], _screens, e.X, e.Y, _pointer.Dragging, _clock.Elapsed) is { } height)
-            {
-                return (next, _sides[i], height);
-            }
-        }
-
-        return null;
     }
 
     private bool OnKey(ushort key, uint scan, bool extended, bool down)
@@ -314,7 +342,7 @@ public sealed partial class PeerInputService(PeerLink link, PeerService peers, P
                 }
                 else
                 {
-                    Home(tell: true, height: 0.5);
+                    Home(tell: true, back: _exit?.Middle());
                 }
             });
         }
@@ -322,10 +350,25 @@ public sealed partial class PeerInputService(PeerLink link, PeerService peers, P
         return keep;
     }
 
-    private async Task AskAsync(string to, PhoneSide side, double height)
+    private async Task AskAsync(string to, ScreenSide side, double at)
     {
         var question = Interlocked.Increment(ref _question);
-        var sent = await _link.SendAsync(to, new Envelope { PeerInputStart = new PeerInputStart { Edge = Opposite(side), Y = (float)height, More = PcRow.Next(_peers.Row, to, side, Takes) is not null } });
+        var home = EdgeOf(ScreenEdge.Opposite(side));
+        var exits = _layout.ExitsOf(to);
+        var start = new PeerInputStart { Edge = home, Y = (float)at, More = exits.Any(e => e.Side == side) };
+        start.Exits.AddRange(exits.Select(e =>
+        {
+            var (first, last) = e.From.Along(e.Side);
+            return new PeerExit { Edge = EdgeOf(e.Side), From = (e.Start - first) / (float)(last - first), To = (e.End - first) / (float)(last - first) };
+        }));
+
+        // There is always a way back.
+        if (start.Exits.All(e => e.Edge != home))
+        {
+            start.Exits.Add(new PeerExit { Edge = home, To = 1 });
+        }
+
+        var sent = await _link.SendAsync(to, new Envelope { PeerInputStart = start });
 
         if (sent)
         {
@@ -341,7 +384,7 @@ public sealed partial class PeerInputService(PeerLink link, PeerService peers, P
         }
 
         _logger.LogInformation("The other PC did not take the mouse (sent: {Sent})", sent);
-        Home(tell: sent, height: 0.5);
+        Home(tell: sent, back: _exit?.Middle());
     }
 
     private void OnMessage(object? sender, (PairedPc Pc, Envelope Envelope) message)
@@ -373,7 +416,9 @@ public sealed partial class PeerInputService(PeerLink link, PeerService peers, P
         }
 
         string? next = null;
-        var side = PhoneSide.None;
+        var side = SideOf(state.LeftOver);
+        var at = 0.5;
+        (int X, int Y)? back = null;
 
         lock (_lock)
         {
@@ -408,19 +453,29 @@ public sealed partial class PeerInputService(PeerLink link, PeerService peers, P
                     _hooks?.Hold(true);
                 }
             }
-            else if (!_asked && state.LeftOver != PeerEdge.Unspecified)
+            else if (!_asked && side != ScreenSide.None)
             {
-                side = state.LeftOver == PeerEdge.Left ? PhoneSide.Left : PhoneSide.Right;
-                next = PcRow.Next(_peers.Row, pc.DeviceId, side, Takes);
+                back = _exit?.Middle();
 
-                if (next == _peers.Me)
+                if (_layout.Now.Layout.Find(pc.DeviceId) is { } place)
                 {
-                    next = null;
-                }
+                    var (first, last) = place.Area.Along(side);
+                    var along = first + (int)((float.IsFinite(state.Y) ? Math.Clamp(state.Y, 0, 1) : 0.5f) * (last - first));
 
-                if (next is not null)
-                {
-                    (_with, _asked) = (next, true);
+                    if (DeviceLayout.Nearest(_layout.ExitsOf(pc.DeviceId), side, along) is { } exit)
+                    {
+                        along = Math.Clamp(along, exit.Start, exit.End - 1);
+
+                        if (exit.To == _peers.Me)
+                        {
+                            back = exit.Target.Inside(ScreenEdge.Opposite(side), along);
+                        }
+                        else
+                        {
+                            (next, at) = (exit.To, exit.At(along));
+                            (_with, _asked) = (next, true);
+                        }
+                    }
                 }
             }
         }
@@ -435,11 +490,11 @@ public sealed partial class PeerInputService(PeerLink link, PeerService peers, P
         else if (next is not null)
         {
             _link.Hurry(pc.DeviceId, false);
-            _ = AskAsync(next, side, state.Y);
+            _ = AskAsync(next, side, at);
         }
         else
         {
-            Home(tell: false, height: state.LeftOver == PeerEdge.Unspecified ? null : state.Y);
+            Home(tell: false, back);
         }
     }
 
@@ -491,7 +546,7 @@ public sealed partial class PeerInputService(PeerLink link, PeerService peers, P
                 // The user must never stand before a PC without a mouse.
                 if (!arrived || (sinceCheck.Elapsed > _lockCheck && NativeMethods.IsLocked()))
                 {
-                    Home(tell: true, height: null);
+                    Home(tell: true, back: null);
                     WorkIn(null);
                 }
 
@@ -507,7 +562,7 @@ public sealed partial class PeerInputService(PeerLink link, PeerService peers, P
         }
     }
 
-    private void Home(bool tell, double? height)
+    private void Home(bool tell, (int X, int Y)? back)
     {
         string with;
 
@@ -524,11 +579,9 @@ public sealed partial class PeerInputService(PeerLink link, PeerService peers, P
             var away = _pointer.Return();
             _hooks?.Hold(false);
 
-            if (away && height is { } at && _screens.Count > 0)
+            if (away && back is { } place)
             {
-                var row = _peers.Row.ToList();
-                var (x, y) = ScreenEdge.Back(row.IndexOf(with) < row.IndexOf(_peers.Me) ? PhoneSide.Left : PhoneSide.Right, _screens, at);
-                InputInjector.MoveTo(x, y);
+                InputInjector.MoveTo(place.X, place.Y);
             }
         }
 
@@ -568,7 +621,7 @@ public sealed partial class PeerInputService(PeerLink link, PeerService peers, P
 
             if (start.Edge != PeerEdge.Unspecified)
             {
-                _cursor = new PeerCursor(screens, start.Edge == PeerEdge.Left ? PhoneSide.Left : PhoneSide.Right, start.Y, start.More);
+                _cursor = new PeerCursor(screens, SideOf(start.Edge), start.Y, WaysOf(start));
                 InputInjector.MoveOnto(_cursor.At.X, _cursor.At.Y);
             }
         }
@@ -581,7 +634,7 @@ public sealed partial class PeerInputService(PeerLink link, PeerService peers, P
 
     private void OnGuest(PairedPc pc, PeerInput input)
     {
-        (PhoneSide Side, double Height)? left = null;
+        (ScreenSide Side, double At)? left = null;
 
         lock (_guestLock)
         {
@@ -625,7 +678,7 @@ public sealed partial class PeerInputService(PeerLink link, PeerService peers, P
 
         if (left is { } leaving)
         {
-            EndGuest(leaving.Side == PhoneSide.Left ? PeerEdge.Left : PeerEdge.Right, (float)leaving.Height, null);
+            EndGuest(EdgeOf(leaving.Side), (float)leaving.At, null);
         }
     }
 

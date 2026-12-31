@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Fenpo.App.Controls.DeviceLayoutView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Fenpo.App.Controls"
+    xmlns:vm="using:Fenpo.App.ViewModels">
+
+    <UserControl.Resources>
+        <!-- Styles, so that what the code draws follows the theme. -->
+        <Style x:Key="LayoutScreenStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="BorderBrush" Value="{ThemeResource FenpoTextTertiaryBrush}" />
+            <Setter Property="Background" Value="{ThemeResource FenpoCardBrush}" />
+        </Style>
+        <Style x:Key="LayoutScreenTextStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{ThemeResource FenpoTextSecondaryBrush}" />
+        </Style>
+        <Style x:Key="LayoutDeviceStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="BorderBrush" Value="{ThemeResource FenpoAccentBrush}" />
+            <Setter Property="Background" Value="{ThemeResource FenpoAccentTintBrush}" />
+        </Style>
+        <Style x:Key="LayoutDeviceTextStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Foreground" Value="{ThemeResource FenpoTextBrush}" />
+        </Style>
+        <Style x:Key="LayoutTargetStyle" TargetType="Rectangle">
+            <Setter Property="RadiusX" Value="6" />
+            <Setter Property="RadiusY" Value="6" />
+            <Setter Property="StrokeThickness" Value="1.5" />
+            <Setter Property="StrokeDashArray" Value="3,3" />
+            <Setter Property="Stroke" Value="{ThemeResource FenpoAccentBrush}" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+        </Style>
+        <Style x:Key="LayoutWayStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="2.5" />
+            <Setter Property="Background" Value="{ThemeResource FenpoOkBrush}" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <TextBlock x:Uid="Layout_Header" Style="{StaticResource FenpoSectionHeaderStyle}" />
+        <Border Style="{StaticResource FenpoCardStyle}">
+            <StackPanel>
+                <Border Height="320" Margin="12,12,12,0" CornerRadius="10" Background="{ThemeResource FenpoCardSecondaryBrush}">
+                    <Canvas x:Name="Board" SizeChanged="OnBoardSizeChanged" />
+                </Border>
+                <StackPanel Padding="16,12,16,14" Spacing="6">
+                    <TextBlock x:Uid="Layout_Hint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                    <TextBlock x:Uid="Layout_Iphone" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" Visibility="{x:Bind ViewModel.HasIphone, Mode=OneWay}" />
+                    <TextBlock x:Uid="Layout_Empty" Style="{StaticResource FenpoRowLabelStyle}" TextWrapping="Wrap" Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}" />
+                </StackPanel>
+                <ItemsControl ItemsSource="{x:Bind ViewModel.Rows}" IsTabStop="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LayoutRow">
+                            <StackPanel>
+                                <Border Style="{StaticResource FenpoRowDividerStyle}" />
+                                <Grid Style="{StaticResource FenpoSettingRowStyle}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <controls:IconTile Glyph="{x:Bind Glyph, Mode=OneWay}" Tone="{x:Bind Tone, Mode=OneWay}" />
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{x:Bind Name, Mode=OneWay}" Style="{StaticResource FenpoRowLabelStyle}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{x:Bind State, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button Grid.Column="2" x:Uid="Layout_Go" VerticalAlignment="Center" AutomationProperties.Name="{x:Bind GoName, Mode=OneWay}" IsEnabled="{x:Bind CanGo, Mode=OneWay}" Tag="{x:Bind}" Click="OnGoClick" />
+                                    <ToggleSwitch Grid.Column="3" IsOn="{x:Bind Placed, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{x:Bind PlacedName, Mode=OneWay}" />
+                                </Grid>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

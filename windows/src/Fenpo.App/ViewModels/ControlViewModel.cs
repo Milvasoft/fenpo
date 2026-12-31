@@ -10,7 +10,7 @@ using Microsoft.UI.Dispatching;
 namespace Fenpo.App.ViewModels;
 
 /// <summary>
-/// The Control page: sound in both directions, the PC's screen on the phone, the PC's mouse on the phone and the
+/// The Control page: sound in both directions, the PC's screen on the phone and the
 /// phone's brightness and volumes.
 /// </summary>
 public sealed partial class ControlViewModel : ObservableObject, IDisposable
@@ -19,7 +19,6 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
     private readonly ISettingsStore _settings;
     private readonly SoundService _sound;
     private readonly PcScreenService _screen;
-    private readonly PhonePointerService _pointer;
     private readonly PhoneSettingsService _phone;
     private readonly PhoneMicService _microphone;
     private readonly ExtraScreenService _extra;
@@ -40,7 +39,6 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
     /// <param name="settings">Settings.</param>
     /// <param name="sound">Sound.</param>
     /// <param name="screen">The PC's screen.</param>
-    /// <param name="pointer">Mouse and keyboard.</param>
     /// <param name="phone">The phone's settings.</param>
     /// <param name="microphone">The phone as a microphone.</param>
     /// <param name="extra">The phone as a screen of its own.</param>
@@ -48,13 +46,12 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
     /// <param name="setup">Sets drivers up.</param>
     /// <param name="iphone">The iPhone's screen mirroring.</param>
     /// <param name="localization">Strings.</param>
-    public ControlViewModel(PhoneChannel channel, ISettingsStore settings, SoundService sound, PcScreenService screen, PhonePointerService pointer, PhoneSettingsService phone, PhoneMicService microphone, ExtraScreenService extra, PadService pad, DriverSetup setup, IphoneScreenService iphone, LocalizationService localization)
+    public ControlViewModel(PhoneChannel channel, ISettingsStore settings, SoundService sound, PcScreenService screen, PhoneSettingsService phone, PhoneMicService microphone, ExtraScreenService extra, PadService pad, DriverSetup setup, IphoneScreenService iphone, LocalizationService localization)
     {
         _channel = channel;
         _settings = settings;
         _sound = sound;
         _screen = screen;
-        _pointer = pointer;
         _phone = phone;
         _microphone = microphone;
         _extra = extra;
@@ -71,7 +68,6 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
         _channel.Changed += OnChanged;
         _sound.Changed += OnChanged;
         _screen.Changed += OnChanged;
-        _pointer.Changed += OnChanged;
         _phone.Changed += OnChanged;
         _microphone.Changed += OnChanged;
         _extra.Changed += OnChanged;
@@ -198,22 +194,6 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool NeedsPadDriver { get; set; }
 
-    /// <summary>Gets or sets where the phone lies: 0 nowhere, 1 left, 2 right.</summary>
-    [ObservableProperty]
-    public partial int Side { get; set; }
-
-    /// <summary>Gets or sets a value indicating whether the mouse can go to the phone.</summary>
-    [ObservableProperty]
-    public partial bool CanPoint { get; set; }
-
-    /// <summary>Gets or sets a value indicating whether it can go right now.</summary>
-    [ObservableProperty]
-    public partial bool CanGo { get; set; }
-
-    /// <summary>Gets or sets the line under it.</summary>
-    [ObservableProperty]
-    public partial string PointHint { get; set; } = string.Empty;
-
     /// <summary>Gets or sets a value indicating whether the phone says how bright and loud it is.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(NoPhoneSettings))]
@@ -273,7 +253,6 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
         _channel.Changed -= OnChanged;
         _sound.Changed -= OnChanged;
         _screen.Changed -= OnChanged;
-        _pointer.Changed -= OnChanged;
         _phone.Changed -= OnChanged;
         _microphone.Changed -= OnChanged;
         _extra.Changed -= OnChanged;
@@ -298,14 +277,6 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
         if (value >= 0)
         {
             Save(s => s.WithPhone((PhoneControl)value));
-        }
-    }
-
-    partial void OnSideChanged(int value)
-    {
-        if (value >= 0)
-        {
-            Save(s => s with { PhoneSide = (PhoneSide)value });
         }
     }
 
@@ -399,9 +370,6 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private Task StopWatchingAsync() => _screen.StopShowingAsync();
 
-    [RelayCommand]
-    private Task GoAsync() => _pointer.GoAsync();
-
     private async Task<string> SetUpAsync(Func<Task<SetupResult>> work, string done)
     {
         SettingUp = true;
@@ -487,11 +455,6 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
             ScreenAllowed = control != PhoneControl.Off;
             ScreenMode = control == PhoneControl.Off ? ScreenMode : (int)control;
             Watching = _screen.Viewer is { } viewer ? _localization.Format("Control_Watching", viewer) : string.Empty;
-            Side = (int)settings.PhoneSide;
-            CanPoint = _pointer.Available;
-            CanGo = CanPoint && settings.PhoneSide != PhoneSide.None && !_pointer.Active;
-            PointHint = Hint(CanPoint, onIphone: false, _localization.GetString("Control_PointHint"));
-
             CanMic = _microphone.Available;
             Mic = _microphone.Active;
             NeedsCable = _microphone.Cable is null;

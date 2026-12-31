@@ -10,7 +10,7 @@ using Microsoft.UI.Dispatching;
 namespace Fenpo.App.ViewModels;
 
 /// <summary>
-/// The Computers page: the user's other PCs, what each may do here, the row their screens stand in, and new ones.
+/// The Computers page: the user's other PCs, what each may do here, and new ones.
 /// </summary>
 public sealed partial class ComputersViewModel : ObservableObject, IDisposable
 {
@@ -49,9 +49,6 @@ public sealed partial class ComputersViewModel : ObservableObject, IDisposable
     /// <summary>Gets the paired PCs.</summary>
     public ObservableCollection<PeerRowViewModel> Pcs { get; } = [];
 
-    /// <summary>Gets the PCs in the row, from left to right.</summary>
-    public ObservableCollection<PeerPlace> Places { get; } = [];
-
     /// <summary>Gets the PCs found in the network.</summary>
     public ObservableCollection<NearbyPc> Nearby { get; } = [];
 
@@ -66,10 +63,6 @@ public sealed partial class ComputersViewModel : ObservableObject, IDisposable
     /// <summary>Gets or sets a value indicating whether none was found yet.</summary>
     [ObservableProperty]
     public partial bool LooksOnly { get; set; } = true;
-
-    /// <summary>Gets or sets a value indicating whether more than this PC stands in the row.</summary>
-    [ObservableProperty]
-    public partial bool HasRow { get; set; }
 
     /// <summary>Gets or sets the address the user typed.</summary>
     [ObservableProperty]
@@ -133,13 +126,6 @@ public sealed partial class ComputersViewModel : ObservableObject, IDisposable
     /// <param name="pc">PC.</param>
     /// <returns>A task.</returns>
     public Task ForgetAsync(PeerRowViewModel pc) => _peers.ForgetAsync(pc.DeviceId);
-
-    /// <summary>
-    /// Moves a PC one place in the row.
-    /// </summary>
-    /// <param name="place">PC.</param>
-    /// <param name="left">To the left.</param>
-    public void Move(PeerPlace place, bool left) => _peers.Move(place.DeviceId, left);
 
     /// <inheritdoc/>
     public void Dispose()
@@ -215,10 +201,6 @@ public sealed partial class ComputersViewModel : ObservableObject, IDisposable
         }
 
         HasPcs = Pcs.Count > 0;
-        var order = _peers.Row;
-        HasRow = order.Count > 1;
-        PeerPlace[] places = [.. order.Select((id, i) => new PeerPlace(id, id == _peers.Me ? _localization.GetString("Peers_This") : pcs.First(p => p.DeviceId == id).Name, id == _peers.Me, i > 0, i < order.Count - 1))];
-        Fill(Places, places);
         Fill(Nearby, _peers.Nearby);
         LooksOnly = Nearby.Count == 0;
     }
@@ -239,16 +221,6 @@ public sealed partial class ComputersViewModel : ObservableObject, IDisposable
         }
     }
 }
-
-/// <summary>
-/// A PC's place in the row.
-/// </summary>
-/// <param name="DeviceId">Its id.</param>
-/// <param name="Name">Its name.</param>
-/// <param name="IsThis">Whether it is this PC.</param>
-/// <param name="CanLeft">Whether there is a place to its left.</param>
-/// <param name="CanRight">Whether there is one to its right.</param>
-public sealed record PeerPlace(string DeviceId, string Name, bool IsThis, bool CanLeft, bool CanRight);
 
 /// <summary>
 /// A paired PC on the Computers page.
@@ -293,10 +265,6 @@ public sealed partial class PeerRowViewModel : ObservableObject
     [ObservableProperty]
     public partial bool CanWatch { get; set; }
 
-    /// <summary>Gets or sets a value indicating whether this PC's mouse goes on to it.</summary>
-    [ObservableProperty]
-    public partial bool InRow { get; set; }
-
     /// <summary>Gets or sets a value indicating whether it may be controlled from there.</summary>
     [ObservableProperty]
     public partial bool MayControl { get; set; }
@@ -322,7 +290,6 @@ public sealed partial class PeerRowViewModel : ObservableObject
         Name = pc.Name;
         Connected = _peers.IsConnected(DeviceId);
         CanWatch = Connected && _peers.LetsWatch(DeviceId);
-        InRow = _peers.Row.Contains(DeviceId);
         MayControl = pc.MayControl;
         MayWatch = pc.MayWatch;
         SharesClipboard = pc.SharesClipboard;
@@ -334,14 +301,6 @@ public sealed partial class PeerRowViewModel : ObservableObject
             : !CanWatch ? "Peers_NoScreen"
             : "Peers_Connected");
         _following = false;
-    }
-
-    partial void OnInRowChanged(bool value)
-    {
-        if (!_following)
-        {
-            _peers.Put(DeviceId, value);
-        }
     }
 
     partial void OnMayControlChanged(bool value) => Allow(p => p with { MayControl = value });

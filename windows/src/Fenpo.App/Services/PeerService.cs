@@ -1,4 +1,5 @@
 using Fenpo.Core.Channel;
+using Fenpo.Core.Input;
 using Fenpo.Core.Peers;
 using Fenpo.Core.Settings;
 using Fenpo.Transport;
@@ -18,18 +19,19 @@ namespace Fenpo.App.Services;
 public sealed record NearbyPc(string DeviceId, string Name, string Address);
 
 /// <summary>
-/// The user's other PCs in the app: starts the connections to them, looks for PCs in the network, pairs, and keeps the
-/// row they stand in.
+/// The user's other PCs in the app: starts the connections to them, looks for PCs in the network, pairs, and gives a new
+/// one its place beside this one.
 /// </summary>
 /// <param name="link">Connections.</param>
 /// <param name="server">What the other PCs connect to.</param>
 /// <param name="pcs">Paired PCs.</param>
 /// <param name="settings">Settings.</param>
+/// <param name="layout">Where the PCs stand.</param>
 /// <param name="connection">The user's switch for all connections.</param>
 /// <param name="network">The PC's addresses.</param>
 /// <param name="identity">What this PC says about itself.</param>
 /// <param name="logger">Logger.</param>
-public sealed class PeerService(PeerLink link, ControlServer server, PairedPcs pcs, ISettingsStore settings, ConnectionSwitch connection, LanWatcher network, PcIdentity identity, ILogger<PeerService> logger) : IHostedService
+public sealed class PeerService(PeerLink link, ControlServer server, PairedPcs pcs, ISettingsStore settings, DeviceLayoutService layout, ConnectionSwitch connection, LanWatcher network, PcIdentity identity, ILogger<PeerService> logger) : IHostedService
 {
     // Windows' own search for services in the network (DNS-SD).
     private const string _selector = "System.Devices.AepService.ProtocolId:={4526e8c1-8aac-4153-9b16-55e86ada0e54} AND System.Devices.Dnssd.Domain:=\"local\" AND System.Devices.Dnssd.ServiceName:=\"_fenpo._tcp\"";
@@ -42,6 +44,7 @@ public sealed class PeerService(PeerLink link, ControlServer server, PairedPcs p
     private readonly ControlServer _server = server;
     private readonly PairedPcs _pcs = pcs;
     private readonly ISettingsStore _settings = settings;
+    private readonly DeviceLayoutService _layout = layout;
     private readonly ConnectionSwitch _connection = connection;
     private readonly LanWatcher _network = network;
     private readonly PcIdentity _identity = identity;
@@ -86,11 +89,6 @@ public sealed class PeerService(PeerLink link, ControlServer server, PairedPcs p
     /// Gets where this PC is, for a PC that does not find it by itself; null without a network.
     /// </summary>
     public string? MyAddress => _server.Endpoints().FirstOrDefault();
-
-    /// <summary>
-    /// Gets the row the PCs stand in, from left to right.
-    /// </summary>
-    public IReadOnlyList<string> Row => PcRow.Of([.. _settings.Current.PcRow.Where(id => id == Me || _pcs.Find(id) is not null)], Me);
 
     /// <summary>
     /// Gets the PCs seen in the network that are not paired yet.
@@ -214,8 +212,8 @@ public sealed class PeerService(PeerLink link, ControlServer server, PairedPcs p
     /// <returns>A task.</returns>
     public async Task ForgetAsync(string deviceId)
     {
+        _layout.Remove(deviceId);
         await _link.ForgetAsync(deviceId);
-        SetRow(PcRow.Put(Row, deviceId, inside: false));
     }
 
     /// <summary>
@@ -224,20 +222,6 @@ public sealed class PeerService(PeerLink link, ControlServer server, PairedPcs p
     /// <param name="deviceId">Its id.</param>
     /// <param name="change">What to change.</param>
     public void Allow(string deviceId, Func<PairedPc, PairedPc> change) => _pcs.Update(deviceId, change);
-
-    /// <summary>
-    /// Puts a PC into the row or takes it out.
-    /// </summary>
-    /// <param name="deviceId">Its id.</param>
-    /// <param name="inside">Whether the mouse goes there.</param>
-    public void Put(string deviceId, bool inside) => SetRow(PcRow.Put(Row, deviceId, inside));
-
-    /// <summary>
-    /// Moves a PC one place in the row.
-    /// </summary>
-    /// <param name="deviceId">Its id.</param>
-    /// <param name="left">To the left.</param>
-    public void Move(string deviceId, bool left) => SetRow(PcRow.Move(Row, deviceId, left));
 
     private static string[] TextOf(DeviceInformation found) => found.Properties.GetValueOrDefault(_text) as string[] ?? [];
 
@@ -250,17 +234,10 @@ public sealed class PeerService(PeerLink link, ControlServer server, PairedPcs p
             {
                 if (end.Result == PcPairingEnd.Paired && _pcs.All.FirstOrDefault(p => !before.Contains(p.DeviceId)) is { } pc)
                 {
-                    var row = Row.Where(id => id != pc.DeviceId);
-                    SetRow(left ? [pc.DeviceId, .. row] : [.. row, pc.DeviceId]);
+                    _layout.Place(pc.DeviceId, left ? ScreenSide.Left : ScreenSide.Right);
                 }
             },
             TaskScheduler.Default);
-    }
-
-    private void SetRow(IReadOnlyList<string> row)
-    {
-        _settings.Update(s => s.PcRow.SequenceEqual(row) ? s : s with { PcRow = row });
-        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     private void OnLinkChanged(object? sender, EventArgs e)

@@ -15,44 +15,8 @@
                 <TextBlock x:Uid="PeersLead" Style="{StaticResource FenpoPageLeadStyle}" />
             </StackPanel>
 
-            <!-- The screens as they stand on the desk: the mouse goes from one to the next. -->
-            <StackPanel Visibility="{x:Bind ViewModel.HasRow, Mode=OneWay}">
-                <TextBlock x:Uid="Peers_RowHeader" Style="{StaticResource FenpoSectionHeaderStyle}" />
-                <Border Style="{StaticResource FenpoCardStyle}" Padding="20,18">
-                    <StackPanel Spacing="14">
-                        <ScrollViewer HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
-                            <ItemsControl ItemsSource="{x:Bind ViewModel.Places}" HorizontalAlignment="Center" IsTabStop="False">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Horizontal" Spacing="12" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:PeerPlace">
-                                        <StackPanel Width="164" Spacing="6">
-                                            <Grid Height="96">
-                                                <Border CornerRadius="10" BorderThickness="2" BorderBrush="{ThemeResource FenpoStrokeBrush}" Background="{ThemeResource FenpoCardSecondaryBrush}" />
-                                                <Border CornerRadius="10" BorderThickness="2" BorderBrush="{ThemeResource FenpoAccentBrush}" Background="{ThemeResource FenpoAccentTintBrush}" Visibility="{x:Bind IsThis}" />
-                                                <TextBlock Text="{x:Bind Name}" Margin="10,0" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" Foreground="{ThemeResource FenpoTextBrush}" />
-                                            </Grid>
-                                            <Border Width="44" Height="4" CornerRadius="2" Background="{ThemeResource FenpoStrokeBrush}" />
-                                            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
-                                                <Button x:Uid="Peers_Left" Padding="8,5" Tag="{x:Bind}" IsEnabled="{x:Bind CanLeft}" Click="OnLeftClick">
-                                                    <FontIcon Glyph="&#xE76B;" FontSize="12" />
-                                                </Button>
-                                                <Button x:Uid="Peers_Right" Padding="8,5" Tag="{x:Bind}" IsEnabled="{x:Bind CanRight}" Click="OnRightClick">
-                                                    <FontIcon Glyph="&#xE76C;" FontSize="12" />
-                                                </Button>
-                                            </StackPanel>
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
-                        <TextBlock x:Uid="Peers_RowHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center" />
-                    </StackPanel>
-                </Border>
-            </StackPanel>
+            <!-- As they stand on the desk: the mouse goes from one to the next. -->
+            <controls:DeviceLayoutView x:Name="Layout" Visibility="{x:Bind ViewModel.HasPcs, Mode=OneWay}" />
 
             <StackPanel Visibility="{x:Bind ViewModel.HasPcs, Mode=OneWay}">
                 <TextBlock x:Uid="Peers_PairedHeader" Style="{StaticResource FenpoSectionHeaderStyle}" />
@@ -82,20 +46,6 @@
                                         <Button Grid.Column="3" x:Uid="Peers_Forget" VerticalAlignment="Center" Padding="8" Tag="{x:Bind}" Click="OnForgetClick">
                                             <FontIcon Glyph="&#xE74D;" FontSize="16" />
                                         </Button>
-                                    </Grid>
-                                    <Border Style="{StaticResource FenpoRowDividerStyle}" />
-                                    <Grid Style="{StaticResource FenpoSettingRowStyle}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <controls:IconTile Glyph="&#xE962;" Tone="Sky" />
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <TextBlock x:Uid="Peers_InRow" Style="{StaticResource FenpoRowLabelStyle}" />
-                                            <TextBlock x:Uid="Peers_InRowHint" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" />
-                                        </StackPanel>
-                                        <ToggleSwitch Grid.Column="2" IsOn="{x:Bind InRow, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" x:Uid="Peers_InRowToggle" />
                                     </Grid>
                                     <Border Style="{StaticResource FenpoRowDividerStyle}" />
                                     <Grid Style="{StaticResource FenpoSettingRowStyle}">

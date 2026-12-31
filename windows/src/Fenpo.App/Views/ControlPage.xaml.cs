@@ -30,6 +30,7 @@ public sealed partial class ControlPage : Page
     protected override void OnNavigatedFrom(NavigationEventArgs e)
     {
         base.OnNavigatedFrom(e);
+        Layout.ViewModel.Dispose();
         ViewModel.Dispose();
     }
 

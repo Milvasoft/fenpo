@@ -3,16 +3,22 @@ using Fenpo.Core.Input;
 namespace Fenpo.Core.Peers;
 
 /// <summary>
+/// A part of this PC's side where the pointer of another PC's mouse may leave.
+/// </summary>
+/// <param name="Side">Side.</param>
+/// <param name="From">Where it begins, 0 to 1 from the top or from the left.</param>
+/// <param name="To">Where it ends.</param>
+public readonly record struct PeerWay(ScreenSide Side, double From, double To);
+
+/// <summary>
 /// The pointer of another PC's mouse on this PC's screens: it moves by what the mouse did there, stays on the screens and
-/// tells when the user pushes it out at a side.
+/// tells when the user pushes it out where something stands.
 /// </summary>
 public sealed class PeerCursor
 {
     private readonly IReadOnlyList<ScreenArea> _screens;
-    private readonly PhoneSide _home;
-    private readonly bool _more;
-    private readonly ScreenEdge _left = new();
-    private readonly ScreenEdge _right = new();
+    private readonly IReadOnlyList<ScreenExit> _exits;
+    private readonly ScreenEdge _edge = new();
     private double _x;
     private double _y;
 
@@ -21,14 +27,22 @@ public sealed class PeerCursor
     /// </summary>
     /// <param name="screens">This PC's screens, at least one.</param>
     /// <param name="home">The side it comes in at; none when it stays here until the other PC ends it.</param>
-    /// <param name="height">Height it comes in at, 0 to 1.</param>
-    /// <param name="more">Whether it may leave at the other side too.</param>
-    public PeerCursor(IReadOnlyList<ScreenArea> screens, PhoneSide home, double height, bool more)
+    /// <param name="at">Place on that side, 0 to 1 from the top or from the left.</param>
+    /// <param name="ways">Where it may leave; empty when it stays.</param>
+    public PeerCursor(IReadOnlyList<ScreenArea> screens, ScreenSide home, double at, IReadOnlyList<PeerWay> ways)
     {
         _screens = screens;
-        _home = home;
-        _more = more;
-        (_x, _y) = home == PhoneSide.None ? ((screens[0].Left + screens[0].Right) / 2, (screens[0].Top + screens[0].Bottom) / 2) : ScreenEdge.Back(home, screens, double.IsFinite(height) ? height : 0.5);
+        _exits = [.. ways.Where(w => w.Side != ScreenSide.None && w.From < w.To).SelectMany(w => ScreenEdge.Outermost(screens, w.Side).Select(s => ExitOf(s, w)))];
+
+        if (home == ScreenSide.None)
+        {
+            (_x, _y) = ((screens[0].Left + screens[0].Right) / 2, (screens[0].Top + screens[0].Bottom) / 2);
+        }
+        else
+        {
+            var screen = ScreenEdge.Outermost(screens, home)[0];
+            (_x, _y) = screen.Inside(home, Along(screen, home, double.IsFinite(at) ? at : 0.5));
+        }
     }
 
     /// <summary>
@@ -50,8 +64,8 @@ public sealed class PeerCursor
     /// <param name="dy">Down.</param>
     /// <param name="buttonDown">Whether a button is held; a drag stays here.</param>
     /// <param name="now">Time from any fixed start.</param>
-    /// <returns>The side and the height it leaves at, or null while it stays.</returns>
-    public (PhoneSide Side, double Height)? Move(double dx, double dy, bool buttonDown, TimeSpan now)
+    /// <returns>The side and the place on it, or null while it stays.</returns>
+    public (ScreenSide Side, double At)? Move(double dx, double dy, bool buttonDown, TimeSpan now)
     {
         if (!double.IsFinite(dx) || !double.IsFinite(dy))
         {
@@ -61,18 +75,15 @@ public sealed class PeerCursor
         var (x, y) = (_x + dx, _y + dy);
 
         // Pushed against a side of all screens, as Windows tells it of the PC's own mouse.
-        foreach (var (side, edge) in new[] { (PhoneSide.Left, _left), (PhoneSide.Right, _right) })
+        if (_edge.Move(_exits, _screens, At.X, At.Y, (int)Math.Round(x), (int)Math.Round(y), buttonDown, now) is { } crossing)
         {
-            if (Leaves(side) && edge.Move(side, _screens, (int)Math.Round(x), (int)Math.Round(y), buttonDown, now) is { } height)
-            {
-                return (side, height);
-            }
+            return (crossing.Exit.Side, crossing.At);
         }
 
         if (!Inside(x, y))
         {
             // Along the edge of the screen it is on, the way Windows' own pointer slides.
-            var here = _screens.FirstOrDefault(s => Contains(s, _x, _y), _screens[0]);
+            var here = _screens.FirstOrDefault(s => s.Contains(_x, _y), _screens[0]);
             x = Math.Clamp(x, here.Left, here.Right - 1);
             y = Math.Clamp(y, here.Top, here.Bottom - 1);
         }
@@ -81,9 +92,14 @@ public sealed class PeerCursor
         return null;
     }
 
-    private static bool Contains(ScreenArea screen, double x, double y) => x >= screen.Left && x < screen.Right && y >= screen.Top && y < screen.Bottom;
+    private static int Along(ScreenArea screen, ScreenSide side, double at)
+    {
+        var (start, end) = screen.Along(side);
+        return start + (int)(Math.Clamp(at, 0, 1) * (end - start - 1));
+    }
 
-    private bool Leaves(PhoneSide side) => _home != PhoneSide.None && (side == _home || _more);
+    // Leads out of the screen itself: the place on it is what the other PC is told.
+    private static ScreenExit ExitOf(ScreenArea screen, PeerWay way) => new(string.Empty, screen, way.Side, Along(screen, way.Side, way.From), Along(screen, way.Side, way.To) + 1, screen);
 
-    private bool Inside(double x, double y) => _screens.Any(s => Contains(s, x, y));
+    private bool Inside(double x, double y) => _screens.Any(s => s.Contains(x, y));
 }
