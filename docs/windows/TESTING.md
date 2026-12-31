@@ -136,7 +136,7 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W126 | Genel bakış, birden çok cihaz | iPhone, Android telefon ve tablet eşleşikken aç; karttan karta tıkla | Bütün cihazlar yan yana, her biri kendi durumu ve piliyle; tıklama yalnız gösterilen ayrıntıyı değiştirir, hiçbirinin bağlantısı kopmaz | — |
 | W127 | Bildirimler, birden çok cihaz | İki telefona da mesaj gönder; birinin Wi‑Fi ve Bluetooth'unu kapat | İkisi de PC'ye düşer, bildirimde telefonun adı yazar; kapatılan telefon ötekinin bildirimlerini silmez; yanıt doğru telefona gider | — |
 | W128 | Pano, birden çok cihaz | PC'de metin kopyala; bir telefon uzaktayken yine kopyala ve 5 dakika içinde geri getir | Metin bağlı her telefona gider, geri gelen de alır; telefondan gelen metin öteki telefona iletilmez | — |
-| W129 | Ses, kamera, dosya | Gösterilen cihaz iPhone'ken Android telefondan PC sesini, mikrofonu, kumandayı aç ve dosya gönder | Hepsi seçim değiştirmeden çalışır | — |
+| W129 | Ses, kamera, dosya | Gösterilen cihaz iPhone'ken Android telefondan PC sesini, mikrofonu, kumandayı aç ve dosya gönder | Hepsi seçim değiştirmeden çalışır | Kısmen, 31 Aralık (S10+): PC sesi ve mikrofon çalışıyor; mikrofon 50 paket/sn, kayıp yok. Kumanda, dosya ve kamera denenmedi |
 | W130 | Ayarlar › Yanında taşıdığın telefon | Bir telefonu seç, kilidi aç; ötekini, sonra seçileni uzaklaştır | Bilgisayar yalnız seçilen telefon uzaklaşınca kilitlenir | — |
 | W131 | Eşleme sonucu | Telefonu eşle; telefonda Bluetooth onayını beklet | Sonuç ekranında dönen gösterge onay gelene kadar durur; "Bitir" her zaman altta görünür | — |
 
