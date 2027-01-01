@@ -5,6 +5,7 @@ import com.fenpo.android.feature.remote.pcscreen.PcScreenPhase
 import com.fenpo.android.feature.remote.pcscreen.PcScreenViewModel.Companion.fpsFor
 import com.fenpo.android.feature.remote.pcscreen.PcScreenViewModel.Companion.monitorsOf
 import com.fenpo.android.feature.remote.pcscreen.PcScreenViewModel.Companion.phaseOf
+import com.fenpo.android.feature.remote.pcscreen.PcScreenViewModel.Companion.smoothestOf
 import com.fenpo.android.feature.remote.pcscreen.PcScreenViewModel.Companion.startOf
 import com.fenpo.android.feature.remote.pcscreen.PcScreenViewModel.Companion.usable
 import com.fenpo.protocol.v1.PcMonitor
@@ -62,5 +63,14 @@ class PcScreenStatusTest {
                 ),
             ),
         )
+    }
+
+    @Test
+    fun `the display goes as fast as the PC sends and no faster`() {
+        assertEquals(120.0001f, smoothestOf(listOf(60f, 144f, 120.0001f, 30f)))
+        assertEquals(119.88f, smoothestOf(listOf(59.94f, 119.88f)))
+        assertEquals(90f, smoothestOf(listOf(60f, 90f)))
+        assertEquals(144f, smoothestOf(listOf(60f, 144f)))
+        assertEquals(null, smoothestOf(emptyList()))
     }
 }

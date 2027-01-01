@@ -1,10 +1,15 @@
 package com.fenpo.android.feature.remote.pcscreen
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.graphics.SurfaceTexture
+import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
+import android.view.Display
+import android.view.KeyEvent
 import android.view.Surface
 import android.view.TextureView
 import android.view.WindowManager
@@ -35,6 +40,7 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class PcScreenActivity : ComponentActivity() {
     private val viewModel: PcScreenViewModel by viewModels()
+    private val keyboard by lazy { RealKeyboard(viewModel::text, viewModel::key) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(SystemBarStyle.dark(TRANSPARENT), SystemBarStyle.dark(TRANSPARENT))
@@ -56,6 +62,10 @@ class PcScreenActivity : ComponentActivity() {
             val state by viewModel.state.collectAsStateWithLifecycle()
             val haptics = LocalHapticFeedback.current
             LaunchedEffect(state.extra) { turnFor(state) }
+            LaunchedEffect(state.takesKeys) {
+                if (!state.takesKeys) keyboard.letGo()
+                captureKeyboard(state.takesKeys)
+            }
             FenpoTheme(darkTheme = true) {
                 PcScreenView(
                     state = state,
@@ -69,6 +79,9 @@ class PcScreenActivity : ComponentActivity() {
                             release = { viewModel.click(kind = PcClickKind.PC_CLICK_KIND_RELEASE) },
                             held = { haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
                             scroll = viewModel::scroll,
+                            wheel = viewModel::wheel,
+                            button = viewModel::button,
+                            mouse = viewModel::mouse,
                             text = viewModel::text,
                             key = viewModel::key,
                         ),
@@ -87,6 +100,28 @@ class PcScreenActivity : ComponentActivity() {
         }
     }
 
+    /** Before anything on this page: an attached keyboard is the PC's while its screen is shown. */
+    @SuppressLint("RestrictedApi") // Activity's own method; only AndroidX's step in between is marked.
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val state = viewModel.state.value
+        val stroke = KeyStroke.of(event)
+        val ours = stroke != null && (state.takesKeys || !stroke.down) && keyboard.take(stroke, state.phone)
+        return ours || super.dispatchKeyEvent(event)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        // The keys' way up would go to somebody else.
+        if (!hasFocus) keyboard.letGo()
+    }
+
+    /** Also Alt+Tab and the Windows key, which Android keeps for itself otherwise. */
+    private fun captureKeyboard(on: Boolean) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) return
+        if (Build.VERSION.SDK_INT_FULL < Build.VERSION_CODES_FULL.BAKLAVA_1) return
+        window.attributes = window.attributes.apply { setKeyboardCaptureEnabled(on) }
+    }
+
     private fun turnFor(state: PcScreenUiState) {
         requestedOrientation =
             if (state.extra || state.phone) {
@@ -96,10 +131,29 @@ class PcScreenActivity : ComponentActivity() {
             }
     }
 
+    /** The display rests at a low rate to save power; what it does just now must not decide for the whole stream. */
+    private fun smoothest(display: Display): Display.Mode {
+        val now = display.mode
+        if (getSystemService(PowerManager::class.java).isPowerSaveMode) return now
+        val sameSize =
+            display.supportedModes.filter {
+                it.physicalWidth == now.physicalWidth && it.physicalHeight == now.physicalHeight
+            }
+        val rate = PcScreenViewModel.smoothestOf(sameSize.map { it.refreshRate })
+        return sameSize.firstOrNull { it.refreshRate == rate } ?: now
+    }
+
     override fun onStart() {
         super.onStart()
-        viewModel.onDisplay(ContextCompat.getDisplayOrDefault(this).refreshRate)
+        val mode = smoothest(ContextCompat.getDisplayOrDefault(this))
+        window.attributes = window.attributes.apply { preferredDisplayModeId = mode.modeId }
+        viewModel.onDisplay(mode.refreshRate, maxOf(mode.physicalWidth, mode.physicalHeight))
         viewModel.show()
+    }
+
+    override fun onPause() {
+        keyboard.letGo()
+        super.onPause()
     }
 
     override fun onStop() {

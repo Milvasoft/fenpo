@@ -93,7 +93,7 @@
     <string name="shortcut_tasks">Диспетчер задач</string>
     <string name="shortcut_middle_click">Средняя кнопка</string>
     <string name="pc_screen_pointer">Как сенсорная панель</string>
-    <string name="pc_screen_gestures">Касание щёлкает, удержание даёт щелчок правой кнопкой, удержание с движением перетаскивает. Два пальца прокручивают или увеличивают.</string>
+    <string name="pc_screen_gestures">Касание щёлкает, движение прокручивает, удержание даёт щелчок правой кнопкой, удержание с движением перетаскивает. Разведите два пальца, чтобы увеличить.</string>
     <string name="pc_screen_gestures_pointer">Водите одним пальцем, чтобы двигать указатель, и касайтесь, чтобы щёлкнуть. Касание двумя пальцами: правая кнопка. Чтобы перетащить, удерживайте и ведите.</string>
     <string name="pc_screen_phone_connecting">Открываем экран другого телефона</string>
     <string name="pc_screen_phone_asking">Разрешите на другом телефоне: нажмите там уведомление Fenpo. Android спросит один раз.</string>

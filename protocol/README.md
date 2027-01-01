@@ -380,12 +380,16 @@ connection stays open for the sound and as the way back.
   `NOT_ALLOWED`. Yes turns the PC's setting on, so its `Hello` comes first; no answer within 60 seconds is a no, and for 30
   seconds after a no it is not asked again. A locked PC asks nothing and answers `LOCKED`. What the phone types and clicks
   does not count while the question is open: only the PC's own user can answer. `PcScreenStop` takes the question back.
-- `PcScreenStart`, `PcScreenStatus` `STREAMING`, then the media connection within 10 seconds. H.264, at most 1920 px on the
-  long side, as many frames a second as `max` asks for (up to 120). A still screen sends nothing; the PC sends a key frame when the phone asks.
+- `PcScreenStart`, `PcScreenStatus` `STREAMING`, then the media connection within 10 seconds. H.264, as large as
+  `max` asks for and at most the monitor's own size (3840 px on the long side; up to 1.0.17 the PC sends at most 1920 px), as
+  many frames a second as it asks for (up to 120, 60 above 2560x1600). A still screen sends nothing; the PC sends a key frame when the phone asks.
 - One phone at a time. `LOCKED` ends the stream; the PC's lock screen and the questions for administrator rights cannot be
   shown.
 - Touches go back as `PcInput`: `point` puts the pointer on a place of the shown monitor, then `click`, `scroll`, `key` and
   `text` as always. The PC's own switch for phone input counts here too.
+- With `CAPABILITY_PC_POINTER` a phone with a mouse attached sends `PcScreenPointer` `phone_draws` and shows a pointer of its
+  own where the mouse is, in the shape the PC names in `PcPointerShape`; the PC leaves its pointer out of the picture, except
+  for shapes it has no name for (`IN_PICTURE`). Once a finger is used again the phone gives the pointer back.
 - With `CAPABILITY_EXTRA_SCREEN` the phone may ask for a screen of its own (`PcScreenStart.extra`). The PC adds one of the
   size nearest to the phone's, next to the others, streams it and takes it away when the stream ends for any reason. When it
   cannot, it answers `FAILED`, and the phone may ask again without `extra`. The capability comes and goes with the driver;

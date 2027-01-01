@@ -1,5 +1,7 @@
 package com.fenpo.android.feature.remote.pcscreen
 
+import androidx.compose.ui.geometry.Offset
+
 /**
  * How the PC's picture lies in the view: fitted, enlarged by [zoom] and moved by [panX], [panY] from the
  * middle. All lengths in pixels of the view.
@@ -33,6 +35,10 @@ internal data class PictureView(
         val down = (y - top) / (fittedHeight * zoom)
         return (across to down).takeIf { across in 0f..1f && down in 0f..1f }
     }
+
+    /** How far [by] goes on the picture, as parts of it. */
+    fun partsOf(by: Offset): Offset =
+        if (fit <= 0) Offset.Zero else Offset(by.x / (fittedWidth * zoom), by.y / (fittedHeight * zoom))
 
     /** The nearest place of the picture, for a finger that left it while dragging. */
     fun nearestTo(

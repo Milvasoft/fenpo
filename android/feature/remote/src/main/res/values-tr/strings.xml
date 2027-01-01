@@ -93,7 +93,7 @@
     <string name="shortcut_tasks">Görev Yöneticisi</string>
     <string name="shortcut_middle_click">Orta tık</string>
     <string name="pc_screen_pointer">Dokunmatik yüzey gibi kullan</string>
-    <string name="pc_screen_gestures">Dokun: tıkla. Basılı tut: sağ tık, oynatırsan sürükler. İki parmakla kaydır ya da büyüt.</string>
+    <string name="pc_screen_gestures">Dokun: tıkla. Kaydır: sayfayı kaydırır. Basılı tut: sağ tık, oynatırsan sürükler. İki parmağını aç: büyüt.</string>
     <string name="pc_screen_gestures_pointer">Tek parmakla imleci oynat, dokunarak tıkla. Sağ tık için iki parmakla dokun. Sürüklemek için basılı tut, sonra oynat.</string>
     <string name="pc_screen_phone_connecting">Diğer telefonun ekranı açılıyor</string>
     <string name="pc_screen_phone_asking">Diğer telefonda izin ver: oradaki Fenpo bildirimine dokun. Android bunu bir kez sorar.</string>

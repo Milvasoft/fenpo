@@ -120,6 +120,8 @@ message Envelope {
     PcScreenStart pc_screen_start = 84;
     PcScreenStop pc_screen_stop = 85;
     PcScreenStatus pc_screen_status = 86;
+    PcScreenPointer pc_screen_pointer = 87;
+    PcPointerShape pc_pointer_shape = 88;
 
     // 90-99: notification mirror (Android)
     PhoneNotification phone_notification = 90;
@@ -187,14 +189,14 @@ message Envelope {
     PeerPermissions peer_permissions = 168;
   }
 
-  // 69 camera additions, 78-79 folder additions, 87-89 screen additions, 99 notification additions,
+  // 69 camera additions, 78-79 folder additions, 89 screen additions, 99 notification additions,
   // 107-109 message additions, 117-119 photo additions, 123 hotspot additions,
   // 128-129 mouse and keyboard additions.
   // 130-139 were unlocking the PC with the phone, dropped (DECISIONS #40); never reuse them.
   // Defined in later phases.
   reserved 69;
   reserved 78 to 79;
-  reserved 87 to 89;
+  reserved 89;
   reserved 99;
   reserved 107 to 109;
   reserved 117 to 119;

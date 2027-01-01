@@ -93,7 +93,7 @@
     <string name="shortcut_tasks">Task Manager</string>
     <string name="shortcut_middle_click">Middle click</string>
     <string name="pc_screen_pointer">Use as a touchpad</string>
-    <string name="pc_screen_gestures">Tap to click, hold for a right click, hold and move to drag. Two fingers scroll or enlarge.</string>
+    <string name="pc_screen_gestures">Tap to click, slide to scroll, hold for a right click, hold and move to drag. Spread two fingers to enlarge.</string>
     <string name="pc_screen_gestures_pointer">Move the pointer with one finger and tap to click. Tap with two fingers for a right click. Hold, then move, to drag.</string>
     <string name="pc_screen_phone_connecting">Opening the other phone’s screen</string>
     <string name="pc_screen_phone_asking">Allow it on the other phone: tap Fenpo’s notification there. Android asks this once.</string>

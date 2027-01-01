@@ -93,7 +93,7 @@
     <string name="shortcut_tasks">Gerenciador de Tarefas</string>
     <string name="shortcut_middle_click">Clique do meio</string>
     <string name="pc_screen_pointer">Usar como touchpad</string>
-    <string name="pc_screen_gestures">Toque para clicar, segure para o clique direito, segure e mova para arrastar. Dois dedos rolam ou ampliam.</string>
+    <string name="pc_screen_gestures">Toque para clicar, deslize para rolar, segure para o clique direito, segure e mova para arrastar. Afaste dois dedos para ampliar.</string>
     <string name="pc_screen_gestures_pointer">Mova o ponteiro com um dedo e toque para clicar. Toque com dois dedos para o clique direito. Segure e mova para arrastar.</string>
     <string name="pc_screen_phone_connecting">Abrindo a tela do outro celular</string>
     <string name="pc_screen_phone_asking">Permita no outro celular: toque lá na notificação do Fenpo. O Android pergunta uma vez.</string>

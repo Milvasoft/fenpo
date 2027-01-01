@@ -93,7 +93,7 @@
     <string name="shortcut_tasks">Task-Manager</string>
     <string name="shortcut_middle_click">Mittelklick</string>
     <string name="pc_screen_pointer">Als Touchpad verwenden</string>
-    <string name="pc_screen_gestures">Tippen zum Klicken, halten für Rechtsklick, halten und bewegen zum Ziehen. Zwei Finger scrollen oder vergrößern.</string>
+    <string name="pc_screen_gestures">Tippen zum Klicken, wischen zum Scrollen, halten für Rechtsklick, halten und bewegen zum Ziehen. Zwei Finger spreizen zum Vergrößern.</string>
     <string name="pc_screen_gestures_pointer">Mit einem Finger den Zeiger bewegen, tippen zum Klicken. Mit zwei Fingern tippen für Rechtsklick. Halten und bewegen zum Ziehen.</string>
     <string name="pc_screen_phone_connecting">Bildschirm des anderen Handys wird geöffnet</string>
     <string name="pc_screen_phone_asking">Erlaube es auf dem anderen Handy: Tippe dort auf die Fenpo-Mitteilung. Android fragt einmal.</string>

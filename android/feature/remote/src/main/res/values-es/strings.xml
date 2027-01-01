@@ -93,7 +93,7 @@
     <string name="shortcut_tasks">Administrador de tareas</string>
     <string name="shortcut_middle_click">Clic central</string>
     <string name="pc_screen_pointer">Usar como panel táctil</string>
-    <string name="pc_screen_gestures">Toca para clic, mantén para clic derecho, mantén y mueve para arrastrar. Dos dedos desplazan o amplían.</string>
+    <string name="pc_screen_gestures">Toca para clic, desliza para desplazar, mantén para clic derecho, mantén y mueve para arrastrar. Separa dos dedos para ampliar.</string>
     <string name="pc_screen_gestures_pointer">Mueve el puntero con un dedo y toca para hacer clic. Toca con dos dedos para clic derecho. Mantén pulsado y mueve para arrastrar.</string>
     <string name="pc_screen_phone_connecting">Abriendo la pantalla del otro teléfono</string>
     <string name="pc_screen_phone_asking">Permítelo en el otro teléfono: toca allí la notificación de Fenpo. Android lo pregunta una vez.</string>

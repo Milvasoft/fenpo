@@ -18,8 +18,8 @@ android {
     defaultConfig {
         applicationId = "com.fenpo.android"
         // Every upload to Play needs a higher versionCode.
-        versionCode = 11
-        versionName = "1.0.8"
+        versionCode = 15
+        versionName = "1.0.12"
     }
 
     signingConfigs {
