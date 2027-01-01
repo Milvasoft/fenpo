@@ -7,6 +7,8 @@ import android.content.pm.ActivityInfo
 import android.graphics.SurfaceTexture
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
+import android.view.Display
 import android.view.KeyEvent
 import android.view.Surface
 import android.view.TextureView
@@ -129,9 +131,22 @@ class PcScreenActivity : ComponentActivity() {
             }
     }
 
+    /** The display rests at a low rate to save power; what it does just now must not decide for the whole stream. */
+    private fun smoothest(display: Display): Display.Mode {
+        val now = display.mode
+        if (getSystemService(PowerManager::class.java).isPowerSaveMode) return now
+        val sameSize =
+            display.supportedModes.filter {
+                it.physicalWidth == now.physicalWidth && it.physicalHeight == now.physicalHeight
+            }
+        val rate = PcScreenViewModel.smoothestOf(sameSize.map { it.refreshRate })
+        return sameSize.firstOrNull { it.refreshRate == rate } ?: now
+    }
+
     override fun onStart() {
         super.onStart()
-        val mode = ContextCompat.getDisplayOrDefault(this).mode
+        val mode = smoothest(ContextCompat.getDisplayOrDefault(this))
+        window.attributes = window.attributes.apply { preferredDisplayModeId = mode.modeId }
         viewModel.onDisplay(mode.refreshRate, maxOf(mode.physicalWidth, mode.physicalHeight))
         viewModel.show()
     }

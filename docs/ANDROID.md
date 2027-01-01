@@ -476,6 +476,7 @@ Kod, birim testleri ve ekran görüntüleri var; hiçbiri cihazda denenmedi. Win
 | C127 | PC’nin ekranını tablette ve telefonda aç (PC’de 1.0.18); büyüt | Görüntü PC ekranının kendi çözünürlüğündedir, yazılar büyütünce de nettir; çözücüsü yetmeyen telefonda 1920 kalır ve açılır | |
 | C128 | PC’nin ekranında bir ve iki parmakla, sonra klavyenin dokunmatik yüzeyiyle yavaş kaydır ve savur; kayarken dokun | İçerik parmağın altında kalır, savurunca yavaşlayarak durur, dokununca hemen durur; büyütülmüşken tek parmak görüntüyü gezdirir. Dokunmatik yüzeyde iki parmakla dikey ve yatay savurmak da kaymayı sürdürür, parmakları yeniden koymak durdurur | |
 | C129 | Fareyi PC’nin ekranında gezdir, sonra parmakla dokun ve yeniden fareye geç | İmleç fareyi gecikmeden izler, yazı alanında ve bağlantıda biçimi değişir, hiçbir an iki imleç kalmaz; eski PC’de imleç görüntüdedir | |
+| C130 | Tablet bir süre boşta durduktan sonra PC’nin ekranını aç, kapatıp yeniden aç; sonra pil tasarrufuyla dene | PC’nin kaydındaki “Encoding the screen” her seferinde “up to 120” yazar (120 Hz ve üstü ekranda), pil tasarrufunda ekranın o anki hızı | |
 
 ### Sonuçlar (16 Ekim, Galaxy S10+ SM-G975F, Android 12 / API 31, One UI; PC'de S4 PeripheralSpike, MediaTek adaptör)
 

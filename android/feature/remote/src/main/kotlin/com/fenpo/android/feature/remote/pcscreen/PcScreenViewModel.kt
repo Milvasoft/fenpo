@@ -520,6 +520,10 @@ class PcScreenViewModel
                 extra = extra,
             )
 
+            /** Of the display's [rates] the one for the most pictures the PC sends; faster ones only cost power. */
+            fun smoothestOf(rates: List<Float>): Float? =
+                rates.filter { it.roundToInt() >= MAX_FPS }.minOrNull() ?: rates.maxOrNull()
+
             /** Pictures a second for a display: more than it shows would only cost battery. */
             fun fpsFor(refreshRate: Float): Int = refreshRate.roundToInt().coerceIn(USUAL_FPS, MAX_FPS)
 
