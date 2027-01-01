@@ -17,6 +17,7 @@ public class ScreenQualityTests
     [InlineData(1920, 1080, 0, 30)]
     [InlineData(1920, 1080, 60, 60)]
     [InlineData(1920, 1080, 240, 120)]
+    [InlineData(2560, 1440, 120, 120)]
     [InlineData(3840, 2160, 120, 60)]
     public void AsManyPicturesAsWantedAndAsTheSizeAllows(uint width, uint height, uint wanted, uint fps)
     {
@@ -58,6 +59,36 @@ public class ScreenQualityTests
         }
 
         Assert.Equal(10_000u, control.Kbps);
+    }
+
+    [Fact]
+    public void AVeryLateLinkGetsHalfAndComesBackWithinSeconds()
+    {
+        var control = new BitrateControl(20_000);
+
+        Assert.True(control.Sent(TimeSpan.FromMilliseconds(400), TimeSpan.FromSeconds(1)));
+        Assert.Equal(10_000u, control.Kbps);
+
+        for (var second = 2; second < 9; second++)
+        {
+            control.Sent(TimeSpan.FromMilliseconds(3), TimeSpan.FromSeconds(second));
+        }
+
+        Assert.Equal(20_000u, control.Kbps);
+    }
+
+    [Fact]
+    public void AScreenAtRestGetsMoreBitsButNeverMoreThanAGoodLink()
+    {
+        var control = new BitrateControl(20_000);
+        Assert.Equal(20_000u, control.KbpsAtRest);
+
+        for (var second = 1; second < 4; second++)
+        {
+            control.Sent(TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(second));
+        }
+
+        Assert.Equal((2500u, 10_000u), (control.Kbps, control.KbpsAtRest));
     }
 
     [Fact]

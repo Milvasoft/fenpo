@@ -10,8 +10,10 @@ public sealed class BitrateControl(uint most)
 
     // A picture that takes longer than this to leave has others waiting in front of it.
     private static readonly TimeSpan _late = TimeSpan.FromMilliseconds(60);
+    private static readonly TimeSpan _veryLate = TimeSpan.FromMilliseconds(300);
     private static readonly TimeSpan _again = TimeSpan.FromMilliseconds(500);
     private static readonly TimeSpan _calm = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan _up = TimeSpan.FromSeconds(1);
 
     private readonly uint _most = most;
     private TimeSpan _changed;
@@ -21,6 +23,12 @@ public sealed class BitrateControl(uint most)
     /// Gets the bitrate to encode with, in kbps.
     /// </summary>
     public uint Kbps { get; private set; } = most;
+
+    /// <summary>
+    /// Gets the bitrate for the one picture that makes a screen at rest sharp, in kbps: a slow connection may take a moment
+    /// for it, as nothing else waits.
+    /// </summary>
+    public uint KbpsAtRest => Math.Min(_most, Kbps * 4);
 
     /// <summary>
     /// Says how long a picture took to leave.
@@ -38,10 +46,10 @@ public sealed class BitrateControl(uint most)
 
             if (now - _changed >= _again)
             {
-                Kbps = Math.Max(Math.Min(_least, _most), Kbps * 7 / 10);
+                Kbps = Math.Max(Math.Min(_least, _most), took > _veryLate ? Kbps / 2 : Kbps * 7 / 10);
             }
         }
-        else if (Kbps < _most && now - _lastLate >= _calm && now - _changed >= _calm)
+        else if (Kbps < _most && now - _lastLate >= _calm && now - _changed >= _up)
         {
             Kbps = Math.Min(_most, (Kbps * 5 / 4) + 1);
         }

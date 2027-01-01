@@ -56,5 +56,6 @@ enum Capability {
   CAPABILITY_PC_LINK = 38;           // PC: works together with another PC (pc_link.proto).
   CAPABILITY_PC_SCREEN_ASK = 39;     // PC: its user can be asked to allow its screen (pc_screen.proto).
   CAPABILITY_INPUT_EDGES = 40;       // Takes the PC's mouse at its top and bottom too (phone_input.proto, pc_link.proto).
+  CAPABILITY_PC_POINTER = 41;        // PC: leaves its pointer out of the picture for a phone that draws it (pc_screen.proto).
   reserved 17;                       // Was unlocking the PC with the phone; dropped (DECISIONS #40).
 }

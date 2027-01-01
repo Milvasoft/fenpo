@@ -22,6 +22,24 @@ Ne öğrenildi:
 - Windows yakalamayı 60 ile sınırlar; `MinUpdateInterval` (Windows 11 24H2) sınırı kaldırır.
 - Makine başka işle doluyken (Gradle derlemesi) bir turda ekran kartı yolu saniyede 15–20 görüntüye düştü, sonraki turlarda tekrarlanmadı.
 
+## Görüntü kalitesi (1 Ocak 2027)
+
+Soru: aynı ekran Windows'un uzak masaüstünde neden daha net? 2560x1440 bir sayfa (açık ve koyu zeminde ClearType yazı) bir saniye boyunca her görüntüde 24 piksel kaydırıldı, sonra durdu; kodlanan akış çözülüp aslıyla karşılaştırıldı (parlaklıkta SSIM, 1 kayıpsız). Saniyede 60 görüntü.
+
+| Ne | Bit hızı | Kayarken | Durunca |
+|---|---|---|---|
+| Önceki hâli: 1920x1080'e küçültülmüş, ekran kartı | 12 Mbit/s | 0,839 | 0,842 |
+| Kendi boyunda, ekran kartı | 22 Mbit/s | 0,997 | 0,999 |
+| 1920x1080, zayıf bağlantı | 4 Mbit/s | 0,815 | 0,828 |
+| Kendi boyunda, zayıf bağlantı | 4 Mbit/s | 0,927 | 0,955 |
+| Aynısı, durunca bir görüntüye dört kat bit | 4 Mbit/s | 0,927 | 0,985 |
+| İşlemci, kendi boyunda, önceki ayar (VBR) | 20 Mbit/s istendi, 46 geldi | 0,824 | 0,752 |
+| İşlemci, CBR ve `AVEncCommonQualityVsSpeed` 34 | 21 Mbit/s | 0,999 | 0,999 |
+
+- Kaybın neredeyse tamamı küçültmeden geliyordu, sıkıştırmadan değil. Zayıf bağlantıda bile kendi boyu daha iyi.
+- NVIDIA'nın Media Foundation kodlayıcısı VBR'de çalışırken değiştirilen bit hızına uymuyor (20'den 4 Mbit/s'ye indirilince görüntüler küçülmedi); CBR'de uyuyor. `BitrateControl` bu yüzden ekran kartında hiç işe yaramıyordu.
+- High profili ve CABAC belirgin bir şey kazandırmadı.
+
 Denenmedi: Intel ve AMD ekran kartları, dizüstünde iki kartlı düzen, Windows on ARM. Kodlayıcı açılmazsa ya da yarıda bozulursa Fenpo işlemciye döner.
 
 Karar: `docs/DECISIONS.md` #95.

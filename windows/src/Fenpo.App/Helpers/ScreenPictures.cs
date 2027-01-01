@@ -71,7 +71,8 @@ public sealed unsafe partial class ScreenPictures : IDisposable
             _pool = Direct3D11CaptureFramePool.CreateFreeThreaded(_winrtDevice, DirectXPixelFormat.B8G8R8A8UIntNormalized, 2, _source);
             _pool.FrameArrived += OnArrived;
             _session = _pool.CreateCaptureSession(item);
-            _session.IsCursorCaptureEnabled = withPointer;
+            _session.IsCursorCaptureEnabled = false;
+            WithPointer = withPointer;
 
             LiftLimit(_session);
 
@@ -81,6 +82,22 @@ public sealed unsafe partial class ScreenPictures : IDisposable
         {
             Free();
             throw;
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the pointer is in the pictures.
+    /// </summary>
+    public bool WithPointer
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                _session.IsCursorCaptureEnabled = value;
+            }
         }
     }
 

@@ -9,6 +9,11 @@ namespace Fenpo.App.Helpers;
 /// </summary>
 internal static partial class InputInjector
 {
+    /// <summary>
+    /// What Windows counts one notch of a wheel as.
+    /// </summary>
+    public const int WheelNotch = 120;
+
     private const uint _mouse = 0;
     private const uint _keyboard = 1;
     private const uint _move = 0x0001;
@@ -17,7 +22,6 @@ internal static partial class InputInjector
     private const uint _extendedKey = 0x0001;
     private const uint _keyUp = 0x0002;
     private const uint _unicode = 0x0004;
-    private const int _wheelNotch = 120;
 
     // Keys that need the extended flag to reach the arrow/navigation block rather than the number pad.
     private static readonly HashSet<ushort> _extended = [0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x2D, 0x2E, 0x5B, 0x5C];
@@ -72,18 +76,7 @@ internal static partial class InputInjector
     /// </summary>
     /// <param name="notchesRight">Positive scrolls the content right.</param>
     /// <param name="notchesDown">Positive scrolls the content down.</param>
-    public static void Turn(float notchesRight, float notchesDown)
-    {
-        if ((int)MathF.Round(notchesDown * _wheelNotch) is var down and not 0)
-        {
-            Send(Mouse(0, 0, unchecked((uint)-down), _wheel));
-        }
-
-        if ((int)MathF.Round(notchesRight * _wheelNotch) is var right and not 0)
-        {
-            Send(Mouse(0, 0, unchecked((uint)right), _horizontalWheel));
-        }
-    }
+    public static void Turn(float notchesRight, float notchesDown) => Wheel((int)MathF.Round(notchesDown * WheelNotch), (int)MathF.Round(notchesRight * WheelNotch));
 
     /// <summary>
     /// Presses or releases a button at the mouse's side.
@@ -123,20 +116,20 @@ internal static partial class InputInjector
     }
 
     /// <summary>
-    /// Turns the wheel by whole notches.
+    /// Turns the wheel.
     /// </summary>
-    /// <param name="notchesDown">Positive scrolls the content down.</param>
-    /// <param name="notchesRight">Positive scrolls the content right.</param>
-    public static void Scroll(int notchesDown, int notchesRight)
+    /// <param name="down">Positive scrolls the content down; <see cref="WheelNotch"/> is one notch.</param>
+    /// <param name="right">Positive scrolls the content right.</param>
+    public static void Wheel(int down, int right)
     {
-        if (notchesDown != 0)
+        if (down != 0)
         {
-            Send(Mouse(0, 0, unchecked((uint)(-notchesDown * _wheelNotch)), _wheel));
+            Send(Mouse(0, 0, unchecked((uint)-down), _wheel));
         }
 
-        if (notchesRight != 0)
+        if (right != 0)
         {
-            Send(Mouse(0, 0, unchecked((uint)(notchesRight * _wheelNotch)), _horizontalWheel));
+            Send(Mouse(0, 0, unchecked((uint)right), _horizontalWheel));
         }
     }
 

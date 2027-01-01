@@ -151,6 +151,9 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W141 | Savrulmadan gönderilen dosyalar | Telefonun galerisinden Paylaş › Fenpo ile bir fotoğraf, sonra video, PDF, Word, zip, .exe ve birkaç fotoğrafı birden gönder; büyük bir videoyu gönderirken iptal et; tam ekran bir oyun veya sunum açıkken yinele; karta tıkla ve sürükle | Hepsi seçili animasyonla gelir: küçükler önizlemesiyle, büyükler ikon ve ilerlemeyle; inince önizlemeye döner. İptalde kart kaybolur. Bildirim açılmaz ama bildirim merkezinde durur. Tam ekranda kart yok. .exe açılmaz, klasöründe gösterilir | — |
 | W142 | Ekrana bakılırken üstteki işaret | Tabletten ya da başka bir bilgisayardan bu ekranı aç | Yazı altı saniye durur, sonra bakış bitene kadar küçük göz simgesi kalır; bakan ikisini de görmez, tıklamalar altındakine geçer | — |
 | W143 | Güncellemede tepsi simgesi | Fenpo açıkken üstüne yeni sürüm kur, iki kez | Tepside tek Fenpo simgesi kalır; kapanış yarım dakika değil birkaç saniye sürer | — |
+| W144 | Ekranın netliği ve hızı | 2560x1440 ya da 4K bir ekranı tablette aç; aynı Wi‑Fi’de, sonra mobil ağda VPN’le yazı oku, sayfa kaydır, bir video oynat | Kayıttaki “Encoding the screen” ekranın kendi boyunu yazar; yazı ekrandaki kadar net. Zayıf bağlantıda kaydırırken bulanıklaşır, durunca yarım saniyede netleşir, gecikme birikmez | — |
+| W145 | Parça parça kaydırma | Tabletten tarayıcıda, Explorer’da, Word’de ve eski bir programda (Regedit, mmc) yavaş ve hızlı kaydır | Her yerde akıcı kayar ve parmağın gittiği kadar gider; hiçbirinde fazla hızlı değil | — |
+| W146 | İmleci telefonun çizmesi | Tablete fare tak; masaüstü, yazı alanı, bağlantı, pencere kenarı ve kendi imleci olan bir programda gezdir; sonra parmakla dokun | Tek imleç görünür ve fareyi gecikmeden izler, biçimi PC’dekiyle değişir; PC’ninki ekran dururken de görüntüden hemen çıkar. Kendi imleci olan programda PC’ninki görünür. Parmakla dokununca PC’ninki döner | — |
 
 ## Aramalar
 
