@@ -43,6 +43,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
@@ -52,6 +53,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.motionEventSpy
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.onSizeChanged
@@ -66,12 +69,18 @@ import com.fenpo.android.feature.remote.FullScreenNotice
 import com.fenpo.android.feature.remote.NoticeAction
 import com.fenpo.android.feature.remote.PcKeyboard
 import com.fenpo.android.feature.remote.R
+import com.fenpo.protocol.v1.PcButton
 import com.fenpo.protocol.v1.PcKey
 import com.fenpo.protocol.v1.PcKeyCode
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
-/** What touches and typing on the PC's picture do; places are parts of the picture. */
+/**
+ * What touches and typing on the PC's picture do; places are parts of the picture.
+ *
+ * @property wheel Turns the wheel of a real mouse, in notches to the right and down.
+ * @property button A button of a real mouse goes down or up.
+ */
 class PcScreenActions(
     val point: (Pair<Float, Float>) -> Unit = {},
     val click: () -> Unit = {},
@@ -81,6 +90,8 @@ class PcScreenActions(
     val release: () -> Unit = {},
     val held: () -> Unit = {},
     val scroll: (Float, Float) -> Unit = { _, _ -> },
+    val wheel: (Float, Float) -> Unit = { _, _ -> },
+    val button: (PcButton, Boolean) -> Unit = { _, _ -> },
     val text: (String) -> Unit = {},
     val key: (PcKey) -> Unit = {},
 )
@@ -88,7 +99,8 @@ class PcScreenActions(
 /**
  * The PC's screen with its controls, always dark. A tap clicks where it lands, a held finger clicks
  * right, or drags when it moves on; two fingers scroll or, spread, enlarge, and one moves the enlarged
- * picture. With the pointer on, the finger pushes the PC's pointer instead, as on a touchpad, and the
+ * picture. A mouse and a keyboard attached to this device work as if they were the PC's ([RealMouse],
+ * [RealKeyboard]). With the pointer on, the finger pushes the PC's pointer instead, as on a touchpad, and the
  * enlarged picture goes along. The buttons fade to a small handle.
  *
  * Another phone is used as if it were in the hand: the finger that lies on the picture lies on its screen,
@@ -154,6 +166,7 @@ fun PcScreenView(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun Picture(
     state: PcScreenUiState,
@@ -165,6 +178,7 @@ private fun Picture(
         mutableStateOf(PictureView(0f, 0f, state.width.toFloat(), state.height.toFloat()))
     }
     val control by rememberUpdatedState(state.canControl)
+    val mouse = remember { RealMouse() }
     // Where the pointer is, as far as this phone put it there.
     var place by remember(state.monitor, state.extra) { mutableStateOf(0.5f to 0.5f) }
     Box(
@@ -181,6 +195,12 @@ private fun Picture(
                             pictureHeight = if (fills) it.height.toFloat() else state.height.toFloat(),
                         )
                     view = seen.inView(it.width.toFloat(), it.height.toFloat())
+                }.then(if (state.canControl) Modifier.pointerHoverIcon(RealMouse.NO_POINTER) else Modifier)
+                .motionEventSpy(mouse::see)
+                .pointerInput(state.width, state.height, state.monitor, state.canControl) {
+                    if (state.canControl) {
+                        with(mouse) { follow({ view }, { view = it }, { place = it }, actions) }
+                    }
                 }.pointerInput(state.width, state.height, state.monitor, state.phone, pointer) {
                     when {
                         state.phone -> direct({ view }, { view = it }, { control }, actions)
@@ -472,6 +492,7 @@ private suspend fun PointerInputScope.touches(
     var lastPlace: Pair<Float, Float>? = null
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
+        if (down.isConsumed) return@awaitEachGesture
         val hold = viewConfiguration.longPressTimeoutMillis
         var event: PointerEvent? = null
         var now = down.uptimeMillis
@@ -527,6 +548,7 @@ private suspend fun PointerInputScope.direct(
     val slop = viewConfiguration.touchSlop
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
+        if (down.isConsumed) return@awaitEachGesture
         val under = { view().placeAt(down.position.x, down.position.y) }
         var pressed = false
 
@@ -588,6 +610,7 @@ private suspend fun PointerInputScope.pushes(
     val slop = viewConfiguration.touchSlop
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
+        if (down.isConsumed) return@awaitEachGesture
         var now = down.uptimeMillis
         var moved = false
         var dragging = false

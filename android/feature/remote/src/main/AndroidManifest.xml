@@ -4,6 +4,9 @@
     <!-- The controller shakes with the game. -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <!-- Alt+Tab and the Windows key of an attached keyboard reach the PC while its screen is shown (Android 16 QPR2+). -->
+    <uses-permission android:name="android.permission.CAPTURE_KEYBOARD" />
+
     <application>
         <!-- The PC's screen (pc_screen.proto). It handles its own size, so turning the phone does not start it again. -->
         <activity

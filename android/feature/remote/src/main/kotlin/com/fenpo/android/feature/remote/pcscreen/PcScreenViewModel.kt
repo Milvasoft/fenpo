@@ -101,7 +101,10 @@ data class PcScreenUiState(
     val extra: Boolean = false,
     val extraOffered: Boolean = false,
     val phone: Boolean = false,
-)
+) {
+    /** A keyboard attached here types there. */
+    val takesKeys get() = phase == PcScreenPhase.SHOWING && canControl
+}
 
 /** The PC's screen (pc_screen.proto): asks for it, plays the stream and sends touches back. */
 @HiltViewModel
@@ -386,6 +389,22 @@ class PcScreenViewModel
             button: PcButton = PcButton.PC_BUTTON_LEFT,
             kind: PcClickKind = PcClickKind.PC_CLICK_KIND_CLICK,
         ) = send(PcInput.Action.Click(PcClick(button = button, kind = kind)))
+
+        /** A button of a real mouse; only the left one can be held on a phone. */
+        fun button(
+            button: PcButton,
+            down: Boolean,
+        ) = when {
+            _state.value.phone && button != PcButton.PC_BUTTON_LEFT -> if (down) click(button) else Unit
+            down -> click(button, PcClickKind.PC_CLICK_KIND_PRESS)
+            else -> click(button, PcClickKind.PC_CLICK_KIND_RELEASE)
+        }
+
+        /** Notches of a real wheel. */
+        fun wheel(
+            dx: Float,
+            dy: Float,
+        ) = send(PcInput.Action.Scroll(PcScroll(dx = dx, dy = dy)))
 
         /** Two-finger movement in phone pixels, as wheel notches; the content follows the fingers. */
         fun scroll(
