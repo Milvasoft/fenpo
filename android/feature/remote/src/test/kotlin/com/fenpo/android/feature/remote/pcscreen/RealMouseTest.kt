@@ -1,7 +1,12 @@
 package com.fenpo.android.feature.remote.pcscreen
 
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
+import android.view.View
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.MouseButton
@@ -31,6 +36,8 @@ class RealMouseTest {
     private val did = mutableListOf<String>()
     private val scrolled = mutableListOf<Pair<Float, Float>>()
     private var mouse: Boolean? = null
+    private lateinit var view: View
+    private var fingerY = 0f
     private val places = mutableListOf<Pair<Float, Float>>()
 
     private val picture get() = compose.onNodeWithTag("picture")
@@ -49,6 +56,7 @@ class RealMouseTest {
                 wheel = { dx, dy -> did += "wheel $dx $dy" },
             )
         compose.setContent {
+            view = LocalView.current
             PcScreenView(
                 state = PcScreenUiState(PcScreenPhase.SHOWING, width = 1920, height = 1080),
                 actions = actions,
@@ -151,6 +159,84 @@ class RealMouseTest {
     fun aFlickOnTheTouchpadRunsOnSidewaysToo() {
         val (atLift, end) = swipe(after = 20, by = Offset(20f, 0f))
         assertTrue(abs(end.x) > abs(atLift.x) + 0.05f && end.x * atLift.x > 0, "It runs on: $atLift to $end")
+    }
+
+    /** As Android 14 and later send it: [steps] moves of 20 pixels in one event. */
+    private fun touchpad(
+        action: Int,
+        atMs: Long,
+        steps: Int = 0,
+    ) {
+        val finger =
+            MotionEvent.PointerProperties().apply {
+                id = 0
+                toolType = MotionEvent.TOOL_TYPE_FINGER
+            }
+
+        fun step() =
+            MotionEvent.PointerCoords().apply {
+                x = view.width / 2f
+                // Compose leaves out moves that stay where they were.
+                fingerY += if (steps > 0) 1f else 0f
+                y = view.height / 2f + fingerY
+                if (steps > 0) setAxisValue(MotionEvent.AXIS_GESTURE_SCROLL_Y_DISTANCE, 20f)
+            }
+        val start = SystemClock.uptimeMillis()
+        val (int, long, float) = Triple(Int::class.java, Long::class.java, Float::class.java)
+        val event =
+            MotionEvent::class.java
+                .getMethod(
+                    "obtain",
+                    long,
+                    long,
+                    int,
+                    int,
+                    Array<MotionEvent.PointerProperties>::class.java,
+                    Array<MotionEvent.PointerCoords>::class.java,
+                    int,
+                    int,
+                    float,
+                    float,
+                    int,
+                    int,
+                    int,
+                    int,
+                    int,
+                    int,
+                ).invoke(
+                    null,
+                    start,
+                    start + atMs,
+                    action,
+                    1,
+                    arrayOf(finger),
+                    arrayOf(step()),
+                    0,
+                    0,
+                    1f,
+                    1f,
+                    0,
+                    0,
+                    InputDevice.SOURCE_MOUSE,
+                    0,
+                    0,
+                    MotionEvent.CLASSIFICATION_TWO_FINGER_SWIPE,
+                ) as MotionEvent
+        repeat(steps - 1) { event.addBatch(start + atMs + 2L * (it + 1), arrayOf(step()), 0) }
+        compose.runOnUiThread { view.dispatchTouchEvent(event) }
+        event.recycle()
+    }
+
+    @Test
+    fun everyMoveOfTheTouchpadCountsAlsoThoseThatCameTogether() {
+        touchpad(MotionEvent.ACTION_DOWN, 0)
+        touchpad(MotionEvent.ACTION_MOVE, 10, steps = 1)
+        val one = scrolled.map { it.second }.sum()
+        scrolled.clear()
+        touchpad(MotionEvent.ACTION_MOVE, 20, steps = 4)
+        assertTrue(one != 0f)
+        assertEquals(4 * one, scrolled.map { it.second }.sum(), 0.001f)
+        assertEquals(1, scrolled.size, "Sent at once")
     }
 
     @Test

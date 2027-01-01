@@ -42,14 +42,21 @@ internal class Glide(
     fun move(
         uptimeMs: Long,
         by: Offset,
-    ) {
+    ) = move(listOf(uptimeMs to by))
+
+    /** Moves that came together, each with its time: all count for the speed, and the content goes once. */
+    fun move(steps: List<Pair<Long, Offset>>) {
         if (running != null) stop()
-        // The event that lifts the fingers moves nothing, and would count as having stood still.
-        if (by.getDistance() == 0f) return
-        way += by
-        moved = uptimeMs
-        tracker.addPosition(uptimeMs, way)
-        scroll(by)
+        var all = Offset.Zero
+        steps.forEach { (uptimeMs, by) ->
+            // The event that lifts the fingers moves nothing, and would count as having stood still.
+            if (by.getDistance() == 0f) return@forEach
+            all += by
+            way += by
+            moved = uptimeMs
+            tracker.addPosition(uptimeMs, way)
+        }
+        if (all.getDistance() > 0f) scroll(all)
     }
 
     /**

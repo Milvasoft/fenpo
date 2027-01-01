@@ -67,7 +67,7 @@ internal class RealMouse(
                         }
 
                         PointerEventType.PanStart, PointerEventType.PanMove, PointerEventType.PanEnd -> {
-                            glide.move(change.uptimeMillis, -change.panOffset)
+                            glide.move(pansOf(change))
                             if (event.type ==
                                 PointerEventType.PanEnd
                             ) {
@@ -76,7 +76,7 @@ internal class RealMouse(
                         }
 
                         PointerEventType.ScaleStart, PointerEventType.ScaleChange, PointerEventType.ScaleEnd -> {
-                            onView(view().zoomed(change.scaleFactor, change.position.x, change.position.y))
+                            onView(view().zoomed(scaleOf(change), change.position.x, change.position.y))
                         }
 
                         PointerEventType.Scroll -> {
@@ -114,6 +114,14 @@ internal class RealMouse(
         change: PointerInputChange,
     ) = change.type == PointerType.Mouse || (byMouse && event.changes.size == 1)
 
+    /** A touchpad moves more often than Android hands over: the moves between two events come in its history. */
+    private fun pansOf(change: PointerInputChange) =
+        (change.historical.map { it.uptimeMillis to it.panOffset } + (change.uptimeMillis to change.panOffset))
+            .map { (uptimeMs, by) -> uptimeMs to by * -TOUCHPAD_REACH }
+
+    private fun scaleOf(change: PointerInputChange) =
+        change.historical.fold(change.scaleFactor) { all, step -> all * step.scaleFactor }
+
     private fun buttonsOf(
         buttons: PointerButtons,
         pressed: Boolean,
@@ -129,6 +137,9 @@ internal class RealMouse(
     }
 
     companion object {
+        /** A touchpad is much smaller than the screen: the content goes further than the fingers on it. */
+        private const val TOUCHPAD_REACH = 1.5f
+
         /**
          * What Android shows where the mouse is: the PC's pointer, at once instead of a way there and back later.
          * None while the PC's own is in the picture, as a second one over it would run ahead.
