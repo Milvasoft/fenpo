@@ -1,5 +1,6 @@
 package com.fenpo.android.feature.remote.pcscreen
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -97,6 +98,7 @@ class PcScreenActivity : ComponentActivity() {
     }
 
     /** Before anything on this page: an attached keyboard is the PC's while its screen is shown. */
+    @SuppressLint("RestrictedApi") // Activity's own method; only AndroidX's step in between is marked.
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val state = viewModel.state.value
         val stroke = KeyStroke.of(event)
