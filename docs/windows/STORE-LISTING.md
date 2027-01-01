@@ -87,6 +87,26 @@ without the app too.
 
 **Keywords:** phone, iPhone, Android, notifications, SMS, clipboard, file transfer, webcam, screen mirroring
 
+## Sürüm notları: 1.0.18
+
+**Türkçe:**
+
+> - Bu bilgisayarın ekranına Android telefondan ya da tabletten bakarken görüntü artık ekranın kendi çözünürlüğünde, yazılar çok daha net. Hızlı ekranlarda 2560x1600'e kadar saniyede 120 görüntüye çıkar.
+> - Zayıf bağlantıda gecikme birikmez; ekran durunca görüntü yeniden netleşir.
+> - Telefondan ve tabletten kaydırma akıcı. Tablete takılı farenin imleci gecikmeden izler.
+> - Düzeltildi: "Fenpo zaten çalışıyor" iletisi açık kalınca Fenpo'nun başlaması engellenebiliyordu.
+>
+> Net görüntü için Android'de Fenpo Link 1.0.12 ya da daha yenisi gerekir.
+
+**English:**
+
+> - This PC's screen now goes to an Android phone or tablet in its own resolution, so text is much sharper, with up to 120 pictures a second at up to 2560x1600 on fast displays.
+> - On a weak connection no delay builds up, and the picture turns sharp again when the screen rests.
+> - Smooth scrolling from the phone or tablet. The pointer of a mouse attached to a tablet follows without delay.
+> - Fixed: an open "Fenpo is already running" message could keep Fenpo from starting.
+>
+> The sharper picture needs Fenpo Link 1.0.12 or newer on Android.
+
 ## Sürüm notları: 1.0.17
 
 **Türkçe:**
