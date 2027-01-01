@@ -68,7 +68,11 @@ internal class RealMouse(
 
                         PointerEventType.PanStart, PointerEventType.PanMove, PointerEventType.PanEnd -> {
                             glide.move(change.uptimeMillis, -change.panOffset)
-                            if (event.type == PointerEventType.PanEnd) glide.letGo(change.uptimeMillis)
+                            if (event.type ==
+                                PointerEventType.PanEnd
+                            ) {
+                                glide.letGo(change.uptimeMillis, Glide.TOUCHPAD_RESTS)
+                            }
                         }
 
                         PointerEventType.ScaleStart, PointerEventType.ScaleChange, PointerEventType.ScaleEnd -> {
@@ -83,7 +87,11 @@ internal class RealMouse(
                         else -> {
                             if (held.isEmpty() && change.type == PointerType.Touch) {
                                 if (change.previousPressed) glide.move(change.uptimeMillis, change.positionChange())
-                                if (change.previousPressed && !change.pressed) glide.letGo(change.uptimeMillis)
+                                if (change.previousPressed &&
+                                    !change.pressed
+                                ) {
+                                    glide.letGo(change.uptimeMillis, Glide.TOUCHPAD_RESTS)
+                                }
                             } else {
                                 if (change.pressed) glide.stop()
                                 onPlace(place)

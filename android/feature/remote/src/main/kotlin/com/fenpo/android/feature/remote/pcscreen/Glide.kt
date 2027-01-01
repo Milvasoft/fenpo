@@ -44,16 +44,25 @@ internal class Glide(
         by: Offset,
     ) {
         if (running != null) stop()
+        // The event that lifts the fingers moves nothing, and would count as having stood still.
+        if (by.getDistance() == 0f) return
         way += by
         moved = uptimeMs
         tracker.addPosition(uptimeMs, way)
-        if (by != Offset.Zero) scroll(by)
+        scroll(by)
     }
 
-    /** The fingers left at [uptimeMs]; those that rested before that leave the content where it is. */
-    fun letGo(uptimeMs: Long) {
+    /**
+     * The fingers left at [uptimeMs]; those that rested before that leave the content where it is.
+     *
+     * @param rests After how long without moving they did.
+     */
+    fun letGo(
+        uptimeMs: Long,
+        rests: Long = RESTS,
+    ) {
         val velocity = tracker.calculateVelocity()
-        val rested = uptimeMs - moved > RESTS
+        val rested = uptimeMs - moved > rests
         stop()
         if (rested || !runsOn()) return
         val speed = Offset(velocity.x, velocity.y)
@@ -68,11 +77,14 @@ internal class Glide(
             }
     }
 
-    private companion object {
+    companion object {
+        /** A touchpad takes a moment to tell that the fingers are gone. */
+        const val TOUCHPAD_RESTS = 150L
+
         /** In pixels a second; less is a finger that was lifted, not flicked. */
-        const val LEAST_SPEED = 150f
+        private const val LEAST_SPEED = 150f
 
         /** Two fingers do not leave at the same moment. */
-        const val RESTS = 80L
+        private const val RESTS = 80L
     }
 }
