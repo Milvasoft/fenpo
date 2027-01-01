@@ -56,4 +56,34 @@ message PcMonitor {
   uint32 width = 3;
   uint32 height = 4;
   bool primary = 5;
+  uint32 scale = 6;                      // How large Windows draws on it, in percent; 0 from a PC that does not say.
+}
+
+// Phone → PC while STREAMING, only with CAPABILITY_PC_POINTER: who draws the PC's pointer. A pointer in the picture is late
+// by the whole way there and back; a phone with a mouse attached draws it itself. Every stream starts with the PC drawing.
+message PcScreenPointer {
+  bool phone_draws = 1;
+}
+
+// As Windows names its pointers.
+enum PcPointerKind {
+  PC_POINTER_KIND_IN_PICTURE = 0;        // Hidden, or an app's own: the PC draws it after all and the phone draws none.
+  PC_POINTER_KIND_ARROW = 1;
+  PC_POINTER_KIND_TEXT = 2;
+  PC_POINTER_KIND_HAND = 3;
+  PC_POINTER_KIND_WAIT = 4;
+  PC_POINTER_KIND_ARROW_WAIT = 5;        // An arrow with the waiting sign.
+  PC_POINTER_KIND_CROSS = 6;
+  PC_POINTER_KIND_HELP = 7;
+  PC_POINTER_KIND_NO = 8;
+  PC_POINTER_KIND_SIZE_ALL = 9;
+  PC_POINTER_KIND_SIZE_HORIZONTAL = 10;
+  PC_POINTER_KIND_SIZE_VERTICAL = 11;
+  PC_POINTER_KIND_SIZE_FALLING = 12;     // From the top left to the bottom right.
+  PC_POINTER_KIND_SIZE_RISING = 13;      // From the bottom left to the top right.
+}
+
+// PC → phone, after PcScreenPointer with phone_draws and on every change until the stream ends or the PC draws again.
+message PcPointerShape {
+  PcPointerKind kind = 1;
 }
