@@ -7,8 +7,8 @@ namespace Fenpo.Core.Media;
 /// </summary>
 public static class ScreenQuality
 {
-    // What a processor and an ordinary graphics card do without getting behind.
-    private const uint _usualPixels = 1920 * 1200;
+    // What an ordinary graphics card does without getting behind.
+    private const uint _usualPixels = 2560 * 1600;
 
     /// <summary>
     /// Chooses the format for a screen.

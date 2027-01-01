@@ -136,15 +136,15 @@ public sealed partial class PcInputService(PhoneChannel channel, ISettingsStore 
             return;
         }
 
-        // Every input is logged except pointer moves, which are logged at most every few seconds.
-        if (input.ActionCase is not (PcInput.ActionOneofCase.Move or PcInput.ActionOneofCase.Point))
+        // Every input is logged except pointer moves and scrolling, which are logged at most every few seconds.
+        if (input.ActionCase is not (PcInput.ActionOneofCase.Move or PcInput.ActionOneofCase.Point or PcInput.ActionOneofCase.Scroll))
         {
             _logger.LogInformation("Phone input: {Action} {Detail}", input.ActionCase, input.ActionCase == PcInput.ActionOneofCase.Text ? $"{input.Text.Length} characters" : input.ToString());
         }
         else if (DateTimeOffset.Now - _lastMoveLog > TimeSpan.FromSeconds(5))
         {
             _lastMoveLog = DateTimeOffset.Now;
-            _logger.LogInformation("Phone input: pointer moving");
+            _logger.LogInformation("Phone input: pointer moving or scrolling");
         }
 
         switch (input.ActionCase)
@@ -213,6 +213,7 @@ public sealed partial class PcInputService(PhoneChannel channel, ISettingsStore 
         }
     }
 
+    // By parts of a notch, as a precision touchpad does: whole ones make the content jump.
     private void Scroll(float dx, float dy)
     {
         int x;
@@ -220,15 +221,15 @@ public sealed partial class PcInputService(PhoneChannel channel, ISettingsStore 
 
         lock (_lock)
         {
-            _scrollX += dx;
-            _scrollY += dy;
+            _scrollX += dx * InputInjector.WheelNotch;
+            _scrollY += dy * InputInjector.WheelNotch;
             x = (int)_scrollX;
             y = (int)_scrollY;
             _scrollX -= x;
             _scrollY -= y;
         }
 
-        InputInjector.Scroll(y, x);
+        InputInjector.Wheel(y, x);
     }
 
     private static void Click(PcClick click)

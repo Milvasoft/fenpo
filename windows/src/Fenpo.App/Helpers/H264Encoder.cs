@@ -19,6 +19,7 @@ public sealed unsafe partial class H264Encoder : ScreenEncoder
     private static readonly Guid _transformId = new("bf94c121-5b05-4e6f-8000-ba598961414d");
     private static readonly Guid _lowLatency = new("9c27891a-ed7a-40e1-88e8-b22727a024ee");
     private static readonly Guid _rateControl = new("1c0608e9-370c-4710-8a58-cb6181c42423");
+    private static readonly Guid _qualityVsSpeed = new("98332df8-03cd-476b-89fa-3f9e442dec9f");
     private static readonly Guid _meanBitrate = new("f7222374-2144-4815-b550-a37f8e12ee52");
     private static readonly Guid _keyEvery = new("95f31b26-95a4-41aa-9303-246a7fc6eef1");
     private static readonly Guid _keyNow = new("398c1b98-8353-475a-9ef2-8f265d260345");
@@ -57,7 +58,8 @@ public sealed unsafe partial class H264Encoder : ScreenEncoder
         });
 
         Set(_lowLatency, 11, 0xFFFF); // VT_BOOL
-        Set(_rateControl, 19, 2); // eAVEncCommonRateControlMode_UnconstrainedVBR
+        Set(_rateControl, 19, 0); // eAVEncCommonRateControlMode_CBR
+        Set(_qualityVsSpeed, 19, 34); // The fastest of its middle settings: below it, scrolled text blurs and stays so
         Set(_meanBitrate, 19, kbps * 1000);
         Set(_keyEvery, 19, fps * 10);
 

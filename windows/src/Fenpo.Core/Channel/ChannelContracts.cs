@@ -133,6 +133,7 @@ public static class PcHello
         if (identity.ScreenAllowed)
         {
             hello.Capabilities.Add(Capability.PcScreen);
+            hello.Capabilities.Add(Capability.PcPointer);
 
             if (identity.ExtraScreen)
             {

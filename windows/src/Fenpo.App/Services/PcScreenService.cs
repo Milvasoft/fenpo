@@ -20,8 +20,11 @@ namespace Fenpo.App.Services;
 /// <param name="logger">Logger.</param>
 public sealed class PcScreenService(PhoneChannel channel, ISettingsStore settings, PcIdentity identity, ExtraScreenService extra, ScreenPermission permission, ILogger<PcScreenService> logger) : IHostedService
 {
-    private const uint _longestSide = 1920;
+    // Scaling a monitor down blurs its text far more than H.264 does (spikes/S10-screen-encoder), so a phone gets its own size.
+    private const uint _longestSide = 3840;
+    private const uint _usualSide = 1920;
 
+    private static readonly TimeSpan _pointerLook = TimeSpan.FromMilliseconds(30);
     private static readonly TimeSpan _openWithin = TimeSpan.FromSeconds(10);
 
     private readonly PhoneChannel _channel = channel;
@@ -196,6 +199,9 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
                     }
 
                     break;
+                case Envelope.BodyOneofCase.PcScreenPointer when _showing is { } showing && showing.Phone.DeviceId == message.Device.DeviceId:
+                    await DrawPointerAsync(showing, message.Envelope.PcScreenPointer.PhoneDraws);
+                    break;
                 case Envelope.BodyOneofCase.RequestKeyFrame when _showing is { } showing && showing.Id == message.Envelope.RequestKeyFrame.StreamId:
                     showing.Screen.KeyFrameWanted = true;
                     break;
@@ -204,6 +210,29 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         catch (Exception exception)
         {
             _logger.LogError(exception, "Handling {Body} failed", message.Envelope.BodyCase);
+        }
+    }
+
+    // The phone draws the pointer where its mouse is and has to know the shape; what has no name stays in the picture.
+    private async Task DrawPointerAsync(Showing showing, bool phoneDraws)
+    {
+        // The newest word counts; what follows an older one ends.
+        var turn = ++showing.PointerTurn;
+        showing.Screen.WithPointer |= !phoneDraws;
+        PcPointerKind? said = null;
+
+        while (phoneDraws && showing.PointerTurn == turn && _showing == showing)
+        {
+            var kind = PointerShape.Now();
+
+            if (kind != said)
+            {
+                said = kind;
+                showing.Screen.WithPointer = kind == PcPointerKind.InPicture;
+                await _channel.SendOverWifiToAsync(showing.Phone.DeviceId, new Envelope { PcPointerShape = new PcPointerShape { Kind = kind } });
+            }
+
+            await Task.Delay(_pointerLook);
         }
     }
 
@@ -278,7 +307,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         }
 
         var monitor = added is not null ? monitors.First(m => m.Device == added) : start.Monitor > 0 && start.Monitor <= monitors.Count ? monitors[(int)start.Monitor - 1] : Primary(monitors);
-        var wanted = start.Max is { Width: > 0, Height: > 0 } max ? Math.Max(max.Width, max.Height) : _longestSide;
+        var wanted = start.Max is { Width: > 0, Height: > 0 } max ? Math.Max(max.Width, max.Height) : _usualSide;
         var (width, height) = PictureSize.Fit(monitor.Area.Right - monitor.Area.Left, monitor.Area.Bottom - monitor.Area.Top, Math.Clamp(wanted, 320, _longestSide));
         var showing = new Showing(Guid.NewGuid().ToString(), message.Device, new ShownScreen(monitor, ScreenQuality.Of(width, height, start.Max)), added is not null);
         Showing? before;
@@ -306,7 +335,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         }
 
         var status = new PcScreenStatus { State = PcScreenState.Streaming, StreamId = showing.Id, Video = showing.Screen.Video, Extra = showing.Added, Monitor = (uint)monitors.TakeWhile(m => m != monitor).Count() + 1 };
-        status.Monitors.AddRange(monitors.Select((m, i) => new PcMonitor { Number = (uint)i + 1, Name = m.Name, Width = (uint)(m.Area.Right - m.Area.Left), Height = (uint)(m.Area.Bottom - m.Area.Top), Primary = m.Primary }));
+        status.Monitors.AddRange(monitors.Select((m, i) => new PcMonitor { Number = (uint)i + 1, Name = m.Name, Width = (uint)(m.Area.Right - m.Area.Left), Height = (uint)(m.Area.Bottom - m.Area.Top), Primary = m.Primary, Scale = m.Scale }));
         _logger.LogInformation("{Phone} asked for the PC's screen: {Width}x{Height}", message.Device.Name, width, height);
         await AnswerAsync(status);
         await Task.Delay(_openWithin);
@@ -356,5 +385,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         public CancellationTokenSource Stop { get; } = new();
 
         public bool Running { get; set; }
+
+        public int PointerTurn { get; set; }
     }
 }

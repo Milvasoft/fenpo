@@ -25,8 +25,8 @@ internal sealed class ShownScreen(MonitorPlace monitor, VideoFormat video)
     /// <summary>Gets or sets a value indicating whether the next picture has to be a whole one.</summary>
     public bool KeyFrameWanted { get; set; } = true;
 
-    /// <summary>Gets a value indicating whether the pointer is in the picture.</summary>
-    public bool WithPointer { get; init; } = true;
+    /// <summary>Gets or sets a value indicating whether the pointer is in the picture.</summary>
+    public bool WithPointer { get; set; } = true;
 }
 
 /// <summary>
@@ -36,6 +36,12 @@ internal static class ScreenSender
 {
     // After the last change the picture is sent a few times more: the first one after a change is coarse.
     private const int _refinements = 4;
+
+    // On a slow connection one of them, about 300 ms after the change, is given the bits to be sharp.
+    private const int _sharpRefinement = 1;
+
+    // Until that one has arrived its delay says nothing about the connection.
+    private static readonly TimeSpan _sharpTravels = TimeSpan.FromSeconds(1);
 
     // Between the parts of a large picture, so that it does not flood a Wi-Fi router.
     private static readonly TimeSpan _breath = TimeSpan.FromMilliseconds(0.5);
@@ -85,6 +91,7 @@ internal static class ScreenSender
         var refinements = 0;
         var first = true;
         var renewals = 0;
+        var measureFrom = TimeSpan.Zero;
 
         while (true)
         {
@@ -112,6 +119,7 @@ internal static class ScreenSender
                 shown.KeyFrameWanted = true;
             }
 
+            screen.WithPointer = shown.WithPointer;
             var changed = screen.Wait(refinements > 0 || shown.KeyFrameWanted ? TimeSpan.FromMilliseconds(100) : TimeSpan.FromMilliseconds(250));
 
             if (clock.Elapsed - lockCheck > TimeSpan.FromSeconds(1))
@@ -143,7 +151,20 @@ internal static class ScreenSender
 
             var time = clock.Elapsed;
             next = next + encoding.Between > time ? next + encoding.Between : time;
+            var sharp = !changed && refinements == _sharpRefinement && bitrate.KbpsAtRest > bitrate.Kbps;
+
+            if (sharp)
+            {
+                encoding.SetBitrate(bitrate.KbpsAtRest);
+            }
+
             var picture = AnnexB.Read(encoding.Encode(screen, time, shown.KeyFrameWanted));
+
+            if (sharp)
+            {
+                encoding.SetBitrate(bitrate.Kbps);
+                measureFrom = time + _sharpTravels;
+            }
 
             if (picture.Picture.Length == 0 || (connection.Renewals != renewals && !picture.KeyFrame))
             {
@@ -159,7 +180,7 @@ internal static class ScreenSender
             {
                 line.SendPicture(picture, Micro(time), () => timer.Wait(_breath));
 
-                if (line.Delay is { } delay && bitrate.Sent(delay, clock.Elapsed))
+                if (line.Delay is { } delay && time >= measureFrom && bitrate.Sent(delay, clock.Elapsed))
                 {
                     encoding.SetBitrate(bitrate.Kbps);
                 }
@@ -175,7 +196,7 @@ internal static class ScreenSender
             var leaves = clock.Elapsed;
             await WriteAsync(connection, gate, new StreamPacket { Track = StreamTrack.Video, PtsUs = Micro(time), KeyFrame = picture.KeyFrame, Data = UnsafeByteOperations.UnsafeWrap(picture.Picture) }, cancellationToken);
 
-            if (bitrate.Sent(clock.Elapsed - leaves, clock.Elapsed))
+            if (time >= measureFrom && bitrate.Sent(clock.Elapsed - leaves, clock.Elapsed))
             {
                 encoding.SetBitrate(bitrate.Kbps);
             }

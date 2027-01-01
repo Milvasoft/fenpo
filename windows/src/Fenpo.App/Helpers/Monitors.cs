@@ -11,7 +11,13 @@ namespace Fenpo.App.Helpers;
 /// <param name="Name">The monitor's name.</param>
 /// <param name="Area">Its place, in pixels.</param>
 /// <param name="Primary">Whether it is the main one.</param>
-internal sealed record MonitorPlace(nint Handle, string Device, string Name, ScreenArea Area, bool Primary);
+internal sealed record MonitorPlace(nint Handle, string Device, string Name, ScreenArea Area, bool Primary)
+{
+    /// <summary>
+    /// Gets how large Windows draws on it, in percent.
+    /// </summary>
+    public uint Scale { get; init; } = 100;
+}
 
 /// <summary>
 /// The PC's screens, left to right.
@@ -58,11 +64,17 @@ internal static unsafe partial class Monitors
         var device = new string(info.Device);
         var display = new DisplayDevice { Size = sizeof(DisplayDevice) };
         var name = EnumDisplayDevicesW(device, 0, &display, 0) != 0 ? new string(display.Text) : string.Empty;
-        return new MonitorPlace(monitor, device, name, new ScreenArea(info.Left, info.Top, info.Right, info.Bottom), (info.Flags & 1) != 0);
+        return new MonitorPlace(monitor, device, name, new ScreenArea(info.Left, info.Top, info.Right, info.Bottom), (info.Flags & 1) != 0)
+        {
+            Scale = GetDpiForMonitor(monitor, 0, out var dpi, out _) == 0 ? dpi * 100 / 96 : 100,
+        };
     }
 
     [LibraryImport("user32.dll")]
     private static partial int EnumDisplayMonitors(nint context, nint clip, delegate* unmanaged<nint, nint, nint, nint, int> found, nint data);
+
+    [LibraryImport("shcore.dll")]
+    private static partial int GetDpiForMonitor(nint monitor, int kind, out uint x, out uint y);
 
     [LibraryImport("user32.dll")]
     private static partial int GetMonitorInfoW(nint monitor, Info* info);

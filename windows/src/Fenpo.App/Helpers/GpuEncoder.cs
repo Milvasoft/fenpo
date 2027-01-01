@@ -75,7 +75,7 @@ public sealed unsafe partial class GpuEncoder : ScreenEncoder
             Check(Message(2, _manager), "MFT_MESSAGE_SET_D3D_MANAGER");
 
             Set(_lowLatency, 11, 0xFFFF); // VT_BOOL
-            Set(_rateControl, 19, 2); // eAVEncCommonRateControlMode_UnconstrainedVBR
+            Set(_rateControl, 19, 0); // eAVEncCommonRateControlMode_CBR: with VBR NVENC does not follow a bitrate that changes
             Set(_meanBitrate, 19, kbps * 1000);
             Set(_keyEvery, 19, fps * 10);
             SetType(16, _h264, width, height, fps, kbps);
