@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fenpo.android.core.connection.PcMessenger
 import com.fenpo.android.core.media.MediaStreamReceiver
+import com.fenpo.android.core.media.VideoLimits
 import com.fenpo.android.core.media.VideoPlayer
 import com.fenpo.android.feature.remote.PcInputSender
 import com.fenpo.protocol.v1.Capability
@@ -18,6 +19,8 @@ import com.fenpo.protocol.v1.PcClickKind
 import com.fenpo.protocol.v1.PcInput
 import com.fenpo.protocol.v1.PcKey
 import com.fenpo.protocol.v1.PcMonitor
+import com.fenpo.protocol.v1.PcPointerKind
+import com.fenpo.protocol.v1.PcScreenPointer
 import com.fenpo.protocol.v1.PcScreenStart
 import com.fenpo.protocol.v1.PcScreenState
 import com.fenpo.protocol.v1.PcScreenStatus
@@ -75,11 +78,22 @@ enum class PcScreenPhase {
     NO_EXTRA,
 }
 
-/** One of the PC's monitors as the phone lists it; [name] may be empty. */
+/**
+ * One of the PC's monitors as the phone lists it; [name] may be empty.
+ *
+ * @property notchX One notch of a wheel, as part of the monitor's width.
+ * @property notchY The same of its height.
+ */
 data class MonitorChoice(
     val number: Int,
     val name: String,
-)
+    val notchX: Float = USUAL_NOTCH,
+    val notchY: Float = USUAL_NOTCH,
+) {
+    private companion object {
+        const val USUAL_NOTCH = 0.1f
+    }
+}
 
 /**
  * What the viewer shows.
@@ -89,6 +103,7 @@ data class MonitorChoice(
  * @property canControl The PC takes this phone's touches and typing.
  * @property extra The phone is a screen of its own beside the PC's (or is to become one).
  * @property extraOffered The PC can add such a screen.
+ * @property pointer What this device shows where its mouse is; the PC's own pointer is in the picture otherwise.
  * @property phone The other side is a phone: it is used by touch, and its picture turns with it.
  */
 data class PcScreenUiState(
@@ -101,6 +116,7 @@ data class PcScreenUiState(
     val extra: Boolean = false,
     val extraOffered: Boolean = false,
     val phone: Boolean = false,
+    val pointer: PcPointerKind = PcPointerKind.PC_POINTER_KIND_IN_PICTURE,
 ) {
     /** A keyboard attached here types there. */
     val takesKeys get() = phase == PcScreenPhase.SHOWING && canControl
@@ -126,6 +142,7 @@ class PcScreenViewModel
         private var stream = ""
         private var surface: Surface? = null
         private var fps = USUAL_FPS
+        private var limits = VideoLimits(VideoLimits.USUAL_SIDE, USUAL_FPS)
 
         /** The phone's own drawing area as it is held, and the one the added screen was asked for with. */
         private var area: ScreenArea? = null
@@ -133,12 +150,21 @@ class PcScreenViewModel
         private var areaSince = 0L
         private var turning: Job? = null
 
+        /** One notch on the shown screen, as parts of it. */
+        private var notch = MonitorChoice(0, "")
+
+        /** A mouse is used on this device now. */
+        private var byMouse = false
+
         /** Takes what the PC's user said; completes with `null` when the connection went. */
         private var permission: CompletableDeferred<PcScreenStatus?>? = null
 
         init {
             viewModelScope.launch {
                 messenger.incoming.collect { envelope ->
+                    (envelope.body as? Envelope.Body.PcPointerShape)?.let { shape ->
+                        if (byMouse) _state.update { it.copy(pointer = shape.value.kind) }
+                    }
                     val status = (envelope.body as? Envelope.Body.PcScreenStatus)?.value ?: return@collect
                     if (status.state == PcScreenState.PC_SCREEN_STATE_ASKING) return@collect
                     if (permission?.complete(status) == true) return@collect
@@ -162,9 +188,16 @@ class PcScreenViewModel
             }
         }
 
-        /** How often the phone's display draws. */
-        fun onDisplay(refreshRate: Float) {
+        /**
+         * @param refreshRate How often this device's display draws.
+         * @param longest Its longer side in pixels.
+         */
+        fun onDisplay(
+            refreshRate: Float,
+            longest: Int,
+        ) {
             fps = fpsFor(refreshRate)
+            limits = VideoLimits.of(longest, fps)
         }
 
         /** What the first [show] is for. */
@@ -185,6 +218,7 @@ class PcScreenViewModel
             turning?.cancel()
             // The page turns with the phone as a second screen and not otherwise, so its size may change now.
             if (extra != _state.value.extra) areaSince = SystemClock.elapsedRealtime()
+            val limits = limits
             val number = if (monitor > 0) monitor else _state.value.monitor
             val before = job
             receiver?.close()
@@ -197,7 +231,7 @@ class PcScreenViewModel
                             streamExtra()
                         } else {
                             stream(
-                                startOf(MAX_SIDE, MAX_SIDE, monitor = number, fps = fps),
+                                startOf(limits.side, limits.side, monitor = number, fps = limits.fps),
                             )
                         }
                     // What the PC said about the end counts, not that the connection went with it.
@@ -289,12 +323,14 @@ class PcScreenViewModel
             if (status.state != PcScreenState.PC_SCREEN_STATE_STREAMING) return phaseOf(status.state, start.extra)
             val video = status.video
             if (video == null || !video.usable() || status.stream_id.isBlank()) return failed
+            val shown = monitorsOf(status, _state.value.phone)
+            notch = shown.firstOrNull { it.number == status.monitor } ?: notch
             _state.update {
                 it.copy(
                     width = video.width,
                     height = video.height,
                     // The PC's own monitors stay as they were, for the way back to them.
-                    monitors = if (start.extra) it.monitors else monitorsOf(status),
+                    monitors = if (start.extra) it.monitors else shown,
                     monitor = if (start.extra) it.monitor else status.monitor.coerceAtLeast(0),
                 )
             }
@@ -315,7 +351,11 @@ class PcScreenViewModel
             stream = streamId
             receiver = connection
             screen.show(surface)
-            _state.update { it.copy(phase = PcScreenPhase.SHOWING) }
+            _state.update {
+                it.copy(phase = PcScreenPhase.SHOWING, pointer = PcPointerKind.PC_POINTER_KIND_IN_PICTURE)
+            }
+            // Every stream starts with the PC drawing its pointer.
+            if (byMouse) sendPointer()
             try {
                 val ok =
                     connection.run { packet ->
@@ -406,11 +446,24 @@ class PcScreenViewModel
             dy: Float,
         ) = send(PcInput.Action.Scroll(PcScroll(dx = dx, dy = dy)))
 
-        /** Two-finger movement in phone pixels, as wheel notches; the content follows the fingers. */
+        /** The PC's pointer is drawn here while a real mouse is used, and in the picture otherwise. */
+        fun mouse(used: Boolean) {
+            if (used == byMouse) return
+            byMouse = used
+            _state.update { it.copy(pointer = PcPointerKind.PC_POINTER_KIND_IN_PICTURE) }
+            sendPointer()
+        }
+
+        private fun sendPointer() {
+            val drawn = Envelope.Body.PcScreenPointer(PcScreenPointer(phone_draws = byMouse))
+            viewModelScope.launch { messenger.send(drawn, Capability.CAPABILITY_PC_POINTER) }
+        }
+
+        /** By parts of the picture, as wheel notches; the content follows the fingers. */
         fun scroll(
             dx: Float,
             dy: Float,
-        ) = send(PcInput.Action.Scroll(PcScroll(dx = -dx / NOTCH_PX, dy = -dy / NOTCH_PX)))
+        ) = send(PcInput.Action.Scroll(PcScroll(dx = -dx / notch.notchX, dy = -dy / notch.notchY)))
 
         fun key(key: PcKey) = send(PcInput.Action.Key(key))
 
@@ -422,7 +475,7 @@ class PcScreenViewModel
 
         internal companion object {
             private const val TAG = "FenpoPcScreen"
-            private const val MAX_SIDE = 1920
+            private const val MAX_SIDE = VideoLimits.MOST_SIDE
             private const val MIN_SIDE = 16
             private const val USUAL_FPS = 60
             private const val MAX_FPS = 120
@@ -434,7 +487,18 @@ class PcScreenViewModel
             private val USER_TAKES = 75.seconds
             private const val MAX_MONITORS = 16
             private const val MAX_NAME = 40
-            private const val NOTCH_PX = 40f
+            private const val USUAL_NOTCH = 0.1f
+            private const val LEAST_NOTCH = 0.01f
+
+            /** What a browser on the PC scrolls by for one notch, before Windows enlarges it. */
+            private const val PC_NOTCH = 100f
+
+            /** In percent; older PCs do not say theirs. */
+            private const val USUAL_SCALE = 125
+
+            /** What the other phone's finger goes for a notch, and the width phones are taken to have, in dp. */
+            private const val PHONE_NOTCH = 72f
+            private const val PHONE_WIDTH = 400f
             private val RUNNING = setOf(PcScreenPhase.CONNECTING, PcScreenPhase.ASKING, PcScreenPhase.SHOWING)
 
             fun startOf(
@@ -474,7 +538,24 @@ class PcScreenViewModel
             /** A size this phone can be asked to decode, whatever the PC says. */
             fun VideoFormat.usable(): Boolean = width in MIN_SIDE..MAX_SIDE && height in MIN_SIDE..MAX_SIDE
 
-            fun monitorsOf(status: PcScreenStatus): List<MonitorChoice> =
+            /** One notch as part of a side of [length] pixels. */
+            private fun PcMonitor.notchOn(
+                length: Int,
+                phone: Boolean,
+            ): Float {
+                val notch =
+                    if (phone) {
+                        PHONE_NOTCH / PHONE_WIDTH * minOf(width, height)
+                    } else {
+                        PC_NOTCH * (scale.takeIf { it > 0 } ?: USUAL_SCALE) / 100
+                    }
+                return if (length > 0) (notch / length).coerceIn(LEAST_NOTCH, 1f) else USUAL_NOTCH
+            }
+
+            fun monitorsOf(
+                status: PcScreenStatus,
+                phone: Boolean = false,
+            ): List<MonitorChoice> =
                 status.monitors
                     .take(MAX_MONITORS)
                     .filter { it.number > 0 }
@@ -486,6 +567,8 @@ class PcScreenViewModel
                                 .filterNot(Char::isISOControl)
                                 .trim()
                                 .take(MAX_NAME),
+                            it.notchOn(it.width, phone),
+                            it.notchOn(it.height, phone),
                         )
                     }
         }

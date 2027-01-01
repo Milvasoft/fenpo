@@ -79,6 +79,7 @@ class PcScreenActivity : ComponentActivity() {
                             scroll = viewModel::scroll,
                             wheel = viewModel::wheel,
                             button = viewModel::button,
+                            mouse = viewModel::mouse,
                             text = viewModel::text,
                             key = viewModel::key,
                         ),
@@ -130,7 +131,8 @@ class PcScreenActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        viewModel.onDisplay(ContextCompat.getDisplayOrDefault(this).refreshRate)
+        val mode = ContextCompat.getDisplayOrDefault(this).mode
+        viewModel.onDisplay(mode.refreshRate, maxOf(mode.physicalWidth, mode.physicalHeight))
         viewModel.show()
     }
 

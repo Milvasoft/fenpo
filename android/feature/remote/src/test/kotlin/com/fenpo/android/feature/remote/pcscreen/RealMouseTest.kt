@@ -27,6 +27,8 @@ class RealMouseTest {
     @get:Rule val compose = createComposeRule()
 
     private val did = mutableListOf<String>()
+    private val scrolled = mutableListOf<Pair<Float, Float>>()
+    private var mouse: Boolean? = null
     private val places = mutableListOf<Pair<Float, Float>>()
 
     private val picture get() = compose.onNodeWithTag("picture")
@@ -40,6 +42,8 @@ class RealMouseTest {
                 rightClick = { did += "right click" },
                 press = { did += "press" },
                 button = { button, down -> did += "$button ${if (down) "down" else "up"}" },
+                scroll = { dx, dy -> scrolled += dx to dy },
+                mouse = { mouse = it },
                 wheel = { dx, dy -> did += "wheel $dx $dy" },
             )
         compose.setContent {
@@ -86,6 +90,41 @@ class RealMouseTest {
         }
         val (right, middle) = PcButton.PC_BUTTON_RIGHT to PcButton.PC_BUTTON_MIDDLE
         assertEquals(listOf("$right down", "$right up", "$middle down", "$middle up", "wheel 0.0 1.0"), did)
+    }
+
+    @Test
+    fun theDeviceKnowsWhoseThePointerIs() {
+        picture.performMouseInput { moveTo(Offset(width * 0.5f, height * 0.5f)) }
+        assertEquals(true, mouse)
+        picture.performTouchInput { click(Offset(width * 0.5f, height * 0.5f)) }
+        assertEquals(false, mouse)
+    }
+
+    @Test
+    fun oneFingerScrollsAsFarAsItGoesAndRunsOnWhenFlicked() {
+        var atLift = 0f
+        picture.performTouchInput {
+            down(Offset(width * 0.5f, height * 0.8f))
+            repeat(10) { moveBy(Offset(0f, -height * 0.05f), delayMillis = 10) }
+        }
+        atLift = scrolled.map { it.second }.sum()
+        assertEquals(-0.5f, atLift, 0.03f)
+        picture.performTouchInput { up() }
+        compose.waitForIdle()
+        assertTrue(scrolled.map { it.second }.sum() < atLift - 0.05f, "It runs on")
+        assertTrue(did.isEmpty(), "$did")
+    }
+
+    @Test
+    fun aFingerThatRestedLeavesItWhereItIs() {
+        picture.performTouchInput {
+            down(Offset(width * 0.5f, height * 0.8f))
+            repeat(10) { moveBy(Offset(0f, -height * 0.05f), delayMillis = 10) }
+            advanceEventTime(200)
+            up()
+        }
+        compose.waitForIdle()
+        assertEquals(-0.5f, scrolled.map { it.second }.sum(), 0.03f)
     }
 
     @Test

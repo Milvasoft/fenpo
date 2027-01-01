@@ -39,6 +39,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -78,6 +79,8 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * What touches and typing on the PC's picture do; places are parts of the picture.
  *
+ * @property scroll The content follows the fingers, by parts of the picture's width and height.
+ * @property mouse A real mouse is used now, or a finger again.
  * @property wheel Turns the wheel of a real mouse, in notches to the right and down.
  * @property button A button of a real mouse goes down or up.
  */
@@ -92,14 +95,15 @@ class PcScreenActions(
     val scroll: (Float, Float) -> Unit = { _, _ -> },
     val wheel: (Float, Float) -> Unit = { _, _ -> },
     val button: (PcButton, Boolean) -> Unit = { _, _ -> },
+    val mouse: (Boolean) -> Unit = {},
     val text: (String) -> Unit = {},
     val key: (PcKey) -> Unit = {},
 )
 
 /**
  * The PC's screen with its controls, always dark. A tap clicks where it lands, a held finger clicks
- * right, or drags when it moves on; two fingers scroll or, spread, enlarge, and one moves the enlarged
- * picture. A mouse and a keyboard attached to this device work as if they were the PC's ([RealMouse],
+ * right, or drags when it moves on. One finger scrolls, or moves the picture once it is enlarged; two
+ * scroll or, spread, enlarge. A mouse and a keyboard attached to this device work as if they were the PC's ([RealMouse],
  * [RealKeyboard]). With the pointer on, the finger pushes the PC's pointer instead, as on a touchpad, and the
  * enlarged picture goes along. The buttons fade to a small handle.
  *
@@ -178,7 +182,15 @@ private fun Picture(
         mutableStateOf(PictureView(0f, 0f, state.width.toFloat(), state.height.toFloat()))
     }
     val control by rememberUpdatedState(state.canControl)
-    val mouse = remember { RealMouse() }
+    val act by rememberUpdatedState(actions)
+    val phone by rememberUpdatedState(state.phone)
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    val glide =
+        remember(scope, density) {
+            Glide(scope, density, runsOn = { !phone }) { by -> view.partsOf(by).let { act.scroll(it.x, it.y) } }
+        }
+    val mouse = remember(glide) { RealMouse(glide) }
     // Where the pointer is, as far as this phone put it there.
     var place by remember(state.monitor, state.extra) { mutableStateOf(0.5f to 0.5f) }
     Box(
@@ -195,7 +207,7 @@ private fun Picture(
                             pictureHeight = if (fills) it.height.toFloat() else state.height.toFloat(),
                         )
                     view = seen.inView(it.width.toFloat(), it.height.toFloat())
-                }.then(if (state.canControl) Modifier.pointerHoverIcon(RealMouse.NO_POINTER) else Modifier)
+                }.then(if (state.canControl) Modifier.pointerHoverIcon(RealMouse.iconOf(state.pointer)) else Modifier)
                 .motionEventSpy(mouse::see)
                 .pointerInput(state.width, state.height, state.monitor, state.canControl) {
                     if (state.canControl) {
@@ -203,14 +215,13 @@ private fun Picture(
                     }
                 }.pointerInput(state.width, state.height, state.monitor, state.phone, pointer) {
                     when {
-                        state.phone -> direct({ view }, { view = it }, { control }, actions)
-                        pointer -> pushes({ view }, { view = it }, { place }, { place = it }, actions)
-                        else -> touches({ view }, { view = it }, { control }, actions)
+                        state.phone -> direct({ view }, { view = it }, { control }, actions, glide)
+                        pointer -> pushes({ view }, { view = it }, { place }, { place = it }, actions, glide)
+                        else -> touches({ view }, { view = it }, { control }, actions, glide)
                     }
                 },
         contentAlignment = Alignment.Center,
     ) {
-        val density = LocalDensity.current
         if (view.fittedWidth > 0) {
             picture(
                 with(density) { Modifier.size(view.fittedWidth.toDp(), view.fittedHeight.toDp()) }.graphicsLayer {
@@ -485,6 +496,7 @@ private suspend fun PointerInputScope.touches(
     onView: (PictureView) -> Unit,
     control: () -> Boolean,
     actions: PcScreenActions,
+    glide: Glide,
 ) {
     val slop = viewConfiguration.touchSlop
     val near = DOUBLE_TAP_REACH.toPx()
@@ -493,6 +505,7 @@ private suspend fun PointerInputScope.touches(
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
         if (down.isConsumed) return@awaitEachGesture
+        glide.stop()
         val hold = viewConfiguration.longPressTimeoutMillis
         var event: PointerEvent? = null
         var now = down.uptimeMillis
@@ -529,7 +542,7 @@ private suspend fun PointerInputScope.touches(
 
             else -> {
                 val under = { view().placeAt(down.position.x, down.position.y) }
-                fingers(first, slop, view, onView, under, control, actions)
+                fingers(first, slop, view, onView, under, control, actions, glide, alone = true)
             }
         }
     }
@@ -544,11 +557,13 @@ private suspend fun PointerInputScope.direct(
     onView: (PictureView) -> Unit,
     control: () -> Boolean,
     actions: PcScreenActions,
+    glide: Glide,
 ) {
     val slop = viewConfiguration.touchSlop
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
         if (down.isConsumed) return@awaitEachGesture
+        glide.stop()
         val under = { view().placeAt(down.position.x, down.position.y) }
         var pressed = false
 
@@ -582,11 +597,11 @@ private suspend fun PointerInputScope.direct(
                     break
                 }
                 if (!pressed && event.changes.count { it.pressed } > 1) {
-                    fingers(event, slop, view, onView, under, control, actions)
+                    fingers(event, slop, view, onView, under, control, actions, glide)
                     return@awaitEachGesture
                 }
                 if (!pressed && (change.position - down.position).getDistance() > slop && !press()) {
-                    fingers(event, slop, view, onView, under, control, actions)
+                    fingers(event, slop, view, onView, under, control, actions, glide)
                     return@awaitEachGesture
                 }
                 if (pressed) actions.point(view().nearestTo(change.position.x, change.position.y))
@@ -606,11 +621,13 @@ private suspend fun PointerInputScope.pushes(
     place: () -> Pair<Float, Float>,
     onPlace: (Pair<Float, Float>) -> Unit,
     actions: PcScreenActions,
+    glide: Glide,
 ) {
     val slop = viewConfiguration.touchSlop
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
         if (down.isConsumed) return@awaitEachGesture
+        glide.stop()
         var now = down.uptimeMillis
         var moved = false
         var dragging = false
@@ -635,7 +652,7 @@ private suspend fun PointerInputScope.pushes(
                 val pressed = event.changes.filter { it.pressed }
                 if (pressed.isEmpty()) break
                 if (pressed.size > 1 && !dragging) {
-                    val did = fingers(event, slop, view, onView, place, { true }, actions)
+                    val did = fingers(event, slop, view, onView, place, { true }, actions, glide)
                     if (!moved && did == TwoFingers.UNDECIDED) {
                         actions.point(place())
                         actions.rightClick()
@@ -696,6 +713,7 @@ private suspend fun AwaitPointerEventScope.hold(
  * A moving finger moves the enlarged picture; two of them scroll the PC or enlarge the picture.
  *
  * @param scrollAt Where the PC scrolls.
+ * @param alone One finger scrolls too while the picture is not enlarged.
  * @return What two fingers did.
  */
 private suspend fun AwaitPointerEventScope.fingers(
@@ -706,6 +724,8 @@ private suspend fun AwaitPointerEventScope.fingers(
     scrollAt: () -> Pair<Float, Float>?,
     control: () -> Boolean,
     actions: PcScreenActions,
+    glide: Glide,
+    alone: Boolean = false,
 ): TwoFingers {
     var event = first
     var two = TwoFingers.UNDECIDED
@@ -730,17 +750,24 @@ private suspend fun AwaitPointerEventScope.fingers(
             }
             val pan = event.calculatePan()
             when (two) {
-                TwoFingers.SCROLL -> if (control()) actions.scroll(pan.x, pan.y)
+                TwoFingers.SCROLL -> if (control()) glide.move(event.changes.first().uptimeMillis, pan)
                 TwoFingers.ZOOM -> onView(view().zoomed(event.calculateZoom(), middle.x, middle.y).moved(pan.x, pan.y))
                 TwoFingers.UNDECIDED -> Unit
             }
         } else if (!several) {
             val move = pressed.first().positionChange()
-            onView(view().moved(move.x, move.y))
+            if (alone && control() && view().zoom == 1f) {
+                if (two != TwoFingers.SCROLL) scrollAt()?.let(actions.point)
+                two = TwoFingers.SCROLL
+                glide.move(pressed.first().uptimeMillis, move)
+            } else {
+                onView(view().moved(move.x, move.y))
+            }
         }
         event.changes.forEach { it.consume() }
         event = awaitPointerEvent()
     }
+    if (two == TwoFingers.SCROLL) glide.letGo(event.changes.first().uptimeMillis)
     return two
 }
 

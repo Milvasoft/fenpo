@@ -2,7 +2,6 @@ package com.fenpo.android.feature.remote.pcscreen
 
 import android.view.InputDevice
 import android.view.MotionEvent
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerButtons
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -16,6 +15,8 @@ import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.isTertiaryPressed
 import androidx.compose.ui.input.pointer.positionChange
 import com.fenpo.protocol.v1.PcButton
+import com.fenpo.protocol.v1.PcPointerKind
+import android.view.PointerIcon as Icon
 
 /**
  * A mouse or touchpad attached to this device, used as if it were the PC's: the PC's pointer is where it points,
@@ -24,7 +25,9 @@ import com.fenpo.protocol.v1.PcButton
  *
  * It looks at each event before the gestures of fingers do and takes what is its own.
  */
-internal class RealMouse {
+internal class RealMouse(
+    private val glide: Glide,
+) {
     private var byMouse = false
 
     /** Before Android 14 a touchpad's scrolling comes as a finger; only the event itself tells them apart. */
@@ -51,7 +54,12 @@ internal class RealMouse {
                 while (true) {
                     val event = awaitPointerEvent(PointerEventPass.Initial)
                     val change = event.changes.first()
-                    if (held.isEmpty() && !isOurs(event, change)) continue
+                    if (held.isEmpty() && !isOurs(event, change)) {
+                        // A finger takes over; the PC draws the pointer where it taps.
+                        if (change.pressed) actions.mouse(false)
+                        continue
+                    }
+                    actions.mouse(true)
                     val place = view().nearestTo(change.position.x, change.position.y)
                     when (event.type) {
                         PointerEventType.Exit -> {
@@ -59,7 +67,8 @@ internal class RealMouse {
                         }
 
                         PointerEventType.PanStart, PointerEventType.PanMove, PointerEventType.PanEnd -> {
-                            actions.pan(-change.panOffset)
+                            glide.move(change.uptimeMillis, -change.panOffset)
+                            if (event.type == PointerEventType.PanEnd) glide.letGo(change.uptimeMillis)
                         }
 
                         PointerEventType.ScaleStart, PointerEventType.ScaleChange, PointerEventType.ScaleEnd -> {
@@ -67,13 +76,16 @@ internal class RealMouse {
                         }
 
                         PointerEventType.Scroll -> {
+                            glide.stop()
                             actions.wheel(change.scrollDelta.x, change.scrollDelta.y)
                         }
 
                         else -> {
                             if (held.isEmpty() && change.type == PointerType.Touch) {
-                                if (change.previousPressed) actions.pan(change.positionChange())
+                                if (change.previousPressed) glide.move(change.uptimeMillis, change.positionChange())
+                                if (change.previousPressed && !change.pressed) glide.letGo(change.uptimeMillis)
                             } else {
+                                if (change.pressed) glide.stop()
                                 onPlace(place)
                                 actions.point(place)
                                 hold(buttonsOf(event.buttons, change.pressed))
@@ -94,10 +106,6 @@ internal class RealMouse {
         change: PointerInputChange,
     ) = change.type == PointerType.Mouse || (byMouse && event.changes.size == 1)
 
-    private fun PcScreenActions.pan(by: Offset) {
-        if (by != Offset.Zero) scroll(by.x, by.y)
-    }
-
     private fun buttonsOf(
         buttons: PointerButtons,
         pressed: Boolean,
@@ -113,7 +121,27 @@ internal class RealMouse {
     }
 
     companion object {
-        /** The PC's own pointer is in the picture; a second one over it would run ahead. */
-        val NO_POINTER = PointerIcon(android.view.PointerIcon.TYPE_NULL)
+        /**
+         * What Android shows where the mouse is: the PC's pointer, at once instead of a way there and back later.
+         * None while the PC's own is in the picture, as a second one over it would run ahead.
+         */
+        fun iconOf(kind: PcPointerKind): PointerIcon =
+            PointerIcon(
+                when (kind) {
+                    PcPointerKind.PC_POINTER_KIND_IN_PICTURE -> Icon.TYPE_NULL
+                    PcPointerKind.PC_POINTER_KIND_TEXT -> Icon.TYPE_TEXT
+                    PcPointerKind.PC_POINTER_KIND_HAND -> Icon.TYPE_HAND
+                    PcPointerKind.PC_POINTER_KIND_WAIT -> Icon.TYPE_WAIT
+                    PcPointerKind.PC_POINTER_KIND_CROSS -> Icon.TYPE_CROSSHAIR
+                    PcPointerKind.PC_POINTER_KIND_HELP -> Icon.TYPE_HELP
+                    PcPointerKind.PC_POINTER_KIND_NO -> Icon.TYPE_NO_DROP
+                    PcPointerKind.PC_POINTER_KIND_SIZE_ALL -> Icon.TYPE_ALL_SCROLL
+                    PcPointerKind.PC_POINTER_KIND_SIZE_HORIZONTAL -> Icon.TYPE_HORIZONTAL_DOUBLE_ARROW
+                    PcPointerKind.PC_POINTER_KIND_SIZE_VERTICAL -> Icon.TYPE_VERTICAL_DOUBLE_ARROW
+                    PcPointerKind.PC_POINTER_KIND_SIZE_FALLING -> Icon.TYPE_TOP_LEFT_DIAGONAL_DOUBLE_ARROW
+                    PcPointerKind.PC_POINTER_KIND_SIZE_RISING -> Icon.TYPE_TOP_RIGHT_DIAGONAL_DOUBLE_ARROW
+                    else -> Icon.TYPE_ARROW
+                },
+            )
     }
 }
