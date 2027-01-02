@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using Fenpo.App.Helpers;
+using Fenpo.Core.Channel;
 using Fenpo.Core.Settings;
 using Fenpo.Protocol.V1;
 using Microsoft.Extensions.Hosting;
@@ -14,7 +15,7 @@ namespace Fenpo.App.Services;
 /// laser pointer is a dot over the primary screen, and keep-awake holds the screen on until the phone lets go or
 /// leaves.
 /// </summary>
-public sealed partial class PcInputService(PhoneChannel channel, ISettingsStore settings, PcScreenService screen, ScreenPermission permission, ILogger<PcInputService> logger) : IHostedService
+public sealed partial class PcInputService(PhoneChannel channel, ISettingsStore settings, PcScreenService screen, ScreenPermission permission, SystemWindowsService system, ILogger<PcInputService> logger) : IHostedService
 {
     private const ushort _shift = 0x10;
     private const ushort _control = 0x11;
@@ -29,6 +30,7 @@ public sealed partial class PcInputService(PhoneChannel channel, ISettingsStore 
     private readonly ISettingsStore _settings = settings;
     private readonly PcScreenService _screen = screen;
     private readonly ScreenPermission _permission = permission;
+    private readonly SystemWindowsService _system = system;
     private readonly ILogger<PcInputService> _logger = logger;
     private readonly Lock _lock = new();
     private DispatcherQueue? _dispatcher;
@@ -53,7 +55,7 @@ public sealed partial class PcInputService(PhoneChannel channel, ISettingsStore 
         {
             if (message.Envelope.BodyCase == Envelope.BodyOneofCase.PcInput)
             {
-                Handle(message.Envelope.PcInput, message.Device.Name);
+                Handle(message.Envelope.PcInput, message.Device);
             }
         };
 
@@ -116,7 +118,7 @@ public sealed partial class PcInputService(PhoneChannel channel, ISettingsStore 
     [LibraryImport("kernel32.dll")]
     private static partial uint SetThreadExecutionState(uint flags);
 
-    private void Handle(PcInput input, string phone)
+    private void Handle(PcInput input, PairedAppDevice phone)
     {
         // A phone may only drive the keyboard and mouse once the user allowed it (FNP-WIN-05). What it does before that
         // brings the question up instead of being lost without a word.
@@ -124,7 +126,7 @@ public sealed partial class PcInputService(PhoneChannel channel, ISettingsStore 
         {
             if (input.ActionCase is not (PcInput.ActionOneofCase.None or PcInput.ActionOneofCase.KeepAwake) && _settings.Current.IsOn(AppPart.Control) && !NativeMethods.IsLocked())
             {
-                _ = _permission.AskForInputAsync(phone);
+                _ = _permission.AskForInputAsync(phone.Name);
             }
 
             return;
@@ -136,16 +138,24 @@ public sealed partial class PcInputService(PhoneChannel channel, ISettingsStore 
             return;
         }
 
-        // Every input is logged except pointer moves and scrolling, which are logged at most every few seconds.
+        // Every input is logged except pointer moves and scrolling, which are logged at most every few seconds. Which key it
+        // was is not: it may belong to a password.
         if (input.ActionCase is not (PcInput.ActionOneofCase.Move or PcInput.ActionOneofCase.Point or PcInput.ActionOneofCase.Scroll))
         {
-            _logger.LogInformation("Phone input: {Action} {Detail}", input.ActionCase, input.ActionCase == PcInput.ActionOneofCase.Text ? $"{input.Text.Length} characters" : input.ToString());
+            _logger.LogInformation("Phone input: {Action} {Detail}", input.ActionCase, input.ActionCase switch
+            {
+                PcInput.ActionOneofCase.Text => $"{input.Text.Length} characters",
+                PcInput.ActionOneofCase.Key => input.Key.Code == PcKeyCode.Unspecified ? string.Empty : input.Key.Code.ToString(),
+                _ => input.ToString(),
+            });
         }
         else if (DateTimeOffset.Now - _lastMoveLog > TimeSpan.FromSeconds(5))
         {
             _lastMoveLog = DateTimeOffset.Now;
             _logger.LogInformation("Phone input: pointer moving or scrolling");
         }
+
+        using var through = InputInjector.Through(_system.InputOf(phone.DeviceId));
 
         switch (input.ActionCase)
         {

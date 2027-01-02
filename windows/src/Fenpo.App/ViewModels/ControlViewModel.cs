@@ -1,7 +1,9 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Fenpo.App.Helpers;
 using Fenpo.App.Services;
+using Fenpo.Core.Channel;
 using Fenpo.Core.Input;
 using Fenpo.Core.Settings;
 using Fenpo.Protocol.V1;
@@ -24,6 +26,8 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
     private readonly ExtraScreenService _extra;
     private readonly PadService _pad;
     private readonly DriverSetup _setup;
+    private readonly SystemWindowsService _system;
+    private readonly IPairedAppDevices _paired;
     private readonly IphoneScreenService _iphone;
     private readonly LocalizationService _localization;
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
@@ -44,9 +48,11 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
     /// <param name="extra">The phone as a screen of its own.</param>
     /// <param name="pad">The phone as a game controller.</param>
     /// <param name="setup">Sets drivers up.</param>
+    /// <param name="system">The lock screen and Windows' own questions.</param>
+    /// <param name="paired">The paired phones.</param>
     /// <param name="iphone">The iPhone's screen mirroring.</param>
     /// <param name="localization">Strings.</param>
-    public ControlViewModel(PhoneChannel channel, ISettingsStore settings, SoundService sound, PcScreenService screen, PhoneSettingsService phone, PhoneMicService microphone, ExtraScreenService extra, PadService pad, DriverSetup setup, IphoneScreenService iphone, LocalizationService localization)
+    public ControlViewModel(PhoneChannel channel, ISettingsStore settings, SoundService sound, PcScreenService screen, PhoneSettingsService phone, PhoneMicService microphone, ExtraScreenService extra, PadService pad, DriverSetup setup, SystemWindowsService system, IPairedAppDevices paired, IphoneScreenService iphone, LocalizationService localization)
     {
         _channel = channel;
         _settings = settings;
@@ -57,6 +63,8 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
         _extra = extra;
         _pad = pad;
         _setup = setup;
+        _system = system;
+        _paired = paired;
         _iphone = iphone;
         _localization = localization;
 
@@ -73,6 +81,8 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
         _extra.Changed += OnChanged;
         _pad.Changed += OnChanged;
         _iphone.Changed += OnChanged;
+        _system.Changed += OnChanged;
+        _channel.PhonesChanged += OnChanged;
         Follow();
         _ = _microphone.LookForCableAsync();
     }
@@ -136,6 +146,24 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
     /// <summary>Gets or sets a value indicating whether the PC has no virtual cable for it.</summary>
     [ObservableProperty]
     public partial bool NeedsCable { get; set; }
+
+    /// <summary>Gets or sets the line under the lock screen and administrator questions.</summary>
+    [ObservableProperty]
+    public partial string SystemHint { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets what its button does.</summary>
+    [ObservableProperty]
+    public partial string SystemAction { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets a value indicating whether the phones to pick are shown.</summary>
+    [ObservableProperty]
+    public partial bool PicksSystemPhones { get; set; }
+
+    /// <summary>Gets the phones that can be allowed there.</summary>
+    public ObservableCollection<SystemPhoneRow> SystemPhones { get; } = [];
+
+    /// <summary>Gets a value indicating whether the button removes the system helper.</summary>
+    public bool RemovesSystem => _system.IsInstalled && !_system.NeedsUpdate;
 
     /// <summary>Gets or sets the line under the screen of its own.</summary>
     [ObservableProperty]
@@ -258,6 +286,8 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
         _extra.Changed -= OnChanged;
         _pad.Changed -= OnChanged;
         _iphone.Changed -= OnChanged;
+        _system.Changed -= OnChanged;
+        _channel.PhonesChanged -= OnChanged;
     }
 
     partial void OnSoundOnPhoneChanged(bool value) => _ = _following ? Task.CompletedTask : SwitchAsync(value, _sound.PlayOnPhoneAsync);
@@ -354,6 +384,12 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
     /// <returns>What to tell the user.</returns>
     public Task<string> SetUpOwnScreenAsync() => HasOwnScreen ? SetUpAsync(_extra.UninstallAsync, "Setup_ScreenGone") : SetUpAsync(_extra.InstallAsync, "Setup_ScreenDone");
 
+    /// <summary>
+    /// Installs, updates or removes the system helper. The user has said yes.
+    /// </summary>
+    /// <returns>What to tell the user.</returns>
+    public Task<string> SetUpSystemAsync() => RemovesSystem ? SetUpAsync(_system.UninstallAsync, "Setup_SystemGone", "Setup_SystemFailed") : SetUpAsync(_system.InstallAsync, "Setup_SystemDone", "Setup_SystemFailed");
+
     [RelayCommand]
     private Task LookForCableAsync() => _microphone.LookForCableAsync();
 
@@ -370,14 +406,14 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private Task StopWatchingAsync() => _screen.StopShowingAsync();
 
-    private async Task<string> SetUpAsync(Func<Task<SetupResult>> work, string done)
+    private async Task<string> SetUpAsync(Func<Task<SetupResult>> work, string done, string? failed = null)
     {
         SettingUp = true;
 
         try
         {
             var result = await work();
-            return result == SetupResult.NotApproved ? string.Empty : _localization.GetString(result == SetupResult.Done ? done : $"Setup_{result}");
+            return result == SetupResult.NotApproved ? string.Empty : _localization.GetString(result == SetupResult.Done ? done : failed ?? $"Setup_{result}");
         }
         finally
         {
@@ -455,6 +491,7 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
             ScreenAllowed = control != PhoneControl.Off;
             ScreenMode = control == PhoneControl.Off ? ScreenMode : (int)control;
             Watching = _screen.Viewer is { } viewer ? _localization.Format("Control_Watching", viewer) : string.Empty;
+            FollowSystem(settings);
             CanMic = _microphone.Available;
             Mic = _microphone.Active;
             NeedsCable = _microphone.Cable is null;
@@ -507,6 +544,29 @@ public sealed partial class ControlViewModel : ObservableObject, IDisposable
             : mine ? _localization.GetString("Control_SoundWaits")
             : _sound.Failed ? _localization.GetString("Control_SoundFailed")
             : _localization.GetString(text);
+    }
+
+    private void FollowSystem(AppSettings settings)
+    {
+        SystemAction = _localization.GetString(!_system.IsInstalled ? "Control_SystemSetUp" : _system.NeedsUpdate ? "Control_SystemUpdate" : "Control_SystemRemove");
+        var phones = _paired.All;
+        PicksSystemPhones = ScreenAllowed && _system.IsInstalled && phones.Count > 0;
+        SystemHint = _localization.GetString(!_system.IsInstalled ? "Control_SystemOff" : _system.NeedsUpdate ? "Control_SystemOld" : phones.Count == 0 ? "Control_SystemNoPhone" : "Control_SystemPick");
+
+        if (!SystemPhones.Select(p => (p.Id, p.Name)).SequenceEqual(phones.Select(p => (p.DeviceId, p.Name))))
+        {
+            SystemPhones.Clear();
+
+            foreach (var phone in phones)
+            {
+                SystemPhones.Add(new SystemPhoneRow(phone.DeviceId, phone.Name, _settings));
+            }
+        }
+
+        foreach (var row in SystemPhones)
+        {
+            row.Follow(settings);
+        }
     }
 
     private void FollowPhone(bool iphone)

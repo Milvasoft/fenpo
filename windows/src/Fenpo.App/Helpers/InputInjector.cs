@@ -5,7 +5,7 @@ namespace Fenpo.App.Helpers;
 /// <summary>
 /// Puts pointer, wheel and keyboard input into the current Windows session (SendInput). Relative moves get Windows'
 /// own pointer acceleration; text goes as Unicode, whatever the keyboard layout. Windows keeps it out of elevated
-/// windows and the secure desktop.
+/// windows and the secure desktop, unless it goes <see cref="Through"/> the system helper.
 /// </summary>
 internal static partial class InputInjector
 {
@@ -25,6 +25,20 @@ internal static partial class InputInjector
 
     // Keys that need the extended flag to reach the arrow/navigation block rather than the number pad.
     private static readonly HashSet<ushort> _extended = [0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x2D, 0x2E, 0x5B, 0x5C];
+
+    [ThreadStatic]
+    private static SystemWay? _way;
+
+    /// <summary>
+    /// Sends what this thread puts in through the system helper until the result is disposed.
+    /// </summary>
+    /// <param name="way">Connection to the helper; null for the usual way.</param>
+    /// <returns>Ends it.</returns>
+    public static Passage Through(SystemWay? way)
+    {
+        _way = way;
+        return default;
+    }
 
     /// <summary>
     /// Mouse buttons.
@@ -53,7 +67,13 @@ internal static partial class InputInjector
     /// </summary>
     /// <param name="x">Left, in pixels of all screens together.</param>
     /// <param name="y">Top.</param>
-    public static void MoveTo(int x, int y) => _ = SetCursorPos(x, y);
+    public static void MoveTo(int x, int y)
+    {
+        if (_way?.MoveTo(x, y) != true)
+        {
+            _ = SetCursorPos(x, y);
+        }
+    }
 
     /// <summary>
     /// Moves the pointer to a place the way a mouse does: programs and the screen saver notice.
@@ -163,10 +183,19 @@ internal static partial class InputInjector
 
     private static void Send(params Input[] inputs)
     {
-        if (inputs.Length > 0)
+        if (inputs.Length > 0 && _way?.Send(MemoryMarshal.AsBytes<Input>(inputs)) != true)
         {
             _ = SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<Input>());
         }
+    }
+
+    /// <summary>
+    /// Ends <see cref="Through"/>.
+    /// </summary>
+    public readonly struct Passage : IDisposable
+    {
+        /// <inheritdoc/>
+        public void Dispose() => _way = null;
     }
 
     [LibraryImport("user32.dll")]

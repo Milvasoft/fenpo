@@ -355,7 +355,7 @@
     <value>Управление с телефона</value>
   </data>
   <data name="Control_ScreenHint.Text" xml:space="preserve">
-    <value>Если включено, сопряжённый телефон видит экран и управляет им касаниями. Пока кто-то смотрит, сверху остаётся маленький значок. Когда ПК заблокирован, ничего не показывается.</value>
+    <value>Если включено, сопряжённый телефон видит экран и управляет им касаниями. Пока кто-то смотрит, сверху остаётся маленький значок. Пока ПК заблокирован, ничего не показывается, если вы не разрешите это ниже.</value>
   </data>
   <data name="Control_ScreenMode.Text" xml:space="preserve">
     <value>Что может телефон</value>
@@ -485,6 +485,57 @@
   </data>
   <data name="Control_LookForCable.Content" xml:space="preserve">
     <value>Проверить снова</value>
+  </data>
+  <data name="Control_System.Text" xml:space="preserve">
+    <value>Экран блокировки и запросы администратора</value>
+  </data>
+  <data name="Control_SystemSetUp" xml:space="preserve">
+    <value>Установить</value>
+  </data>
+  <data name="Control_SystemUpdate" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="Control_SystemRemove" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Control_SystemOff" xml:space="preserve">
+    <value>Windows не пускает телефоны к Windows Hello, запросам администратора и экрану блокировки. Небольшая служба Windows открывает их для выбранных вами телефонов.</value>
+  </data>
+  <data name="Control_SystemOld" xml:space="preserve">
+    <value>Установленная служба от другой версии Fenpo. Обновите её.</value>
+  </data>
+  <data name="Control_SystemNoPhone" xml:space="preserve">
+    <value>Сначала подключите телефон, затем разрешите его здесь.</value>
+  </data>
+  <data name="Control_SystemPick" xml:space="preserve">
+    <value>Выберите телефоны, которым это можно. Пока вы не включите, всё выключено.</value>
+  </data>
+  <data name="Setup_SystemTitle" xml:space="preserve">
+    <value>Разрешить экран блокировки и запросы администратора?</value>
+  </data>
+  <data name="Setup_SystemText" xml:space="preserve">
+    <value>Fenpo установит службу Windows с правами системы. Windows запросит разрешение администратора.
+
+Разрешённый телефон сможет разблокировать этот ПК вашим PIN-кодом или паролем и подтверждать изменения от имени администратора. Разрешайте только свои телефоны.
+
+Вредоносная программа, захватившая Fenpo на этом ПК, тоже сможет использовать службу. Не устанавливайте её, если она не нужна.
+
+Fenpo не сохраняет то, что вы вводите.</value>
+  </data>
+  <data name="Setup_SystemDone" xml:space="preserve">
+    <value>Готово. Теперь выберите телефоны, которым это можно.</value>
+  </data>
+  <data name="Setup_SystemFailed" xml:space="preserve">
+    <value>Windows не завершила изменение. Перезагрузите ПК и попробуйте ещё раз.</value>
+  </data>
+  <data name="Setup_SystemRemoveTitle" xml:space="preserve">
+    <value>Удалить службу?</value>
+  </data>
+  <data name="Setup_SystemRemoveText" xml:space="preserve">
+    <value>Телефоны больше не смогут использовать Windows Hello, запросы администратора и экран блокировки. Windows запросит разрешение администратора.</value>
+  </data>
+  <data name="Setup_SystemGone" xml:space="preserve">
+    <value>Служба удалена.</value>
   </data>
   <data name="Control_OwnScreen.Text" xml:space="preserve">
     <value>Телефон как второй экран</value>

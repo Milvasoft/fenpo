@@ -355,7 +355,7 @@
     <value>Contrôle depuis le téléphone</value>
   </data>
   <data name="Control_ScreenHint.Text" xml:space="preserve">
-    <value>Quand c’est activé, votre téléphone associé voit l’écran et le commande au toucher. Un petit signe reste en haut pendant que quelqu’un regarde. Rien n’est affiché quand le PC est verrouillé.</value>
+    <value>Quand c’est activé, votre téléphone associé voit l’écran et le commande au toucher. Un petit signe reste en haut pendant que quelqu’un regarde. Quand le PC est verrouillé, rien n’est affiché, sauf si vous l’autorisez ci-dessous.</value>
   </data>
   <data name="Control_ScreenMode.Text" xml:space="preserve">
     <value>Ce que le téléphone peut faire</value>
@@ -485,6 +485,57 @@
   </data>
   <data name="Control_LookForCable.Content" xml:space="preserve">
     <value>Rechercher à nouveau</value>
+  </data>
+  <data name="Control_System.Text" xml:space="preserve">
+    <value>Écran de verrouillage et demandes d’administrateur</value>
+  </data>
+  <data name="Control_SystemSetUp" xml:space="preserve">
+    <value>Configurer</value>
+  </data>
+  <data name="Control_SystemUpdate" xml:space="preserve">
+    <value>Mettre à jour</value>
+  </data>
+  <data name="Control_SystemRemove" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="Control_SystemOff" xml:space="preserve">
+    <value>Windows ne laisse pas les téléphones utiliser Windows Hello, les demandes d’administrateur ni l’écran de verrouillage. Un petit service Windows les ouvre aux téléphones que vous choisissez.</value>
+  </data>
+  <data name="Control_SystemOld" xml:space="preserve">
+    <value>Le service installé vient d’une autre version de Fenpo. Mettez-le à jour.</value>
+  </data>
+  <data name="Control_SystemNoPhone" xml:space="preserve">
+    <value>Associez d’abord un téléphone, puis autorisez-le ici.</value>
+  </data>
+  <data name="Control_SystemPick" xml:space="preserve">
+    <value>Choisissez les téléphones qui peuvent les utiliser. Ils sont désactivés tant que vous ne les activez pas.</value>
+  </data>
+  <data name="Setup_SystemTitle" xml:space="preserve">
+    <value>Autoriser l’écran de verrouillage et les demandes d’administrateur ?</value>
+  </data>
+  <data name="Setup_SystemText" xml:space="preserve">
+    <value>Fenpo installe un service Windows avec les droits du système. Windows demande l’accord d’un administrateur.
+
+Un téléphone autorisé pourra déverrouiller ce PC avec votre code PIN ou mot de passe et approuver des modifications d’administrateur. N’autorisez que vos propres téléphones.
+
+Un programme malveillant qui prendrait le contrôle de Fenpo sur ce PC pourrait aussi utiliser le service. Ne l’installez pas si vous n’en avez pas besoin.
+
+Fenpo n’enregistre pas ce que vous tapez.</value>
+  </data>
+  <data name="Setup_SystemDone" xml:space="preserve">
+    <value>C’est fait. Choisissez maintenant les téléphones qui peuvent l’utiliser.</value>
+  </data>
+  <data name="Setup_SystemFailed" xml:space="preserve">
+    <value>Windows n’a pas terminé la modification. Redémarrez le PC et réessayez.</value>
+  </data>
+  <data name="Setup_SystemRemoveTitle" xml:space="preserve">
+    <value>Supprimer le service ?</value>
+  </data>
+  <data name="Setup_SystemRemoveText" xml:space="preserve">
+    <value>Les téléphones ne pourront plus utiliser Windows Hello, les demandes d’administrateur ni l’écran de verrouillage. Windows demande l’accord d’un administrateur.</value>
+  </data>
+  <data name="Setup_SystemGone" xml:space="preserve">
+    <value>Le service a été supprimé.</value>
   </data>
   <data name="Control_OwnScreen.Text" xml:space="preserve">
     <value>Utiliser le téléphone comme deuxième écran</value>

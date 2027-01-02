@@ -355,7 +355,7 @@
     <value>Control from the phone</value>
   </data>
   <data name="Control_ScreenHint.Text" xml:space="preserve">
-    <value>When on, your paired phone sees the screen and uses it by touch. A small sign stays on top while someone looks. Nothing is shown while the PC is locked.</value>
+    <value>When on, your paired phone sees the screen and uses it by touch. A small sign stays on top while someone looks. While the PC is locked nothing is shown, unless you allow it below.</value>
   </data>
   <data name="Control_ScreenMode.Text" xml:space="preserve">
     <value>What the phone may do</value>
@@ -485,6 +485,57 @@
   </data>
   <data name="Control_LookForCable.Content" xml:space="preserve">
     <value>Look again</value>
+  </data>
+  <data name="Control_System.Text" xml:space="preserve">
+    <value>Lock screen and administrator prompts</value>
+  </data>
+  <data name="Control_SystemSetUp" xml:space="preserve">
+    <value>Set up</value>
+  </data>
+  <data name="Control_SystemUpdate" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Control_SystemRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Control_SystemOff" xml:space="preserve">
+    <value>Windows keeps phones out of Windows Hello, administrator prompts and the lock screen. A small Windows service lets the phones you pick use them.</value>
+  </data>
+  <data name="Control_SystemOld" xml:space="preserve">
+    <value>The installed service is from another version of Fenpo. Update it.</value>
+  </data>
+  <data name="Control_SystemNoPhone" xml:space="preserve">
+    <value>Pair a phone first, then allow it here.</value>
+  </data>
+  <data name="Control_SystemPick" xml:space="preserve">
+    <value>Pick the phones that may use them. They are off until you turn them on.</value>
+  </data>
+  <data name="Setup_SystemTitle" xml:space="preserve">
+    <value>Allow lock screen and administrator prompts?</value>
+  </data>
+  <data name="Setup_SystemText" xml:space="preserve">
+    <value>Fenpo installs a Windows service with system rights. Windows asks for administrator approval.
+
+A phone you allow can then unlock this PC with your PIN or password and approve changes by administrators. Allow only your own phones.
+
+A harmful program that takes over Fenpo on this PC could use the service too. Leave it off if you do not need it.
+
+Fenpo does not store what you type.</value>
+  </data>
+  <data name="Setup_SystemDone" xml:space="preserve">
+    <value>Done. Now pick the phones that may use it.</value>
+  </data>
+  <data name="Setup_SystemFailed" xml:space="preserve">
+    <value>Windows did not finish the change. Restart the PC and try once more.</value>
+  </data>
+  <data name="Setup_SystemRemoveTitle" xml:space="preserve">
+    <value>Remove the service?</value>
+  </data>
+  <data name="Setup_SystemRemoveText" xml:space="preserve">
+    <value>Phones can then no longer use Windows Hello, administrator prompts and the lock screen. Windows asks for administrator approval.</value>
+  </data>
+  <data name="Setup_SystemGone" xml:space="preserve">
+    <value>The service was removed.</value>
   </data>
   <data name="Control_OwnScreen.Text" xml:space="preserve">
     <value>Use the phone as a second screen</value>

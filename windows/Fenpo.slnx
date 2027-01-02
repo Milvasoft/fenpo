@@ -10,6 +10,7 @@
     <Project Path="src/Fenpo.Protocol/Fenpo.Protocol.csproj" />
     <Project Path="src/Fenpo.Sdk/Fenpo.Sdk.csproj" />
     <Project Path="src/Fenpo.ShellExtension/Fenpo.ShellExtension.csproj" />
+    <Project Path="src/Fenpo.SystemWindows/Fenpo.SystemWindows.csproj" />
     <Project Path="src/Fenpo.Transport/Fenpo.Transport.csproj" />
     <Project Path="src/Fenpo.VirtualCamera/Fenpo.VirtualCamera.csproj" />
   </Folder>

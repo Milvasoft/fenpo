@@ -143,6 +143,48 @@ public sealed class DriverSetup(ILogger<DriverSetup> logger)
     }
 
     /// <summary>
+    /// Installs or updates the system helper (DECISIONS #102), which comes with Fenpo.
+    /// </summary>
+    /// <param name="family">Package family of this Fenpo, the only program the helper lets in.</param>
+    /// <returns>How it ended.</returns>
+    public async Task<SetupResult> InstallSystemHelperAsync(string family)
+    {
+        await _one.WaitAsync();
+        var packaged = Path.Combine(AppContext.BaseDirectory, SystemWindowsService.ProgramName);
+        var file = Path.Combine(ApplicationData.Current.TemporaryFolder.Path, $"{Guid.NewGuid():N}.helper");
+
+        try
+        {
+            File.Copy(packaged, file);
+            var hash = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(packaged)));
+            return await RunAsync("install", $" -File '{Quoted(file)}' -Sha256 '{hash}' -Family '{Quoted(family)}'", "SystemWindows.ps1");
+        }
+        finally
+        {
+            File.Delete(file);
+            _one.Release();
+        }
+    }
+
+    /// <summary>
+    /// Takes the system helper off the PC.
+    /// </summary>
+    /// <returns>How it ended.</returns>
+    public async Task<SetupResult> RemoveSystemHelperAsync()
+    {
+        await _one.WaitAsync();
+
+        try
+        {
+            return await RunAsync("remove", string.Empty, "SystemWindows.ps1");
+        }
+        finally
+        {
+            _one.Release();
+        }
+    }
+
+    /// <summary>
     /// Gets the folder of what Fenpo set up, which only administrators can change.
     /// </summary>
     public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Fenpo", "Setup");
@@ -177,14 +219,14 @@ public sealed class DriverSetup(ILogger<DriverSetup> logger)
 
     // An installed package lies where the elevated command may not read, so the script goes through Fenpo's temporary
     // folder; the elevated command runs its own copy, and only when it is the one of this Fenpo (as with Fenpo Kamera).
-    private async Task<SetupResult> RunAsync(string task, string arguments)
+    private async Task<SetupResult> RunAsync(string task, string arguments, string name = "Drivers.ps1")
     {
-        var packaged = Path.Combine(AppContext.BaseDirectory, "Assets", "Setup", "Drivers.ps1");
+        var packaged = Path.Combine(AppContext.BaseDirectory, "Assets", "Setup", name);
         var script = Path.Combine(ApplicationData.Current.TemporaryFolder.Path, $"{Guid.NewGuid():N}.ps1");
         var hash = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(packaged)));
         File.Copy(packaged, script);
         var folder = Quoted(Folder);
-        var command = $"$ErrorActionPreference='Stop'; $f='{folder}'; [void](New-Item -ItemType Directory -Force -Path $f); $s=Join-Path $f 'Drivers.ps1'; "
+        var command = $"$ErrorActionPreference='Stop'; $f='{folder}'; [void](New-Item -ItemType Directory -Force -Path $f); $s=Join-Path $f '{name}'; "
             + $"Copy-Item -LiteralPath '{Quoted(script)}' -Destination $s -Force; if ((Get-FileHash -LiteralPath $s -Algorithm SHA256).Hash -ne '{hash}') {{ Remove-Item -LiteralPath $s -Force; exit 2 }}; "
             + $"& $s -Task {task}{arguments}; exit $LASTEXITCODE";
 

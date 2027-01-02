@@ -25,10 +25,11 @@ public sealed unsafe partial class ScreenPictures : IDisposable
     private static readonly Guid _sessionWithIntervalId = new("67c0ea62-1f85-5061-925a-239be0ac09cb"); // IGraphicsCaptureSession5
 
     private readonly AutoResetEvent _arrived = new(false);
-    private readonly Direct3D11CaptureFramePool _pool;
-    private readonly GraphicsCaptureSession _session;
     private readonly IDirect3DDevice _winrtDevice;
+    private readonly nint _monitor;
     private readonly byte[] _picture;
+    private Direct3D11CaptureFramePool? _pool;
+    private GraphicsCaptureSession? _session;
     private nint _device;
     private nint _context;
     private nint _video;
@@ -38,7 +39,10 @@ public sealed unsafe partial class ScreenPictures : IDisposable
     private nint _target;
     private nint _targetView;
     private nint _readable;
+    private nint _given;
+    private SizeInt32 _givenSize;
     private SizeInt32 _source;
+    private SizeInt32 _prepared;
     private bool _stale;
 
     /// <summary>
@@ -48,11 +52,14 @@ public sealed unsafe partial class ScreenPictures : IDisposable
     /// <param name="width">Width of the pictures, even.</param>
     /// <param name="height">Height, even.</param>
     /// <param name="withPointer">Whether the pointer is in the pictures.</param>
+    /// <param name="capture">Whether to begin at once; otherwise <see cref="Capture"/> does.</param>
     /// <exception cref="COMException">This PC cannot capture, e.g. without a graphics card.</exception>
-    public ScreenPictures(nint monitor, uint width, uint height, bool withPointer = true)
+    public ScreenPictures(nint monitor, uint width, uint height, bool withPointer = true, bool capture = true)
     {
         Width = width;
         Height = height;
+        _monitor = monitor;
+        WithPointer = withPointer;
         _picture = new byte[width * height * 3 / 2];
 
         try
@@ -62,27 +69,70 @@ public sealed unsafe partial class ScreenPictures : IDisposable
             Fenpo.Video.H264Decoder.EnableMultithread(_device);
             Check(Marshal.QueryInterface(_device, in _videoDeviceId, out _video), "ID3D11VideoDevice");
             Check(Marshal.QueryInterface(_context, in _videoContextId, out _videoContext), "ID3D11VideoContext");
-            _target = Texture(bind: 0x20, usage: 0, access: 0); // D3D11_BIND_RENDER_TARGET
-            _readable = Texture(bind: 0, usage: 3, access: 0x20000); // D3D11_USAGE_STAGING, D3D11_CPU_ACCESS_READ
-
-            var item = ItemOf(monitor);
+            _target = Texture(Width, Height, DXGI_FORMAT.DXGI_FORMAT_NV12, bind: 0x20, usage: 0, access: 0); // D3D11_BIND_RENDER_TARGET
+            _readable = Texture(Width, Height, DXGI_FORMAT.DXGI_FORMAT_NV12, bind: 0, usage: 3, access: 0x20000); // D3D11_USAGE_STAGING, D3D11_CPU_ACCESS_READ
             _winrtDevice = DeviceOf(_device);
-            _source = item.Size;
-            _pool = Direct3D11CaptureFramePool.CreateFreeThreaded(_winrtDevice, DirectXPixelFormat.B8G8R8A8UIntNormalized, 2, _source);
-            _pool.FrameArrived += OnArrived;
-            _session = _pool.CreateCaptureSession(item);
-            _session.IsCursorCaptureEnabled = false;
-            WithPointer = withPointer;
-
-            LiftLimit(_session);
-
-            _session.StartCapture();
+            Capture(capture);
         }
         catch
         {
+            End();
             Free();
             throw;
         }
+    }
+
+    /// <summary>
+    /// Begins or stops looking at the screen. Beginning anew always gives a picture, also of a screen that stands still.
+    /// </summary>
+    /// <param name="on">True to begin.</param>
+    /// <exception cref="COMException">Windows does not let this screen be captured now.</exception>
+    public void Capture(bool on)
+    {
+        End();
+
+        if (!on)
+        {
+            return;
+        }
+
+        var item = ItemOf(_monitor);
+        _source = item.Size;
+        _pool = Direct3D11CaptureFramePool.CreateFreeThreaded(_winrtDevice, DirectXPixelFormat.B8G8R8A8UIntNormalized, 2, _source);
+        _pool.FrameArrived += OnArrived;
+        _session = _pool.CreateCaptureSession(item);
+        _session.IsCursorCaptureEnabled = WithPointer;
+        LiftLimit(_session);
+        _session.StartCapture();
+    }
+
+    /// <summary>
+    /// Takes a picture that somebody else made.
+    /// </summary>
+    /// <param name="pixels">BGRA without gaps, from the top.</param>
+    /// <param name="width">Its width.</param>
+    /// <param name="height">Its height.</param>
+    public void Take(nint pixels, int width, int height)
+    {
+        var size = new SizeInt32(width, height);
+
+        if (_given == 0 || size != _givenSize)
+        {
+            Release(ref _given);
+            _given = Texture((uint)width, (uint)height, DXGI_FORMAT.DXGI_FORMAT_B8G8R8A8_UNORM, bind: 0x20, usage: 0, access: 0);
+            _givenSize = size;
+        }
+
+        // ID3D11DeviceContext::UpdateSubresource
+        ((delegate* unmanaged[Stdcall]<nint, nint, uint, nint, nint, uint, uint, void>)Slot(_context, 48))(_context, _given, 0, 0, pixels, (uint)width * 4, 0);
+
+        if (_processor == 0 || size != _prepared)
+        {
+            Prepare(size);
+        }
+
+        Convert(_given);
+        _stale = true;
     }
 
     /// <summary>
@@ -96,7 +146,7 @@ public sealed unsafe partial class ScreenPictures : IDisposable
             if (field != value)
             {
                 field = value;
-                _session.IsCursorCaptureEnabled = value;
+                _session?.IsCursorCaptureEnabled = value;
             }
         }
     }
@@ -153,7 +203,7 @@ public sealed unsafe partial class ScreenPictures : IDisposable
 
         Direct3D11CaptureFrame? newest = null;
 
-        while (_pool.TryGetNextFrame() is { } frame)
+        while (_pool?.TryGetNextFrame() is { } frame)
         {
             newest?.Dispose();
             newest = frame;
@@ -168,15 +218,15 @@ public sealed unsafe partial class ScreenPictures : IDisposable
         {
             var size = newest.ContentSize;
 
-            if (_processor == 0 || size != _source)
+            if (_processor == 0 || size != _prepared)
             {
                 Prepare(size);
+            }
 
-                if (size != _source)
-                {
-                    _source = size;
-                    _pool.Recreate(_winrtDevice, DirectXPixelFormat.B8G8R8A8UIntNormalized, 2, size);
-                }
+            if (size != _source)
+            {
+                _source = size;
+                _pool!.Recreate(_winrtDevice, DirectXPixelFormat.B8G8R8A8UIntNormalized, 2, size);
             }
 
             Convert(newest.Surface);
@@ -189,11 +239,18 @@ public sealed unsafe partial class ScreenPictures : IDisposable
     /// <inheritdoc/>
     public void Dispose()
     {
-        _pool.FrameArrived -= OnArrived;
-        _session.Dispose();
-        _pool.Dispose();
+        End();
         Free();
         _arrived.Dispose();
+    }
+
+    private void End()
+    {
+        _pool?.FrameArrived -= OnArrived;
+        _session?.Dispose();
+        _pool?.Dispose();
+        _session = null;
+        _pool = null;
     }
 
     private static nint Slot(nint instance, int slot) => (*(nint**)instance)[slot];
@@ -289,15 +346,15 @@ public sealed unsafe partial class ScreenPictures : IDisposable
         }
     }
 
-    private nint Texture(uint bind, int usage, uint access)
+    private nint Texture(uint width, uint height, DXGI_FORMAT format, uint bind, int usage, uint access)
     {
         var description = new D3D11_TEXTURE2D_DESC
         {
-            Width = Width,
-            Height = Height,
+            Width = width,
+            Height = height,
             MipLevels = 1,
             ArraySize = 1,
-            Format = DXGI_FORMAT.DXGI_FORMAT_NV12,
+            Format = format,
             SampleDesc = new DXGI_SAMPLE_DESC { Count = 1 },
             Usage = (D3D11_USAGE)usage,
             BindFlags = bind,
@@ -314,6 +371,7 @@ public sealed unsafe partial class ScreenPictures : IDisposable
         Release(ref _targetView);
         Release(ref _processor);
         Release(ref _enumerator);
+        _prepared = size;
         var content = new D3D11_VIDEO_PROCESSOR_CONTENT_DESC
         {
             InputFrameFormat = D3D11_VIDEO_FRAME_FORMAT.D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE,
@@ -351,7 +409,7 @@ public sealed unsafe partial class ScreenPictures : IDisposable
 
     private void Convert(IDirect3DSurface surface)
     {
-        nint access = 0, texture = 0, view = 0;
+        nint access = 0, texture = 0;
         var native = MarshalInterface<IDirect3DSurface>.FromManaged(surface);
 
         try
@@ -359,6 +417,22 @@ public sealed unsafe partial class ScreenPictures : IDisposable
             Check(Marshal.QueryInterface(native, in _dxgiAccessId, out access), "IDirect3DDxgiInterfaceAccess");
             var iid = _texture2DId;
             Check(((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)Slot(access, 3))(access, &iid, &texture), "GetInterface");
+            Convert(texture);
+        }
+        finally
+        {
+            Release(ref texture);
+            Release(ref access);
+            Marshal.Release(native);
+        }
+    }
+
+    private void Convert(nint texture)
+    {
+        nint view = 0;
+
+        try
+        {
             var description = new D3D11_VIDEO_PROCESSOR_INPUT_VIEW_DESC { ViewDimension = D3D11_VPIV_DIMENSION.D3D11_VPIV_DIMENSION_TEXTURE2D };
             Check(((delegate* unmanaged[Stdcall]<nint, nint, nint, D3D11_VIDEO_PROCESSOR_INPUT_VIEW_DESC*, nint*, int>)Slot(_video, 8))(_video, texture, _enumerator, &description, &view), "CreateVideoProcessorInputView");
             var stream = new D3D11_VIDEO_PROCESSOR_STREAM { Enable = true, pInputSurface = view };
@@ -367,9 +441,6 @@ public sealed unsafe partial class ScreenPictures : IDisposable
         finally
         {
             Release(ref view);
-            Release(ref texture);
-            Release(ref access);
-            Marshal.Release(native);
         }
     }
 
@@ -397,6 +468,7 @@ public sealed unsafe partial class ScreenPictures : IDisposable
 
     private void Free()
     {
+        Release(ref _given);
         Release(ref _targetView);
         Release(ref _processor);
         Release(ref _enumerator);

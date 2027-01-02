@@ -594,6 +594,13 @@ public sealed class PhoneChannel(
     {
         _logger.LogInformation("Forgetting {Phone}", device.Name);
         _devices.Remove(device.DeviceId);
+
+        // Paired again later, it is a new phone: it must not find an old permission.
+        if (_settings.Current.SystemWindowsPhones.Contains(device.DeviceId))
+        {
+            _settings.Update(s => s with { SystemWindowsPhones = [.. s.SystemWindowsPhones.Where(id => id != device.DeviceId)] });
+        }
+
         await _wifi.DisconnectAsync(device.DeviceId);
         _ble.Forget(device.DeviceId);
         _connected.TryRemove(device.DeviceId, out _);

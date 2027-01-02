@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Fenpo's system helper (DECISIONS #102): a Windows service that lets a phone its user allowed use Windows' question for
+       administrator rights, Windows Hello and the lock screen. Only Fenpo from its own package may ask it, and it is there
+       only when the user installed it. Native AOT, one exe, copied to Program Files by an administrator-approved install.
+       Raise FileVersion with every change here: Fenpo offers the update when it is higher than the installed one. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Fenpo.SystemWindows</RootNamespace>
+    <PublishAot>true</PublishAot>
+    <IsAotCompatible>true</IsAotCompatible>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <FileVersion>1.0.0.0</FileVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Fenpo.Core\SystemWindows\*.cs" LinkBase="Shared" />
+  </ItemGroup>
+
+</Project>

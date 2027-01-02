@@ -355,7 +355,7 @@
     <value>Controllo dal telefono</value>
   </data>
   <data name="Control_ScreenHint.Text" xml:space="preserve">
-    <value>Se attivo, il telefono abbinato vede lo schermo e lo usa al tocco. Un piccolo segno resta in alto mentre qualcuno guarda. Con il PC bloccato non viene mostrato nulla.</value>
+    <value>Se attivo, il telefono abbinato vede lo schermo e lo usa al tocco. Un piccolo segno resta in alto mentre qualcuno guarda. Con il PC bloccato non viene mostrato nulla, a meno che tu non lo consenta qui sotto.</value>
   </data>
   <data name="Control_ScreenMode.Text" xml:space="preserve">
     <value>Cosa può fare il telefono</value>
@@ -485,6 +485,57 @@
   </data>
   <data name="Control_LookForCable.Content" xml:space="preserve">
     <value>Cerca di nuovo</value>
+  </data>
+  <data name="Control_System.Text" xml:space="preserve">
+    <value>Schermata di blocco e richieste di amministratore</value>
+  </data>
+  <data name="Control_SystemSetUp" xml:space="preserve">
+    <value>Configura</value>
+  </data>
+  <data name="Control_SystemUpdate" xml:space="preserve">
+    <value>Aggiorna</value>
+  </data>
+  <data name="Control_SystemRemove" xml:space="preserve">
+    <value>Rimuovi</value>
+  </data>
+  <data name="Control_SystemOff" xml:space="preserve">
+    <value>Windows non lascia usare ai telefoni Windows Hello, le richieste di amministratore e la schermata di blocco. Un piccolo servizio di Windows li apre ai telefoni che scegli.</value>
+  </data>
+  <data name="Control_SystemOld" xml:space="preserve">
+    <value>Il servizio installato è di un’altra versione di Fenpo. Aggiornalo.</value>
+  </data>
+  <data name="Control_SystemNoPhone" xml:space="preserve">
+    <value>Abbina prima un telefono, poi consentilo qui.</value>
+  </data>
+  <data name="Control_SystemPick" xml:space="preserve">
+    <value>Scegli i telefoni che possono usarli. Sono disattivati finché non li attivi.</value>
+  </data>
+  <data name="Setup_SystemTitle" xml:space="preserve">
+    <value>Consentire la schermata di blocco e le richieste di amministratore?</value>
+  </data>
+  <data name="Setup_SystemText" xml:space="preserve">
+    <value>Fenpo installa un servizio di Windows con diritti di sistema. Windows chiede l’approvazione di un amministratore.
+
+Un telefono consentito potrà sbloccare questo PC con il tuo PIN o la tua password e approvare modifiche da amministratore. Consenti solo i tuoi telefoni.
+
+Anche un programma dannoso che prendesse il controllo di Fenpo su questo PC potrebbe usare il servizio. Non installarlo se non ti serve.
+
+Fenpo non salva ciò che scrivi.</value>
+  </data>
+  <data name="Setup_SystemDone" xml:space="preserve">
+    <value>Fatto. Ora scegli i telefoni che possono usarlo.</value>
+  </data>
+  <data name="Setup_SystemFailed" xml:space="preserve">
+    <value>Windows non ha completato la modifica. Riavvia il PC e riprova.</value>
+  </data>
+  <data name="Setup_SystemRemoveTitle" xml:space="preserve">
+    <value>Rimuovere il servizio?</value>
+  </data>
+  <data name="Setup_SystemRemoveText" xml:space="preserve">
+    <value>I telefoni non potranno più usare Windows Hello, le richieste di amministratore e la schermata di blocco. Windows chiede l’approvazione di un amministratore.</value>
+  </data>
+  <data name="Setup_SystemGone" xml:space="preserve">
+    <value>Il servizio è stato rimosso.</value>
   </data>
   <data name="Control_OwnScreen.Text" xml:space="preserve">
     <value>Usa il telefono come secondo schermo</value>

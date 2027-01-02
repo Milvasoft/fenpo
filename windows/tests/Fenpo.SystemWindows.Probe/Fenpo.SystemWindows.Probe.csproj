@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Stands in for Fenpo where the system helper is tested (Test-SystemHelper.ps1, GitHub Actions): the same connection
+       code, in a package of its own. Never part of a release. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Fenpo</AssemblyName>
+    <RootNamespace>Fenpo.SystemWindows.Probe</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\Fenpo.Core\SystemWindows\*.cs" LinkBase="Shared" />
+    <Compile Include="..\..\src\Fenpo.App\Helpers\SystemWay.cs" Link="Shared\SystemWay.cs" />
+  </ItemGroup>
+
+</Project>

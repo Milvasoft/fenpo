@@ -355,7 +355,7 @@
     <value>Controle pelo celular</value>
   </data>
   <data name="Control_ScreenHint.Text" xml:space="preserve">
-    <value>Quando ativado, o celular pareado vê a tela e a usa pelo toque. Um pequeno sinal fica no topo enquanto alguém olha. Nada é mostrado com o PC bloqueado.</value>
+    <value>Quando ativado, o celular pareado vê a tela e a usa pelo toque. Um pequeno sinal fica no topo enquanto alguém olha. Com o PC bloqueado, nada é mostrado, a menos que você permita abaixo.</value>
   </data>
   <data name="Control_ScreenMode.Text" xml:space="preserve">
     <value>O que o celular pode fazer</value>
@@ -485,6 +485,57 @@
   </data>
   <data name="Control_LookForCable.Content" xml:space="preserve">
     <value>Procurar de novo</value>
+  </data>
+  <data name="Control_System.Text" xml:space="preserve">
+    <value>Tela de bloqueio e avisos de administrador</value>
+  </data>
+  <data name="Control_SystemSetUp" xml:space="preserve">
+    <value>Configurar</value>
+  </data>
+  <data name="Control_SystemUpdate" xml:space="preserve">
+    <value>Atualizar</value>
+  </data>
+  <data name="Control_SystemRemove" xml:space="preserve">
+    <value>Remover</value>
+  </data>
+  <data name="Control_SystemOff" xml:space="preserve">
+    <value>O Windows não deixa celulares usarem o Windows Hello, os avisos de administrador e a tela de bloqueio. Um pequeno serviço do Windows os libera para os celulares que você escolher.</value>
+  </data>
+  <data name="Control_SystemOld" xml:space="preserve">
+    <value>O serviço instalado é de outra versão do Fenpo. Atualize-o.</value>
+  </data>
+  <data name="Control_SystemNoPhone" xml:space="preserve">
+    <value>Pareie um celular primeiro e depois permita aqui.</value>
+  </data>
+  <data name="Control_SystemPick" xml:space="preserve">
+    <value>Escolha os celulares que podem usá-los. Ficam desativados até você ativar.</value>
+  </data>
+  <data name="Setup_SystemTitle" xml:space="preserve">
+    <value>Permitir a tela de bloqueio e os avisos de administrador?</value>
+  </data>
+  <data name="Setup_SystemText" xml:space="preserve">
+    <value>O Fenpo instala um serviço do Windows com direitos do sistema. O Windows pede a aprovação de um administrador.
+
+Um celular permitido poderá desbloquear este PC com seu PIN ou senha e aprovar mudanças de administrador. Permita apenas seus próprios celulares.
+
+Um programa nocivo que tome o controle do Fenpo neste PC também poderia usar o serviço. Não instale se não precisar.
+
+O Fenpo não guarda o que você digita.</value>
+  </data>
+  <data name="Setup_SystemDone" xml:space="preserve">
+    <value>Pronto. Agora escolha os celulares que podem usá-lo.</value>
+  </data>
+  <data name="Setup_SystemFailed" xml:space="preserve">
+    <value>O Windows não concluiu a mudança. Reinicie o PC e tente mais uma vez.</value>
+  </data>
+  <data name="Setup_SystemRemoveTitle" xml:space="preserve">
+    <value>Remover o serviço?</value>
+  </data>
+  <data name="Setup_SystemRemoveText" xml:space="preserve">
+    <value>Os celulares não poderão mais usar o Windows Hello, os avisos de administrador e a tela de bloqueio. O Windows pede a aprovação de um administrador.</value>
+  </data>
+  <data name="Setup_SystemGone" xml:space="preserve">
+    <value>O serviço foi removido.</value>
   </data>
   <data name="Control_OwnScreen.Text" xml:space="preserve">
     <value>Usar o celular como segunda tela</value>

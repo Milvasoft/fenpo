@@ -355,7 +355,7 @@
     <value>Steuerung vom Handy</value>
   </data>
   <data name="Control_ScreenHint.Text" xml:space="preserve">
-    <value>Ist das an, sieht dein gekoppeltes Handy den Bildschirm und bedient ihn per Touch. Solange jemand zusieht, bleibt oben ein kleines Zeichen. Bei gesperrtem PC wird nichts angezeigt.</value>
+    <value>Ist das an, sieht dein gekoppeltes Handy den Bildschirm und bedient ihn per Touch. Solange jemand zusieht, bleibt oben ein kleines Zeichen. Bei gesperrtem PC wird nichts angezeigt, außer du erlaubst es unten.</value>
   </data>
   <data name="Control_ScreenMode.Text" xml:space="preserve">
     <value>Was das Handy darf</value>
@@ -485,6 +485,57 @@
   </data>
   <data name="Control_LookForCable.Content" xml:space="preserve">
     <value>Erneut suchen</value>
+  </data>
+  <data name="Control_System.Text" xml:space="preserve">
+    <value>Sperrbildschirm und Administratorabfragen</value>
+  </data>
+  <data name="Control_SystemSetUp" xml:space="preserve">
+    <value>Einrichten</value>
+  </data>
+  <data name="Control_SystemUpdate" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="Control_SystemRemove" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="Control_SystemOff" xml:space="preserve">
+    <value>Windows hält Handys von Windows Hello, Administratorabfragen und dem Sperrbildschirm fern. Ein kleiner Windows-Dienst gibt sie für die Handys frei, die du auswählst.</value>
+  </data>
+  <data name="Control_SystemOld" xml:space="preserve">
+    <value>Der installierte Dienst stammt von einer anderen Fenpo-Version. Aktualisiere ihn.</value>
+  </data>
+  <data name="Control_SystemNoPhone" xml:space="preserve">
+    <value>Kopple zuerst ein Handy und erlaube es dann hier.</value>
+  </data>
+  <data name="Control_SystemPick" xml:space="preserve">
+    <value>Wähle die Handys aus, die das dürfen. Sie sind aus, bis du sie einschaltest.</value>
+  </data>
+  <data name="Setup_SystemTitle" xml:space="preserve">
+    <value>Sperrbildschirm und Administratorabfragen erlauben?</value>
+  </data>
+  <data name="Setup_SystemText" xml:space="preserve">
+    <value>Fenpo installiert einen Windows-Dienst mit Systemrechten. Windows fragt nach der Zustimmung eines Administrators.
+
+Ein erlaubtes Handy kann dann diesen PC mit deiner PIN oder deinem Passwort entsperren und Änderungen durch Administratoren bestätigen. Erlaube nur deine eigenen Handys.
+
+Auch ein schädliches Programm, das Fenpo auf diesem PC übernimmt, könnte den Dienst nutzen. Lass ihn weg, wenn du ihn nicht brauchst.
+
+Fenpo speichert nicht, was du tippst.</value>
+  </data>
+  <data name="Setup_SystemDone" xml:space="preserve">
+    <value>Fertig. Wähle jetzt die Handys aus, die das dürfen.</value>
+  </data>
+  <data name="Setup_SystemFailed" xml:space="preserve">
+    <value>Windows hat die Änderung nicht abgeschlossen. Starte den PC neu und versuche es noch einmal.</value>
+  </data>
+  <data name="Setup_SystemRemoveTitle" xml:space="preserve">
+    <value>Dienst entfernen?</value>
+  </data>
+  <data name="Setup_SystemRemoveText" xml:space="preserve">
+    <value>Handys können dann Windows Hello, Administratorabfragen und den Sperrbildschirm nicht mehr nutzen. Windows fragt nach der Zustimmung eines Administrators.</value>
+  </data>
+  <data name="Setup_SystemGone" xml:space="preserve">
+    <value>Der Dienst wurde entfernt.</value>
   </data>
   <data name="Control_OwnScreen.Text" xml:space="preserve">
     <value>Handy als zweiten Bildschirm nutzen</value>

@@ -68,12 +68,12 @@ try {
     foreach ($platform in $Platforms) {
         $rid = if ($platform -eq 'ARM64') { 'win-arm64' } else { 'win-x64' }
 
-        # The two Native AOT DLLs, published where Fenpo.App's build picks them up (Fenpo.App.csproj).
-        foreach ($native in @(@{ Project = 'Fenpo.VirtualCamera'; Dir = 'vcam' }, @{ Project = 'Fenpo.ShellExtension'; Dir = 'shell' })) {
+        # The Native AOT DLLs and the system helper, published where Fenpo.App's build picks them up (Fenpo.App.csproj).
+        foreach ($native in @(@{ Project = 'Fenpo.VirtualCamera'; Dir = 'vcam'; File = 'dll' }, @{ Project = 'Fenpo.ShellExtension'; Dir = 'shell'; File = 'dll' }, @{ Project = 'Fenpo.SystemWindows'; Dir = 'system'; File = 'exe' })) {
             $out = Join-Path $src "Fenpo.App\obj\$($native.Dir)\$rid"
             dotnet publish (Join-Path $src "$($native.Project)\$($native.Project).csproj") -c Release -r $rid -o $out -nologo -v q
             if ($LASTEXITCODE -ne 0) { throw "Publishing $($native.Project) for $rid failed" }
-            if ($Channel -eq 'GitHub') { Sign (Join-Path $out "$($native.Project).dll") }
+            if ($Channel -eq 'GitHub') { Sign (Join-Path $out "$($native.Project).$($native.File)") }
         }
 
         $appx = Join-Path $OutDir "appx\$platform\"

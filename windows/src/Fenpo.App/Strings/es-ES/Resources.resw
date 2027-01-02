@@ -355,7 +355,7 @@
     <value>Control desde el teléfono</value>
   </data>
   <data name="Control_ScreenHint.Text" xml:space="preserve">
-    <value>Si está activado, tu teléfono vinculado ve la pantalla y la maneja al tocarla. Arriba queda una pequeña señal mientras alguien mira. No se muestra nada con el PC bloqueado.</value>
+    <value>Si está activado, tu teléfono vinculado ve la pantalla y la maneja al tocarla. Arriba queda una pequeña señal mientras alguien mira. Con el PC bloqueado no se muestra nada, salvo que lo permitas abajo.</value>
   </data>
   <data name="Control_ScreenMode.Text" xml:space="preserve">
     <value>Qué puede hacer el teléfono</value>
@@ -485,6 +485,57 @@
   </data>
   <data name="Control_LookForCable.Content" xml:space="preserve">
     <value>Buscar de nuevo</value>
+  </data>
+  <data name="Control_System.Text" xml:space="preserve">
+    <value>Pantalla de bloqueo y avisos de administrador</value>
+  </data>
+  <data name="Control_SystemSetUp" xml:space="preserve">
+    <value>Configurar</value>
+  </data>
+  <data name="Control_SystemUpdate" xml:space="preserve">
+    <value>Actualizar</value>
+  </data>
+  <data name="Control_SystemRemove" xml:space="preserve">
+    <value>Quitar</value>
+  </data>
+  <data name="Control_SystemOff" xml:space="preserve">
+    <value>Windows no deja que los teléfonos usen Windows Hello, los avisos de administrador ni la pantalla de bloqueo. Un pequeño servicio de Windows los abre a los teléfonos que elijas.</value>
+  </data>
+  <data name="Control_SystemOld" xml:space="preserve">
+    <value>El servicio instalado es de otra versión de Fenpo. Actualízalo.</value>
+  </data>
+  <data name="Control_SystemNoPhone" xml:space="preserve">
+    <value>Vincula primero un teléfono y permítelo aquí.</value>
+  </data>
+  <data name="Control_SystemPick" xml:space="preserve">
+    <value>Elige los teléfonos que pueden usarlos. Están desactivados hasta que los actives.</value>
+  </data>
+  <data name="Setup_SystemTitle" xml:space="preserve">
+    <value>¿Permitir la pantalla de bloqueo y los avisos de administrador?</value>
+  </data>
+  <data name="Setup_SystemText" xml:space="preserve">
+    <value>Fenpo instala un servicio de Windows con permisos del sistema. Windows pide la aprobación de un administrador.
+
+Un teléfono permitido podrá desbloquear este PC con tu PIN o contraseña y aprobar cambios de administrador. Permite solo tus propios teléfonos.
+
+Un programa dañino que tome el control de Fenpo en este PC también podría usar el servicio. No lo instales si no lo necesitas.
+
+Fenpo no guarda lo que escribes.</value>
+  </data>
+  <data name="Setup_SystemDone" xml:space="preserve">
+    <value>Listo. Ahora elige los teléfonos que pueden usarlo.</value>
+  </data>
+  <data name="Setup_SystemFailed" xml:space="preserve">
+    <value>Windows no terminó el cambio. Reinicia el PC y prueba otra vez.</value>
+  </data>
+  <data name="Setup_SystemRemoveTitle" xml:space="preserve">
+    <value>¿Quitar el servicio?</value>
+  </data>
+  <data name="Setup_SystemRemoveText" xml:space="preserve">
+    <value>Los teléfonos ya no podrán usar Windows Hello, los avisos de administrador ni la pantalla de bloqueo. Windows pide la aprobación de un administrador.</value>
+  </data>
+  <data name="Setup_SystemGone" xml:space="preserve">
+    <value>El servicio se ha quitado.</value>
   </data>
   <data name="Control_OwnScreen.Text" xml:space="preserve">
     <value>Usar el teléfono como segunda pantalla</value>
