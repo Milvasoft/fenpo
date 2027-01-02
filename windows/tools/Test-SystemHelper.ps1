@@ -64,6 +64,9 @@ $hash = (Get-FileHash $helper -Algorithm SHA256).Hash
 if ((Invoke-Setup @('-Task', 'install', '-File', $helper, '-Sha256', $hash, '-Family', $family)) -ne 0) { throw 'Not installed' }
 Get-CimInstance Win32_Service -Filter "Name='FenpoSystemWindows'" | Format-List Name, State, StartMode, StartName, PathName | Out-Host
 
+# Windows Server asks for Ctrl+Alt+Del before the password box; Windows on a PC does not.
+Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' DisableCAD 1 -Type DWord
+
 # The same program outside its package: refused.
 Start-Process "$package\Fenpo.exe" -ArgumentList 'refused', "`"$Out`""
 if (-not (Wait-Result 'refused')) { $failed += 'refused' }

@@ -72,12 +72,31 @@ internal static unsafe partial class Program
         Thread.Sleep(2000);
         Check("still seen", pictures.Look(screen, (p, w, h) => Save("lock-2", p, w, h)) is SystemSight.New or SystemSight.Same);
 
-        // A key lifts the curtain; afterwards letters go into the password box.
+        // A key lifts the curtain; afterwards letters go into the password box. From here on the pointer is left out, so that
+        // only the lock screen itself can make a picture new.
+        var still = screen with { WithPointer = false };
+        _ = pictures.Look(still, static (_, _, _) => { });
         Check("a key", input.Send(Key(0x20, 0)) && input.Send(Key(0x20, 2)));
-        Thread.Sleep(3000);
-        Check("another picture", Until(() => pictures.Look(screen, (p, w, h) => Save("lock-3", p, w, h)) is SystemSight.New or SystemSight.Same));
-        Check("letters", input.Send(Letter('a', 4)) && input.Send(Letter('a', 6)) && input.Send(Letter('b', 4)) && input.Send(Letter('b', 6)));
-        Check("the letters are seen", Until(() => pictures.Look(screen with { WithPointer = false }, (p, w, h) => Save("lock-4", p, w, h)) == SystemSight.New));
+        Check("the curtain goes", Until(() => pictures.Look(still, static (_, _, _) => { }) == SystemSight.New));
+        Thread.Sleep(4000);
+        byte[] empty = [], filled = [];
+        _ = pictures.Look(screen, static (_, _, _) => { });
+        _ = pictures.Look(still, (p, w, h) => empty = Save("lock-3", p, w, h));
+
+        foreach (var letter in "fenpo123")
+        {
+            Check("a letter", input.Send(Letter(letter, 4)) && input.Send(Letter(letter, 6)));
+            Thread.Sleep(50);
+        }
+
+        Thread.Sleep(1000);
+        _ = pictures.Look(screen, static (_, _, _) => { });
+        _ = pictures.Look(still, (p, w, h) => filled = Save("lock-4", p, w, h));
+
+        // Eight dots are far more than a blinking caret.
+        var changed = empty.Length == filled.Length ? empty.Zip(filled).Count(b => Math.Abs(b.First - b.Second) > 32) : 0;
+        _log.WriteLine($"{changed} bytes of the picture changed while typing");
+        Check("the letters are in the password box", changed > 500);
 
         var start = Stopwatch.GetTimestamp();
 
@@ -142,7 +161,7 @@ internal static unsafe partial class Program
         return bytes;
     }
 
-    private static void Save(string name, nint pixels, int width, int height)
+    private static byte[] Save(string name, nint pixels, int width, int height)
     {
         var size = width * height * 4;
         var header = new byte[54];
@@ -157,7 +176,9 @@ internal static unsafe partial class Program
         header[28] = 32;
         using var file = File.Create(Path.Combine(_folder, $"{name}.bmp"));
         file.Write(header);
-        file.Write(new ReadOnlySpan<byte>((void*)pixels, size));
+        var picture = new ReadOnlySpan<byte>((void*)pixels, size).ToArray();
+        file.Write(picture);
+        return picture;
     }
 
     private static bool IsLocked()
