@@ -22,7 +22,7 @@ function Invoke-Native([scriptblock]$command) { & $command; if ($LASTEXITCODE -n
 # The same script, started the same way as Services\DriverSetup.cs does.
 function Invoke-Setup([string[]]$arguments) {
     Copy-Item (Join-Path $windows 'src\Fenpo.App\Assets\Setup\SystemWindows.ps1') $setup -Force
-    & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$setup\SystemWindows.ps1" @arguments
+    & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$setup\SystemWindows.ps1" @arguments | Out-Host
     $code = $LASTEXITCODE
     Copy-Item "$setup\Setup.log" $Out -Force
     return $code
@@ -42,7 +42,7 @@ function Wait-Result([string]$name) {
 Invoke-Native { dotnet publish "$windows\src\Fenpo.SystemWindows" -c Release -r win-x64 -o "$work\helper" -nologo -v q }
 Invoke-Native { dotnet publish "$windows\tests\Fenpo.SystemWindows.Probe" -c Release -o $package -nologo -v q }
 Copy-Item "$windows\tests\Fenpo.SystemWindows.Probe\AppxManifest.xml" $package
-Copy-Item "$windows\src\Fenpo.App\Assets\StoreLogo.png" "$package\Logo.png"
+Copy-Item "$windows\src\Fenpo.App\Assets\StoreLogo.scale-100.png" "$package\Logo.png"
 
 $tools = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1).DirectoryName
 $certificate = New-SelfSignedCertificate -Type Custom -Subject 'CN=Fenpo Probe' -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My `

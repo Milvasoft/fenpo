@@ -136,12 +136,19 @@ internal static class ScreenSender
 
             if (nowHidden != hidden)
             {
-                hidden = nowHidden;
-                logger.LogInformation("{Where} is in front", hidden ? "A protected desktop" : "The user's desktop");
-
-                // Windows shows its own question and the lock screen only to the helper; afterwards Fenpo looks again itself.
-                screen.Capture(!hidden);
-                shown.KeyFrameWanted = true;
+                try
+                {
+                    // Windows shows its own question and the lock screen only to the helper; afterwards Fenpo looks again itself.
+                    screen.Capture(!nowHidden);
+                    hidden = nowHidden;
+                    shown.KeyFrameWanted = true;
+                    logger.LogInformation("{Where} is in front", hidden ? "A protected desktop" : "The user's desktop");
+                }
+                catch (COMException exception)
+                {
+                    // Just after unlocking Windows may not be ready yet; the next turn tries again.
+                    logger.LogInformation("The screen cannot be captured yet: {Reason}", exception.Message);
+                }
             }
 
             bool changed;

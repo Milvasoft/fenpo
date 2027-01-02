@@ -53,6 +53,9 @@ Fenpo.exe (MSIX, tam güven, oturum açılınca başlar)
 
 Fenpo.VirtualCamera.dll            Native AOT COM medya kaynağı, Frame Server içinde çalışır
                                    Fenpo.exe ile paylaşımlı bellek / paylaşımlı doku üzerinden konuşur
+Fenpo.SystemWindows.exe            isteğe bağlı Windows hizmeti (SYSTEM, Native AOT, DECISIONS #102): kilit ekranı, Windows Hello ve
+                                   yönetici sorusu. Fenpo named pipe ile bağlanır; hizmet her bağlantı için kullanıcının
+                                   oturumunda bir yardımcı başlatır, görüntü salt okunur paylaşımlı bellekle gelir
 fenpo-mirror.exe                   isteğe bağlı UxPlay derlemesi, GPLv3, ayrı indirme
 ```
 
@@ -70,6 +73,7 @@ windows/
 │   ├── Fenpo.Transport/           TLS sunucusu, çerçeveleme, DNS-SD, LocalSend, usbmux
 │   ├── Fenpo.Protocol/            .proto'dan üretilen C# tipleri
 │   ├── Fenpo.Sdk/                 named pipe istemcisi (NuGet paketi olabilir)
+│   ├── Fenpo.SystemWindows/       isteğe bağlı sistem hizmeti (Native AOT)
 │   └── Fenpo.VirtualCamera/       Native AOT COM sunucusu
 └── tests/
     ├── Fenpo.Core.Tests/

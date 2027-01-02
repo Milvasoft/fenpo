@@ -154,6 +154,11 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W144 | Ekranın netliği ve hızı | 2560x1440 ya da 4K bir ekranı tablette aç; aynı Wi‑Fi’de, sonra mobil ağda VPN’le yazı oku, sayfa kaydır, bir video oynat | Kayıttaki “Encoding the screen” ekranın kendi boyunu yazar; yazı ekrandaki kadar net. Zayıf bağlantıda kaydırırken bulanıklaşır, durunca yarım saniyede netleşir, gecikme birikmez | — |
 | W145 | Parça parça kaydırma | Tabletten tarayıcıda, Explorer’da, Word’de ve eski bir programda (Regedit, mmc) yavaş ve hızlı kaydır | Her yerde akıcı kayar ve parmağın gittiği kadar gider; hiçbirinde fazla hızlı değil | — |
 | W146 | İmleci telefonun çizmesi | Tablete fare tak; masaüstü, yazı alanı, bağlantı, pencere kenarı ve kendi imleci olan bir programda gezdir; sonra parmakla dokun | Tek imleç görünür ve fareyi gecikmeden izler, biçimi PC’dekiyle değişir; PC’ninki ekran dururken de görüntüden hemen çıkar. Kendi imleci olan programda PC’ninki görünür. Parmakla dokununca PC’ninki döner | — |
+| W147 | Sistem hizmetini kurma ve kaldırma | Kontrol › Kilit ekranı ve yönetici onayları’ndan kur; Windows’un onayını bir kez reddet, bir kez ver; sonra kaldır. Açık ve koyu temada, Türkçe ve İngilizce bak | Reddedince bir şey kurulmaz. Kurulunca telefon listesi kapalı anahtarlarla gelir. Kaldırınca hizmet, dosyası ve izinler gider | — |
+| W148 | Windows Hello ve parola pencereleri | İzinli telefondan uzak ekranda Windows Hello isteyen bir iş aç, PIN yaz ve onayla | PIN yazılır, düğmeler çalışır; kayıtta hangi tuşa basıldığı görünmez | — |
+| W149 | Yönetici sorusu | Uzak ekrandan bir programı yönetici olarak çalıştır; Evet’e dokun, sonra programı kullan. İzinsiz bir telefonla da dene | İzinli telefonda kararan ekrandaki soru görünür ve yanıtlanır, program kullanılır. İzinsizde görüntü eskisi gibi durur | — |
+| W150 | Kilit ekranı | Uzak ekran açıkken Win+L; PIN ile aç. Sonra kilitliyken uzak ekranı yeniden aç. Bakılırken iznini kapat | Kilit ekranı görünür ve açılır, açılınca görüntü kendiliğinden sürer. İzin kapanınca birkaç saniyede “kilitli” olur | — |
+| W151 | Hizmetin kapısı | GitHub Actions’taki `system-helper` işi (`tools/Test-SystemHelper.ps1`) | Paketsiz program ve değiştirilmiş dosya reddedilir; kilitliyken görüntü alınır ve harf yazılır; Fenpo’su olmayan hizmet kendini siler | — |
 
 ## Aramalar
 
