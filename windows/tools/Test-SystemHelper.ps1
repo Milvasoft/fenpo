@@ -91,10 +91,11 @@ Remove-AppxPackage (Get-AppxPackage Milvasoft.FenpoProbe).PackageFullName
 foreach ($bmp in Get-ChildItem $Out -Filter *.bmp) {
     Add-Type -AssemblyName System.Drawing
     $image = [System.Drawing.Image]::FromFile($bmp.FullName)
-    $image.Save([IO.Path]::ChangeExtension($bmp.FullName, 'png'))
+    $image.Save([IO.Path]::ChangeExtension($bmp.FullName, 'png'), [System.Drawing.Imaging.ImageFormat]::Png)
     $image.Dispose()
     Remove-Item $bmp.FullName
 }
 
 if ($failed) { throw "Failed: $($failed -join ', ')" }
 Write-Host 'The system helper works'
+exit 0

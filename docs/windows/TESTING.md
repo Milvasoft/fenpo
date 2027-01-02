@@ -158,7 +158,7 @@ Kayıtlar: `%LOCALAPPDATA%\Packages\Milvasoft.Fenpo_*\LocalState\logs\`. Fenpo K
 | W148 | Windows Hello ve parola pencereleri | İzinli telefondan uzak ekranda Windows Hello isteyen bir iş aç, PIN yaz ve onayla | PIN yazılır, düğmeler çalışır; kayıtta hangi tuşa basıldığı görünmez | — |
 | W149 | Yönetici sorusu | Uzak ekrandan bir programı yönetici olarak çalıştır; Evet’e dokun, sonra programı kullan. İzinsiz bir telefonla da dene | İzinli telefonda kararan ekrandaki soru görünür ve yanıtlanır, program kullanılır. İzinsizde görüntü eskisi gibi durur | — |
 | W150 | Kilit ekranı | Uzak ekran açıkken Win+L; PIN ile aç. Sonra kilitliyken uzak ekranı yeniden aç. Bakılırken iznini kapat | Kilit ekranı görünür ve açılır, açılınca görüntü kendiliğinden sürer. İzin kapanınca birkaç saniyede “kilitli” olur | — |
-| W151 | Hizmetin kapısı | GitHub Actions’taki `system-helper` işi (`tools/Test-SystemHelper.ps1`) | Paketsiz program ve değiştirilmiş dosya reddedilir; kilitliyken görüntü alınır ve harf yazılır; Fenpo’su olmayan hizmet kendini siler | — |
+| W151 | Hizmetin kapısı | GitHub Actions’taki `system-helper` işi (`tools/Test-SystemHelper.ps1`) | Paketsiz program ve değiştirilmiş dosya reddedilir; kilitliyken görüntü alınır ve harf yazılır; Fenpo’su olmayan hizmet kendini siler | 2 Ocak, GitHub sanal bilgisayarı (Windows Server 2025): hepsi geçti; bir görüntü 1024x768’de 18,6 ms |
 
 ## Aramalar
 
