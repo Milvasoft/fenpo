@@ -301,6 +301,12 @@ public sealed record AppSettings
     public bool PcScreenOnPhone { get; init; }
 
     /// <summary>
+    /// Gets the phones that may also use the lock screen, Windows Hello and Windows' question for administrator rights
+    /// (DECISIONS #102), by their id. Each one is allowed on its own, and only while the system helper is installed.
+    /// </summary>
+    public IReadOnlyList<string> SystemWindowsPhones { get; init; } = [];
+
+    /// <summary>
     /// Gets a value indicating whether the PC's speakers are quiet while the phone plays the PC's sound.
     /// </summary>
     public bool QuietWhileOnPhone { get; init; } = true;

@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Threading.Channels;
 using Fenpo.Core.Channel;
 using Fenpo.Core.Media;
+using Fenpo.Core.SystemWindows;
 using Fenpo.Protocol.V1;
 using Fenpo.Transport.Media;
 using Google.Protobuf;
@@ -27,6 +28,12 @@ internal sealed class ShownScreen(MonitorPlace monitor, VideoFormat video)
 
     /// <summary>Gets or sets a value indicating whether the pointer is in the picture.</summary>
     public bool WithPointer { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets what connects to the system helper, which sees the lock screen and Windows' question for administrator
+    /// rights; null for somebody who may not see those.
+    /// </summary>
+    public Func<SystemWay?>? Protected { get; set; }
 }
 
 /// <summary>
@@ -45,6 +52,9 @@ internal static class ScreenSender
 
     // Between the parts of a large picture, so that it does not flood a Wi-Fi router.
     private static readonly TimeSpan _breath = TimeSpan.FromMilliseconds(0.5);
+
+    // The lock screen and Windows' questions: enough to see what one types and clicks.
+    private static readonly TimeSpan _protectedLook = TimeSpan.FromMilliseconds(50);
 
     // About 200 ms: when the network holds the sound up, the oldest goes, so it does not play later and later.
     private const int _mostSoundWaiting = 10;
@@ -78,7 +88,9 @@ internal static class ScreenSender
 
     private static async Task<PcScreenState> SendPicturesAsync(ShownScreen shown, MediaConnection connection, SemaphoreSlim gate, ILogger logger, CancellationToken cancellationToken)
     {
-        using var screen = new ScreenPictures(shown.Monitor.Handle, shown.Video.Width, shown.Video.Height, shown.WithPointer);
+        var hidden = shown.Protected is not null && NativeMethods.IsLocked();
+        using var screen = new ScreenPictures(shown.Monitor.Handle, shown.Video.Width, shown.Video.Height, shown.WithPointer, capture: !hidden);
+        using var behind = new ProtectedPictures(shown, logger);
         using var timer = new HighTimer();
         using var datagrams = new ScreenDatagrams(connection, logger);
         var viaDatagrams = false;
@@ -120,14 +132,47 @@ internal static class ScreenSender
             }
 
             screen.WithPointer = shown.WithPointer;
-            var changed = screen.Wait(refinements > 0 || shown.KeyFrameWanted ? TimeSpan.FromMilliseconds(100) : TimeSpan.FromMilliseconds(250));
+            var nowHidden = shown.Protected is not null && NativeMethods.IsLocked();
+
+            if (nowHidden != hidden)
+            {
+                try
+                {
+                    // Windows shows its own question and the lock screen only to the helper; afterwards Fenpo looks again itself.
+                    screen.Capture(!nowHidden);
+                    hidden = nowHidden;
+                    shown.KeyFrameWanted = true;
+                    logger.LogInformation("{Where} is in front", hidden ? "A protected desktop" : "The user's desktop");
+                }
+                catch (COMException exception)
+                {
+                    // Just after unlocking Windows may not be ready yet; the next turn tries again.
+                    logger.LogInformation("The screen cannot be captured yet: {Reason}", exception.Message);
+                }
+            }
+
+            bool changed;
+
+            if (hidden)
+            {
+                changed = behind.Take(screen);
+
+                if (!changed)
+                {
+                    timer.Wait(_protectedLook);
+                }
+            }
+            else
+            {
+                changed = screen.Wait(refinements > 0 || shown.KeyFrameWanted ? TimeSpan.FromMilliseconds(100) : TimeSpan.FromMilliseconds(250));
+            }
 
             if (clock.Elapsed - lockCheck > TimeSpan.FromSeconds(1))
             {
                 lockCheck = clock.Elapsed;
 
                 // Windows' question for administrator rights looks the same for a moment; the picture stands still then.
-                locked = NativeMethods.IsLocked() ? locked + 1 : 0;
+                locked = NativeMethods.IsLocked() && !(hidden && behind.Sees) ? locked + 1 : 0;
 
                 if (locked == 5)
                 {
@@ -235,6 +280,61 @@ internal static class ScreenSender
         finally
         {
             gate.Release();
+        }
+    }
+
+    /// <summary>
+    /// The pictures of the system helper, fetched while a protected desktop is in front.
+    /// </summary>
+    private sealed class ProtectedPictures(ShownScreen shown, ILogger logger) : IDisposable
+    {
+        private static readonly TimeSpan _again = TimeSpan.FromSeconds(1);
+
+        private SystemWay? _way;
+        private long _tried = -1;
+
+        /// <summary>Gets a value indicating whether the last look worked.</summary>
+        public bool Sees { get; private set; }
+
+        public bool Take(ScreenPictures screen)
+        {
+            if (shown.Protected is not { } open)
+            {
+                Close();
+                return false;
+            }
+
+            if (_way is null && (_tried < 0 || System.Diagnostics.Stopwatch.GetElapsedTime(_tried) > _again))
+            {
+                _tried = System.Diagnostics.Stopwatch.GetTimestamp();
+                _way = open();
+            }
+
+            var area = shown.Monitor.Area;
+            var sight = _way?.Look(new SystemArea(area.Left, area.Top, area.Right, area.Bottom, shown.WithPointer), screen.Take) ?? SystemSight.Failed;
+
+            if (sight == SystemSight.Failed && Sees)
+            {
+                logger.LogInformation("The system helper sees nothing any more");
+            }
+
+            Sees = sight != SystemSight.Failed;
+
+            if (!Sees)
+            {
+                Close();
+            }
+
+            return sight == SystemSight.New;
+        }
+
+        public void Dispose() => Close();
+
+        private void Close()
+        {
+            Sees = false;
+            _way?.Dispose();
+            _way = null;
         }
     }
 

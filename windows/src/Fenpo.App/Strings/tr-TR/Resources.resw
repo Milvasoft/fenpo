@@ -355,7 +355,7 @@
     <value>Telefondan kontrol</value>
   </data>
   <data name="Control_ScreenHint.Text" xml:space="preserve">
-    <value>Açıkken eşleştirdiğin telefon ekranı görür ve dokunarak kullanır. Biri bakarken üstte küçük bir işaret durur. Bilgisayar kilitliyken görüntü gitmez.</value>
+    <value>Açıkken eşleştirdiğin telefon ekranı görür ve dokunarak kullanır. Biri bakarken üstte küçük bir işaret durur. Bilgisayar kilitliyken, aşağıdan izin vermedikçe hiçbir şey gösterilmez.</value>
   </data>
   <data name="Control_ScreenMode.Text" xml:space="preserve">
     <value>Telefon ne yapabilsin</value>
@@ -485,6 +485,57 @@
   </data>
   <data name="Control_LookForCable.Content" xml:space="preserve">
     <value>Yeniden bak</value>
+  </data>
+  <data name="Control_System.Text" xml:space="preserve">
+    <value>Kilit ekranı ve yönetici onayları</value>
+  </data>
+  <data name="Control_SystemSetUp" xml:space="preserve">
+    <value>Kur</value>
+  </data>
+  <data name="Control_SystemUpdate" xml:space="preserve">
+    <value>Güncelle</value>
+  </data>
+  <data name="Control_SystemRemove" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="Control_SystemOff" xml:space="preserve">
+    <value>Windows; Windows Hello, yönetici onayı ve kilit ekranını telefona kapatır. Küçük bir Windows hizmeti bunları seçtiğin telefonlara açar.</value>
+  </data>
+  <data name="Control_SystemOld" xml:space="preserve">
+    <value>Kurulu hizmet Fenpo'nun başka bir sürümünden. Güncelle.</value>
+  </data>
+  <data name="Control_SystemNoPhone" xml:space="preserve">
+    <value>Önce bir telefon eşle, sonra buradan izin ver.</value>
+  </data>
+  <data name="Control_SystemPick" xml:space="preserve">
+    <value>Bunları kullanabilecek telefonları seç. Sen açana kadar hepsi kapalıdır.</value>
+  </data>
+  <data name="Setup_SystemTitle" xml:space="preserve">
+    <value>Kilit ekranı ve yönetici onaylarına izin verilsin mi?</value>
+  </data>
+  <data name="Setup_SystemText" xml:space="preserve">
+    <value>Fenpo, sistem yetkisiyle çalışan bir Windows hizmeti kurar. Windows yönetici onayı ister.
+
+İzin verdiğin telefon bundan sonra PIN'in ya da şifrenle bu bilgisayarın kilidini açabilir ve yönetici değişikliklerini onaylayabilir. Yalnız kendi telefonlarına izin ver.
+
+Bu bilgisayarda Fenpo'yu ele geçiren zararlı bir program da hizmeti kullanabilir. Gerekmiyorsa kurma.
+
+Fenpo yazdıklarını saklamaz.</value>
+  </data>
+  <data name="Setup_SystemDone" xml:space="preserve">
+    <value>Tamam. Şimdi bunu kullanabilecek telefonları seç.</value>
+  </data>
+  <data name="Setup_SystemFailed" xml:space="preserve">
+    <value>Windows değişikliği tamamlayamadı. Bilgisayarı yeniden başlatıp bir kez daha dene.</value>
+  </data>
+  <data name="Setup_SystemRemoveTitle" xml:space="preserve">
+    <value>Hizmet kaldırılsın mı?</value>
+  </data>
+  <data name="Setup_SystemRemoveText" xml:space="preserve">
+    <value>Telefonlar artık Windows Hello, yönetici onayı ve kilit ekranını kullanamaz. Windows yönetici onayı ister.</value>
+  </data>
+  <data name="Setup_SystemGone" xml:space="preserve">
+    <value>Hizmet kaldırıldı.</value>
   </data>
   <data name="Control_OwnScreen.Text" xml:space="preserve">
     <value>Telefonu ikinci ekran yap</value>

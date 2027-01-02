@@ -62,9 +62,25 @@
     <Exec Command="set &quot;PATH=%PATH%;$(MSBuildProgramFiles32)\Microsoft Visual Studio\Installer&quot; &amp;&amp; dotnet publish &quot;$(VirtualCameraProject)&quot; -c Release -r $(ShellExtensionRid) -o &quot;$(VirtualCameraOut).&quot; -nologo -v q" />
   </Target>
 
+  <!-- The system helper (Fenpo.SystemWindows, Native AOT) ships next to Fenpo.exe; the Control page installs it with the
+       user's administrator approval (DECISIONS #102). -->
+  <PropertyGroup>
+    <SystemWindowsProject>$(MSBuildThisFileDirectory)..\Fenpo.SystemWindows\Fenpo.SystemWindows.csproj</SystemWindowsProject>
+    <SystemWindowsOut>$(MSBuildThisFileDirectory)obj\system\$(ShellExtensionRid)\</SystemWindowsOut>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SystemWindowsSource Include="..\Fenpo.SystemWindows\**\*.cs;..\Fenpo.Core\SystemWindows\*.cs" Exclude="..\Fenpo.SystemWindows\obj\**;..\Fenpo.SystemWindows\bin\**" />
+  </ItemGroup>
+
+  <Target Name="PublishSystemWindows" BeforeTargets="BeforeBuild" Inputs="$(SystemWindowsProject);@(SystemWindowsSource)" Outputs="$(SystemWindowsOut)Fenpo.SystemWindows.exe">
+    <Exec Command="set &quot;PATH=%PATH%;$(MSBuildProgramFiles32)\Microsoft Visual Studio\Installer&quot; &amp;&amp; dotnet publish &quot;$(SystemWindowsProject)&quot; -c Release -r $(ShellExtensionRid) -o &quot;$(SystemWindowsOut).&quot; -nologo -v q" />
+  </Target>
+
   <ItemGroup>
     <Content Include="$(ShellExtensionOut)Fenpo.ShellExtension.dll" Link="Fenpo.ShellExtension.dll" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="$(VirtualCameraOut)Fenpo.VirtualCamera.dll" Link="Fenpo.VirtualCamera.dll" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(SystemWindowsOut)Fenpo.SystemWindows.exe" Link="Fenpo.SystemWindows.exe" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

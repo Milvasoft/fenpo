@@ -46,6 +46,34 @@
                                 <ComboBoxItem x:Uid="Control_ScreenMode_Input" />
                             </ComboBox>
                         </Grid>
+                        <Border Style="{StaticResource FenpoRowDividerStyle}" Visibility="{x:Bind ViewModel.ScreenAllowed, Mode=OneWay}" />
+                        <Grid Style="{StaticResource FenpoSettingRowStyle}" Visibility="{x:Bind ViewModel.ScreenAllowed, Mode=OneWay}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:IconTile Glyph="&#xE72E;" Tone="Plum" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Uid="Control_System" Style="{StaticResource FenpoRowLabelStyle}" TextWrapping="Wrap" />
+                                <TextBlock Text="{x:Bind ViewModel.SystemHint, Mode=OneWay}" Style="{StaticResource FenpoCaptionTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                            </StackPanel>
+                            <Button Grid.Column="2" VerticalAlignment="Center" Content="{x:Bind ViewModel.SystemAction, Mode=OneWay}" IsEnabled="{x:Bind helpers:BindHelpers.Not(ViewModel.SettingUp), Mode=OneWay}" Click="OnSystemClick" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{x:Bind ViewModel.SystemPhones}" Margin="44,0,0,8" IsTabStop="False" Visibility="{x:Bind ViewModel.PicksSystemPhones, Mode=OneWay}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SystemPhoneRow">
+                                    <Grid Padding="16,2" ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{x:Bind Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource FenpoTextBrush}" />
+                                        <ToggleSwitch Grid.Column="1" IsOn="{x:Bind IsAllowed, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{x:Bind Name}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                         <Border Style="{StaticResource FenpoNoticeStyle}" Margin="16,0,16,14" Visibility="{x:Bind ViewModel.IsWatched, Mode=OneWay}">
                             <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>

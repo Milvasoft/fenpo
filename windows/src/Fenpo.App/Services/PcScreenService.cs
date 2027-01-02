@@ -17,8 +17,9 @@ namespace Fenpo.App.Services;
 /// <param name="identity">What the PC says about itself.</param>
 /// <param name="extra">The screen that can be added for the phone.</param>
 /// <param name="permission">Asks the user when it is not allowed yet.</param>
+/// <param name="system">The lock screen and Windows' own questions, for phones that may.</param>
 /// <param name="logger">Logger.</param>
-public sealed class PcScreenService(PhoneChannel channel, ISettingsStore settings, PcIdentity identity, ExtraScreenService extra, ScreenPermission permission, ILogger<PcScreenService> logger) : IHostedService
+public sealed class PcScreenService(PhoneChannel channel, ISettingsStore settings, PcIdentity identity, ExtraScreenService extra, ScreenPermission permission, SystemWindowsService system, ILogger<PcScreenService> logger) : IHostedService
 {
     // Scaling a monitor down blurs its text far more than H.264 does (spikes/S10-screen-encoder), so a phone gets its own size.
     private const uint _longestSide = 3840;
@@ -32,6 +33,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
     private readonly PcIdentity _identity = identity;
     private readonly ExtraScreenService _extra = extra;
     private readonly ScreenPermission _permission = permission;
+    private readonly SystemWindowsService _system = system;
     private readonly ILogger<PcScreenService> _logger = logger;
     private readonly Lock _lock = new();
     private Showing? _showing;
@@ -159,8 +161,16 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         await stop.CancelAsync();
     }
 
+    private Func<SystemWay?>? ProtectedOf(PairedAppDevice phone) => _system.Allows(phone.DeviceId) ? () => _system.OpenPictures(phone.DeviceId) : null;
+
     private void OnSettingsChanged(object? sender, AppSettings current)
     {
+        // Allowed or taken away while the phone looks; without it the lock screen ends the picture.
+        if (_showing is { } showing)
+        {
+            showing.Screen.Protected = ProtectedOf(showing.Phone);
+        }
+
         if (Allowed(current) == _identity.ScreenAllowed && current.IsOn(AppPart.Control) == _identity.ScreenAskable)
         {
             return;
@@ -291,11 +301,12 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         }
 
         var start = message.Envelope.PcScreenStart;
+        var behindLock = _system.Allows(message.Device.DeviceId);
         var refusedEarly = !Allowed(_settings.Current) || NativeMethods.IsLocked();
         var added = start.Extra && !refusedEarly ? await _extra.AddAsync(start.Max?.Width ?? 0, start.Max?.Height ?? 0) : null;
         var monitors = Monitors.All();
         var refused = !Allowed(_settings.Current) ? PcScreenState.NotAllowed
-            : NativeMethods.IsLocked() ? PcScreenState.Locked
+            : NativeMethods.IsLocked() && (start.Extra || !behindLock) ? PcScreenState.Locked
             : monitors.Count == 0 || (start.Extra && added is null) ? PcScreenState.Failed
             : PcScreenState.Unspecified;
 
@@ -309,7 +320,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         var monitor = added is not null ? monitors.First(m => m.Device == added) : start.Monitor > 0 && start.Monitor <= monitors.Count ? monitors[(int)start.Monitor - 1] : Primary(monitors);
         var wanted = start.Max is { Width: > 0, Height: > 0 } max ? Math.Max(max.Width, max.Height) : _usualSide;
         var (width, height) = PictureSize.Fit(monitor.Area.Right - monitor.Area.Left, monitor.Area.Bottom - monitor.Area.Top, Math.Clamp(wanted, 320, _longestSide));
-        var showing = new Showing(Guid.NewGuid().ToString(), message.Device, new ShownScreen(monitor, ScreenQuality.Of(width, height, start.Max)), added is not null);
+        var showing = new Showing(Guid.NewGuid().ToString(), message.Device, new ShownScreen(monitor, ScreenQuality.Of(width, height, start.Max)) { Protected = ProtectedOf(message.Device) }, added is not null);
         Showing? before;
 
         lock (_lock)

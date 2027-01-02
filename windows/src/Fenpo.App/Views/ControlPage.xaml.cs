@@ -57,6 +57,18 @@ public sealed partial class ControlPage : Page
         }
     }
 
+    private async void OnSystemClick(object sender, RoutedEventArgs e)
+    {
+        var agreed = ViewModel.RemovesSystem
+            ? await AskAsync(Text("Setup_SystemRemoveTitle"), Text("Setup_SystemRemoveText"), Text("Setup_ScreenRemoveConfirm"))
+            : await AskAsync(Text("Setup_SystemTitle"), Text("Setup_SystemText"), ViewModel.SystemAction);
+
+        if (agreed)
+        {
+            await TellAsync(await ViewModel.SetUpSystemAsync());
+        }
+    }
+
     private async void OnPickReceiverClick(object sender, RoutedEventArgs e)
     {
         var picker = new Windows.Storage.Pickers.FileOpenPicker { FileTypeFilter = { ".exe" } };
