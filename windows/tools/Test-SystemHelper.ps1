@@ -47,8 +47,8 @@ Copy-Item "$windows\src\Fenpo.App\Assets\StoreLogo.scale-100.png" "$package\Logo
 $tools = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1).DirectoryName
 $certificate = New-SelfSignedCertificate -Type Custom -Subject 'CN=Fenpo Probe' -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My `
     -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
-Export-Certificate $certificate "$work\probe.cer" | Out-Null
-Import-Certificate "$work\probe.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+Export-Certificate -Cert $certificate -FilePath "$work\probe.cer" | Out-Null
+Import-Certificate -FilePath "$work\probe.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
 Invoke-Native { & "$tools\makeappx.exe" pack /o /q /d $package /p "$work\probe.msix" }
 Invoke-Native { & "$tools\signtool.exe" sign /q /fd SHA256 /sha1 $certificate.Thumbprint "$work\probe.msix" }
 Add-AppxPackage "$work\probe.msix"
