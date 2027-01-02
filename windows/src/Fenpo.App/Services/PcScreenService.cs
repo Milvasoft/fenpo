@@ -161,12 +161,14 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         await stop.CancelAsync();
     }
 
+    private Func<SystemWay?>? ProtectedOf(PairedAppDevice phone) => _system.Allows(phone.DeviceId) ? () => _system.OpenPictures(phone.DeviceId) : null;
+
     private void OnSettingsChanged(object? sender, AppSettings current)
     {
-        // Taken away while the phone looks: the lock screen ends the picture again.
-        if (_showing is { } showing && !_system.Allows(showing.Phone.DeviceId))
+        // Allowed or taken away while the phone looks; without it the lock screen ends the picture.
+        if (_showing is { } showing)
         {
-            showing.Screen.Protected = null;
+            showing.Screen.Protected = ProtectedOf(showing.Phone);
         }
 
         if (Allowed(current) == _identity.ScreenAllowed && current.IsOn(AppPart.Control) == _identity.ScreenAskable)
@@ -318,7 +320,7 @@ public sealed class PcScreenService(PhoneChannel channel, ISettingsStore setting
         var monitor = added is not null ? monitors.First(m => m.Device == added) : start.Monitor > 0 && start.Monitor <= monitors.Count ? monitors[(int)start.Monitor - 1] : Primary(monitors);
         var wanted = start.Max is { Width: > 0, Height: > 0 } max ? Math.Max(max.Width, max.Height) : _usualSide;
         var (width, height) = PictureSize.Fit(monitor.Area.Right - monitor.Area.Left, monitor.Area.Bottom - monitor.Area.Top, Math.Clamp(wanted, 320, _longestSide));
-        var showing = new Showing(Guid.NewGuid().ToString(), message.Device, new ShownScreen(monitor, ScreenQuality.Of(width, height, start.Max)) { Protected = behindLock ? () => _system.OpenPictures(message.Device.DeviceId) : null }, added is not null);
+        var showing = new Showing(Guid.NewGuid().ToString(), message.Device, new ShownScreen(monitor, ScreenQuality.Of(width, height, start.Max)) { Protected = ProtectedOf(message.Device) }, added is not null);
         Showing? before;
 
         lock (_lock)
